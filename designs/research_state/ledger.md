@@ -33113,3 +33113,50 @@ t interval would read +1 pp only 0.45–0.55 of the time.
 View: `STATUS.md` (§3), `EXPERIMENT_BACKLOG.md` (§1 row X73).
 
 Tag: **REGISTRATION · X73 ENT-STACK · 3 Segment B candidates × (swap fork + unchanged fork) of +20M at `15136b61` · paired cross 3 × 16,000 pairs, 90 % over parents, floored, ± 0.72 pp · STACKS / COSTS / NOT-SEPARATED · 0.66–0.81 at +1 pp · no Kakuna read · ≈ 26.3 GPU-h · not launched · moves no recipe**
+
+### 2026-11-28 · AMENDMENT · **X35-A3 PREREG Amendment 1, A3′ (blind: before any phase-2 step, any A3′ training step, game or read): phase 2 with exploiters that are already banked — three P\* + 20M forks meet R0 and X71's eight responders (all frozen, all on the offense pin) at share 0.4 with PFSP, at the CE-3d pin `9e97cad5` because `f4b25238` cannot load X71's files (executed); the decider is the hole: E′, the change in the gap one fresh 5M responder LEARNS (X71's protocol, seed 7113) against the three A3′ finals versus C0's s3501–s3503, Welch at 90 %, "the hole CLOSES" iff the upper end < −0.05 pp; G-F guards strength; ≈ 18.7 GPU-h; NOT LAUNCHED, third on the card after X72 and X73 (ENT-STACK)**
+
+**Why.** A3's phase-boundary gate read `gate not EXPLOITS` (the 2026-11-23 entry), and its §5.3 requires a dated
+amendment before any phase-2 step for any continuation. The orchestrator's post-Segment-B queue proposal
+(2026-11-25, row C3) proposed phase 2 with exploiters that already beat their target. The three phase-1
+exploiters are excluded (they did not measurably beat P\*).
+
+**What changed** (`measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md` §15, appended; §1–§14 unedited).
+- **The exploiters:** `rb_x35_r0_s3531` (R0, +11.1 pp [+8.3, +13.8] against P\* at 20M) and
+  `rb_x35_x71_{c0,x67,swap,x70}_s{7111,7112}` (each target's responders learned +4.60 to +5.66 pp, the 2026-11-23
+  X71 entry), registered by sha256 in `a3prime/opponents_a3p.json`. Their edge against P\* itself is UNVERIFIED for
+  X71's eight. Pinned opponents make the arm a team-mix lever as well (A3 §4 count 1); the decider is changed to
+  remove that part.
+- **The forks** `rb_x35_a3p_s3501`–`s3503` (C0's seeds), P\*'s recipe untyped, `--magnet-kl-coef 0` typed, at
+  `9e97cad5`. Executed on CPU: the pin `f4b25238`'s own stable-opponent block raises `TypeError` on the magnet
+  field of X71's configs (it would print `[StableOpponent] FATAL`); at `9e97cad5` all nine resolve and load. The
+  pin is a second difference from C0 (bit-identical at β = 0 on CPU, X70's β = 0 forks trained there; no
+  P\*-recipe fork has).
+- **The decider E′:** six units (three A3′ finals, C0 s3501–s3503), one responder each (X71's argv, seed 7113,
+  pin `9e97cad5`); per unit L = the responder's gap − the target's own k0 gap on the same five teams and deals
+  (8,000 + 4,000 games, greedy, seed 20261020, X71's play commit `62c4fe05`; C0 s3501's banked `k0` reused);
+  E′ = mean L(A3′) − mean L(C0), Welch at 90 %, each side floored at 0.9375 pp²; CLOSES iff the upper end < −0.05;
+  NO-FALL iff > +0.05; the 0.05 pp band is rule 8. The learned gap decides (A3 kept the raw gap) because these
+  exploiters pilot the responders' own teams. R1 is dropped; a dose outside 10 % is the label `LR-MOVED`, not VOID.
+- **Classes:** `ROBUSTNESS-GAIN` (closes, G-F holds: proposing X57 with exploiter rounds in the responder form),
+  `TRADE`, `NO-FALL` (B-ROUND is dropped from LG-3's first build), `INCONCLUSIVE`. Power: a 3 pp fall is seen
+  63–88 % and 4 pp 85–99 % at a unit SD ≤ 1 pp (UNVERIFIED); false alarms ≤ 4 %; blind at 1 pp.
+- **Cost, re-derived:** 3 forks ≈ 12.7 GPU-h (X70's β = 0 forks 4.02 each, A1's stable-opponent forks 4.22–4.27)
+  + 6 responders ≈ 5.6 (X71's 0.93 each) = ≈ 18.3, ≈ 18.7 with G-F on the card; E′'s 64,000 games ≈ 18.5 lane-h
+  (X71's read). The queue proposal's 13–19 was UNVERIFIED; §12's 22.2 counted the spent phase 1 and 1.05 a reader.
+
+**Validated, CPU only, no lease** (`a3prime/`): `main.checkargs --pin 9e97cad5` exit 0 on the three fork argvs and
+the three C0 responder argvs; `main.launcher --dry-run` on the same six: FORK of the right file, the steps, the
+pin, each exit 3 on exactly the CUDA-visibility and inherited-nice refusals; the pin loads at both pins. F10's
+`opp:` on a fork: `main.checkargs` exit 0 at `15136b616` and at main (its child-side load UNVERIFIED). **Not
+built:** the kit arms, the chain, E′'s rule and driver, G-F's cells (§15.12). **FINDINGs:** an old pin cannot read
+a newer run's config (the class X70 found); the meter is the training family; multi-team stable opponents are new
+in a self-play fork; disk will likely HOLD the GO (59 GiB free on 2026-11-28 against 28.42 GiB asked a fork, with
+X72 and X73 (ENT-STACK) first).
+
+**Record:** `measurements/x35_a3_main_exploiters_2026-11-16/` (`PREREG.md` §15; `a3prime/`: `opponents_a3p.json`,
+the `argv_*` / `checkargs_*` / `dryrun_*` transcripts, `pin_load_*`, `power_a3p.py` and `.log`,
+`f10_opp_fork_checkargs_*`).
+View: `STATUS.md` (§3), `EXPERIMENT_BACKLOG.md` (§1 row MF-7, §3 row X35-A3), `../endstate/design_alphastar_league_path.md` (§6 row 2, §8).
+
+Tag: **AMENDMENT · X35-A3 Amendment 1 (A3′) · 3 P\* + 20M forks × 9 banked offense-pin exploiters at share 0.4 + PFSP, pin 9e97cad5 · decider E′ = Δ learned gap, 3 v 3 units, one 5M responder each (seed 7113), Welch 90 % · ROBUSTNESS-GAIN / TRADE / NO-FALL / INCONCLUSIVE · G-F guard, R1 dropped · ≈ 18.7 GPU-h, ≈ 18.5 lane-h · blind · not launched**

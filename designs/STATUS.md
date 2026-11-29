@@ -222,6 +222,11 @@ its GO.
   time). Any continuation (longer exploiters, pinned exploiters, a second phase 1) is a dated amendment written
   before any phase-2 step, and the orchestrator's to propose; the three exploiters `rb_x35_mx_s3511`–`s3513` stay
   banked. The read's build (six reader arms, `read_a3.py`, the crosses' cells files) stays unplayed.
+  **Amendment 1 (2026-11-28, PREREG §15) registers A3′, NOT LAUNCHED, third on the card after X72 and X73 (ENT-STACK):**
+  three P\* + 20M forks meet R0 and X71's eight responders (banked, on the offense pin) at share 0.4, at the CE-3d
+  pin (tag `ce3d-pin-9e97cad5`; `f4b25238` cannot load X71's files); decided by the change in what one fresh 5M responder LEARNS
+  against the A3′ finals versus C0's; ≈ 18.7 GPU-h. Before its GO: kit arms and a window chain (not built), and
+  disk.
 - **Q6-N, the flat policy tower retired, from scratch: STOPPED-AT-50M 2026-11-24**
   ([`research_state/measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md`](research_state/measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md) §13, full tier; the post-B1 queue's Q6).
   One fresh cell of three runs at width 128 (seeds 5211–5213) with BOUNDARY-1's control argv plus
