@@ -1,12 +1,13 @@
 import signal
 from enum import IntEnum
-from typing import Optional
+from typing import Iterator, Optional
 
 
 class TrainExitCode(IntEnum):
     COMPLETE     = 0              # all steps done — launcher should stop restarting
     INTERRUPTED  = signal.SIGTERM # == 15, caught SIGTERM: checkpoint saved, please restart
     CRASH        = 1              # unhandled exception — launcher auto-restarts from last checkpoint
+                                 # (`latest.txt`: the crash save, unless `device_untrusted` skipped it)
     FATAL_CONFIG = 3             # non-recoverable config/arch error (e.g. checkpoint arch-family or
                                  # vf_coef/reward-config mismatch) — restarting would hit the SAME
                                  # error every time, so the launcher must NOT restart; it gives up
@@ -135,17 +136,49 @@ _FATAL_BY_NAME = {"NonFiniteLearnerError": TrainExitCode.FATAL_NONFINITE,
                   "LiveParseHalt": TrainExitCode.FATAL_LIVE_PARSE}
 
 
-def fatal_exit_code_for(exc: Optional[BaseException]) -> Optional[int]:
-    """The dedicated FATAL exit code for ``exc`` (or anything in its cause chain), else ``None``."""
+def _chain(exc: Optional[BaseException]) -> Iterator[BaseException]:
+    """``exc`` and everything in its ``__cause__`` / ``__context__`` chain, each once."""
     seen = set()
     while exc is not None and id(exc) not in seen:
         seen.add(id(exc))
-        for cls in type(exc).__mro__:
+        yield exc
+        exc = exc.__cause__ or exc.__context__
+
+
+def fatal_exit_code_for(exc: Optional[BaseException]) -> Optional[int]:
+    """The dedicated FATAL exit code for ``exc`` (or anything in its cause chain), else ``None``."""
+    for e in _chain(exc):
+        for cls in type(e).__mro__:
             code = _FATAL_BY_NAME.get(cls.__name__)
             if code is not None:
                 return int(code)
-        exc = exc.__cause__ or exc.__context__
     return None
+
+
+#: THE ENV CORE'S LEGALITY REFUSAL, verbatim from ``src/rust_env/src/core/pool.rs`` (`Env::feed`: a fed action
+#: whose mask bit is 0; ``main/train/checkpoint_commit_test.py`` pins this text to that source). The core writes
+#: the mask and the host picks from it, so the refusal means a served decision was not one for that mask.
+CORE_ILLEGAL_ACTION_TEXT = "is not legal here (the mask forbids it)"
+
+
+def device_untrusted(exc: Optional[BaseException]) -> bool:
+    """True when ``exc`` (or anything in its chain) is evidence that the DEVICE holding the weights did not
+    compute the function of its inputs (`gen3_t2_output_integrity_v1`). Two signatures, both matched by NAME:
+
+    * ``OutputIntegrityError``: the T2 inference service's host-side check refused a flush;
+    * a ``CallerError`` carrying `CORE_ILLEGAL_ACTION_TEXT`: the env core refused an action the mask forbids,
+      which is what stopped rb_b1c_s5110 on 2026-11-28, before the service had its own check.
+
+    The trainer's crash handler then saves NOTHING (``run_io.save_exception_checkpoint``): that run's
+    ``final_model_exception.zip`` was read back from a GPU whose firmware had hung, held weights uncorrelated
+    with the run's (no NaN, so no gate refuses them) and became ``latest.txt``. The exit code is unchanged
+    (``CRASH``): the launcher probes the card after the child's exit (`LAUNCHER_GPU_FAULT`) and refuses to restart
+    onto a FAULTed one; a restart on a card that reads healthy resumes the last periodic checkpoint."""
+    for e in _chain(exc):
+        names = {cls.__name__ for cls in type(e).__mro__}
+        if "OutputIntegrityError" in names or ("CallerError" in names and CORE_ILLEGAL_ACTION_TEXT in str(e)):
+            return True
+    return False
 
 
 def exit_code_for(exc: Optional[BaseException]) -> int:

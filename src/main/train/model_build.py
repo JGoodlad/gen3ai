@@ -39,6 +39,7 @@ from main.train.lifecycle import (
 )
 from main.train.run_io import (
     _attach_run_tb_logger, _model_hparams, _run_lineage, commit_checkpoint, require_reveal_provenance,
+    save_exception_checkpoint,
 )
 from utils.logging.levels import LogLevel
 from utils.torch_state_guard import INIT_NUM_THREADS_ATTR, single_thread_build
@@ -507,10 +508,11 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         except Exception as e:
             # A genuine training error (NOT the graceful restart — that path os._exit(15)s and
             # never reaches here). Print the FULL traceback so the crash is diagnosable, save the
-            # exception weights for forensics, then RE-RAISE: the old code swallowed the error and
+            # exception weights (`run_io.save_exception_checkpoint`: COMMITTED, so `latest.txt` names them
+            # and the restart resumes them), then RE-RAISE: the old code swallowed the error and
             # fell through to the normal save + "Training complete", masking a fatal
             # crash as a clean completion (so the launcher saw exit-0 and never auto-restarted).
-            # Re-raising surfaces it as a non-zero exit → launcher restarts from the last checkpoint
+            # Re-raising surfaces it as a non-zero exit → the launcher restarts
             # (resilience) instead of silently ending the run with a fake final win rate.
             # Claim the exit first (P10-A2): a stop request pending when learn() raised must not let the
             # deferred abort's fallback exit 15 into this save, nor turn the crash into a clean restart.
@@ -518,8 +520,7 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
                 threading.Event().wait()   # the fallback claimed the exit first and is ending the process
             print(f"Training interrupted by exception: {e}")
             traceback.print_exc()
-            final_path = os.path.join(model_dir, "final_model_exception")
-            commit_checkpoint(model, model_dir, final_path)
+            save_exception_checkpoint(model, model_dir, e)     # nothing, when `e` says the device is untrusted
             raise
 
         # Training is over: claim the exit (the deferred abort's fallback can no longer fire into the

@@ -91,7 +91,7 @@ at a time, so a root that vanishes mid-call raises) or `atomic_write(..., root=r
 | forced checkpoint (SIGUSR1) | `checkpoints/checkpoint_forced_*.zip` | in place; pointer before the sidecar | `commit_checkpoint` |
 | interrupted save | `final_model_interrupted.zip` (fixed name) | **in place: the defect**; pointer before the sidecars | `commit_checkpoint` |
 | final model | `final_model.zip` (fresh and resume paths) | in place; pointer before the sidecars | `commit_checkpoint` |
-| crash save | `final_model_exception.zip` | in place | `commit_checkpoint` (no sidecars) |
+| crash save | `final_model_exception.zip` | in place | `commit_checkpoint` (no sidecars), through `save_exception_checkpoint`: NOTHING is written when the crash says the device is untrusted (`designs/launcher/crashes_and_exit_codes.md`, row 1) |
 | the pointer | `latest.txt` | temp `latest.txt.tmp` + `os.replace`, no fsync, moved too early | helper; moved last |
 | per-checkpoint sidecar | `<ckpt>.json` | plain `open("w")` | helper |
 | run config and metadata | `model_config.json`, `metadata.json` (4 writers in `snapshot.py`) | plain `open("w")` | helper |

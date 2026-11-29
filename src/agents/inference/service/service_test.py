@@ -16,8 +16,8 @@ import pytest
 import torch
 
 from agents.inference.service import (
-    CallerError, CopyParityFailure, DecisionModule, InferenceService, LifecycleViolation, ParityFailure, Priority,
-    ServiceSpec, SlotArchMismatch, SlotGroupSpec, UnservableArchitecture, policy_reference,
+    CallerError, CopyParityFailure, DecisionModule, InferenceService, LifecycleViolation, OutputIntegrityError,
+    ParityFailure, Priority, ServiceSpec, SlotArchMismatch, SlotGroupSpec, UnservableArchitecture, policy_reference,
 )
 from agents.inference.service.decision import _refuse_extra_obs_keys
 from agents.inference.service.fixtures import perturbed_fresh_policy as _perturbed_policy
@@ -415,6 +415,68 @@ def test_host_results_equal_device_results_across_flushes_of_both_buffers(polici
             assert np.array_equal(lp, d.logp.numpy()) and np.array_equal(v, d.value.numpy())
             assert np.array_equal(g, d.greedy.numpy())
             _close(d, _ref(pol, o, m))
+
+
+# ---------------------------------------------------------------- output integrity (gen3_t2_output_integrity_v1)
+def test_a_host_row_that_is_not_a_decision_for_its_mask_poisons_the_whole_flush(policies):
+    """rb_b1c_s5110's signature (a log-prob finite where the mask forbids the action), planted in ONE row of the
+    host arena: the first host read of the flush refuses, even from the OTHER slot's ticket, and the service is
+    POISONED. Fails on a revert of `InferenceService._verify_host`: `t0.host()` then returns its rows."""
+    a, b = policies
+    svc = _service(a, n_slots=2, buckets=(2, 8))
+    svc.load(1, b, "B")
+    obs, mask = fixture_rows(svc.obs_dim, 12)
+    t0, t1 = svc.submit(0, obs[:5], mask[:5]), svc.submit(1, obs[5:12], mask[5:12])
+    svc.flush()
+    r, c = (int(x) for x in np.argwhere(~mask[5:12])[0])
+    svc.engine.host_out[0][t1._off + r, c] = -1.25
+    with pytest.raises(OutputIntegrityError, match=rf"slot 1, ticket {t1.seq}, its row {r}\b") as err:
+        t0.host()
+    assert "1 of 12 rows are NOT a decision for the mask" in str(err.value)
+    assert svc.state == "POISONED"
+    for call in (t0.host, t1.host, t0.result, lambda: svc.submit(0, obs[:2], mask[:2]), svc.flush):
+        with pytest.raises(LifecycleViolation, match="output integrity"):
+            call()
+
+
+def test_a_transfer_that_never_lands_is_refused_not_served_as_the_previous_flushs_rows(policies, monkeypatch):
+    """The same rows are flushed twice and the second flush's D2H never happens. Without the arena poison
+    (`Engine._poison_host`) the host arena still holds the FIRST flush's rows, which are sound decisions for these
+    very masks, so every mask check passes and stale decisions are served: this test fails on that revert."""
+    a, _ = policies
+    svc = _service(a, n_slots=1, buckets=(2, 8))
+    obs, mask = fixture_rows(svc.obs_dim, 6)
+    first = svc.submit(0, obs, mask)
+    svc.flush()
+    lp, _v, _g = first.host()
+    assert np.array_equal(np.isfinite(lp), mask)
+    monkeypatch.setattr(svc.engine, "_copy_out", lambda rows, main: None)
+    second = svc.submit(0, obs, mask)
+    svc.flush()
+    with pytest.raises(OutputIntegrityError, match="6 of 6 rows are NOT a decision for the mask"):
+        second.host()
+    assert svc.state == "POISONED"
+
+
+def test_the_host_outputs_are_checked_once_per_flush_and_only_when_read(policies, monkeypatch):
+    from agents.inference.service import service as service_mod
+
+    calls = []
+    real = service_mod.check_host_outputs
+    monkeypatch.setattr(service_mod, "check_host_outputs",
+                        lambda *a, **kw: (calls.append(a[3].shape[0]), real(*a, **kw))[1])
+    a, _ = policies
+    svc = _service(a, n_slots=2, buckets=(2, 8))
+    obs, mask = fixture_rows(svc.obs_dim, 12)
+    for n in (3, 7):
+        t0, t1 = svc.submit(0, obs[:n], mask[:n]), svc.submit(1, obs[n:n + 4], mask[n:n + 4])
+        svc.flush()
+        for t in (t0, t1, t0):
+            t.host()
+    assert calls == [7, 11], "one check of the whole flush per flush"
+    svc.submit(0, obs[:2], mask[:2])
+    svc.flush()                                       # a flush nobody reads on the host costs no check
+    assert calls == [7, 11]
 
 
 @pytest.mark.slow  # ship gate (2026-10-19): 34 s beside a live run

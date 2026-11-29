@@ -316,6 +316,23 @@ def commit_checkpoint(model, model_dir: str, zip_path: str, *,
     return final
 
 
+def save_exception_checkpoint(model, model_dir: str, exc: BaseException) -> Optional[str]:
+    """The crash handler's save: ``final_model_exception.zip``, committed like every checkpoint, so the launcher's
+    restart resumes it. EXCEPT when ``exc`` says the device holding the weights is untrusted
+    (`main.exit_codes.device_untrusted`, gen3_t2_output_integrity_v1): then NOTHING is read off that device,
+    nothing is saved and ``latest.txt`` stays where it is, so the restart resumes the last checkpoint committed
+    before the fault. Returns the zip, or ``None`` for the skip."""
+    from main.exit_codes import device_untrusted
+
+    if device_untrusted(exc):
+        print("\n[ExceptionSave] SKIPPED: this crash is evidence that the device did not compute the function of "
+              f"its inputs ({type(exc).__name__}), so the weights on it are UNTRUSTED and are not saved. latest.txt "
+              "is unchanged: a restart resumes the last checkpoint committed before the fault. Check the kernel log "
+              "(`journalctl -k`, NVRM / Xid lines) and the card (`nvidia-smi`) before relaunching.", flush=True)
+        return None
+    return commit_checkpoint(model, model_dir, os.path.join(model_dir, "final_model_exception"))
+
+
 def _attach_run_tb_logger(model, model_dir: str) -> str:
     """Route the learner's logger (`agents.training.train_logger`) to ``<model_dir>/tb/`` (stdout +
     tensorboard).

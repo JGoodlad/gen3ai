@@ -382,12 +382,28 @@ class Engine:
         if self.cuda:
             for lane in used:
                 main.wait_stream(self.streams[lane])
+        self._poison_host(rows)
+        self._copy_out(rows, main)
+        return offsets, per_bucket
+
+    def _poison_host(self, rows: int) -> None:
+        """gen3_t2_output_integrity_v1: before the D2H, the host rows it will fill are made a value NO decision
+        holds (NaN log-probs and V, greedy -1). A transfer that never lands then reads as a refusal in
+        ``Ticket.host()`` (``integrity.check_host_outputs``), never as the PREVIOUS flush's rows, which are valid
+        decisions for other states and pass every mask check when the masks repeat. The previous flush's own
+        transfer is waited on first: it must not still be writing the arena."""
+        self.wait_host()
+        self.host_out[0][:rows].fill_(float("nan"))
+        self.host_out[1][:rows].fill_(float("nan"))
+        self.host_out[2][:rows].fill_(-1)
+
+    def _copy_out(self, rows: int, main: Any) -> None:
+        """The one D2H of a flush's outputs into the pinned host arena (non-blocking on CUDA: ``wait_host``)."""
         for dst, src in zip(self.host_out, (self.out_logp, self.out_value, self.out_greedy)):
             dst[:rows].copy_(src[:rows], non_blocking=self.cuda)
         if self.cuda:
             assert self.out_event is not None
             self.out_event.record(main)
-        return offsets, per_bucket
 
     def _stage_grouped(self, runs: Sequence[Tuple[int, int, int, int]], ends: Sequence[int], main: Any
                        ) -> List[Tuple[int, int, int, int, int, int]]:

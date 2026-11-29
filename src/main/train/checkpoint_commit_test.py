@@ -404,4 +404,80 @@ def test_no_training_process_module_saves_a_model_in_place(path):
 
 def test_every_final_save_in_model_build_goes_through_the_commit_protocol():
     text = src_path("main", "train", "model_build.py").read_text()
-    assert text.count("commit_checkpoint(") == 3, "final_model (fresh), final_model (resume), final_model_exception"
+    assert text.count("commit_checkpoint(") == 2, "final_model (fresh), final_model (resume)"
+    assert text.count("save_exception_checkpoint(model, model_dir, e)") == 1, "the crash handler's guarded save"
+    assert "final_model_exception" not in text, "an exception save that bypasses `run_io.save_exception_checkpoint`"
+
+
+# ------------------------------------------------------------------------------ the crash handler's save
+# gen3_t2_output_integrity_v1. rb_b1c_s5110, 2026-11-28: the GPU's firmware hung, the env core refused an action the
+# mask forbade, and the crash handler read the weights back from that card for 28 minutes, wrote a
+# `final_model_exception.zip` uncorrelated with the run's weights (no NaN) and repointed `latest.txt` at it.
+
+def _core_refusal(text: str) -> BaseException:
+    from utils.rust_env import protocol as P
+
+    return P.error_for(P.CallerError.status, text)
+
+
+def _wrapped(inner: BaseException) -> BaseException:
+    try:
+        try:
+            raise inner
+        except BaseException as e:
+            raise RuntimeError("the collector re-raised it") from e
+    except RuntimeError as outer:
+        return outer
+
+
+def _untrusted_crashes():
+    from agents.inference.service import OutputIntegrityError
+
+    refusal = "env 0: env 0: p2 action 4 is not legal here (the mask forbids it)"     # the run's own line
+    return [OutputIntegrityError("T2 flush 7, slot 0: 3 of 256 rows are NOT a decision"),
+            _wrapped(OutputIntegrityError("wrapped")), _core_refusal(refusal), _wrapped(_core_refusal(refusal))]
+
+
+def _run_at_a_periodic_checkpoint(tmp_path) -> str:
+    (tmp_path / "checkpoints").mkdir()
+    _write_zip(tmp_path / "checkpoints" / "checkpoint_100_steps.zip", "periodic")
+    (tmp_path / "latest.txt").write_text("checkpoints/checkpoint_100_steps.zip\n")
+    return str(tmp_path)
+
+
+@pytest.mark.parametrize("exc", _untrusted_crashes(), ids=lambda e: f"{type(e).__name__}:{str(e)[:24]}")
+def test_a_crash_that_says_the_device_is_untrusted_saves_nothing_and_leaves_the_pointer(tmp_path, exc, capsys):
+    """Fails on a revert to the unconditional exception save: the stub's zip lands and `latest.txt` names it."""
+    model = _Model("read back from the faulted device")
+    assert run_io.save_exception_checkpoint(model, _run_at_a_periodic_checkpoint(tmp_path), exc) is None
+    assert model.saves == [], "the weights were read off the untrusted device"
+    assert not (tmp_path / "final_model_exception.zip").exists()
+    _assert_pointer_names_a_complete_target(tmp_path, expect_marker="periodic")
+    _no_temp_files(tmp_path)
+    assert "[ExceptionSave] SKIPPED" in capsys.readouterr().out
+
+
+def _ordinary_crashes():
+    from agents.inference.service import CallerError as ServiceCallerError
+
+    return [RuntimeError("CUDA out of memory"), ServiceCallerError("mask must be [n, 11] bool, got (3, 9)"),
+            _core_refusal("env 3: the action column holds 11, outside 0..=10"), KeyError("slot")]
+
+
+@pytest.mark.parametrize("exc", _ordinary_crashes(), ids=lambda e: f"{type(e).__name__}:{str(e)[:24]}")
+def test_every_other_crash_still_commits_the_exception_save(tmp_path, exc):
+    run_dir = _run_at_a_periodic_checkpoint(tmp_path)
+    final = run_io.save_exception_checkpoint(_Model("crash weights"), run_dir, exc)
+    assert final == str(tmp_path / "final_model_exception.zip")
+    assert (tmp_path / "latest.txt").read_text() == "final_model_exception.zip\n"
+    _assert_pointer_names_a_complete_target(tmp_path, expect_marker="crash weights")
+
+
+def test_the_matched_refusal_text_is_the_env_cores_own():
+    """`exit_codes.device_untrusted` matches the core's legality refusal by its TEXT (the core reports it as a plain
+    Caller error), so the text is pinned to the Rust source: reword one without the other and this fails."""
+    from main.exit_codes import CORE_ILLEGAL_ACTION_TEXT, device_untrusted
+
+    pool_rs = src_path("rust_env", "src", "core", "pool.rs").read_text()
+    assert pool_rs.count("action {action} " + CORE_ILLEGAL_ACTION_TEXT) == 1
+    assert not device_untrusted(None) and not device_untrusted(RuntimeError(CORE_ILLEGAL_ACTION_TEXT))

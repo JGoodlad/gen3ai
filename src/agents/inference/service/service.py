@@ -32,11 +32,12 @@ from agents.action.ordering_integrity import check_obs_move_order
 from agents.inference.service import guard_attribution as GA
 from agents.inference.service import reserved_growth as RG
 from agents.inference.service.engine import Engine, PlanItem
+from agents.inference.service.integrity import check_host_outputs
 from agents.inference.service.parity import ParityReport, fixture_rows, gate_slot, judge
 from agents.inference.service.slots import SlotGroup
 from agents.model.parity_probe import PERTURB_SEED, perturbed_parameters, rung_seed
 from agents.inference.service.spec import (
-    CallerError, LifecycleViolation, ParityFailure, Priority, ServiceError, ServiceSpec,
+    CallerError, LifecycleViolation, OutputIntegrityError, ParityFailure, Priority, ServiceError, ServiceSpec,
     VacuousParity,
 )
 
@@ -98,6 +99,7 @@ class Ticket:
         self.result()                                   # the validity checks
         e = self._svc.engine
         e.wait_host()
+        self._svc._verify_host()                        # the whole flush, once (gen3_t2_output_integrity_v1)
         sl = slice(self._off, self._off + self.n)
         return e.host_out[0][sl].numpy(), e.host_out[1][sl].numpy(), e.host_out[2][sl].numpy()
 
@@ -176,6 +178,10 @@ class InferenceService:
         self._seq = 0
         self._epoch = 0
         self._poison: Optional[str] = None
+        #: gen3_t2_output_integrity_v1: the last flush's ``(slot, seq, arena offset, the ticket's own mask)`` and
+        #: the epoch whose host outputs `_verify_host` has passed.
+        self._served: List[Tuple[int, int, int, np.ndarray]] = []
+        self._verified = -1
         #: gen3_t2_stream_attribution_v1: which part of a window's growth is T2's (its counters join ``counters``)
         self._attr = RG.StreamAttribution(lambda: _alloc_segments(self.device), self.counters)
 
@@ -578,6 +584,7 @@ class InferenceService:
             raise
         for t, off in zip(admitted, offsets):
             t._off, t._epoch = off, self._epoch
+        self._served = [(t.slot, t.seq, t._off, t.mask) for t in admitted]
         for b, k in per_bucket.items():
             self.batches_by_bucket[b] += k
             self.counters["batches"] += k
@@ -587,6 +594,31 @@ class InferenceService:
         self.counters["flushes"] += 1
         self.counters["rows_served"] += rows
         return rows
+
+    def _verify_host(self) -> None:
+        """gen3_t2_output_integrity_v1: at the FIRST host read of a flush (its transfer has landed), EVERY row the
+        flush served is checked against the mask its ticket was submitted with (``integrity.check_host_outputs``).
+        The whole flush, not the reader's own rows: one row that is not a decision for its mask means the device
+        or a transfer did not compute the function of its inputs, and then no row of the flush is evidence of
+        anything. A failure POISONS the service, so nothing of the flush (or after it) is handed out."""
+        if self._verified == self._epoch:
+            return
+        served = sorted(self._served, key=lambda s: s[2])        # by arena offset: the rows are contiguous from 0
+        mask = np.concatenate([m for _, _, _, m in served])
+        rows = mask.shape[0]
+
+        def owner(r: int) -> str:
+            slot, seq, off, _m = [s for s in served if s[2] <= r][-1]
+            return f"slot {slot}, ticket {seq}, its row {r - off}"
+
+        logp, value, greedy = (a.numpy()[:rows] for a in self.engine.host_out)
+        try:
+            check_host_outputs(logp, value, greedy, mask, owner=owner,
+                               where=f"T2 flush {self._epoch} ({len(served)} tickets, {rows} rows)")
+        except OutputIntegrityError as exc:
+            self._die(f"output integrity: {exc}")
+            raise
+        self._verified = self._epoch
 
     # ------------------------------------------------------------------ reporting
     def stats(self) -> Dict[str, Any]:

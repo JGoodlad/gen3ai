@@ -67,6 +67,17 @@ class NonFiniteWeights(ServiceError):
     a NaN is a NaN). The trainer exits ``FATAL_NONFINITE``: a restart resumes the same weights."""
 
 
+class OutputIntegrityError(ServiceError):
+    """A flush's HOST outputs are not a decision for the rows it was given (`gen3_t2_output_integrity_v1`,
+    ``integrity.check_host_outputs``): a log-prob that is finite where the submitted mask forbids the action
+    (or not where it allows it), an unnormalised row, a non-finite V, a greedy that is not the row's best
+    action — or the arena's poison, a transfer that never landed. The forward derives every one of these
+    from the mask it was sent, so a failure means the DEVICE or the TRANSFER did not compute the function
+    of its inputs (rb_b1c_s5110, 2026-11-28: the GPU's firmware hung, CUDA raised nothing, and the service
+    served rows the env core then refused). Poisons the service; nothing of the flush is handed out. The
+    weights on that device are UNTRUSTED: the trainer does not save them (``main.exit_codes``)."""
+
+
 class CallerError(ServiceError):
     """A malformed request (shapes, dtypes, an all-illegal row, a stale result, over capacity)."""
 

@@ -15952,3 +15952,29 @@ was downloaded or written under `data/`.
 - **What.** Every update that folds a total sample writes `train/noise_scale_g2` and `train/noise_scale_trsigma`
   (`noise_scale_terms.TOTAL_STATE_TAGS`), whatever their values; the two derived tags keep their gate
   (`training/telemetry_scalars.md` "The per-term noise key set"). No existing tag changes value.
+
+## 2026-11-28 — T2 checks its host outputs against the masks it was given; an untrusted-device crash saves nothing (`gen3_t2_output_integrity_v1`; `agents.inference.service`, `main.exit_codes`, `main.train`; no model / config / obs / signature change)
+
+- **The event.** rb_b1c_s5110 (Segment B leg 9, pin `15136b61`), 2026-11-28 18:17 PST: the GPU's firmware stopped
+  answering (NVRM GSP heartbeat timeout, Xid 175, then Xid 154 "GPU Reset Required"). CUDA raised nothing. T2 handed
+  out a log-prob that was finite where the mask forbade the action, the keyed draw picked it, and the env core
+  refused it (`CallerError: env 0: env 0: p2 action 4 is not legal here (the mask forbids it)`). The crash handler
+  then read the weights back from that card for 28 minutes and committed a `final_model_exception.zip` whose weights
+  are uncorrelated with the run's (corr -0.002 with the last checkpoint over 4.04M weights; 386 of the 400 largest
+  tensors start with the same 8 values; an int64 index buffer holding float bit patterns; ZERO non-finite values, so
+  no gate refuses it), and `latest.txt` named it.
+- **What.** (1) `integrity.check_host_outputs`: once per flush, at the first `Ticket.host()`, every served row is
+  checked against its ticket's own mask copy (finite pattern == mask, `-inf` elsewhere, the legal log-probs
+  normalised, V finite, greedy = the best legal action); a failure raises `OutputIntegrityError` and poisons the
+  service. (2) `Engine._poison_host`: the host rows are NaN / -1 before the D2H, so a transfer that never lands is
+  refused instead of serving the previous flush's rows. (3) `run_io.save_exception_checkpoint`: the crash handler
+  saves nothing when `exit_codes.device_untrusted(exc)`: an `OutputIntegrityError`, or a `CallerError` carrying the
+  core's legality text (matched by name and text, pinned to `pool.rs` by a test; chosen over rerouting the refusal
+  to a new error kind because it needs no Rust change). The exit code stays `CRASH`; the restart resumes the last
+  committed checkpoint. Every other crash still commits the exception save.
+- **The bar.** `NORM_BAR = 1e-3` on `|logsumexp(legal log-probs)|`. The 5,568 served rows stored in the three
+  Segment B runs' `behaviour_violations.jsonl` (2,088 / 2,088 / 1,392) measure max 8.384e-07, p99 3.1e-07.
+- **Not covered.** Device-tensor readers (`result()`, `score()`); a legal log-prob that is wrong (K9(b) samples the
+  trainee's rows only); the learner's own computation. The CUDA path of the poison was not run at landing (no GPU
+  lease): `service_cuda_test.py` exercises it under a lease.
+- **Cost.** One vectorised NumPy check per flush: 114 us per 1,024 rows on one CPU core at nice 19.
