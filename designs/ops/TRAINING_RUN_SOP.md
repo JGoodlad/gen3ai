@@ -531,6 +531,43 @@ run must be LAUNCHED with `--gpu-window` to take one.
    traceback's call site, the evidence that was already on disk, the durable lesson. The Training
    Run session banks routine incidents on its own run; belief-changing ones go to the orchestrator.
 
+### GPU fault (2026-11-28; the same shape on 11-01)
+
+**Symptoms.** The kernel log shows NVRM `Heartbeat timed out` (the GSP firmware), then `Memory Subsystem Error`,
+`Xid 175` and `Xid 154 … to 0x1 (GPU Reset Required)`. **CUDA does not raise**: reads return stale data, so the first
+visible sign is a downstream guard, e.g. a Rust env `CallerError` ("p2 action 4 is not legal here"). Then the child
+writes an exception save off the dead card, very slowly (28 min at ≈ 1.1 MB/min), and a thread hangs in the driver's
+teardown, so its parent cannot reap it. An Xid 43 on its own is one application's channel: advisory, not this.
+
+**The probe.** `python -m utils.gpu_health` (`--json` for the report) reads `nvidia-smi -q` and this boot's kernel log;
+it is read-only, bounded, and opens no CUDA context. Exit 0 OK, 3 FAULT, 4 UNKNOWN. The reset-class Xids and the
+supersede rules are in its docstring.
+
+**The launcher acts on it** (`src/main/launcher/gpu_fault_gate.py`). A CUDA launch probes at its preflight, every 5 min
+while the child runs, and after every child exit. On a FAULT it shows `🛑🛑 GPU FAULT … will NOT restart`, writes
+the marker, SIGKILLs the child (a SIGTERM would ask it for one more save off the card) and exits **10**. A child still
+alive 60 s after its SIGKILL is left behind, and the launcher exits 10, or **11** when the probe did not say FAULT
+(`designs/launcher/crashes_and_exit_codes.md`).
+
+**The marker.** `~/.local/state/gen3ai/gpu_fault.json` (`python -m utils.gpu_health marker`) means: a run stopped on
+this card's fault, its newest save may be untrusted, and every CUDA launch is refused (exit 10) until a human clears
+it. The marker records the run dir, the child PID and the fault lines with their times.
+
+**Recovery order** (the owner's steps are marked).
+1. Do not resume from a save written after the fault: no `final_model_exception.zip`, and no checkpoint whose mtime is
+   later than the marker's first fault line.
+2. Repoint the run's `latest.txt` to the last clean periodic checkpoint (run-relative, e.g.
+   `checkpoints/checkpoint_<N>_steps.zip`), and resume with `--model` naming it.
+3. Reset the card with `sudo nvidia-smi -r` (the owner's NOPASSWD grant covers exactly this). It refuses on the
+   primary (display) GPU, and then **a reboot is needed, which is the owner's call**. Push the owner.
+4. Once `python -m utils.gpu_health` reads OK: `python -m utils.gpu_health clear --reason "<what was done>"`. This
+   moves the marker to its history and acknowledges the kernel lines logged before the clear. Bank the incident (step 6).
+
+**For window-chain and waiter authors.** Never block in a bare `wait` on a launcher or trainer PID: a child stuck in the
+driver blocks it for ever. Poll instead: wait on the PID in a bounded loop, and each pass check
+`python -m utils.gpu_health marker` (exit 3 = present) or the probe (exit 3 = FAULT). On a fault, or a launcher exit of
+10 or 11, HOLD with one loud line naming the marker, and launch nothing on the card.
+
 ---
 
 ## 5. Reading and banking

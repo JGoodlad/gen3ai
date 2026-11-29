@@ -535,6 +535,14 @@ def dry_run(
     for line in cuda_vis.lines():
         out(f"  {line}")
 
+    # 7g'. THE GPU-FAULT PREFLIGHT - `gpu_fault_gate`, the verdict `_prepare_session` enforces (exit 10): a CUDA launch
+    #     onto a card `utils.gpu_health` calls faulted, or while the GPU-fault marker stands. Read-only (nvidia-smi -q,
+    #     the kernel log, the marker file); never advisory.
+    from main.launcher.gpu_fault_gate import verdict_for_launch as _gpu_fault_for_launch
+    gpu_fault = _gpu_fault_for_launch(_dev, debug=_dbg)
+    for line in gpu_fault.lines():
+        out(f"  {line}")
+
     # 7h. THE INHERITED-NICE PREFLIGHT - `nice_gate`, the verdict `run.main()` enforces before `_apply_nice`: a real GPU
     #     launch from a nice > 10 shell would train at that nice. Read-only (`getpriority`); never advisory.
     from main.launcher.nice_gate import verdict_for_launch as _nice_for_launch
@@ -602,6 +610,8 @@ def dry_run(
     if cuda_vis.refused:                          # printed at 7g
         failed = True
     if nice_v.refused:                            # printed at 7h
+        failed = True
+    if gpu_fault.refused:                         # printed at 7g'
         failed = True
 
     if failed:

@@ -31,5 +31,6 @@ fork) is `designs/ops/training_runbook.md` → *Launcher*; the pre-split leaf is
 | `dry_run.py` | `--dry-run`: resolve and print the launch, create nothing |
 | `gpu_window/` | the GPU window: `protocol.py` (the files), `controller.py` (the launcher's half, driven by `_supervise`), `cli.py` (`python -m main.launcher.gpu_window arm / guest / status / resume / preempt / cancel`) |
 | `disk_gate.py` / `submodule_gate.py` / `cuda_visibility_gate.py` / `nice_gate.py` | the launcher halves of the disk-space, Showdown-submodule, CUDA-visibility and inherited-nice preflights |
+| `gpu_fault_gate.py` | the GPU-fault guard: the preflight, the supervisor's periodic and post-exit probe (`utils.gpu_health`), the reap bound (exit 10 / 11) |
 | `state.py`, `ipc.py`, `input.py`, `format.py` | the lock-protected state snapshot, child IPC, key dispatch, pure formatters |
 | `app.py` + `launcher.tcss` | the Textual UI (a `Gen3App` on the shared `src/main/tui/` base) |

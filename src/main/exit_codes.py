@@ -56,6 +56,17 @@ CUDA_LEAK_RESTART_CAP = 2
 #: the code says only that this stop saved nothing new.
 LAUNCHER_UNSAVED_STOP = 9
 
+#: THE LAUNCHER'S OWN exit code: a GPU FAULT (`utils.gpu_health` said FAULT: a reset-class Xid, a GSP heartbeat timeout,
+#: a recovery action other than None). The launcher wrote the durable marker, SIGKILLed the child, and will not
+#: restart onto the card; its preflight refuses every CUDA launch with this code while the marker stands. The run's
+#: newest save may be untrusted (2026-11-28: the child wrote an exception save off a dead card). Never a child's code.
+LAUNCHER_GPU_FAULT = 10
+
+#: THE LAUNCHER'S OWN exit code: the child was still alive `gpu_fault_gate.UNREAPABLE_AFTER_S` after its SIGKILL
+#: (stuck in the kernel, e.g. a GPU driver teardown) and the probe did NOT say FAULT. The launcher stopped waiting and
+#: left the PID behind (2026-11-28: the launcher blocked in wait() on such a child until a reboot).
+LAUNCHER_CHILD_UNREAPABLE = 11
+
 
 class NonFiniteLearnerError(FloatingPointError):
     """A non-finite loss or gradient in the learner — fail CLOSED (Lane K, K9).

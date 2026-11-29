@@ -28,6 +28,16 @@ class _PollFlags:
     # from an older one (`checkpoint.saved_by_stop`).
     sigterm_epoch: float = 0.0
     sigkill_sent: bool = False
+    sigkill_at: float = 0.0   # monotonic time of that SIGKILL (for the reap bound, `gpu_fault_gate.UNREAPABLE_AFTER_S`)
+    # The FATAL banner of a GPU fault this child was stopped for (`gpu_fault_gate`): set once, never restarted past.
+    gpu_fault: "list | None" = None
+
+    def mark_sigkill(self) -> None:
+        """Record that the launcher has just SIGKILLed the child. A SIGKILL supersedes any SIGTERM: no SIGTERM sender
+        fires after it."""
+        self.sigkill_sent = True
+        self.sigkill_at = time.monotonic()
+        self.sigterm_sent = True
 
     def mark_sigterm(self) -> None:
         """Record that the launcher has just SIGTERMed the child (every sender calls this, once)."""

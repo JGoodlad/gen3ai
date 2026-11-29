@@ -165,7 +165,7 @@ The gate runs inside `_arch_surface_gate` (first, same last stop), and in `--dry
 `python -m main.checkargs`, all from `main.checkargs.check`'s one `recipe_surface.report`. The doc
 and the block are held together by `src/recipe_doc_gate_test.py`.
 
-## The startup preflights — desktop GPU, disk space, the Showdown submodule, CUDA visibility
+## The startup preflights — desktop GPU, disk space, the Showdown submodule, CUDA visibility, GPU fault
 
 🚨 **THE DESKTOP-GPU REFUSAL (T23, 2026-10-05).** A CUDA run does not start while a display process (gnome-shell,
 Xorg, Xwayland, a display manager, … — the declared `utils.desktop_gpu.DISPLAY_PROCESS_NAMES`) holds the GPU: the
@@ -224,6 +224,15 @@ inherited env) and no opt-out. `--device auto` / `cpu` are never refused (auto f
 with a warning). The launcher stays CUDA-free: env only, no torch, no `nvidia-smi`. NOT checked: an index past the machine's
 device count, and `cuda:N` past the visible list. The check lives in the LAUNCHER, so it covers a pinned child (whose trainer
 has no check) only when the launcher process itself runs this code. Gate: `cuda_visibility_gate_test.py`.
+
+🚨 **THE GPU-FAULT PREFLIGHT (2026-11-28).** A launch whose device RESOLVES to CUDA (`desktop_gpu.resolve_device`) is
+refused with the launcher's own exit **10** (`LAUNCHER_GPU_FAULT`, not `FATAL_CONFIG`) while `utils.gpu_health` says FAULT
+or the durable GPU-fault marker stands (`main/launcher/gpu_fault_gate.py`; asked in `_prepare_session` right after the
+CUDA-visibility question, before the pin, worktree and run dir). `--dry-run` prints the same verdict (`gpu health :` line,
+7g') and fails. UNKNOWN (no readable source) is a warning, never a refusal. The same launch arms the supervisor's
+`GpuWatch` (the in-flight half: [`crashes_and_exit_codes.md`](crashes_and_exit_codes.md) row 10). The probe runs
+`nvidia-smi -q` and `journalctl -k`, bounded; under pytest it is sealed (UNKNOWN) unless a test injects one. No opt-out:
+clearing the marker is the operator's step (`designs/ops/TRAINING_RUN_SOP.md` § GPU fault). Gate: `gpu_fault_exit_test.py`.
 
 🚨 **THE INHERITED-NICE PREFLIGHT (2026-11-10).** A waiter armed under the agent-CPU prefix (`nice -n 19`) would have passed
 nice 19 to every GPU training launch: `_apply_nice` only moves the launcher's nice TOWARD `DEFAULT_NICE` (10) and an

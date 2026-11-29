@@ -22,7 +22,8 @@ import threading
 import time
 from dataclasses import dataclass
 
-from main.exit_codes import CUDA_LEAK_RESTART_CAP, LAUNCHER_UNSAVED_STOP, TrainExitCode, exit_code_for
+from main.exit_codes import (CUDA_LEAK_RESTART_CAP, LAUNCHER_CHILD_UNREAPABLE, LAUNCHER_GPU_FAULT,
+                              LAUNCHER_UNSAVED_STOP, TrainExitCode, exit_code_for)
 from main.launcher.checkpoint import (
     saved_by_stop,
     find_latest_checkpoint,
@@ -321,6 +322,7 @@ class _SessionCtx:
     interval_seconds: float
     grace_seconds: float
     pin: bool
+    gpu_watch: object = None   # a `gpu_fault_gate.GpuWatch` for a CUDA launch, else None (no GPU-fault watch)
 
 
 def _prepare_session(
@@ -402,6 +404,19 @@ def _prepare_session(
     if _cuda.refused:
         print(f"[launcher] ERROR: {_cuda.reason}", file=sys.stderr)
         sys.exit(int(TrainExitCode.FATAL_CONFIG))
+
+    # THE GPU-FAULT PREFLIGHT (`gpu_fault_gate`, 2026-11-28): a CUDA launch onto a card `utils.gpu_health` calls faulted,
+    # or while the durable GPU-fault marker stands, is refused with the launcher's own LAUNCHER_GPU_FAULT (10), not
+    # FATAL_CONFIG: a chain must tell a sick card from a bad argv. The same launch gets the supervisor's GpuWatch.
+    from main.launcher import gpu_fault_gate
+    _gpu = gpu_fault_gate.verdict_for_launch(_peek(child_args, "--device"), debug="--debug" in child_args)
+    for _l in _gpu.lines():
+        state.add_event(_l)
+    if _gpu.refused:
+        for _l in _gpu.lines():
+            print(f"[launcher] ERROR: {_l}", file=sys.stderr)
+        sys.exit(LAUNCHER_GPU_FAULT)
+    gpu_watch = gpu_fault_gate.GpuWatch() if _gpu.applies else None
 
     # THE DISK-SPACE PREFLIGHT (`utils.disk_guard`): the same verdict the trainer reaches at its own
     # startup and `--dry-run` prints, asked HERE — before the pin, the worktree, the run dir — so it also
@@ -631,6 +646,7 @@ def _prepare_session(
         interval_seconds=interval_seconds,
         grace_seconds=grace_seconds,
         pin=pin,
+        gpu_watch=gpu_watch,
     )
 
 
@@ -746,7 +762,19 @@ def _supervise(
                     os.kill(proc.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
-                flags.sigkill_sent = True
+                flags.mark_sigkill()
+
+            # THE GPU-FAULT WATCH (`gpu_fault_gate`): the probe every few minutes. A FAULT SIGKILLs the child (a SIGTERM
+            # would ask it for one more save off the faulted card) and the launcher exits 10 once it is reaped.
+            if ctx.gpu_watch is not None and flags.gpu_fault is None and ctx.gpu_watch.due():
+                _gpu_fault_check(ctx, state, flags, proc, run_dir, "periodic check while the child runs")
+
+            # THE REAP BOUND: a child still alive this long after its SIGKILL is stuck in the kernel (a GPU driver
+            # teardown, 2026-11-28): stop waiting on it, leave the PID behind, and say so.
+            if flags.sigkill_sent and now - flags.sigkill_at >= _gpu_unreapable_after():
+                if window_req is not None:
+                    window.abandon(window_req, "the child cannot be reaped")
+                return _unreapable_child(ctx, state, flags, proc, proc_box, run_dir)
 
             # T46: a GPU window whose trigger epoch has come pauses the run exactly as a quit stops it
             # (SIGTERM → the child saves at its next safe point and exits INTERRUPTED); the launcher stays.
@@ -793,6 +821,15 @@ def _supervise(
 
         rc = proc.returncode
 
+        # Every child exit (a crash, an interval restart, a window pause, a quit, the end) asks the GPU-fault probe
+        # first: no restart is ever spawned onto a card it calls faulted.
+        if ctx.gpu_watch is not None and flags.gpu_fault is None:
+            _gpu_fault_check(ctx, state, flags, None, run_dir, f"after the child exited {rc}")
+        if flags.gpu_fault is not None:
+            if window_req is not None:
+                window.abandon(window_req, "a GPU fault")
+            return _gpu_fault_stop(state, flags, run_dir, rc)
+
         if window_req is not None and (rc == TrainExitCode.COMPLETE or flags.quit_requested):
             window.abandon(window_req, "the run completed before the pause" if rc == TrainExitCode.COMPLETE
                            else "the launcher is quitting")
@@ -836,6 +873,10 @@ def _supervise(
                 _tick()
                 return code
             window_resumed = True
+            if ctx.gpu_watch is not None:      # the guest had the card: ask again before the restart lands on it
+                _gpu_fault_check(ctx, state, flags, None, run_dir, "after the GPU window's guest")
+                if flags.gpu_fault is not None:
+                    return _gpu_fault_stop(state, flags, run_dir, rc)
 
         # K6's CUDA memory trend STOPPED the child (`CudaMemoryLeakError`): it checkpointed
         # (`final_model_exception.zip`) before exiting, and a fresh process clears a leak, so RESTART
@@ -987,6 +1028,65 @@ def _supervise(
                 f"(inherited from the run's model_config.json)")
         state.restart_count += 1
         state.view_mode = "dashboard"
+
+
+def _gpu_unreapable_after() -> float:
+    from main.launcher.gpu_fault_gate import UNREAPABLE_AFTER_S
+    return UNREAPABLE_AFTER_S
+
+
+def _gpu_fault_check(ctx: _SessionCtx, state: LauncherState, flags: _PollFlags, proc, run_dir: str,
+                     cause: str) -> None:
+    """Ask the probe; on a FAULT write the marker, show the banner, and SIGKILL a live ``proc``."""
+    from main.launcher.gpu_fault_gate import record_fault
+    report = ctx.gpu_watch.check()
+    if not report.fault:
+        return
+    flags.gpu_fault = record_fault(report, cause=cause, run_dir=run_dir,
+                                   child_pid=None if proc is None else proc.pid)
+    for line in flags.gpu_fault:
+        state.add_event(line)
+    if proc is not None and not flags.sigkill_sent:
+        state.add_event(f"💀 GPU fault — SIGKILL child PID {proc.pid} (no save off a faulted card)")
+        try:
+            os.kill(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        flags.mark_sigkill()
+
+
+def _print_banner(lines: list) -> None:
+    print("\n" + "\n".join(lines), file=sys.stderr, flush=True)
+
+
+def _gpu_fault_stop(state: LauncherState, flags: _PollFlags, run_dir: str, rc: int) -> int:
+    state.crash_count += 1
+    err_path = _save_crash_log(run_dir, state, rc)
+    saved = f" — saved {os.path.join('crashes', os.path.basename(err_path))}" if err_path else ""
+    state.add_event(f"🛑 GPU FAULT — the child exited {rc}; will NOT restart{saved} — launcher exit "
+                    f"{LAUNCHER_GPU_FAULT}")
+    atexit.register(_print_crash_log, state.snapshot().log_lines)
+    atexit.register(_print_banner, list(flags.gpu_fault))   # LIFO: the banner prints first
+    time.sleep(2)
+    return LAUNCHER_GPU_FAULT
+
+
+def _unreapable_child(ctx: _SessionCtx, state: LauncherState, flags: _PollFlags, proc, proc_box: "list | None",
+                      run_dir: str) -> int:
+    """The child survived its SIGKILL past the reap bound: exit without it (10 on a GPU fault, else 11)."""
+    if ctx.gpu_watch is not None and flags.gpu_fault is None:
+        _gpu_fault_check(ctx, state, flags, None, run_dir, "the child did not die after SIGKILL")
+    code = LAUNCHER_GPU_FAULT if flags.gpu_fault is not None else LAUNCHER_CHILD_UNREAPABLE
+    lines = [f"🛑 Child PID {proc.pid} is still alive {_gpu_unreapable_after():.0f}s after SIGKILL — stuck in the "
+             "kernel (a GPU driver teardown, most likely). The launcher will NOT wait on it and will NOT restart; "
+             f"the PID is left behind (a GPU reset or a reboot reaps it) — launcher exit {code}"]
+    for line in lines:
+        state.add_event(line)
+    if proc_box is not None:
+        proc_box[:] = []      # `_reap` must not wait on it again
+    atexit.register(_print_banner, lines + list(flags.gpu_fault or ()))
+    time.sleep(2)
+    return code
 
 
 def _window_should_quit(cmd_q: queue.Queue, shutdown: "threading.Event | None",

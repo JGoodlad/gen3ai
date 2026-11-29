@@ -53,6 +53,9 @@ evidence and tables are in `designs/launcher/` (`README.md` indexes them and hol
   each verdict (`designs/launcher/launch_guards.md`).
 - **A new non-recoverable error class goes through `exit_codes.exit_code_for`**, never a bare
   `sys.exit`.
+- 🚨 **No restart is spawned onto a card `utils.gpu_health` calls FAULT**: `_supervise` probes after EVERY child exit
+  (and a window's guest) before any restart path; a new restart path goes after that check. A FAULT SIGKILLs, never
+  SIGTERMs (no save off a faulted card), and no wait on a SIGKILLed child is unbounded (exit 10 / 11, `gpu_fault_gate`).
 - **A stop the launcher started is "saved" only by one predicate** (`run._unsaved_reason`): the child
   ended `INTERRUPTED`, logged no FATAL and left a checkpoint newer than the SIGTERM
   (`checkpoint.saved_by_stop`, the GPU window's rule). Else a quit, or a restart whose child FATALs in
