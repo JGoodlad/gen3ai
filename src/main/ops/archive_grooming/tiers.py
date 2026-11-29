@@ -655,7 +655,7 @@ def resolve_final_model(run_dir: str) -> dict:
 
 
 def tier4_keep_set(run_dir: str, resolved_rel: str, latest_pin: "str | None",
-                   pinned_files: "Iterable[str]") -> "dict[str, str]":
+                   pinned_files: "Iterable[str]", named_keep: "dict[str, str] | None" = None) -> "dict[str, str]":
     """Run-relative paths tier 4 keeps, each with its reason.  The keep-list IS the
     policy — everything not named here is deleted."""
     keep: dict[str, str] = {}
@@ -698,6 +698,10 @@ def tier4_keep_set(run_dir: str, resolved_rel: str, latest_pin: "str | None",
             if os.path.isfile(os.path.join(run_dir, cand)):
                 keep.setdefault(cand, "another run's model graph resolved to this file")
                 break
+    # what a record NAMES (``named_refs``: a checkpoint, or the whole pool as ``snapshots``)
+    for rel, why in sorted((named_keep or {}).items()):
+        if os.path.exists(os.path.join(run_dir, rel)):
+            keep.setdefault(rel, why)
     # A NAMED baseline's file, at tier 4 as at every other tier. Belt to
     # `assert_safe_tiered`'s braces: naming it in the keep-list means the plan is built
     # around it, rather than built and then refused.
@@ -709,7 +713,7 @@ def tier4_keep_set(run_dir: str, resolved_rel: str, latest_pin: "str | None",
 
 
 def plan_tier4(run_dir: str, latest_pin: "str | None",
-               pinned_files: "Iterable[str]") -> dict:
+               pinned_files: "Iterable[str]", named_keep: "dict[str, str] | None" = None) -> dict:
     """The aggressive plan: everything not on the keep-list, deleted.
 
     Raises :class:`TieredRefusal` when no final model resolves — a run whose one
@@ -720,7 +724,7 @@ def plan_tier4(run_dir: str, latest_pin: "str | None",
         raise TieredRefusal(
             f"no final model resolves for {run_dir}: {resolved['error']}")
 
-    keep = tier4_keep_set(run_dir, resolved["rel"], latest_pin, pinned_files)
+    keep = tier4_keep_set(run_dir, resolved["rel"], latest_pin, pinned_files, named_keep)
     keep_tops = {k.split(os.sep)[0] for k in keep}
 
     delete: list[str] = []

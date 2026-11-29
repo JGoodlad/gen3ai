@@ -47,13 +47,26 @@ X35 batch 1 thins each FINISHED arm to its 10M nodes + final as it ends (the lau
 
 ```bash
 cd /home/goodlad/dev/gen3ai && export PYTHONPATH=$PWD/src && CUDA_VISIBLE_DEVICES="" \
-  python -m main.ops.archive_grooming.dryrun --thin-run <run> [--apply]
+  python -m main.ops.archive_grooming.dryrun --thin-run <run> [--drop-snapshots] [--apply]
 ```
 
-- **Kept:** every `checkpoint_N_steps.zip` that is the first checkpoint at or past a multiple of 10M (`--node-step`; `--nodes-from absolute` is the default, `fork` counts from the fork step's 1M bucket; the fork start is the parent's node, never the run's), the newest checkpoint zip (the final), the `latest.txt` pin, and every file a `reference_population_*.json` or `x35_pool_*.json` names; EVERY `checkpoint_*.json` sidecar, `final_model*.zip`, TensorBoard, jsonl, eval traces, snapshots and readout artifacts (only `checkpoints/*.zip` is ever a candidate). A node with no checkpoint within half a median spacing of it is printed as a FINDING, never guessed.
-- **Refused (exit 3, nothing read further):** a run a launcher / trainer process names, a live pid in `~/.claude/jobs/*/<run>.pid` (or `--pid-file`), a process whose cwd or open fd is inside the run dir, `rb_x26_*` / `rb_x34*` / `rb_toy_ent_*`, any run `designs/baselines.json` mentions, a run with no `final_model*.zip` (`--allow-no-final`), and an unreadable registry or reference file (fail closed).
-- **Dry run by default.** `--apply` re-checks each path with `_assert_safe` (no symlinks, zips only), sha256-hashes every kept file and `final_model*.zip` before and after, exits 4 on any mismatch, and writes the log to `--log-dir` (default `~/gen3ai_archive/retention_thin/`).
-- Tests (they fail on revert): `thin_run_test.py` (each refusal, the sidecars, the node selection, the protected references, the apply).
+- **Kept:** every `checkpoint_N_steps.zip` that is the first checkpoint at or past a multiple of 10M (`--node-step`; `--nodes-from absolute` is the default, `fork` counts from the fork step's 1M bucket; the fork start is the parent's node, never the run's), the newest checkpoint zip (the final), the `latest.txt` pin, every file a `reference_population_*.json` or `x35_pool_*.json` names, and every checkpoint a record NAMES (the next section); EVERY `checkpoint_*.json` sidecar, `final_model*.zip`, TensorBoard, jsonl, eval traces and readout artifacts (only `checkpoints/*.zip`, and with `--drop-snapshots` the `snapshots/` pool, are ever candidates). A node with no checkpoint within half a median spacing of it is printed as a FINDING, never guessed.
+- **`--drop-snapshots`** drops the run's `snapshots/` pool WHOLE under the tiered planner's rule (§5): it stays when a run forks this one, a script names the run (a committed script, or one under the scan's home roots: chain and job scripts), a record names the pool (`<run>/snapshots…`, or a `snapshot_N.zip` token tied to the run's family), or the baseline registry names a file in it. Code: `src/main/ops/archive_grooming/per_run.py`.
+- **Bytes are counted by ALLOCATION**, hardlink-aware (`per_run.allocated_freed`): a checkpoint zip is often hardlinked to a snapshot or `final_model.zip`, so an inode frees its blocks only when every one of its names is deleted. The dry run prints both the by-name size and the freed allocation; the 2026-11-28 reclaim found the by-name figure overstated F22's yield by 33.5 GiB of 197.3 (its F1).
+- **Refused (exit 3, nothing read further):** a run a launcher / trainer process names, a live pid in `~/.claude/jobs/*/<run>.pid` (or `--pid-file`), a process whose cwd or open fd is inside the run dir, `rb_x26_*` / `rb_x34*` / `rb_toy_ent_*`, any run `designs/baselines.json` mentions, a run with no `final_model*.zip` (`--allow-no-final`), an unreadable registry or reference file, and a named-checkpoint scan that cannot run (all fail closed).
+- **Dry run by default.** It lists every protected checkpoint with the references that protected it. `--apply` re-checks each path with `_assert_safe` (no symlinks, zips only) and refuses a plan built without the named-checkpoint scan or deleting a named file (`_assert_named_kept`); a pool drop passes `tiers.assert_safe_tiered`. It sha256-hashes every kept file and `final_model*.zip` before and after, exits 4 on any mismatch, and writes the log (with the freed allocation and the named protections) to `--log-dir` (default `~/gen3ai_archive/retention_thin/`).
+- Tests (they fail on revert): `thin_run_test.py` (each refusal, the sidecars, the node selection, the protected references, the apply) and `named_refs_test.py` (the protections, the refusals, the hardlink accounting, the pool rule).
+
+### Named-checkpoint protection (every thinning path, added 2026-11-28)
+
+**A checkpoint a record names is never thinned**, by `--thin-run`, `--policy standing` or `--policy tiered`. There is no switch to turn it off. On 2026-11-28 an owner-approved thinning of 81 finished runs used `--thin-run`, which then kept only the nodes, the final, the pin and the X35 references; the cited checkpoints survived only because the executor built `--protect` sets by hand. Code: `src/main/ops/archive_grooming/named_refs.py`.
+
+- **Read, in full and in sorted order:** every committed text file (`git ls-files`: registrations, read specs, the WHOLE ledger, `designs/baselines.json`, `src/` fixtures, scripts; minus `tiers.is_bookkeeping`, the tool's own source, tests and census reports), `~/gen3ai_archive/*chain*.sh`, all of `~/.claude/jobs/` and `~/.cache/gen3ai/handoffs/` (`--refs-home` relocates the home), and every other run's `metadata.json` / `model_config.json`. About 40,000 files (826 MiB) in about 10 s, measured 2026-11-28.
+- **A checkpoint `checkpoint_N_steps.zip` of run R is protected by** (1) a path naming it under R (`R/…checkpoint_N_steps…`, R a whole name); (2) the token `checkpoint_N_steps` tied to R's FAMILY (R minus its trailing seed digits): anywhere in a file of at most 100,000 characters that mentions the family, within 5 lines of a mention in a larger file, or in the same `#` section of a larger Markdown file. That catches brace ranges and seed tables, which a whole-name match misses; (3) another run's lineage or `original_command` resolving to it.
+- **A trainer's report about its own pool or disk is not a reference**: `[SELFPLAY] Snapshot promoted` / `pool snapshot loaded` and the launcher's `disk space  :` probe lines are skipped. Read as references, those lines in the runs' own launcher logs would have kept nearly every checkpoint of every run with a log under `~/.claude/jobs/`.
+- **A mention of `R/checkpoints/` as a directory or a glob protects no file.** The dry run lists it as a note.
+- **Fail CLOSED.** Each of these refuses (exit 3) and nothing is planned: a missing or unreadable root, an unreadable file or directory, a failing `git ls-files`, an unparseable run sidecar, or a scan past its 1,800 s budget. A symlink is never followed and a file that vanishes mid-scan is skipped; the dry run counts both.
+- **Checked against the 2026-11-28 thinning** (read-only, current state): over the 81 runs' pre-thin checkpoint names it protects 128 files, and none of them is gone. The executor's hand-built sets covered every one. The executor also kept 102 more that this protection would not keep: 101 in Q5-N / Q6-N and 1 in `rb_es_prod_s2002`, each named only by the trainer self-report lines above.
 
 The run archive is the one thing in this project that is never reproducible. A checkpoint is a
 weight file that no amount of compute re-derives, because the run that produced it consumed dice,
@@ -243,8 +256,10 @@ A self-play pool is **kept only** when:
 - **a committed script names the run** (the conservative reading of "referenced as a
   `--stable-opponents` / `--exploiter` / pool source by a committed script").
 
+A pool a record NAMES (the named-checkpoint protection, §0) is kept as well, at tier 4 too.
 Otherwise `snapshots/` goes **whole**. Every run's decision, with its one-sentence reason, is in the
-report's *Every pool decision, per run* table.
+report's *Every pool decision, per run* table. For ONE run, `--thin-run <run> --drop-snapshots` (§0) applies
+the same rule.
 
 Measured: **26 pools KEPT (12.96 GB) · 50 FREED (19.09 GB)**; 35 runs have no pool; 107 are tier 0
 and exempt.
@@ -339,7 +354,11 @@ targets are still the ones you mean.
 - Both are re-checked **at execution time**, under the rules of the tier that produced the plan,
   never a weaker set.
 - **The named-path VETO is shared by both policies** — a committed file or the ledger naming an
-  exact path a plan would delete drops that run from the deletion set entirely.
+  exact path a plan would delete drops that run from the deletion set entirely. A file the named-checkpoint
+  protection kept still counts for the veto, so the protection never narrows it.
+- **The named-checkpoint protection** (§0) keeps every named checkpoint at every tier (tier 4 too), and a named
+  pool. `apply_plan` refuses a census built without the scan, and refuses any deletion that is, or holds, a named
+  file.
 - **Symlinked run dirs are held out by default** in both policies; a deletion "in `models/`" would
   otherwise land physically under `.claude/worktrees/`.
 - **Tests** (all in `src/main/ops/archive_grooming/`, so the routine gate runs them): `dryrun_test.py` (the standing policy) and

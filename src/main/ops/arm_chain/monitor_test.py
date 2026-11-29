@@ -22,6 +22,7 @@ import pytest
 from main.ops.arm_chain import chain as C
 from main.ops.arm_chain import monitor
 from main.ops.arm_chain.armend import THIN_PLANNER
+from main.ops.archive_grooming.named_refs import HOME_ROOTS
 from main.ops.arm_chain.chain_test import FakeShipper, deps, runner_for, world_then_wait
 from main.ops.arm_chain.live import LiveRun
 from main.ops.arm_chain.testing_fakes import World
@@ -127,8 +128,11 @@ def test_the_10_27_incident_a_running_monitor_never_blocks_the_arm_ends_thin(w):
         with open(status, "a") as f:                                        # a pass that began after ENDED was saved
             f.write("[t9] ARMCHAIN[t]: HOLD: sync marker\n")
         out.wait("HOLD: sync marker")
-        dry = subprocess.run([sys.executable, "-m", THIN_PLANNER, "--thin-run", RUN, "--models-dir", w.models],
-                             cwd=w.root, env=env, capture_output=True, text=True, timeout=300)
+        home = os.path.join(w.root, "refs_home")         # the named-checkpoint scan reads a home of its own, empty
+        for rel, _glob in HOME_ROOTS:
+            os.makedirs(os.path.join(home, rel), exist_ok=True)
+        dry = subprocess.run([sys.executable, "-m", THIN_PLANNER, "--thin-run", RUN, "--models-dir", w.models,
+                              "--refs-home", home], cwd=w.root, env=env, capture_output=True, text=True, timeout=300)
         assert dry.returncode == 0 and "NOTHING WAS DELETED" in dry.stdout, dry.stdout + dry.stderr
         assert _fds_into(mon.pid, rd) == [], got
         assert mon.poll() is None, "the monitor must keep running beside the thin"

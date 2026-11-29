@@ -54,7 +54,8 @@ Run:
         --policy tiered --apply
 
     # ONE finished run, the X35 F22 rule (10M nodes + final); see models_retention_policy.md §0
-    python -m main.ops.archive_grooming.dryrun --thin-run <run> [--apply]
+    python -m main.ops.archive_grooming.dryrun --thin-run <run> [--drop-snapshots] [--apply]
+    # every path keeps what a record NAMES: named_refs.py (fail closed)
 
 (in a linked worktree, first: export PYTHONPATH=$PYTHONPATH:src)
 """
@@ -73,7 +74,7 @@ import sys
 import time
 from typing import Any, Iterable
 
-from main.ops.archive_grooming import tiers
+from main.ops.archive_grooming import named_refs, per_run, tiers
 from main.prober.groom import groom_run
 from utils.paths import repo_path
 
@@ -168,12 +169,14 @@ def plan_checkpoints(
     latest_pin: "str | None" = None,
     pinned_files: "Iterable[str] | None" = None,
     every: int = CHECKPOINT_EVERY,
+    named: "dict[str, str] | None" = None,
 ) -> "tuple[dict[str, str], list[str]]":
     """Split ``checkpoints/`` filenames into keep-with-reason and delete.
 
     ``names`` are bare filenames.  ``latest_pin`` is ``latest.txt``'s content (a
     run-relative path).  ``pinned_files`` are bare filenames another run's
-    lineage resolved to.
+    lineage resolved to.  ``named`` maps bare filenames to the reason a record NAMES them
+    (``named_refs.checkpoint_protection``): each is kept.
 
     🚨 **EVERY ``checkpoint_N_steps.json`` SIDECAR IS KEPT, whatever happens to its
     ``.zip``** (found 2026-10-19: this planner used to drop a sidecar with its zip,
@@ -223,6 +226,11 @@ def plan_checkpoints(
         s = checkpoint_step(os.path.basename(fname))
         if s is not None and s in step_set:
             note(s, "referenced by another run's lineage")
+
+    for fname, why in sorted((named or {}).items()):
+        s = checkpoint_step(fname)
+        if s is not None and s in step_set:
+            note(s, why)
 
     keep: dict[str, str] = {}
     delete: list[str] = []
@@ -548,8 +556,13 @@ def _empty_plan() -> dict:
 
 def build_census(models_dir: str, repo_root: str, recent_days: int = RECENT_DAYS,
                  ledger_tail_lines: int = 1000,
-                 follow_symlinked_runs: bool = False) -> dict:
+                 follow_symlinked_runs: bool = False, refs_home: "str | None" = None,
+                 named_scan: "dict | None" = None) -> dict:
+    """The standing policy. ``named_scan`` (``named_refs.scan``, run here unless given) protects every checkpoint a
+    record names; a scan that cannot run raises ``named_refs.ScanFailed`` and nothing is planned."""
     names = discover_runs(models_dir)
+    scan = named_scan if named_scan is not None else named_refs.scan(
+        names, repo_root=repo_root, models_dir=models_dir, home=refs_home)
     runs = {n: scan_run(models_dir, n) for n in names}
 
     live = live_run_dirs(models_dir)
@@ -634,8 +647,9 @@ def build_census(models_dir: str, repo_root: str, recent_days: int = RECENT_DAYS
 
         run_dir = r["run_dir"]
         ck_dir = os.path.join(run_dir, "checkpoints")
+        named = named_refs.checkpoint_protection(scan, n, r["checkpoint_names"])
         keep, delete = plan_checkpoints(
-            r["checkpoint_names"], r["latest_pin"], pinned_by_run.get(n, set()))
+            r["checkpoint_names"], r["latest_pin"], pinned_by_run.get(n, set()), named=named)
         del_paths = [os.path.join("checkpoints", d) for d in delete]
         freed = 0
         for d in delete:
@@ -657,15 +671,9 @@ def build_census(models_dir: str, repo_root: str, recent_days: int = RECENT_DAYS
         all_rel = del_paths + trace_paths
         _assert_safe(run_dir, [os.path.join(run_dir, p) for p in all_rel])
 
-        # a committed file / the ledger naming one of these exact paths vetoes the run
-        named = refs["named_paths"].get(n, set())
-        collisions = sorted(
-            p for p in all_rel
-            if any(nm == p or nm.startswith(p + "/")
-                   or p.startswith(nm.rstrip("/") + "/")
-                   or os.path.basename(nm) == os.path.basename(p)
-                   for nm in named)
-        )
+        # a committed file / the ledger naming one of these exact paths vetoes the run; a file only the
+        # named-checkpoint protection kept still counts, so that protection never narrows the veto
+        collisions = _named_path_collisions(n, all_rel + _rescued(keep, "checkpoints"), refs)
         if collisions:
             excluded_by_named_file.append({
                 "run": n,
@@ -689,6 +697,7 @@ def build_census(models_dir: str, repo_root: str, recent_days: int = RECENT_DAYS
             "checkpoints_deleted": len(delete),
             "trace_steps_deleted": len(tr["removed_steps"]),
             "snapshots_dropped": len(tr["dropped_snapshots"]),
+            "named_protected": {os.path.join("checkpoints", k): v for k, v in named.items()},
         }
 
     # REVIEW FLAG — a CLOSED run the ledger names somewhere OUTSIDE its tail.  The
@@ -725,6 +734,7 @@ def build_census(models_dir: str, repo_root: str, recent_days: int = RECENT_DAYS
         "models_dir": os.path.abspath(models_dir),
         "repo_root": os.path.abspath(repo_root),
         "applied": False,
+        "named_scan": _scan_summary(scan),
         "policy": {
             "keep_trace_steps": KEEP_TRACE_STEPS,
             "keep_snapshots": KEEP_SNAPSHOTS,
@@ -771,6 +781,16 @@ def build_census(models_dir: str, repo_root: str, recent_days: int = RECENT_DAYS
 # ------------------------------------------------------- the TIERED census ----
 
 
+def _rescued(keep: "dict[str, str]", subdir: str) -> "list[str]":
+    """Run-relative paths kept ONLY because a record names them (their keep reason starts with the NAMED one)."""
+    pre = named_refs.NAMED_BY_PREFIX
+    return sorted((k if subdir == "" else os.path.join(subdir, k)) for k, v in keep.items() if v.startswith(pre))
+
+
+def _scan_summary(scan: dict) -> dict:
+    return {"ok": bool(scan.get("ok")), "summary": named_refs.describe(scan), "roots": scan.get("roots", [])}
+
+
 def _named_path_collisions(name: str, all_rel: "list[str]", refs: dict) -> "list[str]":
     """Exact paths a committed file / the ledger names that this plan would delete.
 
@@ -787,12 +807,13 @@ def _named_path_collisions(name: str, all_rel: "list[str]", refs: dict) -> "list
     )
 
 
-def _standing_style_plan(r: dict, every: int, pinned: "set[str]") -> "tuple[list, dict, int, dict]":
+def _standing_style_plan(r: dict, every: int, pinned: "set[str]",
+                         named: "dict[str, str] | None" = None) -> "tuple[list, dict, int, dict]":
     """`checkpoints/` at the given stride + `eval_traces/` at the standing 3/1."""
     run_dir = r["run_dir"]
     ck_dir = os.path.join(run_dir, "checkpoints")
     keep, delete = plan_checkpoints(r["checkpoint_names"], r["latest_pin"], pinned,
-                                    every=every)
+                                    every=every, named=named)
     del_paths = [os.path.join("checkpoints", d) for d in delete]
     freed = 0
     for d in delete:
@@ -815,8 +836,12 @@ def _standing_style_plan(r: dict, every: int, pinned: "set[str]") -> "tuple[list
 def build_census_tiered(models_dir: str, repo_root: str,
                         recent_days: int = RECENT_DAYS,
                         ledger_tail_lines: int = tiers.TIERED_LEDGER_TAIL_LINES,
-                        follow_symlinked_runs: bool = False) -> dict:
+                        follow_symlinked_runs: bool = False, refs_home: "str | None" = None,
+                        named_scan: "dict | None" = None) -> dict:
     """The tiered policy.  The standing :func:`build_census` is untouched by it.
+
+    The named-checkpoint protection (``named_refs``) is the standing policy's: a named checkpoint is kept at every
+    tier, and a pool a record names is kept (tier 4 included). A scan that cannot run raises ``named_refs.ScanFailed``.
 
     Discovery, the reference index, the symlink hold-out and the named-path veto
     are the SAME code the standing policy runs — only the grading and the per-tier
@@ -824,6 +849,8 @@ def build_census_tiered(models_dir: str, repo_root: str,
     deliberate one.
     """
     names = discover_runs(models_dir)
+    scan = named_scan if named_scan is not None else named_refs.scan(
+        names, repo_root=repo_root, models_dir=models_dir, home=refs_home)
     runs = {n: scan_run(models_dir, n) for n in names}
     live = live_run_dirs(models_dir)
     refs = build_reference_index(repo_root, names, ledger_tail_lines)
@@ -854,10 +881,21 @@ def build_census_tiered(models_dir: str, repo_root: str,
 
         pinned = graph["pinned_files"].get(n, set())
         snap_keep, snap_reason = tiers.snapshots_verdict(n, graph, refs)
+        named = named_refs.checkpoint_protection(scan, n, r["checkpoint_names"])
+        named_rel = {os.path.join("checkpoints", k): v for k, v in named.items()}
+        pool_dir = os.path.join(r["run_dir"], tiers.SNAPSHOT_DIR)
+        pool_why = named_refs.pool_protection(scan, n, os.listdir(pool_dir) if os.path.isdir(pool_dir) else [])
+        if pool_why and not snap_keep:
+            snap_keep, snap_reason = True, f"KEPT — {pool_why}"
 
         if r["tier"] == 4:
+            root_named = named_refs.checkpoint_protection(
+                scan, n, [e for e in os.listdir(r["run_dir"]) if os.path.isfile(os.path.join(r["run_dir"], e))])
+            named_rel.update(root_named)
+            if pool_why:
+                named_rel[tiers.SNAPSHOT_DIR] = pool_why
             try:
-                p4 = tiers.plan_tier4(r["run_dir"], r["latest_pin"], pinned)
+                p4 = tiers.plan_tier4(r["run_dir"], r["latest_pin"], pinned, named_rel)
             except tiers.TieredRefusal as exc:
                 refusals.append({"run": n, "reason": str(exc)})
                 r["plan"]["skipped"] = f"tier 4 REFUSED — {exc}"
@@ -865,15 +903,20 @@ def build_census_tiered(models_dir: str, repo_root: str,
                 continue
             tiers.assert_safe_tiered(r["run_dir"], p4["delete"], p4["keep"])
             all_rel, keep, freed = p4["delete"], p4["keep"], p4["bytes_freed"]
-            snap = tiers.plan_snapshots(r["run_dir"], keep=False,
-                                        keep_reason="tier 4 — the whole run is "
-                                                    "reduced to its record + final model")
-            snap["action"] = "delete" if snap["n_snapshots"] or snap["bytes"] else "absent"
+            if pool_why:
+                snap = tiers.plan_snapshots(r["run_dir"], keep=True, keep_reason=f"KEPT — {pool_why}")
+            else:
+                snap = tiers.plan_snapshots(r["run_dir"], keep=False,
+                                            keep_reason="tier 4 — the whole run is "
+                                                        "reduced to its record + final model")
+                snap["action"] = "delete" if snap["n_snapshots"] or snap["bytes"] else "absent"
             resolved = p4["resolved"]
+            rescued = _rescued(keep, "")
         else:
             every = (tiers.TIER3_CHECKPOINT_EVERY if r["tier"] == 3
                      else CHECKPOINT_EVERY)
-            all_rel, keep, freed, _tr = _standing_style_plan(r, every, pinned)
+            all_rel, keep, freed, _tr = _standing_style_plan(r, every, pinned, named)
+            rescued = _rescued(keep, "checkpoints")
             _assert_safe(r["run_dir"],
                          [os.path.join(r["run_dir"], p) for p in all_rel])
             snap = tiers.plan_snapshots(r["run_dir"], snap_keep, snap_reason)
@@ -882,7 +925,7 @@ def build_census_tiered(models_dir: str, repo_root: str,
                 freed += snap["bytes"]
             resolved = None
 
-        collisions = _named_path_collisions(n, all_rel, refs)
+        collisions = _named_path_collisions(n, all_rel + rescued, refs)
         if collisions:
             excluded_by_named_file.append({
                 "run": n, "collisions": collisions[:20],
@@ -912,6 +955,7 @@ def build_census_tiered(models_dir: str, repo_root: str,
                                        if p.startswith("eval_traces")),
             "snapshots_dropped": snap["n_snapshots"] if snap["action"] == "delete" else 0,
             "snapshots": snap,
+            "named_protected": named_rel,
         }
         if resolved is not None:
             r["plan"]["resolved"] = resolved
@@ -948,6 +992,7 @@ def build_census_tiered(models_dir: str, repo_root: str,
         "models_dir": os.path.abspath(models_dir),
         "repo_root": os.path.abspath(repo_root),
         "applied": False,
+        "named_scan": _scan_summary(scan),
         "policy_name": "tiered",
         "policy": {
             "keep_trace_steps": KEEP_TRACE_STEPS,
@@ -1237,12 +1282,18 @@ def apply_plan(census: dict) -> dict:
     removed: list[str] = []
     errors: list[str] = []
     freed = 0
+    if not (census.get("named_scan") or {}).get("ok"):
+        raise UnsafeDeletion("the census was built without the named-checkpoint scan — nothing deleted")
     for n, r in census["runs"].items():
         run_dir = r["run_dir"]
         rels = r["plan"]["delete"]
         if not rels:
             continue
         _assert_not_held(run_dir)
+        for prot in sorted(r["plan"].get("named_protected") or {}):
+            for rel in rels:
+                if rel == prot or prot.startswith(rel.rstrip("/") + "/"):
+                    raise UnsafeDeletion(f"{n}/{rel} is or holds the NAMED {prot} — nothing deleted")
         # RE-CHECK at execution time, under the rules of the tier that produced the
         # plan — never under a weaker set.  Tier 4 reaches outside the two touchable
         # subdirs by design, so it is guarded positively by its own keep-list; every
@@ -1511,8 +1562,12 @@ def thin_nodes(steps: "list[int]", fork_step: int, *, step: int = THIN_NODE_STEP
 
 
 def plan_thin_run(run_dir: str, protected: "set[str]", *, step: int = THIN_NODE_STEP,
-                  basis: str = "absolute") -> dict:
-    """The F22 plan for ONE run: ``keep`` (name → reason) and ``delete`` (names), checkpoints/ only."""
+                  basis: str = "absolute", named: "dict[str, str] | None" = None) -> dict:
+    """The F22 plan for ONE run: ``keep`` (name → reason) and ``delete`` (names), checkpoints/ only.
+
+    ``named`` (zip name → reason) is the named-checkpoint protection (``named_refs.checkpoint_protection``); a plan
+    built without it carries ``named_scan_ok: False`` and :func:`apply_thin_run` refuses it."""
+    named = dict(named) if named is not None else None
     ck_dir = os.path.join(run_dir, "checkpoints")
     names = sorted(os.listdir(ck_dir))
     zips = {n: checkpoint_step(n) for n in names
@@ -1544,6 +1599,8 @@ def plan_thin_run(run_dir: str, protected: "set[str]", *, step: int = THIN_NODE_
             why.append("latest.txt pin")
         if f"{os.path.basename(run_dir.rstrip(os.sep))}/checkpoints/{n}" in protected:
             why.append("protected X35 reference")
+        if named and n in named:
+            why.append(named[n])
         if why:
             keep[n] = ", ".join(why)
         else:
@@ -1551,6 +1608,7 @@ def plan_thin_run(run_dir: str, protected: "set[str]", *, step: int = THIN_NODE_
     return {"run": os.path.basename(run_dir.rstrip(os.sep)), "run_dir": run_dir,
             "fork_step": fork_step, "basis": basis, "node_step": step,
             "keep": keep, "delete": delete, "missing_nodes": missing,
+            "named_scan_ok": named is not None, "named_protected": named or {},
             "bytes_delete": sum(os.path.getsize(os.path.join(ck_dir, n)) for n in delete)}
 
 
@@ -1565,10 +1623,25 @@ def _kept_hashes(run_dir: str, plan: dict) -> "dict[str, str]":
     return out
 
 
+def _assert_named_kept(plan: dict) -> None:
+    """The EXECUTION-TIME re-check of the named-checkpoint protection: a plan built without the scan, or one that would
+    delete a file the scan protects (or the pool it names), deletes nothing."""
+    if not plan.get("named_scan_ok"):
+        raise UnsafeDeletion(f"{plan['run']}: the plan was built without the named-checkpoint scan — refused")
+    hit = sorted(set(plan["delete"]) & set(plan.get("named_protected") or {}))
+    if hit:
+        raise UnsafeDeletion(f"{plan['run']}: the plan deletes NAMED checkpoint(s) {hit[:5]} — refused")
+    snap = plan.get("snapshots") or {}
+    if snap.get("action") == "delete" and str(snap.get("reason", "")).startswith("KEPT"):
+        raise UnsafeDeletion(f"{plan['run']}: the plan drops a pool its own verdict keeps — refused")
+
+
 def apply_thin_run(plan: dict, log_dir: str) -> dict:
-    """Delete the plan's zips, sha-checking every kept file before and after; log to ``log_dir``."""
+    """Delete the plan's zips (and, with ``--drop-snapshots``, its pool), sha-checking every kept file before and after;
+    log to ``log_dir``. ``bytes_freed`` is by allocation (``per_run.allocated_freed``), measured before the delete."""
     run_dir = plan["run_dir"]
     _assert_not_held(run_dir)
+    _assert_named_kept(plan)
     ck_dir = os.path.join(run_dir, "checkpoints")
     paths = [os.path.join(ck_dir, n) for n in plan["delete"]]
     for p in paths:
@@ -1577,26 +1650,101 @@ def apply_thin_run(plan: dict, log_dir: str) -> dict:
         if not p.endswith(".zip"):
             raise UnsafeDeletion(f"{p} is not a checkpoint zip")
     _assert_safe(run_dir, paths)
+    snap = plan.get("snapshots") or {}
+    drop_pool = snap.get("action") == "delete"
+    pool_dir = os.path.join(run_dir, tiers.SNAPSHOT_DIR)
+    if drop_pool:
+        if os.path.islink(pool_dir):
+            raise UnsafeDeletion(f"{pool_dir} is a symlink — refused")
+        keep_rel = [os.path.join("checkpoints", n) for n in plan["keep"]]
+        tiers.assert_safe_tiered(run_dir, [tiers.SNAPSHOT_DIR], keep_rel)
+    pool_files = [os.path.join(d, f) for d, _s, fs in os.walk(pool_dir) for f in fs] if drop_pool else []
+    acct = per_run.allocated_freed(paths + pool_files)
     before = _kept_hashes(run_dir, plan)
-    removed, freed = [], 0
+    removed = []
     for p in paths:
-        freed += os.path.getsize(p)
         os.remove(p)
         removed.append(os.path.basename(p))
+    if drop_pool:
+        shutil.rmtree(pool_dir)
     after = _kept_hashes(run_dir, plan)
     bad = sorted(k for k in before if after.get(k) != before[k])
     leftovers = [n for n in plan["delete"] if os.path.exists(os.path.join(ck_dir, n))]
-    result = {"run": plan["run"], "removed": removed, "bytes_freed": freed,
+    if drop_pool and os.path.exists(pool_dir):
+        leftovers.append(tiers.SNAPSHOT_DIR)
+    result = {"run": plan["run"], "removed": removed, "snapshots_dropped": len(pool_files),
+              "bytes_freed": acct["freed"], "bytes_apparent": acct["apparent"],
               "n_kept_hashed": len(before), "sha_mismatch": bad, "leftovers": leftovers,
               "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "sha256_kept": before,
               "plan": {k: plan[k] for k in ("fork_step", "basis", "node_step", "keep",
-                                            "missing_nodes")}}
+                                            "missing_nodes", "named_protected")}}
     os.makedirs(log_dir, exist_ok=True)
     log = os.path.join(log_dir, f"thin_{plan['run']}_{time.strftime('%Y%m%dT%H%M%S')}.json")
     with open(log, "w") as fh:
         json.dump(result, fh, indent=1)
     result["log"] = log
     return result
+
+
+def build_thin_plan(run_dir: str, models_dir: str, repo_root: str, protected: "set[str]", *,
+                    refs_home: "str | None" = None, drop_snapshots: bool = False,
+                    step: int = THIN_NODE_STEP, basis: str = "absolute") -> dict:
+    """The whole per-run plan: the named-checkpoint scan (FAILS closed: ``named_refs.ScanFailed``), the model graph,
+    the F22 checkpoint plan, the pool decision (with ``drop_snapshots``) and the allocation-aware byte count."""
+    name = os.path.basename(os.path.normpath(run_dir))
+    scan = named_refs.scan([name], repo_root=repo_root, models_dir=models_dir, home=refs_home)
+    graph = per_run.model_graph(models_dir, lineage_refs)
+    names = sorted(os.listdir(os.path.join(run_dir, "checkpoints")))
+    named = named_refs.checkpoint_protection(scan, name, names, graph["pinned_files"].get(name, ()))
+    plan = plan_thin_run(run_dir, protected, step=step, basis=basis, named=named)
+    plan["named_scan"] = {k: scan[k] for k in ("n_files", "n_bytes", "seconds", "symlinks_not_followed",
+                                                "vanished", "roots")}
+    plan["dir_level"] = scan["dir_level"].get(name, [])
+    if drop_snapshots:
+        plan["snapshots"] = per_run.plan_run_snapshots(run_dir, graph, scan)
+    files = [os.path.join(run_dir, "checkpoints", n) for n in plan["delete"]]
+    plan["alloc"] = per_run.allocated_freed(files + (plan.get("snapshots") or {}).get("files", []))
+    plan["alloc_zips"] = per_run.allocated_freed(files)
+    return plan
+
+
+def _print_thin_plan(plan: dict, ref_files: "list[str]", n_protected: int) -> None:
+    gib = 2 ** 30
+    print(f"run                     {plan['run']}   (fork step {plan['fork_step']}, "
+          f"nodes every {plan['node_step'] // 1_000_000}M, {plan['basis']})")
+    print(f"protected refs read     {n_protected} paths from {len(ref_files)} files")
+    print(f"named-checkpoint scan   {named_refs.describe(plan['named_scan'])}")
+    for r in plan["named_scan"]["roots"]:
+        print(f"    read: {r}")
+    print(f"NAMED (protected)       {len(plan['named_protected'])}")
+    for n, why in sorted(plan["named_protected"].items()):
+        print(f"    PROTECTED {n}  <- {why[len(named_refs.NAMED_BY_PREFIX):]}")
+    for ref in plan["dir_level"]:
+        print(f"    note: checkpoints/ named as a directory or glob, no file protected: {ref}")
+    nz = [n for n in plan["keep"] if n.endswith(".zip")]
+    print(f"checkpoint zips kept    {len(nz)}")
+    for n in nz:
+        print(f"    {n}   {plan['keep'][n]}")
+    print(f"sidecars/other kept     {len(plan['keep']) - len(nz)}")
+    if plan["missing_nodes"]:
+        print("FINDING: node(s) with no checkpoint within the window: "
+              + ", ".join(f"{m // 1_000_000}M" for m in plan["missing_nodes"]))
+    z = plan["alloc_zips"]
+    print(f"zips to DELETE          {len(plan['delete'])}   ({z['apparent'] / gib:.2f} GiB by name, "
+          f"{z['freed'] / gib:.2f} GiB freed by allocation)")
+    snap = plan.get("snapshots")
+    if snap is None:
+        print("snapshots/              untouched (--drop-snapshots to apply the pool rule)")
+    elif snap["action"] == "delete":
+        sa = per_run.allocated_freed(snap["files"])
+        print(f"snapshots/ to DROP      {snap['n_snapshots']} snapshots, {sa['n_files']} files   "
+              f"({sa['apparent'] / gib:.2f} GiB by name; {sa['n_inodes_still_linked']} hardlinked to kept files)"
+              f"  — {snap['reason']}")
+    else:
+        print(f"snapshots/              {snap['action'].upper()}: {snap['reason']}")
+    a = plan["alloc"]
+    print(f"FREED by allocation     {a['freed'] / gib:.2f} GiB   ({a['apparent'] / gib:.2f} GiB by name; "
+          f"{a['bytes_still_linked'] / gib:.2f} GiB stays allocated through other hardlinks)")
 
 
 def thin_main(args: "argparse.Namespace", models_dir: str) -> int:
@@ -1612,31 +1760,25 @@ def thin_main(args: "argparse.Namespace", models_dir: str) -> int:
         check_thinnable(run_dir, models_dir, baseline_set=baseline_runs(),
                         pid_files=_pid_files(os.path.basename(run_dir), args.pid_file),
                         allow_no_final=args.allow_no_final)
+        plan = build_thin_plan(run_dir, models_dir, args.repo_root, protected, refs_home=args.refs_home,
+                               drop_snapshots=args.drop_snapshots, step=args.node_step, basis=args.nodes_from)
     except ThinRefused as exc:
         print(f"THIN REFUSED: {exc}", file=sys.stderr)
+        return 3
+    except named_refs.ScanFailed as exc:
+        print(f"THIN REFUSED (the named-checkpoint scan cannot run, failing closed): {exc}", file=sys.stderr)
         return 3
     except Exception as exc:                                    # baseline registry unreadable etc.
         print(f"THIN REFUSED (cannot verify, failing closed): {type(exc).__name__}: {exc}",
               file=sys.stderr)
         return 3
-    plan = plan_thin_run(run_dir, protected, step=args.node_step, basis=args.nodes_from)
-    print(f"run                     {plan['run']}   (fork step {plan['fork_step']}, "
-          f"nodes every {plan['node_step'] // 1_000_000}M, {plan['basis']})")
-    print(f"protected refs read     {len(protected)} paths from {len(ref_files)} files")
-    nz = [n for n in plan["keep"] if n.endswith(".zip")]
-    print(f"checkpoint zips kept    {len(nz)}")
-    for n in nz:
-        print(f"    {n}   {plan['keep'][n]}")
-    print(f"sidecars/other kept     {len(plan['keep']) - len(nz)}")
-    if plan["missing_nodes"]:
-        print("FINDING: node(s) with no checkpoint within the window: "
-              + ", ".join(f"{m // 1_000_000}M" for m in plan["missing_nodes"]))
-    print(f"zips to DELETE          {len(plan['delete'])}   ({plan['bytes_delete'] / 2**30:.2f} GiB)")
+    _print_thin_plan(plan, ref_files, len(protected))
     if not args.apply:
         print("NOTHING WAS DELETED — dry run. Add --apply to delete.")
         return 0
     res = apply_thin_run(plan, args.log_dir)
-    print(f"APPLIED: {len(res['removed'])} zips removed, {res['bytes_freed'] / 2**30:.2f} GiB freed; "
+    print(f"APPLIED: {len(res['removed'])} zips removed, {res['snapshots_dropped']} snapshot-pool files removed, "
+          f"{res['bytes_freed'] / 2**30:.2f} GiB freed by allocation; "
           f"{res['n_kept_hashed']} kept files sha-checked before and after; log {res['log']}")
     if res["sha_mismatch"] or res["leftovers"]:
         print(f"FAILED: sha mismatch {res['sha_mismatch']} · leftovers {res['leftovers']}",
@@ -1675,6 +1817,9 @@ def main(argv: "list[str] | None" = None) -> int:
     p.add_argument("--no-write", action="store_true", help="print the summary only")
     p.add_argument("--apply", action="store_true",
                    help="ACTUALLY DELETE the planned entries (default: dry run)")
+    p.add_argument("--refs-home", default=None, metavar="DIR",
+                   help="the home whose ~/gen3ai_archive/*chain*.sh, ~/.claude/jobs/ and ~/.cache/gen3ai/handoffs/ "
+                        "the named-checkpoint scan reads (default: $HOME); a missing root REFUSES")
     t = p.add_argument_group(
         "--thin-run: ONE finished run, the X35 F22 rule (10M nodes + final); dry run unless --apply")
     t.add_argument("--thin-run", metavar="RUN", default=None,
@@ -1693,6 +1838,9 @@ def main(argv: "list[str] | None" = None) -> int:
     t.add_argument("--pid-file", action="append", default=[], metavar="FILE",
                    help="a launcher pid file; a live pid refuses (also read: "
                         "~/.claude/jobs/*/<run>.pid)")
+    t.add_argument("--drop-snapshots", action="store_true",
+                   help="also drop the run's snapshots/ pool WHOLE, unless the tiered snapshots rule keeps it "
+                        "(a run forks it, a script names it) or a reference names it")
     t.add_argument("--allow-no-final", action="store_true",
                    help="thin a run that has no final_model*.zip (a stopped one)")
     t.add_argument("--log-dir", default=os.path.expanduser("~/gen3ai_archive/retention_thin"),
@@ -1717,12 +1865,16 @@ def main(argv: "list[str] | None" = None) -> int:
     tail = args.ledger_tail_lines
     if tail is None:
         tail = tiers.TIERED_LEDGER_TAIL_LINES if args.policy == "tiered" else 1000
-    if args.policy == "tiered":
-        census = build_census_tiered(models_dir, args.repo_root, args.recent_days,
-                                     tail, args.follow_symlinked_runs)
-    else:
-        census = build_census(models_dir, args.repo_root, args.recent_days,
-                              tail, args.follow_symlinked_runs)
+    try:
+        if args.policy == "tiered":
+            census = build_census_tiered(models_dir, args.repo_root, args.recent_days,
+                                         tail, args.follow_symlinked_runs, refs_home=args.refs_home)
+        else:
+            census = build_census(models_dir, args.repo_root, args.recent_days,
+                                  tail, args.follow_symlinked_runs, refs_home=args.refs_home)
+    except named_refs.ScanFailed as exc:
+        print(f"REFUSED (the named-checkpoint scan cannot run, failing closed): {exc}", file=sys.stderr)
+        return 3
     if args.apply:
         census = apply_plan(census)
 

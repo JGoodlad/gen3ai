@@ -70,6 +70,8 @@ def tree(run: str) -> "dict[str, str]":
 
 
 def plan(run: str, protected: "set[str]" = frozenset(), **kw) -> dict:
+    """The planner as the CLI calls it after a named-checkpoint scan that named nothing (``named={}``)."""
+    kw.setdefault("named", {})
     return ag.plan_thin_run(run, set(protected), **kw)
 
 
