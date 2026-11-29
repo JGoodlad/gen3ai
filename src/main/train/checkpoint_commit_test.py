@@ -412,7 +412,8 @@ def test_every_final_save_in_model_build_goes_through_the_commit_protocol():
 # ------------------------------------------------------------------------------ the crash handler's save
 # gen3_t2_output_integrity_v1. rb_b1c_s5110, 2026-11-28: the GPU's firmware hung, the env core refused an action the
 # mask forbade, and the crash handler read the weights back from that card for 28 minutes, wrote a
-# `final_model_exception.zip` uncorrelated with the run's weights (no NaN) and repointed `latest.txt` at it.
+# `final_model_exception.zip` uncorrelated with the run's weights (no NaN) and repointed `latest.txt` at it. Since the
+# orchestrator's ruling the same day, no crash save moves `latest.txt` but a resumable controlled stop's (exit 6).
 
 def _core_refusal(text: str) -> BaseException:
     from utils.rust_env import protocol as P
@@ -465,12 +466,46 @@ def _ordinary_crashes():
 
 
 @pytest.mark.parametrize("exc", _ordinary_crashes(), ids=lambda e: f"{type(e).__name__}:{str(e)[:24]}")
-def test_every_other_crash_still_commits_the_exception_save(tmp_path, exc):
+def test_every_other_crash_writes_a_forensic_save_and_leaves_latest_txt_alone(tmp_path, exc, capsys):
+    """Orchestrator ruling 2026-11-28: a crash's save is FORENSIC by default. Fails on a revert to the committed
+    exception save: `latest.txt` would name `final_model_exception.zip`."""
     run_dir = _run_at_a_periodic_checkpoint(tmp_path)
     final = run_io.save_exception_checkpoint(_Model("crash weights"), run_dir, exc)
     assert final == str(tmp_path / "final_model_exception.zip")
+    assert _marker(final) == "crash weights", "the forensic file is still written"
+    _assert_pointer_names_a_complete_target(tmp_path, expect_marker="periodic")
+    assert (tmp_path / "latest.txt").read_text() == "checkpoints/checkpoint_100_steps.zip\n"
+    _no_temp_files(tmp_path)
+    assert "[ExceptionSave] FORENSIC" in capsys.readouterr().out
+
+
+def test_a_cuda_leak_stop_still_commits_its_save_as_the_resume_point(tmp_path):
+    """Exit 6 (`exit_codes.RESUMABLE_CONTROLLED_STOPS`) is a controlled stop of a healthy learner, designed to restart
+    from its save. Fails if the leak stop is dropped from the set (its save would be forensic, and the launcher's
+    leak restart would resume the older periodic checkpoint)."""
+    from agents.training.learner_lifecycle import CudaMemoryLeakError
+    from main.exit_codes import RESUMABLE_CONTROLLED_STOPS, TrainExitCode
+
+    assert RESUMABLE_CONTROLLED_STOPS == {TrainExitCode.FATAL_CUDA_LEAK}, "a new entry needs its cited reason"
+    run_dir = _run_at_a_periodic_checkpoint(tmp_path)
+    final = run_io.save_exception_checkpoint(_Model("leak-stop weights"), run_dir,
+                                             _wrapped(CudaMemoryLeakError("[LearnerLifecycle] STOP — CUDA MEMORY LEAK")))
+    assert final == str(tmp_path / "final_model_exception.zip")
     assert (tmp_path / "latest.txt").read_text() == "final_model_exception.zip\n"
-    _assert_pointer_names_a_complete_target(tmp_path, expect_marker="crash weights")
+    _assert_pointer_names_a_complete_target(tmp_path, expect_marker="leak-stop weights")
+
+
+def test_a_forensic_save_never_overwrites_a_committed_leak_save_latest_txt_names(tmp_path, capsys):
+    """After an exit-6 restart and before the next periodic checkpoint, `latest.txt` names `final_model_exception.zip`:
+    a generic crash's forensic save to that name would make its weights the resume point. Fails on a revert to an
+    unconditional forensic write (the marker would be the crash's)."""
+    _write_zip(tmp_path / "final_model_exception.zip", "leak-stop weights")
+    (tmp_path / "latest.txt").write_text("final_model_exception.zip\n")
+    model = _Model("crash weights")
+    assert run_io.save_exception_checkpoint(model, str(tmp_path), RuntimeError("CUDA out of memory")) is None
+    assert model.saves == []
+    _assert_pointer_names_a_complete_target(tmp_path, expect_marker="leak-stop weights")
+    assert "[ExceptionSave] SKIPPED" in capsys.readouterr().out
 
 
 def test_the_matched_refusal_text_is_the_env_cores_own():

@@ -27,6 +27,7 @@ from main.exit_codes import (CUDA_LEAK_RESTART_CAP, LAUNCHER_CHILD_UNREAPABLE, L
 from main.launcher.checkpoint import (
     saved_by_stop,
     find_latest_checkpoint,
+    no_checkpoint_reason,
     run_dir_for_checkpoint,
     archive_anchored_args,
     _find_model_arg,
@@ -995,7 +996,7 @@ def _supervise(
             return int(TrainExitCode.FATAL_CONFIG)
         checkpoint = find_latest_checkpoint(run_dir=run_dir, min_mtime=session_start)
         if checkpoint is None:
-            state.add_event("🛑 No checkpoint found under the run dir — cannot restart")
+            state.add_event(f"🛑 {no_checkpoint_reason(run_dir)}")
             _tick()
             time.sleep(2)
             # A crash with nothing to resume from is genuinely fatal — propagate the

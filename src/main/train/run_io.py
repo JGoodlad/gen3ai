@@ -316,13 +316,31 @@ def commit_checkpoint(model, model_dir: str, zip_path: str, *,
     return final
 
 
+def _latest_txt_name(model_dir: str) -> str:
+    """What ``latest.txt`` names (run-relative), or ``""``."""
+    try:
+        with open(os.path.join(model_dir, "latest.txt"), encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
 def save_exception_checkpoint(model, model_dir: str, exc: BaseException) -> Optional[str]:
-    """The crash handler's save: ``final_model_exception.zip``, committed like every checkpoint, so the launcher's
-    restart resumes it. EXCEPT when ``exc`` says the device holding the weights is untrusted
-    (`main.exit_codes.device_untrusted`, gen3_t2_output_integrity_v1): then NOTHING is read off that device,
-    nothing is saved and ``latest.txt`` stays where it is, so the restart resumes the last checkpoint committed
-    before the fault. Returns the zip, or ``None`` for the skip."""
-    from main.exit_codes import device_untrusted
+    """The crash handler's save, ``final_model_exception.zip`` (`main.exit_codes.EXCEPTION_SAVE_ZIP`). Three cases:
+
+    * ``exc`` says the device holding the weights is untrusted (`main.exit_codes.device_untrusted`,
+      gen3_t2_output_integrity_v1): NOTHING is read off that device and nothing is saved;
+    * ``exc`` is a stop designed to restart from its save (`main.exit_codes.crash_save_is_resume_point`: today
+      only ``CudaMemoryLeakError``, exit 6): COMMITTED like every checkpoint, so ``latest.txt`` names it and the
+      launcher's restart resumes it;
+    * any other crash: a FORENSIC file. The zip is written, ``latest.txt`` does NOT move, so a restart resumes the
+      last committed checkpoint (orchestrator ruling 2026-11-28: a crash's weights are not trusted by default; a
+      read off a dead GPU was NaN-free garbage that no gate refuses). When ``latest.txt`` still names a committed
+      exception save (an exit-6 save no periodic checkpoint has superseded), the forensic save is SKIPPED: it
+      would overwrite the resume point.
+
+    Returns the zip written, or ``None`` when nothing was saved."""
+    from main.exit_codes import EXCEPTION_SAVE_ZIP, crash_save_is_resume_point, device_untrusted
 
     if device_untrusted(exc):
         print("\n[ExceptionSave] SKIPPED: this crash is evidence that the device did not compute the function of "
@@ -330,7 +348,20 @@ def save_exception_checkpoint(model, model_dir: str, exc: BaseException) -> Opti
               "is unchanged: a restart resumes the last checkpoint committed before the fault. Check the kernel log "
               "(`journalctl -k`, NVRM / Xid lines) and the card (`nvidia-smi`) before relaunching.", flush=True)
         return None
-    return commit_checkpoint(model, model_dir, os.path.join(model_dir, "final_model_exception"))
+    stem = os.path.join(model_dir, EXCEPTION_SAVE_ZIP[: -len(".zip")])
+    if crash_save_is_resume_point(exc):
+        return commit_checkpoint(model, model_dir, stem)
+    latest = _latest_txt_name(model_dir)
+    if os.path.normpath(latest) == EXCEPTION_SAVE_ZIP:
+        print(f"\n[ExceptionSave] SKIPPED: latest.txt names {EXCEPTION_SAVE_ZIP}, the committed save of a stop "
+              "designed to resume from it, and this crash's FORENSIC save would overwrite that resume point. "
+              "latest.txt is unchanged.", flush=True)
+        return None
+    final = commit_checkpoint(model, model_dir, stem, pointer=lambda _d, _rel: None)
+    print(f"\n[ExceptionSave] FORENSIC: wrote {EXCEPTION_SAVE_ZIP} ({type(exc).__name__}). It is NOT the resume "
+          f"point: latest.txt is unchanged ({latest or 'none'}), so a restart resumes the last committed "
+          "checkpoint.", flush=True)
+    return final
 
 
 def _attach_run_tb_logger(model, model_dir: str) -> str:

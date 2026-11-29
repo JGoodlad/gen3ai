@@ -5,7 +5,7 @@ import glob
 import os
 import re
 
-from main.exit_codes import TrainExitCode
+from main.exit_codes import EXCEPTION_SAVE_ZIP, TrainExitCode
 
 
 # The subdir resumable training checkpoints live in (current layout): <run>/checkpoints/.
@@ -31,10 +31,23 @@ _ARTIFACT_DIRS = {"snapshots", "best_model", "eval_traces"}
 
 
 def _is_resumable_checkpoint(path: str, models_root: str) -> bool:
-    """True unless ``path`` lives under one of the non-checkpoint artifact dirs."""
+    """True unless ``path`` lives under one of the non-checkpoint artifact dirs, or is a crash's FORENSIC save
+    (`main.exit_codes.EXCEPTION_SAVE_ZIP`): the glob fallback never resumes a crash's weights, even in a run with no
+    periodic checkpoint (orchestrator ruling 2026-11-28). The one committed exception save (an exit-6 stop,
+    `exit_codes.RESUMABLE_CONTROLLED_STOPS`) is reached through ``latest.txt``, which names it."""
+    if os.path.basename(path) == EXCEPTION_SAVE_ZIP:
+        return False
     rel = os.path.relpath(path, models_root)
     dir_parts = rel.split(os.sep)[:-1]  # directories between models_root and the file
     return _ARTIFACT_DIRS.isdisjoint(dir_parts)
+
+
+def no_checkpoint_reason(run_dir: "str | None") -> str:
+    """Why `find_latest_checkpoint` found nothing to resume in ``run_dir``, for the launcher's refusal line."""
+    if run_dir and os.path.isfile(os.path.join(run_dir, EXCEPTION_SAVE_ZIP)):
+        return (f"No resumable checkpoint under the run dir: only the crash's FORENSIC {EXCEPTION_SAVE_ZIP}, which "
+                "is never a resume point (latest.txt does not name it) — cannot restart")
+    return "No checkpoint found under the run dir — cannot restart"
 
 
 def run_dir_for_checkpoint(checkpoint_path: str) -> str:
@@ -85,7 +98,8 @@ def find_latest_checkpoint(
     summary pointing at a ``models/_goldens/ai_v3_*`` zip at 469M steps). ``run_dir=None`` keeps
     the global search (the legacy un-scoped callers) over ``models_root`` — and when that is
     ``None`` too, over ``utils.paths.run_archive_dir()``, never a cwd-relative ``models/``. A
-    run-scoped caller passes ``run_dir`` alone: ``models_root`` is not read for it."""
+    run-scoped caller passes ``run_dir`` alone: ``models_root`` is not read for it. The glob never
+    returns a crash's forensic ``final_model_exception.zip`` (`_is_resumable_checkpoint`)."""
     if run_dir:
         latest_txt = os.path.join(run_dir, "latest.txt")
         if os.path.exists(latest_txt):

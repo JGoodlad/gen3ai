@@ -7,7 +7,7 @@ class TrainExitCode(IntEnum):
     COMPLETE     = 0              # all steps done — launcher should stop restarting
     INTERRUPTED  = signal.SIGTERM # == 15, caught SIGTERM: checkpoint saved, please restart
     CRASH        = 1              # unhandled exception — launcher auto-restarts from last checkpoint
-                                 # (`latest.txt`: the crash save, unless `device_untrusted` skipped it)
+                                 # (`latest.txt`: the last COMMITTED one; the crash save is forensic only)
     FATAL_CONFIG = 3             # non-recoverable config/arch error (e.g. checkpoint arch-family or
                                  # vf_coef/reward-config mismatch) — restarting would hit the SAME
                                  # error every time, so the launcher must NOT restart; it gives up
@@ -112,8 +112,8 @@ class SupplyStarvedError(RuntimeError):
 #:   an update, a snapshot, a checkpoint template). A restart resumes the same weights.
 #: * ``ParityFailure`` (and its ``VacuousParity``) — the T2 inference service's parity gate refused a
 #:   slot. The verdict is a deterministic function of (code, weights, the committed fixture), and a
-#:   restart resumes the SAME weights (a crash saves ``final_model_exception.zip``; the next startup
-#:   gates it as the slot template), so it replays at every restart. Observed 2026-09-30:
+#:   restart resumes the SAME weights (the committed checkpoint; the next startup gates it as the slot
+#:   template), so it replays at every restart. Observed 2026-09-30:
 #:   ``~/gen3ai_archive/cutover_prep/fresh3`` crash-looped three times on one `VacuousParity`
 #:   before the circuit breaker stopped it.
 _FATAL_BY_NAME = {"NonFiniteLearnerError": TrainExitCode.FATAL_NONFINITE,
@@ -185,3 +185,29 @@ def exit_code_for(exc: Optional[BaseException]) -> int:
     """The trainer's exit code for an UNCAUGHT exception: a mapped FATAL code, else ``CRASH`` (1)."""
     code = fatal_exit_code_for(exc)
     return int(TrainExitCode.CRASH) if code is None else code
+
+
+#: The crash handler's save (`main.train.run_io.save_exception_checkpoint`), at the run root. A FORENSIC file: it
+#: never becomes the resume point, and the launcher's fallback resolution never picks it
+#: (`main.launcher.checkpoint.find_latest_checkpoint`), EXCEPT for a stop in `RESUMABLE_CONTROLLED_STOPS`.
+EXCEPTION_SAVE_ZIP = "final_model_exception.zip"
+
+#: The controlled stops DESIGNED to restart from their own exception save, so the crash handler COMMITS it
+#: (`latest.txt` names it). Every other uncaught exception's save is forensic only (orchestrator ruling
+#: 2026-11-28: a 28-minute read off a dead GPU produced NaN-free garbage that became the resume point, and
+#: `device_untrusted` matches only two fault signatures). Each entry carries its reason:
+#:
+#: * ``FATAL_CUDA_LEAK`` (6): K6's memory trend stopped a HEALTHY learner before a projected OOM; the weights are
+#:   good and a fresh process clears the leak, so the launcher restarts from this save (capped,
+#:   `CUDA_LEAK_RESTART_CAP`).
+#:
+#: Not here, each for its reason: ``INTERRUPTED`` (15) and ``FATAL_DISK`` (8) never reach the crash handler (their
+#: saves, or none, are the deferred abort's); 3 / 4 / 5 / 7 are never restarted, and a non-finite learner's (4)
+#: weights are the suspect; ``CRASH`` (1) is the case the ruling is about.
+RESUMABLE_CONTROLLED_STOPS = frozenset({TrainExitCode.FATAL_CUDA_LEAK})
+
+
+def crash_save_is_resume_point(exc: Optional[BaseException]) -> bool:
+    """True iff the crash handler's save for ``exc`` is COMMITTED as the resume point (`RESUMABLE_CONTROLLED_STOPS`);
+    else it is written as a forensic file and ``latest.txt`` stays where it is."""
+    return exit_code_for(exc) in RESUMABLE_CONTROLLED_STOPS

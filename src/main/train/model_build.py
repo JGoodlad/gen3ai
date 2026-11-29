@@ -508,9 +508,10 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         except Exception as e:
             # A genuine training error (NOT the graceful restart — that path os._exit(15)s and
             # never reaches here). Print the FULL traceback so the crash is diagnosable, save the
-            # exception weights (`run_io.save_exception_checkpoint`: COMMITTED, so `latest.txt` names them
-            # and the restart resumes them), then RE-RAISE: the old code swallowed the error and
-            # fell through to the normal save + "Training complete", masking a fatal
+            # exception weights (`run_io.save_exception_checkpoint`: a FORENSIC file `latest.txt` does not
+            # name, so the restart resumes the last committed checkpoint; committed only for a stop designed
+            # to resume from it, `exit_codes.RESUMABLE_CONTROLLED_STOPS`), then RE-RAISE: the old code
+            # swallowed the error and fell through to the normal save + "Training complete", masking a fatal
             # crash as a clean completion (so the launcher saw exit-0 and never auto-restarted).
             # Re-raising surfaces it as a non-zero exit → the launcher restarts
             # (resilience) instead of silently ending the run with a fake final win rate.
@@ -520,7 +521,7 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
                 threading.Event().wait()   # the fallback claimed the exit first and is ending the process
             print(f"Training interrupted by exception: {e}")
             traceback.print_exc()
-            save_exception_checkpoint(model, model_dir, e)     # nothing, when `e` says the device is untrusted
+            save_exception_checkpoint(model, model_dir, e)     # forensic; nothing when the device is untrusted
             raise
 
         # Training is over: claim the exit (the deferred abort's fallback can no longer fire into the

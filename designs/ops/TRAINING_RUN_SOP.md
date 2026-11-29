@@ -536,7 +536,7 @@ run must be LAUNCHED with `--gpu-window` to take one.
 **Symptoms.** The kernel log shows NVRM `Heartbeat timed out` (the GSP firmware), then `Memory Subsystem Error`,
 `Xid 175` and `Xid 154 … to 0x1 (GPU Reset Required)`. **CUDA does not raise**: reads return stale data, so the first
 visible sign is a downstream guard, e.g. a Rust env `CallerError` ("p2 action 4 is not legal here"). Then the child
-writes an exception save off the dead card, very slowly (28 min at ≈ 1.1 MB/min), and a thread hangs in the driver's
+writes a (forensic) exception save off the dead card, very slowly (28 min at ≈ 1.1 MB/min), and a thread hangs in the driver's
 teardown, so its parent cannot reap it. An Xid 43 on its own is one application's channel: advisory, not this.
 
 **The probe.** `python -m utils.gpu_health` (`--json` for the report) reads `nvidia-smi -q` and this boot's kernel log;
@@ -554,10 +554,12 @@ this card's fault, its newest save may be untrusted, and every CUDA launch is re
 it. The marker records the run dir, the child PID and the fault lines with their times.
 
 **Recovery order** (the owner's steps are marked).
-1. Do not resume from a save written after the fault: no `final_model_exception.zip`, and no checkpoint whose mtime is
+1. Do not resume from a save written after the fault: no `final_model_exception.zip` (a crash save is forensic and no
+   longer moves `latest.txt`, `designs/launcher/crashes_and_exit_codes.md` row 1), and no checkpoint whose mtime is
    later than the marker's first fault line.
-2. Repoint the run's `latest.txt` to the last clean periodic checkpoint (run-relative, e.g.
-   `checkpoints/checkpoint_<N>_steps.zip`), and resume with `--model` naming it.
+2. Check that the run's `latest.txt` names the last clean periodic checkpoint (run-relative, e.g.
+   `checkpoints/checkpoint_<N>_steps.zip`); repoint it only if a checkpoint was committed after the fault (or a run
+   pinned before this rule wrote the crash save). Resume with `--model` naming it.
 3. Reset the card with `sudo nvidia-smi -r` (the owner's NOPASSWD grant covers exactly this). It refuses on the
    primary (display) GPU, and then **a reboot is needed, which is the owner's call**. Push the owner.
 4. Once `python -m utils.gpu_health` reads OK: `python -m utils.gpu_health clear --reason "<what was done>"`. This

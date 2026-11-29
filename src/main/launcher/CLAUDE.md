@@ -52,7 +52,8 @@ evidence and tables are in `designs/launcher/` (`README.md` indexes them and hol
 - **The preflights refuse `FATAL_CONFIG` before the pin, worktree or run dir exist**, and `--dry-run` prints
   each verdict (`designs/launcher/launch_guards.md`).
 - **A new non-recoverable error class goes through `exit_codes.exit_code_for`**, never a bare
-  `sys.exit`.
+  `sys.exit`. **A crash's `final_model_exception.zip` is forensic**: no restart resolves it except
+  through a `latest.txt` an `exit_codes.RESUMABLE_CONTROLLED_STOPS` stop committed (exit 6, row 1).
 - 🚨 **No restart is spawned onto a card `utils.gpu_health` calls FAULT**: `_supervise` probes after EVERY child exit
   (and a window's guest) before any restart path; a new restart path goes after that check. A FAULT SIGKILLs, never
   SIGTERMs (no save off a faulted card), and no wait on a SIGKILLed child is unbounded (exit 10 / 11, `gpu_fault_gate`).
