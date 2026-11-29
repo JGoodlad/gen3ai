@@ -497,9 +497,22 @@ event file. A tag the collection or the dump records (`rollout/*`, `time/fps`, `
 - **A graceful restart or an abort stops inside a collection**: its `dump_logs()` writes the pending update at
   the step the collection had reached, so that step has ONE row of each tag, and that event file has one more
   `time/fps` row than update rows.
-- **A reader that keys rows by step keeps one of the two, and must say which.** Count rows, or keep
-  `(step, wall_time)`. `main.b1.lr_report.load_tags` keeps the LAST (update k's) and drops update k-1's without
-  counting it; X35's K9(b) reader counts rows (`rust_collector.md` "Overlap (X14)").
+- **A reader that keys rows by step keeps one of the two, and must say which.** Keeping BOTH is right (two
+  updates, not one logged twice); keeping one drops update k-1. The step-keyed readers in `src/`, inventoried
+  2026-11-28 (`EventAccumulator` keeps both rows at an equal step; only a LOWER step purges):
+
+  | Reader | A duplicate step |
+  |---|---|
+  | `main.b1.lr_report.load_tags` | keep-last within a file, COUNTED: `duplicate_step_rows` per run (`rb_b1c_s5101` 10 = 5 launches x lr + KL; its figures unchanged) |
+  | `main.ops.run_ref.scalar_events`, so `main.ops.tb_read`, `killbar`, `vf_framings`, `stall_exhibit`, `restart_startup` | both, sorted by `(step, wall_time)` (`killbar` / `vf_framings` dedupe `(step, value)`, so two updates' values both stay) |
+  | `main.x72.floor.clean` (over `scalar_events`) | keep-last (the later-written), counted in its `superseded` |
+  | `main.x35.tbrows.load_segments`: K9(b) in `main.b1.look` / `main.x35.batch`, `main.x35.x47` | both: K9(b) counts rows and takes maxima (`rust_collector.md` "Overlap (X14)"); X47 sums both, its row check allowing the one-row dump lag |
+  | `main.x35.batch2_void.judge_lrf_kl` (over `load_segments`) | keep-last (a by-step dict) |
+  | `main.dose._tb_lr_points` | keep-last (a by-step dict) |
+  | `main.b1.resume_check.tb_scalars` | both kept; its checks read the DISTINCT steps |
+  | `agents.training.elo` (`eval/*`), `utils.plot_tb`, `agents.training.tb_inherit` | keep-last (by-step dicts); both plotted; both copied raw |
+
+  None double-counts an event; none is an error.
 
 The pair has been misread as a double log or an extra update twice (X35's arm-end reader, 2026-10-21; the Q5-N
 read's FINDING Q5N-G1, 2026-11-24). `owned_loop_test.py` pins the order and the final dump.

@@ -19,7 +19,11 @@ the whole report with that run's name (:class:`ReportError`).
 **The series** (:func:`read_series`) are ``train/learning_rate`` and ``train/approx_kl``, one row an update. The
 event files are read in the order of the timestamp in their names; a later file SUPERSEDES every earlier row at or
 after its own first step (the updates a stop discarded before a resume from an earlier checkpoint), and each run's
-``superseded_rows`` says how many. Only steps that carry BOTH tags are used (``rows_lr_only`` / ``rows_kl_only``).
+``superseded_rows`` says how many. Within one file a step that carries a tag TWICE keeps the LAST row: a launch that
+ends at its step budget writes its last update at the step its previous dump used (``designs/training/
+telemetry_scalars.md`` "A launch's LAST step carries TWO update rows"), so update k-1's row is dropped, and each run's
+``duplicate_step_rows`` says how many were. Only steps that carry BOTH tags are used (``rows_lr_only`` /
+``rows_kl_only``).
 
 **The windows** (:func:`run_row`), on a look step ``L``. The COVERING row is the first row at or after ``L``; it must
 lie within one checkpoint interval of ``L`` (the rule :func:`main.b1.look.find_checkpoint` applies to a look's
@@ -261,10 +265,14 @@ def event_files(run_dir: Path) -> List[Path]:
 TagRows = Dict[str, Dict[int, float]]
 
 
-def load_tags(run_dir: Path, wanted: Callable[[str], bool]) -> Tuple[TagRows, Dict[str, int], List[str]]:
-    """``(tag -> {step: value}, tag -> superseded rows, event file names)`` for every tag ``wanted`` accepts, read in
-    ONE pass of the run's event files (module docstring: a later file supersedes, tag by tag, the earlier rows at or
-    after its own first step of that tag)."""
+Loaded = Tuple[TagRows, Dict[str, int], List[str], Dict[str, int]]
+
+
+def load_tags(run_dir: Path, wanted: Callable[[str], bool]) -> Loaded:
+    """``(tag -> {step: value}, tag -> superseded rows, event file names, tag -> duplicate-step rows)`` for every
+    tag ``wanted`` accepts, read in ONE pass of the run's event files (module docstring: a later file supersedes, tag
+    by tag, the earlier rows at or after its own first step of that tag; within a file the last row at a step wins,
+    and the rows it replaced are counted)."""
     from tensorboard.backend.event_processing.event_file_loader import EventFileLoader
     from tensorboard.util import tensor_util
 
@@ -273,12 +281,16 @@ def load_tags(run_dir: Path, wanted: Callable[[str], bool]) -> Tuple[TagRows, Di
         raise ReportError(f"{run_dir.name}: no TensorBoard event file under {run_dir / 'tb'}")
     series: TagRows = {}
     superseded: Dict[str, int] = {}
+    duplicate: Dict[str, int] = {}
     for f in files:
         own: TagRows = {}
         for event in EventFileLoader(str(f)).Load():
             for v in event.summary.value:
                 if wanted(v.tag):
-                    own.setdefault(v.tag, {})[int(event.step)] = (
+                    rows = own.setdefault(v.tag, {})
+                    if int(event.step) in rows:
+                        duplicate[v.tag] = duplicate.get(v.tag, 0) + 1
+                    rows[int(event.step)] = (
                         float(v.simple_value) if v.HasField("simple_value")
                         else float(tensor_util.make_ndarray(v.tensor)))
         for tag, rows in own.items():
@@ -289,21 +301,22 @@ def load_tags(run_dir: Path, wanted: Callable[[str], bool]) -> Tuple[TagRows, Di
             for s in stale:
                 del have[s]
             have.update(rows)
-    return series, superseded, [f.name for f in files]
+    return series, superseded, [f.name for f in files], duplicate
 
 
-def series_of(loaded: Tuple[TagRows, Mapping[str, int], Sequence[str]]) -> Dict[str, Any]:
+def series_of(loaded: Loaded) -> Dict[str, Any]:
     """:func:`read_series`'s record from a :func:`load_tags` result that holds (at least) the two tags."""
-    series, superseded, files = loaded
+    series, superseded, files, duplicate = loaded
     lr, kl = series.get(LR_TAG, {}), series.get(KL_TAG, {})
     steps = sorted(set(lr) & set(kl))
     return {"steps": steps, "lr": [lr[s] for s in steps], "kl": [kl[s] for s in steps], "files": list(files),
             "superseded_rows": superseded.get(LR_TAG, 0) + superseded.get(KL_TAG, 0),
+            "duplicate_step_rows": duplicate.get(LR_TAG, 0) + duplicate.get(KL_TAG, 0),
             "rows_lr_only": len(set(lr) - set(kl)), "rows_kl_only": len(set(kl) - set(lr))}
 
 
 def read_series(run_dir: Path) -> Dict[str, Any]:
-    """``{steps, lr, kl, files, superseded_rows, rows_lr_only, rows_kl_only}``: the two series on their common steps,
+    """``{steps, lr, kl, files, superseded_rows, duplicate_step_rows, rows_lr_only, rows_kl_only}``: the two series on their common steps,
     ascending (module docstring: a later file supersedes the earlier rows at or after its first step)."""
     return series_of(load_tags(run_dir, {LR_TAG, KL_TAG}.__contains__))
 
@@ -326,7 +339,8 @@ def run_row(run_dir: Path, look_step: int, series: Optional[Mapping[str, Any]] =
     lr2, kl2 = lr[half:cover + 1], kl[half:cover + 1]
     k, exact = rung(lr[cover], base)
     return {"run": run_dir.name, "arm": arm, "seed": seed, "tb_files": list(s["files"]),
-            "superseded_rows": s["superseded_rows"], "rows_lr_only": s["rows_lr_only"],
+            "superseded_rows": s["superseded_rows"], "duplicate_step_rows": s["duplicate_step_rows"],
+            "rows_lr_only": s["rows_lr_only"],
             "rows_kl_only": s["rows_kl_only"], "rows_to_look": cover + 1, "rows_second_half": len(lr2),
             "second_half_first_step": steps[half], "look_row_step": steps[cover],
             "lr_geomean_second_half": geomean(lr2), "lr_at_look": lr[cover], "rung": k, "rung_exact": exact,
@@ -569,7 +583,7 @@ def step_time_ratio(fresh: Sequence[Mapping[str, Any]], banked: Sequence[Mapping
 
 def run_step_time(run_dir: Path) -> Dict[str, Any]:
     """:func:`step_time` of one run directory (one pass over its event files, the three timing tags alone)."""
-    series, _sup, _files = load_tags(run_dir, {UPDATE_TAG, COLLECT_TAG, TRAIN_MS_TAG}.__contains__)
+    series, _sup, _files, _dup = load_tags(run_dir, {UPDATE_TAG, COLLECT_TAG, TRAIN_MS_TAG}.__contains__)
     return step_time(run_dir.name, series)
 
 
@@ -718,9 +732,10 @@ def render_fresh(doc: Mapping[str, Any]) -> str:
         if r["rung_histogram"]["off_rates"]:
             lines.append(f"    {r['run']} off its ladder: "
                          + ", ".join(f"{n} rows at {rate:.6e}" for rate, n in r["rung_histogram"]["off_rates"]))
-        if r["superseded_rows"] or r["rows_lr_only"] or r["rows_kl_only"]:
-            lines.append(f"    {r['run']}: {r['superseded_rows']} superseded rows, {r['rows_lr_only']} with the "
-                         f"rate alone, {r['rows_kl_only']} with the KL alone")
+        if r["superseded_rows"] or r["duplicate_step_rows"] or r["rows_lr_only"] or r["rows_kl_only"]:
+            lines.append(f"    {r['run']}: {r['superseded_rows']} superseded rows, {r['duplicate_step_rows']} "
+                         f"duplicate-step rows (the earlier kept out), {r['rows_lr_only']} with the rate alone, "
+                         f"{r['rows_kl_only']} with the KL alone")
     for side, c in doc["cells"].items():
         lines.append(f"cell {side:<7} base {c['ladder_base']:.1e}  median of its runs' KL medians "
                      f"{c['kl_window_median']:.6f}  rungs {_histogram(c['rung_histogram'])}")
@@ -856,9 +871,10 @@ def render(doc: Mapping[str, Any]) -> str:
         lines.append(f"{r['run']:<16}{r['arm']:<4}{r['rows_second_half']:>5} {r['lr_geomean_second_half']:>11.4e} "
                      f"{r['lr_at_look']:>11.4e} {k:>5} {r['kl_sum_second_half']:>16.4f} "
                      f"{r['kl_sum_to_look']:>15.4f} {r['sensitivity_median_second_half']:>15.4e}")
-        if r["superseded_rows"] or r["rows_lr_only"] or r["rows_kl_only"]:
-            lines.append(f"    {r['run']}: {r['superseded_rows']} superseded rows, {r['rows_lr_only']} with the "
-                         f"rate alone, {r['rows_kl_only']} with the KL alone")
+        if r["superseded_rows"] or r["duplicate_step_rows"] or r["rows_lr_only"] or r["rows_kl_only"]:
+            lines.append(f"    {r['run']}: {r['superseded_rows']} superseded rows, {r['duplicate_step_rows']} "
+                         f"duplicate-step rows (the earlier kept out), {r['rows_lr_only']} with the rate alone, "
+                         f"{r['rows_kl_only']} with the KL alone")
     for f, qs in doc["factors"].items():
         df = next(iter(qs.values()))["df"]
         lines.append(f"{f} ON / OFF, the other factor matched ({int(doc['level'] * 100)} % interval, {df} df):")

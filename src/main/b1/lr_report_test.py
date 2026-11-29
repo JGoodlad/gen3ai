@@ -189,6 +189,20 @@ def test_the_windows_are_the_second_half_up_to_the_first_row_at_the_look(tmp_pat
     assert (r["superseded_rows"], r["rows_lr_only"], r["rows_kl_only"]) == (0, 0, 0)
 
 
+def test_a_launchs_two_final_step_rows_are_counted_and_the_later_kept(tmp_path):
+    """A launch that ends at its step budget writes its last update at the step its previous dump used
+    (telemetry_scalars.md "A launch's LAST step carries TWO update rows"): the LATER row is the one kept, so every
+    figure is the keep-last one, and the row it replaced is counted, never silently dropped."""
+    run = tmp_path / A.run_name("c", 5101)
+    write_events(run, [(10_000_000, 3e-4, 0.01), (L50 + 1, 9e-4, 9.0), (L50 + 1, _rung_lr(-3), 0.05)], stamp=5)
+    s = R.read_series(run)
+    assert s["steps"] == [10_000_000, L50 + 1]
+    assert (s["lr"][-1], s["kl"][-1]) == (_f32(_rung_lr(-3)), _f32(0.05)), "the later row at the step is kept"
+    assert (s["duplicate_step_rows"], s["superseded_rows"]) == (2, 0), "the earlier row's rate and its KL"
+    r = R.run_row(run, L50)
+    assert (r["duplicate_step_rows"], r["lr_at_look"], r["rung"]) == (2, _f32(_rung_lr(-3)), -3)
+
+
 def test_a_later_file_supersedes_the_rows_a_resume_discarded(tmp_path):
     """The second process resumed from a checkpoint BEFORE the first one's last two updates: those rows are gone,
     whatever order the files are listed in, and a row with one tag alone is counted and not used."""
