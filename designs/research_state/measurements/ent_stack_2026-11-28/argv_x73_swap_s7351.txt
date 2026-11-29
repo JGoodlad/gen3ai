@@ -1,0 +1,1 @@
+--model /home/goodlad/dev/gen3ai/models/rb_b1c_s5101/final_model.zip --steps 270000000 --device cuda --ent-coef 0 --magnet-kl-coef 0.05 --seed 7351 --run-name rb_x73_swap_s7351

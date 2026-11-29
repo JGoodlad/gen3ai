@@ -1,0 +1,1 @@
+--model /home/goodlad/dev/gen3ai/models/rb_b1c_s5101/final_model.zip --steps 270000000 --device cuda --seed 7361 --run-name rb_x73_ctl_s7361

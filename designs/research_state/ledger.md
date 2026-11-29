@@ -33061,3 +33061,55 @@ owner (a deletion), never by the chain.
 View: `STATUS.md` (§2, §3), `EXPERIMENT_BACKLOG.md` (§1 row X72, §2.0).
 
 Tag: **REGISTRATION · X72 swap plateau · 3 lineages × ≤ 4 rounds of +20M at `ce3d-pin-9e97cad5` · stop rule GAIN / FLAT / LOSS on a 3 × 3 × 4,000-pair cross, fixed finals, 90 % ± 0.31 pp · entropy floor 0.2419 nats · Kakuna F + H + P, 50,400 games, `plat_U` POSITIVE / SPANS-ZERO / NEGATIVE, 0.90–0.97 at +3 pp · X71-style probe as a veto · ≤ 55.4 GPU-h, 350 lane-h · not launched · moves no recipe**
+
+### 2026-11-28 · REGISTRATION · **X73 (ENT-STACK), the swap on Segment B's three plateau candidates, paired by parent (full tier; blind: before any X73 step or game and before any candidate exists): per candidate one +20M fork with `--ent-coef 0 --magnet-kl-coef 0.05` and one unchanged fork, all at the parents' pin `15136b61`; each swap fork plays its own unchanged fork, 3 × 16,000 mirrored pairs, one look; STACKS / COSTS / NOT-SEPARATED on a 90 % interval over parents with a floored variance (half-width 0.72 pp); no Kakuna read follows; NOT LAUNCHED; a new registration on the orchestrator's queue, not licensed by a banked class**
+
+**Why.** The orchestrator's queue places it after X72 (the post-Segment-B proposal's C2). Every swap result is about
+forks of P\*, which trained at `ent_coef` 0.05; BOUNDARY-1's base trains at 0.0125, where the swap's lead on P\* was
+not resolved (+1.01 pp [−0.12, +2.13] over X67's forks, CE-3d). Three from-scratch parents read the lever at the
+lineage level, which no fork of P\* can.
+
+**What is registered** (`measurements/ent_stack_2026-11-28/PREREG.md`).
+
+- **The parents, by rule:** the candidates of `rb_b1c_s5101`, `rb_b1c_s5102`, `rb_b1c_s5110`, each the file its
+  Segment B stop marker `~/.claude/jobs/x35/segB/<run>.candidate` names, checked against the marker's sha256; all
+  three, whatever their tag or step; a missing marker means no launch.
+- **The arms:** `rb_x73_swap_s7351`–`s7353` (the swap typed) and `rb_x73_ctl_s7361`–`s7363` (nothing typed: the
+  parents' recipe), one pair a parent, both to the marker's `stop_step` + 20M, swap first within each parent.
+- **The fork pin, executed on CPU:** against `rb_b1c_s5101`'s 250M final, `main.checkargs` exit 0 at `15136b61` and
+  at `9e97cad5`; the launcher's dry run exit 3 at both, stopping only at the shell's two refusals (the hidden card,
+  nice 19), role FORK, `ent_coef 0.0` and `magnet_kl_coef 0.05` typed, +19,928,543 steps, 27.39 GiB REQUIRED; with no
+  pin typed the launcher takes `15136b61` from the checkpoint. From git: the magnet (`251bbfb87`) and the fit
+  check's fix (`13c50a5e6`) are ancestors of `15136b61`; `magnet.py` and `update_fit.py` are byte-identical at
+  `15136b61`, `9e97cad5` and origin/main; config version 170 at `15136b61` and in the parents, 161 at `9e97cad5`.
+  **Registered: `15136b61` for both arms**; `9e97cad5` rejected (another code line, a lower config version; its dry
+  run's arch check is HEAD's, not the pin's). The magnet on the card at a main-lineage pin is UNVERIFIED until the
+  first swap launch.
+- **The meter** (`x73_rule.py`): d_p = the swap fork's score against its own unchanged fork − 50; D = mean of three;
+  SE = sqrt(max(s2, V_FLOOR) / 3), V_FLOOR = 2 × 0.5² + 2500 / 32,000 = 0.578125 pp² (0.5 pp of fork luck a side,
+  above every banked P\*-fork estimate: 0, 0.21, 0, 0.39); 90 % interval D ± 1.6449 SE. `STACKS` (lower end > 0),
+  `COSTS` (upper end < 0), `NOT-SEPARATED`, `INCONCLUSIVE`; rule 8 at 1e-9 pp. Labels `SAMPLE-WIDER`, `SIGN-SPLIT`,
+  `LR-SPLIT`, `ENT-LOW`. Reported: the exact 2-df t interval, each fork against its parent (6 × 2,000 pairs).
+- **STOPs:** `LEVER-FATAL` (a lever-own FATAL on the first swap launch) and `ENT-FLOOR` (X72's 0.2419 nats at
+  +5M / +10M / +15M / end). A VOID is a HOLD.
+- **No Kakuna read follows, on any class:** `b1_kakuna` on the six finals (21,600 games) has median half-width
+  2.23–3.90 pp and P(`POSITIVE`) 0.02–0.09 at +1 pp (`kakuna_power.log`; the rule pools within-arm run variance, so
+  the parents' spread enters). A `STACKS` licenses registering a paired lineage-level read.
+- **Licence:** `STACKS` — the sentence, a lineage-level Kakuna registration, a proposal to the owner beside X72's
+  class; `NOT-SEPARATED` — an upper bound; `COSTS` — the swap closes as a candidate for the BOUNDARY-1 base. Nothing
+  moves a recipe, baseline or default.
+
+**Power** (`power.log`, 50,000 reps): half-width 0.72 pp while the fork spread is at or under the floor; P(`STACKS`)
+0.81 / 0.73 / 0.66 at +1 pp and 0.99 / 0.97 / 0.92 at +1.5 pp for a fork SD of 0.3 / 0.4 / 0.5 pp; false
+`STACKS` ≤ 3.7 % there, 5.8 % with a 0.5 pp lever-by-parent spread, 7–10 % at a fork SD of 0.7–1.0 pp. The 2-df
+t interval would read +1 pp only 0.45–0.55 of the time.
+
+**Price:** six forks ≈ 25.6 GPU-h (Segment B's eight legs averaged 36,881 s a 50M leg; the magnet's +4.9 %), play ≈
+0.65: **≈ 26.3 GPU-h**, no CPU lanes. **Disk:** 27.39 GiB FREE REQUIRED a launch and ≈ 5.5 GiB left a fork (GUESS):
+≈ 55 GiB to launch all six; after Segment B and X72 a disk HOLD is the expected case, the owner's to resolve.
+
+**Record:** `measurements/ent_stack_2026-11-28/` (`PREREG.md`, `x73_rule.py`, `selfcheck.log`, `power.log`,
+`kakuna_power.py`, `kakuna_power.log`, the `argv_*` / `checkargs_*` / `dryrun_*` transcripts).
+View: `STATUS.md` (§3), `EXPERIMENT_BACKLOG.md` (§1 row X73).
+
+Tag: **REGISTRATION · X73 ENT-STACK · 3 Segment B candidates × (swap fork + unchanged fork) of +20M at `15136b61` · paired cross 3 × 16,000 pairs, 90 % over parents, floored, ± 0.72 pp · STACKS / COSTS / NOT-SEPARATED · 0.66–0.81 at +1 pp · no Kakuna read · ≈ 26.3 GPU-h · not launched · moves no recipe**

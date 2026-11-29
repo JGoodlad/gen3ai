@@ -1,0 +1,7 @@
+design: unit seeds 0-59, 600 deals x 2 games = 1200 games a final a panel, panels F, H, P; teams piloted 72 of 72 (uses 3-15); arms swap x3, ctl x3; seed 20261128
+
+BOUNDARY-1's ASSUMED team model: our-team SD 10 pp, their-team SD 9 pp, team-by-arm interaction SD 5 pp; fork luck SD 0.5 pp; 1200 games a final a panel, level 0.9; 1000 experiments a cell (a rate's Monte-Carlo SE at most 0.016)
+  stack_U parent SD 0.0 pp | at 0: false POSITIVE 0.008 false NEGATIVE 0.009 coverage 0.982 | median half-width 2.23 pp | P(POSITIVE) +1: 0.09 +2: 0.41 +3: 0.79 +4: 0.96
+  stack_U parent SD 1.0 pp | at 0: false POSITIVE 0.004 false NEGATIVE 0.004 coverage 0.992 | median half-width 2.31 pp | P(POSITIVE) +1: 0.06 +2: 0.29 +3: 0.69 +4: 0.88
+  stack_U parent SD 1.8 pp | at 0: false POSITIVE 0.006 false NEGATIVE 0.002 coverage 0.992 | median half-width 3.00 pp | P(POSITIVE) +1: 0.04 +2: 0.18 +3: 0.46 +4: 0.69
+  stack_U parent SD 2.5 pp | at 0: false POSITIVE 0.003 false NEGATIVE 0.002 coverage 0.995 | median half-width 3.90 pp | P(POSITIVE) +1: 0.02 +2: 0.12 +3: 0.31 +4: 0.49

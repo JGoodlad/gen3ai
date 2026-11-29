@@ -1,0 +1,61 @@
+{
+ "ok": true,
+ "checks": [
+  {
+   "check": "V_FLOOR = 0.578125 pp^2",
+   "ok": true
+  },
+  {
+   "check": "floor half-width = 0.7221 pp",
+   "ok": true
+  },
+  {
+   "check": "z(0.95) matches scipy",
+   "ok": true
+  },
+  {
+   "check": "t(0.95, 2) matches scipy",
+   "ok": true
+  },
+  {
+   "check": "+1.23 pp, tight spread -> STACKS on the floor",
+   "ok": true
+  },
+  {
+   "check": "+0.1 pp -> NOT-SEPARATED",
+   "ok": true
+  },
+  {
+   "check": "-1.2 pp -> COSTS",
+   "ok": true
+  },
+  {
+   "check": "+1 pp, spread 2 pp -> SAMPLE-WIDER, SIGN-SPLIT, NOT-SEPARATED",
+   "ok": true
+  },
+  {
+   "check": "rule 8: lower end at 0 -> NOT-SEPARATED, recorded",
+   "ok": true
+  },
+  {
+   "check": "a short cell -> INCONCLUSIVE",
+   "ok": true
+  },
+  {
+   "check": "a failed cell -> INCONCLUSIVE",
+   "ok": true
+  },
+  {
+   "check": "floor fires below",
+   "ok": true
+  },
+  {
+   "check": "floor at the bar fires nothing",
+   "ok": true
+  },
+  {
+   "check": "floor = 0.5 x min CE-3d swap end entropy (3 read)",
+   "ok": true
+  }
+ ]
+}

@@ -194,6 +194,20 @@ its GO.
   [`tools/x72_tools.md`](tools/x72_tools.md); the cross on `cuda` is unverified until a lease runs it); and on
   44.0 GiB free, rounds 3 and 4 need ≈ 36.5 / 44.0 GiB at their start, so a disk HOLD there is the owner's to
   resolve.
+- **X73 (ENT-STACK), the swap on Segment B's three plateau candidates, paired by parent: REGISTERED 2026-11-28,
+  NOT LAUNCHED** ([`research_state/measurements/ent_stack_2026-11-28/PREREG.md`](research_state/measurements/ent_stack_2026-11-28/PREREG.md);
+  full tier; the card's item after X72). The question: does the swap lift from-scratch lineages that already train
+  at the BOUNDARY-1 base's small entropy bonus, on three independent parents? **The arms:** for each Segment B
+  candidate (named by rule from its stop marker, blind), one +20M fork with the swap typed and one with nothing
+  typed, both at the parents' own pin `15136b61` (a CPU dry run against `rb_b1c_s5101`'s 250M final resolves the
+  magnet on such a fork; the swap's own side pin, tag `ce3d-pin-9e97cad5`, is rejected). **The meter:** each swap fork against its own
+  unchanged fork, 3 cells × 16,000 mirrored pairs on the card, one look; D = the mean paired lead, a 90 % interval
+  over parents with its variance floored at 0.5 pp of fork luck a side (half-width 0.72 pp); `STACKS` /
+  `COSTS` / `NOT-SEPARATED`; P(`STACKS`) 0.66–0.81 at +1 pp, 0.92–0.99 at +1.5 pp. **No Kakuna read follows**: the
+  built rule would see the GUESSed +0.9 pp under one time in ten. A `STACKS` licenses registering a lineage-level
+  Kakuna read and a proposal to the owner; nothing moves a recipe. **Price:** ≈ 26.3 GPU-h, no CPU lanes. **Before
+  it can launch:** X72 done, the orchestrator's GO, the cross, floor and VOID readers and the window chain built,
+  and ≈ 55 GiB free for all six forks: a disk HOLD is the expected case and the owner's to resolve.
 - **X35-A3, the league's first arm with main exploiters folded back in: REGISTERED 2026-11-16; ENDED AT ITS GATE
   2026-11-23, `gate not EXPLOITS`: phase 2 did NOT launch**
   ([`research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md`](research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md), full tier; the post-B1 queue's Q4; CE-3c / LG-1).
