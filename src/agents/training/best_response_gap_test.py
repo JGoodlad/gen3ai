@@ -801,3 +801,15 @@ def test_cli_prints_a_one_archetype_round_pair_as_a_read_not_unreadable(tmp_path
                      "--draws", "200"]) == 0
     printed = capsys.readouterr().out
     assert "UNREADABLE" not in printed and "Δ, ONE archetype" in printed and "SINGLE-ARCHETYPE READ" in printed
+
+
+def test_a_runs_repo_relative_team_paths_are_read_under_the_checkout_whatever_the_cwd(tmp_path, monkeypatch):
+    """A run records its --trainee-teams as LAUNCHED, repo-relative. The meter (and X71's read through it) checks
+    them under this checkout's root (utils.paths.repo_root), not under the CWD, and returns the recorded strings."""
+    rel = "data/teams/others/giraffe/0129aa87f1b909ec.txt"
+    d = make_run(tmp_path, "rel", target_run="g_rel", target_step=10, fork_step=10, num_timesteps=20,
+                 cycles=[(15, 7, 10)], team_stems=["aaaa1111"], extra_cli={"trainee_teams": rel})
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    assert brg.read_exploiter(d, TEAMSETS).teams == [rel]

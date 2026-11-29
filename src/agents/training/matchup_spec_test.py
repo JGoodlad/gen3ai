@@ -216,3 +216,22 @@ def test_non_distill_eval_source_is_unchanged():
     # no distillation -> eval_trainee_teams still defaults to trainee_teams (byte-identical behaviour)
     spec = MatchupSpec.from_args(_args())
     assert spec.eval_trainee_teams is spec.trainee_teams
+
+
+def test_recorded_team_paths_resolve_against_the_CWD_by_default_and_against_root_when_given(tmp_path, monkeypatch):
+    """The training process reads its pin from its checkout's root (the CWD, unchanged); an offline reader passes
+    ``root`` and reads the same recorded strings from anywhere."""
+    import json
+
+    from agents.training.matchup_spec import read_recorded_trainee_teams
+
+    (tmp_path / "ck" / "data").mkdir(parents=True)
+    (tmp_path / "ck" / "data" / "t.txt").write_text("team")
+    (tmp_path / "run").mkdir()
+    (tmp_path / "run" / "metadata.json").write_text(json.dumps({"cli_args": {"trainee_teams": "data/t.txt"}}))
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(FileNotFoundError):
+        read_recorded_trainee_teams(str(tmp_path / "run"))
+    assert read_recorded_trainee_teams(str(tmp_path / "run"), root=str(tmp_path / "ck")) == ["data/t.txt"]
+    monkeypatch.chdir(tmp_path / "ck")
+    assert read_recorded_trainee_teams(str(tmp_path / "run")) == ["data/t.txt"]

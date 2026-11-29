@@ -462,7 +462,8 @@ def validate_trainee_not_untaught(spec: "MatchupSpec") -> None:
             "contamination is intended and will be stated wherever the number is reported.")
 
 
-def read_recorded_trainee_teams(path: str, *, require_teams: bool = False) -> "list[str]":
+def read_recorded_trainee_teams(path: str, *, require_teams: bool = False,
+                                root: "str | None" = None) -> "list[str]":
     """THE single provenance reader: which team files did the run at ``path`` train its trainee on?
 
     ``path`` is a run dir, a checkpoint ``.zip``, or a ``model_config.json`` — the run's
@@ -492,6 +493,11 @@ def read_recorded_trainee_teams(path: str, *, require_teams: bool = False) -> "l
     ``FileNotFoundError``; a file whose content no longer matches the run's recorded fingerprint
     (``pin_shas`` / ``pin_sha`` from the MatchupSpec provenance, when present) raises ``ValueError``
     — the file changed since that run trained on it, so piloting it would be a lie.
+
+    ``root``: a run records its team paths as LAUNCHED, repo-relative, so by default a relative one
+    is checked against the CWD (a training process runs from its checkout's root). An offline reader
+    passes ``root`` (``utils.paths.repo_root()``) to check them there whatever the CWD; the returned
+    list is the recorded strings either way.
     """
     import os
     if not os.path.exists(path):
@@ -527,8 +533,9 @@ def read_recorded_trainee_teams(path: str, *, require_teams: bool = False) -> "l
                 "specialist/exploiter run.")
         return []
     files = [x.strip() for x in str(raw).split(",") if x.strip()]
+    on_disk = {f: os.path.join(root, f) if root is not None else f for f in files}
     for f in files:
-        if not os.path.isfile(f):
+        if not os.path.isfile(on_disk[f]):
             raise FileNotFoundError(
                 f"run {path!r} recorded trainee team {f!r} but the file no longer exists — refusing "
                 "to silently fall back (a specialist must train/pilot ITS OWN teams).")
@@ -544,7 +551,7 @@ def read_recorded_trainee_teams(path: str, *, require_teams: bool = False) -> "l
         # UNSTRIPPED, matching how `MatchupSpec.to_dict` records pin_sha/pin_shas (raw file content).
         got = []
         for f in files:
-            with open(f, "r", encoding="utf-8") as fh:
+            with open(on_disk[f], "r", encoding="utf-8") as fh:
                 got.append(hashlib.sha1(fh.read().encode()).hexdigest()[:10])
         if set(got) != set(recorded):
             raise ValueError(

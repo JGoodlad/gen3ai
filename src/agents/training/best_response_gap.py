@@ -116,7 +116,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from agents.training.stats import wilson_ci
-from utils.paths import main_models_dir, repo_path
+from utils.paths import main_models_dir, repo_path, repo_root
 
 #: The three registered 5-team archetype sets, copied out of the era-2 launch job's scratch
 #: directory on 2026-09-22 so this meter depends on a COMMITTED file rather than on
@@ -580,17 +580,17 @@ def read_exploiter(ref: str, teamsets: Dict[str, Dict[str, Any]]) -> ExploiterRu
     target_pins: Optional[bool] = None
     if target_dir and os.path.isdir(target_dir):
         try:
-            target_pins = bool(read_recorded_trainee_teams(target_dir))
+            target_pins = bool(read_recorded_trainee_teams(target_dir, root=str(repo_root())))
         except (FileNotFoundError, ValueError):
             target_pins = None
 
     try:
-        teams = read_recorded_trainee_teams(run_dir)
+        teams = read_recorded_trainee_teams(run_dir, root=str(repo_root()))
     except FileNotFoundError as exc:
         raise RunReadError(
             f"{os.path.basename(run_dir)}: {exc}\n  A run records its --trainee-team(s) as the "
-            "paths it was LAUNCHED with, which are repo-relative. Run this meter from the repo "
-            f"root (cwd is {os.getcwd()!r}), or the team file has genuinely moved.") from exc
+            f"paths it was LAUNCHED with, repo-relative; they are read under this checkout "
+            f"({repo_root()}), so the team file has moved or this checkout lacks it.") from exc
     arch, membership = archetype_of(teams, teamsets)
     series = read_series(run_dir, target.get("run_name"), fork_step)
     drow = dose_cli.read_run(run_dir)
