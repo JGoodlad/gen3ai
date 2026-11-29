@@ -7,6 +7,10 @@ amendment that says why, written before the game it governs. One amendment is pl
 **AMENDED 2026-11-25 (Amendment 1, §18: the tools §15 listed as not built that now exist, the probe's play commit,
 the entropy floor's round-end mark, the cross's guards), before any X72 run, look or game; it moves no bar, size,
 class, seed, panel or training pin.**
+**AMENDED 2026-11-28 (Amendment 2, §18: the eight C0 and three banked swap finals of §8's Kakuna read play NOW, into
+the read's one state at its registered pin 15136b61 and engine E6, the spec `read_spec_kakuna_a2.json`; the three
+read finals play into the same state after the stop), before any X72 run, game or Kakuna game of X72's read; it moves
+no arm, panel, count, contrast, level, class or pin.**
 
 **This is a NEW registration, resting on the orchestrator's ruling of 2026-11-25, and not on any banked class.**
 X70's read ([`../x70_ent0_control_2026-11-13/PREREG.md`](../x70_ent0_control_2026-11-13/PREREG.md) §15) was
@@ -696,3 +700,93 @@ so. What was read to write it: the code and docstrings of `src/main/x72/` and `d
    are operational: a final's step must be below the round's target + 20M, and a cross's six files must have six
    distinct sha256s. **A refusal by any of them is a HOLD, never a read** (§11's "a VOID is a HOLD").
 
+
+### Amendment 2 (2026-11-28): the control's and the banked swap finals' Kakuna cells play now, into the read's own state
+
+Written before any X72 training step, run, look or game, and before any game it governs, on the orchestrator's brief
+of 2026-11-28 (shorten X72's tail). **Blind as to X72: no X72 run directory, checkpoint or Kakuna row exists; the
+GO marker is not written.** The eleven finals it plays now are the 11-16 read's, whose F and H counts are banked and
+public since 2026-11-18 (§1); no P game of any of them exists. **It moves no arm, final, panel, unit seed, count,
+contrast, level, class, rule, bootstrap, `min_games_frac` or `allow_partial_at_stop`, and not the frozen
+`x72_rule.py`, `read_spec_kakuna.json` or `selfcheck.log`.** What was read to write it: §8, §11, §15, §16, this
+§18, `read_spec_kakuna.json`, `designs/tools/reads.md` §1–§5, `main.reads.models` / `runner` / `spec` at the pin,
+UNDERSTANDING §7 rule 30, the 11-16 read's state and hand-off, and the window chain's registration checks.
+
+**Why.** §8.1 plays all 50,400 games after the stop, and §8.5 prices that tail at ≈ 50 h of wall at the realised rate.
+39,600 of them (the `c0` and `s0` arms, 1,980 units) do not depend on X72. §8.5 judged them unplayable early because
+the spec carries `PENDING` refs and `b1_kakuna` imports nothing (it refuses an importing group). Neither stops them
+from playing INTO THE READ'S OWN STATE: `main.reads` plans a model when it settles, and a `final` ref whose file is
+not there is WAITING while the other models play (`designs/tools/reads.md` §2). So no import, no code and no second
+state is needed, and §8.1's "one pin, in one read: `b1_kakuna` imports no banked cell" still holds literally.
+
+1. **The spec of §8 is [`read_spec_kakuna_a2.json`](read_spec_kakuna_a2.json)**, sha256
+   `974d100fbce2ab78e6db43ccd26d790d86859f9fa94d9c0b50b87eb7f9b6b8a5`, `check-spec` exit 0 at the pin
+   (`sha256_final: true`, `play_path_differs_at_head` 0 in the pin's checkout). Its `anchor` and `decision` blocks are
+   `read_spec_kakuna.json`'s, equal as parsed JSON, and so are its eleven pinned `c0` / `s0` refs. It differs in two
+   things only, besides its `note`:
+   - **`pin` = `15136b61634b667bb9da5ccc6647ff9265238829`**, §8.2's registered pin (the 11-16 read's and
+     BOUNDARY-1's), fixed now instead of at §8.2's amendment. Engine **E6**, `port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130`,
+     the 11-16 read's, checked equal on the playing checkout (`python -m main.reads.engine --engine --tree … --expect`
+     exit 0).
+   - **The three `plat` refs are `final` refs on three read SLOTS**,
+     `/home/goodlad/gen3ai_archive/x72_swap_plateau/kakuna_slots/plat_s734N/` (N = 1, 2, 3), `min_step` 320,000,170
+     (round 1's target, so no round-0 file can settle: checked, the banked s7321 final is refused at 300,061,272),
+     `quiet_s` 300, and the `done_marker` line `X72 KAKUNA SLOTS VERIFIED` in
+     `/home/goodlad/gen3ai_archive/x72_swap_plateau/kakuna_slots/SLOTS_VERIFIED`. Until the marker holds the line a
+     plat final is WAITING and none of its units is planned. Executed at the pin on a scratch slot: no marker, the wrong
+     line and a short step each WAIT; the copy needs only `final_model.zip` and `model_config.json`.
+
+   `read_spec_kakuna.json` stays on file exactly as registered and is never planned (the window chain's G2 reads its
+   `s0` sha256, which equal this file's).
+
+2. **The play.** ONE state, `/home/goodlad/gen3ai_archive/x72_kakuna_2026-11-25/state`, ONE group `kakuna`, played
+   from the clean detached checkout `/home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61` at the pin. The request ids
+   are the read's unit names, `<label>__<team set>__<unit seed>` (e.g. `c0_s3501__p72__00`). **Now:** the 1,980 units
+   of the eleven `c0` / `s0` finals (39,600 games). **After the stop:** the 540 units of the three `plat` finals (10,800
+   games), in the same state and group, by the same checkout and supervisor code. All 50,400 games are therefore one
+   read at one pin and one engine (UNDERSTANDING §7 rule 30 needs nothing more: no cell is reused across states);
+   `b1_kakuna`'s own guard makes a group spanning two engines INCONCLUSIVE. The `plat` cells pool with the others only
+   as units of the one group, exactly as §8.1 registered.
+
+3. **§8.2's amendment becomes Amendment 3, and fills no field.** After the stop, when the read round K ≥ 1, and
+   before any `plat` game: `python -m main.x72.finals verify --round K` exits 0; Amendment 3 records K and the three
+   (archive path, sha256) of `finals/r<K>/finals.json`; then each slot N receives `final_model.zip`,
+   `model_config.json` and `metadata.json` copied from `finals/r<K>/rb_x72_swapplat_s734N/`, and each slot's zip
+   is hashed equal to finals.json's; Amendment 3 is committed; **only then** is the marker line written (as
+   `X72 KAKUNA SLOTS VERIFIED round=<K> amendment=<its commit>`). The spec is not edited again. Before `record`, each
+   `plat` label's sha256 in the state's `models.json` must equal Amendment 3's: a mismatch is a HOLD (those units are
+   discarded and the right file played), never a read. When the read round is 0 (§8.6 item 1) no slot is filled, no
+   record of this state is written under X72, and its played cells stay unread (the proposal's L1 may import them by
+   its own registration).
+
+4. **The pin cannot move under the pre-played cells.** §8.2's clause "unless the amendment records why that pin cannot
+   play these files" is replaced: if an archive copy does not play at 15136b61 (§8.6 item 3, still UNVERIFIED for an
+   X72 file; the banked swap finals of the same training pin and recipe played there on 11-16), the read HOLDs. A read
+   at another pin is a new amendment that abandons this state and replays all 50,400 games there. No read mixes pins.
+
+5. **One look, unchanged.** No win field of the state is read (no `assemble`, `record` or `decide`, and no unit's
+   result) until every unit of all fourteen finals is counted, or exhausted after a resume. Only `status` (counts,
+   guards, supervisors) is read meanwhile. Nothing X72 decides before the read could use a look anyway: the stop rule
+   is `x72_rule.py` on in-house crosses, the probe is in-house, and the pin and the slot rule are fixed here.
+
+6. **The stop.** The pre-play lane's `--stop-at-epoch` is operational, not the read's registered stop: `record` is
+   never run on this state before the `plat` units have been played. `allow_partial_at_stop` applies only to a stop
+   Amendment 3 registers. What the order costs: the `c0` / `s0` units finish first, so a read cut at a stop would be
+   short in `plat`, and a `plat` run-panel under 95 % is the rule's `INCONCLUSIVE` as registered (§8.3).
+
+7. **Lanes.** At most two units at once (`--concurrency 2`) while the pre-play runs, so a third lane stays free for
+   Segment B's CPU plateau ticks; each unit is its own short-lane heavy-slot job under `mem_cap.sh`, at nice 19 on the
+   agent cores (rule 5b). **BOUNDARY-1 Amendment 6 item 4's read takes priority**: when it is runnable this lane is
+   HELD (`python -m main.reads hold`), and resumed when that read has ended. Once the slots are filled the orchestrator
+   may resume at three. None of this is a rule: the games and their counting are the same.
+
+8. **The window chain.** Its `main_ok` refuses a registration that changed after the GO's commit, so **the GO marker
+   must name a commit that carries this amendment**; one that does not HOLDs the chain before any launch (fails safe).
+
+9. **Price and disk.** 39,600 games now: ≈ 59 h of wall on two lanes at the 11-16 read's realised rate (33,600 games
+   in 33.2 h on three, ≈ 337 a lane-h), during Segment B and X72's rounds. After the stop the tail is the 10,800 `plat`
+   games, ≈ 11 h on three lanes. The 11-16 state holds 11 GiB of cells and 0.77 GiB of copies for 33,600 games, so
+   this state reaches ≈ 13 GiB before the stop and ≈ 17 GiB at the end. It is spent before X72's later rounds instead
+   of after them: §13's free-disk figures for rounds 3 and 4 (≈ 36.5 and ≈ 44.0 GiB at X72's start) are ≈ 13 GiB
+   harder to meet. The chain's guard HOLDs on a short disk and never thins (§13); thinning X72's periodic checkpoints
+   stays the owner's act.
