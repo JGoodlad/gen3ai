@@ -9,6 +9,7 @@ fetched. Nothing here launches, plays or touches ``models/``; the run directorie
 from __future__ import annotations
 
 import json
+import re
 import runpy
 import subprocess
 from pathlib import Path
@@ -25,6 +26,8 @@ DIR = repo_path("designs/research_state/measurements/x70_ent0_control_2026-11-13
 CE3D_DIR = repo_path("designs/research_state/measurements/ce3d_magnet_screen_2026-11-11")
 SIDE_PIN = "f4b25238def57900c0305bb2a3a5a8f9edaef285"
 ARM = "x70"
+#: Amendment 1 (the GO conditions, §14), the commit the orchestrator's GO marker names.
+AMENDMENT_1_COMMIT = "2205a2ea281b6451d6d790c3eb39bbb2dc118fe6"
 SEEDS = (7331, 7332, 7333, 7334)
 LEVER = ("--ent-coef", "0")
 STEM = "rb_x35_x70ent0_s"
@@ -215,7 +218,14 @@ def test_the_committed_prereg_is_where_the_batch_looks_and_names_the_arm_and_the
     for name in ("chain_items_x70.json", "kit_checks_x70.txt", "arm_chain_plan_x70.txt", "dose_swap.txt",
                  "screen_rule.py", "cross/plan_cross.py", "cross/read_cross.py", "cross/drive_cross.sh"):
         assert (DIR / name).is_file(), name
-    assert not [p for p in DIR.rglob("*") if p.name.upper().startswith("GO")]   # registered, not launched
+    # X70 launched (2026-11-21) and was read: the one GO in the stage is the record's copy of the orchestrator's
+    # marker, given at Amendment 1's commit (§14: the GO conditions precede any fork). Every file whose name says
+    # "go" is listed, so a second marker, or one under the live chain's own name, fails here.
+    gos = sorted(p.relative_to(DIR).as_posix() for p in DIR.rglob("*")
+                 if "go" in re.split(r"[^a-z0-9]+", p.name.lower()))
+    assert gos == ["record/chain/x70_go_marker.txt"], gos
+    marker = dict(line.split("=", 1) for line in (DIR / gos[0]).read_text().splitlines() if "=" in line)
+    assert marker["commit"] == AMENDMENT_1_COMMIT and marker["go_by"].startswith("orchestrator"), marker
 
 
 # ------------------------------------------------------------------------------------------ the pin
