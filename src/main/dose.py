@@ -49,6 +49,12 @@ The `steps` column is `metadata.json`'s top-level `num_timesteps` (else the last
 far the run trained, which is the exposure the dose RATE was applied for. A run that predates the
 key shows `—`: this tool never opens a checkpoint zip, so unknown stays unknown.
 
+When the LR CHANGED within the run (the production recipe's controller steps it down / 1.2 at run-specific
+steps), `lr_median` is a median over a moving quantity, so two seeds of one recipe read different medians at
+the same step: the row says `LR ADAPTED` with its change count (`lr_changes`, consecutive points that differ)
+and distinct levels (`lr_levels`), the `lr_last` column is the rate it ended at, and a note under the table
+says the median is not matched across such runs. `dose_rate` keeps its definition.
+
 When a run CHANGED shape mid-flight the table says so (`shape_stable: false`) and uses the LAST
 row's shape — a run whose effective batch moved has no single dose, and averaging one is worse than
 flagging it.
@@ -197,6 +203,7 @@ def read_run(run_dir: str, upto: Optional[int] = None) -> Dict[str, Any]:
     out: Dict[str, Any] = {
         "run": os.path.basename(os.path.normpath(run_dir)), "dir": run_dir,
         "source": None, "shape_source": None, "n_lr": 0, "lr_median": None, "lr_min": None, "lr_max": None,
+        "lr_last": None, "lr_changes": None, "lr_levels": None,
         "batch_size": None, "grad_accum_steps": None, "effective_batch": None, "n_epochs": None,
         "updates_per_env_step": None, "dose_rate": None, "shape_stable": None,
         "rollout_rows": None, "rollout_source": None, "optimizer_steps_per_epoch": None,
@@ -264,7 +271,8 @@ def read_run(run_dir: str, upto: Optional[int] = None) -> Dict[str, Any]:
     med = statistics.median(lrs)
     out.update({
         "source": source, "shape_source": shape_source, "n_lr": len(lrs), "lr_median": med,
-        "lr_min": min(lrs), "lr_max": max(lrs),
+        "lr_min": min(lrs), "lr_max": max(lrs), "lr_last": lrs[-1],
+        "lr_changes": sum(1 for a, b in zip(lrs, lrs[1:]) if a != b), "lr_levels": len(set(lrs)),
         "batch_size": bs, "grad_accum_steps": ga, "effective_batch": effective_batch(bs, ga),
         "n_epochs": ne, "updates_per_env_step": ups, "dose_rate": med * ups,
         "shape_stable": len(set(shapes)) == 1,
@@ -302,7 +310,7 @@ def render(rows: List[Dict[str, Any]], reference: Optional[Dict[str, Any]],
            markdown: bool = False) -> str:
     """The table. `reference` is a `read_run` result; its own row shows a ratio of 1.00x."""
     ref_dose = (reference or {}).get("dose_rate")
-    header = ["run", "steps", "eff.batch", "epochs", "lr_median", "updates/step", "dose_rate",
+    header = ["run", "steps", "eff.batch", "epochs", "lr_median", "lr_last", "updates/step", "dose_rate",
               "vs ref"]
     body = []
     for r in rows:
@@ -321,6 +329,8 @@ def render(rows: List[Dict[str, Any]], reference: Optional[Dict[str, Any]],
             # reader never takes a TB-curve or a capped-history reading for the sidecar statistic.
             capped = "" if src in FULL_RESOLUTION_SOURCES else ", CAPPED/ONE-POINT"
             flags.append(f"lr from {src} ({r.get('n_lr')} pts{capped})")
+        if r.get("lr_changes"):
+            flags.append(f"LR ADAPTED: {r['lr_changes']} changes, {r['lr_levels']} levels")
         if r.get("fork_lr") is not None:
             flags.append(f"pinned {r['fork_lr']:.2e}")
         if r.get("error"):
@@ -332,6 +342,7 @@ def render(rows: List[Dict[str, Any]], reference: Optional[Dict[str, Any]],
             _fmt(r.get("effective_batch"), ","),
             _fmt(r.get("n_epochs")),
             _fmt(r.get("lr_median"), ".4g"),
+            _fmt(r.get("lr_last"), ".4g"),
             _fmt(r.get("updates_per_env_step"), ".4g"),
             _fmt(r.get("dose_rate"), ".4g"),
             ratio,
@@ -340,13 +351,23 @@ def render(rows: List[Dict[str, Any]], reference: Optional[Dict[str, Any]],
         out = ["| " + " | ".join(header) + " |",
                "|" + "|".join("---" for _ in header) + "|"]
         out += ["| " + " | ".join(c) for c in ([*b, ""] for b in body)]
-        return "\n".join(out)
+        return "\n".join(out + _adapted_note(rows, "\n"))
     widths = [max(len(header[i]), *(len(b[i]) for b in body)) if body else len(header[i])
               for i in range(len(header))]
     lines = ["  ".join(h.ljust(w) for h, w in zip(header, widths)),
              "  ".join("-" * w for w in widths)]
     lines += ["  ".join(c.ljust(w) for c, w in zip(b, widths)) for b in body]
-    return "\n".join(lines)
+    return "\n".join(lines + _adapted_note(rows, ""))
+
+
+#: Printed under the table when any run's LR changed within the run (``lr_changes`` > 0).
+ADAPTED_NOTE = ("note: lr_median (and so dose_rate) is a whole-run median of an LR that CHANGED within the run (LR "
+                "ADAPTED): it is not matched across runs whose LR adapts, since two seeds of one recipe step down at "
+                "different steps. Compare lr_last, or read both at one step with --upto.")
+
+
+def _adapted_note(rows: List[Dict[str, Any]], lead: str) -> List[str]:
+    return [lead + ADAPTED_NOTE] if any(r.get("lr_changes") for r in rows) else []
 
 
 def _resolve(name: str) -> str:

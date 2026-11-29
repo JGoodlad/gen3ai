@@ -509,7 +509,12 @@ DIFFERENT statistic from the sidecar median — on the era-2 exploiters 5.81e-05
 smaller run than the one asked about); then the run-level `current_lr` as a single point. The shape
 (batch, accumulation, epochs, rollout) comes from the checkpoint rows or, failing them, `metadata.json`
 (`shape_source`), and a ratio against a `--reference` run (default `ai_v8_14_distill3_0725`) is
-printed. A run whose shape MOVED mid-flight is flagged rather than averaged, and any reading that is not
+printed. A run whose shape MOVED mid-flight is flagged rather than averaged. A run whose LR CHANGED within it
+(the production controller steps it down / 1.2 at run-specific steps) is flagged `LR ADAPTED: <changes>,
+<levels>`, the `lr_last` column shows where it ended, and a note under the table says `lr_median` is not matched
+across such runs: at 200M `rb_b1c_s5101` reads a median of 1.206e-4 and `rb_b1c_s5102` 1.447e-4 (last 1.005e-4),
+two seeds of one recipe (2026-11-28, `--upto 200000000`). Compare `lr_last` or cut both with `--upto`; `dose_rate`
+keeps its definition. Any reading that is not
 the sidecar median says where its LR came from (`lr from tb (79 pts)`). Torch-free and model-free, so it
 reads a run whose architecture drifted past current code.
 

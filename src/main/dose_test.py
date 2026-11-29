@@ -375,3 +375,26 @@ def test_upto_keeps_only_placed_rows_and_never_falls_back_to_the_run_level_point
     _tb(hist, [(s, "train/learning_rate", lr) for s, lr in ((500, 1e-5), (1500, 1e-5), (2500, 7e-5))])
     row = read_run(str(hist), upto=2000)
     assert row["source"] == "tb" and row["n_lr"] == 2 and row["lr_median"] == pytest.approx(1e-5)
+
+
+def test_an_LR_that_ADAPTED_within_the_run_is_flagged_with_its_last_rate_and_the_note(tmp_path):
+    """Two seeds of one recipe whose controller stepped the LR down at different steps read different medians at
+    the same step: the table must say the LR moved, show where it ended, and say the median is not matched."""
+    hi, mid, lo = 1.4467e-4, 1.2056e-4, 1.0047e-4
+    a = read_run(str(_run(tmp_path, "s5101", lrs=[hi] * 2 + [mid] * 8)))
+    b = read_run(str(_run(tmp_path, "s5102", lrs=[hi] * 4 + [mid] * 4 + [lo] * 2)))
+    assert (a["lr_changes"], a["lr_levels"], a["lr_last"]) == (1, 2, mid)
+    assert (b["lr_changes"], b["lr_levels"], b["lr_last"]) == (2, 3, lo)
+    assert a["dose_rate"] == pytest.approx(a["lr_median"] * a["updates_per_env_step"]), "dose_rate is unchanged"
+    table = render([a, b], None)
+    assert "LR ADAPTED: 1 changes, 2 levels" in table and "LR ADAPTED: 2 changes, 3 levels" in table
+    assert "lr_last" in table.splitlines()[0] and f"{lo:.4g}" in table
+    assert table.splitlines()[-1].startswith("note: lr_median") and "not matched" in table
+    assert "not matched" in render([a], None, markdown=True)
+
+
+def test_a_flat_LR_carries_no_adapted_flag_or_note(tmp_path):
+    row = read_run(str(_run(tmp_path, "r", lrs=[1e-4] * 3)))
+    assert (row["lr_changes"], row["lr_levels"], row["lr_last"]) == (0, 1, 1e-4)
+    table = render([row], None)
+    assert "LR ADAPTED" not in table and "note:" not in table
