@@ -125,7 +125,7 @@ def raw_points(run_dir: Path) -> List[Point]:
     from main.ops.run_ref import scalar_events
 
     try:
-        got = scalar_events(Path(run_dir), [TAG])
+        got = scalar_events(Path(run_dir), [TAG], supersede=False)   # clean() is the registered rule
     except SystemExit as exc:           # an unknown fork boundary: scalar_events refuses rather than guess one
         raise FloorError(f"{run_dir}: the run's own points cannot be told from its parent's (the fork boundary "
                          f"is not confirmed by the lineage record)") from exc

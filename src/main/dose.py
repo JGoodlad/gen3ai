@@ -153,8 +153,10 @@ def _tb_lr_points(run_dir: str, upto: Optional[int] = None) -> List[float]:
 
     A fork's `tb/` also holds its PARENT's curve as one inherited prefix file
     (`tb_inherit.INHERITED_EVENTS_BASENAME`); that is the parent's trajectory, not this run's, so the
-    file is skipped. A step that two event files both carry (a restart re-logging its resume point)
-    counts once, the later file winning. Torch is not imported (`tensorboard` is the reader).
+    file is skipped. A later event file SUPERSEDES every earlier point at or after its own first step: a
+    restart re-logging its resume point, or a leg abandoned and re-trained from an earlier final (its
+    abandoned points sit at steps the redo need not hit exactly), counts only the redo's points.
+    Torch is not imported (`tensorboard` is the reader).
     """
     from agents.training.tb_inherit import INHERITED_EVENTS_BASENAME, event_files, tb_dir_of
 
@@ -171,11 +173,13 @@ def _tb_lr_points(run_dir: str, upto: Optional[int] = None) -> List[float]:
             acc.Reload()
             if TB_LR_TAG not in acc.Tags().get("scalars", []):
                 continue
-            for pt in acc.Scalars(TB_LR_TAG):
-                if _within(int(pt.step), upto):
-                    by_step[int(pt.step)] = float(pt.value)
+            own = {int(pt.step): float(pt.value) for pt in acc.Scalars(TB_LR_TAG) if _within(int(pt.step), upto)}
         except Exception:  # noqa: BLE001 — a truncated / foreign event file contributes nothing
             continue
+        if own:
+            first = min(own)
+            by_step = {s: v for s, v in by_step.items() if s < first}
+            by_step.update(own)
     return [v for _, v in sorted(by_step.items()) if v > 0]
 
 

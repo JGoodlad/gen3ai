@@ -294,18 +294,22 @@ def k9b_read(run_dir: Path, upto: Optional[int]) -> Dict[str, Any]:
     every row the run has written, ``last_row_step`` saying how far that is): X35's arm-end rule
     (``main.x35.batch.judge_k9b``: the same tags, ceilings and boundary band; an absent required family is
     INCONCLUSIVE, never a pass; a non-finite row or the child log's non-finite FATAL is a fire) on EVERY row the
-    run wrote at a step in ``(0, upto]``. X35's own reader excludes a fork's inherited rows and refuses a run with
+    run wrote at a step in ``(0, upto]`` on its surviving branch (a re-trained range keeps the later-written rows,
+    ``main.x35.tbrows.superseded``; ``superseded_rows``, present only when non-zero,
+    counts the rest). X35's own reader excludes a fork's inherited rows and refuses a run with
     no fork step; a fresh run has neither, so its rows are all its own. Rows after ``upto`` trained nothing the
     checkpoint holds and are not read; the child-log line carries no step and fires at any look. A run with no
     full child log is INCONCLUSIVE (the launcher writes one for every run). Read-only."""
     from main.x35 import batch as B
-    from main.x35.tbrows import load_segments
+    from main.x35.tbrows import load_segments, superseded
 
     tag_of = dict(B.K9B_TAGS, **B.K9B_SNAPSHOT_TAGS)
     series: Dict[str, List[Tuple[int, float]]] = {k: [] for k in tag_of}
     n_overlap, last = 0, 0
     inside = (lambda st: True) if upto is None else (lambda st: st <= upto)
-    for seg in load_segments(str(run_dir), [*tag_of.values(), B.K9B_OVERLAP_TAG], after_step=None):
+    # a re-trained range (a leg abandoned and redone from an earlier final): only the later-written branch is read
+    segs, dropped = superseded(load_segments(str(run_dir), [*tag_of.values(), B.K9B_OVERLAP_TAG], after_step=None))
+    for seg in segs:
         for key, tag in tag_of.items():
             series[key] += [(st, v) for st, v in seg.rows.get(tag, []) if inside(st)]
             last = max([last, *(st for st, _ in seg.rows.get(tag, []) if inside(st))])
@@ -318,6 +322,7 @@ def k9b_read(run_dir: Path, upto: Optional[int]) -> Dict[str, Any]:
                                                          "cannot be excluded"])
     verdict = got.verdict if got.verdict != K9B_PASS or has_log else B.INCONCLUSIVE
     return {"schema": K9B_SCHEMA, "run": run_dir.name, "verdict": verdict, "upto": upto, "last_row_step": last,
+            **({"superseded_rows": dropped} if dropped else {}),     # only then: a run with none reads as before
             "rows": dict(got.n_rows),
             "max": dict(got.max_value), "ceilings": dict(B.K9B_CEILINGS), "fires": list(got.fires),
             "near_ceiling": list(got.near), "reasons": reasons, "overlap": got.overlap,

@@ -86,3 +86,21 @@ def load_segments(run_dir: str, tags: Sequence[str], *, after_step: Optional[int
             segs.append(Segment(f, first, rows))
     segs.sort(key=lambda s: (s.first_wall_time, s.path))
     return segs
+
+
+def superseded(segs: Sequence[Segment]) -> Tuple[List[Segment], int]:
+    """``segs`` (chronological) with each segment's rows of a tag at or after the first step of that tag in any LATER
+    segment dropped, and how many rows were: a leg abandoned and re-trained from an earlier final leaves its rows in
+    the older file at steps the redo need not hit exactly, so only the later-written branch is the run's. Two rows at
+    one step inside ONE segment (a launch's final dump) both stay."""
+    out: List[Segment] = []
+    dropped = 0
+    for i, seg in enumerate(segs):
+        rows: Dict[str, Rows] = {}
+        for tag, rs in seg.rows.items():
+            later = [r[tag][0][0] for r in (s.rows for s in segs[i + 1:]) if r.get(tag)]
+            cut = min(later) if later else None
+            rows[tag] = [(st, v) for st, v in rs if cut is None or st < cut]
+            dropped += len(rs) - len(rows[tag])
+        out.append(Segment(seg.path, seg.first_wall_time, rows))
+    return out, dropped

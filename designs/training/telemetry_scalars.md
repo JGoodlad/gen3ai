@@ -498,21 +498,24 @@ event file. A tag the collection or the dump records (`rollout/*`, `time/fps`, `
   the step the collection had reached, so that step has ONE row of each tag, and that event file has one more
   `time/fps` row than update rows.
 - **A reader that keys rows by step keeps one of the two, and must say which.** Keeping BOTH is right (two
-  updates, not one logged twice); keeping one drops update k-1. The step-keyed readers in `src/`, inventoried
-  2026-11-28 (`EventAccumulator` keeps both rows at an equal step; only a LOWER step purges):
+  updates, not one logged twice); keeping one drops update k-1. **A RE-TRAINED RANGE is the other case:** a leg
+  abandoned (after a fault) and redone from an earlier final leaves its rows in the older event file at steps the
+  redo need not hit exactly (`rb_b1c_s5110`, 2026-11-28: 14 `train/approx_kl` rows at 200.2M-201.5M under a redo
+  from 200.0M), so keep-last PER STEP still counts both branches; only "a later-written file supersedes the earlier
+  rows at or after its own first step" reads the redo alone. `EventAccumulator` on a directory keeps both branches
+  (measured: no purge at a lower step across files). The step-keyed readers in `src/`, 2026-11-28:
 
-  | Reader | A duplicate step |
-  |---|---|
-  | `main.b1.lr_report.load_tags` | keep-last within a file, COUNTED: `duplicate_step_rows` per run (`rb_b1c_s5101` 10 = 5 launches x lr + KL; its figures unchanged) |
-  | `main.ops.run_ref.scalar_events`, so `main.ops.tb_read`, `killbar`, `vf_framings`, `stall_exhibit`, `restart_startup` | both, sorted by `(step, wall_time)` (`killbar` / `vf_framings` dedupe `(step, value)`, so two updates' values both stay) |
-  | `main.x72.floor.clean` (over `scalar_events`) | keep-last (the later-written), counted in its `superseded` |
-  | `main.x35.tbrows.load_segments`: K9(b) in `main.b1.look` / `main.x35.batch`, `main.x35.x47` | both: K9(b) counts rows and takes maxima (`rust_collector.md` "Overlap (X14)"); X47 sums both, its row check allowing the one-row dump lag |
-  | `main.x35.batch2_void.judge_lrf_kl` (over `load_segments`) | keep-last (a by-step dict) |
-  | `main.dose._tb_lr_points` | keep-last (a by-step dict) |
-  | `main.b1.resume_check.tb_scalars` | both kept; its checks read the DISTINCT steps |
-  | `agents.training.elo` (`eval/*`), `utils.plot_tb`, `agents.training.tb_inherit` | keep-last (by-step dicts); both plotted; both copied raw |
-
-  None double-counts an event; none is an error.
+  | Reader | Final-step pair (one file) | Re-trained range (two files) |
+  |---|---|---|
+  | `main.b1.lr_report.load_tags` | keep-last, COUNTED (`duplicate_step_rows`; `rb_b1c_s5101` 10, figures unchanged) | later file supersedes (`superseded_rows`) |
+  | `main.ops.run_ref.scalar_events`, so `main.ops.tb_read`, `killbar`, `vf_framings`, `stall_exhibit`, `restart_startup` | both (`killbar` / `vf_framings` dedupe `(step, value)`) | later file supersedes (FIXED 2026-11-28; it concatenated both); `supersede=False` reads every row |
+  | `main.x72.floor.clean` (`scalar_events(..., supersede=False)`) | keep-last, counted in `superseded` | later-written supersedes (its registered rule) |
+  | `main.b1.look.k9b_read` (over `main.x35.tbrows`) | both (K9(b) counts rows, takes maxima) | later segment supersedes (FIXED 2026-11-28, `tbrows.superseded`; `superseded_rows` when non-zero) |
+  | `main.dose._tb_lr_points` | keep-last | later file supersedes (FIXED 2026-11-28; it kept both branches' distinct steps) |
+  | `main.x35.batch` K9(b), `main.x35.x47`, `main.x35.batch2_void` (X35's registered reads, over `tbrows`) | both; X47 sums both; `batch2_void` keep-last | K9(b): both branches; X47: restart-aware `surviving_path`; `batch2_void`: keep-last per step, so both branches (NOT changed: registered) |
+  | `main.b1.resume_check.tb_scalars` | both; its checks read distinct steps | both (a smoke's own runs, which have no redo) |
+  | `agents.training.elo` (`eval/*` TB and `eval_results.jsonl`) | keep-last per step | both branches' eval steps survive (latent: `rb_b1c_s5110` has no eval in its range) |
+  | `utils.plot_tb`, `agents.training.tb_inherit` | both plotted; both copied | both (a parent's redone range is copied into its fork's prefix) |
 
 The pair has been misread as a double log or an extra update twice (X35's arm-end reader, 2026-10-21; the Q5-N
 read's FINDING Q5N-G1, 2026-11-24). `owned_loop_test.py` pins the order and the final dump.

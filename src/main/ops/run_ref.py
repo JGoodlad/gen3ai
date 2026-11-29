@@ -69,7 +69,7 @@ def event_dirs(run_dir: Path) -> list:
     return [str(d) for d in subs] or [str(tb)]
 
 
-def scalar_events(run_dir: Path, tags, *, include_inherited: bool = False) -> dict:
+def scalar_events(run_dir: Path, tags, *, include_inherited: bool = False, supersede: bool = True) -> dict:
     """``{tag: [ScalarEvent, …]}`` (step-sorted) for each tag present — the ARM's OWN points only.
 
     🚨 A FORK's ``tb/`` holds its parent's curve at steps ``<= fork_step`` (``gen3_tb_inherit_v1``); a
@@ -78,10 +78,17 @@ def scalar_events(run_dir: Path, tags, *, include_inherited: bool = False) -> di
     (``agents.training.tb_inherit.own_step_floor``); an unconfirmable boundary is a REFUSAL.
     ``include_inherited=True`` keeps the prefix — for a reader whose question IS the whole history.
     Every live-tier TensorBoard reader goes through here; a tag with no point is absent from the dict.
+
+    **A re-trained step range** (a leg abandoned and redone from an earlier final or checkpoint) leaves the
+    abandoned rows in the older event file. With ``supersede`` (the default) each file's rows of a tag at or
+    after the first step of that tag in any LATER-written file (first wall time) are dropped, so only the redo's
+    survive (``designs/training/telemetry_scalars.md`` "A launch's LAST step carries TWO update rows"); two rows
+    at one step inside one file (a launch's final dump) both stay. ``supersede=False`` returns every row written,
+    for a reader that applies its own registered rule (``main.x72.floor.clean``).
     """
     from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 
-    from agents.training.tb_inherit import ArmBoundaryError, own_step_floor
+    from agents.training.tb_inherit import INHERITED_EVENTS_BASENAME, ArmBoundaryError, own_step_floor
 
     floor = None
     if not include_inherited:
@@ -93,12 +100,22 @@ def scalar_events(run_dir: Path, tags, *, include_inherited: bool = False) -> di
     out: dict = {}
     want = list(tags)
     for d in event_dirs(Path(run_dir)):
-        ea = EventAccumulator(d, size_guidance={"scalars": 0})
-        ea.Reload()
-        avail = set(ea.Tags().get("scalars", []))
-        for t in want:
-            if t in avail:
-                out.setdefault(t, []).extend(e for e in ea.Scalars(t) if floor is None or e.step > floor)
+        files = []                      # (first wall time, name, {tag: [ScalarEvent]}) a file, chronological
+        for f in sorted(Path(d).glob("*tfevents*")):
+            ea = EventAccumulator(str(f), size_guidance={"scalars": 0})
+            ea.Reload()
+            avail = set(ea.Tags().get("scalars", []))
+            rows = {t: list(ea.Scalars(t)) for t in want if t in avail}
+            walls = [e.wall_time for v in rows.values() for e in v]
+            if walls:
+                files.append((f.name != INHERITED_EVENTS_BASENAME, min(walls), f.name, rows))
+        files.sort(key=lambda x: x[:3])                     # the inherited prefix first: it never supersedes
+        for i, (*_key, rows) in enumerate(files):
+            for t, evs in rows.items():
+                later = [min(e.step for e in r[t]) for *_k, r in files[i + 1:] if r.get(t)]
+                cut = min(later) if (supersede and later) else None
+                out.setdefault(t, []).extend(e for e in evs if (floor is None or e.step > floor)
+                                             and (cut is None or e.step < cut))
     return {t: sorted(v, key=lambda e: (e.step, e.wall_time)) for t, v in out.items() if v}
 
 

@@ -398,3 +398,16 @@ def test_a_flat_LR_carries_no_adapted_flag_or_note(tmp_path):
     assert (row["lr_changes"], row["lr_levels"], row["lr_last"]) == (0, 1, 1e-4)
     table = render([row], None)
     assert "LR ADAPTED" not in table and "note:" not in table
+
+
+def test_a_re_trained_step_RANGE_counts_only_the_redo(tmp_path):
+    """A leg abandoned at 210-290 and re-trained from step 200: the redo's points sit at OTHER steps than the
+    abandoned ones, so keep-last per step would still count both branches; the later file supersedes the range."""
+    run = _history_only_run(tmp_path)
+    _tb(run, [(100, "train/learning_rate", 1e-5), (200, "train/learning_rate", 1e-5),
+              (210, "train/learning_rate", 9e-4), (250, "train/learning_rate", 9e-4),
+              (290, "train/learning_rate", 9e-4)], name="events.out.tfevents.1700000001.host.1.0")
+    _tb(run, [(205, "train/learning_rate", 1e-5), (260, "train/learning_rate", 1e-5)],
+        name="events.out.tfevents.1700000002.host.1.0")
+    row = read_run(str(run))
+    assert row["n_lr"] == 4 and row["lr_median"] == pytest.approx(1e-5) and row["lr_max"] == pytest.approx(1e-5)
