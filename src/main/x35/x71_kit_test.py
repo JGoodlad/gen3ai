@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import select
 import stat
 import subprocess
 import sys
@@ -581,11 +582,14 @@ def test_the_driver_holds_one_ledger_to_one_playing_commit_and_one_lane(rig, tmp
         assert got.returncode == 2 and "usage: drive_read_x71.sh <1|2> <WORK_DIR> <PLAY_DIR>" in got.stderr
     # a second driver on the same work directory is held by the lock
     lock = tmp_path / "work" / "lock"
-    holder = subprocess.Popen(["flock", "-n", str(lock), "sleep", "30"])
+    # READINESS: flock runs the child only once it HOLDS the lock, so the child's line is the signal (a bounded
+    # wait on it, never a spin count that can check before the holder has the lock).
+    holder = subprocess.Popen(["flock", "-n", str(lock), "sh", "-c", "echo held; exec sleep 60"],
+                              stdout=subprocess.PIPE, text=True)
     try:
-        for _ in range(200):                                        # the holder has the lock once flock exec'd sleep
-            if subprocess.run(["flock", "-n", str(lock), "true"]).returncode != 0:
-                break
+        ready, _w, _x = select.select([holder.stdout], [], [], 30)
+        assert ready and holder.stdout.readline().strip() == "held", "the holder never took the lock"
+        assert subprocess.run(["flock", "-n", str(lock), "true"]).returncode != 0, "the lock is not held"
         rc, out = rig.run()
         assert rc == 5 and "another driver holds" in out
     finally:
