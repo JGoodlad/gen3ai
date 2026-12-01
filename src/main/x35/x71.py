@@ -158,8 +158,6 @@ def build_x71_argv(arm: str, seed: int, target: Mapping[str, Any], *, run_name: 
                    ckpt_every: str = "1000000", plan: bool = False) -> List[str]:
     """The trainer argv (the launcher's own flags excluded) of one responder. A PLACEHOLDER target is taken only
     with ``plan``: an argv built from it is never a launch."""
-    from main.x35.ge import offense_teams
-
     tag_of(arm)
     if seed not in SEEDS:
         raise X71Error(f"seed {seed} is not registered for {arm} ({list(SEEDS)})")
@@ -168,6 +166,17 @@ def build_x71_argv(arm: str, seed: int, target: Mapping[str, Any], *, run_name: 
     if target.get("placeholder") and not plan:
         raise X71Error(f"{arm}: a PLACEHOLDER target is for planning only, never a launch argv "
                        f"({target_run(arm)} has no final yet)")
+    return responder_argv(target, seed, run_name=run_name, behaviour=behaviour, ckpt_every=ckpt_every)
+
+
+def responder_argv(target: Mapping[str, Any], seed: int, *, run_name: str, behaviour: str = "warn",
+                   ckpt_every: str = "1000000") -> List[str]:
+    """X71's responder argv with the TARGET AS AN ARGUMENT (``{path, step}``): the one builder of the recipe, for
+    X71's own arms (:func:`build_x71_argv`) and for X35-A3′'s decider responders (``main.x35.a3p``, A3 PREREG
+    §15.4: "X71's argv exactly"). It judges nothing: which target, seed and run name are registered is its caller's
+    to refuse."""
+    from main.x35.ge import offense_teams
+
     f = str(target["path"])
     return ["--model", f, "--exploiter", f, "--no-self-play", "--trainee-teams", offense_teams(),
             "--fork-lr", FORK_LR, "--fork-lr-freeze", "--behaviour-check", behaviour,

@@ -34,6 +34,13 @@
 #          target final each, the G-E reader's argv + --ent-coef 0.05 --magnet-kl-coef 0 typed): x71_c0 x71_x67
 #          x71_swap x71_x70, seeds 7111 7112 (the responder's TRAINING seed), at batch.CE3D_PIN; x71_x70 is REFUSED
 #          until X70's first final exists; needs --thinning (pre-check 8); the read is drive_read_x71.sh's
+#          · X35-A3′ (the A3 PREREG's §15, Amendment 1; main.x35.a3p), all at batch.CE3D_PIN, allowed only while §15
+#          is the registered amendment in the checkout: a3p 3501 3502 3503 (+20M, P*'s recipe + the NINE banked
+#          exploiters of a3prime/opponents_a3p.json as stable opponents at share 0.4 with PFSP, every file re-hashed
+#          at describe) and its decider's responders a3pr_a3ps3501 a3pr_c0s3501 a3pr_a3ps3502 a3pr_c0s3502
+#          a3pr_a3ps3503 a3pr_c0s3503 at seed 7113 (the TRAINING seed; +5M from ONE target final, X71's argv); an
+#          a3pr_a3ps* arm is REFUSED until its fork's final exists and its record passes §15.9; A3's own a3 arm
+#          stays PENDING
 #          · X63-C, the X63 control replicate (PREREG x63c_control_replicate_2026-10-28, +100M, X26c's argv with seed and
 #          run changed, starting at X26 @380M, not P*; pool checked against X26c's seed): x63c 6302 (production pin)
 #          · X63-U, the X63 treatment (PREREG x63_2026-10-29, +100M, X26c's argv + --team-mix x63_union_v1@ALL:0.8

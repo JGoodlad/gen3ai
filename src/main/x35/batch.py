@@ -148,6 +148,13 @@ look; a record for another arm or look is a refusal.
   PENDING on the AM-8 side gate and until the PREREG is in the checkout. Like the G-E readers they are outside
   :data:`SIDE_PINNED_ARMS` (pin judged, no K9(b) batch gate). Read by the PREREG's own ``read_x71.py``: no ``reads/``
   record, no :data:`READ_LABEL`.
+* **X35-A3′, THE BANKED EXPLOITERS FOLDED IN** (the A3 PREREG's §15, Amendment 1, 2026-11-28; ``main.x35.a3p``):
+  ``a3p`` (:data:`A3P_ARMS`: P* +20M against nine banked exploiters, seeds 3501-3503) and its decider's six
+  responders (:data:`A3PR_ARMS`, training seed 7113 only), ALL at :data:`CE3D_PIN` (:func:`ce3d_pin_check`). Held by
+  :data:`A3P_STAGES` in §15.8's order; ONE look: :func:`_a3p_status` REFUSES every other seed and is PENDING on the
+  AM-8 side gate and until §15 is the registered amendment in the checkout's PREREG (``a3p.registration_problem``).
+  ``a3p`` is in :data:`SIDE_PINNED_ARMS` (pin and K9(b) judged, as X70's forks); the responders, like X71's, are
+  not. A3's own ``a3`` arm is untouched: it stays PENDING on a phase-1 record that will never exist (§15.12).
 * **X63-C, THE X63 CONTROL REPLICATE** (``reviews/x63_review_2026-10-27.md`` B1 fix 3; PREREG
   ``x63c_control_replicate_2026-10-28/PREREG.md``, :data:`X63C_PREREG`): ``x63c`` (:data:`X63C_ARMS`) is X26c's
   recorded argv with only the seed (6302) and run name changed, a +100M continuation from X26 @380M (not P*), with no
@@ -205,6 +212,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+from main.x35 import a3p as _A3P
 
 RULE8_EPS = 1e-9
 #: AM-1 amended by AM-8 (orchestrator 2026-10-20): ONE pin file PER SIDE, written once by the side's first GO.
@@ -589,6 +598,26 @@ X71_STAGES: Tuple[Tuple[str, Tuple[Tuple[str, int], ...]], ...] = (
 ARM_PINS.update({a: CE3D_PIN for a in X71_ARMS})
 ARM_PIN_AMENDMENT.update({a: "X71 PREREG §3" for a in X71_ARMS})
 # ---- end of the X71 block ---------------------------------------------------------------------------------------
+# ---- X35-A3′ (2026-12-01; the A3 PREREG's §15, Amendment 1): its own block; nothing above is rewritten ---------
+#: A3′'s main forks (``main.x35.a3p``, §15.3): P* +20M against the nine banked exploiters, at the CE-3d training pin.
+#: In SIDE_PINNED_ARMS, as X70's forks at the same pin: pin-check judges their recorded pins and :func:`k9b_batch`
+#: holds the next launch on a finished fork's K9(b) (§15.9: a fork without K9(b) PASS is VOID; §15.8: no responder
+#: trains while a fork's VOID is unrepaired).
+A3P_ARMS = (_A3P.FORK_ARM,)
+#: A3′'s decider responders (§15.4), one kit arm a target final. Like X71's and the G-E readers they are NOT in
+#: SIDE_PINNED_ARMS: their recorded pins are judged (:func:`side_pinned_run_names` with ``readers``), nothing more.
+A3PR_ARMS = tuple(_A3P.RESPONDER_ARMS)
+#: A3′'s stages in §15.8's order: the three forks one at a time, then the six responders, the two sides interleaved.
+#: ONE look, seed 7113 only for a responder. Never merged into STAGES.
+A3P_STAGES: Tuple[Tuple[str, Tuple[Tuple[str, int], ...]], ...] = (
+    ("A3P", tuple((_A3P.FORK_ARM, s) for s in _A3P.FORK_SEEDS)),
+    ("A3PR", tuple((r, s) for r in _A3P.RESPONDER_ARMS for s in _A3P.RESP_SEEDS)),
+)
+ARM_PINS.update({a: CE3D_PIN for a in A3P_ARMS + A3PR_ARMS})
+ARM_PIN_AMENDMENT.update({a: "A3 PREREG §15.3" for a in A3P_ARMS})
+ARM_PIN_AMENDMENT.update({a: "A3 PREREG §15.4" for a in A3PR_ARMS})
+SIDE_PINNED_ARMS = SIDE_PINNED_ARMS + A3P_ARMS
+# ---- end of the X35-A3′ block -----------------------------------------------------------------------------------
 #: X63-C's stage (2026-10-28, review B1 fix 3): one seed, on the orchestrator's GO once its PREREG exists. Its comparators
 #: are X26c (s2601) and X63's own continuation, not C0. Never merged into STAGES.
 X63C_STAGES: Tuple[Tuple[str, Tuple[Tuple[str, int], ...]], ...] = (
@@ -642,12 +671,12 @@ def _now() -> str:
 
 def side_pinned_run_names(*, readers: bool = False) -> Dict[str, Tuple[str, int]]:
     """``{run name: (arm, seed)}`` of every side-pinned arm (:data:`SIDE_PINNED_ARMS`: batch 1 + batch 2) at every
-    registered seed; with ``readers`` the G-E readers' runs too (they share the side's pin, ``main.x35.ge``) and
-    X71's responders (their own pin, :data:`ARM_PINS`; ``main.x35.x71``)."""
+    registered seed; with ``readers`` the G-E readers' runs too (they share the side's pin, ``main.x35.ge``), X71's
+    responders (their own pin, :data:`ARM_PINS`; ``main.x35.x71``) and A3′'s (the same pin; ``main.x35.a3p``)."""
     from main.x35.ge import READER_ARMS
     from main.x35.kit import ARMS, run_name
 
-    arms = SIDE_PINNED_ARMS + ((tuple(READER_ARMS) + X71_ARMS) if readers else ())
+    arms = SIDE_PINNED_ARMS + ((tuple(READER_ARMS) + X71_ARMS + A3PR_ARMS) if readers else ())
     return {run_name(a, s): (a, s) for a in arms for s in ARMS[a].seeds}
 
 
@@ -942,8 +971,8 @@ def n4_pin_check(pin: str, side_pin: str, repo: str) -> Tuple[bool, List[str]]:
 
 def arm_pin_check(arm: str, pin: str, side_pin: str, repo: str) -> Tuple[bool, List[str]]:
     """The own-pin check of ``arm`` (:data:`ARM_PINS`)."""
-    if arm in X71_ARMS:   # X71's responders train at the swap's own pin (X71 PREREG §3): the same two-commit check
-        return ce3d_pin_check(pin, side_pin, repo, arm=arm)
+    if arm in X71_ARMS + A3P_ARMS + A3PR_ARMS:   # X71's responders and every A3′ arm train at the swap's own pin
+        return ce3d_pin_check(pin, side_pin, repo, arm=arm)   # (X71 PREREG §3; A3 PREREG §15.3): the same check
     return {"d1": d1_pin_check, "d3": d3_pin_check, "n1p": n1p_pin_check, "x63u": x63u_pin_check,
             "toy_c0n4": n4_pin_check, "toy_n4ffn": n4_pin_check, "x60t": x60t_pin_check,
             "ge_x60t": _ge_x60t_pin_check, "ce3d_swap": ce3d_pin_check, "x70": _x70_pin_check}[arm](pin, side_pin, repo)
@@ -1395,6 +1424,26 @@ def _x71_status(stage: str, arm: str, seed: int) -> Tuple[str, str]:
     return ALLOWED, f"{arm} s{seed}: no unmet condition (stage {name}, X71 PREREG present)"
 
 
+def _a3p_status(stage: str, arm: str, seed: int) -> Tuple[str, str]:
+    """A3′'s stage-check (the A3 PREREG's §15.12 item 1): only the registered ``(arm, seed)`` pairs of
+    :data:`A3P_STAGES` (ONE look: a fourth fork seed or a second responder seed is REFUSED); then the AM-8 side
+    gate; then §15 itself, PENDING unless it is the registered amendment in this checkout's PREREG
+    (``a3p.registration_problem``). The opponents' and the targets' files are the kit's describe to judge: they need
+    the models directory, which this check never reads."""
+    name = next((n for n, forks in A3P_STAGES if (arm, seed) in forks), None)
+    if name is None:
+        registered = sorted(s for _, forks in A3P_STAGES for a, s in forks if a == arm)
+        return REFUSED, (f"{arm} s{seed} is not registered by {_A3P.TAG} (its seeds for {arm}: {registered}): one "
+                         "look, no fourth fork, no second responder seed (§15.8)")
+    filled, why = side_gate(stage, "production")
+    if not filled:
+        return PENDING, why
+    prob = _A3P.registration_problem()
+    if prob:
+        return PENDING, f"{arm} s{seed}: {prob}"
+    return ALLOWED, f"{arm} s{seed}: no unmet condition (stage {name}, {_A3P.TAG} registered in this checkout)"
+
+
 def stage_status(stage: str, arm: str, seed: int) -> Tuple[str, str]:
     """ALLOWED / PENDING / REFUSED for ``arm`` × ``seed`` now (module docs), with the reason. Production forks are
     PENDING until the side's FP32_ALT commit is named (AM-8); the toy side has no such condition."""
@@ -1405,6 +1454,8 @@ def stage_status(stage: str, arm: str, seed: int) -> Tuple[str, str]:
         return trigger(stage, arm, seed)
     if arm in X71_ARMS:
         return _x71_status(stage, arm, seed)
+    if arm in A3P_ARMS + A3PR_ARMS:          # X35-A3′: its own registered seeds and §15 in the checkout
+        return _a3p_status(stage, arm, seed)
     if arm in BATCH2_ARMS:                   # F-AS-8: the AM-8 side gate, then batch 2's registered conditions
         return _batch2_status(stage, arm, seed)
     if arm in R0_ARMS + X52_ARMS + X48_ARMS:  # AM-R0 / AM-X52 / X48: the side gate only (production: FP32_ALT, AM-8)

@@ -71,6 +71,12 @@ canonical flag order (the order carries no meaning to the trainer's parser):
   arm's lowest seed), the G-E reader's argv at +5M with ``--ent-coef 0.05 --magnet-kl-coef 0`` TYPED; the kit seed is
   the responder's TRAINING seed (7111, 7112), at ``batch.CE3D_PIN``. The target is judged in full (:func:`x71_target`);
   X70's missing final is a declared placeholder under ``describe --plan`` only, never a launch argv;
+* X35-A3′ (``main.x35.a3p``; the A3 PREREG's §15, Amendment 1): ``a3p`` -- P* +20M meeting the NINE banked exploiters
+  of ``a3prime/opponents_a3p.json`` as stable opponents (share 0.4, PFSP, ``--magnet-kl-coef 0`` typed), seeds
+  3501-3503, every opponent's file re-hashed at each build -- and its decider's six responders ``a3pr_a3ps3501`` ...
+  ``a3pr_c0s3503`` -- X71's argv on ONE target final each (an A3′ final or a banked C0 final), training seed 7113
+  only. All at ``batch.CE3D_PIN``; allowed only while §15 is the registered amendment in the checkout. An A3′
+  final that does not exist yet is a declared placeholder under ``describe --plan`` only (:func:`a3p_target`);
 * X63-C, THE X63 CONTROL REPLICATE (``design_x63_long_breadth_continuation.md``; ``reviews/x63_review_2026-10-27.md``
   B1 fix 3; PREREG ``x63c_control_replicate_2026-10-28/PREREG.md``): ``x63c`` -- X26c's recorded argv token for token
   with only ``--seed`` (6302) and ``--run-name`` changed, +100M, side-pinned at the production pin. It has NO lever:
@@ -133,6 +139,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from main.x35 import a3p as _A3P
 from main.x35 import batch as _B
 from main.x35 import ge as _GE
 from main.x35 import r0 as _R0
@@ -297,6 +304,10 @@ ARM_TYPED_RECIPE: Dict[str, Tuple[Tuple[str, str, str], ...]] = {
 #: neither tool prints a ``(TYPED)`` line for them and none is asked for; a printed one fails the arm. That the typed
 #: value reaches the run is UNVERIFIED by either transcript (X71 PREREG §4.2): the run's own record is the check (G6).
 ARM_TYPED_AT_PRODUCTION: Dict[str, Tuple[str, ...]] = {r: (_X71.RECIPE[0], _X71.RECIPE[2]) for r in _X71.X71_ARMS}
+#: X35-A3′ (A3 PREREG §15.3-§15.4): the fork types ``--magnet-kl-coef 0`` (the record says the magnet is off in so
+#: many words), its responders X71's two flags.
+ARM_TYPED_AT_PRODUCTION[_A3P.FORK_ARM] = (_A3P.FORK_LEVER_TAIL[3],)
+ARM_TYPED_AT_PRODUCTION.update({r: (_X71.RECIPE[0], _X71.RECIPE[2]) for r in _A3P.RESPONDER_ARMS})
 #: C3 (orchestrator, 2026-10-19): the toy arms run ``--behaviour-check warn`` (K9(b)), as T*'s own run X34 does
 #: (``x34_toy_deep_stage_2026-10-17/STAGED_LAUNCH.md`` §7, c9516bac / 96c663d4). The mechanism is the flag plus
 #: ceilings READ BY HAND (``main.ops.tb_read``, at every restart and daily); the trainer enforces none: STOP the arm on
@@ -319,7 +330,7 @@ class Arm:
     seeds: Tuple[int, ...]
     run: str             # run-name format
     phase: int           # 0 single phase, 1 exploiters, 2 folded in, 3 a G-E reader (main.x35.ge), 4 R0 (main.x35.r0),
-    #                      5 an X71 responder (main.x35.x71)
+    #                      5 an X71 responder (main.x35.x71), 6 an A3′ decider responder (main.x35.a3p)
     behaviour: str
     phase1_of: Optional[str] = None  # phase 2: the phase-1 arm whose record it reads
 
@@ -430,6 +441,13 @@ ARMS.update({r: Arm(r, side, _X52.L_X52, _X52.X52_SEEDS, "rb_x35_x52prac_s{seed}
 #: X71, the exploitability probe's responders (``main.x35.x71``, X71 PREREG §3): the kit seed is the training seed.
 ARMS.update({r: Arm(r, "production", _X71.L_RESP, _X71.SEEDS, _X71.run_format(r), _X71.X71_PHASE, "warn")
              for r in _X71.X71_ARMS})
+#: X35-A3′ (``main.x35.a3p``, A3 PREREG §15): the main fork (a single-phase production fork at its own seeds) and the
+#: decider's six responders (the kit seed is the TRAINING seed, 7113 only; the arm names the target).
+ARMS[_A3P.FORK_ARM] = Arm(_A3P.FORK_ARM, "production", _A3P.L_FORK, _A3P.FORK_SEEDS, _A3P.FORK_RUN, 0, "warn")
+ARMS.update({r: Arm(r, "production", _A3P.L_RESP, _A3P.RESP_SEEDS, _A3P.run_format(r), _A3P.RESP_PHASE, "warn")
+             for r in _A3P.RESPONDER_ARMS})
+#: The arms that fork ONE target final (``describe``'s parent is the target's run, never P*'s).
+TARGET_PHASES = (_GE.READER_PHASE, _X71.X71_PHASE, _A3P.RESP_PHASE)
 assert all(v in ARMS for v in ARM_ALIASES.values()) and not set(ARM_ALIASES) & set(ARMS)
 #: Batch 1 + X47, in GPU order: AM-9 (orchestrator, 2026-10-20; it moved the toy block ahead of production, which waits
 #: for the FP32_ALT build), stage by stage in ``main.x35.batch.STAGES``: T1 toy C0 + X47 (C2's interleave, toy A1 out) ->
@@ -520,6 +538,14 @@ def build_argv(arm: str, seed: int, call: Mapping[str, Any], phase1: Optional[Ma
                                        ckpt_every=CKPT_EVERY, plan=plan)
         except _X71.X71Error as exc:
             raise KitError(str(exc)) from exc
+    if a.phase == _A3P.RESP_PHASE:
+        if target is None:
+            raise KitError(f"arm {arm} is an A3′ responder: it needs its target final (a3p_target)")
+        try:
+            return _A3P.build_responder_argv(a.name, seed, target, run_name=run_name(arm, seed),
+                                             behaviour=a.behaviour, ckpt_every=CKPT_EVERY, plan=plan)
+        except _A3P.A3PError as exc:
+            raise KitError(str(exc)) from exc
     p = call["pstar"]
     s = start_node(arm, call)
     start, step = str(s["path"]), int(s["step"])
@@ -555,6 +581,11 @@ def build_argv(arm: str, seed: int, call: Mapping[str, Any], phase1: Optional[Ma
         lever = list(CE3D_SWAP_LEVER)
     elif arm == "x70":
         lever = list(X70_LEVER)
+    elif arm == _A3P.FORK_ARM:
+        try:
+            lever = _A3P.fork_lever(call)
+        except _A3P.A3PError as exc:
+            raise KitError(f"arm {arm}: {exc}") from exc
     elif arm == "toy_n4ffn":
         lever = list(N4_LEVER)
     elif arm in ("sprt", "toy_sprt"):
@@ -623,13 +654,25 @@ def x71_target(arm: str, seed: int, call: Mapping[str, Any], *, models_dir: Opti
         raise KitError(str(exc)) from exc
 
 
+def a3p_target(arm: str, seed: int, call: Mapping[str, Any], *, models_dir: Optional[str] = None,
+               plan: bool = False) -> Dict[str, Any]:
+    """An A3′ responder's target (``main.x35.a3p.target``): the registered final under ``models_dir``, judged in
+    full; with ``plan``, an A3′ final that does not exist yet is its DECLARED PLACEHOLDER (never a launch value)."""
+    a = _arm(arm, seed)
+    if a.phase != _A3P.RESP_PHASE:
+        raise KitError(f"arm {arm} is not an A3′ responder")
+    try:
+        return _A3P.target(a.name, models_dir or "", plan=plan, floor=int(call["pstar"]["step"]) + _A3P.L_FORK)
+    except _A3P.A3PError as exc:
+        raise KitError(str(exc)) from exc
+
+
 def describe(arm: str, seed: int, call: Mapping[str, Any], phase1: Optional[Mapping[str, Any]] = None,
              target: Optional[Mapping[str, Any]] = None, *, plan: bool = False) -> Dict[str, Any]:
     a = _arm(arm, seed)
     argv = build_argv(arm, seed, call, phase1, target, plan=plan)
     verify_start_node(arm, call)
-    parent = (_run_dir_of(str(target["path"])) if a.phase in (_GE.READER_PHASE, _X71.X71_PHASE) and target
-              else parent_run_dir(call, arm))
+    parent = _run_dir_of(str(target["path"])) if a.phase in TARGET_PHASES and target else parent_run_dir(call, arm)
     return {"arm": a.name, "seed": seed, "side": a.side, "phase": a.phase, "run_name": run_name(arm, seed),
             "parent_run_dir": parent, "delta_steps": a.length, "delta_text": f"+{a.length:,} steps",
             "behaviour": a.behaviour, "k9b_ceilings": dict(K9B_TOY_CEILINGS) if a.side == "toy" else None,
@@ -907,8 +950,21 @@ def describe_for_plan(arm: str, seed: int, call: Mapping[str, Any], *, stage: st
     ``x71_target(..., plan=True)`` -- the registered final judged in full, or, for X70's while it has no final, its
     DECLARED PLACEHOLDER, judged for shape only (``phase1.mode`` ``TARGET-PLACEHOLDER``).
 
+    An A3′ responder (``main.x35.a3p``) likewise: ``a3p_target(..., plan=True)`` -- a banked C0 final or a finished
+    A3′ fork judged in full, or an A3′ fork that has no final yet as its DECLARED PLACEHOLDER.
+
     Any other arm is ``describe`` unchanged. Never a launch path: ``launch_x35.sh`` passes the real record."""
     a = _arm(arm, seed)
+    if a.phase == _A3P.RESP_PHASE:
+        if target is None:
+            target = a3p_target(arm, seed, call, models_dir=models_dir, plan=True)
+        doc = describe(arm, seed, call, None, target, plan=True)
+        if target.get("placeholder"):
+            doc["phase1"] = {"mode": _A3P.PLACEHOLDER_MODE,
+                             "note": f"the target {target['run']} has no final yet: its path is the registered one "
+                                     "and its step the floor, judged for shape only; the kit judges the real final "
+                                     "in full at the launch (A3 PREREG §15.8 item 2, §15.9)"}
+        return doc
     if a.phase == _X71.X71_PHASE:
         if target is None:
             target = x71_target(arm, seed, call, models_dir=models_dir, plan=True)
@@ -1044,7 +1100,7 @@ def check_validation(d: Mapping[str, Any], dryrun: str, checkargs: str, rc_check
 
 # ---------------------------------------------------------------------------------- the post-spawn pool check
 #: Arms whose fork does NOT self-play, so nothing is seeded (F16: the main exploiter types --no-self-play).
-NO_POOL_ARMS = frozenset({"a3_mx", *_GE.READER_ARMS, *_R0.R0_ARMS, *_X71.X71_ARMS})
+NO_POOL_ARMS = frozenset({"a3_mx", *_GE.READER_ARMS, *_R0.R0_ARMS, *_X71.X71_ARMS, *_A3P.RESPONDER_ARMS})
 POOL_SEED_SCHEMA = 2
 _FILTER_RE = re.compile(r"\[step filter <= (\d+): (?:DROPPED (\d+) later snapshot\(s\) at steps \[([0-9, ]*)\]"
                         r"|none later)")
@@ -1305,10 +1361,10 @@ def _load(path: str) -> Dict[str, Any]:
 
 
 def _cli_target(a: argparse.Namespace, call: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
-    """The target of a G-E reader or an X71 responder arm on the CLI (None for every other arm, and for either under
-    ``--plan`` with no stand-in: :func:`describe_for_plan` resolves it, a PLACEHOLDER while its target has not
-    finished)."""
-    if ARMS[a.arm].phase not in (_GE.READER_PHASE, _X71.X71_PHASE):
+    """The target of a G-E reader, an X71 responder or an A3′ responder arm on the CLI (None for every other arm,
+    and for any of them under ``--plan`` with no stand-in: :func:`describe_for_plan` resolves it, a PLACEHOLDER while
+    its target has not finished)."""
+    if ARMS[a.arm].phase not in TARGET_PHASES:
         return None
     if getattr(a, "plan", False) and not a.target_standin:
         return None
@@ -1317,6 +1373,8 @@ def _cli_target(a: argparse.Namespace, call: Mapping[str, Any]) -> Optional[Dict
     md = a.models_dir or str(main_models_dir() or "")
     if ARMS[a.arm].phase == _X71.X71_PHASE:
         return x71_target(a.arm, a.seed, call, models_dir=md)       # a launch: never a placeholder
+    if ARMS[a.arm].phase == _A3P.RESP_PHASE:
+        return a3p_target(a.arm, a.seed, call, models_dir=md)       # a launch: never a placeholder
     return reader_target(a.arm, a.seed, call, models_dir=md, standin=a.target_standin)
 
 

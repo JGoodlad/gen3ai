@@ -361,6 +361,11 @@ def test_c3_the_toy_arms_run_k9b_warn_under_x34s_ceilings_and_production_is_unch
                    if a.phase == 3 else None)   # a G-E reader (main.x35.ge) reads its target's final
             if a.phase == 5:                    # an X71 responder (main.x35.x71) forks its target's final
                 tgt = {"run": K._X71.target_run(n), "path": "models/t/final_model.zip", "step": 300000170}
+            if a.phase == 6:                    # an A3′ decider responder (main.x35.a3p) forks its target's final
+                tgt = {"run": K._A3P.target_run(n), "path": "models/t/final_model.zip", "step": 300000170}
+            if n == "a3p":                      # forks only the REGISTERED P*, never a stand-in's (a3p_test)
+                assert a.behaviour == "warn"
+                continue
             d = K.describe(n, a.seeds[0], standin_call(), _p1(n), tgt)
             assert a.behaviour == "warn" and d["k9b_ceilings"] is None, n
 
@@ -590,7 +595,7 @@ def test_the_growth_each_arm_must_declare():
                             "toy_n4ffn": "trunk_ffn_dim 256 -> 1024"}
     for arm in K.ARMS:
         argv = K.build_argv(arm, K.ARMS[arm].seeds[0], toy_call() if K.ARMS[arm].side == "toy" else standin_call()) \
-            if K.ARMS[arm].phase == 0 and arm != "x52" else None
+            if K.ARMS[arm].phase == 0 and arm not in ("x52", "a3p") else None   # a3p: the registered P* only
         if argv is not None:
             assert ("--grow" in argv) == (arm in K.ARM_GROWTH), arm
 

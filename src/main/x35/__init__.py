@@ -19,6 +19,11 @@
   LR-F's trailing-2M KL) at arm end;
 * :mod:`main.x35.ge` -- the G-E READERS (F27 closed for the readers): the fresh best responders of an arm's seed-3501
   final and C0's, their trigger (only on the arm's primary GAIN) and the ``r2`` read through ``main.best_response_gap``;
+* :mod:`main.x35.x71` -- X71's eight exploitability-probe responders as kit arms, and the ONE builder of the
+  responder argv (``responder_argv``, the target as its argument); :mod:`main.x35.a3p` -- X35-A3′ (the A3 PREREG's
+  §15, Amendment 1): the main fork ``a3p`` against the nine banked exploiters of the registered list (every file
+  re-hashed at each build) and its decider's six responders, allowed only while §15 is the registered amendment in
+  the checkout; its ``hash-check`` / ``banner`` / ``first-table`` verbs serve the window chain's checklist (§15.13);
 * :mod:`main.x35.x47` -- X47's readout (AM-4): s_eq at equal effective learn time, the matched-step secondary, the
   PER-STEP ONLY class, and the AM-X47 amendments (2026-10-20: ``seq`` reads only finished, K9(b)-PASS, unthinned runs
   and names the files; look 2's moved nodes; what each class does to X47b); :mod:`main.x35.x47_report` -- X47's

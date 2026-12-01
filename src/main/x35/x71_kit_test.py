@@ -138,7 +138,8 @@ def test_the_verdict_passes_the_banked_transcripts_once_the_card_is_visible(tag,
 
 
 def test_the_typed_recipe_is_declared_for_the_responders_only(monkeypatch):
-    assert K.ARM_TYPED_AT_PRODUCTION == {a: ("--ent-coef", "--magnet-kl-coef") for a in ARMS}
+    assert {a: K.ARM_TYPED_AT_PRODUCTION[a] for a in ARMS} == {a: ("--ent-coef", "--magnet-kl-coef") for a in ARMS}
+    assert not [a for a in K.ARM_TYPED_AT_PRODUCTION if not a.startswith(("x71_", "a3p"))]   # + X35-A3′'s (a3p_test)
     dry = (DIR / "dryrun_x71_c0_s7111.txt").read_text()
     chk = (DIR / "checkargs_x71_c0_s7111.txt").read_text()
     d = K.describe("x71_c0", 7111, _real_call(), None, _banked_target("c0"))
