@@ -307,8 +307,9 @@ freeze guard (so every launch that arms the lifecycle has it; inert off CUDA):
   the window-close tags need 4 updates). The section "The staged batch's stream" below says what the two
   after-freeze counters catch;
 - a STOP raises `CudaMemoryLeakError` (`[LearnerLifecycle] STOP — CUDA MEMORY LEAK: …`; NOT a
-  configuration error) at the update's end; the trainer's exception handler saves
-  `final_model_exception.zip` (the checkpoint) and the process exits `FATAL_CUDA_LEAK` (6). A fresh
+  configuration error) at the update's end; the trainer's exception handler (one for a fresh run and a resume,
+  `model_build.learn_crash_handler`) saves `final_model_exception.zip` (the checkpoint) and the process exits
+  `FATAL_CUDA_LEAK` (6). A fresh
   process clears a leak, so the launcher RESTARTS from that checkpoint, loudly, at most
   `exit_codes.CUDA_LEAK_RESTART_CAP` (2) times per session, and stops for good on the next one
   (orchestrator, 2026-10-01; `src/main/launcher/cuda_leak_exit_test.py`).

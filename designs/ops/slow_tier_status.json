@@ -6221,6 +6221,26 @@
    "base": "ee884a9c1a923bf92a1bc9372d29b894a836f336",
    "test_blob": "211fe9cab78f14ecdee27a5741f2850056271086"
   },
+  "src/main/train/learn_crash_save_integration_test.py::test_a_fresh_runs_crash_leaves_the_forensic_zip_and_no_resume_point": {
+   "status": "pass",
+   "commit": "10168127c5ed0f389ed9494d5624a702eec3108a",
+   "at": "2026-12-01T13:29:33Z",
+   "duration_s": 5.83,
+   "contention": 1.0,
+   "detail": "",
+   "base": "10168127c5ed0f389ed9494d5624a702eec3108a",
+   "test_blob": "d6623a29abdd94a33428b75b60b7a54e3d4322c9"
+  },
+  "src/main/train/learn_crash_save_integration_test.py::test_a_fresh_runs_leak_stop_commits_a_save_that_a_real_resume_loads": {
+   "status": "pass",
+   "commit": "10168127c5ed0f389ed9494d5624a702eec3108a",
+   "at": "2026-12-01T13:29:33Z",
+   "duration_s": 12.03,
+   "contention": 1.0,
+   "detail": "",
+   "base": "10168127c5ed0f389ed9494d5624a702eec3108a",
+   "test_blob": "d6623a29abdd94a33428b75b60b7a54e3d4322c9"
+  },
   "src/main/untaught_meter_reproducibility_integration_test.py::test_the_artifact_carries_the_rust_eval_transport_stamp": {
    "status": "pass",
    "commit": "ee884a9c1a923bf92a1bc9372d29b894a836f336",
@@ -7322,5 +7342,5 @@
    "test_blob": "179dc093d86717686b27c086dead0ca05f4936e0"
   }
  },
- "last_written": "2026-11-24T19:24:06Z"
+ "last_written": "2026-12-01T13:29:33Z"
 }

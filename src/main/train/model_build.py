@@ -6,6 +6,7 @@ coefficient on top, while a FRESH run constructs `InstrumentedMaskablePPO` and d
 `ModelVersion` from the same `build_extractor_arch_kwargs` table. Both then compile, round-trip,
 save a snapshot, wire the signal handlers, seed the pool, start the watchdog and train.
 """
+import contextlib
 import os
 import sys
 import threading
@@ -26,7 +27,7 @@ from agents.observation.state_encoder import Gen3ObservationEncoder
 from agents.training.adaptive_lr_callback import TwoPhaseLRCallback
 from agents.training.dose import kl_controller_snapshot
 from agents.training.instrumented_ppo import InstrumentedMaskablePPO
-from main.exit_codes import TrainExitCode, exit_code_for
+from main.exit_codes import TrainExitCode
 from main.launcher.ipc import emit, send_event
 from main.train.checkpoint_state import _validate_or_reset_optimizer_state
 from main.train.compile_surface import fresh_batch_size, resolve_model_arg
@@ -223,6 +224,39 @@ def construct_fresh_learner(args, env, policy_kwargs):
     # existing value always wins (`save_model_snapshot`).
     setattr(model, INIT_NUM_THREADS_ATTR, int(build_threads))
     return model
+
+
+@contextlib.contextmanager
+def learn_crash_handler(model, model_dir: str, abort_fn):
+    """THE crash handler of ``model.learn``: ONE for a fresh run and a resume (`build_and_train` wraps both calls).
+
+    For a genuine training error (never the graceful restart: that path exits 15 itself and does not reach here):
+
+    1. CLAIM THE EXIT (P10-A2): a stop request pending when ``learn()`` raised must not let the deferred abort's
+       fallback exit 15 into this save, nor turn the crash into a clean restart. If the fallback claimed it first,
+       park: it is ending the process.
+    2. Print the FULL traceback, so the crash is diagnosable.
+    3. The crash save (`run_io.save_exception_checkpoint`): a FORENSIC zip (`exit_codes.EXCEPTION_SAVE_ZIP`) that
+       ``latest.txt`` does not name, so a restart resumes the last committed checkpoint; COMMITTED only for a stop
+       designed to resume from it (`exit_codes.RESUMABLE_CONTROLLED_STOPS`, the exit-6 leak stop); nothing when the
+       crash says the device is untrusted.
+    4. RE-RAISE: the entry point's fail-fast handler exits `exit_codes.exit_code_for(exc)` (CRASH, or the FATAL
+       code of an error a restart would replay), so the launcher sees the crash. Swallowing it here once fell
+       through to the normal save and "Training complete", masking a fatal crash as exit 0.
+
+    The fresh path used to exit straight from its own handler with no save (found after `abb35095b`): a fresh run
+    stopped by the leak guard before its first periodic checkpoint left nothing to restart from."""
+    try:
+        yield
+    except Exception as e:
+        if not abort_fn.stand_down("exception"):
+            threading.Event().wait()   # the fallback claimed the exit first and is ending the process
+        print("\n" + "🛑" * 30)
+        print(f"🛑 TRAINING CRASHED: {e}")
+        print("🛑" * 30, flush=True)       # the exit that follows the re-raise skips buffer flushing
+        traceback.print_exc()
+        save_exception_checkpoint(model, model_dir, e)     # forensic; nothing when the device is untrusted
+        raise
 
 
 async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level, n_envs,
@@ -493,7 +527,7 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         _maybe_seed_pool(model)
 
         _attach_run_tb_logger(model, model_dir)  # TB → <model_dir>/tb/ (resumes append to it)
-        try:
+        with learn_crash_handler(model, model_dir, _abort_fn):
             # `remaining_steps`, NOT `args.steps`. SB3's `_setup_learn` does
             # `total_timesteps += self.num_timesteps` whenever `reset_num_timesteps=False`, so
             # passing the ABSOLUTE target here re-adds the steps already trained and silently
@@ -505,24 +539,6 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
             check_declared_seed(model, args.seed)      # gen3_learner_segment_seed_v1: FATAL_CONFIG on a mismatch
             model.learn(total_timesteps=remaining_steps, callback=callbacks,
                         reset_num_timesteps=False)
-        except Exception as e:
-            # A genuine training error (NOT the graceful restart — that path os._exit(15)s and
-            # never reaches here). Print the FULL traceback so the crash is diagnosable, save the
-            # exception weights (`run_io.save_exception_checkpoint`: a FORENSIC file `latest.txt` does not
-            # name, so the restart resumes the last committed checkpoint; committed only for a stop designed
-            # to resume from it, `exit_codes.RESUMABLE_CONTROLLED_STOPS`), then RE-RAISE: the old code
-            # swallowed the error and fell through to the normal save + "Training complete", masking a fatal
-            # crash as a clean completion (so the launcher saw exit-0 and never auto-restarted).
-            # Re-raising surfaces it as a non-zero exit → the launcher restarts
-            # (resilience) instead of silently ending the run with a fake final win rate.
-            # Claim the exit first (P10-A2): a stop request pending when learn() raised must not let the
-            # deferred abort's fallback exit 15 into this save, nor turn the crash into a clean restart.
-            if not _abort_fn.stand_down("exception"):
-                threading.Event().wait()   # the fallback claimed the exit first and is ending the process
-            print(f"Training interrupted by exception: {e}")
-            traceback.print_exc()
-            save_exception_checkpoint(model, model_dir, e)     # forensic; nothing when the device is untrusted
-            raise
 
         # Training is over: claim the exit (the deferred abort's fallback can no longer fire into the
         # final save; gen3_deferred_abort_v1), then say so (every waiter on the event reads it).
@@ -675,7 +691,7 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         _maybe_seed_pool(model)
 
         _attach_run_tb_logger(model, model_dir)  # TB → <model_dir>/tb/
-        try:
+        with learn_crash_handler(model, model_dir, _abort_fn):   # the SAME handler as the resume path's
             if log_level >= LogLevel.DETAILED:
                 from sb3_contrib.common.maskable.utils import is_masking_supported
                 print(f"✅ [DEBUG] Masking supported for env: {is_masking_supported(env)}")
@@ -685,19 +701,6 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
             from main.train.learner_seed import check_declared_seed
             check_declared_seed(model, args.seed)      # gen3_learner_segment_seed_v1: FATAL_CONFIG on a mismatch
             model.learn(total_timesteps=args.steps, callback=callbacks, reset_num_timesteps=False)
-        except Exception as e:
-            # Claim the exit (P10-A2; see the resume path): the crash's exit code, never the fallback's 15.
-            if not _abort_fn.stand_down("exception"):
-                threading.Event().wait()
-            print("\n" + "🛑" * 30)
-            print(f"🛑 TRAINING CRASHED: {e}")
-            print("🛑" * 30)
-            traceback.print_exc()
-            # Stop immediately, do not proceed to evaluation. CRASH (1) unless the error is one a
-            # restart would REPLAY (`exit_codes.exit_code_for`: a non-finite learner → 4, a starved
-            # external supply → 5), exactly as the entry point's fail-fast handlers map it — a
-            # literal 1 here turned every FATAL raised inside a FRESH run's learn() into a restart.
-            os._exit(exit_code_for(e))
 
         # Training is over (see the resume path's note).
         if not _abort_fn.stand_down():
