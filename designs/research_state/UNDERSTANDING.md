@@ -907,7 +907,7 @@ all 24 cells above 50). Under the fresh-run seed floor the interval is [+1.35, +
 [MEASURED · in-house head to head, both arms forks at tag `ce3d-pin-9e97cad5`, played at tag `ce3d-pin-333a73dd` on the card; the crosses against C0's and X67's finals REPORTED · ledger 2026-11-22 · *X70 the ent-0 control of the trailing-magnet screen: `ANCHOR-ADDS`*]
 [MEASURED · Kakuna on F and H, engine E6 at pin `15136b616`, rule `b1_kakuna` at 0.90; C0's level DESCRIPTIVE · ledger 2026-11-18 · *The Kakuna read of the banked entropy finals, RECORDED*]
 
-### 4.17 From scratch at 50M: procedural teams in half the pool are behind in-house and stopped; width 256 is not stopped and not read; the trunk readout and five epochs at matched dose are each not ahead and stopped (BOUNDARY-1, 2026-11-18; Q6-N, 2026-11-24; Q5-N, 2026-11-25)
+### 4.17 From scratch at 50M: procedural teams in half the pool are behind in-house and stopped; width 256 is not stopped and not read; the trunk readout and five epochs at matched dose are each not ahead and stopped; the control's three runs at 300M, NOT-PLATEAUED, read SPANS-ZERO against P\* on Kakuna (BOUNDARY-1, 2026-11-18 and 2026-11-30; Q6-N, 2026-11-24; Q5-N, 2026-11-25)
 
 BOUNDARY-1 trains twelve fresh runs in a 2 × 2: width (`d_model` 128 against 256) × team breadth (the pool against
 half `n1_proc_v1` procedural teams), three seeds a cell, every run at `ent_coef` 0.0125, registered to 100M. Its 50M
@@ -936,9 +936,29 @@ harm view? It reads no gain.
   width plus the lower learning rate (no learning-rate report exists for these two looks).
 - **What it moves.** Nothing by class. No factor is adopted or carried forward; the wide arm is not retired and
   not continued past 100M. The owner's 72-hour veto window ended 2026-11-24 21:13 PST with no ruling, so the
-  registered default acted: the control's three runs are the candidates and continue to their plateau (all three read
-  Tier 1 `CLIMBING` at 100M). No recipe,
+  registered default acted: the control's three runs are the candidates and continued toward their plateau (next
+  bullet). No recipe,
   baseline or production config moves, and procedural teams as a training lever are not retired by it.
+- **The candidates against P\*: SPANS-ZERO, on three NOT-PLATEAUED files; P\* stands (2026-11-30).** The control's
+  three runs trained on in 50M legs to the registered bound of 300M (124.64 GPU-h) and never read a plateau: all
+  75 in-house plateau checks from 60M to 300M read `GAIN`, so each stopped at the bound still Tier 1 `CLIMBING`.
+  Their 300M finals and P\* then played Kakuna on unfamiliar teams (U: `heldout72_hpfix`, forum72, p72; 8,640
+  games, the four files on the same deals). **The candidates' mean minus P\*: +2.79 pp [−1.78, +7.37]** (90 %,
+  2 df, NOT-PLATEAUED; by panel +0.69, +3.15, +4.54; the candidates 0.500 / 0.486 / 0.507 on U, P\* 0.470).
+  - **The read is weak, and +2.79 pp is its point estimate, not a finding.** P\* is one run, so the rule charges it
+    the candidates' seed variance on 2 df. As registered, it reads a true +4 pp POSITIVE about one time in five
+    and a true +6 pp half to three-quarters of the time. A real gain of this size would mostly read SPANS-ZERO,
+    and so would no difference: the read does not tell them apart.
+  - **By its registration it is never quoted as "equal to P\*" or "no gain"; with an interval that spans zero it
+    is not a gain either.** P\* stays the named baseline; the registry and production do not move.
+  - **REPORTED, classed by no rule:** with the four files held fixed (no seed term) the standard error is 1.30 pp,
+    and the two bootstraps read [+0.35, +5.20] and [+0.23, +5.33]. That is the narrower question "these three
+    files against this P\* file, on other teams", and a seed bootstrap cannot resample a one-run arm. It decides
+    nothing.
+  - **What it cannot say.** It compares files, not recipes: P\* is another lineage at `ent_coef` 0.05 and 280M,
+    the candidates are from scratch at 0.0125 and 300M, and nothing is matched. It is not a read of this
+    lineage's plateau, which is not known to exist: the runs were still climbing in-house at the bound. Training
+    them further needs a new amendment. Tier 2 of the plateau rule (the cycle monitor, the panel) was not run.
 - **The flat policy tower retired: STOPPED-AT-50M (Q6-N, 2026-11-24).** One fresh cell of three runs whose move
   chooser reads the trunk through one learned query (`--policy-readout trunk`, 40.7 % fewer parameters) played C's
   three banked runs at 50M (9 cells, 45,000 games): **fresh minus C on N −0.68 pp [−3.74, +2.39]** (90 %, 4 df;
@@ -963,6 +983,7 @@ harm view? It reads no gain.
   item, is not played.
 
 [MEASURED · in-house head to head among the twelve runs' 50M checkpoints, and among C's and W's six at 75M and at 100M, at pin `15136b616`, CUDA · ledger 2026-11-18 · *BOUNDARY-1's 50M look, PLAYED*; ledger 2026-11-21 · *BOUNDARY-1's survivor looks at 75M and 100M, PLAYED*; [`measurements/boundary1_scratch_2026-11-09/PREREG.md`](measurements/boundary1_scratch_2026-11-09/PREREG.md) §18]
+[MEASURED · Kakuna on U (H, F, P72), engine E6 at pin `15136b616`, rule `b1_kakuna` at 0.90, regime `5840e458780b1586`; NOT-PLATEAUED; the files-fixed figure and the bootstraps DESCRIPTIVE · ledger 2026-11-30 · *BOUNDARY-1's candidates against P\* on Kakuna, RECORDED*; [`measurements/boundary1_scratch_2026-11-09/PREREG.md`](measurements/boundary1_scratch_2026-11-09/PREREG.md) §18 slot S9, [`record/plateau_pstar/record.json`](measurements/boundary1_scratch_2026-11-09/record/plateau_pstar/record.json)]
 [MEASURED · in-house head to head, Q6-N's three 50M checkpoints against C's, at pin `15136b616`, CUDA · ledger 2026-11-24 · *Q6-N the flat policy tower retired, the 50M look: STOPPED-AT-50M*; [`measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md`](measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md) §13]
 [MEASURED · in-house head to head, Q5-N's three 50M checkpoints against C's, at pin `15136b616`, CUDA; the meters REPORTED from the runs' own logs · ledger 2026-11-25 · *Q5-N five PPO epochs at matched dose, the 50M look: STOPPED-AT-50M*; [`measurements/q5n_epochs_fresh_2026-11-20/PREREG.md`](measurements/q5n_epochs_fresh_2026-11-20/PREREG.md) §13]
 
@@ -1002,8 +1023,9 @@ No read is on the CPU play lanes: the Kakuna read of the entropy finals finished
 BOUNDARY-1's survivor ended on 2026-11-21 (C's and W's six runs at 100M and both survivor looks, §4.17). X70's
 window (four forks and three crosses on the card) ran 2026-11-21 to 11-22 and is read (§4.16); the card then went
 to the next armed window chains (STATUS §2's rows). Q6-N's window ran 2026-11-23 to 11-24 and Q5-N's 2026-11-24 to 11-25; both are
-read, STOPPED-AT-50M (§4.17). On the card since 2026-11-25: Segment B, the continuation of BOUNDARY-1's control runs
-to their plateau.
+read, STOPPED-AT-50M (§4.17). Segment B, the continuation of BOUNDARY-1's control runs, ran on the card from
+2026-11-25 to 2026-11-30 and ended at its 300M bound with every run NOT-PLATEAUED; its candidates' read against P\*
+on Kakuna is recorded, SPANS-ZERO (§4.17). The card then went to X72's round 1 (STATUS §2).
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 

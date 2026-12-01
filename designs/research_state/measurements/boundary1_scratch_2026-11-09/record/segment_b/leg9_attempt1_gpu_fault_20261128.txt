@@ -1,0 +1,11 @@
+Segment B leg 9, attempt 1: rb_b1c_s5110 200M -> 250M. Ended by a GPU hardware fault; it is NOT in legs.tsv.
+t0     2026-11-28T17:54:01-08:00  (SBW 3008611 "START leg rb_b1c_s5110 200M -> 250M", resume from final_model.zip at 200,020,296)
+fault  2026-11-28T18:16:34-08:00  GSP heartbeat loss; then 18:17:20 GSP timeout, 18:17:50 Xid 175, 18:17:53 Xid 154 "GPU Reset Required" (journalctl -k)
+t1     2026-11-28T18:18:13-08:00  the child died: CallerError "p2 action 4 is not legal here (the mask forbids it)", the env's guard on garbage from the card
+rc     1 (no SBW END line: the launcher was stuck on a zombie child in driver teardown; nvidia-smi -r was refused as the primary GPU; the box was rebooted ~19:33)
+cause  GPU fault (RTX 3080 Ti 01:00.0); not code
+wall   about 0.40 GPU-h (17:54:01 -> 18:18:13 = 1452 s), NOT recorded in segB/legs.tsv (orchestrator's ruling: no rc != 0 row)
+kept   models/rb_b1c_s5110/aside_leg9_gpu_fault_20261128/checkpoint_201000206_steps.{zip,json}: clean (written 18:09:50, before the fault), moved off the leg boundary so SBW reads LEVEL 200M
+untrusted  models/rb_b1c_s5110/final_model_exception.zip (garbage read back off the faulted card; see final_model_exception.UNTRUSTED.txt)
+also   tb/ and value_sidecar/ carry the abandoned branch's ~200.02M -> 201M rows; any read over that range keeps the later rows
+redo   SBW 127868 (armed 2026-11-28T20:18 with arg 3006751) re-runs leg 9 from final_model.zip at 200,020,296; latest.txt = final_model.zip at arm time

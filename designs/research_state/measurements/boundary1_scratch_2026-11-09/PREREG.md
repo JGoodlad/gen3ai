@@ -2596,5 +2596,134 @@ pattern.
     `read_spec_plateau_pstar.json` in this folder, written by the commit that adds this bullet (sha256
     `c2b5fdab567197cb19c6c5f2d9cfe10ad0d606747991bbbd658274c36e51b430`). Every quote of the read carries
     NOT-PLATEAUED (item 3, at the bound).
-  - **Still OPEN in S9:** each continuation leg's command, dry run, realised GPU-hours and plateau status; every
-    later tick's device and verdict; and every other record its row in the table names.
+  - **The continuation's legs (Amendment 6 item 3), 2026-11-25 to 11-30: twelve legs, each `launcher_rc=0`; all
+    three runs stop at the 300M bound, NOT-PLATEAUED.** Read 2026-12-01 from the chain's records under
+    `~/.claude/jobs/x35/segB/` (`legs.tsv`; each leg's `.launch.txt`, `.dryrun.txt`, `.arm_end_check.json` and
+    `.dose.txt`; the `status_<run>_L<N>M.json` files; `ticks.tsv` and the tick logs; the three `.candidate`
+    markers; the chain's logs `segb_window_chain.out` and `chain_20261128T2018.out`). Byte copies of `legs.tsv`,
+    `ticks.tsv`, the three markers and the leg-9 fault note are in [`record/segment_b/`](record/segment_b/)
+    (sha256 first 12: `54bc3d9f2f07`, `13565bb6e46a`, `532a54932edf` / `7ba7b3dc212f` / `8512391e308e` in run
+    order, `8a3a926149f0`).
+    - **Command.** Every leg typed the registered resume form and nothing else, from the main checkout: `python
+      -m main.launcher --restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --model
+      models/<run>/final_model.zip --steps <target> --device cuda --log-level periodic`, with `<target>`
+      150,000,000, 200,000,000, 250,000,000 and 300,000,000. `--allow-torch-switch` was never typed. Trainer
+      cores 0-4,8-12 (each leg's record).
+    - **Dry run before every leg** (item 8's precondition), on all twelve: `role : RESTART of` the run's own
+      folder, `run torch : 2.8.0+cu126`, an `interpreter :` line at torch 2.8.0+cu126; the chain's line reads
+      "45 knobs restored" each time.
+    - **Order:** round-robin in the launch block's order (`s5101`, `s5102`, `s5110`), four rounds. Each leg's
+      record carries the run's plateau status read BEFORE its launch, and every one reads `CLIMBING` with every
+      decided check `GAIN`.
+
+      | leg | run | resumed from | to | start (PST) | end (PST) | wall | GPU-h | arm-end check |
+      |---|---|---|---|---|---|---|---|---|
+      | 1 | `rb_b1c_s5101` | 100,008,594 | 150M | 11-25 07:54:38 | 11-25 18:20:48 | 37,570 s | 10.44 | PASS through 150,062,354 |
+      | 2 | `rb_b1c_s5102` | 100,007,468 | 150M | 11-25 18:21:02 | 11-26 04:37:31 | 36,989 s | 10.27 | PASS through 150,062,459 |
+      | 3 | `rb_b1c_s5110` | 100,008,982 | 150M | 11-26 04:37:43 | 11-26 15:00:13 | 37,350 s | 10.38 | PASS through 150,063,205 |
+      | 4 | `rb_b1c_s5101` | 150,062,354 | 200M | 11-26 15:00:25 | 11-27 01:11:10 | 36,645 s | 10.18 | PASS through 200,018,110 |
+      | 5 | `rb_b1c_s5102` | 150,062,459 | 200M | 11-27 01:11:23 | 11-27 11:24:35 | 36,792 s | 10.22 | PASS through 200,017,121 |
+      | 6 | `rb_b1c_s5110` | 150,063,205 | 200M | 11-27 11:24:51 | 11-27 21:34:06 | 36,555 s | 10.15 | PASS through 200,020,296 |
+      | 7 | `rb_b1c_s5101` | 200,018,110 | 250M | 11-27 21:34:20 | 11-28 07:41:25 | 36,425 s | 10.12 | PASS through 250,071,457 |
+      | 8 | `rb_b1c_s5102` | 200,017,121 | 250M | 11-28 07:41:40 | 11-28 17:53:44 | 36,724 s | 10.20 | PASS through 250,072,117 |
+      | 9 (second attempt) | `rb_b1c_s5110` | 200,020,296 | 250M | 11-28 20:17:41 | 11-29 06:57:17 | 38,376 s | 10.66 | PASS through 250,076,502 |
+      | 10 | `rb_b1c_s5101` | 250,071,457 | 300M | 11-29 06:57:38 | 11-29 17:38:29 | 38,451 s | 10.68 | PASS through 300,029,717 |
+      | 11 | `rb_b1c_s5102` | 250,072,117 | 300M | 11-29 17:38:52 | 11-30 04:19:59 | 38,467 s | 10.69 | PASS through 300,028,635 |
+      | 12 | `rb_b1c_s5110` | 250,076,502 | 300M | 11-30 04:20:21 | 11-30 14:59:33 | 38,352 s | 10.65 | PASS through 300,032,754 |
+
+    - **Realised: 448,696 s = 124.64 GPU-h over the twelve legs** (the sum of `legs.tsv`'s walls, each the
+      launcher's start to its exit, so the warm starts are inside it; the chain's end line prints the same
+      figure). The priced figure was ≈ 123 GPU-h of training plus ≈ 2 of warm starts, and the stop at 1.25 times
+      the price (≈ 154) was not reached. With leg 9's first attempt (next bullet) the card spent 125.04 GPU-h.
+    - **The arm-end check after each leg** (the kit's `python -m main.b1.look check-run --arm-end`, the chain's
+      twelve `.arm_end_check.json` files): each names its run, the launch pin and the leg's step, with `ok` true,
+      `problems` empty, K9(b) `PASS` and torch 2.8.0+cu126. Amendment 6 item 4's UNVERIFIED ("that the kit's
+      check reads a run past 100M") is therefore resolved through 300M. Each run's `metadata.json` still holds
+      ONE pin entry, the launch pin from step 0 on torch 2.8.0+cu126, through its last step (read 2026-12-01);
+      `rb_b1c_s5110`'s too, after the fault. The chain's lines read "thin: none" on every leg.
+    - **Plateau status at every leg end: Tier 1 `CLIMBING`**, for each run at 150M, 200M, 250M and 300M (the
+      `status_<run>_L<N>M.json` files; `flat_checks` empty, nothing pending). At 300M every decided check from
+      60M to 300M reads `GAIN`: 25 of 25 a run, 75 of 75, each LLR between +2.96 and +4.18 against the bound of
+      +2.944, decided at 120 to 1,160 pairs (26,200 pairs in all). Each run's 50M check reads `MISSING_NODE`,
+      the structural case of the GO's ruling. No check read `FLAT` at any step, so no run stopped by the rule.
+    - **The ticks: `tick_device=cpu`, twelve of them** (`ticks.tsv`: each `cpu`, `rc=0`; one after every leg,
+      each deciding the five checks that leg made due, all `GAIN`), each inside a `mem_cap.sh` heavy slot (the
+      tick logs' first lines). The first eleven ran on the CPU while the next leg trained; the twelfth
+      (`rb_b1c_s5110` at 300M) ended 2026-11-30 15:53:43 PST.
+    - **At the bound.** Each marker (`<run>.candidate`) reads `tag=NOT-PLATEAUED`, `stop_step=300000000`, and
+      names the run's `final_model.zip` with its sha256 (`cdcc7f76…`, `9289ce5e…`, `586e4805…`; newest
+      checkpoints 300,000,050 / 300,000,143 / 300,000,162). By item 3 each is still read (item 4), every quote
+      of it carries the tag, and training it further needs a new amendment.
+  - **Leg 9's first attempt died in the GPU fault of 2026-11-28; it is not a row of `legs.tsv`** (the
+    orchestrator's ruling: no row for an `rc` other than 0). `rb_b1c_s5110`, 200M to 250M, resumed from its final
+    at 200,020,296 at 17:54:01 PST; the card lost its GSP heartbeat at 18:16:34 (then Xid 175 and Xid 154, "GPU
+    Reset Required"), and the child died at 18:18:13 on the env's legality guard ("p2 action 4 is not legal
+    here"). **1,452 s, about 0.40 GPU-h.** The cause is the card (RTX 3080 Ti), not code; the box was rebooted at
+    about 19:33. A clean checkpoint at 201,000,206 (written 18:09:50, before the fault) was moved aside so the
+    chain read the run's level as 200M; `final_model_exception.zip` is marked untrusted; `tb/` and
+    `value_sidecar/` carry the abandoned branch's rows from about 200.02M to 201M. The second attempt (row 9
+    above) resumed from the same final at 200,020,296, and the run's pin history is still one entry. No signal
+    was sent to the child, so this is not Amendment 5's class, and no amendment names a run killed by a card
+    fault: the one ruling on record is the orchestrator's "no row". Source:
+    `leg9_attempt1_gpu_fault_20261128.txt`, copied to `record/segment_b/`.
+  - **The plateau read's record (Amendment 6 item 4, Amendment 9), 2026-11-30: `candidate_U SPANS-ZERO`. P\*
+    stands. Every candidate is NOT-PLATEAUED, and every quote of this read carries that tag.**
+    - **The record** is [`record/plateau_pstar/record.json`](record/plateau_pstar/record.json), a byte copy of
+      `~/gen3ai_archive/boundary1_plateau_pstar/record.json` (sha256 `f5bf10bbca77…`), written 2026-11-30
+      23:55:57 PST by `python -m main.reads record`; `python -m main.reads check-record` reads it `OK` at main
+      `33b7fa9cc`. Read `boundary1_plateau_pstar_2026-11-16`, rule `b1_kakuna`, spec sha256 `c2b5fdab5671…` (the
+      spec this folder holds, shipped in `33b7fa9cc`), class `CLASSIFIED`, completeness `COMPLETE`, no cell
+      inconclusive, `void` null, no re-pin.
+    - **Played** 2026-11-30 16:19:01 to 23:55:18 PST by one supervisor at concurrency 3 (7.60 h of wall; priced
+      ≈ 20 h), from a clean detached checkout at the launch pin `15136b61634b667bb9da5ccc6647ff9265238829`: 432
+      units, 8,640 games, every unit counted, none skipped or exhausted. Regime `5840e458780b1586`, engine
+      `port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130`, policy mode `eval`; the re-derived guards checked all
+      432 units with no hit. The files played: `b1c_s5101` at step 300,029,717 (`cdcc7f76…`), `b1c_s5102` at
+      300,028,635 (`9289ce5e…`), `b1c_s5110` at 300,032,754 (`586e4805…`), each its marker's `final_sha256`, and
+      `pstar` at 280,000,170 (`814823c5…`, item 4's file). **P\* played at the launch pin**, which closes
+      Amendment 9 item 4's UNVERIFIED.
+    - **The CONFIRMING contrast, `candidate_U`** (the three candidates' mean minus P\*, on U): **ψ = +2.79 pp,
+      90 % interval [−1.78, +7.37], 2 df, class SPANS-ZERO.** The our-team clustering decides, being the wider
+      (the dyadic interval is [−1.21, +6.80]); it is not at the 0.005 pp boundary. By panel: `heldout72_hpfix`
+      +0.69, forum72 +3.15, p72 +4.54 pp. On U the candidates score 0.500, 0.486 and 0.507 and P\* 0.470. The
+      candidates' pooled seed variance is 1.17 pp² (an SD of 1.08 pp, itself read off three runs).
+    - **Each file's rate by panel** (wins of 720; a tie is a non-win):
+
+      | model | `heldout72_hpfix` | forum72 | p72 |
+      |---|---|---|---|
+      | `b1c_s5101` | 342 (0.475) | 392 (0.544) | 346 (0.481) |
+      | `b1c_s5102` | 327 (0.454) | 378 (0.525) | 345 (0.479) |
+      | `b1c_s5110` | 363 (0.504) | 378 (0.525) | 355 (0.493) |
+      | `pstar` | 339 (0.471) | 360 (0.500) | 316 (0.439) |
+
+      Ties: 10 of 8,640. Games ended by the turn cap: 34 of 8,640, at most 7 of a cell's 720 (the guard is a
+      quarter).
+    - **REPORTED, never a class.** `candidate_F` (forum72 alone): +3.15 pp [−4.60, +10.90], 2 df. The two
+      team × seed bootstraps of `candidate_U`: literal [+0.35, +5.20] and Rao-Wu [+0.23, +5.33] (10,000 draws,
+      seed 20261109); of `candidate_F`: [−1.20, +7.51] and [−1.23, +7.71]. §6 registers the analytic interval
+      because a seed bootstrap understates a large seed spread, and here P\* is one run, an arm with no seed
+      to resample (the rule's own note). **The FILES-FIXED figure** (`python -m main.b1.plateau_read files-fixed`, its output in
+      [`record/plateau_pstar/files_fixed.json`](record/plateau_pstar/files_fixed.json), sha256 `b1fd4dcfccc0…`):
+      the contrast's team-clustered standard error with no seed term is 1.30 pp by our team and 1.21 pp dyadic
+      for `candidate_U` (the simulation's figure was 1.29), and 2.48 / 2.10 pp for `candidate_F`. It closes
+      Amendment 9 item 4's UNVERIFIED on a played record. Both bootstraps and the files-fixed figure speak to the
+      narrower question "these three files against this P\* file, on other teams"; no registered rule classes
+      that question (item 4), and they class nothing.
+    - **What the class does (item 4).** The read adopts nothing. **SPANS-ZERO: P\* stands, and the result is
+      never quoted as "equal to P\*" or "no gain".** The read was registered WEAK: at a seed SD of 0 to 1.5 pp it
+      reads a true +4 pp POSITIVE about one time in five and a true +6 pp between half and three-quarters of the
+      time (0.76, 0.61, 0.48; 0.33 at 2.5 pp). +2.79 pp is the point estimate of a read that could not have
+      resolved a gain of that size; it is not a finding of a gain, and the interval does not exclude a loss.
+    - **The baselines registry is unchanged.** `designs/baselines.json` is not edited: `pstar_plateau` still
+      resolves to `models/rb_x26_s2601/checkpoints/checkpoint_280000170_steps.zip`, sha256 `814823c514fb…`. No
+      `python -m main.baselines set` was run, and none is licensed by SPANS-ZERO.
+    - **What travels with every quote.** The candidates are NOT-PLATEAUED: each stopped at the 300M bound still
+      reading Tier 1 `CLIMBING`, so this is not a read of the lineage's plateau, which is not known to exist.
+      P\* is ONE run at 280M of another lineage and recipe (X26, `ent_coef` 0.05), so the contrast compares
+      files, never recipes at a matched dose. Kakuna on U is one opponent on three panels.
+  - **Still OPEN in S9.** (a) **Tier 2** (item 3: the cycle monitor and the panel, "REPORTED beside each
+    candidate"): no record exists. Each run's 300M status file reads the monitor `NOT_STARTED` and the panel
+    `NOT_DECLARED` at every check; `python -m main.cycle_monitor tick` was not run. It stops nothing and enters
+    no class. (b) Not verified from the records: each leg's shell priority (item 3's "nice ≤ 10"), and the
+    ticks' nice and CPU affinity (the logs show the heavy slot only). Every other record the S9 row names is
+    written above.

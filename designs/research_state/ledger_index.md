@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-33,163-line file. **The ledger itself is append-only and is never edited by this**;
+33,257-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1033 headings · 978 dated · 2026-08-01 → 2026-11-28 · ledger 33,163 lines.**
+**1034 headings · 979 dated · 2026-08-01 → 2026-11-30 · ledger 33,257 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1053,3 +1053,4 @@ rename.
   - `L32975` · `2026-11-25` · REGISTRATION · **X72, the swap forks carried toward their plateau and then read on unfamiliar teams (full tier; blind: before any X72 training step or game): the three banked CE-3d swap finals continue in rounds of +20M at their own recipe and pin, at most four rounds, each round's finals crossed against the round before (GAIN continues; FLAT, LOSS, the cap or an entropy floor of 0.2419 nats stops); the finals the stop rule names are read against Kakuna on F, H and P beside the eight C0 finals, deciding contrast `plat_U`; an X71-style probe is a veto on the licence. NOT LAUNCHED; a new registration on the orchestrator's 2026-11-25 ruling, not licensed by X70's class**
   - `L33065` · `2026-11-28` · REGISTRATION · **X73 (ENT-STACK), the swap on Segment B's three plateau candidates, paired by parent (full tier; blind: before any X73 step or game and before any candidate exists): per candidate one +20M fork with `--ent-coef 0 --magnet-kl-coef 0.05` and one unchanged fork, all at the parents' pin `15136b61`; each swap fork plays its own unchanged fork, 3 × 16,000 mirrored pairs, one look; STACKS / COSTS / NOT-SEPARATED on a 90 % interval over parents with a floored variance (half-width 0.72 pp); no Kakuna read follows; NOT LAUNCHED; a new registration on the orchestrator's queue, not licensed by a banked class**
   - `L33117` · `2026-11-28` · AMENDMENT · **X35-A3 PREREG Amendment 1, A3′ (blind: before any phase-2 step, any A3′ training step, game or read): phase 2 with exploiters that are already banked — three P\* + 20M forks meet R0 and X71's eight responders (all frozen, all on the offense pin) at share 0.4 with PFSP, at the CE-3d pin `9e97cad5` because `f4b25238` cannot load X71's files (executed); the decider is the hole: E′, the change in the gap one fresh 5M responder LEARNS (X71's protocol, seed 7113) against the three A3′ finals versus C0's s3501–s3503, Welch at 90 %, "the hole CLOSES" iff the upper end < −0.05 pp; G-F guards strength; ≈ 18.7 GPU-h; NOT LAUNCHED, third on the card after X72 and X73 (ENT-STACK)**
+  - `L33164` · `2026-11-30` · READ · **BOUNDARY-1's candidates against P\* on Kakuna (PREREG Amendment 6 item 4), RECORDED (8,640 games, COMPLETE): `candidate_U SPANS-ZERO`. The control cell's three from-scratch runs at 300M, each NOT-PLATEAUED, minus P\* on unfamiliar teams: +2.79 pp, 90 % interval [−1.78, +7.37] (2 df). P\* stands; the registry is unchanged. The read was registered WEAK, and +2.79 pp is its point estimate, not a finding: never quote it as "equal to P\*", "no gain" or "a gain"**

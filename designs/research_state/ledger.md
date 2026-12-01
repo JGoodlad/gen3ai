@@ -33160,3 +33160,97 @@ the `argv_*` / `checkargs_*` / `dryrun_*` transcripts, `pin_load_*`, `power_a3p.
 View: `STATUS.md` (§3), `EXPERIMENT_BACKLOG.md` (§1 row MF-7, §3 row X35-A3), `../endstate/design_alphastar_league_path.md` (§6 row 2, §8).
 
 Tag: **AMENDMENT · X35-A3 Amendment 1 (A3′) · 3 P\* + 20M forks × 9 banked offense-pin exploiters at share 0.4 + PFSP, pin 9e97cad5 · decider E′ = Δ learned gap, 3 v 3 units, one 5M responder each (seed 7113), Welch 90 % · ROBUSTNESS-GAIN / TRADE / NO-FALL / INCONCLUSIVE · G-F guard, R1 dropped · ≈ 18.7 GPU-h, ≈ 18.5 lane-h · blind · not launched**
+
+### 2026-11-30 · READ · **BOUNDARY-1's candidates against P\* on Kakuna (PREREG Amendment 6 item 4), RECORDED (8,640 games, COMPLETE): `candidate_U SPANS-ZERO`. The control cell's three from-scratch runs at 300M, each NOT-PLATEAUED, minus P\* on unfamiliar teams: +2.79 pp, 90 % interval [−1.78, +7.37] (2 df). P\* stands; the registry is unchanged. The read was registered WEAK, and +2.79 pp is its point estimate, not a finding: never quote it as "equal to P\*", "no gain" or "a gain"**
+
+**Question** (registered in `measurements/boundary1_scratch_2026-11-09/PREREG.md` §18, Amendment 6 item 4, blind,
+2026-11-16, and Amendment 9, 2026-11-26; the spec `read_spec_plateau_pstar.json`, sha256 `c2b5fdab5671…`, written by
+`python -m main.b1.plateau_read build` and shipped in `33b7fa9cc`). After BOUNDARY-1's STOP-HARM the registered
+default made the control cell's three runs the candidates (ledger 2026-11-21): `rb_b1c_s5101`, `rb_b1c_s5102` and
+`rb_b1c_s5110`, from scratch, `d_model` 128, the pool's teams, `ent_coef` 0.0125. They continued in 50M legs toward
+their plateau (Segment B, below). Is the mean of the three candidates above P\* (`pstar_plateau`: X26 at 280,000,170
+steps, one run) against Kakuna on unfamiliar teams? The meter is Kakuna (`metamon:Kakuna`) on U, the equal-weight
+mean of `heldout72_hpfix`, forum72 and p72, 720 games a model a panel (unit seeds 0 to 35), all four files on the
+same deals, P\* re-played. The rule is `b1_kakuna` unchanged: a two-way analytic interval under two team
+clusterings, the wider deciding, two-sided 90 %; P\* being one run, the rule charges it the candidates' pooled seed
+variance, on 2 df. POSITIVE (lower end above 0) lets the orchestrator re-base the baseline; SPANS-ZERO and NEGATIVE
+leave P\* standing.
+
+**The candidates are NOT-PLATEAUED, and the tag travels with every quote.** Segment B ran twelve legs on the card
+from 2026-11-25 07:54 to 2026-11-30 14:59 PST (124.64 GPU-h, each launcher exit 0, each arm-end K9(b) PASS, one pin
+entry a run). Every run reached the registered bound of 300M still reading Tier 1 `CLIMBING`: all 75 decided
+plateau checks from 60M to 300M read `GAIN` (each newest node against the node 50M behind it), none `FLAT`. So the
+stop is the bound, not a plateau: this is a read of three files at 300M, and whether this lineage has a plateau,
+and where, is not known. One leg's first attempt died in a GPU hardware fault on 2026-11-28 (0.40 GPU-h; re-run
+from the same file). The leg table is in the PREREG's slot S9.
+
+**Result** (`python -m main.reads record`, 2026-11-30 23:55:57 PST; the record `OK` under `check-record`; played
+2026-11-30 16:19 to 23:55 PST on three CPU lanes at the launch pin `15136b61634b667bb9da5ccc6647ff9265238829`, a
+clean checkout; regime `5840e458780b1586`, engine `port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130`, greedy
+against greedy; 432 units, every one counted; class `CLASSIFIED`, completeness `COMPLETE`, no cell inconclusive).
+
+| contrast | ψ | 90 % interval | df | class |
+|---|---|---|---|---|
+| **`candidate_U`** (CONFIRMING: candidates' mean minus P\*, on U) | **+2.79 pp** | **[−1.78, +7.37]** | 2 | **SPANS-ZERO** |
+| `candidate_F` (REPORTED: forum72 alone) | +3.15 pp | [−4.60, +10.90] | 2 | reported only |
+
+The our-team clustering decides both (the wider; `candidate_U`'s dyadic interval is [−1.21, +6.80]). By panel,
+`candidate_U` is +0.69 pp on `heldout72_hpfix`, +3.15 on forum72 and +4.54 on p72. On U the three candidates score
+0.500, 0.486 and 0.507, and P\* 0.470.
+
+| model (step played) | `heldout72_hpfix` | forum72 | p72 |
+|---|---|---|---|
+| `b1c_s5101` (300,029,717) | 342 / 720 (0.475) | 392 (0.544) | 346 (0.481) |
+| `b1c_s5102` (300,028,635) | 327 (0.454) | 378 (0.525) | 345 (0.479) |
+| `b1c_s5110` (300,032,754) | 363 (0.504) | 378 (0.525) | 355 (0.493) |
+| `pstar` (280,000,170) | 339 (0.471) | 360 (0.500) | 316 (0.439) |
+
+A tie is a non-win (10 of 8,640). 34 of 8,640 games ended at the turn cap, at most 7 of one cell's 720, far under
+the rule's quarter. The candidates' pooled seed variance is 1.17 pp² (an SD of 1.08 pp, read off three runs).
+
+**What the class does (item 4, as registered).** The read adopts nothing by itself. **SPANS-ZERO: P\* stands, and
+the result is never quoted as "equal to P\*" or "no gain".** `designs/baselines.json` is unchanged and no
+`python -m main.baselines set` was run. No recipe, pool or production config moves.
+
+**The read is WEAK, as registered before any game.** With one P\* run the rule cannot be tight: at a seed SD of
+0 to 1.5 pp the registration's simulation reads a true +4 pp POSITIVE about one time in five (0.22 to 0.24), and a
+true +6 pp between half and three-quarters of the time (0.76, 0.61, 0.48; 0.33 at 2.5 pp). The realised half-width
+is 4.57 pp. A true gain of +2.79 pp would read SPANS-ZERO on this rule most of the time, and so would no
+difference or a small loss: the interval reaches −1.78. The read does not separate those cases, and nothing is
+claimed beyond the printed interval.
+
+**REPORTED beside it; no rule classes any of it.**
+- **The files-fixed figure** (`python -m main.b1.plateau_read files-fixed`): with no seed term, the team-clustered
+  standard error of `candidate_U` is 1.30 pp by our team and 1.21 pp dyadic (2.48 and 2.10 pp for `candidate_F`).
+  It answers the narrower question "these three files against this P\* file, on other teams".
+- **The two team × seed bootstraps** of `candidate_U` read [+0.35, +5.20] (literal) and [+0.23, +5.33] (Rao-Wu),
+  10,000 draws; of `candidate_F`, [−1.20, +7.51] and [−1.23, +7.71]. They are not the registered interval: a
+  seed bootstrap understates a large seed spread (PREREG §6), and P\* is one run, with no seed to resample.
+- On that narrower question the reported intervals lie above zero for `candidate_U` and span it for
+  `candidate_F`; the estimate comes from p72 and forum72, with `heldout72_hpfix` near level. This is about four
+  files, read with figures no registered rule classes (item 4: "No existing rule classes it for three
+  candidates"). It decides nothing, it is not quoted as a gain, and it is not a claim that this lineage or recipe
+  is above P\*'s.
+
+**Limits (they travel with every quote of this entry).**
+- **NOT-PLATEAUED.** Three files at the 300M bound, still climbing by the in-house check; not a plateau read.
+- **Files, not recipes.** P\* is one run of another lineage (X26, `ent_coef` 0.05, 280M); the candidates are three
+  runs from scratch at 300M under BOUNDARY-1's base. No dose, recipe or seed count is matched, and nothing here
+  says which difference between them matters.
+- **One opponent, three panels.** Kakuna on U; no in-house game between a candidate and P\* was played.
+- **Three seeds.** The seed SD of 1.08 pp is itself an estimate on 2 df.
+- **Training further needs a new amendment** (item 3, at the bound); none is written here.
+
+**Not on record** (slot S9, still OPEN): Tier 2 (the cycle monitor and the panel), which item 3 says is REPORTED
+beside each candidate, was not run: every check reads `NOT_STARTED` / `NOT_DECLARED`. It stops nothing and enters
+no class. Each leg's shell priority and the ticks' affinity are not verifiable from the chain's records.
+
+**Record:** `measurements/boundary1_scratch_2026-11-09/` (`PREREG.md` §18, slot S9; `record/plateau_pstar/record.json`,
+sha256 `f5bf10bbca77…`, a byte copy of `~/gen3ai_archive/boundary1_plateau_pstar/record.json`;
+`record/plateau_pstar/files_fixed.json`; `record/segment_b/`: `legs.tsv`, `ticks.tsv`, the three `.candidate`
+markers, the leg-9 fault note). Summary line: `boundary1_plateau_pstar_2026-11-16: candidate_U SPANS-ZERO (rule
+b1_kakuna; regimes anchor.kakuna=5840e458780b1586; models b1c_s5101=cdcc7f76, b1c_s5102=9289ce5e,
+b1c_s5110=586e4805, pstar=814823c5)`. Entered 2026-12-01.
+View: `UNDERSTANDING.md` (§4.17, §6 "In flight"), `STATUS.md` (§1 row 1, §2, §3).
+
+Tag: **READ · BOUNDARY-1 Amendment 6 item 4 · 3 candidates (cell C, 300M, NOT-PLATEAUED) vs P\* · Kakuna on U, 8,640 games, rule `b1_kakuna`, 90 %, 2 df · `candidate_U` +2.79 pp [−1.78, +7.37] SPANS-ZERO · P\* stands, registry unchanged · WEAK read: a point estimate, not a finding**

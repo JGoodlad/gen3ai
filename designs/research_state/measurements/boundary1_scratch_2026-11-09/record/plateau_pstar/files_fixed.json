@@ -1,0 +1,22 @@
+{
+ "read": "boundary1_plateau_pstar_2026-11-16",
+ "reported_only": true,
+ "contrasts": {
+  "candidate_F": {
+   "psi_pp": 3.1481481481481444,
+   "files_fixed_se_pp": {
+    "dyadic": 2.1048153678465673,
+    "our_team": 2.4847171072031786
+   },
+   "wider_scheme": "our_team"
+  },
+  "candidate_U": {
+   "psi_pp": 2.793209876543207,
+   "files_fixed_se_pp": {
+    "dyadic": 1.2136990740695834,
+    "our_team": 1.3017553010350884
+   },
+   "wider_scheme": "our_team"
+  }
+ }
+}
