@@ -33337,3 +33337,32 @@ and have the same exposure; not changed here. **The GO marker for A3′ must nam
 View: `../tools/a3p_tools.md`.
 
 Tag: **AMENDMENT · X35-A3 Amendment 2 · two rulings on reading §15, no number moved · G-F exact 1,000 pairs = §15.6's row (play-many never voids a pair, executed) · a voided-pair row INCONCLUSIVE · E′ near_boundary = either end · blind · not launched**
+
+### 2026-12-01 · AMENDMENT · **X73 (ENT-STACK) PREREG Amendment 1 (blind: before any X73 training step, game or read): two orchestrator rulings on how §5.1 (the paired cross) is read, no number moved — a cell whose rows carry a voided pair or an aborted game is INCONCLUSIVE whatever its completed count (the play tool at `15136b61` cannot write such a row); the driver HOLDs on a planned batch with no row, so the one look is not spent on a cross a re-run can complete**
+
+**Why.** The build of the paired cross (2026-12-01, `main.x73.cross`) made two choices §5.1 does not spell out. A
+full registration changes only by a dated amendment written before the read, so the orchestrator's rulings are
+recorded as §16.
+
+**What was ruled** (`measurements/ent_stack_2026-11-28/PREREG.md` §16, appended; §1–§15 and `x73_rule.py`
+unedited).
+- **The voided row (§16.1).** §5.1 lists a cell that is missing, not `OK`, or not at exactly 16,000 completed
+  pairs. A cell whose rows carry a voided pair or an aborted game is `INCONCLUSIVE` too. `main.h2h play-many` at
+  the play pin `15136b61` writes `voided: 0` and `aborted: 0` as constants and never records a partial batch
+  (executed at `333a73dd`; `src/main/h2h` differs between the two pins in one test file only), so the case is
+  unreachable and the ruling only makes it conservative.
+- **The missing batch (§16.2).** While a planned batch has no row, `cross drive` HOLDs (exit 5,
+  `incomplete_hold.json`) and reads nothing; a re-run resumes and then reads. This is §5.1's "after the driver's
+  resume" made explicit. A read with a missing cell is written only by `--accept-incomplete` after an earlier
+  hold, and is `INCONCLUSIVE` as §5.1 says.
+
+**Nothing was built with it**: the reader and the hold landed before it (`git log -S incomplete_hold --
+src/main/x73`). **The GO marker `GO_X73` must name this amendment's commit or a descendant**: the armed window
+chain refuses a GO whose commit predates a change to `PREREG.md` or `x73_rule.py`. No GO marker and no X73 fork
+existed on 2026-12-01.
+
+**Record:** `measurements/ent_stack_2026-11-28/` (`PREREG.md` §16, `BUILD.md`);
+`measurements/x35_a3_main_exploiters_2026-11-16/a3prime/gf_void_check_2026-12-01.txt` (the executed check).
+View: `../tools/x73_tools.md`.
+
+Tag: **AMENDMENT · X73 Amendment 1 · two rulings on reading §5.1, no number moved · a voided-pair or aborted-game row INCONCLUSIVE (unreachable at `15136b61`) · a planned batch with no row is a HOLD, the one look unspent · blind · not launched**

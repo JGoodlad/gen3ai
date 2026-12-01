@@ -118,6 +118,8 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
    - **Blockers:** X72's chain exits; the orchestrator's GO marker `GO_X73`; the chain's own GO conditions (disk
      among them, below). Its tools are built (`35719f78a`, `15857210539a`, `10168127c`; `main.x73`,
      [`tools/x73_tools.md`](tools/x73_tools.md)): executed on CPU, the card UNVERIFIED.
+   - **Amendment 1 (2026-12-01, §16), blind:** two rulings on how §5.1 is read, no number moved. `GO_X73` names
+     its commit or a descendant.
 3. **A3′, the league arm with exploiters that are already banked: REGISTERED 2026-11-28, NOT LAUNCHED** (Amendment 1
    of [X35-A3's PREREG](research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md), §15).
    - **Arm:** three P\* + 20M forks meet R0 and X71's eight banked responders at share 0.4, at the CE-3d

@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-33,340-line file. **The ledger itself is append-only and is never edited by this**;
+33,369-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1036 headings · 981 dated · 2026-08-01 → 2026-12-01 · ledger 33,340 lines.**
+**1037 headings · 982 dated · 2026-08-01 → 2026-12-01 · ledger 33,369 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1056,3 +1056,4 @@ rename.
   - `L33164` · `2026-11-30` · READ · **BOUNDARY-1's candidates against P\* on Kakuna (PREREG Amendment 6 item 4), RECORDED (8,640 games, COMPLETE): `candidate_U SPANS-ZERO`. The control cell's three from-scratch runs at 300M, each NOT-PLATEAUED, minus P\* on unfamiliar teams: +2.79 pp, 90 % interval [−1.78, +7.37] (2 df). P\* stands; the registry is unchanged. The read was registered WEAK, and +2.79 pp is its point estimate, not a finding: never quote it as "equal to P\*", "no gain" or "a gain"**
   - `L33258` · `2026-12-01` · READ · **X72 round 1's stop-rule cross: `GAIN`, the chain CONTINUES to round 2 — the three swap lineages at 320M against their own banked 300M finals, D +2.00 pp, 90 % interval [+1.69, +2.31] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+1.32, +2.68]; a stop-rule step about six files, never a strength claim, a recipe claim or X72's verdict**
   - `L33311` · `2026-12-01` · AMENDMENT · **X35-A3 PREREG Amendment 2 (blind: before any A3′ training step, game or read): two orchestrator rulings on how §15 (A3′) is read, no number moved — G-F reads a cell at exactly 1,000 completed pairs because the play tool at `333a73dd` never voids a pair (executed), so the exact count is §15.6's "missing or > 25 % unfinished"; a row with a voided pair is INCONCLUSIVE; "a `near_boundary` end on E′" is either end**
+  - `L33341` · `2026-12-01` · AMENDMENT · **X73 (ENT-STACK) PREREG Amendment 1 (blind: before any X73 training step, game or read): two orchestrator rulings on how §5.1 (the paired cross) is read, no number moved — a cell whose rows carry a voided pair or an aborted game is INCONCLUSIVE whatever its completed count (the play tool at `15136b61` cannot write such a row); the driver HOLDs on a planned batch with no row, so the one look is not spent on a cross a re-run can complete**

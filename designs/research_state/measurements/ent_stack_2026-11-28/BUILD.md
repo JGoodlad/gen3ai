@@ -50,15 +50,18 @@ A fix to the build, blind (no X73 fork, game or read exists). It changes no numb
   batches and then reads. `--accept-incomplete` reads the cross as it stands (`INCONCLUSIVE`), only after an
   earlier hold in that work dir, and `drive` plays once more first. The reported cross holds the same way.
 - **The window chain needs no change.** It HOLDs on any `drive` exit other than 0 or 6 and retries nothing, so
-  exit 5 stops it with the look unspent. **The chain runs main's `main.x73`, so the GO marker's commit must carry
-  this fix** (`git log -S incomplete_hold -- src/main/x73` names it); a GO at `10168127c` would run the cross
-  without the guard.
-- **A build choice the registration does not make:** a cell whose rows carry a voided pair or an aborted game has
-  `ok: false` whatever its completed count, as the A3 PREREG's §16.1 rules for G-F. §5.1 lists missing, not `OK`
-  and other than exactly 16,000 completed pairs, and names no such row. The play tool at `15136b61` cannot write
-  one (its `src/main/h2h` differs from `333a73dd`'s in one test file; §16.1's check was executed at `333a73dd`),
-  and a voided pair inside the planned batches already leaves a cell short of 16,000. So the two readings differ
-  only for a row no registered play wrote, beside 16,000 completed pairs; the build takes the conservative one.
-  A dated amendment would be the place to register it, as A3′'s was; none is written here.
+  exit 5 stops it with the look unspent. **The GO marker's `commit=` must be Amendment 1's commit or a
+  descendant** (`git log -1 --format=%H -- PREREG.md` in this directory names it). The chain
+  refuses a GO whose commit predates a change to `PREREG.md` or `x73_rule.py`, and it runs main's `main.x73`:
+  Amendment 1's commit carries this fix (`git log -S incomplete_hold -- src/main/x73`), where a GO at
+  `10168127c` would be refused.
+- **A cell whose rows carry a voided pair or an aborted game has `ok: false` whatever its completed count.**
+  §5.1 lists missing, not `OK` and other than exactly 16,000 completed pairs, and names no such row. **RULED and
+  registered 2026-12-01: PREREG §16.1 (Amendment 1) adopts it**, as the A3 PREREG's §16.1 does for G-F. The play
+  tool at `15136b61` cannot write such a row (its `src/main/h2h` differs from `333a73dd`'s in one test file;
+  the check was executed at `333a73dd`), and a voided pair inside the planned batches already leaves a cell short
+  of 16,000. So the two readings differ only for a row no registered play wrote, beside 16,000 completed pairs.
+- **The hold itself is registered too:** PREREG §16.2 (Amendment 1) records that a planned batch with no row is a
+  HOLD and that a read with a missing cell comes only from `--accept-incomplete` after an earlier hold.
 
 Detail and exit codes: [`designs/tools/x73_tools.md`](../../../tools/x73_tools.md).

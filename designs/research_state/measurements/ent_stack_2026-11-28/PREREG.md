@@ -507,3 +507,44 @@ It authorises no launch. It registers no Kakuna read, no dose beyond +20M, no se
 entropy bonus beside the magnet, no fresh-run arm, no fourth parent and no selection among candidates. It moves no
 recipe, baseline or default. It builds no driver, chain, reader or kit arm (§14). It does not thin, delete or move run
 data, and it writes nothing under `models/` or `~/.claude/jobs/x35/`.
+
+## 16. Amendment 1 (2026-12-01): two rulings on how §5.1 is read
+
+**Status: REGISTERED 2026-12-01 as a dated amendment, blind: before any X73 training step, any X73 game and any
+read. No X73 fork, game or read exists, and there is no GO marker.** It records two rulings of the orchestrator on
+readings the build of the paired cross raised ([`BUILD.md`](BUILD.md), its section of 2026-12-01, later). **It
+changes no number, bar, class, seed, arm, statistic or budget of this file**, §1–§15 are unedited, and
+[`x73_rule.py`](x73_rule.py) is unchanged.
+
+### 16.1 A cell whose rows carry a voided pair or an aborted game is `INCONCLUSIVE`
+
+- **The question.** §5.1 makes the cross `INCONCLUSIVE` iff a cell is missing, not `OK`, or holds other than
+  exactly 16,000 completed pairs. The build (`python -m main.x73.cross`) also refuses a cell whose rows carry a
+  voided pair or an aborted game, whatever its completed count. §5.1 names no such row.
+- **Ruling: adopt it.** Such a cell makes the cross `INCONCLUSIVE`; it is never read on its completed pairs.
+- **Why it moves nothing.** The registered play tool cannot write such a row. `main.h2h play-many` at the play pin
+  `15136b61` writes `voided: 0` and `aborted: 0` as constants and never records a partial batch. That behaviour
+  was executed at `333a73dd`, where a batch with a game missing exits 1, records no row and is replayed whole at
+  the same seed
+  ([`gf_void_check_2026-12-01.txt`](../x35_a3_main_exploiters_2026-11-16/a3prime/gf_void_check_2026-12-01.txt));
+  `src/main/h2h` differs between `333a73dd` and `15136b61` in one test file only. So with batches of 500 a cell
+  holds a multiple of 500 completed pairs, and the two readings give the same class in every state the registered
+  tool can reach. The ruling makes only the unreachable case conservative.
+
+### 16.2 The one look is not spent on a planned batch with no row
+
+- **The question.** `play-many` at the play pin can exit 0 with a planned batch unrecorded (it drops a batch whose
+  ledger claim was voided while it played; read at `15136b61`, not executed). A driver that read at once would
+  spend §5.1's one look on a cross a re-run could have completed.
+- **Ruling: the driver HOLDs.** While a planned batch has no row, `cross drive` exits 5, writes only
+  `incomplete_hold.json` and reads nothing; a re-run in the same work dir resumes, plays the missing batches and
+  then reads. This is §5.1's "after the driver's resume" made explicit, not a second look: nothing is read before
+  the cross is complete, and no recorded batch is replayed or topped up.
+- **A read with a missing cell** is written only by `--accept-incomplete`, and only after an earlier hold in that
+  work dir. It is `INCONCLUSIVE`, as §5.1 says, and it spends the look.
+
+### 16.3 What this section does NOT do
+
+It launches nothing and holds no GO. It adds no look, no cell, no game and no statistic, and it edits nothing in
+§1–§15. **The GO marker `GO_X73` (§4.4) names this amendment's commit on main or a descendant of it:** the window
+chain refuses a GO whose commit predates a change to this file.

@@ -69,13 +69,15 @@ python -m main.x73.cross drive --reported --pin-dir P --work-dir <W2> --guards-d
 - **The window chain needs no change for it:** it HOLDs on any `drive` exit other than 0 or 6 and retries nothing,
   so a dropped batch now stops the chain with nothing read, where it used to end as a spent `INCONCLUSIVE` look.
   The resume is a person's or the orchestrator's `drive` in the same work dir, under the lease. The chain runs
-  main's `main.x73`, so the GO commit must carry this guard (`git log -S incomplete_hold -- src/main/x73`).
+  main's `main.x73` and refuses a GO older than a change to `PREREG.md`, so the GO commit is Amendment 1's
+  (PREREG §16) or a descendant; that commit carries this guard.
 - **A row with a voided pair or an aborted game makes its cell `ok: false`,** whatever its completed count. The
   play tool at `15136b61` writes neither: its `src/main/h2h` differs from the A3′ play pin `333a73dd`'s in one test
   file only, and at that pin a batch with a game missing was executed to record nothing and replay whole (the A3
   PREREG's §16.1). So a cell holds a multiple of 500 completed pairs, and a voided pair inside the plan already
   leaves it short of 16,000 (§5.1's own `INCONCLUSIVE`). The rule adds only a row no registered play can write,
-  beside 16,000 completed pairs: §5.1 names no such row, and the build reads it the conservative way.
+  beside 16,000 completed pairs: §5.1 names no such row, and PREREG §16.1 (Amendment 1, 2026-12-01) registers the
+  conservative reading. §16.2 registers the hold above.
 - **The load step runs first**, on the CPU, on the pin's own loader: a final the pin cannot load is a HOLD before
   a family is registered. `load-check` runs it alone, so the first swap final (a config with the magnet on and a
   sidecar beside it, which no banked file at this pin has) can be tried hours before the cross.
