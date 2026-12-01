@@ -214,8 +214,10 @@ its GO.
   `COSTS` / `NOT-SEPARATED`; P(`STACKS`) 0.66–0.81 at +1 pp, 0.92–0.99 at +1.5 pp. **No Kakuna read follows**: the
   built rule would see the GUESSed +0.9 pp under one time in ten. A `STACKS` licenses registering a lineage-level
   Kakuna read and a proposal to the owner; nothing moves a recipe. **Price:** ≈ 26.3 GPU-h, no CPU lanes. **Before
-  it can launch:** X72 done, the orchestrator's GO, the cross, floor and VOID readers and the window chain built,
-  and ≈ 55 GiB free for all six forks: a disk HOLD is the expected case and the owner's to resolve.
+  it can launch:** X72 done, the orchestrator's GO, the window chain built, and ≈ 55 GiB free for all six forks:
+  a disk HOLD is the expected case and the owner's to resolve. **Built 2026-12-01:** the paired cross, the
+  floor's reader and the VOID-guard reader (`main.x73`, [`tools/x73_tools.md`](tools/x73_tools.md); executed on
+  CPU, the card UNVERIFIED).
 - **X35-A3, the league's first arm with main exploiters folded back in: REGISTERED 2026-11-16; ENDED AT ITS GATE
   2026-11-23, `gate not EXPLOITS`: phase 2 did NOT launch**
   ([`research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md`](research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md), full tier; the post-B1 queue's Q4; CE-3c / LG-1).
