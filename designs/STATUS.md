@@ -1,6 +1,6 @@
 # STATUS — where gen3ai stands, on one page
 
-**As of 2026-11-25.** This page is the dashboard: what we are trying to do, where each goal stands, and what is
+**As of 2026-12-01.** This page is the dashboard: what we are trying to do, where each goal stands, and what is
 running. It gives each number, its interval and the commit that proves it. The reasoning behind these numbers is in
 [`research_state/UNDERSTANDING.md`](research_state/UNDERSTANDING.md), the plans are in
 [`endstate/README.md`](endstate/README.md), and the research ledger wins any disagreement. A backticked hex string
@@ -48,34 +48,47 @@ The arm-vs-C0 bias is ≤ 0.2 pp, and no verdict moves (the ledger's 10-27 pack-
 
 ## 2. Running now (as of 2026-12-01)
 
-Read at 00:05 PST on 2026-12-01 from Segment B's chain log, `legs.tsv` and candidate markers under
-`~/.claude/jobs/x35/segB/`, the plateau read's record, and X72's chain log; slot S8's pending notes, the other
-hand-offs and the CPU logs stand as read on 2026-11-20 to 11-23. **Segment B ENDED on 2026-11-30 at 15:53 PST**
+Read at about 09:00 PST on 2026-12-01 from X72's chain log and round-1 record under `~/.claude/jobs/x35/x72/`
+and the X73 chain's arming; Segment B's files stand as read at 00:05 PST, and slot S8's pending notes, the other
+hand-offs and the CPU logs as read on 2026-11-20 to 11-23. **Segment B ENDED on 2026-11-30 at 15:53 PST**
 ("SEGMENT B WINDOW COMPLETE"). It was BOUNDARY-1's continuation of cell C's three runs toward their plateau
 (Amendment 6 item 3, launch pin `15136b616`): twelve 50M legs from 11-25 07:54 to 11-30 14:59, each launcher rc 0
 and each end check PASS, 124.64 GPU-h against the 154 GPU-h hard stop, plus 0.40 GPU-h lost when leg 9's first
 attempt died in the 11-28 GPU fault (Xid 154, reboot; the crashed attempt's exception save was set aside and the
 leg was re-run from the same file). **All three runs stopped at the 300M bound NOT-PLATEAUED**: Tier 1 CLIMBING,
 every in-house plateau check from 60M to 300M a GAIN. **Their read against P\* on Kakuna is RECORDED: SPANS-ZERO,
-P\* stands** ("Landed", below). **On the card since about 15:55 PST on 11-30: X72's round 1** (each swap lineage
-trains 20M more, from 300M to 320M): lineage 7341 finished with launcher rc 0 and lineage 7342 is training (X72's
-chain log); X72's bullet in §3 still reads as registered and is not rewritten here.
+P\* stands** ("Landed", below). **On the card: X72 (the swap forks carried toward their plateau, §3), round 2
+since 06:13 PST on 12-01.**
+Round 1 (11-30 15:55 to 12-01 06:13) is COMPLETE: lineages 7341, 7342 and 7343 each trained 20M more, from 300M to
+320M, each with the arm-end check PASS (K9(b)) and the entropy floor NOT-FIRED at +5M, +10M, +15M and the end; its
+cross read **GAIN, +2.00 pp [+1.69, +2.31]** (90 %), so by the stop rule the arm CONTINUES ("Landed", below).
+Round 2 takes lineage 7341 from 320M to 340M, then 7342, then 7343, and ends at about 20:00 PST on 12-01, then
+its cross. **Behind it: X73 (ENT-STACK, §3)**, whose window chain is ARMED and waits for X72's chain to exit, then
+for its GO marker `GO_X73`.
 
 **Guards shipped since 11-28** (Segment B's pin `15136b616` predates the trainer-side two, so its legs did not
 carry them): the T2 output-integrity guard (`1e35dddd2`: an untrusted device saves nothing), the launcher's GPU-health
 check (`19bee5aa4`: a CUDA launch on a faulted GPU is refused), and `abb35095b` (a crash's exception save is forensic
 only and never becomes the resume point, except for exit 6).
 
+**Training-code fixes landed 2026-12-01**, for runs whose pin is at or after them (every live pin predates them):
+`807538d73` (a fresh run's exit-6 leak stop commits a save it can resume from), `475799a5a` (a crash save carries
+the per-checkpoint sidecar, so its restart keeps the cosine schedule's handoff learning rate and the adaptive
+batch's K) and `413ca1249` (a resumed run's `final_model.zip` carries its sidecar, and one writer serves every
+save). **Existing runs' `final_model.zip` has no `final_model.json`: fork such a run from a periodic checkpoint
+when the cosine schedule or the adaptive batch is on.**
+
 | where | job | what decision it drives |
 |---|---|---|
 | GPU 2026-11-18 15:25 to 2026-11-21 21:09 PST (ended) | **BOUNDARY-1's survivor has ENDED: phase 2 is COMPLETE and both survivor looks are PLAYED, each `NO-CLASS`. Its veto window ended 2026-11-24 21:13 PST with no owner ruling, and the default acted (slot S9).** C's and W's six runs reached 100M one at a time under driver pid 2244315 (11-18 15:25:14 to 11-21 19:51:48 PST, 76.4 h of wall), each launcher rc 0 with an early check PASS at 51M and an arm-end check PASS (K9(b)) at 100M: [1] `rb_b1c_s5101` (11-19 02:21 PST, checkpoint 100,000,127), [2] `rb_b1w_s5103` (11-19 17:05, 100,000,162), [3] `rb_b1c_s5102` (11-20 03:59, 100,000,172), [4] `rb_b1w_s5104` (11-20 18:55, 100,000,089), [5] `rb_b1c_s5110` (11-21 05:33, 100,000,025), [6] `rb_b1w_s5111` (11-21 19:51, 100,000,185); every restart warm, on the launch pin `15136b616`. The chain B1S (pid 2246182, armed 11-18 15:27) then played **the 75M and the 100M survivor looks on CUDA** with `--survivor width` (W against C, 9 cells a panel, 45,000 games a look; 19:53 to 21:09 PST); their numbers are the second row of "Landed" below. **The 100M verdict exists since 2026-11-21 21:09 PST and the owner was notified at 21:12:54 PST; the 72 h window ran to the later end, 2026-11-24 21:13 PST.** **Why six and not twelve:** the 50M look (below) read breadth STOP-HARM, so by the PREREG's §8 the six breadth runs (Br, WB) got no phase 2 and stay as they are on disk, and no class is read at 100M for either factor. **The PREREG is through Amendment 8** (7 at `de3a70419`, 8 at `524ae8490`; 6 at `3abdcf118`), each written before any look; their terms are in §3 (MF-5), and from the 50M look on its §5, §6, §8 and §9 change only by the owner. Two operating amendments are not there: Amendment 4 (the early check and every look are read from the kit at `1d592e6cd`, while every run trains and every game plays at the launch pin) and Amendment 5 (`cf9258ab6`: at the launch pin a stop signal inside a compiled update saves nothing; it is no FATAL, VOID or replacement cause, and the run resumes on the same pin from `latest.txt`'s checkpoint). | MF-5 (§3): nothing by class. The survivor's comparison went to the owner's row with its interval (§6 item 8). No owner ruling came inside the window, so the default acted: C's three runs are the candidates and continue to their plateau (Segment B, next row); no width is adopted or retired. |
-| GPU queue, armed 11-19 to 11-22 | **Four window chains, in this order; each waited for the one before it to end CLEAN by its own status lines, then for the orchestrator's GO marker (a file).** (1) **X70** (the ent-0 control, §3): COMPLETE 11-22 14:31 PST, read `ANCHOR-ADDS` ("Landed", below). (2) **X71** (registered `335bfabca`, kit `62c4fe050`): COMPLETE 11-22 21:58 PST; its CPU read ended 11-23 03:23 PST, all three arms `NOT-MORE-BY-BAR` ("Landed", below). (3) **X35-A3** (kit `6864ebd88`): ENDED AT ITS GATE 11-23 01:21 PST. Phase 1's three exploiters trained 22:05 to 01:09 and the gate's cross read `gate not EXPLOITS` ("Landed", below), so by the PREREG phase 2 and the six readers did NOT launch and nothing of A3 is queued. (4) **Segment B**, BOUNDARY-1's continuation of C's three runs to their plateau (Amendment 6, `3abdcf118`; resumes on the launch pin, ≈ 123 GPU-h priced, hard stop at 154): its chain accepted A3's window as clean at 01:22 PST and waited for its GO marker, written only after the owner's 72 h veto window, counted from the 100M survivor verdict, had ended without a veto (2026-11-24 21:09 PST). **It found the marker on 2026-11-25 and its GO conditions PASS at 07:54:32 PST: RUNNING, round 4 (above).** The legs go round-robin, s5101, s5102, s5110, 50M each, at most four a run (300M). **Q6-N, then Q5-N, filled the card until then** (§3): each trained three fresh runs to 50M and read STOPPED-AT-50M ("Landed", below); their windows ENDED 11-24 09:24 and 11-25 07:53 PST and neither 100M leg is run. Hand-offs: `x71_window_2026-11-20.md`, `a3_window_2026-11-20.md`, `segb_window_2026-11-20.md`. | X35-A3, Q6-N and Q5-N: read ("Landed", below). Segment B: C's plateau, the from-scratch comparator. A HOLD in one chain stops every chain behind it. **Next on the card after Segment B:** first the Amendment 6 item 4 read against P\* (it has priority over the X72 pre-play), then **X72** (§3): its window is ARMED behind Segment B and waits for `GO_X72`, its check at `4842ed2ad` 84 PASS, 0 FAIL, 7 NOT-YET (things only a real X72 run can show). |
-| CPU lanes | **Playing now: the X72 Amendment 2 pre-play** (`3f19c10d2`; 8 C0 and 3 swap Kakuna cells), its supervisor capped at 12-05 19:00. X71's read ENDED 2026-11-23 03:23 PST and V-RANK on 2026-11-20 (both "Landed", below; not re-read since). **Played 2026-11-30 16:19 to 23:55 PST and RECORDED: BOUNDARY-1's candidates against P\*** (Amendment 6 item 4; spec `33b7fa9cc`; 8,640 games in 7.6 h on three lanes; "Landed", below); the X72 pre-play was held for it and resumed by the orchestrator at about 23:57. **Built 2026-11-26, waiting for its inputs:** `main.x72.cross --end swap\|c0` (`4842ed2ad`; X72 PREREG §9's two REPORTED end crosses, after X72's stop). | The X72 pre-play banks C0's and the swap's Kakuna cells; the end crosses are reported only. |
+| GPU queue, armed 11-19 to 11-22 | **Four window chains, in this order; each waited for the one before it to end CLEAN by its own status lines, then for the orchestrator's GO marker (a file).** (1) **X70** (the ent-0 control, §3): COMPLETE 11-22 14:31 PST, read `ANCHOR-ADDS` ("Landed", below). (2) **X71** (registered `335bfabca`, kit `62c4fe050`): COMPLETE 11-22 21:58 PST; its CPU read ended 11-23 03:23 PST, all three arms `NOT-MORE-BY-BAR` ("Landed", below). (3) **X35-A3** (kit `6864ebd88`): ENDED AT ITS GATE 11-23 01:21 PST. Phase 1's three exploiters trained 22:05 to 01:09 and the gate's cross read `gate not EXPLOITS` ("Landed", below), so by the PREREG phase 2 and the six readers did NOT launch and nothing of A3 is queued. (4) **Segment B**, BOUNDARY-1's continuation of C's three runs to their plateau (Amendment 6, `3abdcf118`; resumes on the launch pin, ≈ 123 GPU-h priced, hard stop at 154): its chain accepted A3's window as clean at 01:22 PST and waited for its GO marker, written only after the owner's 72 h veto window, counted from the 100M survivor verdict, had ended without a veto (2026-11-24 21:09 PST). **It found the marker on 2026-11-25, its GO conditions PASS at 07:54:32 PST, and it ENDED 2026-11-30 15:53 PST (above).** The legs go round-robin, s5101, s5102, s5110, 50M each, at most four a run (300M). **Q6-N, then Q5-N, filled the card until then** (§3): each trained three fresh runs to 50M and read STOPPED-AT-50M ("Landed", below); their windows ENDED 11-24 09:24 and 11-25 07:53 PST and neither 100M leg is run. Hand-offs: `x71_window_2026-11-20.md`, `a3_window_2026-11-20.md`, `segb_window_2026-11-20.md`. | X35-A3, Q6-N and Q5-N: read ("Landed", below). Segment B: C's plateau, the from-scratch comparator. A HOLD in one chain stops every chain behind it. **After Segment B (all four chains have ended):** the Amendment 6 item 4 read against P\* is RECORDED ("Landed", below); **X72** (§3) started under `GO_X72` on 11-30 at about 15:54 PST and is in round 2 (above; its check at `4842ed2ad` read 84 PASS, 0 FAIL, 7 NOT-YET before the launch). **X73**'s window chain (the Training session's, `/home/goodlad/gen3ai_archive/x73_window_chain.sh`, pid 3213384) is ARMED behind X72's chain: it waits for that chain's exit, then for `GO_X73`. **A3′**'s window chain is not built (the Training session's, after X73). |
+| CPU lanes | **The X72 Amendment 2 pre-play is PLAYED** (`3f19c10d2`; 8 C0 and 3 swap Kakuna cells): all 11 finals have 180 of 180 units counted and 0 exhausted (the 2 exhausted units of `s0_s7323` were replayed and counted under the same pin). Its supervisor (capped at 12-05 19:00) now waits for the plateau finals' cells, `plat_s7341` to `plat_s7343`, which exist only once the stop rule names the finals to read. X71's read ENDED 2026-11-23 03:23 PST and V-RANK on 2026-11-20 (both "Landed", below; not re-read since). **Played 2026-11-30 16:19 to 23:55 PST and RECORDED: BOUNDARY-1's candidates against P\*** (Amendment 6 item 4; spec `33b7fa9cc`; 8,640 games in 7.6 h on three lanes; "Landed", below); the X72 pre-play was held for it and resumed by the orchestrator at about 23:57. **Built 2026-11-26, waiting for its inputs:** `main.x72.cross --end swap\|c0` (`4842ed2ad`; X72 PREREG §9's two REPORTED end crosses, after X72's stop). | The X72 pre-play banked C0's and the swap's Kakuna cells for X72's decisive read; the end crosses are reported only. |
 
 ### Landed since 2026-11-01
 
 | when | job | result | what it decided |
 |---|---|---|---|
+| GPU 11-30 15:55 to 12-01 06:13 PST | **X72 round 1's stop-rule cross: `GAIN`, the arm CONTINUES** ([PREREG](research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md); full tier; record `~/.claude/jobs/x35/x72/decide_r1.json`). The three swap lineages (`rb_x72_swapplat_s7341` to `s7343`) each trained from 300M to 320M (K9(b) PASS, entropy floor NOT-FIRED at every check), then their 320M finals played their 300M starts on the card: 9 cells × 4,000 mirrored pairs, both greedy. | **D = +2.00 pp, 90 % interval [+1.69, +2.31]** (9 cells). REPORTED, the lineages as a sample: [+1.33, +2.68] (3.8 df); row means 52.49 / 51.74 / 51.77. | **CONTINUE to round 2** (started 06:13 PST on 12-01). An in-house gain of each lineage over its own earlier file: a stop-rule step, never a strength claim. The decisive read is the Kakuna read of the finals the stop rule names (§3). |
 | CPU 11-30 16:19 to 23:55 PST | **BOUNDARY-1's candidates against P\* on Kakuna: `candidate_U SPANS-ZERO`, on three NOT-PLATEAUED files** ([PREREG §18](research_state/measurements/boundary1_scratch_2026-11-09/PREREG.md), Amendment 6 item 4 and Amendment 9, slot S9; spec `33b7fa9cc`; full tier; record in [`record/plateau_pstar/`](research_state/measurements/boundary1_scratch_2026-11-09/record/plateau_pstar/)). Cell C's three from-scratch runs (width 128, the pool, `ent_coef` 0.0125) at their 300M finals, and P\* re-played, each against Kakuna on H, F and P72 (720 games a model a panel, the four files on the same deals; 8,640 games, every unit counted, COMPLETE), at the launch pin, rule `b1_kakuna`. Each candidate stopped at the 300M bound still Tier 1 CLIMBING (all 75 plateau checks GAIN), so every quote is tagged NOT-PLATEAUED. | **The candidates' mean minus P\* on U: +2.79 pp [−1.78, +7.37]** (90 %, 2 df; by panel H +0.69, F +3.15, P72 +4.54; the candidates 0.500 / 0.486 / 0.507, P\* 0.470). Reported only: F alone +3.15 pp [−4.60, +10.90]; with the four files held fixed the standard error is 1.30 pp and the two bootstraps read [+0.35, +5.20] and [+0.23, +5.33], figures no registered rule classes. **The read was registered WEAK** (P\* is one run: a true +4 pp reads POSITIVE about one time in five, a true +6 pp half to three-quarters of the time), so +2.79 pp is its point estimate, not a finding. | **P\* stands; `pstar_plateau` and the registry are unchanged, and nothing is adopted.** Never quoted as "equal to P\*" or "no gain", and not a gain. It compares files, not recipes (P\* is another lineage at 280M), and it is not a read of this lineage's plateau, which the runs had not reached at the bound. Training them further needs a new amendment. Tier 2 of the plateau rule was not run (slot S9, open). |
 | GPU 11-24 11:23 to 11-25 07:53 PST | **Q5-N, five PPO epochs at matched dose, from scratch: the 50M look reads STOPPED-AT-50M** ([PREREG §13](research_state/measurements/q5n_epochs_fresh_2026-11-20/PREREG.md), registered `9ee285b92`, Amendment 1, card check PASS `aa87519ff`; full tier; record files in [`record/look_50M/`](research_state/measurements/q5n_epochs_fresh_2026-11-20/record/look_50M/)). Three fresh runs at width 128 making five passes over each rollout at twice the starting learning rate (`--n-epochs 5 --lr 6e-4`, the same live KL controller), trained to 50M one at a time on the card at BOUNDARY-1's launch pin (6.7 h each, each launcher rc 0, each end check PASS), then played against cell C's three banked runs: 9 cells, 45,000 greedy games. | **Fresh minus C on N: −1.54 pp [−4.99, +1.91]** (90 %, 4 df; C's spread under the 1.76 pp floor, the fresh cell's own above it, run means 50.8 / 48.1 / 46.5, so the half-width is 3.45, not the floor's 3.06). CONTINUE needed an estimate above +0.005 pp. Not HARM-AT-50M (the upper end is above −2.0). Every view spans zero (home72 −2.57, H −1.73, F −0.29, P72 +0.47 pp); the team bootstrap agrees. Reported, deciding nothing: the dose matched (ratio 1), the last-epoch KL inside the controller's band (no label), realised entropy 0.507 against C's 0.578, step time 0.69 of C's over 10M to 50M. Cost ≈ 20.5 GPU-h (20.1 training + 0.41 look) against the ≈ 17.8 accepted, inside the registered 16.9 to 24.7. | **"Not continued. Reported with its interval; no class"**: never "no effect", not a LOSS, not a retirement, and **a tie keeps ten epochs**: five passes are not adopted for their speed. The 100M leg is not run and its matched-GPU-time cross is not played; the recipe, production's config and every baseline stay. The three runs' grooming hold is released (`tiers.RELEASED_FRESH_CELLS`); deleting them stays the owner's. |
 | GPU 11-23 02:34 to 11-24 09:24 PST | **Q6-N, the flat policy tower retired, from scratch: the 50M look reads STOPPED-AT-50M** ([PREREG §13](research_state/measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md), registered `1b0cea450`, Amendment 1, card check PASS `681bc74e8`; full tier; record files in [`record/look_50M/`](research_state/measurements/q6n_policy_readout_fresh_2026-11-20/record/look_50M/)). Three fresh runs at width 128 whose move chooser reads the trunk through one learned query (`--policy-readout trunk`), trained to 50M one at a time on the card at BOUNDARY-1's launch pin (10.3 / 9.9 / 9.9 h, each launcher rc 0, each end check PASS), then played against cell C's three banked runs: 9 cells, 45,000 greedy games. | **Fresh minus C on N: −0.68 pp [−3.74, +2.39]** (90 %, 4 df; both cells' spreads under the 1.76 pp floor, so the half-width is the floor's 3.06). CONTINUE needed an estimate above +0.005 pp. Not HARM-AT-50M (the upper end is above −2.0). Every view spans zero (home72 −0.73, H −1.43, F −0.31, P72 −0.13 pp); the team bootstrap agrees. Cost ≈ 30.8 GPU-h (30.2 training + 0.62 look) against the ≈ 31.5 accepted. | **"Not continued. Reported with its interval; no class"**: never "no effect", not a LOSS, not a retirement. The 100M leg is not run; production's tower, the recipe and every baseline stay. The three runs' grooming hold is released (`tiers.RELEASED_FRESH_CELLS`); deleting them stays the owner's. |
@@ -182,7 +195,7 @@ its GO.
   pairs cannot show their spread is zero; C0's and X67's targets trained at another pin than the swap's and X70's.
   It says nothing about strength (no head-to-head, no Kakuna game).
 - **X72, the swap forks carried toward their plateau, then read on unfamiliar teams: REGISTERED 2026-11-25; ROUND 1
-  RUNNING** ([`research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md`](research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md); full tier;
+  `GAIN`, ROUND 2 RUNNING** ([`research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md`](research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md); full tier;
   the card's next item after Segment B by the orchestrator's ruling of 2026-11-25). The question: do the three
   banked swap finals (P\* + 20M with the entropy bonus off and the trailing magnet at 0.05) keep gaining when
   trained further, and do the networks they end at beat the eight C0 finals against Kakuna on unfamiliar teams?
@@ -198,14 +211,19 @@ its GO.
   candidate; the baseline and the production recipe change only by the orchestrator's proposal and the owner's
   decision. **Price:** ≤ 55.4 GPU-h (12.75 a round, measured on the swap forks; ≈ 17 if round 1 shows no gain);
   the Kakuna read is 350 lane-h at the registered rate, ≈ 50 h of wall at the 11-18 read's realised rate.
-  **Running:** its GPU window started 2026-11-30 at about 15:54 PST under `GO_X72`. Round 1's lineage 7341
-  (`rb_x72_swapplat_s7341`, 300M to 320M) COMPLETED at 20:53 with K9(b) PASS and the entropy floor NOT-FIRED;
-  lineage 7342 is training. The Amendment 2 Kakuna pre-play resumed at 23:57, after the BOUNDARY-1 item 4 read.
-  Rounds 3 and 4 need ≈ 36.5 / 44.0 GiB at their start on 44.0 GiB free: a disk HOLD there is the owner's to resolve.
+  **Running:** its GPU window started 2026-11-30 at about 15:54 PST under `GO_X72`. **Round 1 is COMPLETE:**
+  lineages 7341, 7342 and 7343 (`rb_x72_swapplat_s7341` to `s7343`) each went from 300M to 320M with K9(b) PASS and
+  the entropy floor NOT-FIRED at +5M, +10M, +15M and the end, and the round's cross read **`GAIN`, D +2.00 pp
+  [+1.69, +2.31]** (90 %; the lineages as a sample [+1.33, +2.68]), so the arm continues (§2 "Landed"; record
+  `~/.claude/jobs/x35/x72/decide_r1.json`). **Round 2 started 12-01 at 06:13 PST:** 7341 from 320M to 340M, then
+  7342, then 7343, ending at about 20:00 PST, then its cross. **The Amendment 2 Kakuna pre-play is played:** all 11
+  finals 180 of 180 units counted, 0 exhausted (two exhausted `s0_s7323` units replayed and counted under the same
+  pin); its supervisor waits for the plateau finals' cells (`plat_s7341` to `plat_s7343`). Disk: 125.7 GiB free at
+  the 12-01 check, above the ≈ 36.5 / 44.0 GiB that rounds 3 and 4 need at their start.
 - **X73 (ENT-STACK), the swap on Segment B's three plateau candidates, paired by parent: REGISTERED 2026-11-28,
   NOT LAUNCHED** ([`research_state/measurements/ent_stack_2026-11-28/PREREG.md`](research_state/measurements/ent_stack_2026-11-28/PREREG.md);
-  full tier; the card's item after X72). The question: does the swap lift from-scratch lineages that already train
-  at the BOUNDARY-1 base's small entropy bonus, on three independent parents? **The arms:** for each Segment B
+  full tier; the card's next item, behind X72's running chain). The question: does the swap lift from-scratch
+  lineages that already train at the BOUNDARY-1 base's small entropy bonus, on three independent parents? **The arms:** for each Segment B
   candidate (named by rule from its stop marker, blind), one +20M fork with the swap typed and one with nothing
   typed, both at the parents' own pin `15136b61` (a CPU dry run against `rb_b1c_s5101`'s 250M final resolves the
   magnet on such a fork; the swap's own side pin, tag `ce3d-pin-9e97cad5`, is rejected). **The meter:** each swap fork against its own
@@ -214,10 +232,12 @@ its GO.
   `COSTS` / `NOT-SEPARATED`; P(`STACKS`) 0.66–0.81 at +1 pp, 0.92–0.99 at +1.5 pp. **No Kakuna read follows**: the
   built rule would see the GUESSed +0.9 pp under one time in ten. A `STACKS` licenses registering a lineage-level
   Kakuna read and a proposal to the owner; nothing moves a recipe. **Price:** ≈ 26.3 GPU-h, no CPU lanes. **Before
-  it can launch:** X72 done, the orchestrator's GO, the window chain built, and ≈ 55 GiB free for all six forks:
-  a disk HOLD is the expected case and the owner's to resolve. **Built 2026-12-01:** the paired cross, the
-  floor's reader and the VOID-guard reader (`main.x73`, [`tools/x73_tools.md`](tools/x73_tools.md); executed on
-  CPU, the card UNVERIFIED).
+  it can launch:** X72's chain exits, then the orchestrator's GO marker `GO_X73`, then the chain's own GO
+  conditions, disk among them: 125.7 GiB free at the 12-01 check against a GO bar of ≈ 51.2 GiB, so the disk HOLD
+  may not bind. **Built 2026-12-01:** the paired cross, the floor's reader and the VOID-guard reader (`35719f78a`,
+  `15857210539a`, `10168127c`; `main.x73`, [`tools/x73_tools.md`](tools/x73_tools.md); executed on CPU, the card
+  UNVERIFIED), and the window chain (the Training session's, `/home/goodlad/gen3ai_archive/x73_window_chain.sh`),
+  ARMED as pid 3213384 behind X72's chain.
 - **X35-A3, the league's first arm with main exploiters folded back in: REGISTERED 2026-11-16; ENDED AT ITS GATE
   2026-11-23, `gate not EXPLOITS`: phase 2 did NOT launch**
   ([`research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md`](research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md), full tier; the post-B1 queue's Q4; CE-3c / LG-1).
@@ -232,14 +252,14 @@ its GO.
   time). Any continuation (longer exploiters, pinned exploiters, a second phase 1) is a dated amendment written
   before any phase-2 step, and the orchestrator's to propose; the three exploiters `rb_x35_mx_s3511`–`s3513` stay
   banked. The read's build (six reader arms, `read_a3.py`, the crosses' cells files) stays unplayed.
-  **Amendment 1 (2026-11-28, PREREG §15) registers A3′, NOT LAUNCHED, third on the card after X72 and X73 (ENT-STACK):**
+  **Amendment 1 (2026-11-28, PREREG §15) registers A3′, NOT LAUNCHED, on the card after X72 (running) and X73 (ENT-STACK, armed):**
   three P\* + 20M forks meet R0 and X71's eight responders (banked, on the offense pin) at share 0.4, at the CE-3d
   pin (tag `ce3d-pin-9e97cad5`; `f4b25238` cannot load X71's files); decided by the change in what one fresh 5M responder LEARNS
   against the A3′ finals versus C0's; ≈ 18.7 GPU-h. The kit arms (`a3p`, six `a3pr_*`) and the nine chain items
-  are built and planned on CPU (`a3prime/BUILD_NOTE_2026-12-01.md` beside the PREREG). The read side is built too
-  (§15.12 items 3 and 4: the rule `a3prime/a3p_rule.py`, E′'s driver and G-F's cells file and driver, `main.a3p`,
+  are built and planned on CPU (`b4437a9cb`, `71ef6f0de`; `a3prime/BUILD_NOTE_2026-12-01.md` beside the PREREG). The read side is built too
+  (§15.12 items 3 and 4: the rule `a3prime/a3p_rule.py`, E′'s driver and G-F's cells file and driver; `e6b91bddb`, `c40c881c4`, `2b7dbbc28`; `main.a3p`,
   [`tools/a3p_tools.md`](tools/a3p_tools.md)); G-F on the card and a real A3′ final loading at the two play commits
-  are UNVERIFIED. Before its GO: the window chain (the Training session's, not built), and disk.
+  are UNVERIFIED. Before its GO: the window chain (the Training session's, after X73's; not built), and disk.
 - **Q6-N, the flat policy tower retired, from scratch: STOPPED-AT-50M 2026-11-24**
   ([`research_state/measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md`](research_state/measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md) §13, full tier; the post-B1 queue's Q6).
   One fresh cell of three runs at width 128 (seeds 5211–5213) with BOUNDARY-1's control argv plus
