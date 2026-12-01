@@ -271,7 +271,7 @@ question (a plateau fork that keeps the pool's premium).
   against greedy, our side greedy on CPU, 20-game role-balanced units, each panel's committed config, rule 5b's
   cores, ≤ 45-min chunks under `mem_cap.sh`.
   - Every X64 cell, K0's included, is played on ONE engine in ONE regime: the regime after the 2026-10-27 Kakuna pack
-    change (STATUS §1 note). No banked row from another regime or engine is imported.
+    change (STATUS §1, "Pack regimes"). No banked row from another regime or engine is imported.
 - **Counting.** A unit counts iff `main.x35.kakuna`'s rule passes. A timeout is never an outcome. If more than 25 %
   of a final's planned units are uncounted, that final is INCONCLUSIVE.
 - **Per final:**
@@ -469,7 +469,7 @@ P(FLAT) in brackets.
 | **UNINFORMATIVE / UNDECIDED** | nothing licensed. The interval goes to the orchestrator; a further seed at the endpoints is a NEW registration, never an amendment after this look | — | — |
 | **K0 HOLD** | X64 is not run as registered. The toy at 100M cannot show the curve; the question goes back to production reads | — | — |
 
-**Under each N1-P outcome** (N1-P look 1 is being read, STATUS §2):
+**Under each N1-P outcome** (N1-P's final read is NULL: STATUS §4, ledger 2026-10-30):
 - **N1-P GAIN:** X53-N1 is funded on N1-P's evidence. X64 then answers its corpus question: whether a recombined
   corpus closes the toy's gap, and at what count.
 - **N1-P NULL:** X64's SHRINKS-U is the evidence that breadth works at a dose the fork did not give. That is the case

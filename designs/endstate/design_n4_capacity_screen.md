@@ -114,7 +114,7 @@ About 30 GPU-h (§3).
     UNVERIFIED for RL), so FFN width is a fair proxy for "more capacity in the trunk".
 - **The policy MLP was not chosen.**
   - Its tanh units do saturate across the plateau, but that did not slow refitting (plasticity check F3).
-  - The piloting deficit goes with the TEAM context, which the trunk builds (piloting-gap forensics, STATUS §3).
+  - The piloting deficit goes with the TEAM context, which the trunk builds (piloting-gap forensics, `research_state/UNDERSTANDING.md` §3.1 "Where it is lost").
   - Widening it touches SB3's `net_arch` and `latent_pi`'s consumers, which is a larger build.
   - The battery's tanh probe watches it anyway (§5).
 - **The literature for width on generalisation.** In Procgen, ×2 / ×4 IMPALA width improves train and test returns

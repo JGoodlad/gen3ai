@@ -6,8 +6,11 @@ recommendation. It is always-current: update it when a rental measures different
 kit and its measured step times are [`cloud_gpu_benchmark.md`](cloud_gpu_benchmark.md) and
 [`tools/cloud/vast/`](../../tools/cloud/vast/README.md). The card speeds are that runbook's §0.
 
-**Status (2026-10-25): PLAN ONLY.** Nothing is built, rented or launched. Spending needs the owner's approval (§6).
-The vast credit is $6.18, read 2026-10-25. It was approved for the benchmark ladder, not for training.
+**Status: DECLINED by the owner on 2026-11-09** ("No need to rent"; [`../STATUS.md`](../STATUS.md) §6, items 1–2).
+No rental is planned, and longer wall times on the local card are accepted. Nothing here was built, rented or
+launched for training; the page is kept as the plan a later yes would start from, and every "recommendation" below
+is the 2026-10-25 plan's, not a pending ask. The vast credit was $6.18 when read on 2026-10-25, approved for the
+benchmark ladder only.
 
 Abbreviations: GPU-h = hours of our 3080 Ti's work (the queue's unit); box-h = rented wall hours; P\* = the
 production start node `rb_x26_s2601` @280,000,170; C0 = X35's plain-continuation control; H / P = X35's primary
