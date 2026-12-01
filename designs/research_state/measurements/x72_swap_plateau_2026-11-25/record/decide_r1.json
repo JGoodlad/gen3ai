@@ -1,0 +1,40 @@
+{
+ "round": 1,
+ "outcome": "GAIN",
+ "near_boundary": [],
+ "delta_hat_pp": 2.0006944444444485,
+ "se_pp": 0.18633899812498247,
+ "z_0.95": 1.6448536269514722,
+ "interval90_pp": [
+  1.6941940675360676,
+  2.3071948213528297
+ ],
+ "cells": 9,
+ "cell_var_pp2": 0.3125,
+ "reported_lineages_as_a_sample": {
+  "interval90_pp": [
+   1.3245195496467361,
+   2.676869339242161
+  ],
+  "se_pp": 0.311924624630082,
+  "df": 3.781417757151192,
+  "row_means_pp": [
+   52.49166666666667,
+   51.739583333333336,
+   51.770833333333336
+  ],
+  "col_means_pp": [
+   52.37291666666667,
+   51.731249999999996,
+   51.89791666666667
+  ],
+  "floor_rows_bound": false,
+  "floor_cols_bound": false
+ },
+ "next": {
+  "action": "CONTINUE",
+  "arm_label": null,
+  "read_round": null,
+  "next_round": 2
+ }
+}

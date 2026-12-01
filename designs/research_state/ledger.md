@@ -33254,3 +33254,57 @@ b1c_s5110=586e4805, pstar=814823c5)`. Entered 2026-12-01.
 View: `UNDERSTANDING.md` (§4.17, §6 "In flight"), `STATUS.md` (§1 row 1, §2, §3).
 
 Tag: **READ · BOUNDARY-1 Amendment 6 item 4 · 3 candidates (cell C, 300M, NOT-PLATEAUED) vs P\* · Kakuna on U, 8,640 games, rule `b1_kakuna`, 90 %, 2 df · `candidate_U` +2.79 pp [−1.78, +7.37] SPANS-ZERO · P\* stands, registry unchanged · WEAK read: a point estimate, not a finding**
+
+### 2026-12-01 · READ · **X72 round 1's stop-rule cross: `GAIN`, the chain CONTINUES to round 2 — the three swap lineages at 320M against their own banked 300M finals, D +2.00 pp, 90 % interval [+1.69, +2.31] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+1.32, +2.68]; a stop-rule step about six files, never a strength claim, a recipe claim or X72's verdict**
+
+**Question** (PREREG `c23e2c93f` 2026-11-25, full tier, blind; Amendment 1 `a0ba51b5f`, Amendment 2 `3f19c10d2`;
+`measurements/x72_swap_plateau_2026-11-25/PREREG.md` §5, §6). X72 carries the three banked CE-3d swap finals
+(`--ent-coef 0 --magnet-kl-coef 0.05`) forward in rounds of +20M. After each round the stop rule asks one thing:
+did these three networks get stronger than their own files of the round before? Round 1's cross is rows = the
+round-1 finals (`rb_x72_swapplat_s7341` / `s7342` / `s7343` at step 320,000,170) against columns = round 0, the
+banked swap finals (`rb_x35_ce3dswap_s7321` / `s7322` / `s7323`, 300M), every row against every column, both sides
+greedy, on the card at the play pin `333a73dd`. D = the mean of the nine cell scores − 50; SE = √(0.3125 / 9) pp
+(the binomial bound on a 4,000-pair cell), so the 90 % interval is D ± 0.3065 pp. `GAIN` iff its lower end > 0;
+`GAIN` at round k < 4 CONTINUES (§6.3).
+
+**Read: `GAIN`; next action `CONTINUE` to round 2.** D **+2.001 pp**, 90 % interval **[+1.694, +2.307]** (SE
+0.1863 pp, z 1.6449, 9 cells, cell variance 0.3125 pp²; `near_boundary: []`, so rule 8 fired nothing). Row means
+(a round-1 final against the three round-0 files): 52.49 / 51.74 / 51.77; column means (the three round-1 files
+against one round-0 file): 52.37 / 51.73 / 51.90. Written by `x72_rule.py decide-round 1` in the X72 window chain
+at 06:13 PST on 2026-12-01, read once; no arm label and no read round are set (`arm_label: null`,
+`read_round: null`, `next_round: 2`).
+
+**REPORTED beside the class, never deciding (§6.2):** treating the lineages as a sample of forks (X70's
+`rect_stat`), the 90 % interval is **[+1.325, +2.677]** (SE 0.3119 pp, df 3.78; neither variance floor bound).
+It also lies above zero. It is three lineages of ONE parent recipe and one look.
+
+**Round 1 as trained** (the chain's `launches.tsv`): three launches one at a time, each to step 320,000,170, each
+exit 0, 17,918 / 16,140 / 15,600 s of wall (13.79 h together), from 15:54 PST on 2026-11-30 to 05:43 PST on
+2026-12-01. `designs/STATUS.md` (`cae4ef74f`, read from the chain log at about 09:00 PST on 2026-12-01) records
+the arm-end check K9(b) PASS on each lineage and the entropy floor (0.2419 nats, §7) NOT-FIRED at every check.
+
+**What it licenses.** Round 2 (each lineage 320M → 340M, then its own cross), launched by the chain at 06:13 PST.
+Nothing else.
+
+**Limits (they travel with every quote of this entry).**
+- **A stop-rule step, not a verdict.** X72's deciding contrast is `plat_U`: the finals the stop rule finally
+  names, against Kakuna on unfamiliar teams, beside the eight C0 finals (§8). This entry says nothing about it.
+- **In-house, each lineage against its own earlier file.** No external opponent, no panel of unfamiliar teams, no
+  control arm: C0 was not carried to 320M, so "+20M under the swap beats +20M without it" is not readable here.
+- **Fixed finals.** The deciding interval's only noise is game noise. §6.4: with fork luck of 0.3–0.5 pp a `GAIN`
+  at zero true round gain happens 16–25 % of the time; +2.00 pp is far from that margin, and the lineage-sample
+  interval agrees, but neither is a claim that the recipe gains with dose.
+- **Not a plateau statement.** `GAIN` means the arm is not at its plateau at this meter's reach (±0.31 pp).
+
+**Not re-derived by this entry.** The nine cell scores, their pair counts and the play log (`cross_r1/`) were not
+opened: the entry rests on the rule's own output, whose arithmetic was re-checked from its fields (the mean of
+the three row means − 50 = +2.0007; 2.0007 ± 1.6449 × 0.18634 = [1.694, 2.307]). That every cell holds exactly
+4,000 completed pairs is the rule's precondition (§5: otherwise `INCONCLUSIVE` and no statistic), not a count
+this entry made. The floor's and K9(b)'s records were not re-read either (cited from STATUS, above).
+
+**Record:** `measurements/x72_swap_plateau_2026-11-25/record/decide_r1.json` (sha256 `def58b5b33fd…`, a byte copy of
+`~/.claude/jobs/x35/x72/decide_r1.json`); the chain's log, `launches.tsv` and `cross_r1/` stay under
+`~/.claude/jobs/x35/x72/`. Entered 2026-12-01.
+View: `STATUS.md` (§2 row "GPU", §3 item 1).
+
+Tag: **READ · X72 round 1 cross (PREREG §5, §6) · 3 lineages at 320M vs their own 300M finals · 9 cells × 4,000 pairs, 72,000 games, fixed-finals 90 % · D +2.00 pp [+1.69, +2.31] `GAIN` ⇒ CONTINUE to round 2 · lineages as a sample [+1.32, +2.68], reported · a stop-rule step, not a verdict**
