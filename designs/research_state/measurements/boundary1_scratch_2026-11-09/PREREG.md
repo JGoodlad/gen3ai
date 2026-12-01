@@ -2587,5 +2587,14 @@ pattern.
     `MISSING_NODE` at 60M or above still holds the window.
   - **Order on the card (the orchestrator's queue ruling):** Q5-N's window to its 50M look runs first. The
     continuation's GO is written after that window, not at the veto window's end.
+  - **The plateau read's spec (Amendment 6 item 4, Amendment 9), 2026-11-30.** After the window chain's
+    `SEGMENT B WINDOW COMPLETE` (15:53 PST), every run's marker reads `tag=NOT-PLATEAUED`, `stop_step=300000000`
+    (Tier 1 `CLIMBING` at 300M, every check from 60M to 300M `GAIN`). `python -m main.b1.plateau_read build --cell
+    C --pin 15136b61634b667bb9da5ccc6647ff9265238829 --out …` refused nothing: three candidates entered, none left
+    out (pin history and the 300M arm-end K9(b) PASS on each), 2 degrees of freedom, P\* resolved to item 4's
+    file and sha256; 4 models, 432 units, 8,640 games, ≈ 60 lane-h, ≈ 20 h on three lanes. Its output is
+    `read_spec_plateau_pstar.json` in this folder, written by the commit that adds this bullet (sha256
+    `c2b5fdab567197cb19c6c5f2d9cfe10ad0d606747991bbbd658274c36e51b430`). Every quote of the read carries
+    NOT-PLATEAUED (item 3, at the bound).
   - **Still OPEN in S9:** each continuation leg's command, dry run, realised GPU-hours and plateau status; every
     later tick's device and verdict; and every other record its row in the table names.

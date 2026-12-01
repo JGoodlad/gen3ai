@@ -1,0 +1,104 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "boundary1_plateau_pstar_2026-11-16",
+ "prereg": "designs/research_state/measurements/boundary1_scratch_2026-11-09/PREREG.md",
+ "pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "note": "BOUNDARY-1's candidates' read against P* (PREREG section 18 Amendment 6 item 4; written by python -m main.b1.plateau_read, Amendment 9): cell C's plateau candidates, each its run's final at the leg end where it stopped (rb_b1c_s5101 at 300,000,000 (NOT-PLATEAUED); rb_b1c_s5102 at 300,000,000 (NOT-PLATEAUED); rb_b1c_s5110 at 300,000,000 (NOT-PLATEAUED)), and P* (pstar_plateau, re-played) against Kakuna on H (heldout72_hpfix), F (forum72) and P72 (p72), unit seeds 0-35 = 720 games a model a panel. CONFIRMING contrast: candidate_U, the candidates' mean minus P* on U. REPORTED: candidate_F. A NOT-PLATEAUED candidate carries that tag in every quote.",
+ "models": {
+  "b1c_s5101": {
+   "arm": "cand",
+   "seed": 5101,
+   "ref": {
+    "kind": "final",
+    "run": "models/rb_b1c_s5101",
+    "min_step": 300000000,
+    "quiet_s": 300
+   }
+  },
+  "b1c_s5102": {
+   "arm": "cand",
+   "seed": 5102,
+   "ref": {
+    "kind": "final",
+    "run": "models/rb_b1c_s5102",
+    "min_step": 300000000,
+    "quiet_s": 300
+   }
+  },
+  "b1c_s5110": {
+   "arm": "cand",
+   "seed": 5110,
+   "ref": {
+    "kind": "final",
+    "run": "models/rb_b1c_s5110",
+    "min_step": 300000000,
+    "quiet_s": 300
+   }
+  },
+  "pstar": {
+   "arm": "pstar",
+   "seed": 2601,
+   "ref": {
+    "kind": "pinned",
+    "path": "models/rb_x26_s2601/checkpoints/checkpoint_280000170_steps.zip",
+    "sha256": "814823c514fb791e3c6e671ba126f7d0fd90733098b0539bb85babe7c5ab91ed"
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "heldout72_hpfix",
+    "forum72",
+    "p72"
+   ],
+   "unit_seeds": "0-35",
+   "models": [
+    "b1c_s5101",
+    "b1c_s5102",
+    "b1c_s5110",
+    "pstar"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "candidate_U": {
+     "arms": {
+      "cand": 1.0,
+      "pstar": -1.0
+     },
+     "panels": [
+      "heldout72_hpfix",
+      "forum72",
+      "p72"
+     ]
+    },
+    "candidate_F": {
+     "arms": {
+      "cand": 1.0,
+      "pstar": -1.0
+     },
+     "panels": [
+      "forum72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "candidate_F"
+   ],
+   "nets": {},
+   "level": 0.9,
+   "games_per_panel": 720,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261109
+   }
+  }
+ }
+}
