@@ -405,7 +405,8 @@ def test_no_training_process_module_saves_a_model_in_place(path):
 def test_every_final_save_in_model_build_goes_through_the_commit_protocol():
     text = src_path("main", "train", "model_build.py").read_text()
     assert text.count("commit_checkpoint(") == 2, "final_model (fresh), final_model (resume)"
-    assert text.count("save_exception_checkpoint(model, model_dir, e)") == 1, "the crash handler's guarded save"
+    assert text.count("save_exception_checkpoint(model, model_dir, e, sidecars=sidecars)") == 1, (
+        "the crash handler's guarded save, with the periodic checkpoint's sidecar writer")
     assert "final_model_exception" not in text, "an exception save that bypasses `run_io.save_exception_checkpoint`"
 
 
@@ -439,6 +440,10 @@ def _untrusted_crashes():
             _wrapped(OutputIntegrityError("wrapped")), _core_refusal(refusal), _wrapped(_core_refusal(refusal))]
 
 
+def _no_sidecars(_zip_path: str) -> None:
+    """For a test that is not about the sidecar (`save_exception_checkpoint` requires the writer)."""
+
+
 def _run_at_a_periodic_checkpoint(tmp_path) -> str:
     (tmp_path / "checkpoints").mkdir()
     _write_zip(tmp_path / "checkpoints" / "checkpoint_100_steps.zip", "periodic")
@@ -450,8 +455,11 @@ def _run_at_a_periodic_checkpoint(tmp_path) -> str:
 def test_a_crash_that_says_the_device_is_untrusted_saves_nothing_and_leaves_the_pointer(tmp_path, exc, capsys):
     """Fails on a revert to the unconditional exception save: the stub's zip lands and `latest.txt` names it."""
     model = _Model("read back from the faulted device")
-    assert run_io.save_exception_checkpoint(model, _run_at_a_periodic_checkpoint(tmp_path), exc) is None
+    sidecars = MagicMock()
+    assert run_io.save_exception_checkpoint(model, _run_at_a_periodic_checkpoint(tmp_path), exc,
+                                            sidecars=sidecars) is None
     assert model.saves == [], "the weights were read off the untrusted device"
+    sidecars.assert_not_called()
     assert not (tmp_path / "final_model_exception.zip").exists()
     _assert_pointer_names_a_complete_target(tmp_path, expect_marker="periodic")
     _no_temp_files(tmp_path)
@@ -470,7 +478,7 @@ def test_every_other_crash_writes_a_forensic_save_and_leaves_latest_txt_alone(tm
     """Orchestrator ruling 2026-11-28: a crash's save is FORENSIC by default. Fails on a revert to the committed
     exception save: `latest.txt` would name `final_model_exception.zip`."""
     run_dir = _run_at_a_periodic_checkpoint(tmp_path)
-    final = run_io.save_exception_checkpoint(_Model("crash weights"), run_dir, exc)
+    final = run_io.save_exception_checkpoint(_Model("crash weights"), run_dir, exc, sidecars=_no_sidecars)
     assert final == str(tmp_path / "final_model_exception.zip")
     assert _marker(final) == "crash weights", "the forensic file is still written"
     _assert_pointer_names_a_complete_target(tmp_path, expect_marker="periodic")
@@ -489,7 +497,8 @@ def test_a_cuda_leak_stop_still_commits_its_save_as_the_resume_point(tmp_path):
     assert RESUMABLE_CONTROLLED_STOPS == {TrainExitCode.FATAL_CUDA_LEAK}, "a new entry needs its cited reason"
     run_dir = _run_at_a_periodic_checkpoint(tmp_path)
     final = run_io.save_exception_checkpoint(_Model("leak-stop weights"), run_dir,
-                                             _wrapped(CudaMemoryLeakError("[LearnerLifecycle] STOP — CUDA MEMORY LEAK")))
+                                             _wrapped(CudaMemoryLeakError("[LearnerLifecycle] STOP — CUDA MEMORY LEAK")),
+                                             sidecars=_no_sidecars)
     assert final == str(tmp_path / "final_model_exception.zip")
     assert (tmp_path / "latest.txt").read_text() == "final_model_exception.zip\n"
     _assert_pointer_names_a_complete_target(tmp_path, expect_marker="leak-stop weights")
@@ -502,10 +511,133 @@ def test_a_forensic_save_never_overwrites_a_committed_leak_save_latest_txt_names
     _write_zip(tmp_path / "final_model_exception.zip", "leak-stop weights")
     (tmp_path / "latest.txt").write_text("final_model_exception.zip\n")
     model = _Model("crash weights")
-    assert run_io.save_exception_checkpoint(model, str(tmp_path), RuntimeError("CUDA out of memory")) is None
+    sidecars = MagicMock()
+    assert run_io.save_exception_checkpoint(model, str(tmp_path), RuntimeError("CUDA out of memory"),
+                                            sidecars=sidecars) is None
     assert model.saves == []
+    sidecars.assert_not_called()
     _assert_pointer_names_a_complete_target(tmp_path, expect_marker="leak-stop weights")
     assert "[ExceptionSave] SKIPPED" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------------------ the exception save's sidecar
+# Found after `807538d73`: the exit-6 save was committed with NO `<ckpt>.json`, and it is the one crash save
+# `latest.txt` may name. Measured 2026-12-01 with the real trainer (`--debug`, CPU, a leak stop at step 6,146 of a
+# run whose cosine started from 3.00e-04, K moved 2 -> 4): the restart from that save printed "No persisted
+# handoff_lr on resume; using optimizer LR 2.63e-04 as cosine start" and "ON (total): K=2", where a restart from the
+# periodic checkpoint beside it printed "handoff=3.00e-04" and "Resumed K=4 from the checkpoint sidecar".
+
+def _leak() -> BaseException:
+    from agents.training.learner_lifecycle import CudaMemoryLeakError
+
+    return CudaMemoryLeakError("[LearnerLifecycle] STOP — CUDA MEMORY LEAK: projected OOM in 12 updates")
+
+
+def _live_hparams(monkeypatch) -> None:
+    """`_model_hparams` on the stub: the two keys the test reads, off the model like the real block's."""
+    monkeypatch.setattr(run_io, "_model_hparams", lambda m: {"grad_accum_steps": int(m.grad_accum_steps),
+                                                             "num_timesteps": int(m.num_timesteps)})
+
+
+def _writer(model, run_dir: str):
+    """The sidecar writer on a learner in its cosine phase: handoff 3.00e-04, the optimizer already at 2.63e-04."""
+    return run_io.checkpoint_sidecars(model, run_dir, lr_fn=lambda: 2.63e-4, epochs_fn=lambda: 3,
+                                      handoff_lr_fn=lambda: 3.0e-4)
+
+
+def test_a_leak_stops_committed_save_carries_the_sidecar_a_restart_reads_its_handoff_lr_and_K_from(tmp_path,
+                                                                                                    monkeypatch):
+    """`main.train.callbacks` reads `handoff_lr` and `grad_accum_steps` with `read_checkpoint_metadata(--model)`.
+    FAILS ON REVERT (the commit with no sidecar step): the read returns {} for the save `latest.txt` names."""
+    import json
+
+    from agents.model.snapshot import read_checkpoint_metadata
+
+    _live_hparams(monkeypatch)
+    run_dir = _run_at_a_periodic_checkpoint(tmp_path)
+    model = _Model("leak-stop weights")
+    model.grad_accum_steps = 4                       # the adaptive-batch controller moved K; the argv still says 2
+    final = run_io.save_exception_checkpoint(model, run_dir, _leak(), sidecars=_writer(model, run_dir))
+    assert (tmp_path / "latest.txt").read_text() == "final_model_exception.zip\n"
+    meta = read_checkpoint_metadata(final)
+    assert meta, "the resume point has no sidecar: a restart reads no handoff_lr and no grad_accum_steps"
+    assert (meta["handoff_lr"], meta["grad_accum_steps"]) == (3.0e-4, 4)
+    assert (meta["lr"], meta["n_epochs"], meta["num_timesteps"]) == (2.63e-4, 3, 150)
+    history = json.loads((tmp_path / "metadata.json").read_text())["snapshot_history"]
+    assert history["final_model_exception.zip"] == meta, "the run-level entry is the sidecar's twin, as a periodic's"
+    _no_temp_files(tmp_path)
+
+
+def test_the_exception_saves_sidecar_is_the_periodic_checkpoints_own(tmp_path, monkeypatch):
+    """ONE writer: the same learner state through the periodic checkpointer and through the exception save gives the
+    same sidecar, key for key. Fails if either path grows its own writer and they drift."""
+    from agents.model.snapshot import read_checkpoint_metadata
+
+    _live_hparams(monkeypatch)
+    model = _Model("weights")
+    model.grad_accum_steps = 4
+    run = tmp_path / "run"
+    run.mkdir()
+    cb = _TrackingCheckpointCallback(interval_env_steps=100, save_path=str(run / "checkpoints"))
+    model.num_timesteps = 0
+    cb.model = model
+    cb._init_callback()
+    cb._on_training_start()
+    cb._current_lr_fn, cb._current_epochs_fn, cb._handoff_lr_fn = (lambda: 2.63e-4), (lambda: 3), (lambda: 3.0e-4)
+    model.num_timesteps = 150
+    cb._on_step()
+    periodic = read_checkpoint_metadata(str(run / "checkpoints" / "checkpoint_150_steps.zip"))
+    final = run_io.save_exception_checkpoint(model, str(run), _leak(), sidecars=_writer(model, str(run)))
+    assert periodic and read_checkpoint_metadata(final) == periodic
+    text = src_path("main", "train", "run_io.py").read_text()
+    assert text.count("record_checkpoint(") == 1, "the one per-checkpoint sidecar writer, `checkpoint_sidecars`"
+
+
+def test_the_exception_save_writes_its_sidecar_after_the_zip_and_before_the_pointer(tmp_path, monkeypatch):
+    """The commit order of every checkpoint: a sidecar that fails leaves `latest.txt` on the periodic checkpoint."""
+    order: List[tuple] = []
+    real_pointer = run_io._write_latest_txt
+    monkeypatch.setattr(run_io, "_write_latest_txt", lambda d, n: (order.append(("pointer", n)), real_pointer(d, n)))
+    run_dir = _run_at_a_periodic_checkpoint(tmp_path)
+
+    def sidecars(zip_path: str) -> None:
+        order.append(("sidecars", os.path.basename(zip_path), _marker(zip_path),
+                      (tmp_path / "latest.txt").read_text().strip()))
+
+    run_io.save_exception_checkpoint(_Model("leak-stop weights"), run_dir, _leak(), sidecars=sidecars)
+    assert order == [("sidecars", "final_model_exception.zip", "leak-stop weights",
+                      "checkpoints/checkpoint_100_steps.zip"), ("pointer", "final_model_exception.zip")]
+
+    second = tmp_path / "second"
+    second.mkdir()
+    order.clear()
+    with pytest.raises(RuntimeError, match="sidecar failed"):
+        run_io.save_exception_checkpoint(_Model("leak-stop weights"), _run_at_a_periodic_checkpoint(second), _leak(),
+                                         sidecars=MagicMock(side_effect=RuntimeError("sidecar failed")))
+    assert order == [], "the pointer moved to a save whose sidecar was not written"
+    _assert_pointer_names_a_complete_target(second, expect_marker="periodic")
+
+
+def test_a_forensic_save_replaces_a_superseded_leak_saves_sidecar_with_its_own(tmp_path, monkeypatch):
+    """An exit-6 save, then a periodic checkpoint that supersedes it, then an ordinary crash: the forensic zip
+    overwrites `final_model_exception.zip`, so it writes the sidecar too (a zip beside ANOTHER save's `.json` is a
+    mixed pair), and `latest.txt` still does not move. Fails if the forensic save drops the sidecar step: the `.json`
+    would still describe the leak stop (step 150, K=4)."""
+    from agents.model.snapshot import read_checkpoint_metadata
+
+    _live_hparams(monkeypatch)
+    run_dir = _run_at_a_periodic_checkpoint(tmp_path)
+    model = _Model("leak-stop weights")
+    model.grad_accum_steps = 4
+    final = run_io.save_exception_checkpoint(model, run_dir, _leak(), sidecars=_writer(model, run_dir))
+    (tmp_path / "latest.txt").write_text("checkpoints/checkpoint_100_steps.zip\n")     # a periodic save superseded it
+    model.marker, model.num_timesteps, model.grad_accum_steps = "crash weights", 900, 8
+    assert run_io.save_exception_checkpoint(model, run_dir, RuntimeError("CUDA out of memory"),
+                                            sidecars=_writer(model, run_dir)) == final
+    assert _marker(final) == "crash weights"
+    meta = read_checkpoint_metadata(final)
+    assert (meta["num_timesteps"], meta["grad_accum_steps"]) == (900, 8)
+    assert (tmp_path / "latest.txt").read_text() == "checkpoints/checkpoint_100_steps.zip\n"
 
 
 def test_the_matched_refusal_text_is_the_env_cores_own():

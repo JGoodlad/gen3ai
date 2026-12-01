@@ -6223,23 +6223,33 @@
   },
   "src/main/train/learn_crash_save_integration_test.py::test_a_fresh_runs_crash_leaves_the_forensic_zip_and_no_resume_point": {
    "status": "pass",
-   "commit": "10168127c5ed0f389ed9494d5624a702eec3108a",
-   "at": "2026-12-01T13:29:33Z",
-   "duration_s": 5.83,
-   "contention": 1.0,
+   "commit": "807538d7378a331f9b6aaf77eef5443025463007",
+   "at": "2026-12-01T14:42:18Z",
+   "duration_s": 9.01,
+   "contention": 1.63,
    "detail": "",
-   "base": "10168127c5ed0f389ed9494d5624a702eec3108a",
-   "test_blob": "d6623a29abdd94a33428b75b60b7a54e3d4322c9"
+   "base": "807538d7378a331f9b6aaf77eef5443025463007",
+   "test_blob": "2b0ea16c3e2fe6e09eb4c4c29b5f49bbc1485cff"
   },
   "src/main/train/learn_crash_save_integration_test.py::test_a_fresh_runs_leak_stop_commits_a_save_that_a_real_resume_loads": {
    "status": "pass",
-   "commit": "10168127c5ed0f389ed9494d5624a702eec3108a",
-   "at": "2026-12-01T13:29:33Z",
-   "duration_s": 12.03,
-   "contention": 1.0,
+   "commit": "807538d7378a331f9b6aaf77eef5443025463007",
+   "at": "2026-12-01T14:42:18Z",
+   "duration_s": 19.33,
+   "contention": 1.73,
    "detail": "",
-   "base": "10168127c5ed0f389ed9494d5624a702eec3108a",
-   "test_blob": "d6623a29abdd94a33428b75b60b7a54e3d4322c9"
+   "base": "807538d7378a331f9b6aaf77eef5443025463007",
+   "test_blob": "2b0ea16c3e2fe6e09eb4c4c29b5f49bbc1485cff"
+  },
+  "src/main/train/learn_crash_save_integration_test.py::test_a_leak_stop_in_the_cosine_phase_restarts_on_the_same_cosine_and_the_controllers_K": {
+   "status": "pass",
+   "commit": "807538d7378a331f9b6aaf77eef5443025463007",
+   "at": "2026-12-01T14:42:18Z",
+   "duration_s": 97.18,
+   "contention": 2.36,
+   "detail": "",
+   "base": "807538d7378a331f9b6aaf77eef5443025463007",
+   "test_blob": "2b0ea16c3e2fe6e09eb4c4c29b5f49bbc1485cff"
   },
   "src/main/untaught_meter_reproducibility_integration_test.py::test_the_artifact_carries_the_rust_eval_transport_stamp": {
    "status": "pass",
@@ -7342,5 +7352,5 @@
    "test_blob": "179dc093d86717686b27c086dead0ca05f4936e0"
   }
  },
- "last_written": "2026-12-01T13:29:33Z"
+ "last_written": "2026-12-01T14:42:18Z"
 }

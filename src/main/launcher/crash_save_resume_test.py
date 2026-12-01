@@ -88,7 +88,8 @@ def test_a_crash_restart_after_a_forensic_save_resumes_the_last_periodic_checkpo
     session_start = time.time() - 60
     _zip(str(periodic), "periodic")
     (run_dir / "latest.txt").write_text("checkpoints/checkpoint_100_steps.zip\n")
-    assert save_exception_checkpoint(_Model(), str(run_dir), RuntimeError("CUDA error: unspecified launch failure"))
+    assert save_exception_checkpoint(_Model(), str(run_dir), RuntimeError("CUDA error: unspecified launch failure"),
+                                     sidecars=lambda _zip: None)
     assert (run_dir / EXCEPTION_SAVE_ZIP).is_file(), "the forensic file is written"
 
     code, popen, events = _drive(run_dir, [int(TrainExitCode.CRASH), int(TrainExitCode.COMPLETE)],
@@ -140,7 +141,7 @@ def test_a_fresh_runs_leak_stop_before_its_first_checkpoint_is_restarted_from_it
     abort.stand_down.return_value = True
     leak = CudaMemoryLeakError("[LearnerLifecycle] STOP — CUDA MEMORY LEAK: projected OOM in 12 updates")
     try:
-        with learn_crash_handler(_Model(), str(run_dir), abort):
+        with learn_crash_handler(_Model(), str(run_dir), abort, sidecars=lambda _zip: None):
             raise leak
     except CudaMemoryLeakError as raised:
         assert raised is leak

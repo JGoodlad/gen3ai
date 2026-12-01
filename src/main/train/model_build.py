@@ -39,8 +39,8 @@ from main.train.lifecycle import (
     _setup_signal_handlers,
 )
 from main.train.run_io import (
-    _attach_run_tb_logger, _model_hparams, _run_lineage, commit_checkpoint, require_reveal_provenance,
-    save_exception_checkpoint,
+    _attach_run_tb_logger, _model_hparams, _run_lineage, checkpoint_sidecars, commit_checkpoint,
+    require_reveal_provenance, save_exception_checkpoint,
 )
 from utils.logging.levels import LogLevel
 from utils.torch_state_guard import INIT_NUM_THREADS_ATTR, single_thread_build
@@ -226,8 +226,19 @@ def construct_fresh_learner(args, env, policy_kwargs):
     return model
 
 
+def crash_save_sidecars(model, model_dir: str, lr_callback):
+    """The crash save's sidecar step: the periodic checkpoint's writer (`run_io.checkpoint_sidecars`) on the LIVE
+    learner's sources, the ones `main.train.callbacks` wires into the checkpointer: the optimizer's LR, ``n_epochs``
+    and the TwoPhaseLR handoff LR. Bound to ``model`` itself, so it is valid before ``learn()`` binds a callback."""
+    return checkpoint_sidecars(
+        model, model_dir,
+        lr_fn=lambda: model.policy.optimizer.param_groups[0]["lr"],
+        epochs_fn=lambda: model.n_epochs,
+        handoff_lr_fn=(lambda: lr_callback.handoff_lr) if isinstance(lr_callback, TwoPhaseLRCallback) else None)
+
+
 @contextlib.contextmanager
-def learn_crash_handler(model, model_dir: str, abort_fn):
+def learn_crash_handler(model, model_dir: str, abort_fn, *, sidecars):
     """THE crash handler of ``model.learn``: ONE for a fresh run and a resume (`build_and_train` wraps both calls).
 
     For a genuine training error (never the graceful restart: that path exits 15 itself and does not reach here):
@@ -239,7 +250,8 @@ def learn_crash_handler(model, model_dir: str, abort_fn):
     3. The crash save (`run_io.save_exception_checkpoint`): a FORENSIC zip (`exit_codes.EXCEPTION_SAVE_ZIP`) that
        ``latest.txt`` does not name, so a restart resumes the last committed checkpoint; COMMITTED only for a stop
        designed to resume from it (`exit_codes.RESUMABLE_CONTROLLED_STOPS`, the exit-6 leak stop); nothing when the
-       crash says the device is untrusted.
+       crash says the device is untrusted. Either zip gets ``sidecars`` (:func:`crash_save_sidecars`): the periodic
+       checkpoint's ``.json``, which the restart from a committed save reads its handoff LR and its K from.
     4. RE-RAISE: the entry point's fail-fast handler exits `exit_codes.exit_code_for(exc)` (CRASH, or the FATAL
        code of an error a restart would replay), so the launcher sees the crash. Swallowing it here once fell
        through to the normal save and "Training complete", masking a fatal crash as exit 0.
@@ -255,7 +267,8 @@ def learn_crash_handler(model, model_dir: str, abort_fn):
         print(f"🛑 TRAINING CRASHED: {e}")
         print("🛑" * 30, flush=True)       # the exit that follows the re-raise skips buffer flushing
         traceback.print_exc()
-        save_exception_checkpoint(model, model_dir, e)     # forensic; nothing when the device is untrusted
+        # forensic; nothing when the device is untrusted
+        save_exception_checkpoint(model, model_dir, e, sidecars=sidecars)
         raise
 
 
@@ -527,7 +540,8 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         _maybe_seed_pool(model)
 
         _attach_run_tb_logger(model, model_dir)  # TB → <model_dir>/tb/ (resumes append to it)
-        with learn_crash_handler(model, model_dir, _abort_fn):
+        with learn_crash_handler(model, model_dir, _abort_fn,
+                                 sidecars=crash_save_sidecars(model, model_dir, lr_callback)):
             # `remaining_steps`, NOT `args.steps`. SB3's `_setup_learn` does
             # `total_timesteps += self.num_timesteps` whenever `reset_num_timesteps=False`, so
             # passing the ABSOLUTE target here re-adds the steps already trained and silently
@@ -691,7 +705,8 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         _maybe_seed_pool(model)
 
         _attach_run_tb_logger(model, model_dir)  # TB → <model_dir>/tb/
-        with learn_crash_handler(model, model_dir, _abort_fn):   # the SAME handler as the resume path's
+        with learn_crash_handler(model, model_dir, _abort_fn,   # the SAME handler as the resume path's
+                                 sidecars=crash_save_sidecars(model, model_dir, lr_callback)):
             if log_level >= LogLevel.DETAILED:
                 from sb3_contrib.common.maskable.utils import is_masking_supported
                 print(f"✅ [DEBUG] Masking supported for env: {is_masking_supported(env)}")

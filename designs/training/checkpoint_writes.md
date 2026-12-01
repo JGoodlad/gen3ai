@@ -41,7 +41,8 @@ Every path that saves a resumable zip runs the same steps; an exception anywhere
 2. when the run holds a trailing magnet (`--magnet-kl-coef` > 0), the magnet's sidecar `<ckpt>.magnet.pt`, atomic
    (`designs/training/magnet_kl.md` §6: a resume of such a run refuses a checkpoint without one);
 3. the caller's sidecars (`record_checkpoint`: the `<ckpt>.json` and the `snapshot_history` entry; `save_model_snapshot`:
-   `model_config.json` and `metadata.json`), each atomic;
+   `model_config.json` and `metadata.json`), each atomic. The periodic checkpoint and the crash save share ONE
+   writer of the `<ckpt>.json`, `run_io.checkpoint_sidecars` (§ "What a restart reads from the `<ckpt>.json`");
 4. `latest.txt`, run-relative, LAST.
 
 Before step 1 the run dir must exist (§ "A run dir is never re-created"); `checkpoints/` under it is created on demand.
@@ -49,6 +50,23 @@ Before step 1 the run dir must exist (§ "A run dir is never re-created"); `chec
 A failure after step 1 leaves a complete but unreferenced zip and the pointer on the previous target. For the
 interrupted save that makes the GPU window HOLD on "no checkpoint saved by the pause" (it reads the pointer's target and
 its mtime), which is the loud outcome; before, a torn file passed.
+
+## What a restart reads from the `<ckpt>.json`
+
+The zip does not restore two things a restart needs, so `main.train.callbacks` reads them from the sidecar of the
+checkpoint it resumes (`read_checkpoint_metadata(--model)`); a resume point with no sidecar reads neither, silently:
+
+- **`handoff_lr`**, the TwoPhaseLR cosine's start. Without it a Phase-2 resume takes the optimizer's current LR as
+  the start, so the cosine factor is applied to an LR that already carries it, and every later sidecar records the
+  wrong handoff.
+- **`grad_accum_steps`**, the adaptive-batch controller's K. Without it the resume runs the typed `--grad-accum-steps`.
+
+So every save `latest.txt` may name carries it. The exit-6 leak stop's committed save did not until 2026-12-01.
+Measured that day with the real trainer (`--debug`, CPU; a leak stop at step 6,146 of a 20,000-step run whose cosine
+started from 3.00e-04, K moved 2 → 4): the restart from the sidecar-less save took 2.63e-04 as the cosine start
+(LR 2.31e-04 where the run's cosine gives 2.63e-04) and K=2; the restart from the periodic checkpoint beside it, and
+from the same save once it carried the sidecar, kept 3.00e-04 and K=4. Pinned by `checkpoint_commit_test.py`,
+`learn_crash_handler_test.py` and, in the real trainer process, `learn_crash_save_integration_test.py`.
 
 ## A run dir is never re-created: `src/utils/run_dir.py`
 
@@ -91,7 +109,7 @@ at a time, so a root that vanishes mid-call raises) or `atomic_write(..., root=r
 | forced checkpoint (SIGUSR1) | `checkpoints/checkpoint_forced_*.zip` | in place; pointer before the sidecar | `commit_checkpoint` |
 | interrupted save | `final_model_interrupted.zip` (fixed name) | **in place: the defect**; pointer before the sidecars | `commit_checkpoint` |
 | final model | `final_model.zip` (fresh and resume paths) | in place; pointer before the sidecars | `commit_checkpoint` |
-| crash save | `final_model_exception.zip` (fresh and resume paths, one handler: `model_build.learn_crash_handler`) | in place | through `save_exception_checkpoint`: a FORENSIC zip, `latest.txt` not moved, except an exit-6 leak stop (`commit_checkpoint`, no sidecars); NOTHING is written when the crash says the device is untrusted (`designs/launcher/crashes_and_exit_codes.md`, row 1) |
+| crash save | `final_model_exception.zip` (fresh and resume paths, one handler: `model_build.learn_crash_handler`) | in place | through `save_exception_checkpoint`: `commit_checkpoint` with the periodic checkpoint's sidecar writer (`model_build.crash_save_sidecars`); a FORENSIC pair, `latest.txt` not moved, except an exit-6 leak stop, whose pair is committed; NOTHING is written when the crash says the device is untrusted (`designs/launcher/crashes_and_exit_codes.md`, row 1) |
 | the pointer | `latest.txt` | temp `latest.txt.tmp` + `os.replace`, no fsync, moved too early | helper; moved last |
 | per-checkpoint sidecar | `<ckpt>.json` | plain `open("w")` | helper |
 | run config and metadata | `model_config.json`, `metadata.json` (4 writers in `snapshot.py`) | plain `open("w")` | helper |
@@ -114,8 +132,8 @@ separate `main/train_team_completion.py` trainer are outside the PPO training pr
 ## Residual hazards (read before trusting a fixed-name pair)
 
 - **The zip and its sidecar are not ONE atomic unit.** `final_model_interrupted.zip` and `final_model_interrupted.json`
-  are two renames; a kill between them leaves the new zip beside the previous interrupt's sidecar (a stale LR / epochs /
-  handoff LR on resume). The pointer cannot make this worse (it has not moved), but when it already names the fixed name
+  are two renames (`final_model_exception.zip` and its `.json` likewise); a kill between them leaves the new zip beside
+  the previous save's sidecar (a stale LR / epochs / handoff LR on resume). The pointer cannot make this worse (it has not moved), but when it already names the fixed name
   it names a mixed pair until the next save. The window is the time of one small JSON write.
 - **The temp file lives in the same directory as the target**, so a run directory on a filesystem that cannot hold a
   second checkpoint fails the save (ENOSPC) instead of overwriting in place; the disk guard (`utils/disk_guard.py`) already

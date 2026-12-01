@@ -325,7 +325,25 @@ def _latest_txt_name(model_dir: str) -> str:
         return ""
 
 
-def save_exception_checkpoint(model, model_dir: str, exc: BaseException) -> Optional[str]:
+def checkpoint_sidecars(model, model_dir: str, *, lr_fn: Callable[[], float], epochs_fn: Callable[[], int],
+                        handoff_lr_fn: "Optional[Callable[[], Optional[float]]]" = None) -> Callable[[str], None]:
+    """THE per-checkpoint sidecar writer, as `commit_checkpoint`'s ``sidecars`` step: ONE for the periodic checkpoint
+    (`_TrackingCheckpointCallback`) and the crash handler's save (`save_exception_checkpoint`).
+
+    It writes `record_checkpoint`'s ``<ckpt>.json`` and ``snapshot_history`` entry: what a restart reads back from
+    beside the zip (`main.train.callbacks`), which the zip alone does not restore. ``handoff_lr`` is the TwoPhaseLR
+    cosine's START (``None`` in Phase 1): without it a Phase-2 resume restarts the cosine from the optimizer's
+    already-decayed LR. The hparam block (`_model_hparams`) carries ``grad_accum_steps``, the adaptive-batch
+    controller's K: without it a resume falls back to the typed ``--grad-accum-steps``. The sources are read when the
+    writer RUNS (at the save), never when it is built."""
+    def _write(zip_path: str) -> None:
+        record_checkpoint(model_dir, zip_path, lr_fn(), epochs_fn(), hparams=_model_hparams(model),
+                          handoff_lr=handoff_lr_fn() if handoff_lr_fn is not None else None)
+    return _write
+
+
+def save_exception_checkpoint(model, model_dir: str, exc: BaseException, *,
+                              sidecars: Callable[[str], None]) -> Optional[str]:
     """The crash handler's save, ``final_model_exception.zip`` (`main.exit_codes.EXCEPTION_SAVE_ZIP`). Three cases:
 
     * ``exc`` says the device holding the weights is untrusted (`main.exit_codes.device_untrusted`,
@@ -339,6 +357,14 @@ def save_exception_checkpoint(model, model_dir: str, exc: BaseException) -> Opti
       exception save (an exit-6 save no periodic checkpoint has superseded), the forensic save is SKIPPED: it
       would overwrite the resume point.
 
+    Both saves run ``sidecars`` (:func:`checkpoint_sidecars`, the periodic checkpoint's writer) between the zip and
+    the pointer, so ``final_model_exception.json`` always describes the zip beside it. The committed save NEEDS it:
+    it is the resume point, and a launcher restart reads its ``handoff_lr`` and ``grad_accum_steps`` (measured
+    2026-12-01 with the real trainer, the save then written with no sidecar: the restart took the optimizer's
+    decayed 2.63e-04 as the cosine start where the run's was 3.00e-04, and K=2 from the argv where the run's was 4).
+    The forensic save carries it so the file never sits beside an older exit-6 save's sidecar. A sidecar that
+    fails stops the commit before the pointer, like every checkpoint's.
+
     Returns the zip written, or ``None`` when nothing was saved."""
     from main.exit_codes import EXCEPTION_SAVE_ZIP, crash_save_is_resume_point, device_untrusted
 
@@ -350,14 +376,14 @@ def save_exception_checkpoint(model, model_dir: str, exc: BaseException) -> Opti
         return None
     stem = os.path.join(model_dir, EXCEPTION_SAVE_ZIP[: -len(".zip")])
     if crash_save_is_resume_point(exc):
-        return commit_checkpoint(model, model_dir, stem)
+        return commit_checkpoint(model, model_dir, stem, sidecars=sidecars)
     latest = _latest_txt_name(model_dir)
     if os.path.normpath(latest) == EXCEPTION_SAVE_ZIP:
         print(f"\n[ExceptionSave] SKIPPED: latest.txt names {EXCEPTION_SAVE_ZIP}, the committed save of a stop "
               "designed to resume from it, and this crash's FORENSIC save would overwrite that resume point. "
               "latest.txt is unchanged.", flush=True)
         return None
-    final = commit_checkpoint(model, model_dir, stem, pointer=lambda _d, _rel: None)
+    final = commit_checkpoint(model, model_dir, stem, sidecars=sidecars, pointer=lambda _d, _rel: None)
     print(f"\n[ExceptionSave] FORENSIC: wrote {EXCEPTION_SAVE_ZIP} ({type(exc).__name__}). It is NOT the resume "
           f"point: latest.txt is unchanged ({latest or 'none'}), so a restart resumes the last committed "
           "checkpoint.", flush=True)
@@ -520,15 +546,8 @@ class _TrackingCheckpointCallback(BaseCallback):
         the run-level ``snapshot_history`` entry, when the LR / epochs sources are wired."""
         if self._current_lr_fn is None or self._current_epochs_fn is None:
             return
-        handoff_lr = self._handoff_lr_fn() if self._handoff_lr_fn is not None else None
-        record_checkpoint(
-            self._run_dir,
-            ckpt_path,
-            self._current_lr_fn(),
-            self._current_epochs_fn(),
-            hparams=_model_hparams(self.model),
-            handoff_lr=handoff_lr,
-        )
+        checkpoint_sidecars(self.model, self._run_dir, lr_fn=self._current_lr_fn, epochs_fn=self._current_epochs_fn,
+                            handoff_lr_fn=self._handoff_lr_fn)(ckpt_path)
 
     def _disk_check(self, ckpt_path: str) -> None:
         """After a save: warn at free < 2 x the next save, stop cleanly at free < 1 x (zero cost between

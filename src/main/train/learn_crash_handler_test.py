@@ -64,10 +64,15 @@ def _fresh_run(tmp_path) -> str:
     return str(run)
 
 
+def _sidecars(events: List[str]):
+    """The handler's ``sidecars`` argument (in the trainer: `model_build.crash_save_sidecars`), recorded."""
+    return lambda _zip_path: events.append("sidecars")
+
+
 def _crash(run_dir: str, exc: BaseException, *, claims: bool = True) -> List[str]:
     events: List[str] = []
     with pytest.raises(type(exc)) as caught:
-        with learn_crash_handler(_Model(events), run_dir, _Abort(events, claims)):
+        with learn_crash_handler(_Model(events), run_dir, _Abort(events, claims), sidecars=_sidecars(events)):
             raise exc
     assert caught.value is exc, "the handler re-raises the SAME exception (the entry point maps its exit code)"
     return events
@@ -79,7 +84,8 @@ def test_a_fresh_runs_leak_stop_commits_its_save_and_the_launcher_resolves_it(tm
     run_dir = _fresh_run(tmp_path)
     exc = _leak()
     assert exit_code_for(exc) == int(TrainExitCode.FATAL_CUDA_LEAK)
-    assert _crash(run_dir, exc) == ["stand_down:exception", "save"], "claim the exit FIRST, then save"
+    assert _crash(run_dir, exc) == ["stand_down:exception", "save", "sidecars"], (
+        "claim the exit FIRST, then the zip, then its sidecar (the periodic checkpoint's `.json`)")
     assert open(os.path.join(run_dir, "latest.txt")).read() == EXCEPTION_SAVE_ZIP + "\n"
     assert find_latest_checkpoint(run_dir=run_dir) == os.path.join(run_dir, EXCEPTION_SAVE_ZIP)
 
@@ -88,7 +94,8 @@ def test_a_fresh_runs_crash_writes_the_forensic_file_and_nothing_resumable(tmp_p
     """Any other crash: the forensic zip is written, `latest.txt` is not, and the launcher refuses to restart with
     the line that names the file. Fails if the handler stops saving (no forensic file, no FORENSIC line)."""
     run_dir = _fresh_run(tmp_path)
-    assert _crash(run_dir, RuntimeError("CUDA error: unspecified launch failure")) == ["stand_down:exception", "save"]
+    assert _crash(run_dir, RuntimeError("CUDA error: unspecified launch failure")) == [
+        "stand_down:exception", "save", "sidecars"]
     assert zipfile.is_zipfile(os.path.join(run_dir, EXCEPTION_SAVE_ZIP))
     assert not os.path.exists(os.path.join(run_dir, "latest.txt")), "a forensic save never becomes the resume point"
     assert find_latest_checkpoint(run_dir=run_dir) is None
@@ -119,7 +126,7 @@ def test_a_handler_that_lost_the_exit_to_the_fallback_parks_and_never_saves(tmp_
     events: List[str] = []
     run_dir = _fresh_run(tmp_path)
     with pytest.raises(_Parked):
-        with learn_crash_handler(_Model(events), run_dir, _Abort(events, claims=False)):
+        with learn_crash_handler(_Model(events), run_dir, _Abort(events, claims=False), sidecars=_sidecars(events)):
             raise RuntimeError("crash while the fallback is exiting")
     assert events == ["stand_down:exception"] and os.listdir(run_dir) == []
 
@@ -127,7 +134,7 @@ def test_a_handler_that_lost_the_exit_to_the_fallback_parks_and_never_saves(tmp_
 def test_a_learn_that_returns_touches_nothing(tmp_path):
     events: List[str] = []
     run_dir = _fresh_run(tmp_path)
-    with learn_crash_handler(_Model(events), run_dir, _Abort(events)):
+    with learn_crash_handler(_Model(events), run_dir, _Abort(events), sidecars=_sidecars(events)):
         pass
     assert events == [] and os.listdir(run_dir) == []
 
@@ -159,7 +166,53 @@ def _learn_calls_with_their_guard() -> List[str]:
 def test_both_learn_calls_run_under_the_one_crash_handler():
     """FAILS ON REVERT of either site: the fresh path's own `try` / `except` (print, then exit with no save) reads
     `try` here. A `try` nested inside the handler would read `try` too: nothing may catch between the two."""
-    assert _learn_calls_with_their_guard() == ["with learn_crash_handler(model, model_dir, _abort_fn)"] * 2
+    assert _learn_calls_with_their_guard() == [
+        "with learn_crash_handler(model, model_dir, _abort_fn, "
+        "sidecars=crash_save_sidecars(model, model_dir, lr_callback))"] * 2
+
+
+class _Learner:
+    """What `crash_save_sidecars` reads off the live learner: the optimizer's LR and ``n_epochs``."""
+
+    num_timesteps, n_epochs, grad_accum_steps = 6146, 3, 4
+
+    def __init__(self, lr: float):
+        self.policy = types.SimpleNamespace(optimizer=types.SimpleNamespace(param_groups=[{"lr": lr}]))
+
+
+def _two_phase(handoff_lr):
+    from agents.training.adaptive_lr_callback import TwoPhaseLRCallback
+
+    return TwoPhaseLRCallback(initial_lr=3e-4, total_steps=20_000, anneal_start_steps=2_048, anneal_min_lr=1e-6,
+                              handoff_lr=handoff_lr, verbose=0)
+
+
+def test_the_crash_saves_sidecar_reads_the_live_learner_and_the_two_phase_handoff(tmp_path, monkeypatch):
+    """The wiring's sources, written through the real writer and read back with the reader a restart uses
+    (`main.train.callbacks`: `read_checkpoint_metadata`). The handoff is read when the save RUNS: the Phase 1 -> 2
+    crossing happens inside `learn()`, after the handler was entered. Fails if the handoff is not passed, or is
+    captured when the writer is built."""
+    from agents.model.snapshot import read_checkpoint_metadata
+    from agents.training.adaptive_lr_callback import AdaptivePPOCallback
+    from main.train import run_io
+
+    monkeypatch.setattr(run_io, "_model_hparams", lambda m: {"grad_accum_steps": int(m.grad_accum_steps),
+                                                             "num_timesteps": int(m.num_timesteps)})
+    run_dir = _fresh_run(tmp_path)
+    zip_path = os.path.join(run_dir, EXCEPTION_SAVE_ZIP)
+    learner, lr_callback = _Learner(3.0e-4), _two_phase(None)
+    write = model_build.crash_save_sidecars(learner, run_dir, lr_callback)        # built in Phase 1, before learn()
+    lr_callback._handoff_lr = 3.0e-4                                              # the crossing, inside learn()
+    learner.policy.optimizer.param_groups[0]["lr"] = 2.63e-4                      # the cosine has decayed since
+    write(zip_path)
+    meta = read_checkpoint_metadata(zip_path)
+    assert (meta["handoff_lr"], meta["lr"], meta["n_epochs"], meta["grad_accum_steps"], meta["num_timesteps"]) == (
+        3.0e-4, 2.63e-4, 3, 4, 6146)
+
+    model_build.crash_save_sidecars(learner, run_dir, _two_phase(None))(zip_path)
+    assert "handoff_lr" not in read_checkpoint_metadata(zip_path), "Phase 1: no handoff yet, so no key"
+    model_build.crash_save_sidecars(learner, run_dir, AdaptivePPOCallback(initial_lr=3e-4))(zip_path)
+    assert "handoff_lr" not in read_checkpoint_metadata(zip_path), "a pure-adaptive run has no handoff"
 
 
 def test_model_build_exits_no_crash_itself():
@@ -167,4 +220,5 @@ def test_model_build_exits_no_crash_itself():
     exit from inside `model_build` for an arbitrary exception is the old fresh-path handler, which skipped the save."""
     text = src_path("main", "train", "model_build.py").read_text()
     assert "exit_code_for(e)" not in text
-    assert text.count("save_exception_checkpoint(model, model_dir, e)") == 1, "the one handler's one save"
+    assert text.count("save_exception_checkpoint(model, model_dir, e, sidecars=sidecars)") == 1, (
+        "the one handler's one save")
