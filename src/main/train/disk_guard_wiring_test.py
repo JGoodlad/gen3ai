@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from main.exit_codes import TrainExitCode
-from main.train import lifecycle
+from main.train import lifecycle, run_io
 from main.train.deferred_abort import DeferredAbort
 from main.train.run_io import _TrackingCheckpointCallback
 from utils import disk_guard as dg
@@ -163,7 +163,7 @@ def test_disk_stop_exits_fatal_disk_without_a_save_and_claims_the_exit_once():
 def test_the_runs_signal_wiring_gives_the_stop_a_body_that_never_saves(tmp_path, monkeypatch):
     saves = []
     monkeypatch.setattr(lifecycle, "save_model_snapshot", lambda *a, **k: saves.append("snap"))
-    monkeypatch.setattr(lifecycle, "record_checkpoint", lambda *a, **k: saves.append("rec"))
+    monkeypatch.setattr(run_io, "record_checkpoint", lambda *a, **k: saves.append("rec"))
     model = _Model()
     exits = []
     ev = threading.Event()

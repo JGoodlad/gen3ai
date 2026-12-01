@@ -91,8 +91,8 @@ class _Exit:
 
 @pytest.fixture
 def hooks(monkeypatch):
-    """`lifecycle`'s collaborators, recorded: the sidecar writers (`save_model_snapshot`, `record_checkpoint`) and
-    the pointer write, each noting what `latest.txt` and the zip said at the instant it ran."""
+    """`lifecycle`'s collaborators, recorded: the run-level snapshot (`save_model_snapshot`), the zip's sidecar
+    (`record_checkpoint`, called by the one writer, `run_io.checkpoint_sidecars`) and the pointer write, each noting what `latest.txt` and the zip said at the instant it ran."""
     events: List[tuple] = []
     state = {"run": None, "fail_in": None}
 
@@ -116,9 +116,10 @@ def hooks(monkeypatch):
         real_pointer(model_dir, name)
 
     monkeypatch.setattr(lifecycle, "save_model_snapshot", sidecar("save_model_snapshot"))
-    monkeypatch.setattr(lifecycle, "record_checkpoint", sidecar("record_checkpoint"))
+    monkeypatch.setattr(run_io, "record_checkpoint", sidecar("record_checkpoint"))   # the writer's own call
     monkeypatch.setattr(lifecycle, "_write_latest_txt", pointer)
     monkeypatch.setattr(lifecycle, "_model_hparams", lambda m: {})
+    monkeypatch.setattr(run_io, "_model_hparams", lambda m: {})
     return events, state
 
 
@@ -206,11 +207,30 @@ def test_commit_checkpoint_runs_zip_then_sidecars_then_pointer_and_returns_the_f
     assert seen == [("sidecars", zp, True, False), ("pointer", str(tmp_path), "checkpoints/checkpoint_150_steps.zip")]
 
 
+def test_commit_checkpoint_runs_the_run_snapshot_before_the_zips_sidecar_and_requires_the_sidecar(tmp_path):
+    """The interrupted save's and the final's order: zip, run-level snapshot, the zip's own sidecar, pointer. And no
+    commit without a sidecar step: a site that omits it is refused at the call (the resume path's ``final_model.zip``
+    was committed with the run-level snapshot only, until 2026-12-01)."""
+    seen: List[str] = []
+    commit_checkpoint(_Model(), str(tmp_path), str(tmp_path / "final_model"),
+                      run_snapshot=lambda: seen.append(f"run_snapshot:{zipfile.is_zipfile(tmp_path / 'final_model.zip')}"),
+                      sidecars=lambda _zip: seen.append("sidecars"), pointer=lambda d, n: seen.append(f"pointer:{n}"))
+    assert seen == ["run_snapshot:True", "sidecars", "pointer:final_model.zip"]
+
+    pointer = MagicMock()
+    with pytest.raises(TypeError, match="sidecars"):
+        commit_checkpoint(_Model(), str(tmp_path), str(tmp_path / "final_model"), pointer=pointer)   # type: ignore[call-arg]
+    with pytest.raises(RuntimeError, match="snapshot failed"):
+        commit_checkpoint(_Model(), str(tmp_path), str(tmp_path / "final_model"), sidecars=pointer,
+                          run_snapshot=MagicMock(side_effect=RuntimeError("snapshot failed")), pointer=pointer)
+    pointer.assert_not_called()
+
+
 def test_commit_checkpoint_stops_before_the_pointer_on_any_failure(tmp_path):
     pointer = MagicMock()
     with pytest.raises(OSError):
         commit_checkpoint(_Model(fail=OSError(errno.EIO, "io")), str(tmp_path), str(tmp_path / "final_model"),
-                          pointer=pointer)
+                          sidecars=pointer, pointer=pointer)
     pointer.assert_not_called()
     with pytest.raises(RuntimeError):
         commit_checkpoint(_Model(), str(tmp_path), str(tmp_path / "final_model"),
@@ -220,8 +240,9 @@ def test_commit_checkpoint_stops_before_the_pointer_on_any_failure(tmp_path):
 
 def test_the_default_pointer_writes_latest_txt_run_relative_and_atomically(tmp_path):
     (tmp_path / "checkpoints").mkdir()
-    commit_checkpoint(_Model(), str(tmp_path), str(tmp_path / "checkpoints" / "checkpoint_7_steps.zip"))
-    commit_checkpoint(_Model(), str(tmp_path), str(tmp_path / "final_model"))
+    commit_checkpoint(_Model(), str(tmp_path), str(tmp_path / "checkpoints" / "checkpoint_7_steps.zip"),
+                      sidecars=lambda _zip: None)
+    commit_checkpoint(_Model(), str(tmp_path), str(tmp_path / "final_model"), sidecars=lambda _zip: None)
     assert (tmp_path / "latest.txt").read_text() == "final_model.zip\n"
     _no_temp_files(tmp_path)
     _no_temp_files(tmp_path / "checkpoints")
@@ -404,7 +425,7 @@ def test_no_training_process_module_saves_a_model_in_place(path):
 
 def test_every_final_save_in_model_build_goes_through_the_commit_protocol():
     text = src_path("main", "train", "model_build.py").read_text()
-    assert text.count("commit_checkpoint(") == 2, "final_model (fresh), final_model (resume)"
+    assert text.count("commit_checkpoint(") == 1, "`commit_final_model`, the one final save of both paths"
     assert text.count("save_exception_checkpoint(model, model_dir, e, sidecars=sidecars)") == 1, (
         "the crash handler's guarded save, with the periodic checkpoint's sidecar writer")
     assert "final_model_exception" not in text, "an exception save that bypasses `run_io.save_exception_checkpoint`"

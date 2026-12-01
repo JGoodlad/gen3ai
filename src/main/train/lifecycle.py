@@ -12,12 +12,12 @@ from datetime import datetime
 
 from agents.model.extra_obs_keys import synthetic_obs
 from agents.model.model_version import ModelVersion
-from agents.model.snapshot import load_model_snapshot, record_checkpoint, save_model_snapshot
+from agents.model.snapshot import load_model_snapshot, save_model_snapshot
 from agents.training.eval_callback import request_forced_eval
 from main.exit_codes import TrainExitCode
 from main.launcher.ipc import send_event
 from main.train.deferred_abort import DeferredAbort
-from main.train.run_io import _model_hparams, _write_latest_txt, commit_checkpoint
+from main.train.run_io import _model_hparams, _write_latest_txt, checkpoint_sidecars, commit_checkpoint
 from utils.run_dir import RunDirGoneError
 
 
@@ -251,8 +251,10 @@ def _setup_signal_handlers(model, model_dir, shutdown_event, version, current_lr
     ``exit_fn`` / ``wait_fn`` / ``start_watchdog`` are the test seams (`DeferredAbort`'s).
     """
 
-    def _handoff() -> "float | None":
-        return handoff_lr_fn() if handoff_lr_fn is not None else None
+    # Both saves below write the zip's own `.json` with THE writer (`run_io.checkpoint_sidecars`), the periodic
+    # checkpoint's: `latest.txt` names either, so a restart reads its handoff LR and its K from beside it.
+    sidecars = checkpoint_sidecars(model, model_dir, lr_fn=current_lr_fn, epochs_fn=current_epochs_fn,
+                                   handoff_lr_fn=handoff_lr_fn)
 
     def _commit_abort(reason: str) -> None:
         """The abort's body — at a safe point, on the main thread (`DeferredAbort.abort` claims the exit
@@ -273,18 +275,16 @@ def _setup_signal_handlers(model, model_dir, shutdown_event, version, current_lr
         try:
             path = os.path.join(model_dir, "final_model_interrupted")
 
-            def _sidecars(zip_path: str) -> None:
-                lr = current_lr_fn()
-                epochs = current_epochs_fn()
-                hparams = _model_hparams(model)
-                save_model_snapshot(model_dir, version, current_lr=lr, current_epochs=epochs, hparams=hparams)
-                record_checkpoint(model_dir, zip_path, lr, epochs, hparams=hparams, handoff_lr=_handoff())
+            def _run_snapshot() -> None:
+                save_model_snapshot(model_dir, version, current_lr=current_lr_fn(),
+                                    current_epochs=current_epochs_fn(), hparams=_model_hparams(model))
 
-            # The zip is written to a temp file and replaced onto its fixed name only when complete, its sidecars
-            # follow, and `latest.txt` moves LAST (T46 review F8): a save that fails or is killed mid-write leaves
-            # the previous `final_model_interrupted.zip` (and its old mtime, which the GPU window's freshness
-            # check then refuses) instead of a torn zip that `latest.txt` may still name.
-            commit_checkpoint(model, model_dir, path, sidecars=_sidecars, pointer=_write_latest_txt)
+            # The zip is written to a temp file and replaced onto its fixed name only when complete, the run-level
+            # snapshot and the zip's sidecar follow, and `latest.txt` moves LAST (T46 review F8): a save that fails
+            # or is killed mid-write leaves the previous `final_model_interrupted.zip` (and its old mtime, which the
+            # GPU window's freshness check then refuses) instead of a torn zip that `latest.txt` may still name.
+            commit_checkpoint(model, model_dir, path, sidecars=sidecars, run_snapshot=_run_snapshot,
+                              pointer=_write_latest_txt)
             print(f"[ABORT] Checkpoint saved → {path}.zip")
         except RunDirGoneError as e:
             # The run dir was deleted under the live run: NO save, and not exit 15 (which claims one).
@@ -318,12 +318,7 @@ def _setup_signal_handlers(model, model_dir, shutdown_event, version, current_lr
         ckpt_dir = os.path.join(model_dir, "checkpoints")
         ckpt = os.path.join(ckpt_dir, name)
         try:
-            commit_checkpoint(
-                model, model_dir, ckpt + ".zip",
-                sidecars=lambda zip_path: record_checkpoint(
-                    model_dir, zip_path, current_lr_fn(), current_epochs_fn(),
-                    hparams=_model_hparams(model), handoff_lr=_handoff()),
-                pointer=_write_latest_txt)
+            commit_checkpoint(model, model_dir, ckpt + ".zip", sidecars=sidecars, pointer=_write_latest_txt)
         except RunDirGoneError as e:
             # Not an operator's failed key press: the run dir is gone, and every later save would refuse too.
             print(f"\n[RunDir] FATAL: {e}", flush=True)

@@ -243,7 +243,7 @@ def test_no_magnet_no_sidecar(tmp_path):
     from main.train.run_io import commit_checkpoint
     model = _Saveable(policy=_Policy())                    # a run without the lever: no `_magnet` at all
     final = commit_checkpoint(model, str(tmp_path), str(tmp_path / "checkpoints" / "checkpoint_1_steps.zip"),
-                              pointer=lambda d, rel: None)
+                              sidecars=lambda _zip: None, pointer=lambda d, rel: None)
     assert os.listdir(os.path.dirname(final)) == ["checkpoint_1_steps.zip"]
 
 

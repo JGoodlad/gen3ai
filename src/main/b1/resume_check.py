@@ -135,9 +135,10 @@ BOUNDARY_NOTES: Tuple[str, ...] = (
     "the phase-2 child argv is not token-equal to a restart's: the launcher passes every recorded recipe knob "
     "TYPED on a --model launch (recipe_surface.materialize_recorded_recipe) and a restart leaves them to the "
     "child's own resolver. `compare` shows both resolve to one namespace",
-    "the RESUME branch's final save writes final_model.zip, model_config.json, metadata.json and latest.txt but "
-    "NOT a per-checkpoint final_model.json: the one phase 1 wrote (fresh branch) stays, describing the phase-1 "
-    "stop. Read a finished run's step count from metadata.json, never from final_model.json",
+    "at a pin before model_build.commit_final_model (2026-12-01; the B1 pin is one) the RESUME branch's final save "
+    "writes final_model.zip, model_config.json, metadata.json and latest.txt but NOT a per-checkpoint "
+    "final_model.json: the one phase 1 wrote (fresh branch) stays, describing the phase-1 stop. Read such a run's "
+    "step count from metadata.json, never from final_model.json. From that function on both branches write it",
     "the step at which phase 1 stops is the first rollout end at or past the target, a step a run-through also "
     "passes; the checkpoint and the evaluation due at the target are taken inside phase 1, as in a run-through "
     "(both fire on GLOBAL multiples: main/train/constants.py checkpoint_due, selfplay_callback's eval cadence)",

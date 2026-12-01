@@ -8,14 +8,18 @@ exit (`--debug`, CPU) with `model.learn` made to raise, and the test reads the e
 * that resume's crash exits 1 and SKIPS its forensic save (it would overwrite the committed resume point);
 * a fresh run's ordinary crash exits 1 with the forensic zip and no `latest.txt`;
 * a leak stop in the COSINE phase of a two-phase-LR, adaptive-batch run commits its save WITH the periodic
-  checkpoint's sidecar, and the restart from it continues the same cosine and the controller's K.
+  checkpoint's sidecar, and the restart from it continues the same cosine and the controller's K;
+* a run that RESTARTED and then reached its target commits `final_model.zip` with that sidecar too, and a `--steps`
+  extension from the final continues the cosine from the run's handoff LR at the controller's K.
 
 On a revert of the fresh path's handler the fresh processes exit with the same codes and write NO zip (measured on the
 parent commit, 2026-12-01). On a revert of the sidecar the last test's restart prints "No persisted handoff_lr on
-resume; using optimizer LR ... as cosine start" and "ON (total): K=2" (measured on `807538d73`, 2026-12-01).
+resume; using optimizer LR ... as cosine start" and "ON (total): K=2" (measured on `807538d73`, 2026-12-01). On a
+revert of the resume path's final save the last test's final has no `.json` and its extension prints the same two
+lines, the cosine start then 1.00e-06 (measured on `475799a5a`, 2026-12-01; `final_model_sidecar_test.py`).
 
 The trainer is started through `runpy` with its module name split, so no argv on this box carries the trainer's
-literal name (watchers key on it). Every run dir is under `tmp_path`. ``slow``: five trainer startups.
+literal name (watchers key on it). Every run dir is under `tmp_path`. ``slow``: eight trainer startups.
 """
 from __future__ import annotations
 
@@ -39,7 +43,8 @@ pytestmark = [pytest.mark.integration, pytest.mark.slow]
 #: the REAL `learn()` runs one rollout and one update, the test moves K to 4 (the adaptive-batch controller's own
 #: write, `model.grad_accum_steps`; the controller has no reading that early), and the leak guard's stop is raised
 #: where the guard raises it, at the update's end. "crash_at_rollout": the real `learn()` starts (its callbacks'
-#: training-start lines print) and the first rollout raises. The learner-seed guard runs inside the crash handler
+#: training-start lines print) and the first rollout raises. "run": nothing raises, the trainer runs to its target.
+#: The learner-seed guard runs inside the crash handler
 #: just before `learn()` at BOTH sites (`learner_seed_test.py` pins that), so it is where the test reaches the model;
 #: every stand-in removes itself before raising, so the crash save pickles the learner as the trainer built it.
 _RUNNER = """
@@ -67,7 +72,7 @@ def _arm(model, seed):
         model.train = _train_then_leak
     elif _kind == "crash_at_rollout":
         model.collect_rollouts = _rollout
-    else:
+    elif _kind != "run":
         model.learn = _learn
 LS.check_declared_seed = _arm
 sys.argv = ["trainer"] + sys.argv[1:]
@@ -157,6 +162,53 @@ def test_a_leak_stop_in_the_cosine_phase_restarts_on_the_same_cosine_and_the_con
     # The launcher's restart: the same argv plus `--model <save>`. It stops at its first rollout.
     rc, text = _trainer(tmp_path, "crash_at_rollout", "resume", *_COSINE_RUN, "--model", str(save),
                         "--run-dir", str(run))
+    assert rc == int(TrainExitCode.CRASH), (rc, text[-3000:])
+    assert "No persisted handoff_lr on resume" not in text, text[-3000:]
+    assert "(Phase 2 cosine, handoff=3.00e-04" in text, text[-3000:]
+    assert "[AdaptiveBatch] Resumed K=4 from the checkpoint sidecar" in text, text[-3000:]
+
+
+#: The same lever set with the cosine starting INSIDE the resumed process: a fresh process's first rollout ends at
+#: step 2,048 (Phase 1), the resume's first at 4,096 (the Phase 1 -> 2 crossing, handoff 3.00e-04), and the run ends
+#: at the first rollout end past 6,000, where the cosine is at its floor.
+_LATE_COSINE = ("--lr", "3e-4", "--anneal-lr-start-steps", "3000", "--anneal-min-lr", "1e-6",
+                "--adaptive-batch", "total", "--grad-accum-steps", "2")
+
+
+def test_a_restarted_runs_final_model_carries_the_sidecar_and_its_extension_keeps_the_cosine_and_K(tmp_path,
+                                                                                                    run_archive):
+    """The final save of the RESUME path, in the real trainer: the state every long run ends in (the launcher restarts
+    the child every six hours). FAILS ON REVERT (the resume path's final committed with the run-level snapshot only):
+    `final_model.zip` has no `.json`, and the extension takes the optimizer's LR (the finished cosine's floor) as the
+    cosine start and K from the argv."""
+    import json
+
+    from agents.model.snapshot import read_checkpoint_metadata
+
+    run = run_archive / "restarted"
+    rc, text = _trainer(tmp_path, "leak_after_update", "fresh", "--steps", "6000", *_LATE_COSINE,
+                        "--run-dir", str(run))
+    assert rc == int(TrainExitCode.FATAL_CUDA_LEAK), (rc, text[-3000:])
+    save = run / EXCEPTION_SAVE_ZIP
+    assert "handoff_lr" not in read_checkpoint_metadata(str(save)), "the fresh process stopped in Phase 1"
+
+    # The launcher's restart, run to the target: the process that writes `final_model.zip` is a RESUMED one.
+    rc, text = _trainer(tmp_path, "run", "resume", "--steps", "6000", *_LATE_COSINE, "--model", str(save),
+                        "--run-dir", str(run))
+    assert rc == int(TrainExitCode.COMPLETE), (rc, text[-3000:])
+    assert "handoff_lr = 3.00e-04 (lr_ema)" in text and "Training complete." in text, text[-3000:]
+    final = run / "final_model.zip"
+    assert (run / "latest.txt").read_text() == "final_model.zip\n", text[-3000:]
+    meta = read_checkpoint_metadata(str(final))
+    assert meta, "the resumed run's final_model.zip has no sidecar"
+    assert (meta["handoff_lr"], meta["grad_accum_steps"]) == (3e-4, 4), meta
+    assert meta["num_timesteps"] >= 6000 and meta["lr"] < 1.0e-4, (meta["num_timesteps"], meta["lr"])
+    history = json.loads((run / "metadata.json").read_text())["snapshot_history"]
+    assert history["final_model.zip"] == meta
+
+    # A `--steps` extension from the final (a fork reads the same file the same way). It stops at its first rollout.
+    rc, text = _trainer(tmp_path, "crash_at_rollout", "extend", "--steps", "10000", *_LATE_COSINE,
+                        "--model", str(final), "--run-dir", str(run))
     assert rc == int(TrainExitCode.CRASH), (rc, text[-3000:])
     assert "No persisted handoff_lr on resume" not in text, text[-3000:]
     assert "(Phase 2 cosine, handoff=3.00e-04" in text, text[-3000:]

@@ -564,7 +564,11 @@ def test_both_model_build_paths_write_the_lineage():
     from main.train import model_build, run_io
     src = inspect.getsource(model_build)
     assert src.count("_run_lineage(") == 2, "the RESUME and the FRESH path each build it once"
-    assert src.count("lineage=_lineage") == 6, "every save on both paths must carry it"
+    assert src.count("lineage=_lineage") == 4, "the startup snapshot and the final save, on both paths"
+    final = inspect.getsource(model_build.commit_final_model)
+    assert final.count("lineage=lineage") == 1 and final.count("save_model_snapshot(") == 1, (
+        "the final save's one snapshot writer carries it into the run dir and into best_model/ "
+        "(`final_model_sidecar_test.py` runs it)")
     assert "_fork_source_model = args.model" in src, (
         "the fork parent is `args.model` as parsed — the lineage block records it, never a path a "
         "later step re-points `args.model` at")

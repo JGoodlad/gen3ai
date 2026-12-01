@@ -22,7 +22,7 @@ import pytest
 
 from main.exit_codes import TrainExitCode, exit_code_for
 from main.launcher.run import _fatal_config_reason, _stop_was_unsaved
-from main.train import lifecycle
+from main.train import lifecycle, run_io
 from main.train.run_io import RunDirGoneError, _TrackingCheckpointCallback, commit_checkpoint
 
 
@@ -56,8 +56,9 @@ def _gone_run(tmp_path):
 @pytest.fixture
 def quiet_sidecars(monkeypatch):
     monkeypatch.setattr(lifecycle, "save_model_snapshot", lambda *a, **k: None)
-    monkeypatch.setattr(lifecycle, "record_checkpoint", lambda *a, **k: None)
+    monkeypatch.setattr(run_io, "record_checkpoint", lambda *a, **k: None)      # the writer's (`checkpoint_sidecars`)
     monkeypatch.setattr(lifecycle, "_model_hparams", lambda m: {})
+    monkeypatch.setattr(run_io, "_model_hparams", lambda m: {})
 
 
 def _handlers(model, run_dir, exits: List[int]):
@@ -73,7 +74,7 @@ def test_commit_checkpoint_refuses_a_gone_run_dir_and_creates_nothing(tmp_path, 
     run = _gone_run(tmp_path)
     model = _Model()
     with pytest.raises(RunDirGoneError, match="no longer exists"):
-        commit_checkpoint(model, str(run), str(run / name))
+        commit_checkpoint(model, str(run), str(run / name), sidecars=lambda _zip: None)
     assert not run.exists(), "the save re-created the deleted run dir"
     assert model.saves == [], "the model was saved although the run dir is gone"
     assert exit_code_for(RunDirGoneError("x")) == int(TrainExitCode.FATAL_CONFIG)
@@ -82,7 +83,8 @@ def test_commit_checkpoint_refuses_a_gone_run_dir_and_creates_nothing(tmp_path, 
 def test_control_a_fresh_runs_first_save_still_creates_checkpoints_under_its_run_dir(tmp_path):
     run = tmp_path / "models" / "rb_fresh_s1"
     run.mkdir(parents=True)                       # the trainer creates the run dir at startup, before any save
-    final = commit_checkpoint(_Model(), str(run), str(run / "checkpoints" / "checkpoint_1000_steps.zip"))
+    final = commit_checkpoint(_Model(), str(run), str(run / "checkpoints" / "checkpoint_1000_steps.zip"),
+                              sidecars=lambda _zip: None)
     assert os.path.isfile(final) and (run / "latest.txt").read_text().strip() == \
         "checkpoints/checkpoint_1000_steps.zip"
 

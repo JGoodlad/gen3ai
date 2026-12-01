@@ -65,7 +65,7 @@ def _fresh_run(tmp_path) -> str:
 
 
 def _sidecars(events: List[str]):
-    """The handler's ``sidecars`` argument (in the trainer: `model_build.crash_save_sidecars`), recorded."""
+    """The handler's ``sidecars`` argument (in the trainer: `model_build.learner_sidecars`), recorded."""
     return lambda _zip_path: events.append("sidecars")
 
 
@@ -167,12 +167,12 @@ def test_both_learn_calls_run_under_the_one_crash_handler():
     """FAILS ON REVERT of either site: the fresh path's own `try` / `except` (print, then exit with no save) reads
     `try` here. A `try` nested inside the handler would read `try` too: nothing may catch between the two."""
     assert _learn_calls_with_their_guard() == [
-        "with learn_crash_handler(model, model_dir, _abort_fn, "
-        "sidecars=crash_save_sidecars(model, model_dir, lr_callback))"] * 2
+        "with learn_crash_handler(model, model_dir, _abort_fn, sidecars=_sidecars)"] * 2
+    # ...and `_sidecars` is the live learner's writer at both sites (`final_model_sidecar_test.py` pins its binding)
 
 
 class _Learner:
-    """What `crash_save_sidecars` reads off the live learner: the optimizer's LR and ``n_epochs``."""
+    """What `learner_sidecars` reads off the live learner: the optimizer's LR and ``n_epochs``."""
 
     num_timesteps, n_epochs, grad_accum_steps = 6146, 3, 4
 
@@ -201,7 +201,7 @@ def test_the_crash_saves_sidecar_reads_the_live_learner_and_the_two_phase_handof
     run_dir = _fresh_run(tmp_path)
     zip_path = os.path.join(run_dir, EXCEPTION_SAVE_ZIP)
     learner, lr_callback = _Learner(3.0e-4), _two_phase(None)
-    write = model_build.crash_save_sidecars(learner, run_dir, lr_callback)        # built in Phase 1, before learn()
+    write = model_build.learner_sidecars(learner, run_dir, lr_callback)        # built in Phase 1, before learn()
     lr_callback._handoff_lr = 3.0e-4                                              # the crossing, inside learn()
     learner.policy.optimizer.param_groups[0]["lr"] = 2.63e-4                      # the cosine has decayed since
     write(zip_path)
@@ -209,9 +209,9 @@ def test_the_crash_saves_sidecar_reads_the_live_learner_and_the_two_phase_handof
     assert (meta["handoff_lr"], meta["lr"], meta["n_epochs"], meta["grad_accum_steps"], meta["num_timesteps"]) == (
         3.0e-4, 2.63e-4, 3, 4, 6146)
 
-    model_build.crash_save_sidecars(learner, run_dir, _two_phase(None))(zip_path)
+    model_build.learner_sidecars(learner, run_dir, _two_phase(None))(zip_path)
     assert "handoff_lr" not in read_checkpoint_metadata(zip_path), "Phase 1: no handoff yet, so no key"
-    model_build.crash_save_sidecars(learner, run_dir, AdaptivePPOCallback(initial_lr=3e-4))(zip_path)
+    model_build.learner_sidecars(learner, run_dir, AdaptivePPOCallback(initial_lr=3e-4))(zip_path)
     assert "handoff_lr" not in read_checkpoint_metadata(zip_path), "a pure-adaptive run has no handoff"
 
 

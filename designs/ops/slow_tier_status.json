@@ -6223,33 +6223,43 @@
   },
   "src/main/train/learn_crash_save_integration_test.py::test_a_fresh_runs_crash_leaves_the_forensic_zip_and_no_resume_point": {
    "status": "pass",
-   "commit": "807538d7378a331f9b6aaf77eef5443025463007",
-   "at": "2026-12-01T14:42:18Z",
-   "duration_s": 9.01,
-   "contention": 1.63,
+   "commit": "847ab5e24f854dfb159059a3375895f8f117e2a1",
+   "at": "2026-12-01T16:08:09Z",
+   "duration_s": 6.13,
+   "contention": 1.0,
    "detail": "",
-   "base": "807538d7378a331f9b6aaf77eef5443025463007",
-   "test_blob": "2b0ea16c3e2fe6e09eb4c4c29b5f49bbc1485cff"
+   "base": "475799a5a83f4cbe537466ea5f5c83742121f93e",
+   "test_blob": "6bf4ea6822bb7d9121f97335c192d9de63f388b0"
   },
   "src/main/train/learn_crash_save_integration_test.py::test_a_fresh_runs_leak_stop_commits_a_save_that_a_real_resume_loads": {
    "status": "pass",
-   "commit": "807538d7378a331f9b6aaf77eef5443025463007",
-   "at": "2026-12-01T14:42:18Z",
-   "duration_s": 19.33,
-   "contention": 1.73,
+   "commit": "847ab5e24f854dfb159059a3375895f8f117e2a1",
+   "at": "2026-12-01T16:08:09Z",
+   "duration_s": 12.23,
+   "contention": 1.0,
    "detail": "",
-   "base": "807538d7378a331f9b6aaf77eef5443025463007",
-   "test_blob": "2b0ea16c3e2fe6e09eb4c4c29b5f49bbc1485cff"
+   "base": "475799a5a83f4cbe537466ea5f5c83742121f93e",
+   "test_blob": "6bf4ea6822bb7d9121f97335c192d9de63f388b0"
   },
   "src/main/train/learn_crash_save_integration_test.py::test_a_leak_stop_in_the_cosine_phase_restarts_on_the_same_cosine_and_the_controllers_K": {
    "status": "pass",
-   "commit": "807538d7378a331f9b6aaf77eef5443025463007",
-   "at": "2026-12-01T14:42:18Z",
-   "duration_s": 97.18,
-   "contention": 2.36,
+   "commit": "847ab5e24f854dfb159059a3375895f8f117e2a1",
+   "at": "2026-12-01T16:08:09Z",
+   "duration_s": 63.3,
+   "contention": 1.0,
    "detail": "",
-   "base": "807538d7378a331f9b6aaf77eef5443025463007",
-   "test_blob": "2b0ea16c3e2fe6e09eb4c4c29b5f49bbc1485cff"
+   "base": "475799a5a83f4cbe537466ea5f5c83742121f93e",
+   "test_blob": "6bf4ea6822bb7d9121f97335c192d9de63f388b0"
+  },
+  "src/main/train/learn_crash_save_integration_test.py::test_a_restarted_runs_final_model_carries_the_sidecar_and_its_extension_keeps_the_cosine_and_K": {
+   "status": "pass",
+   "commit": "847ab5e24f854dfb159059a3375895f8f117e2a1",
+   "at": "2026-12-01T16:08:09Z",
+   "duration_s": 154.35,
+   "contention": 1.0,
+   "detail": "",
+   "base": "475799a5a83f4cbe537466ea5f5c83742121f93e",
+   "test_blob": "6bf4ea6822bb7d9121f97335c192d9de63f388b0"
   },
   "src/main/untaught_meter_reproducibility_integration_test.py::test_the_artifact_carries_the_rust_eval_transport_stamp": {
    "status": "pass",
@@ -7352,5 +7362,5 @@
    "test_blob": "179dc093d86717686b27c086dead0ca05f4936e0"
   }
  },
- "last_written": "2026-12-01T14:42:18Z"
+ "last_written": "2026-12-01T16:08:09Z"
 }

@@ -606,8 +606,9 @@ means the fast loop has re-settled before the slow one looks again.
 
 **PERSISTENCE is free and deliberately so.** `_model_hparams` already writes `grad_accum_steps`
 into every checkpoint sidecar, straight off the model attribute the callback owns — so a moved K is
-persisted by the EXISTING checkpointer with **no new key and no edit to the checkpoint path** (the exit-6
-leak stop's save runs the same writer, `run_io.checkpoint_sidecars`; `checkpoint_writes.md`).
+persisted by the EXISTING checkpointer with **no new key and no edit to the checkpoint path** (every other
+save `latest.txt` may name, `final_model.zip` included, runs the same writer, `run_io.checkpoint_sidecars`;
+`checkpoint_writes.md`).
 `build_callbacks` reads it back with `read_checkpoint_metadata` (the same sidecar `handoff_lr`
 rides in) and hands it to the callback as `resume_accum`, which installs it in
 `_on_training_start` — i.e. AFTER `model_build` applied the CLI `--grad-accum-steps`, so the

@@ -31,7 +31,7 @@ from typing import Any, List, Optional
 
 import pytest
 
-from main.train import lifecycle
+from main.train import lifecycle, run_io
 from main.train.deferred_abort import SAFE_POINT_DEADLINE_SEC, SAVE_BUDGET_SEC, DeferredAbort
 from utils import atomic_io
 from utils.contention import scale_timeout
@@ -215,7 +215,7 @@ class _StubModel:
 
 def test_a_signal_with_no_safe_point_falls_back_without_a_save(tmp_path, restore_signals, monkeypatch):
     monkeypatch.setattr(lifecycle, "save_model_snapshot", lambda *a, **k: None)
-    monkeypatch.setattr(lifecycle, "record_checkpoint", lambda *a, **k: None)
+    monkeypatch.setattr(run_io, "record_checkpoint", lambda *a, **k: None)
     model, ex = _StubModel(), _Exit()
     abort = lifecycle._setup_signal_handlers(model, str(tmp_path), threading.Event(), None,
                                              lambda: 1e-3, lambda: 1, exit_fn=ex, wait_fn=lambda _s: None)
@@ -249,7 +249,7 @@ def _wire(model, tmp_path, monkeypatch, ex):
     from agents.training.graceful_restart_callback import GracefulRestartCallback
 
     monkeypatch.setattr(lifecycle, "save_model_snapshot", lambda *a, **k: None)
-    monkeypatch.setattr(lifecycle, "record_checkpoint", lambda *a, **k: None)
+    monkeypatch.setattr(run_io, "record_checkpoint", lambda *a, **k: None)
     abort = lifecycle._setup_signal_handlers(model, str(tmp_path), threading.Event(), None,
                                              lambda: 1e-3, lambda: 1, exit_fn=ex)
     cb = GracefulRestartCallback()
@@ -537,9 +537,10 @@ def test_a_signal_during_an_eval_cycle_is_honoured_at_the_cycles_safe_point(tmp_
     from agents.training.rust_eval.launch import run_rust_eval_cycle
 
     monkeypatch.setattr(lifecycle, "save_model_snapshot", lambda *a, **k: None)
-    monkeypatch.setattr(lifecycle, "record_checkpoint", lambda *a, **k: None)
+    monkeypatch.setattr(run_io, "record_checkpoint", lambda *a, **k: None)
     # (`latest.txt` moves only AFTER the sidecars -- `commit_checkpoint` -- so the stub's hparams must not raise)
     monkeypatch.setattr(lifecycle, "_model_hparams", lambda m: {})
+    monkeypatch.setattr(run_io, "_model_hparams", lambda m: {})
     order: List[str] = []
     model, ex = _EvalModel(_HostStepEvaluator(order), order), _Exit()
     abort = lifecycle._setup_signal_handlers(model, str(tmp_path), threading.Event(), None,

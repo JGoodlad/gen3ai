@@ -23,7 +23,7 @@ import torch
 from agents.model.compile_control import CompileControl
 from agents.training.eval_callback import consume_forced_eval_request
 from main.exit_codes import TrainExitCode
-from main.train import lifecycle
+from main.train import lifecycle, run_io
 from main.train.deferred_abort_test import _SIGNALS, _Exit, _Exited, _StubModel
 from main.train.deferred_abort_test import restore_signals  # noqa: F401 — the fixture
 
@@ -65,8 +65,9 @@ def _update_that_signals_itself(sig: int) -> Callable[[torch.Tensor], torch.Tens
 
 def _handlers(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, ex: _Exit) -> tuple:
     monkeypatch.setattr(lifecycle, "save_model_snapshot", lambda *a, **k: None)
-    monkeypatch.setattr(lifecycle, "record_checkpoint", lambda *a, **k: None)
+    monkeypatch.setattr(run_io, "record_checkpoint", lambda *a, **k: None)      # the writer's (`checkpoint_sidecars`)
     monkeypatch.setattr(lifecycle, "_model_hparams", lambda _model: {})
+    monkeypatch.setattr(run_io, "_model_hparams", lambda _model: {})
     model = _StubModel()
     abort = lifecycle._setup_signal_handlers(model, str(tmp_path), threading.Event(), None,
                                              lambda: 1e-3, lambda: 1, exit_fn=ex, start_watchdog=False)

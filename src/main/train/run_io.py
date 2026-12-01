@@ -288,7 +288,8 @@ def _write_latest_txt(model_dir: str, name: str) -> None:
 
 
 def commit_checkpoint(model, model_dir: str, zip_path: str, *,
-                      sidecars: "Optional[Callable[[str], None]]" = None,
+                      sidecars: Callable[[str], None],
+                      run_snapshot: "Optional[Callable[[], None]]" = None,
                       pointer: "Optional[Callable[[str, str], None]]" = None) -> str:
     """THE checkpoint commit protocol (T46 review F8): every path that saves a resumable zip runs these three
     steps in this order, so `latest.txt` NEVER names a missing, partial or sidecar-less target.
@@ -296,8 +297,12 @@ def commit_checkpoint(model, model_dir: str, zip_path: str, *,
     1. the zip, atomically (`atomic_save_model`): a failed or killed save leaves the previous file at that name;
        then, on a `--magnet-kl-coef` run, the trailing magnet's ``<checkpoint>.magnet.pt``
        (`agents.training.magnet.save_sidecar`), so a resume never meets a magnet run's zip without its magnet;
-    2. ``sidecars(final_zip)``: whatever must sit beside the zip (`record_checkpoint`'s ``.json`` + history,
-       `save_model_snapshot`'s ``model_config.json`` / ``metadata.json``), each itself atomic;
+    2. what must sit beside the zip, each write itself atomic: ``run_snapshot()`` when the save also refreshes the
+       run-level ``model_config.json`` / ``metadata.json`` (`save_model_snapshot`: the interrupted save and the
+       final), then ``sidecars(final_zip)``, the zip's own ``.json`` and history entry. ``sidecars`` is REQUIRED and
+       is :func:`checkpoint_sidecars`' writer at every site: a zip committed without it is a resume point whose
+       restart or fork reads no ``handoff_lr`` and no ``grad_accum_steps`` (the resumed run's ``final_model.zip``
+       until 2026-12-01);
     3. ``latest.txt`` LAST, run-relative to ``model_dir``.
 
     Step 0: the run dir ``model_dir`` must already exist (:func:`require_run_dir`): a save never re-creates a run
@@ -310,8 +315,9 @@ def commit_checkpoint(model, model_dir: str, zip_path: str, *,
     require_run_dir(model_dir)
     final = atomic_save_model(model, zip_path, root=model_dir)
     _magnet.save_sidecar(model, final)     # CE-3d: `<checkpoint>.magnet.pt`, atomic; no file when the run has no magnet
-    if sidecars is not None:
-        sidecars(final)
+    if run_snapshot is not None:
+        run_snapshot()
+    sidecars(final)
     (pointer or _write_latest_txt)(model_dir, os.path.relpath(final, model_dir))
     return final
 
@@ -327,8 +333,11 @@ def _latest_txt_name(model_dir: str) -> str:
 
 def checkpoint_sidecars(model, model_dir: str, *, lr_fn: Callable[[], float], epochs_fn: Callable[[], int],
                         handoff_lr_fn: "Optional[Callable[[], Optional[float]]]" = None) -> Callable[[str], None]:
-    """THE per-checkpoint sidecar writer, as `commit_checkpoint`'s ``sidecars`` step: ONE for the periodic checkpoint
-    (`_TrackingCheckpointCallback`) and the crash handler's save (`save_exception_checkpoint`).
+    """THE per-checkpoint sidecar writer, as `commit_checkpoint`'s ``sidecars`` step: ONE for every zip ``latest.txt``
+    may name (the periodic checkpoint of `_TrackingCheckpointCallback`, SIGUSR1's forced checkpoint and the
+    interrupted save of `lifecycle._setup_signal_handlers`, the committed crash save of `save_exception_checkpoint`,
+    and ``final_model.zip`` of `model_build.commit_final_model`) and for the forensic crash save. It holds the only
+    `record_checkpoint` call outside `agents.model.snapshot` (`final_model_sidecar_test.py` pins that over ``src/``).
 
     It writes `record_checkpoint`'s ``<ckpt>.json`` and ``snapshot_history`` entry: what a restart reads back from
     beside the zip (`main.train.callbacks`), which the zip alone does not restore. ``handoff_lr`` is the TwoPhaseLR

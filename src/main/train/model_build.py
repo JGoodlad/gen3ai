@@ -19,7 +19,7 @@ from agents.model.features_extractor import Gen3FeaturesExtractor
 from agents.model.model_version import ModelVersion, ModelVersionError
 from agents.model.policy import Gen3DualHeadMaskablePolicy, POLICY_ACTIVATION_FN
 from agents.model.resume_reapply import reapply_resume_immutable, resolved_run_level
-from agents.model.snapshot import load_model_snapshot, record_checkpoint, save_model_snapshot
+from agents.model.snapshot import load_model_snapshot, save_model_snapshot
 import agents.training.cuda_ledger as _cuda_ledger
 import agents.training.update_fit as _update_fit
 from agents.training.instrumented_ppo.device_batches import DEFAULT_MODE as _devb_default_mode
@@ -226,15 +226,44 @@ def construct_fresh_learner(args, env, policy_kwargs):
     return model
 
 
-def crash_save_sidecars(model, model_dir: str, lr_callback):
-    """The crash save's sidecar step: the periodic checkpoint's writer (`run_io.checkpoint_sidecars`) on the LIVE
-    learner's sources, the ones `main.train.callbacks` wires into the checkpointer: the optimizer's LR, ``n_epochs``
-    and the TwoPhaseLR handoff LR. Bound to ``model`` itself, so it is valid before ``learn()`` binds a callback."""
+def learner_sidecars(model, model_dir: str, lr_callback):
+    """`build_and_train`'s per-checkpoint sidecar writer, for the crash save and the final: the periodic checkpoint's
+    writer (`run_io.checkpoint_sidecars`) on the LIVE learner's sources, the ones `main.train.callbacks` wires into
+    the checkpointer: the optimizer's LR, ``n_epochs`` and the TwoPhaseLR handoff LR. Bound to ``model`` itself, so
+    it is valid before ``learn()`` binds a callback, and read when a save runs."""
     return checkpoint_sidecars(
         model, model_dir,
         lr_fn=lambda: model.policy.optimizer.param_groups[0]["lr"],
         epochs_fn=lambda: model.n_epochs,
         handoff_lr_fn=(lambda: lr_callback.handoff_lr) if isinstance(lr_callback, TwoPhaseLRCallback) else None)
+
+
+def commit_final_model(model, model_dir: str, version, *, sidecars, cli_args, reward_composition, lineage) -> str:
+    """THE end-of-training save, ``final_model.zip``: ONE for a fresh run and a resume (`build_and_train` calls it
+    after both ``learn()`` returns). `run_io.commit_checkpoint`: the zip, the run-level snapshot, the zip's own
+    ``.json`` (``sidecars``: :func:`learner_sidecars`), then ``latest.txt``, which names this zip from here on.
+
+    A completed run is forked and extended (``--steps``) from this file, and both read its ``.json`` for the
+    cosine's handoff LR and the adaptive-batch K. Until 2026-12-01 only the fresh path wrote it, so a run that
+    had restarted at least once ended on a final with NO sidecar (or with a stale one, the fresh process's, when
+    a finished run was extended). Measured with the real trainer (`--debug`, CPU; a cosine from 3.00e-04, K moved
+    2 -> 4): the extension from that final printed "No persisted handoff_lr on resume; using optimizer LR 1.00e-06
+    as cosine start" (the finished cosine's floor, so the extension trained at 1.00e-06) and "ON (total): K=2",
+    where the extension from the last periodic checkpoint printed "handoff=3.00e-04" and "Resumed K=4".
+
+    Then the ``best_model/`` copy of the run-level snapshot, when the run has one. Returns the zip written."""
+    def _snapshot(directory: str) -> None:
+        save_model_snapshot(directory, version, hparams=_model_hparams(model), cli_args=cli_args,
+                            reward_composition=reward_composition, lineage=lineage)
+
+    final_path = os.path.join(model_dir, "final_model")
+    final = commit_checkpoint(model, model_dir, final_path, sidecars=sidecars,
+                              run_snapshot=lambda: _snapshot(model_dir))
+    print(f"Training complete. Model saved to {final_path}")
+    best_model_dir = os.path.join(model_dir, "best_model")
+    if os.path.isdir(best_model_dir):
+        _snapshot(best_model_dir)
+    return final
 
 
 @contextlib.contextmanager
@@ -250,7 +279,7 @@ def learn_crash_handler(model, model_dir: str, abort_fn, *, sidecars):
     3. The crash save (`run_io.save_exception_checkpoint`): a FORENSIC zip (`exit_codes.EXCEPTION_SAVE_ZIP`) that
        ``latest.txt`` does not name, so a restart resumes the last committed checkpoint; COMMITTED only for a stop
        designed to resume from it (`exit_codes.RESUMABLE_CONTROLLED_STOPS`, the exit-6 leak stop); nothing when the
-       crash says the device is untrusted. Either zip gets ``sidecars`` (:func:`crash_save_sidecars`): the periodic
+       crash says the device is untrusted. Either zip gets ``sidecars`` (:func:`learner_sidecars`): the periodic
        checkpoint's ``.json``, which the restart from a committed save reads its handoff LR and its K from.
     4. RE-RAISE: the entry point's fail-fast handler exits `exit_codes.exit_code_for(exc)` (CRASH, or the FATAL
        code of an error a restart would replay), so the launcher sees the crash. Swallowing it here once fell
@@ -540,8 +569,8 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         _maybe_seed_pool(model)
 
         _attach_run_tb_logger(model, model_dir)  # TB → <model_dir>/tb/ (resumes append to it)
-        with learn_crash_handler(model, model_dir, _abort_fn,
-                                 sidecars=crash_save_sidecars(model, model_dir, lr_callback)):
+        _sidecars = learner_sidecars(model, model_dir, lr_callback)   # the crash save's and the final's
+        with learn_crash_handler(model, model_dir, _abort_fn, sidecars=_sidecars):
             # `remaining_steps`, NOT `args.steps`. SB3's `_setup_learn` does
             # `total_timesteps += self.num_timesteps` whenever `reset_num_timesteps=False`, so
             # passing the ABSOLUTE target here re-adds the steps already trained and silently
@@ -559,18 +588,8 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         if not _abort_fn.stand_down():
             threading.Event().wait()   # the fallback claimed the exit first and is ending the process
         _shutdown_event.set()
-        final_path = os.path.join(model_dir, "final_model")
-        # zip, then its sidecars, then `latest.txt` LAST (`run_io.commit_checkpoint`)
-        commit_checkpoint(
-            model, model_dir, final_path,
-            sidecars=lambda _zip: save_model_snapshot(
-                os.path.dirname(final_path), current_version, hparams=_model_hparams(model), cli_args=cli_args,
-                reward_composition=reward_composition, lineage=_lineage))
-        print(f"Training complete. Model saved to {final_path}")
-        best_model_dir = os.path.join(model_dir, "best_model")
-        if os.path.isdir(best_model_dir):
-            save_model_snapshot(best_model_dir, current_version, hparams=_model_hparams(model), cli_args=cli_args,
-                            reward_composition=reward_composition, lineage=_lineage)
+        commit_final_model(model, model_dir, current_version, sidecars=_sidecars, cli_args=cli_args,
+                           reward_composition=reward_composition, lineage=_lineage)
     else:
         print(f"Starting NEW Training (Parallel x{n_envs}, Batch: {args.batch_size}, Epochs: {args.n_epochs})")
         # model_dir and unique_id are now pre-defined earlier in main()
@@ -705,8 +724,8 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         _maybe_seed_pool(model)
 
         _attach_run_tb_logger(model, model_dir)  # TB → <model_dir>/tb/
-        with learn_crash_handler(model, model_dir, _abort_fn,   # the SAME handler as the resume path's
-                                 sidecars=crash_save_sidecars(model, model_dir, lr_callback)):
+        _sidecars = learner_sidecars(model, model_dir, lr_callback)   # the crash save's and the final's
+        with learn_crash_handler(model, model_dir, _abort_fn, sidecars=_sidecars):   # the resume path's handler
             if log_level >= LogLevel.DETAILED:
                 from sb3_contrib.common.maskable.utils import is_masking_supported
                 print(f"✅ [DEBUG] Masking supported for env: {is_masking_supported(env)}")
@@ -721,19 +740,5 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         if not _abort_fn.stand_down():
             threading.Event().wait()
         _shutdown_event.set()
-        final_path = os.path.join(model_dir, "final_model")
-        _final_handoff = lr_callback.handoff_lr if isinstance(lr_callback, TwoPhaseLRCallback) else None
-
-        def _final_sidecars(zip_path: str) -> None:
-            record_checkpoint(model_dir, zip_path, adaptive_ppo_callback.current_lr, model.n_epochs,
-                              hparams=_model_hparams(model), handoff_lr=_final_handoff)
-            save_model_snapshot(os.path.dirname(final_path), version, hparams=_model_hparams(model), cli_args=cli_args,
-                                reward_composition=reward_composition, lineage=_lineage)
-
-        # zip, then its sidecars, then `latest.txt` LAST (`run_io.commit_checkpoint`)
-        commit_checkpoint(model, model_dir, final_path, sidecars=_final_sidecars)
-        print(f"Training complete. Model saved to {final_path}")
-        best_model_dir = os.path.join(model_dir, "best_model")
-        if os.path.isdir(best_model_dir):
-            save_model_snapshot(best_model_dir, version, hparams=_model_hparams(model), cli_args=cli_args,
-                                reward_composition=reward_composition, lineage=_lineage)
+        commit_final_model(model, model_dir, version, sidecars=_sidecars, cli_args=cli_args,   # the SAME final save
+                           reward_composition=reward_composition, lineage=_lineage)

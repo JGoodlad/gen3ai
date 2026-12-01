@@ -188,7 +188,7 @@ def test_the_magnet_survives_a_resume_into_a_new_learner_and_collector(run, spac
     mag = model._magnet
     assert not mag.equals(model.policy)                                           # the checkpoint's weights are v3
     zip_path = str(tmp_path / "checkpoints" / f"checkpoint_{int(model.num_timesteps)}_steps.zip")
-    final = commit_checkpoint(model, str(tmp_path), zip_path, pointer=lambda d, rel: None)
+    final = commit_checkpoint(model, str(tmp_path), zip_path, sidecars=lambda _zip: None, pointer=lambda d, rel: None)
     assert os.path.isfile(M.sidecar_path(final))
     want = M.fill_column(col.svc, col.magnet_slot, model.rollout_buffer)          # what the saved run's slot serves
 
