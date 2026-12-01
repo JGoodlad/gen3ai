@@ -1,7 +1,8 @@
 """X73's crosses (``main.x73.cross``): the restated protocol against the frozen registration and X70's driver, the
 parent-paired plan over run-dir finals and their VOID-guard records, the read against a real ledger, every
-INCONCLUSIVE and every refusal, the frozen rule taking the read's ``d.json``, the driver with a recorded runner (the
-load step first), and §5.3's reported cross. No game is played and nothing touches ``models/``."""
+INCONCLUSIVE and every refusal, the HOLD on a planned batch with no row (the ONE look is never spent on a batch a
+re-run can still play), the frozen rule taking the read's ``d.json``, the driver with a recorded runner (the load
+step first), and §5.3's reported cross. No game is played and nothing touches ``models/``."""
 from __future__ import annotations
 
 import json
@@ -251,19 +252,37 @@ def test_the_read_hands_the_frozen_rule_its_three_cells(planned):
     assert v == F.rule()["decide"](d["score_pp"], d["pairs"], d["ok"])
 
 
-@pytest.mark.parametrize("kw, why, ok", [
-    ({"skip": (1,)}, "missing cell", [True, False, True]),
-    ({"cells": {1: [3950, 50, 7999, 50, 3950]}}, "15999 completed pairs < 16000", [True, False, True]),
-    ({"cells": {1: [3950, 50, 8001, 50, 3950]}}, "16001 completed pairs > the registered 16000", [True, False, True]),
-    ({"skip": (0, 1)}, "missing cell", [False, False, True]),
-    ({"extra": "cross"}, "1 cell(s) of the request outside the plan", [False, False, False]),
-])
-def test_a_cell_missing_or_not_exactly_16000_pairs_is_inconclusive_and_the_rule_says_so(planned, kw, why, ok):
+#: (the rows played, a reason the read gives, each cell's ``ok``, does a planned batch lack a row)
+NOT_READ = [
+    ({"skip": (1,)}, "missing cell", [True, False, True], True),
+    ({"cells": {1: [3950, 50, 7999, 50, 3950]}}, "15999 completed pairs < 16000", [True, False, True], True),
+    ({"cells": {1: [3950, 50, 8001, 50, 3950]}}, "16001 completed pairs > the registered 16000", [True, False, True],
+     False),
+    ({"skip": (0, 1)}, "missing cell", [False, False, True], True),
+    ({"extra": "cross"}, "1 cell(s) of the request outside the plan", [False, False, False], False),
+    # a row with a voided pair is not the registered tool's, whatever its completed count: 16,000 complete beside
+    # one voided pair, and 10 voided INSIDE the plan (which §5.1's exact count already refuses)
+    ({"voided": {2: 1}}, "1 voided pair(s) and 2 aborted game(s) on record", [True, True, False], False),
+    ({"cells": {2: [3800, 100, 7890, 200, 4000]}, "voided": {2: 10}},
+     "10 voided pair(s) and 20 aborted game(s) on record", [True, True, False], False),
+    ({"cells": {2: [3800, 100, 7890, 200, 4000]}, "voided": {2: 10}}, "15990 completed pairs < 16000",
+     [True, True, False], False)]
+
+
+@pytest.mark.parametrize("kw, why, ok, resumable", NOT_READ)
+def test_a_cell_missing_voided_or_not_exactly_16000_pairs_is_inconclusive_and_the_rule_says_so(planned, kw, why, ok,
+                                                                                               resumable):
     work, ledger, shas = planned
     if kw.get("extra") == "cross":                       # a cross-parent cell: only the same-parent cells exist
         kw = {"extra": [(shas["cells"][0]["player_sha256"], shas["cells"][1]["opponent_sha256"])]}
     play(ledger, shas, **kw)
-    rec = X.read(work, ledger)
+    if resumable:                       # a batch a re-run can still play: a HOLD first, and nothing is read
+        with pytest.raises(X.CrossRefused) as exc:
+            X.read(work, ledger)
+        assert exc.value.code == X.EXIT_HOLD and "the look is not spent" in str(exc.value)
+        assert not any((work / f).exists() for f in ("d.json", "cells.json", "read.json"))
+    rec = X.read(work, ledger, accept_incomplete=resumable)
+    assert (work / X.HOLD_FILE).is_file() == resumable
     d = json.loads((work / "d.json").read_text())
     assert rec["outcome"] == "INCONCLUSIVE" and d["ok"] == ok and any(why in r for r in d["inconclusive"]), d
     assert X._report(rec, lambda _m: None) == X.EXIT_INCONCLUSIVE
@@ -279,6 +298,64 @@ def test_a_cell_that_is_not_ok_is_inconclusive(planned):
     assert rec["outcome"] == "INCONCLUSIVE" and d["ok"] == [True, True, False] and d["pairs"] == [16000] * 3
     assert any("> 25 %" in r for r in d["inconclusive"])
     assert decide_cli(work)["class"] == "INCONCLUSIVE"
+
+
+def test_a_cell_with_a_batch_still_to_play_is_a_hold_and_accepting_it_needs_an_earlier_hold(planned, capsys):
+    """PREREG §5.1 reads a cell "after the driver's resume": a planned batch with no row is never read silently."""
+    work, ledger, shas = planned
+    assert "holds other than exactly 16,000 completed pairs after the driver's resume" in prereg()
+    play(ledger, shas, skip=(0, 2))
+    rows = X.request_rows(ledger, shas["family"], shas["request"])
+    assert X.unplayed(shas, rows) == ["rb_x73_swap_s7351 vs rb_x73_ctl_s7361: 0 of 16000 planned pairs hold a row",
+                                      "rb_x73_swap_s7353 vs rb_x73_ctl_s7363: 0 of 16000 planned pairs hold a row"]
+    with pytest.raises(X.CrossRefused) as exc:                        # accepting before any hold: usage
+        X.read(work, ledger, accept_incomplete=True)
+    assert exc.value.code == X.EXIT_USAGE and "--accept-incomplete is taken only after" in str(exc.value)
+    assert not any((work / f).exists() for f in ("d.json", "cells.json", "read.json", X.HOLD_FILE))
+    args = ["read", "--work-dir", str(work), "--ledger-root", str(ledger)]
+    assert X.main(args) == X.EXIT_HOLD and "2 planned cell(s) have a batch with no row" in capsys.readouterr().err
+    held = json.loads((work / X.HOLD_FILE).read_text())
+    assert len(held) == 1 and len(held[0]["unplayed"]) == 2 and held[0]["why"] == "a read was asked for"
+    assert not any((work / f).exists() for f in ("d.json", "cells.json", "read.json"))
+    play(ledger, shas, skip=(1,))                                     # the re-run's batches
+    assert X.unplayed(shas, X.request_rows(ledger, shas["family"], shas["request"])) == []
+    assert X.main(args) == X.EXIT_OK
+    d = json.loads((work / "d.json").read_text())
+    assert d["ok"] == [True] * 3 and d["pairs"] == [16000] * 3 and decide_cli(work)["class"] != "INCONCLUSIVE"
+
+
+def test_a_spent_look_is_re_derived_without_the_flag_and_a_voided_row_is_never_a_hold(planned):
+    work, ledger, shas = planned
+    play(ledger, shas, skip=(1,))
+    with pytest.raises(X.CrossRefused):
+        X.read(work, ledger)
+    assert X.read(work, ledger, accept_incomplete=True)["outcome"] == "INCONCLUSIVE"
+    assert X.read(work, ledger)["outcome"] == "INCONCLUSIVE"          # read.json exists: re-derived
+    assert len(json.loads((work / X.HOLD_FILE).read_text())) == 1     # and a re-derivation notes no new hold
+    rows = [{"player": {"sha256": "p", "id": "P"}, "opponent": {"sha256": "o", "id": "O"},
+             "pairs": {"n_pairs": 15990, "voided": 10}, "counts": {"aborted": 13}}]
+    one = {"pairs": 16000, "cells": [{"player_sha256": "p", "opponent_sha256": "o", "player_run": "P",
+                                      "opponent_run": "O"}]}
+    assert X.unplayed(one, rows) == []                                # attempted, so nothing to resume
+    assert X.voids_on_record(rows) == {("p", "o"): ("P", "O", 10, 13)}
+    assert X.void_reason(("P", "O", 10, 13), "why") == (
+        "cell P vs O: 10 voided pair(s) and 13 aborted game(s) on record; the play tool at the pin writes none, so "
+        "the cell is not read (why)")
+    assert X.voids_on_record([dict(rows[0], pairs={"n_pairs": 16000, "voided": 0}, counts={"aborted": 0})]) == {}
+    assert X.unplayed(one, [dict(rows[0], pairs={"n_pairs": 15500, "voided": 0})]) == [
+        "P vs O: 15500 of 16000 planned pairs hold a row"]
+
+
+def test_the_never_voiding_claim_cites_a3ps_registered_check_and_both_tools_share_the_hold_file():
+    """The module docstring rests "the play tool at the pin never voids a pair" on A3′'s executed check at ITS
+    play pin: that holds for this pin only while both tools restate the same registered sentence and constants."""
+    from main.a3p import gf as GF
+    from main.a3p import units as U
+
+    a3 = " ".join((repo_path(U.PREREG)).read_text().split())
+    assert "`main.h2h play-many` **never voids a pair.**" in a3 and f"the play pin `{GF.PLAY_PIN[:8]}`" in a3
+    assert (GF.BATCH_PAIRS, GF.SCHEDULE_SEED, GF.PROTOCOL) == (X.BATCH_PAIRS, X.SCHEDULE_SEED, X.PROTOCOL)
+    assert GF.HOLD_FILE == X.HOLD_FILE == "incomplete_hold.json"
 
 
 def _other_venue(n, row):
@@ -416,7 +493,8 @@ def test_drive_keeps_the_callers_inductor_cache_and_on_cpu_hides_the_card(driven
     (dict(unloadable=("rb_x73_swap_s7352",)), X.EXIT_HOLD, 3),
     (dict(register_rc=2), X.EXIT_REFUSED, 4),
     (dict(play_rc=1, rows={}), X.EXIT_PLAY, 5),
-    (dict(rows={"skip": (0,)}), X.EXIT_INCONCLUSIVE, 5),
+    (dict(rows={"skip": (0,)}), X.EXIT_HOLD, 5),
+    (dict(rows={"voided": {0: 1}}), X.EXIT_INCONCLUSIVE, 5),
     (dict(rows={"edit": _other_venue}), X.EXIT_ROWS, 5),
 ])
 def test_drives_exit_codes(driven, tmp_path, runner, code, n_calls):
@@ -424,7 +502,8 @@ def test_drives_exit_codes(driven, tmp_path, runner, code, n_calls):
     run = Runner(driven["ledger_root"], **runner)
     assert X.drive(tmp_path / "pin", work, "cuda", run=run, **driven) == code
     assert len(run.calls) == n_calls
-    assert (work / "read.json").exists() == (code == X.EXIT_INCONCLUSIVE)
+    assert (work / "read.json").exists() == (code == X.EXIT_INCONCLUSIVE)        # else the look is not spent
+    assert (work / X.HOLD_FILE).exists() == bool(runner.get("play_rc") or "skip" in (runner.get("rows") or {}))
     if code == X.EXIT_PLAY:                               # an interrupted play is RESUMED by the next drive
         ok = Runner(driven["ledger_root"], rows={})
         assert X.drive(tmp_path / "pin", work, "cuda", run=ok, **driven) == X.EXIT_OK
@@ -432,6 +511,45 @@ def test_drives_exit_codes(driven, tmp_path, runner, code, n_calls):
         text = (work / "run.log").read_text()
         assert "HOLD (exit 5)" in text and "rb_x73_swap_s7352" in text and "[ModelVersion] FATAL" in text
         assert not (driven["ledger_root"]).exists()
+
+
+def test_drive_holds_on_a_dropped_batch_and_the_re_run_plays_it_and_reads(driven, tmp_path):
+    """A batch the play dropped while exiting 0 (a voided ledger claim) must not spend the ONE look: HOLD, resume."""
+    work, pin = tmp_path / "work", tmp_path / "pin"
+    first = Runner(driven["ledger_root"], rows={"skip": (1,)})
+    assert X.drive(pin, work, "cuda", run=first, **driven) == X.EXIT_HOLD and len(first.calls) == 5
+    assert not any((work / f).exists() for f in ("read.json", "d.json", "cells.json"))
+    assert json.loads((work / X.HOLD_FILE).read_text())[0]["unplayed"] == [
+        "rb_x73_swap_s7352 vs rb_x73_ctl_s7362: 0 of 16000 planned pairs hold a row"]
+    log = (work / "run.log").read_text()
+    assert "HOLD (exit 5): 1 planned cell(s) have a batch with no row" in log and "Re-run `drive`" in log
+    again = Runner(driven["ledger_root"], rows={"skip": (0, 2)})
+    assert X.drive(pin, work, "cuda", run=again, **driven) == X.EXIT_OK and len(again.calls) == 5
+    d = json.loads((work / "d.json").read_text())
+    assert d["score_pp"] == [score(PCS[n]) for n in range(3)] and d["ok"] == [True] * 3
+    assert json.loads((work / "read.json").read_text())["outcome"] == "READ"
+    assert decide_cli(work)["class"] in ("STACKS", "COSTS", "NOT-SEPARATED")
+
+
+def test_accept_incomplete_reads_only_after_a_hold_and_only_after_playing_again(driven, tmp_path):
+    work, pin = tmp_path / "work", tmp_path / "pin"
+    never = Runner(driven["ledger_root"], rows={"skip": (1,)})
+    assert X.drive(pin, work, "cuda", run=never, accept_incomplete=True, **driven) == X.EXIT_USAGE
+    assert never.calls == [] and "--accept-incomplete is taken only after" in (work / "run.log").read_text()
+    assert X.drive(pin, work, "cuda", run=Runner(driven["ledger_root"], rows={"skip": (1,)}), **driven) == X.EXIT_HOLD
+    still = Runner(driven["ledger_root"], rows={"skip": (0, 1, 2)})                   # the re-run records nothing new
+    assert X.drive(pin, work, "cuda", run=still, **driven) == X.EXIT_HOLD
+    assert len(json.loads((work / X.HOLD_FILE).read_text())) == 2 and not (work / "read.json").exists()
+    failing = Runner(driven["ledger_root"], play_rc=1)                                # and now the play itself fails
+    assert X.drive(pin, work, "cuda", run=failing, **driven) == X.EXIT_PLAY and not (work / "read.json").exists()
+    assert json.loads((work / X.HOLD_FILE).read_text())[-1]["why"] == "play-many exited 1"
+    assert X.drive(pin, work, "cuda", run=failing, accept_incomplete=True, **driven) == X.EXIT_INCONCLUSIVE
+    assert len(failing.calls) == 10                                                   # it played again before reading
+    d = json.loads((work / "d.json").read_text())
+    assert d["ok"] == [True, False, True] and any("missing cell" in r for r in d["inconclusive"])
+    assert decide_cli(work)["class"] == "INCONCLUSIVE"
+    assert "--accept-incomplete: reading the cross as it stands" in (work / "run.log").read_text()
+    assert X.drive(pin, work, "cuda", run=failing, **driven) == X.EXIT_HOLD           # the look is spent now
 
 
 def test_drive_refuses_before_the_pin_plays_when_a_fork_does_not_verify(driven, tmp_path, world):  # noqa: F811
@@ -504,9 +622,16 @@ def test_the_reported_cross_waits_for_the_deciding_one_and_reports_without_a_cla
 def test_a_reported_cross_with_a_short_cell_reports_no_statistic(driven, tmp_path):
     pin = tmp_path / "pin"
     assert X.drive(pin, tmp_path / "work", "cuda", run=Runner(driven["ledger_root"], rows={}), **driven) == 0
+    work2 = tmp_path / "work2"
     run = Runner(driven["ledger_root"], rows={"cells": {3: [480, 10, 999, 10, 500]}})
-    assert X.drive(pin, tmp_path / "work2", "cuda", reported=True, run=run, **driven) == X.EXIT_INCONCLUSIVE
-    rep = json.loads((tmp_path / "work2" / "report.json").read_text())
+    # a cell short of its pairs is a batch a re-run can still play: the reported cross HOLDs too, nothing written
+    assert X.drive(pin, work2, "cuda", reported=True, run=run, **driven) == X.EXIT_HOLD
+    assert (work2 / X.HOLD_FILE).is_file() and not any((work2 / f).exists() for f in ("report.json", "read.json",
+                                                                                      "cells.json"))
+    still = Runner(driven["ledger_root"], rows={"skip": tuple(range(6))})
+    assert X.drive(pin, work2, "cuda", reported=True, run=still, accept_incomplete=True, **driven) == X.EXIT_INCONCLUSIVE
+    assert not (work2 / "d.json").exists()
+    rep = json.loads((work2 / "report.json").read_text())
     assert rep["read"] is False and "D2_pp" not in rep and any("1999 completed pairs" in r for r in rep["inconclusive"])
 
 
@@ -526,6 +651,10 @@ def test_a_rehearsal_has_its_own_names_needs_no_guards_and_never_yields_cells_th
     assert (d["score_pp"], d["pairs"], d["ok"]) == ([], [], []) and d["rehearsal_score_pp"] == [62.5] * 3
     assert json.loads((work / "read.json").read_text())["outcome"] == "REHEARSAL"
     assert decide_cli(work)["class"] == "INCONCLUSIVE"
+    short = Runner(tmp_path / "ledger3", rows={"cells": tiny, "skip": (2,)})     # a rehearsal holds the same way
+    assert X.drive(tmp_path / "pin", tmp_path / "work3", "cuda", run=short, rehearsal_pairs=4,
+                   **dict(kw, ledger_root=tmp_path / "ledger3")) == X.EXIT_HOLD
+    assert not (tmp_path / "work3" / "d.json").exists()
     for bad in (0, 16000, 16001):
         with pytest.raises(F.ForksError, match="rehearsal-pairs"):
             X.plan(rehearsal_pairs=bad, **{k: driven[k] for k in ("models_dir", "marker_dir", "guards_dir")})
@@ -549,7 +678,9 @@ def test_the_cli_plans_reads_and_reports_refusals(planned, ready, world, capsys)
     assert X.main(["venue-check", "--device", "cuda", *args]) == 0
     assert X.main(["read", *args]) == X.EXIT_ROWS
     play(ledger, shas, skip=(1,))
-    assert X.main(["read", *args]) == X.EXIT_INCONCLUSIVE
+    assert X.main(["read", *args]) == X.EXIT_HOLD and not (work / "read.json").exists()
+    assert X.main(["read", "--accept-incomplete", *args]) == X.EXIT_INCONCLUSIVE
+    assert X.main(["read", *args]) == X.EXIT_INCONCLUSIVE                        # the spent look, re-derived
     assert X.main(["read", "--work-dir", str(work / "nowhere"), "--ledger-root", str(ledger)]) == X.EXIT_USAGE
     assert "REFUSED" in capsys.readouterr().err
 

@@ -35,3 +35,30 @@ fork of a BOUNDARY-1 run is banked, so the second row is a stand-in built from r
 **Still UNVERIFIED after the build:** any cross on the card (no lease was held); a real swap final loading in the
 play tool at `15136b61` (§4.2 item 2: the load step checks it, and `cross load-check --seed 7351` can run it right
 after the first swap launch); every guard on a real X73 fork.
+
+## 2026-12-01, later: the cross holds on a planned batch with no row (the ONE look)
+
+A fix to the build, blind (no X73 fork, game or read exists). It changes no number, class or rule of
+[`PREREG.md`](PREREG.md) and edits none of its sections.
+
+- **The exposure.** `main.h2h play-many` at the play pin exits 0 after dropping a batch whose ledger claim was
+  voided while it played (by reading `play_planned` at `15136b61`). `cross drive` read at once, so the ONE look of
+  §5.1 would have been spent on an `INCONCLUSIVE` read of a cross a re-run could have completed.
+- **The fix, under §5.1's own words** ("exactly 16,000 completed pairs after the driver's resume"). While a planned
+  cell's rows hold fewer pairs than planned and no read exists, `cross drive` and `cross read` exit 5, write only
+  `<work dir>/incomplete_hold.json` and read nothing; a re-run of `drive` in the same work dir plays the missing
+  batches and then reads. `--accept-incomplete` reads the cross as it stands (`INCONCLUSIVE`), only after an
+  earlier hold in that work dir, and `drive` plays once more first. The reported cross holds the same way.
+- **The window chain needs no change.** It HOLDs on any `drive` exit other than 0 or 6 and retries nothing, so
+  exit 5 stops it with the look unspent. **The chain runs main's `main.x73`, so the GO marker's commit must carry
+  this fix** (`git log -S incomplete_hold -- src/main/x73` names it); a GO at `10168127c` would run the cross
+  without the guard.
+- **A build choice the registration does not make:** a cell whose rows carry a voided pair or an aborted game has
+  `ok: false` whatever its completed count, as the A3 PREREG's §16.1 rules for G-F. §5.1 lists missing, not `OK`
+  and other than exactly 16,000 completed pairs, and names no such row. The play tool at `15136b61` cannot write
+  one (its `src/main/h2h` differs from `333a73dd`'s in one test file; §16.1's check was executed at `333a73dd`),
+  and a voided pair inside the planned batches already leaves a cell short of 16,000. So the two readings differ
+  only for a row no registered play wrote, beside 16,000 completed pairs; the build takes the conservative one.
+  A dated amendment would be the place to register it, as A3′'s was; none is written here.
+
+Detail and exit codes: [`designs/tools/x73_tools.md`](../../../tools/x73_tools.md).

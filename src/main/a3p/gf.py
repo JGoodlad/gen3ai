@@ -107,8 +107,9 @@ REHEARSAL_RULE = "a rehearsal of main.a3p.gf's tool path: no registered read, no
 VENUES = XC.VENUES
 CrossRefused = XC.CrossRefused
 EXIT_OK, EXIT_USAGE, EXIT_REFUSED, EXIT_PLAY, EXIT_HOLD, EXIT_INCONCLUSIVE, EXIT_ROWS = 0, 2, 3, 4, 5, 6, 7
-#: written in the work dir each time a drive or a read ends on a planned batch with no row (module docstring)
-HOLD_FILE = "incomplete_hold.json"
+#: written in the work dir each time a drive or a read ends on a planned batch with no row (module docstring);
+#: the hold file, its writer and ``--accept-incomplete``'s terms are :mod:`main.x73.cross`'s (the same guard)
+HOLD_FILE = X73.HOLD_FILE
 
 
 # ------------------------------------------------------------------------------------------------------- the plan
@@ -197,12 +198,7 @@ def venue_check(shas: Mapping[str, Any], device: str, root: Path) -> None:
 def unplayed(shas: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> List[str]:
     """Each planned cell whose recorded rows hold fewer pairs (completed + voided) than planned: a batch that was
     never recorded, which a re-run of ``drive`` plays (``[]`` = every planned batch has its row)."""
-    got: Dict[Tuple[Any, Any], int] = {}
-    for r in rows:
-        k = ((r.get("player") or {}).get("sha256"), (r.get("opponent") or {}).get("sha256"))
-        pr = r.get("pairs") or {}
-        got[k] = got.get(k, 0) + int(pr.get("n_pairs") or 0) + int(pr.get("voided") or 0)
-    pairs = int(shas["pairs"])
+    got, pairs = X73.pairs_on_record(rows), int(shas["pairs"])
     return [f"{rr} vs {cr}: {got.get((r, c), 0)} of {pairs} planned pairs hold a row"
             for r, rr in zip(shas["rows"], shas["row_runs"]) for c, cr in zip(shas["cols"], shas["col_runs"])
             if got.get((r, c), 0) < pairs]
@@ -212,34 +208,7 @@ def voided_cells(rows: Sequence[Mapping[str, Any]]) -> List[str]:
     """An INCONCLUSIVE reason for each cell with a voided pair or an aborted game on record. The play tool at the
     pin writes neither (module docstring), so such a row is not the registered cross's and is never read on its
     completed pairs (PREREG §16, Amendment 2, item 1)."""
-    acc: Dict[Tuple[str, str], List[int]] = {}
-    for r in rows:
-        nv = int((r.get("pairs") or {}).get("voided") or 0)
-        na = int((r.get("counts") or {}).get("aborted") or 0)
-        if nv or na:
-            a = acc.setdefault((str(r["player"]["id"]), str(r["opponent"]["id"])), [0, 0])
-            a[0], a[1] = a[0] + nv, a[1] + na
-    return [f"cell {p} vs {o}: {nv} voided pair(s) and {na} aborted game(s) on record; the play tool at the pin "
-            f"writes none, so the cell is not read (PREREG §16 item 1)" for (p, o), (nv, na) in sorted(acc.items())]
-
-
-def _note_hold(work: Path, short: Sequence[str], why: str, when: str) -> None:
-    p = work / HOLD_FILE
-    holds: List[Dict[str, Any]] = json.loads(p.read_text()) if p.is_file() else []
-    holds.append({"at": when, "why": why, "unplayed": list(short)})
-    p.write_text(json.dumps(holds, indent=1))
-
-
-def _accept_problem(work: Path) -> Optional[str]:
-    """Why ``--accept-incomplete`` is not taken in ``work`` (None when it is)."""
-    if (work / HOLD_FILE).is_file():
-        return None
-    return (f"--accept-incomplete is taken only after a `drive` in this work dir ended on a planned batch with no "
-            f"row ({work / HOLD_FILE} does not exist): run `drive` without it first")
-
-
-def _utc(now: Optional[_dt.datetime]) -> str:
-    return (now or _dt.datetime.now(_dt.timezone.utc)).isoformat(timespec="seconds")
+    return [X73.void_reason(v, "PREREG §16 item 1") for v in sorted(X73.voids_on_record(rows).values())]
 
 
 # ------------------------------------------------------------------------------------------------------ the read
@@ -264,19 +233,10 @@ def read(work: Path, root: Path, *, accept_incomplete: bool = False,
     probs = XC.row_problems(rows)
     if probs:
         raise CrossRefused(EXIT_ROWS, "; ".join(probs) + " (nothing was read)")
-    when = _utc(now)
-    short = unplayed(shas, rows)
-    if short and not (work / "read.json").is_file():
-        if not accept_incomplete:
-            _note_hold(work, short, "a read was asked for", when)
-            named = "; ".join(short[:3]) + (" ..." if len(short) > 3 else "")
-            raise CrossRefused(EXIT_HOLD, f"{len(short)} planned cell(s) have a batch with no row ({named}): nothing "
-                                          f"was read and the look is not spent. Re-run `drive` to play them "
-                                          f"(recorded batches are skipped); only if a re-run still cannot, "
-                                          f"`--accept-incomplete` reads the cross as it stands (INCONCLUSIVE)")
-        prob = _accept_problem(work)
-        if prob:
-            raise CrossRefused(EXIT_USAGE, prob)
+    when = X73.utc(now)
+    held = X73.incomplete_problem(work, unplayed(shas, rows), accept_incomplete, when)
+    if held:
+        raise CrossRefused(*held)
     cells = X.look_cells(root, shas["family"], shas["request"], PROTOCOL)
     m = X.matrix_from_cells(cells, shas["rows"], shas["cols"], min_pairs=pairs)
     reasons = list(m.inconclusive)
@@ -390,8 +350,8 @@ def drive(pin_dir: Path, work: Path, device: str, *, ledger_root: Optional[Path]
         if (work / "read.json").is_file():
             raise CrossRefused(EXIT_HOLD, f"{work / 'read.json'} exists: G-F's ONE look is spent (no top-up, no "
                                           f"replay); `read` re-derives it from the ledger without a game")
-        if accept_incomplete and _accept_problem(work):
-            raise CrossRefused(EXIT_USAGE, str(_accept_problem(work)))
+        if accept_incomplete and X73.accept_problem(work):
+            raise CrossRefused(EXIT_USAGE, str(X73.accept_problem(work)))
         probs = _pin_problems(Path(pin_dir), run)
         if probs:
             raise CrossRefused(EXIT_HOLD, "; ".join(probs))
@@ -425,7 +385,7 @@ def drive(pin_dir: Path, work: Path, device: str, *, ledger_root: Optional[Path]
         if played.returncode != 0 and not accept_incomplete:
             short = unplayed(shas, request_rows(root, shas["family"], shas["request"]))
             if short:
-                _note_hold(work, short, f"play-many exited {played.returncode}", _utc(None))
+                X73.note_hold(work, short, f"play-many exited {played.returncode}", X73.utc())
             raise CrossRefused(EXIT_PLAY, f"play-many exited {played.returncode} (see {log}); re-run to resume")
         if played.returncode != 0:
             say(f"[a3p gf] play-many exited {played.returncode} again (see {log}); --accept-incomplete: reading the "

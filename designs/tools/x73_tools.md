@@ -38,7 +38,7 @@ python -m main.x73.cross drive --reported --pin-dir P --work-dir <W2> --guards-d
 | `forks parents` / `verify` / `argv` | 0 done; 3 refused (a marker missing or malformed, a parent whose final no longer hashes to its marker, a fork whose record is not the registered one) |
 | `floor read` | 0 every named fork read, no swap fork under the floor; **10 FIRED**; 5 NOT-READY (the mark is not on disk yet, or fewer than 20 own points lie before it: a HOLD at that mark); 3 refused (a parent that does not verify, a fork step that is not the parent's); 2 usage |
 | `guards fork` | 0 no guard is VOID; **3 a VOID (a HOLD)**, also when the parent no longer verifies; 2 usage (the launcher log or the dry run is missing: a missing chain record is never a pass) |
-| `cross drive` | X70's driver's: 0 read; 2 usage; 3 the plan or the family registration refused; 4 play failed (re-run resumes); 5 HOLD (the pin checkout does not verify, a file does not load at the pin, the work dir already holds its ONE read, the reported cross before the deciding one); 6 `INCONCLUSIVE` (a cell missing, not OK, or not exactly its pairs: the frozen rule answers `INCONCLUSIVE`); 7 the rows name another venue, pin or seed |
+| `cross drive` | X70's driver's: 0 read; 2 usage (also `--accept-incomplete` before any hold); 3 the plan or the family registration refused; 4 play failed (re-run resumes); 5 HOLD (the pin checkout does not verify, a file does not load at the pin, the work dir already holds its ONE read, the reported cross before the deciding one, **or a planned batch has no row: re-run to resume, nothing was read**); 6 `INCONCLUSIVE` (a cell not OK, over its pairs or with a voided pair; with `--accept-incomplete`, a cell missing or short: the frozen rule answers `INCONCLUSIVE`); 7 the rows name another venue, pin or seed |
 | `cross load-check` | 0 every file loads; 5 a file does not load (a HOLD); 3 a fork or parent does not verify |
 
 ## Rules a caller must know
@@ -58,14 +58,33 @@ python -m main.x73.cross drive --reported --pin-dir P --work-dir <W2> --guards-d
   NO run bound, because the first batch compiles the eval graphs cold (BOUNDARY-1's 720 s bound killed exactly
   that); never put a `timeout` around it. The driver gives the play a `TORCHINDUCTOR_CACHE_DIR` of its own
   (`<work dir>/inductor_cache`) unless the caller exported one.
+- **A planned batch with no row is a HOLD, never a read (the ONE look).** `main.h2h play-many` can exit 0 with a
+  batch unrecorded: it drops a batch whose ledger claim was voided while it played. §5.1 reads a cell "after the
+  driver's resume", so while a planned cell's rows hold fewer pairs than planned, `cross drive` and `cross read`
+  exit 5, write only `<work dir>/incomplete_hold.json`, and leave the look unspent: run `drive` again in the same
+  work dir (recorded batches are skipped). If a re-run still cannot complete the cross, `--accept-incomplete`
+  reads it as it stands (`INCONCLUSIVE`, the look spent): it is refused (exit 2) in a work dir with no earlier
+  hold, and `drive` plays once more before it reads. An exit 4 that left a batch unrecorded writes the hold file
+  too. Both crosses and a rehearsal hold this way. The guard is shared with `main.a3p.gf` (one implementation).
+- **The window chain needs no change for it:** it HOLDs on any `drive` exit other than 0 or 6 and retries nothing,
+  so a dropped batch now stops the chain with nothing read, where it used to end as a spent `INCONCLUSIVE` look.
+  The resume is a person's or the orchestrator's `drive` in the same work dir, under the lease. The chain runs
+  main's `main.x73`, so the GO commit must carry this guard (`git log -S incomplete_hold -- src/main/x73`).
+- **A row with a voided pair or an aborted game makes its cell `ok: false`,** whatever its completed count. The
+  play tool at `15136b61` writes neither: its `src/main/h2h` differs from the A3′ play pin `333a73dd`'s in one test
+  file only, and at that pin a batch with a game missing was executed to record nothing and replay whole (the A3
+  PREREG's §16.1). So a cell holds a multiple of 500 completed pairs, and a voided pair inside the plan already
+  leaves it short of 16,000 (§5.1's own `INCONCLUSIVE`). The rule adds only a row no registered play can write,
+  beside 16,000 completed pairs: §5.1 names no such row, and the build reads it the conservative way.
 - **The load step runs first**, on the CPU, on the pin's own loader: a final the pin cannot load is a HOLD before
   a family is registered. `load-check` runs it alone, so the first swap final (a config with the magnet on and a
   sidecar beside it, which no banked file at this pin has) can be tried hours before the cross.
 - **The floor's marks start at the parent final's own step** (300,029,717 for `rb_b1c_s5101`), not at the leg
   level; the fork's lineage record must name that step. Only swap forks are compared; an unchanged fork is read
   and reported with `judged: false`. The floor and its comparison are `x73_rule.py floor`'s, run from the file.
-- **`d.json` always holds one entry a parent.** A cell that is missing, not OK or not exactly 16,000 pairs has
-  `ok: false`; a reason that is not one cell's (a cell outside the plan) sets every `ok` false.
+- **`d.json`, once written, always holds one entry a parent.** A cell that is missing, not OK, not exactly 16,000
+  pairs or carrying a voided pair has `ok: false`; a reason that is not one cell's (a cell outside the plan) sets
+  every `ok` false. A hold writes no `d.json`.
 - **The reported cross's request name `x73_fork_vs_parent` is this tool's:** the registration names only its
   family. Its interval is game noise only: z(0.95) × sqrt(2 × cell variance / 3), ±1.06 pp at 2,000 pairs.
 - **A rehearsal is never a result.** `cross drive --rehearsal-pairs N` needs no guard records, has its own family
@@ -84,6 +103,11 @@ python -m main.x73.cross drive --reported --pin-dir P --work-dir <W2> --guards-d
   parsers on `rb_b1c_s5101`'s 300M leg at the X73 pin (finished, pin, lever, dose PASS). The floor reader on that
   X72 fork: its END statistic equals X72's own recorded one to the last digit. The paired cross and the reported
   cross end to end at two pairs a cell on the CPU at the play pin, on stand-in forks built from real checkpoints.
+- **The hold on a batch with no row is tested with a recorded runner only** (`cross_test.py`: a play that exits 0
+  with a cell unrecorded holds, the re-run plays it and reads). **UNVERIFIED:** a real claim voided in mid-batch
+  at the pin (by reading `play_planned` at `15136b61`: `ClaimVoidedError` is caught, the batch is dropped and the
+  exit stays 0), and that the pin's tool never voids a pair, which was executed at `333a73dd` and carries to
+  `15136b61` by the identity of `src/main/h2h`'s non-test files (`git diff 333a73dd 15136b61 -- src/main/h2h`).
 - **UNVERIFIED:** any cross on `cuda` (no lease was held), so the cold compile's length and the 16,000-pair cell's
   wall time are not measured; a REAL swap final loading at the pin (the load step is what checks it); every guard
   on a real X73 fork (none exists: a false refusal is a HOLD, never a wrong read); that `15136b61` prints the
