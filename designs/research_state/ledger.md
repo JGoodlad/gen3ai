@@ -33308,3 +33308,32 @@ this entry made. The floor's and K9(b)'s records were not re-read either (cited 
 View: `STATUS.md` (§2 row "GPU", §3 item 1).
 
 Tag: **READ · X72 round 1 cross (PREREG §5, §6) · 3 lineages at 320M vs their own 300M finals · 9 cells × 4,000 pairs, 72,000 games, fixed-finals 90 % · D +2.00 pp [+1.69, +2.31] `GAIN` ⇒ CONTINUE to round 2 · lineages as a sample [+1.32, +2.68], reported · a stop-rule step, not a verdict**
+### 2026-12-01 · AMENDMENT · **X35-A3 PREREG Amendment 2 (blind: before any A3′ training step, game or read): two orchestrator rulings on how §15 (A3′) is read, no number moved — G-F reads a cell at exactly 1,000 completed pairs because the play tool at `333a73dd` never voids a pair (executed), so the exact count is §15.6's "missing or > 25 % unfinished"; a row with a voided pair is INCONCLUSIVE; "a `near_boundary` end on E′" is either end**
+
+**Why.** The read-side build of §15.12 items 3 and 4 (2026-12-01) raised two readings of §15.6's `INCONCLUSIVE`
+row. A full registration changes only by a dated amendment written before the read, so the orchestrator's rulings
+are recorded as §16.
+
+**What was ruled** (`measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md` §16, appended; §1–§15 unedited).
+- **G-F's pair count (§16.1).** `main.h2h play-many` at the play pin never voids a pair: with one game removed
+  from a batch's log it exits 1 and records no row, and the re-run replays the batch whole at the same seed; a
+  250-turn game is a DRAW; none of the archive's 4,727 head-to-head rows holds a voided pair or an aborted game.
+  With batches of 500 a cell holds 0, 500 or 1,000 completed pairs, so the build's exact count and §15.6's words
+  give the same class in every reachable state. The exact count and the 1.25 pp² floor stand. A row with a voided
+  pair cannot come from the registered tool; if one appears, G-F is `INCONCLUSIVE`.
+- **E′'s `near_boundary` (§16.2).** Either end: a lower end within 0.05 pp of 0 beside a clear `NO-FALL` gives
+  `INCONCLUSIVE` (the rule file as built). The less conservative reading is declined.
+
+**Built with it** (`src/main/a3p/gf.py`; no rule changed): a cell with a voided pair on record is `INCONCLUSIVE`;
+a planned batch with no row is a HOLD that a re-run of the driver plays, and a read with a missing cell is written
+only by `--accept-incomplete` after an earlier hold (a batch dropped by a voided ledger claim could otherwise have
+spent the one look). **FINDING:** `main.x72.cross` and `main.x73.cross` read straight after a play that exits 0
+and have the same exposure; not changed here. **The GO marker for A3′ must name this amendment's commit**
+(§15.13 item 2); none existed on 2026-12-01. The kit's stage gate still allows the nine items.
+
+**Record:** `measurements/x35_a3_main_exploiters_2026-11-16/` (`PREREG.md` §16; `a3prime/`:
+`gf_void_check_2026-12-01.txt`, `gf_void_check.py`, `kit_checks_a3p_amendment2.txt`,
+`BUILD_NOTE_READ_2026-12-01.md`).
+View: `../tools/a3p_tools.md`.
+
+Tag: **AMENDMENT · X35-A3 Amendment 2 · two rulings on reading §15, no number moved · G-F exact 1,000 pairs = §15.6's row (play-many never voids a pair, executed) · a voided-pair row INCONCLUSIVE · E′ near_boundary = either end · blind · not launched**

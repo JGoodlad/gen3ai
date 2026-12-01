@@ -24,10 +24,26 @@ final can be tried hours before the cross (§15.11 leaves "``333a73dd`` loads an
 **The read** (:func:`read`) writes ``<work dir>/gf.json`` ALWAYS, ``cells.json`` and ``read.json``. ``gf.json`` is
 the verdict's second input (``python -m main.a3p.decide <eprime.json> <gf.json>``):
 
-* every cell present, ``OK`` and holding EXACTLY 1,000 completed pairs: ``h_pp`` is the 3 x 8 and ``stat`` is the
-  rule's own ``guard_f`` on it (FAIL / HOLDS at 95 %, D and the 90 % interval), RUN from the rule file; exit 0;
+* every cell present, ``OK``, holding EXACTLY 1,000 completed pairs and no voided pair: ``h_pp`` is the 3 x 8 and
+  ``stat`` is the rule's own ``guard_f`` on it (FAIL / HOLDS at 95 %, D and the 90 % interval), RUN from the rule
+  file; exit 0;
 * otherwise ``INCONCLUSIVE`` (exit 6): ``h_pp`` is ``[]`` and ``inconclusive`` lists every reason (a missing cell,
-  a non-OK cell, a duplicate, fewer OR more than 1,000 pairs). The rule answers a missing G-F with ``INCONCLUSIVE``.
+  a non-OK cell, a duplicate, fewer OR more than 1,000 pairs, a row with a voided pair or an aborted game). The
+  rule answers a missing G-F with ``INCONCLUSIVE``.
+
+**Why exactly 1,000 is §15.6's row (PREREG §16, Amendment 2, item 1).** The play tool at the pin never voids a
+pair: a 250-turn game is a DRAW, and a batch with a game missing is an error that records nothing and is replayed
+whole at the same seed (executed 2026-12-01). So a cell holds 0, 500 or 1,000 completed pairs, and "missing" or
+"> 25 % unfinished" is exactly "not 1,000". A row that carries a voided pair cannot come from the registered tool:
+G-F is ``INCONCLUSIVE`` (:func:`voided_cells`), never read on its completed pairs.
+
+**A cell with a batch still to play is a HOLD, not a read** (:func:`unplayed`). While a planned
+cell's rows hold fewer pairs than planned and no read exists, :func:`read` writes NOTHING but ``incomplete_hold.json``
+and raises exit 5: the look is not spent, and a re-run of ``drive`` plays the missing batches (``main.h2h`` skips the
+recorded ones) and then reads. ``--accept-incomplete`` (``drive`` and ``read``) reads the cross as it stands,
+``INCONCLUSIVE`` by §15.6's "a cell missing": it is taken ONLY in a work dir whose earlier ``drive`` already ended
+on missing batches (``incomplete_hold.json`` exists; exit 2 otherwise), and ``drive`` still plays first, so a read
+with a missing cell is written only after a re-run could not complete it. Never a silent read.
 
 **REFUSED, nothing read, nothing written (exit 7; a HOLD, the look is not spent):** the request's rows name more
 than one device / backend (one venue for the whole cross, §15.5), a commit other than the play pin, or a schedule
@@ -39,13 +55,14 @@ matches its ``shas.json`` (a file moved) exits 5 too.
 
     python -m main.a3p.gf plan --work-dir W                          # the cells file only, nothing played
     python -m main.a3p.gf load-check --pin-dir <checkout at the play pin> [--seed 3501 ...]
-    python -m main.a3p.gf drive --pin-dir <checkout at the play pin> --work-dir W --device cuda
+    python -m main.a3p.gf drive --pin-dir <checkout at the play pin> --work-dir W --device cuda [--accept-incomplete]
     python -m main.a3p.gf venue-check --work-dir W --device cuda
     python -m main.a3p.gf read --work-dir W                          # re-derive the read from the ledger (no game)
 
 ``drive``'s exit codes are X70's driver's: 0 read, 2 usage, 3 the plan or the family registration refused, 4 play
 failed (re-run to resume), 5 HOLD (the pin checkout does not verify; a file does not load at the pin; the work dir
-is finished or another cross's), 6 INCONCLUSIVE, 7 REFUSED rows (above). On ``cuda`` the caller holds the GPU lease
+is finished or another cross's; a planned batch has no row: re-run to resume), 6 INCONCLUSIVE, 7 REFUSED rows
+(above). On ``cuda`` the caller holds the GPU lease
 (its token in the environment): the play runs under ``scripts/ops/gpu_lock.sh`` and ``mem_cap.sh 32`` with NO run
 bound (the first batch compiles the eval graphs cold) and a ``TORCHINDUCTOR_CACHE_DIR`` of its own (the caller's,
 else ``<work dir>/inductor_cache``). On ``cpu`` at nice 19 on the agent cores under ``mem_cap.sh 24`` with three
@@ -90,6 +107,8 @@ REHEARSAL_RULE = "a rehearsal of main.a3p.gf's tool path: no registered read, no
 VENUES = XC.VENUES
 CrossRefused = XC.CrossRefused
 EXIT_OK, EXIT_USAGE, EXIT_REFUSED, EXIT_PLAY, EXIT_HOLD, EXIT_INCONCLUSIVE, EXIT_ROWS = 0, 2, 3, 4, 5, 6, 7
+#: written in the work dir each time a drive or a read ends on a planned batch with no row (module docstring)
+HOLD_FILE = "incomplete_hold.json"
 
 
 # ------------------------------------------------------------------------------------------------------- the plan
@@ -174,11 +193,62 @@ def venue_check(shas: Mapping[str, Any], device: str, root: Path) -> None:
         raise CrossRefused(EXIT_ROWS, "; ".join(probs))
 
 
+# ------------------------------------------------------------------------------------- what a re-run can still play
+def unplayed(shas: Mapping[str, Any], rows: Sequence[Mapping[str, Any]]) -> List[str]:
+    """Each planned cell whose recorded rows hold fewer pairs (completed + voided) than planned: a batch that was
+    never recorded, which a re-run of ``drive`` plays (``[]`` = every planned batch has its row)."""
+    got: Dict[Tuple[Any, Any], int] = {}
+    for r in rows:
+        k = ((r.get("player") or {}).get("sha256"), (r.get("opponent") or {}).get("sha256"))
+        pr = r.get("pairs") or {}
+        got[k] = got.get(k, 0) + int(pr.get("n_pairs") or 0) + int(pr.get("voided") or 0)
+    pairs = int(shas["pairs"])
+    return [f"{rr} vs {cr}: {got.get((r, c), 0)} of {pairs} planned pairs hold a row"
+            for r, rr in zip(shas["rows"], shas["row_runs"]) for c, cr in zip(shas["cols"], shas["col_runs"])
+            if got.get((r, c), 0) < pairs]
+
+
+def voided_cells(rows: Sequence[Mapping[str, Any]]) -> List[str]:
+    """An INCONCLUSIVE reason for each cell with a voided pair or an aborted game on record. The play tool at the
+    pin writes neither (module docstring), so such a row is not the registered cross's and is never read on its
+    completed pairs (PREREG §16, Amendment 2, item 1)."""
+    acc: Dict[Tuple[str, str], List[int]] = {}
+    for r in rows:
+        nv = int((r.get("pairs") or {}).get("voided") or 0)
+        na = int((r.get("counts") or {}).get("aborted") or 0)
+        if nv or na:
+            a = acc.setdefault((str(r["player"]["id"]), str(r["opponent"]["id"])), [0, 0])
+            a[0], a[1] = a[0] + nv, a[1] + na
+    return [f"cell {p} vs {o}: {nv} voided pair(s) and {na} aborted game(s) on record; the play tool at the pin "
+            f"writes none, so the cell is not read (PREREG §16 item 1)" for (p, o), (nv, na) in sorted(acc.items())]
+
+
+def _note_hold(work: Path, short: Sequence[str], why: str, when: str) -> None:
+    p = work / HOLD_FILE
+    holds: List[Dict[str, Any]] = json.loads(p.read_text()) if p.is_file() else []
+    holds.append({"at": when, "why": why, "unplayed": list(short)})
+    p.write_text(json.dumps(holds, indent=1))
+
+
+def _accept_problem(work: Path) -> Optional[str]:
+    """Why ``--accept-incomplete`` is not taken in ``work`` (None when it is)."""
+    if (work / HOLD_FILE).is_file():
+        return None
+    return (f"--accept-incomplete is taken only after a `drive` in this work dir ended on a planned batch with no "
+            f"row ({work / HOLD_FILE} does not exist): run `drive` without it first")
+
+
+def _utc(now: Optional[_dt.datetime]) -> str:
+    return (now or _dt.datetime.now(_dt.timezone.utc)).isoformat(timespec="seconds")
+
+
 # ------------------------------------------------------------------------------------------------------ the read
-def read(work: Path, root: Path, *, now: Optional[_dt.datetime] = None) -> Dict[str, Any]:
+def read(work: Path, root: Path, *, accept_incomplete: bool = False,
+         now: Optional[_dt.datetime] = None) -> Dict[str, Any]:
     """Read the planned cross from the ledger and write ``cells.json``, ``gf.json``, ``read.json`` (module
     docstring). Returns the read record; :class:`CrossRefused` (exit 7) when the rows are not one registered
-    cross."""
+    cross, and (exit 5, only ``incomplete_hold.json`` written) while a planned batch has no row, no read exists
+    and ``accept_incomplete`` is off."""
     import main.h2h.cross as X
 
     shas = _shas(work)
@@ -194,13 +264,26 @@ def read(work: Path, root: Path, *, now: Optional[_dt.datetime] = None) -> Dict[
     probs = XC.row_problems(rows)
     if probs:
         raise CrossRefused(EXIT_ROWS, "; ".join(probs) + " (nothing was read)")
+    when = _utc(now)
+    short = unplayed(shas, rows)
+    if short and not (work / "read.json").is_file():
+        if not accept_incomplete:
+            _note_hold(work, short, "a read was asked for", when)
+            named = "; ".join(short[:3]) + (" ..." if len(short) > 3 else "")
+            raise CrossRefused(EXIT_HOLD, f"{len(short)} planned cell(s) have a batch with no row ({named}): nothing "
+                                          f"was read and the look is not spent. Re-run `drive` to play them "
+                                          f"(recorded batches are skipped); only if a re-run still cannot, "
+                                          f"`--accept-incomplete` reads the cross as it stands (INCONCLUSIVE)")
+        prob = _accept_problem(work)
+        if prob:
+            raise CrossRefused(EXIT_USAGE, prob)
     cells = X.look_cells(root, shas["family"], shas["request"], PROTOCOL)
     m = X.matrix_from_cells(cells, shas["rows"], shas["cols"], min_pairs=pairs)
     reasons = list(m.inconclusive)
     reasons += [f"cell {c['player']} vs {c['opponent']}: {c['n_pairs']} completed pairs > the registered {pairs}"
                 for c in m.cells if c["n_pairs"] > pairs]
+    reasons += voided_cells(rows)
     matrix = [list(r) for r in m.h] if m.h is not None and not reasons else []
-    when = (now or _dt.datetime.now(_dt.timezone.utc)).isoformat(timespec="seconds")
     gf: Dict[str, Any] = {
         "cross": shas["cross"], "h_pp": [] if reh else matrix, "pairs": pairs, "rows": shas["row_runs"],
         "cols": shas["col_runs"], "row_seeds": shas["row_seeds"], "col_seeds": shas["col_seeds"],
@@ -286,10 +369,12 @@ def _plan(models_dir: Optional[Path], rehearsal_pairs: Optional[int],
 
 
 def drive(pin_dir: Path, work: Path, device: str, *, ledger_root: Optional[Path] = None,
-          models_dir: Optional[Path] = None, rehearsal_pairs: Optional[int] = None,
+          models_dir: Optional[Path] = None, rehearsal_pairs: Optional[int] = None, accept_incomplete: bool = False,
           run: Callable[..., Any] = subprocess.run, py: Optional[str] = None, cpus: Optional[str] = None) -> int:
     """Plan, check the load at the pin, register the family, check the venue, play (or resume), read ONCE. Returns
-    the exit code (module docstring). ``run`` is ``subprocess.run`` (the tests pass a recorder)."""
+    the exit code (module docstring). A planned batch with no row after the play is a HOLD (exit 5, no read) that
+    a re-run resumes; ``accept_incomplete`` reads it instead, and only after an earlier drive here ended that way.
+    ``run`` is ``subprocess.run`` (the tests pass a recorder)."""
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
     log = work / "run.log"
@@ -305,6 +390,8 @@ def drive(pin_dir: Path, work: Path, device: str, *, ledger_root: Optional[Path]
         if (work / "read.json").is_file():
             raise CrossRefused(EXIT_HOLD, f"{work / 'read.json'} exists: G-F's ONE look is spent (no top-up, no "
                                           f"replay); `read` re-derives it from the ledger without a game")
+        if accept_incomplete and _accept_problem(work):
+            raise CrossRefused(EXIT_USAGE, str(_accept_problem(work)))
         probs = _pin_problems(Path(pin_dir), run)
         if probs:
             raise CrossRefused(EXIT_HOLD, "; ".join(probs))
@@ -335,9 +422,15 @@ def drive(pin_dir: Path, work: Path, device: str, *, ledger_root: Optional[Path]
         say("[a3p gf] play: " + " ".join(argv))
         with open(log, "a", encoding="utf-8") as lf:
             played = run(argv, cwd=str(pin_dir), env=env, stdout=lf, stderr=subprocess.STDOUT)
-        if played.returncode != 0:
+        if played.returncode != 0 and not accept_incomplete:
+            short = unplayed(shas, request_rows(root, shas["family"], shas["request"]))
+            if short:
+                _note_hold(work, short, f"play-many exited {played.returncode}", _utc(None))
             raise CrossRefused(EXIT_PLAY, f"play-many exited {played.returncode} (see {log}); re-run to resume")
-        rec = read(work, root)
+        if played.returncode != 0:
+            say(f"[a3p gf] play-many exited {played.returncode} again (see {log}); --accept-incomplete: reading the "
+                f"cross as it stands")
+        rec = read(work, root, accept_incomplete=accept_incomplete)
     except CrossRefused as exc:
         say(f"[a3p gf] {'HOLD' if exc.code == EXIT_HOLD else 'REFUSED'} (exit {exc.code}): {exc}")
         return exc.code
@@ -372,9 +465,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     v = sub.add_parser("venue-check", help="exit 7 if the request already holds rows of another venue / pin / seed")
     common(v, False)
     v.add_argument("--device", required=True, choices=sorted(VENUES))
-    common(sub.add_parser("read", help="re-derive the read from the ledger (no game)"), False)
+    accept = ("read a cross whose planned batches are not all recorded as it stands (INCONCLUSIVE, the look spent); "
+              "taken only after a drive in this work dir ended on a missing batch")
+    rd = sub.add_parser("read", help="re-derive the read from the ledger (no game)")
+    common(rd, False)
+    rd.add_argument("--accept-incomplete", action="store_true", help=accept)
     d = sub.add_parser("drive", help="plan, load at the pin, register, check the venue, play or resume, read ONCE")
     common(d, True)
+    d.add_argument("--accept-incomplete", action="store_true", help=accept)
     d.add_argument("--pin-dir", required=True, help="a checkout at the play pin with clean src/ and data/")
     d.add_argument("--device", required=True, choices=sorted(VENUES))
     lc = sub.add_parser("load-check", help="the load step alone: the named forks' finals and the eight C0 finals "
@@ -404,7 +502,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         work = Path(a.work_dir)
         if a.cmd == "drive":
             return drive(Path(a.pin_dir), work, a.device, ledger_root=opt("ledger_root"),
-                         models_dir=opt("models_dir"), rehearsal_pairs=a.rehearsal_pairs)
+                         models_dir=opt("models_dir"), rehearsal_pairs=a.rehearsal_pairs,
+                         accept_incomplete=a.accept_incomplete)
         if a.cmd == "plan":
             cells, shas = _plan(opt("models_dir"), a.rehearsal_pairs)
             XC.write_plan(work, cells, shas)
@@ -416,7 +515,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             venue_check(_shas(work), a.device, root)
             print(f"venue OK: nothing recorded for this request off '{a.device}'")
             return EXIT_OK
-        return _report(read(work, root))
+        return _report(read(work, root, accept_incomplete=a.accept_incomplete))
     except CrossRefused as exc:
         print(f"REFUSED (exit {exc.code}): {exc}", file=sys.stderr)
         return exc.code

@@ -126,6 +126,8 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
    - **Built on CPU:** the kit arms and chain items (`b4437a9cb`, `71ef6f0de`) and the read side (`e6b91bddb`,
      `c40c881c4`, `2b7dbbc28`; `main.a3p`, [`tools/a3p_tools.md`](tools/a3p_tools.md)). UNVERIFIED: its cross G-F on
      the card, and a real A3′ final loading at the two play commits.
+   - **Amendment 2 (2026-12-01, §16), blind:** two rulings on how §15 is read, no number moved. A GO marker names
+     its commit.
    - **Blockers:** its window chain (the Training session's, after X73's; not built), and disk.
 
 **Disk:** 125.7 GiB free at the 12-01 check, against the ≈ 36.5 / 44.0 GiB that X72's rounds 3 and 4

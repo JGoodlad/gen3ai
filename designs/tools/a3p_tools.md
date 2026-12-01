@@ -3,7 +3,8 @@
 A3′ (three P\* + 20M forks against nine banked exploiters, decided by the change in what a fresh responder LEARNS)
 is registered in §15 (Amendment 1) of
 [`../research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md`](../research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md);
-its §15.12 items 3 and 4 list the read's pieces as owed. This page is the map of the ones that now exist: the rule
+its §15.12 items 3 and 4 list the read's pieces as owed, and its §16 (Amendment 2) holds two rulings on how §15 is
+read. This page is the map of the ones that now exist: the rule
 file beside the PREREG and `src/main/a3p/`. The launch side (the kit arms, the chain items) is `main.x35.a3p`. Each
 module's docstring is the detail of record (what it refuses, every file it writes). **None of them changes a number,
 a class or a rule of the registration.** The statistic and the classes live in ONE place, the rule file: no module
@@ -46,7 +47,8 @@ python -m main.a3p.decide W1/eprime.json W2/gf.json --out <verdict.json> \
 | `a3p_rule.py self-check` | 0 OK; 1 a mismatch |
 | `eprime drive` | X71's driver's: 0 the read is written and every unit is readable (or a lane's share is banked, or a rehearsal ended); 2 usage; 3 refused (a file or record is not the registered one; the player refused); 4 a cell's play failed (re-run resumes); 5 HOLD (the play checkout, the work dir, a lock: a lane still playing); 6 the read is written with an unreadable unit (the rule answers `INCONCLUSIVE`); 8 a cell ran past its bound or banked nothing |
 | `eprime plan` | 0 the plan is printed; 3 refused; 2 usage |
-| `gf drive` | X70's driver's: 0 read; 2 usage; 3 the plan or the family registration refused; 4 play failed (re-run resumes); 5 HOLD (the pin checkout does not verify, a file does not load at the pin, the work dir already holds its ONE read); 6 `INCONCLUSIVE` (a cell missing, not OK, or not exactly 1,000 pairs: `gf.json` carries an empty matrix); 7 the rows name another venue, pin or seed |
+| `gf drive` | X70's driver's: 0 read; 2 usage (also `--accept-incomplete` before any hold); 3 the plan or the family registration refused; 4 play failed (re-run resumes); 5 HOLD (the pin checkout does not verify, a file does not load at the pin, the work dir already holds its ONE read, **or a planned batch has no row: re-run to resume, nothing was read**); 6 `INCONCLUSIVE` (a cell not OK, over 1,000 pairs or with a voided pair; with `--accept-incomplete`, a cell missing or short: `gf.json` carries an empty matrix); 7 the rows name another venue, pin or seed |
+| `gf read` | `drive`'s 0, 2, 5, 6 and 7 for the read alone |
 | `gf load-check` | 0 every file loads; 5 a file does not load (a HOLD); 3 a fork or a C0 final does not verify |
 
 ## Rules a caller must know
@@ -81,6 +83,11 @@ python -m main.a3p.decide W1/eprime.json W2/gf.json --out <verdict.json> \
   the whole cross (§15.5): a cross started on one device is refused on the other.
 - **Both drivers write their read once.** A second `drive` on a finished work dir plays nothing; `gf read`
   re-derives G-F from the ledger without a game.
+- **G-F never reads a cross with a batch still to play.** While a planned cell's rows hold fewer pairs than
+  planned, `gf drive` and `gf read` exit 5, write only `incomplete_hold.json`, and leave the look unspent: run
+  `drive` again (recorded batches are skipped). If a re-run still cannot complete the cross, `--accept-incomplete`
+  reads it as it stands (`INCONCLUSIVE`, §15.6's "a cell missing"). The flag is refused (exit 2) in a work dir with
+  no earlier hold, and `drive` plays once more before it reads.
 - **A rehearsal is never a result.** `eprime drive --rehearsal-games N` writes counts to `rehearsal.json` and no
   `eprime.json` (and does not reuse X71's cell); `gf drive --rehearsal-pairs N` has its own family and request and
   writes `gf.json` with an EMPTY `h_pp`, which the rule answers `INCONCLUSIVE`. The rule also answers
@@ -96,9 +103,15 @@ and in the build note beside the PREREG (`a3prime/BUILD_NOTE_READ_2026-12-01.md`
 1. the variance floor is the constant 0.9375 pp², not 2500 / finished of each cell;
 2. a cell whose `attempted` is not the registered count is `INCONCLUSIVE`;
 3. a `near_boundary` end on E′ means EITHER end (a lower end within 0.05 pp of 0 leaves the label undecided);
+   **ruled so by the orchestrator, PREREG §16.2**;
 4. a missing G-F and a control that did not respond are `INCONCLUSIVE` whatever E′ reads; a G-F that FAILs beside
    a `NO-FALL` is reported and does not change the class;
 5. the REPORTED E_raw and Δk0 are floored at their own cell's binomial variance (2500 / 4000 and 2500 / 8000).
+
+**G-F reads a cell only at exactly 1,000 completed pairs with no voided pair** (ruled, PREREG §16.1). The play
+tool at the pin never voids a pair (a failed batch records nothing and is replayed whole; a 250-turn game is a
+DRAW), so a cell holds 0, 500 or 1,000 pairs and the exact count is §15.6's "missing or > 25 % unfinished". A row
+with a voided pair cannot come from the registered tool and makes G-F `INCONCLUSIVE`.
 
 ## Verified by execution, and not
 
@@ -112,8 +125,11 @@ and in the build note beside the PREREG (`a3prime/BUILD_NOTE_READ_2026-12-01.md`
   alone on one stand-in final. G-F end to end on the CPU at `333a73dd`: `load-check` on nine files, then the
   driver's load step on eleven, 24 cells × 2 pairs into a scratch ledger, a rehearsal `gf.json` with an empty
   `h_pp`, and a second `drive` that HOLDs (exit 5). The fork record guard refused the stand-ins as first built (a
-  recorded `f4b25238` pin).
-- **UNVERIFIED:** G-F on `cuda` (no lease was held), so the cold compile's length and the cross's wall time are not
+  recorded `f4b25238` pin). The play tool at `333a73dd` with one game removed from a batch's log: exit 1, no row
+  for the batch, and the re-run replays it whole at the same seed (`a3prime/gf_void_check_2026-12-01.txt`).
+- **UNVERIFIED:** a ledger claim voided while its batch plays (read at the pin, not executed: `play-many` drops the
+  batch and exits 0, which the HOLD on a planned batch with no row is for; the HOLD itself is tested with a
+  recorded runner); G-F on `cuda` (no lease was held), so the cold compile's length and the cross's wall time are not
   measured; a REAL A3′ final loading at `62c4fe05` or `333a73dd` (the two load steps above check it); every record
   guard on a real A3′ fork or responder (none exists: a false refusal is a HOLD, never a wrong read); the
   three-lane wall time of the 64,000 games.
