@@ -39,7 +39,7 @@ weight is valued but CPU-side and lower priority (§3).
 (`gen3_peer_showdown_pack_v1`, `b0441623e`): before it, Kakuna's forum72 Gyarados played Frustration at base power 1
 (about 1 team in 72), so new forum72, away and pool Kakuna reads are their own regime and an import of banked rows
 refuses. The front end now plays the validator's re-pack, which changes only Foul Play's Hidden Power sets, so Foul
-Play reads of the pool are their own regime too (`gen3_frontend_validated_pack_v1`, `951508922`). Foul Play on
+Play reads of the pool are their own regime too (`gen3_frontend_validated_pack_v1`, pin 951508922). Foul Play on
 `away` cannot run (19 of its 21 team files are refused; `48eeb0b70`); every Foul Play cell so far drew a `home` set.
 OUR side has its own split. Before `d8d674b99`, our packer also played Frustration at base power 1. That covers P\*'s,
 X26c's and every X35 arm's training (0.13–0.38 % of team draws), and our side's forum72 `sft431` in pre-fix reads.
@@ -181,8 +181,8 @@ its GO.
   the +9.0 pp the power table assumed from R0, so the +5 pp bar is most of the control's own gap; four responder
   pairs cannot show their spread is zero; C0's and X67's targets trained at another pin than the swap's and X70's.
   It says nothing about strength (no head-to-head, no Kakuna game).
-- **X72, the swap forks carried toward their plateau, then read on unfamiliar teams: REGISTERED 2026-11-25, NOT
-  LAUNCHED** ([`research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md`](research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md); full tier;
+- **X72, the swap forks carried toward their plateau, then read on unfamiliar teams: REGISTERED 2026-11-25; ROUND 1
+  RUNNING** ([`research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md`](research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md); full tier;
   the card's next item after Segment B by the orchestrator's ruling of 2026-11-25). The question: do the three
   banked swap finals (P\* + 20M with the entropy bonus off and the trailing magnet at 0.05) keep gaining when
   trained further, and do the networks they end at beat the eight C0 finals against Kakuna on unfamiliar teams?
@@ -198,11 +198,10 @@ its GO.
   candidate; the baseline and the production recipe change only by the orchestrator's proposal and the owner's
   decision. **Price:** ≤ 55.4 GPU-h (12.75 a round, measured on the swap forks; ≈ 17 if round 1 shows no gain);
   the Kakuna read is 350 lane-h at the registered rate, ≈ 50 h of wall at the 11-18 read's realised rate.
-  **Before it can launch:** the orchestrator's GO; the window chain is not built (the tools it calls are: the
-  archive copy, the round cross, the entropy-floor reader and the probe's reader, `main.x72`, mapped in
-  [`tools/x72_tools.md`](tools/x72_tools.md); the cross on `cuda` is unverified until a lease runs it); and on
-  44.0 GiB free, rounds 3 and 4 need ≈ 36.5 / 44.0 GiB at their start, so a disk HOLD there is the owner's to
-  resolve.
+  **Running:** its GPU window started 2026-11-30 at about 15:54 PST under `GO_X72`. Round 1's lineage 7341
+  (`rb_x72_swapplat_s7341`, 300M to 320M) COMPLETED at 20:53 with K9(b) PASS and the entropy floor NOT-FIRED;
+  lineage 7342 is training. The Amendment 2 Kakuna pre-play resumed at 23:57, after the BOUNDARY-1 item 4 read.
+  Rounds 3 and 4 need ≈ 36.5 / 44.0 GiB at their start on 44.0 GiB free: a disk HOLD there is the owner's to resolve.
 - **X73 (ENT-STACK), the swap on Segment B's three plateau candidates, paired by parent: REGISTERED 2026-11-28,
   NOT LAUNCHED** ([`research_state/measurements/ent_stack_2026-11-28/PREREG.md`](research_state/measurements/ent_stack_2026-11-28/PREREG.md);
   full tier; the card's item after X72). The question: does the swap lift from-scratch lineages that already train
