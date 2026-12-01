@@ -506,13 +506,14 @@ a stable opponent rides the *existing* pool-vs-heuristic split in the opponent s
   invert the BT win prob from the trainee's live rating + win rate (`R_opp = R_trainee −
   (400/ln10)·logit(wr)`, clamped ≈±676) — a rough single-edge estimate. Recorded as
   `eval/elo_vs_ext_<run>`; the opponent is NEVER a player in the fit itself (no ladder distortion).
-- **`best_model/` is self-contained.** Saving the best model copies the run's `model_config.json` AND
-  writes a `best_model.json` sidecar (`copy_run_config_to_best_model` + `write_best_model_sidecar`,
-  both called from both eval callbacks' best-save). `best_model.json` reuses
-  `snapshot.write_checkpoint_metadata` (the per-checkpoint sidecar code) so it carries the
-  `latest_eval` block **incl. the run's ELO** —
+- **`best_model/` is self-contained.** Saving the best model (`eval_collect.save_best_model`, one function for
+  both eval callbacks) copies the run's `model_config.json` AND writes `best_model.json` with THE per-checkpoint
+  sidecar writer (`run_io.checkpoint_sidecars`, handed in by `main.train.callbacks`): a periodic checkpoint's
+  fields (the LR, the cosine's `handoff_lr`, the hparam block with K and the step), so a fork from the best model
+  keeps the cosine and K, plus the `latest_eval` block **incl. the run's ELO** —
   `best_model/{best_model.zip,model_config.json,best_model.json}` co-located (arch gate + carried ELO,
-  no parent search). Backfilled for existing `models/*/best_model/` dirs.
+  no parent search). A `best_model.json` written at an older pin holds the LR, the epochs and the eval block only
+  (`designs/training/checkpoint_writes.md`).
 - **Per-opponent pinned teams (the league FOLD-BACK contract).** A SPECIALIST stable opponent —
   one whose run pinned `--trainee-team` — pilots **ITS OWN team** here, not the shared pool
   (otherwise a trapper exploiter folds back piloting random teams and the pressure it was trained

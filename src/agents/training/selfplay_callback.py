@@ -31,7 +31,7 @@ import shutil
 import subprocess
 import sys
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
     from agents.training.cycle_ledger import CycleLedger
@@ -53,8 +53,7 @@ from agents.training.eval_callback import (
     bot_mean,
     build_bot_eval_block,
     build_externals_block,
-    copy_run_config_to_best_model,
-    write_best_model_sidecar,
+    save_best_model,
     eval_opponent_names,
     external_aggregate,
     record_elo,
@@ -62,7 +61,6 @@ from agents.training.eval_callback import (
     record_per_opponent,
     merge_eval_results,
     persist_eval_snapshot,
-    store_best_model,
     checkpoint_at_step,
     prune_eval_traces,
     record_eval_selection,
@@ -130,6 +128,8 @@ class SelfPlayCallback(SprtPromotionMixin, SelfPlaySupplyMixin, _ForcedEvalMixin
         model_dir: Run directory (snapshot scratch under ``.eval_runs``, forensic traces,
             metadata.json). None disables eval (nowhere to snapshot/collect).
         best_model_save_path: directory to copy the best frozen snapshot into.
+        best_model_sidecars: THE per-checkpoint sidecar writer for ``best_model.json``
+            (`eval_collect.save_best_model`), handed in by the trainer; None stores the zip with no sidecar.
         promote_threshold: ``win_rate_vs_pool`` threshold to trigger promotion.
         self_play_temp: sampling temperature for the (stochastic) sentinel opponents —
             kept equal to the training opponents' ``--self-play-temp`` so eval sentinels
@@ -148,6 +148,7 @@ class SelfPlayCallback(SprtPromotionMixin, SelfPlaySupplyMixin, _ForcedEvalMixin
         *,
         model_dir: str | None = None,
         best_model_save_path: str | None = None,
+        best_model_sidecars: "Callable[[str], None] | None" = None,
         promote_threshold: float = 0.65,
         self_play_temp: float = 1.0,
         eval_sentinel_greedy: bool = False,
@@ -231,6 +232,7 @@ class SelfPlayCallback(SprtPromotionMixin, SelfPlaySupplyMixin, _ForcedEvalMixin
         self._floor_roster_count = int(floor_roster_count)
         self._model_dir = model_dir
         self.best_model_save_path = best_model_save_path
+        self.best_model_sidecars = best_model_sidecars
         self._promote_threshold = promote_threshold
         self._self_play_temp = self_play_temp
         # Eval the pool sentinels greedy (best-vs-best) instead of stochastic — removes the
@@ -1035,14 +1037,11 @@ class SelfPlayCallback(SprtPromotionMixin, SelfPlaySupplyMixin, _ForcedEvalMixin
             return
         self._best_aggregate_win_rate = aggregate
         if self.best_model_save_path is not None:
-            # The frozen snapshot IS the evaluated model — store it rather than re-saving the
-            # (now-advanced) live model: a hard link to the same-step checkpoint when byte-identical,
-            # else a copy (never written through a link).
-            dst = os.path.join(ensure_subdir(self._model_dir or os.path.dirname(self.best_model_save_path),
-                                             self.best_model_save_path), "best_model.zip")
-            how = store_best_model(self._model_dir, step, pending["snapshot"], dst)
-            copy_run_config_to_best_model(self._model_dir, self.best_model_save_path)  # model_config.json
-            write_best_model_sidecar(self._model_dir, dst, self.model)                 # best_model.json (+ELO)
+            # The frozen snapshot IS the evaluated model — store it rather than re-saving the live model: a
+            # hard link to the same-step checkpoint when byte-identical, else a copy (never written through a
+            # link). Its best_model.json (+ELO) is the checkpoint writer's (`save_best_model`).
+            dst, how = save_best_model(self._model_dir, self.best_model_save_path, step, pending["snapshot"],
+                                       getattr(self, "best_model_sidecars", None))
             print(f"[SELFPLAY EVAL] new best ({aggregate * 100:.1f}%) saved to {dst}{how}")
 
     def _cleanup(self, pending: dict, keep_logs: bool) -> None:

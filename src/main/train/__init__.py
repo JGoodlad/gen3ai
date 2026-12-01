@@ -11,6 +11,7 @@ re-exports every name that used to live in it, so no import path and no recorded
                         custom argparse pieces
     compile_flags.py    the `--compile-trainer` default resolvers
     checkpoint_state.py reading a checkpoint's saved arch; the by-NAME optimizer realign
+    resume_sidecar.py   the handoff LR and K a `--model` launch reads beside the zip it loads
     run_io.py           the run directory, latest.txt, the TB logger, the checkpoint callback
     lifecycle.py        grad checkpointing, the trainer compile, the round-trip smoke, signals
     config.py           phase 1 — desugar / `_resolve` / validate

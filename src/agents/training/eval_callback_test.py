@@ -69,24 +69,58 @@ def test_record_external_elos_prefers_recorded_over_ballpark():
     assert "eval/elo_vs_ext_fallback" not in tui          # no carried ELO + no trainee rating → skipped
 
 
-# ── write_best_model_sidecar (best_model.json, reusing the checkpoint-sidecar code) ──
+# ── save_best_model: the zip, the run config, then best_model.json from the writer it is handed ──
+# (the trainer hands it THE per-checkpoint writer; `main/train/final_model_sidecar_test.py` reads that file back)
 
-def test_write_best_model_sidecar_includes_elo(tmp_path):
-    from agents.training.eval_callback import write_best_model_sidecar
-    from agents.model.snapshot import record_eval_results, read_checkpoint_metadata
-    model_dir = str(tmp_path)
-    best = os.path.join(model_dir, "best_model")
-    os.makedirs(best)
-    record_eval_results(model_dir, step=100, metrics={"elo": 1888.0, "win_rate_vs_bots": 0.8})
-    best_zip = os.path.join(best, "best_model.zip")
-    open(best_zip, "w").close()
-    model = MagicMock(n_epochs=7)
-    model.policy.optimizer.param_groups = [{"lr": 1e-4}]
-    write_best_model_sidecar(model_dir, best_zip, model)
-    sidecar = read_checkpoint_metadata(best_zip)          # reads <best_zip − .zip>.json = best_model.json
-    assert os.path.exists(os.path.join(best, "best_model.json"))
-    assert sidecar["latest_eval"]["elo"] == pytest.approx(1888.0)
-    assert sidecar["lr"] == pytest.approx(1e-4) and sidecar["n_epochs"] == 7
+def _best_run(tmp_path):
+    run = tmp_path / "rb_run"
+    (run / ".eval_runs" / "step_100").mkdir(parents=True)
+    snapshot = run / ".eval_runs" / "step_100" / "snapshot.zip"
+    snapshot.write_bytes(b"weights at step 100")
+    (run / "model_config.json").write_text("{}")
+    return run, snapshot
+
+
+def test_save_best_model_writes_the_zip_the_config_then_the_sidecar_it_is_handed(tmp_path):
+    from agents.training.eval_collect import save_best_model
+    run, snapshot = _best_run(tmp_path)
+    seen = []
+
+    def sidecars(zip_path):
+        best = os.path.dirname(zip_path)
+        seen.append((os.path.relpath(zip_path, run), open(zip_path, "rb").read(),
+                     os.path.exists(os.path.join(best, "model_config.json"))))
+        open(os.path.join(best, "best_model.json"), "w").write('{"from": "the writer"}')
+
+    dst, how = save_best_model(str(run), str(run / "best_model"), 100, str(snapshot), sidecars)
+    assert dst == str(run / "best_model" / "best_model.zip") and how == ""
+    assert seen == [("best_model/best_model.zip", b"weights at step 100", True)], "the writer ran last, on the new zip"
+    assert json.load(open(run / "best_model" / "best_model.json")) == {"from": "the writer"}
+
+
+def test_a_new_best_is_never_left_beside_the_previous_bests_sidecar(tmp_path):
+    """FAILS ON REVERT of the removal: a save that stops between the zip and its sidecar (here the writer raises)
+    would leave the NEW weights beside the OLD best's handoff LR and K; a fork then reads them silently. With no
+    sidecar the fork refuses by name (`main.train.resume_sidecar`). A caller with no writer leaves none either."""
+    from agents.training.eval_collect import save_best_model
+    run, snapshot = _best_run(tmp_path)
+    sidecar = run / "best_model" / "best_model.json"
+    save_best_model(str(run), str(run / "best_model"), 100, str(snapshot),
+                    lambda z: sidecar.write_text('{"handoff_lr": 3e-4}'))
+    assert sidecar.exists()
+    snapshot.write_bytes(b"weights at step 200")
+
+    def failing(_zip):
+        raise RuntimeError("sidecar failed")
+
+    with pytest.raises(RuntimeError, match="sidecar failed"):
+        save_best_model(str(run), str(run / "best_model"), 200, str(snapshot), failing)
+    assert (run / "best_model" / "best_model.zip").read_bytes() == b"weights at step 200"
+    assert not sidecar.exists(), "the new best sits beside the previous best's sidecar"
+
+    sidecar.write_text('{"handoff_lr": 3e-4}')
+    save_best_model(str(run), str(run / "best_model"), 200, str(snapshot), None)
+    assert not sidecar.exists(), "a save with no writer kept the previous best's sidecar"
 
 
 # ── bot_mean ─────────────────────────────────────────────────────────────────

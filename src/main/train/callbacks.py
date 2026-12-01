@@ -13,7 +13,6 @@ import os
 import sys
 from typing import Any, List, Optional
 
-from agents.model.snapshot import read_checkpoint_metadata
 from agents.training.adaptive_lr_callback import AdaptivePPOCallback, TwoPhaseLRCallback
 from agents.model.critic_mode import CRITIC_DEFAULT, is_winprob
 from agents.training.eval_callback import PerOpponentEvalCallback, ForensicQuota
@@ -23,6 +22,7 @@ from agents.training.signal_callback import SignalMetricsCallback
 from agents.training.selfplay_callback import SelfPlayCallback
 from agents.training.lever_supply import starve_cycles_for
 from main.train.constants import checkpoint_interval_env_steps
+from main.train.resume_sidecar import read_resume_sidecar
 from main.train.run_io import DoseLogCallback, _HparamLogCallback, _TrackingCheckpointCallback
 
 
@@ -103,18 +103,13 @@ def build_callbacks(*, args, model_dir, annealing_mode, _pool,
               f"[--min-lr {args.min_lr:.2e}, --max-lr {_effective_max_lr:.2e}]")
         sys.exit(1)
 
-    # If resuming and the checkpoint has already crossed into the cosine phase,
-    # read the persisted handoff_lr so the new callback can pick up the same
-    # cosine starting point. None means "still in Phase 1, KL-driven."
+    # If resuming and the checkpoint has already crossed into the cosine phase, read the persisted handoff_lr so
+    # the new callback can pick up the same cosine starting point. None means "still in Phase 1, KL-driven", or a
+    # checkpoint with no sidecar: `model_build` refuses that one when the resume is past the cosine's start. The
+    # sidecar is the one beside the zip the loader LOADS (`main.train.resume_sidecar`), never `--model` as typed.
     resumed_handoff_lr: float | None = None
-    if annealing_mode and args.model and os.path.exists(args.model):
-        try:
-            _meta = read_checkpoint_metadata(args.model)
-            _h = _meta.get("handoff_lr")
-            if isinstance(_h, (int, float)):
-                resumed_handoff_lr = float(_h)
-        except Exception as e:
-            print(f"[TwoPhaseLR] WARNING: failed to read handoff_lr from {args.model}: {e}")
+    if annealing_mode and args.model:
+        resumed_handoff_lr = read_resume_sidecar(args.model).handoff_lr()
 
     if annealing_mode:
         lr_callback = TwoPhaseLRCallback(
@@ -175,15 +170,9 @@ def build_callbacks(*, args, model_dir, annealing_mode, _pool,
         from agents.training.adaptive_batch_callback import (
             AdaptiveBatchCallback, AdaptiveBatchController,
         )
-        _resumed_accum: int | None = None
-        if args.model and os.path.exists(args.model):
-            try:
-                _k = read_checkpoint_metadata(args.model).get("grad_accum_steps")
-                if isinstance(_k, int) and _k >= 1:
-                    _resumed_accum = int(_k)
-            except Exception as e:
-                print(f"[AdaptiveBatch] WARNING: failed to read grad_accum_steps from "
-                      f"{args.model}: {e} — starting from --grad-accum-steps instead.")
+        # A checkpoint whose sidecar cannot supply K REFUSES (`ResumeSidecarError`, FATAL_CONFIG): the typed
+        # `--grad-accum-steps` is the fresh-run seed, never a stand-in for the K the run reached.
+        _resumed_accum: int | None = read_resume_sidecar(args.model).grad_accum_steps() if args.model else None
         callbacks.append(AdaptiveBatchCallback(
             AdaptiveBatchController(
                 mode=args.adaptive_batch,
@@ -266,6 +255,8 @@ def build_callbacks(*, args, model_dir, annealing_mode, _pool,
             snapshot_ladder_games=args.snapshot_ladder_games,
             model_dir=model_dir,
             best_model_save_path=os.path.join(model_dir, "best_model"),
+            # best_model.json from THE per-checkpoint writer, on the checkpointer's own sources
+            best_model_sidecars=checkpoint_callback.record_best_model_sidecar,
             promote_threshold=_promote_threshold,
             self_play_temp=args.self_play_temp,
             # Greedy-vs-greedy pool eval (best-vs-best signal); default off keeps the live run's
@@ -321,6 +312,8 @@ def build_callbacks(*, args, model_dir, annealing_mode, _pool,
             eval_games=args.eval_games,
             eval_freq=args.eval_freq,
             best_model_save_path=os.path.join(model_dir, "best_model"),
+            # best_model.json from THE per-checkpoint writer, on the checkpointer's own sources
+            best_model_sidecars=checkpoint_callback.record_best_model_sidecar,
             eval_shard_games=args.eval_shard_games,
             forensic_quota=ForensicQuota(win=args.forensic_win_quota,
                                          loss=args.forensic_loss_quota,

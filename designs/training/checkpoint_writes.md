@@ -44,7 +44,7 @@ Every path that saves a resumable zip runs the same steps; an exception anywhere
    `model_config.json` and `metadata.json` (`save_model_snapshot`: the interrupted save and the final); then
    `sidecars`, the zip's own `<ckpt>.json` and `snapshot_history` entry. `sidecars` is a REQUIRED argument and every
    site passes the ONE writer, `run_io.checkpoint_sidecars`, which holds the only `record_checkpoint` call outside
-   `agents.model.snapshot` (§ "What a restart reads from the `<ckpt>.json`");
+   `agents.model.snapshot` (§ "What a restart or a fork reads from the `<ckpt>.json`");
 4. `latest.txt`, run-relative, LAST.
 
 Before step 1 the run dir must exist (§ "A run dir is never re-created"); `checkpoints/` under it is created on demand.
@@ -53,20 +53,57 @@ A failure after step 1 leaves a complete but unreferenced zip and the pointer on
 interrupted save that makes the GPU window HOLD on "no checkpoint saved by the pause" (it reads the pointer's target and
 its mtime), which is the loud outcome; before, a torn file passed.
 
-## What a restart reads from the `<ckpt>.json`
+## What a restart or a fork reads from the `<ckpt>.json`
 
-The zip does not restore two things a restart needs, so `main.train.callbacks` reads them from the sidecar of the
-checkpoint it resumes (`read_checkpoint_metadata(--model)`); a resume point with no sidecar reads neither, silently:
+The zip does not restore two things a `--model` launch needs, so the trainer reads them from the sidecar of the
+checkpoint it loads (`main.train.resume_sidecar`, the one reader: `main.train.callbacks` for K, `model_build` for a
+Phase-2 resume's handoff):
 
-- **`handoff_lr`**, the TwoPhaseLR cosine's start. Without it a Phase-2 resume takes the optimizer's current LR as
-  the start, so the cosine factor is applied to an LR that already carries it, and every later sidecar records the
+- **`handoff_lr`**, the TwoPhaseLR cosine's start. Without it a Phase-2 resume would take the optimizer's current LR
+  as the start, so the cosine factor is applied to an LR that already carries it, and every later sidecar records the
   wrong handoff.
-- **`grad_accum_steps`**, the adaptive-batch controller's K. Without it the resume runs the typed `--grad-accum-steps`.
+- **`grad_accum_steps`**, the adaptive-batch controller's K. Without it the resume would run the typed
+  `--grad-accum-steps`.
 
-So every save `latest.txt` may name carries it, from one writer: the periodic checkpoint, SIGUSR1's forced
-checkpoint, the interrupted save, the exit-6 leak stop's committed save and `final_model.zip`
-(`model_build.commit_final_model`, the one final save of the fresh and the resume path). Two of them did not until
-2026-12-01, both measured that day with the real trainer (`--debug`, CPU, a cosine from 3.00e-04, K moved 2 → 4):
+**The read is the sidecar beside the zip the loader LOADS.** `--model` may be a zip, a path without `.zip` or a run
+directory (its `final_model.zip`, else its `best_model.zip`); `checkpoint_state.require_checkpoint` is the one
+resolver, and the loader (`model_build`) and the reader both go through it. Until 2026-12-01 the read used `--model`
+as typed, so a directory looked for `<dir>.json` and found nothing (measured: the fork from a finished run's
+directory took 1.00e-06, the cosine's floor, as its start and K=2, where the fork from the same run's
+`final_model.zip` by name kept 3.00e-04 and K=4).
+
+**A field that is needed and that the sidecar cannot supply is a REFUSAL** (`ResumeSidecarError`, `FATAL_CONFIG`,
+one line naming the lever, the zip and the fix), never a fallback:
+
+- `--adaptive-batch` needs `grad_accum_steps`;
+- a cosine (`--anneal-lr-start-steps`) needs `handoff_lr` once the checkpoint's step has reached the cosine's start
+  (a checkpoint still in Phase 1 needs nothing). The checkpoint writer's sidecar with no `handoff_lr` says the save
+  was made before any handoff existed (a parent with no cosine, or a save between the crossing step and its
+  rollout's end), so the optimizer's LR is the cosine's start; a missing sidecar cannot say that.
+
+The check runs before the run dir exists (`resume_sidecar.enforce_for_launch`, beside the trainer's other
+pre-creation guards), so a refused fork leaves nothing behind. A sidecar is the checkpoint writer's when it holds the
+hparam block (`grad_accum_steps` is the witness). A launch with neither lever reads no sidecar and is not affected.
+
+So every save `latest.txt` may name carries the sidecar, from one writer (`run_io.checkpoint_sidecars`): the periodic
+checkpoint, SIGUSR1's forced checkpoint, the interrupted save, the exit-6 leak stop's committed save and
+`final_model.zip` (`model_build.commit_final_model`, the one final save of the fresh and the resume path). So does
+**the best model**: `best_model/best_model.json` is the same writer's (`eval_collect.save_best_model`, handed the
+checkpointer's own `record_best_model_sidecar` by `main.train.callbacks`), with the `latest_eval` block and ELO a
+stable-opponent consumer reads, and with no `snapshot_history` entry (the best model is a second name for an eval
+step's weights; `snapshot_history` is the dose record `main.dose` and `rules_n4_screen` average). The eval cycle
+blocks inside the callback call that froze the snapshot, so the live learner's fields are the snapshot's.
+
+**Zips with no sidecar, by design:** a pool snapshot (`snapshots/snapshot_<N>.zip`) and an eval snapshot
+(`eval_traces/step_<N>/snapshot.zip`). Their files are evicted, pruned, hard-linked, copied into a fork's pool and
+grown by code that moves ONE file, so a sidecar there is a second file every one of those paths must carry or leave
+stale, and a stale sidecar is worse than none. The reader's refusal covers them and every other zip with none (an
+older pin's final, a hand-copied zip), which a sidecar on two more writers would not. A fork from one of them with
+neither lever is an ordinary fork. (An eval snapshot forked in place is refused earlier for another reason: its
+directory holds no recipe record.)
+
+Measured 2026-12-01 with the real trainer (`--debug`, CPU, a cosine from 3.00e-04, K moved 2 → 4), each before its
+fix:
 
 - **The exit-6 leak stop's committed save** (a stop at step 6,146 of a 20,000-step run): the restart from the
   sidecar-less save took 2.63e-04 as the cosine start (LR 2.31e-04 where the run's cosine gives 2.63e-04) and K=2;
@@ -78,12 +115,22 @@ checkpoint, the interrupted save, the exit-6 leak stop's committed save and `fin
   extension from such a final (a 6,000-step run extended to 10,000) took the optimizer's 1.00e-06, the finished
   cosine's floor, as the cosine start, so it trained at 1.00e-06 flat, with K=2; the extension from the periodic
   checkpoint beside it, and from the final once it carried the sidecar, kept 3.00e-04 (LR 1.73e-04) and K=4.
-  **A run whose final was written at a pin before `commit_final_model` still has no `final_model.json`: fork or
-  extend it from its last periodic checkpoint**, which carries one.
+- **The best model and a pool snapshot** (a 9,000-step parent, its best model frozen at step 4,000): `best_model.json`
+  came from a reduced writer (the LR, the epochs and the eval block). The forks from `best_model.zip` and from a pool
+  snapshot both took 2.63e-04 as the cosine start (LR 1.98e-04) and K=2; the fork from the periodic checkpoint at
+  step 4,096 kept 3.00e-04 (LR 2.22e-04) and K=4. Now the fork from the best model prints the control's lines
+  (handoff 3.00e-04, LR 2.25e-04 at step 4,000, K=4) and the fork from the pool snapshot exits 3 with the
+  `[ResumeSidecar] FATAL` line.
 
-Pinned by `final_model_sidecar_test.py` (every `latest.txt` target read back with the restart's reader; a census of
-every `commit_checkpoint` and `record_checkpoint` call under `src/`), `checkpoint_commit_test.py`,
-`learn_crash_handler_test.py` and, in the real trainer process, `learn_crash_save_integration_test.py`.
+**A final or best model written at a pin before these fixes has no usable sidecar** (no `final_model.json` from a
+resumed child before `commit_final_model`; a reduced `best_model.json` before `save_best_model`): under a cosine or
+`--adaptive-batch` the launch is refused, so fork or extend such a run from its last periodic checkpoint.
+
+Pinned by `resume_sidecar_test.py` (the read, the refusal, the launch check), `final_model_sidecar_test.py` (every
+`latest.txt` target and the best model read back with the fork's reader; a census of every `commit_checkpoint`,
+`record_checkpoint` and `write_checkpoint_metadata` call under `src/`), `checkpoint_commit_test.py`,
+`learn_crash_handler_test.py` and, in the real trainer process, `learn_crash_save_integration_test.py` and
+`fork_sidecar_integration_test.py`.
 
 ## A run dir is never re-created: `src/utils/run_dir.py`
 
@@ -136,6 +183,7 @@ at a time, so a root that vanishes mid-call raises) or `atomic_write(..., root=r
 | growth of a seeded pool | the grown `snapshot_*.zip`, `model_config.json` | temp + replace, no fsync; plain write | helper |
 | eval scratch snapshot | `eval_traces/step_<N>/snapshot.zip` (both eval callbacks) | in place | `atomic_save_model` |
 | best-model / pool / kept-snapshot weights | `link_or_copy` targets | temp + replace, no fsync | helper |
+| best-model sidecar | `best_model/best_model.json` | a reduced writer's plain write (the LR, the epochs, the eval block) | the per-checkpoint writer, after the zip (`eval_collect.save_best_model`) |
 | eval records | `eval_manifest.json` (+ its two rewrites in `eval_collect`), `plan.json`, shard results, `ladder.json` | plain `open`, or temp + replace with no fsync | helper |
 
 **Left as they are, with the reason.** `eval_results.jsonl` and the TensorBoard event files are append-only (one
@@ -152,10 +200,10 @@ separate `main/train_team_completion.py` trainer are outside the PPO training pr
   are two renames (`final_model_exception.zip` and `final_model.zip` and their `.json` likewise); a kill between them leaves the new zip beside
   the previous save's sidecar (a stale LR / epochs / handoff LR on resume). The pointer cannot make this worse (it has not moved), but when it already names the fixed name
   it names a mixed pair until the next save. The window is the time of one small JSON write.
-- **`best_model/best_model.json` is not the checkpoint writer's sidecar.** `eval_collect.write_best_model_sidecar`
-  writes the LR, `n_epochs` and the eval block, with no `handoff_lr` and no hparam block (so no `grad_accum_steps`),
-  and a pool or eval snapshot has no `.json` at all: a fork from one of them reads no handoff LR and no K.
-  `latest.txt` never names them, so no restart is affected.
+- **`best_model.json` is removed before `best_model.zip` is replaced** (`eval_collect.save_best_model`), so that
+  pair is never the new weights beside the previous best's fields: a save that stops in between leaves a best model
+  with NO sidecar until the next best (a fork that needs one refuses; a stable-opponent consumer reads the run-level
+  ELO from `metadata.json` instead of the best's).
 - **The temp file lives in the same directory as the target**, so a run directory on a filesystem that cannot hold a
   second checkpoint fails the save (ENOSPC) instead of overwriting in place; the disk guard (`utils/disk_guard.py`) already
   budgets one extra checkpoint.

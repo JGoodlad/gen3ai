@@ -29,10 +29,11 @@ from agents.training.dose import kl_controller_snapshot
 from agents.training.instrumented_ppo import InstrumentedMaskablePPO
 from main.exit_codes import TrainExitCode
 from main.launcher.ipc import emit, send_event
-from main.train.checkpoint_state import _validate_or_reset_optimizer_state
-from main.train.compile_surface import fresh_batch_size, resolve_model_arg
+from main.train.checkpoint_state import _validate_or_reset_optimizer_state, require_checkpoint
+from main.train.compile_surface import fresh_batch_size
 from main.train.fork_arch import resume_version_build
 from main.train.fork_lr import apply_fork_lr_pin, read_recorded_pin, resolve_fork_lr
+from main.train.resume_sidecar import read_resume_sidecar
 from main.train.lifecycle import (
     _apply_grad_checkpointing, _arm_compile_sentinel, _arm_learner_lifecycle, _maybe_compile_trainer,
     _run_roundtrip_test,
@@ -313,7 +314,10 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
     _fork_source_model = args.model
 
     if args.model:
-        model_path = resolve_model_arg(args.model)      # a bare golden NAME resolves under models/goldens/
+        # THE zip this launch loads, from the one resolver (`--model` may be a zip, a path without `.zip` or a run
+        # directory): the loader below, the optimizer realignment and the sidecar reads (`resume_sidecar`) all
+        # take this file.
+        model_path = require_checkpoint(args.model)
 
         # The current-code version for the compatibility check — the ONE construction, shared with
         # `main.checkargs` / `launcher --dry-run` (`main.train.fork_arch`, F-BI-2), so a fork they pass
@@ -424,10 +428,13 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
                     f"(anneal_start={args.anneal_lr_start_steps:,})"
                 )
             else:
-                # Phase 2: cosine decay. handoff_lr was passed to the constructor
-                # from the sidecar; fall back to the optimizer's LR if missing
-                # (legacy run that pre-dates handoff_lr persistence).
+                # Phase 2: cosine decay. handoff_lr was passed to the constructor from the sidecar. With none
+                # recorded, the optimizer's LR is the cosine's start ONLY when the checkpoint writer's sidecar
+                # says the save had no handoff yet (a parent with no cosine, or a save between the crossing step
+                # and its rollout's end). A zip with no such sidecar REFUSES (`ResumeSidecarError`, FATAL_CONFIG):
+                # its optimizer LR may already carry the cosine's decay.
                 if lr_callback.handoff_lr is None:
+                    read_resume_sidecar(model_path).require_handoff_source()
                     lr_callback._handoff_lr = model.policy.optimizer.param_groups[0]["lr"]
                     print(
                         f"[TwoPhaseLR] No persisted handoff_lr on resume; "

@@ -17,7 +17,7 @@ from agents.model.model_version import (
     _migrate_config,
 )
 import agents.model.snapshot as snapshot
-from agents.model.snapshot import save_model_snapshot, load_model_snapshot, load_foreign_opponent, write_checkpoint_metadata, read_checkpoint_metadata, record_snapshot_in_history, record_checkpoint, record_eval_results, _checkpoint_metadata_path, _latest_checkpoint
+from agents.model.snapshot import save_model_snapshot, load_model_snapshot, load_foreign_opponent, write_checkpoint_metadata, read_checkpoint_metadata, record_snapshot_in_history, record_checkpoint, record_eval_results, checkpoint_metadata_path, _latest_checkpoint
 from agents.observation.state_encoder import Gen3ObservationEncoder, load_mappings
 
 
@@ -1153,12 +1153,12 @@ def test_load_saved_version_finds_config_in_parent_when_zip_in_checkpoints(versi
 # Checkpoint metadata
 # ---------------------------------------------------------------------------
 
-def test_checkpoint_metadata_path_strips_zip():
-    assert _checkpoint_metadata_path("/models/run/checkpoint_1000_steps.zip") == "/models/run/checkpoint_1000_steps.json"
+def testcheckpoint_metadata_path_strips_zip():
+    assert checkpoint_metadata_path("/models/run/checkpoint_1000_steps.zip") == "/models/run/checkpoint_1000_steps.json"
 
 
-def test_checkpoint_metadata_path_no_zip_extension():
-    assert _checkpoint_metadata_path("/models/run/checkpoint_1000_steps") == "/models/run/checkpoint_1000_steps.json"
+def testcheckpoint_metadata_path_no_zip_extension():
+    assert checkpoint_metadata_path("/models/run/checkpoint_1000_steps") == "/models/run/checkpoint_1000_steps.json"
 
 
 def test_write_and_read_checkpoint_metadata():

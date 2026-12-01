@@ -19,7 +19,7 @@ import os
 import time
 import shutil
 import threading
-from typing import TYPE_CHECKING, Any  # noqa: F401 — Any is kept for the historical import surface
+from typing import TYPE_CHECKING, Any, Callable  # noqa: F401 — Any is kept for the historical import surface
 
 if TYPE_CHECKING:
     from agents.training.cycle_ledger import CycleLedger
@@ -55,7 +55,7 @@ from agents.training.eval_launch import (  # noqa: F401
 )
 from agents.training.eval_collect import (  # noqa: F401
     merge_eval_results, prune_eval_traces, prune_eval_snapshots, record_eval_selection,
-    persist_eval_snapshot, copy_run_config_to_best_model, write_best_model_sidecar,
+    persist_eval_snapshot, copy_run_config_to_best_model, save_best_model,
     record_cycle_wall, store_best_model, checkpoint_at_step,
 )
 from agents.training.eval_record import (  # noqa: F401
@@ -216,6 +216,7 @@ class PerOpponentEvalCallback(_ForcedEvalMixin, BaseCallback):
         model_dir: str | None,
         *,
         best_model_save_path: str | None = None,
+        best_model_sidecars: "Callable[[str], None] | None" = None,
         eval_shard_games: int = EVAL_SHARD_GAMES,
         eval_games: int | None = None,
         eval_freq: int | None = None,
@@ -259,6 +260,9 @@ class PerOpponentEvalCallback(_ForcedEvalMixin, BaseCallback):
         # matchup each cycle, kept out of win_rate_vs_bots / the ELO fit.
         self._fixed_opponents = list(fixed_opponents or [])
         self.best_model_save_path = best_model_save_path
+        # THE per-checkpoint sidecar writer for `best_model.json` (`eval_collect.save_best_model`), handed in by
+        # the trainer (`main.train.callbacks`). None = the best zip is stored with no sidecar (a test, a tool).
+        self.best_model_sidecars = best_model_sidecars
         # Games per work-steal shard unit (battle-level work-stealing); see EVAL_SHARD_GAMES.
         self._eval_shard_games = max(1, eval_shard_games)
         self._forensic_quota = ForensicQuota.coerce(forensic_quota).clamped()
@@ -512,12 +516,10 @@ class PerOpponentEvalCallback(_ForcedEvalMixin, BaseCallback):
         self._best_aggregate_win_rate = aggregate
         if self.best_model_save_path is not None:
             # The frozen snapshot IS the best model — store it rather than re-saving: a hard link to the
-            # same-step checkpoint when byte-identical, else a copy (never written through a link).
-            dst = os.path.join(ensure_subdir(self._model_dir or os.path.dirname(self.best_model_save_path),
-                                             self.best_model_save_path), "best_model.zip")
-            how = store_best_model(self._model_dir, step, pending["snapshot"], dst)
-            copy_run_config_to_best_model(self._model_dir, self.best_model_save_path)  # model_config.json
-            write_best_model_sidecar(self._model_dir, dst, self.model)                 # best_model.json (+ELO)
+            # same-step checkpoint when byte-identical, else a copy (never written through a link). Its
+            # best_model.json (+ELO) is the checkpoint writer's (`save_best_model`).
+            dst, how = save_best_model(self._model_dir, self.best_model_save_path, step, pending["snapshot"],
+                                       getattr(self, "best_model_sidecars", None))
             print(f"[EVAL] new best ({aggregate * 100:.1f}%) saved to {dst}{how}")
 
     def _persist_snapshot(self, pending: dict) -> None:

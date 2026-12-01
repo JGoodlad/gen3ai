@@ -16,6 +16,7 @@ THE MODULE MAP (`main/train/`, and `main/train/__init__.py` repeats it):
                         order; `base.py` holds `BoolFlag` / `str2bool` / `optional_float`
     compile_flags.py    the `--compile-trainer` default resolvers
     checkpoint_state.py reading a checkpoint's saved arch; the by-NAME optimizer realign
+    resume_sidecar.py   the handoff LR and K a `--model` launch reads beside the zip it loads
     run_io.py           the run directory, latest.txt, the TB logger, the checkpoint callback
     lifecycle.py        grad checkpointing, the trainer compile, the round-trip smoke, signals
     config.py           phase 1 — desugar / `_resolve` / validate     (mutates `args` in place)
@@ -210,6 +211,12 @@ async def main():
     # behind; the stamp rides on `args._diagnostic_fork` to the loader's gate and the lineage block.
     from main.train.diagnostic_fork import enforce as _enforce_diagnostic_fork
     _enforce_diagnostic_fork(args, model_dir)
+    # THE RESUME SIDECAR (`main.train.resume_sidecar`): a cosine or `--adaptive-batch` launch reads the handoff LR
+    # and K from the `.json` beside the zip `--model` loads. A zip with none (a pool or eval snapshot, an older
+    # pin's final or best model) is REFUSED here by name, FATAL_CONFIG, before the directory exists: never the
+    # optimizer's decayed LR as the cosine's start, never the typed `--grad-accum-steps` as the run's K.
+    from main.train.resume_sidecar import enforce_for_launch as _enforce_resume_sidecar
+    _enforce_resume_sidecar(args)
     # B-GROW (`main.train.grow_fork`): a FORK's declared growth is decided HERE too (model_dir known, not yet created):
     # a genuine fork stamps it (`args._grow_fork`, to the loader's gate, the growth itself and the lineage block); a
     # same-run restart of a grown fork is a no-op; a refusal is FATAL_CONFIG and leaves nothing behind.

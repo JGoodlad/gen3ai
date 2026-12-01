@@ -122,13 +122,18 @@ def test_a_capped_fresh_batch_keys_at_the_cap_its_checkpoint_will_hold(tmp_path,
     assert "fresh_batch_size(" in inspect.getsource(model_build.build_and_train)
 
 
-def test_the_goldens_lookup_is_the_loaders(tmp_path, monkeypatch):
+def test_a_run_directory_reads_the_loaders_zip_and_a_bare_name_reads_nothing(tmp_path, monkeypatch):
+    """The key reads the zip the loader loads (`snapshot._resolve_paths`' candidates). A bare NAME is no longer
+    looked up under the cwd's ``models/goldens/``: the trainer has refused one as "checkpoint file not found" since
+    `checkpoint_state.require_checkpoint` (2026-10-25; measured 2026-12-01, exit 3), so the lookup only gave a
+    cache key to a `--model` the child then refused."""
     monkeypatch.chdir(tmp_path)
     (tmp_path / "models" / "goldens" / "g1").mkdir(parents=True)
     _zip(tmp_path / "models" / "goldens" / "g1" / "final_model.zip", batch_size=768)
-    assert CS.resolve_model_arg("g1") == "models/goldens/g1"
-    assert CS.restored_compile_args("g1") == {"batch_size": 768}
-    assert CS.resolve_model_arg("nowhere") == "nowhere" and CS.resolve_model_arg("x.zip") == "x.zip"
+    assert CS.restored_compile_args("models/goldens/g1") == {"batch_size": 768}
+    assert CS.restored_compile_args("models/goldens/g1/final_model") == {"batch_size": 768}
+    with pytest.raises(FileNotFoundError):
+        CS.restored_compile_args("g1")
 
 
 # ── the `--compile-trainer` AUTO default judges the EFFECTIVE update shape, not the argv's ─────────────────────────

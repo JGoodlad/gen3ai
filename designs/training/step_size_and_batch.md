@@ -609,8 +609,9 @@ into every checkpoint sidecar, straight off the model attribute the callback own
 persisted by the EXISTING checkpointer with **no new key and no edit to the checkpoint path** (every other
 save `latest.txt` may name, `final_model.zip` included, runs the same writer, `run_io.checkpoint_sidecars`;
 `checkpoint_writes.md`).
-`build_callbacks` reads it back with `read_checkpoint_metadata` (the same sidecar `handoff_lr`
-rides in) and hands it to the callback as `resume_accum`, which installs it in
+`build_callbacks` reads it back through `main.train.resume_sidecar` (the sidecar beside the zip `--model`
+loads, the same one `handoff_lr` rides in; a zip whose sidecar cannot supply K REFUSES, `FATAL_CONFIG`, never the
+typed K) and hands it to the callback as `resume_accum`, which installs it in
 `_on_training_start` — i.e. AFTER `model_build` applied the CLI `--grad-accum-steps`, so the
 controller's own history wins over the launch argv. A restart that TIGHTENS `--adaptive-batch-max-accum`
 re-clamps rather than reinstating the old K. **The noise-scale EMA itself is process-local and does

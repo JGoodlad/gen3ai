@@ -70,10 +70,12 @@ the X73 chain's arming. The card came to X72 from Segment B, which ended on 2026
   owner's decision.
 
 **Hazards for a launch or a fork today.**
-- **Fork a run from a periodic checkpoint, not from its `final_model.zip`, when the cosine schedule or the adaptive
-  batch is on** and its final was written at a pin before `413ca1249`: such a final has no `final_model.json` sidecar
-  ([`training/checkpoint_writes.md`](training/checkpoint_writes.md)). Every live pin predates the three save fixes of
-  2026-12-01 (`807538d73`, `475799a5a`, `413ca1249`).
+- **Fork a run from a periodic checkpoint when the cosine schedule or the adaptive batch is on.** The trainer now
+  REFUSES such a fork (`[ResumeSidecar] FATAL`, exit 3) from a zip with no checkpoint sidecar, where it used to
+  restart the cosine from the decayed LR and K from the argv: a `final_model.zip` written at a pin before
+  `413ca1249`, a `best_model.zip` written at any live pin (its sidecar held no handoff LR and no K), a pool or an
+  eval snapshot ([`training/checkpoint_writes.md`](training/checkpoint_writes.md)). Every live pin predates the save
+  fixes of 2026-12-01 (`807538d73`, `475799a5a`, `413ca1249`, then the best model's sidecar and this refusal).
 - **Pin `15136b616`** (Segment B's, and X73's forks'). It predates the two trainer-side guards shipped since the
   11-28 GPU fault, so a run at it does not carry them: the T2 output-integrity guard (`1e35dddd2`) and the
   forensic-only crash save (`abb35095b`: never the resume point, except for exit 6); the launcher's GPU-health check

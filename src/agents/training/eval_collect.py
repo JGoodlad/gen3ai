@@ -11,7 +11,7 @@ import os
 import re
 import shutil
 import time
-from typing import Any, Optional, Tuple
+from typing import Any, Callable, Optional, Tuple
 
 from agents.training.eval_launch import EVAL_MANIFEST_NAME, EVAL_SNAPSHOT_NAME
 from agents.training.eval_quota import ForensicQuota, _rule_for
@@ -249,7 +249,7 @@ def copy_run_config_to_best_model(model_dir: "str | None", best_model_dir: "str 
     """Copy the run-level ``model_config.json`` into ``best_model/`` whenever the best model is saved,
     so ``best_model/`` is a SELF-CONTAINED snapshot (weights + arch sidecar in one dir) — the unified
     place a stable-opponent consumer looks first for the arch gate. (The eval/ELO sidecar is the
-    separate ``best_model.json`` written by ``write_best_model_sidecar``.) Best-effort."""
+    separate ``best_model.json``, :func:`save_best_model`.) Best-effort."""
     if not model_dir or not best_model_dir:
         return
     src = os.path.join(model_dir, "model_config.json")
@@ -262,27 +262,37 @@ def copy_run_config_to_best_model(model_dir: "str | None", best_model_dir: "str 
         print(f"⚠️ [EVAL] could not copy model_config.json into best_model/: {e}")
 
 
-def write_best_model_sidecar(model_dir: "str | None", best_zip_path: str, model) -> None:
-    """Write ``best_model/best_model.json`` — the per-checkpoint-style sidecar for the best snapshot,
-    REUSING ``snapshot.write_checkpoint_metadata`` (which writes ``<zip − .zip>.json``). It carries
-    the current ``latest_eval`` block — **including the run's ELO** — so ``best_model/`` is a
-    self-contained, ELO-bearing snapshot a stable-opponent consumer can read directly (no parent
-    search). Best-effort — never raise into the best-save path."""
-    if not model_dir:
-        return
+def save_best_model(model_dir: "str | None", best_model_dir: str, step: int, snapshot_path: str,
+                    sidecars: "Optional[Callable[[str], None]]") -> Tuple[str, str]:
+    """THE best-model save, one for both eval callbacks: ``<best_model_dir>/best_model.zip`` (the cycle's frozen
+    snapshot, :func:`store_best_model`), the run's ``model_config.json`` beside it
+    (:func:`copy_run_config_to_best_model`), then ``best_model.json`` from ``sidecars``. Returns ``(zip, how)``,
+    ``how`` being :func:`store_best_model`'s clause for the "new best" line.
+
+    ``sidecars`` is THE per-checkpoint writer (`main.train.run_io.checkpoint_sidecars`, handed in by
+    `main.train.callbacks` because this package imports nothing from the trainer): the periodic checkpoint's fields
+    (the LR, ``n_epochs``, the TwoPhaseLR ``handoff_lr``, the hparam block with ``grad_accum_steps`` and the step)
+    and the ``latest_eval`` block with the run's ELO, which a stable-opponent consumer reads from this file
+    (`fixed_opponent_pool`). Until 2026-12-01 a reduced writer here wrote the LR, the epochs and the eval block only,
+    so a fork from the best model read no handoff LR and no K (measured with the real trainer, a cosine from
+    3.00e-04 with K moved 2 -> 4: the fork took 2.63e-04 as the cosine start and K=2; `resume_sidecar_test.py`).
+
+    The previous ``best_model.json`` is removed BEFORE the zip is replaced, so the pair is never the new weights
+    beside the old best's fields: a save that stops in between leaves a zip with no sidecar, which a fork that needs
+    one refuses by name (`main.train.resume_sidecar`). ``sidecars=None`` (a caller with no learner sources: a test,
+    a tool) stores the zip with no sidecar, for the same reason. A sidecar that fails raises, like a checkpoint's."""
+    from agents.model.snapshot import checkpoint_metadata_path
+
+    dst = os.path.join(ensure_subdir(model_dir or os.path.dirname(best_model_dir), best_model_dir), "best_model.zip")
     try:
-        from agents.model.snapshot import (
-            write_checkpoint_metadata, _read_latest_eval, _read_pin_history,
-        )
-        lr = float(model.policy.optimizer.param_groups[0]["lr"])
-        # git_hash=None on purpose: `snapshot.resolve_git_hash` owns that decision for EVERY
-        # sidecar (launcher pin → the imported checkout's HEAD, raising if they disagree).
-        # Passing `get_git_hash()` here used to hand it a pre-resolved ambient value.
-        write_checkpoint_metadata(best_zip_path, lr=lr, n_epochs=int(model.n_epochs),
-                                  eval_block=_read_latest_eval(model_dir),
-                                  pin_history=_read_pin_history(model_dir))
-    except Exception as e:  # noqa: BLE001 — best-effort sidecar; must NEVER break the best-save path
-        print(f"⚠️ [EVAL] could not write best_model.json sidecar: {e}")
+        os.remove(checkpoint_metadata_path(dst))
+    except FileNotFoundError:
+        pass
+    how = store_best_model(model_dir, step, snapshot_path, dst)
+    copy_run_config_to_best_model(model_dir, best_model_dir)
+    if sidecars is not None:
+        sidecars(dst)
+    return dst, how
 
 
 def record_cycle_wall(cb: Any, pending: dict, merged: dict, *, tag: str) -> float:

@@ -14,7 +14,15 @@ K moved to 4): `final_model.zip` and no `final_model.json`. The extension to `--
 finished cosine's floor), and "ON (total): K=2"; the extension from the periodic checkpoint beside it (step 6,144)
 printed "handoff=3.00e-04", LR 1.74e-04 and "Resumed K=4 from the checkpoint sidecar".
 
-Each test fails on a revert of the part it names; `learn_crash_save_integration_test.py` drives the real process.
+The best model is the same writer's too (found after `413ca1249`): `best_model/best_model.json` came from a reduced
+writer in `eval_collect` (the LR, the epochs and the eval block), so a fork from the best model read no handoff LR and
+no K. Measured on `413ca1249` with the real trainer (the same levers, the cosine from step 1, the best model frozen at
+step 4,000): the fork printed "No persisted handoff_lr on resume; using optimizer LR 2.63e-04 as cosine start" and
+"ON (total): K=2", where the fork from the periodic checkpoint beside it (step 4,096) printed "handoff=3.00e-04" and
+"Resumed K=4 from the checkpoint sidecar".
+
+Each test fails on a revert of the part it names; `learn_crash_save_integration_test.py` and
+`fork_sidecar_integration_test.py` drive the real process.
 """
 from __future__ import annotations
 
@@ -303,6 +311,79 @@ def test_this_is_every_commit_site_and_each_passes_a_sidecar_step():
         ("main/train/run_io.py", "commit_checkpoint"): 1,
         ("main/train/lifecycle.py", "_setup_signal_handlers._forced_checkpoint"): 1,
         ("main/train/lifecycle.py", "_setup_signal_handlers._commit_abort"): 1}
+
+
+# ------------------------------------------------------------------------------ the best model: the same writer
+
+def _best_model_writer(model, run_dir: str):
+    """`main.train.callbacks`' wiring: the eval callback's ``best_model_sidecars`` is the CHECKPOINTER's own method,
+    on the sources the periodic checkpoint reads."""
+    cb = _TrackingCheckpointCallback(interval_env_steps=100, save_path=os.path.join(run_dir, "checkpoints"))
+    cb.model = model
+    cb._current_lr_fn = lambda: cb.model.policy.optimizer.param_groups[0]["lr"]
+    cb._current_epochs_fn = lambda: cb.model.n_epochs
+    cb._handoff_lr_fn = lambda: HANDOFF
+    return cb.record_best_model_sidecar
+
+
+def _eval_callback(kind: str, run_dir: str, sidecars):
+    from agents.training.eval_callback import PerOpponentEvalCallback
+    from agents.training.selfplay_callback import SelfPlayCallback
+
+    best = os.path.join(run_dir, "best_model")
+    if kind == "bots":
+        return PerOpponentEvalCallback(model_dir=run_dir, best_model_save_path=best, best_model_sidecars=sidecars)
+    return SelfPlayCallback(pool=MagicMock(), model_dir=run_dir, best_model_save_path=best,
+                            best_model_sidecars=sidecars)
+
+
+@pytest.mark.parametrize("kind", ["bots", "selfplay"])
+def test_the_best_models_sidecar_is_the_checkpoint_writers_and_keeps_its_eval_block(tmp_path, stubbed, kind):
+    """Both eval callbacks' best-model save, with the REAL `record_checkpoint`, read back with the fork's reader.
+    FAILS ON REVERT to the reduced writer: `best_model.json` holds no handoff LR, no K and no step, so the fork's
+    read of K refuses (before the reader refused: it fell back to the typed K and the optimizer's decayed LR)."""
+    from agents.model.snapshot import record_eval_results
+    from main.train.resume_sidecar import read_resume_sidecar
+
+    run_dir = _run_dir(tmp_path)
+    record_eval_results(run_dir, step=STEP, metrics={"elo": 1888.0, "win_rate_vs_bots": 0.8})
+    model = _Learner("the eval step's frozen weights")
+    snapshot = os.path.join(run_dir, ".eval_runs", f"step_{STEP}", "snapshot.zip")
+    os.makedirs(os.path.dirname(snapshot))
+    model.save(snapshot)
+    cb = _eval_callback(kind, run_dir, _best_model_writer(model, run_dir))
+    cb.model = model
+    cb._maybe_save_best(STEP, {"snapshot": snapshot}, {"heuristic": 0.9} if kind == "bots" else 0.9)
+
+    best = os.path.join(run_dir, "best_model", "best_model.zip")
+    with zipfile.ZipFile(best) as z:
+        assert z.read("data") == b"the eval step's frozen weights"
+    sidecar = read_resume_sidecar(best)
+    assert sidecar.fields is not None and _picked(sidecar.fields) == WANT
+    assert (sidecar.handoff_lr(), sidecar.grad_accum_steps()) == (HANDOFF, K)
+    assert sidecar.fields["latest_eval"]["elo"] == 1888.0, "the eval block a stable-opponent consumer reads"
+    # a second name for an eval step's weights, not a node of the run's dose record (`main.dose`, `rules_n4_screen`)
+    assert "best_model.zip" not in json.load(open(os.path.join(run_dir, "metadata.json"))).get("snapshot_history", {})
+
+
+def test_the_trainer_hands_both_eval_callbacks_the_checkpointers_writer():
+    """FAILS ON REVERT of the wiring: an eval callback built without it stores the best model with no sidecar."""
+    tree = ast.parse((src_root() / "main" / "train" / "callbacks.py").read_text())
+    built = {ast.unparse(c.func): {k.arg: ast.unparse(k.value) for k in c.keywords}
+             for c in ast.walk(tree) if isinstance(c, ast.Call)
+             and ast.unparse(c.func) in ("SelfPlayCallback", "PerOpponentEvalCallback")}
+    assert sorted(built) == ["PerOpponentEvalCallback", "SelfPlayCallback"]
+    for name, keywords in built.items():
+        assert keywords.get("best_model_sidecars") == "checkpoint_callback.record_best_model_sidecar", name
+
+
+def test_no_site_but_record_checkpoint_writes_a_checkpoint_sidecar():
+    """FAILS ON REVERT of the reduced best-model writer (`eval_collect.write_best_model_sidecar` called
+    `write_checkpoint_metadata` itself, with no hparam block and no handoff LR)."""
+    assert _census("write_checkpoint_metadata") == {("agents/model/snapshot.py", "record_checkpoint"): 1}
+    assert _census("save_best_model") == {
+        ("agents/training/eval_callback.py", "PerOpponentEvalCallback._maybe_save_best"): 1,
+        ("agents/training/selfplay_callback.py", "SelfPlayCallback._maybe_save_best"): 1}
 
 
 def test_no_site_but_the_one_writer_calls_record_checkpoint():

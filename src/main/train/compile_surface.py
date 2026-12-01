@@ -28,29 +28,15 @@ from typing import Any, Dict, Tuple
 from agents.model.compile_cache_shared import EFFECTIVE_COMPILE_ARG_KEYS
 
 
-def resolve_model_arg(model: str) -> str:
-    """`--model` as the loader takes it: the path itself, or — for a bare NAME that is not a path and not a
-    `.zip` — the golden of that name under the cwd's `models/goldens/` (the trainer's long-standing lookup)."""
-    if os.path.exists(model) or model.endswith(".zip"):
-        return model
-    for p in (os.path.join("models", "goldens", model),
-              os.path.join("models", "goldens", model, "final_model"),
-              os.path.join("models", "goldens", model, "final_model.zip")):
-        if os.path.exists(p) or os.path.exists(p + ".zip"):
-            return p
-    return model
-
-
 def restored_compile_args(model: str, keys: Tuple[str, ...] = EFFECTIVE_COMPILE_ARG_KEYS) -> Dict[str, int]:
     """``keys`` (argparse dests == the SB3 `data` member's keys; default `EFFECTIVE_COMPILE_ARG_KEYS`) exactly as the
     checkpoint `--model` names will restore them. Raises (`OSError` / `KeyError` / `ValueError` /
     `zipfile.BadZipFile`) when the zip or a value cannot be read."""
-    path = resolve_model_arg(model)
     # the loader's candidates (`agents.model.snapshot._resolve_paths`), FILES only: a zip is what gets restored
-    zip_path = next((c for c in (path, path + ".zip", os.path.join(path, "final_model.zip"),
-                                 os.path.join(path, "best_model.zip")) if os.path.isfile(c)), None)
+    zip_path = next((c for c in (model, model + ".zip", os.path.join(model, "final_model.zip"),
+                                 os.path.join(model, "best_model.zip")) if os.path.isfile(c)), None)
     if zip_path is None:
-        raise FileNotFoundError(f"no checkpoint zip at {path!r}")
+        raise FileNotFoundError(f"no checkpoint zip at {model!r}")
     with zipfile.ZipFile(zip_path) as z:
         data = json.loads(z.read("data"))
     out: Dict[str, int] = {}

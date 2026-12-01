@@ -765,11 +765,16 @@ def record_checkpoint(
     git_hash: Optional[str] = None,
     handoff_lr: Optional[float] = None,
     num_timesteps: Optional[int] = None,
+    history: bool = True,
 ) -> None:
     """Write per-checkpoint metadata file and append to run-level snapshot_history.
 
     checkpoint_path: full path to the .zip (with or without extension).
     Call this whenever a checkpoint .zip is saved.
+
+    history: ``False`` writes the ``.json`` alone, for a zip that is a second NAME for weights already on the run's
+    trajectory (``best_model/best_model.zip``, the snapshot of an eval step). ``snapshot_history`` is the run's dose
+    record (`main.dose`, `main.reads.rules_n4_screen.mean_lr` average its nodes), so such a name must not add a node.
 
     handoff_lr: Phase 1 → Phase 2 LR for TwoPhaseLRCallback. ``None`` while
     still in Phase 1; the float starting LR of the cosine once Phase 2 has
@@ -815,6 +820,8 @@ def record_checkpoint(
         pin_history=pin_history,
         num_timesteps=steps,
     )
+    if not history:
+        return
     name = os.path.basename(checkpoint_path)
     if not name.endswith(".zip"):
         name += ".zip"
@@ -862,7 +869,7 @@ def write_checkpoint_metadata(
         lr, n_epochs, hparams, git_hash, handoff_lr, eval_block, matchup_hash, pin_history,
         _resolve_checkpoint_steps(checkpoint_path, hparams, num_timesteps),
     )
-    atomic_write_json(_checkpoint_metadata_path(checkpoint_path), entry, indent=2)
+    atomic_write_json(checkpoint_metadata_path(checkpoint_path), entry, indent=2)
 
 
 def _read_latest_eval(model_dir: str) -> Optional[dict]:
@@ -887,14 +894,15 @@ def _read_latest_eval(model_dir: str) -> Optional[dict]:
 
 def read_checkpoint_metadata(checkpoint_path: str) -> dict:
     """Read the per-checkpoint metadata JSON. Returns {} if not found."""
-    path = _checkpoint_metadata_path(checkpoint_path)
+    path = checkpoint_metadata_path(checkpoint_path)
     if os.path.exists(path):
         with open(path) as f:
             return cast(dict, json.load(f))
     return {}
 
 
-def _checkpoint_metadata_path(checkpoint_path: str) -> str:
+def checkpoint_metadata_path(checkpoint_path: str) -> str:
+    """The sidecar's path: the checkpoint's, ``.zip`` replaced by ``.json``."""
     if checkpoint_path.endswith(".zip"):
         return checkpoint_path[:-4] + ".json"
     return checkpoint_path + ".json"

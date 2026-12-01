@@ -332,22 +332,27 @@ def _latest_txt_name(model_dir: str) -> str:
 
 
 def checkpoint_sidecars(model, model_dir: str, *, lr_fn: Callable[[], float], epochs_fn: Callable[[], int],
-                        handoff_lr_fn: "Optional[Callable[[], Optional[float]]]" = None) -> Callable[[str], None]:
+                        handoff_lr_fn: "Optional[Callable[[], Optional[float]]]" = None,
+                        history: bool = True) -> Callable[[str], None]:
     """THE per-checkpoint sidecar writer, as `commit_checkpoint`'s ``sidecars`` step: ONE for every zip ``latest.txt``
     may name (the periodic checkpoint of `_TrackingCheckpointCallback`, SIGUSR1's forced checkpoint and the
     interrupted save of `lifecycle._setup_signal_handlers`, the committed crash save of `save_exception_checkpoint`,
-    and ``final_model.zip`` of `model_build.commit_final_model`) and for the forensic crash save. It holds the only
+    and ``final_model.zip`` of `model_build.commit_final_model`), for the forensic crash save, and for the best
+    model's ``best_model/best_model.json`` (`agents.training.eval_collect.save_best_model`). It holds the only
     `record_checkpoint` call outside `agents.model.snapshot` (`final_model_sidecar_test.py` pins that over ``src/``).
 
-    It writes `record_checkpoint`'s ``<ckpt>.json`` and ``snapshot_history`` entry: what a restart reads back from
-    beside the zip (`main.train.callbacks`), which the zip alone does not restore. ``handoff_lr`` is the TwoPhaseLR
-    cosine's START (``None`` in Phase 1): without it a Phase-2 resume restarts the cosine from the optimizer's
-    already-decayed LR. The hparam block (`_model_hparams`) carries ``grad_accum_steps``, the adaptive-batch
-    controller's K: without it a resume falls back to the typed ``--grad-accum-steps``. The sources are read when the
-    writer RUNS (at the save), never when it is built."""
+    It writes `record_checkpoint`'s ``<ckpt>.json`` and ``snapshot_history`` entry: what a resume or a fork reads
+    back from beside the zip (`main.train.resume_sidecar`), which the zip alone does not restore. ``handoff_lr`` is
+    the TwoPhaseLR cosine's START (``None`` in Phase 1): without it a Phase-2 resume restarts the cosine from the
+    optimizer's already-decayed LR. The hparam block (`_model_hparams`) carries ``grad_accum_steps``, the
+    adaptive-batch controller's K: without it a resume falls back to the typed ``--grad-accum-steps``. The sources
+    are read when the writer RUNS (at the save), never when it is built.
+
+    ``history=False`` writes the ``.json`` with no ``snapshot_history`` entry: the best model is a second name for an
+    eval step's weights, not another point of the run's dose record."""
     def _write(zip_path: str) -> None:
         record_checkpoint(model_dir, zip_path, lr_fn(), epochs_fn(), hparams=_model_hparams(model),
-                          handoff_lr=handoff_lr_fn() if handoff_lr_fn is not None else None)
+                          handoff_lr=handoff_lr_fn() if handoff_lr_fn is not None else None, history=history)
     return _write
 
 
@@ -550,13 +555,20 @@ class _TrackingCheckpointCallback(BaseCallback):
             self._disk_check(ckpt_path)
         return True
 
-    def _record_sidecars(self, ckpt_path: str) -> None:
+    def _record_sidecars(self, ckpt_path: str, *, history: bool = True) -> None:
         """The periodic checkpoint's sidecars (step 2 of `commit_checkpoint`): the ``.json`` beside the zip and
         the run-level ``snapshot_history`` entry, when the LR / epochs sources are wired."""
         if self._current_lr_fn is None or self._current_epochs_fn is None:
             return
         checkpoint_sidecars(self.model, self._run_dir, lr_fn=self._current_lr_fn, epochs_fn=self._current_epochs_fn,
-                            handoff_lr_fn=self._handoff_lr_fn)(ckpt_path)
+                            handoff_lr_fn=self._handoff_lr_fn, history=history)(ckpt_path)
+
+    def record_best_model_sidecar(self, best_zip: str) -> None:
+        """``best_model/best_model.json``, from the periodic checkpoint's own writer and sources (the eval callbacks'
+        ``best_model_sidecars``, wired in `main.train.callbacks`). The eval cycle blocks inside the callback call
+        that froze the snapshot, so the live learner's LR, handoff LR, K and step are the snapshot's. No
+        ``snapshot_history`` entry (`checkpoint_sidecars`)."""
+        self._record_sidecars(best_zip, history=False)
 
     def _disk_check(self, ckpt_path: str) -> None:
         """After a save: warn at free < 2 x the next save, stop cleanly at free < 1 x (zero cost between
