@@ -49,12 +49,12 @@ the training of P\*, X26c and every X35 arm (arm-vs-C0 bias ≤ 0.2 pp, no verdi
 
 ## 2. Running now (as of 2026-12-01)
 
-Read at about 09:00 PST on 2026-12-01 from X72's chain log and round-1 record under `~/.claude/jobs/x35/x72/` and
+Read at about 20:00 PST on 2026-12-01 from X72's chain log and round-2 record under `~/.claude/jobs/x35/x72/` and
 the X73 chain's arming. The card came to X72 from Segment B, which ended on 2026-11-30 (§4).
 
 | where | job | state | what it decides |
 |---|---|---|---|
-| GPU | **X72, round 2** (the swap forks carried toward their plateau, §3) | Since 06:13 PST on 12-01: lineage 7341 from 320M to 340M, then 7342, then 7343; ends at about 20:00 PST, then its cross. **Round 1 is COMPLETE** (11-30 15:55 to 12-01 06:13): each lineage (`rb_x72_swapplat_s7341` to `s7343`) went from 300M to 320M with the arm-end check PASS (K9(b)) and the entropy floor NOT-FIRED at every check, and its cross read **GAIN, +2.00 pp [+1.69, +2.31]** (90 %; 9 cells × 4,000 mirrored pairs; the lineages as a sample [+1.33, +2.68]; record `~/.claude/jobs/x35/x72/decide_r1.json`). | By the stop rule the arm continues. A round's cross is an in-house gain of each lineage over its own earlier file: a stop-rule step, never a strength claim. The decisive read is the Kakuna read of the finals the stop rule names (§3). |
+| GPU | **X72, round 3** (the swap forks carried toward their plateau, §3) | Since 19:51 PST on 12-01: lineage 7341 from 340M to 360M, then 7342, then 7343; ends at about 09:00 PST on 12-02, then its cross. **Rounds 1 and 2 are COMPLETE** (round 2: 06:13 to 19:23 PST on 12-01): each lineage (`rb_x72_swapplat_s7341` to `s7343`) went from 300M to 340M with the arm-end check PASS (K9(b)) and the entropy floor NOT-FIRED at every check. Their crosses read **GAIN**: round 1 +2.00 pp [+1.69, +2.31], round 2 **+1.78 pp [+1.48, +2.09]** (90 %; 9 cells × 4,000 mirrored pairs; the lineages as a sample [+0.71, +2.85]; ledger entries of 12-01, record `~/.claude/jobs/x35/x72/decide_r2.json`). | By the stop rule the arm continues. A round's cross is an in-house gain of each lineage over its own earlier file: a stop-rule step, never a strength claim. The decisive read is the Kakuna read of the finals the stop rule names (§3). |
 | GPU queue | **X73 (ENT-STACK)**, then **A3′** (§3) | X73's window chain is ARMED (the Training session's, `/home/goodlad/gen3ai_archive/x73_window_chain.sh`, pid 3213384): it waits for X72's chain to exit, then for its GO marker `GO_X73`. A HOLD in one chain stops every chain behind it. A3′'s window chain is not built. | §3 |
 | CPU lanes | **X72's Kakuna pre-play** (Amendment 2, `3f19c10d2`) | PLAYED: all 11 finals (8 C0, 3 swap) have 180 of 180 units counted and 0 exhausted (the 2 exhausted units of `s0_s7323` were replayed and counted under the same pin). Its supervisor (capped at 12-05 19:00) waits for the plateau finals' cells, `plat_s7341` to `plat_s7343`, which exist only once the stop rule names the finals to read. Built and waiting for its inputs: `main.x72.cross --end swap\|c0` (`4842ed2ad`; the PREREG §9's two REPORTED end crosses, after X72's stop). | It banks C0's and the swap's Kakuna cells for X72's decisive read; the end crosses are reported only. |
 
@@ -95,7 +95,7 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
 
 **On the card, in this order.**
 
-1. **X72, the swap forks carried toward their plateau, then read on unfamiliar teams: RUNNING, round 2** (§2;
+1. **X72, the swap forks carried toward their plateau, then read on unfamiliar teams: RUNNING, round 3** (§2;
    [PREREG](research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md), full tier).
    - **Question:** do the three banked swap finals keep gaining when trained further, and do the networks they end
      at beat C0's eight finals against Kakuna on unfamiliar teams?
