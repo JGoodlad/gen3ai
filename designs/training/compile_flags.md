@@ -741,10 +741,12 @@ GATE and the CANARY alike (they share `r1_rungs` -> `_r1_judge`), under the bf16
    forward this far from the reference, never read through a gradient ratio; a YARDSTICK arm (eager, the fp32 reference) that
    breaks it is a recorded event (below). Every R1 rule line prints `clip margin: <n>/<B> boundary rows relocated (M …; nearest
    unmoved …); max |dlogp| compiled …, eager …, fp32 reference … <= M, 0 clip-branch switches`.
-   **The margin**: `R1_CLIP_MARGIN = R1_BAR_K x R1_LOGPROB_SHIFT_MAX = 4 x 0.18 = 0.72` (log-prob). 0.18 is the largest
-   |Δ log π| of a judged arm measured so far, rounded UP (eager bf16 vs eager fp32 reads 0.161 over the toy's 62 checkpoints and
-   0.055 over 10 production states; the compiled bf16 arm on CUDA peaks at 0.110). On a LIVE run the constant is raised with
-   `--canary-shift-max` (next section).
+   **The margin**: `R1_CLIP_MARGIN = R1_BAR_K x R1_LOGPROB_SHIFT_MAX = 4 x 0.18 = 0.72` (log-prob). 0.18 is the DEFAULT shift,
+   the largest |Δ log π| measured in 2026-10, rounded UP (eager bf16 vs eager fp32 reads 0.161 over the toy's 62 checkpoints and
+   0.055 over 10 production states; the compiled bf16 arm on CUDA peaks at 0.110). It is NOT the healthy maximum for a
+   low-entropy policy: on X72's sharpened round-3 policy (2026-12-02) eager bf16 alone read up to 0.71 on CUDA and the compiled
+   arm 0.944 against fp32, on near-zero-probability taken-action rows. A live run raises it with `--canary-shift-max` (next
+   section); X72's measured value is 0.30 (M = 1.20, 2026-12-02).
 3. **The canary confirms on two DISJOINT halves** (`compile_trainer.FIXTURE_HALVES`: rows 0-31 and rows 32-63), so no single row
    can confirm a disagreement. The scheduled check and the startup gate keep ALL 64 rows (a half can leave a parameter below the
    per-parameter floor); a miscompile only one half judges is FATAL at the next scheduled canary (two consecutive disagreements).
@@ -755,15 +757,13 @@ rows 0 of 992 (max 3.65x), and a planted 10 % backward error on `pointer_head.mo
 `src/agents/model/testdata/k9_golden_buffer_rb_toy_ent_s4001_pin.npz`; `compile_regions_clip_margin_test`). **CUDA confirmation
 (2026-10-15, `87e493c3`):** `verify_compile_gate_cuda.sh` PASS 4/4; the diagnostic's 8 checkpoints met every criterion (the
 canary's replay passes at the FATAL's weights, relocated `branch_flips` 0 for every arm, the relocated null P(ratio > K) = 0,
-`fp32_rule.over_bar` empty, C32 within 4e-6 of E32, Cbf's shift peaking at 0.110 <= 0.18); the UNRELOCATED canary would have
-refused at 15M too. The compiled shift GROWS with training (0.050 at 15M, 0.110 at the FATAL) and eager bf16 grows alike, so
+`fp32_rule.over_bar` empty, C32 within 4e-6 of E32, Cbf's shift peaking at 0.110 <= 0.18). The compiled shift GROWS with training (0.050 at 15M, 0.110 at the FATAL) and eager bf16 grows alike, so
 the growth is the weights', not the compiler's (`designs/research_state/measurements/x26_exit_check_2026-10-15/canary_shift_87e493c3.json`).
 **Watch it in-run**: `canary_verdicts.jsonl` `.watch.scheduled.clip_margin.max_abs_dlogp.compiled` (`gen3_canary_watch_v1`), with
 bands and actions in `designs/endstate/design_x26_readiness.md` §4.2. If Cbf is ever off the reference with NO branch flip, or
 C32 is off at the fp32 bar, the fixture was not the whole story: take the fp32 trunk and hunt the miscompile with the diagnostic.
 
-History: archive, same heading (the event and its numbers, the checkpoint census and growth curve, the ranked-hypotheses table
-with each read that kills it, the GPU-window plan, the decision-options cost table).
+History: archive, same heading (the event, the checkpoint census, the ranked hypotheses, the decision options).
 
 ### The check-only margin override (`--canary-shift-max`, `gen3_canary_shift_max_v1`, config v158, T37, 2026-10-15)
 
@@ -780,16 +780,15 @@ delivery is a flag a same-run RESUME may change.
   update with the flag at None, 0.72 and 25.0 and compares every parameter's bytes and pinned loss scalar.
 - **Raise-only.** A value below `R1_LOGPROB_SHIFT_MAX` (0.18), or a non-number / NaN / inf, is REFUSED, typed
   (`CanaryShiftMaxError`; an argparse error at parse, a `parser.error` in `resolve_config` for an INHERITED value, and the
-  gate itself refuses a model carrying one): 0.18 is the largest healthy shift measured, and a lower margin has no basis.
+  gate itself refuses a model carrying one): 0.18 is the default the margin was built from; a lower margin has no basis.
 - **Ceiling-bounded (T52, 2026-10-20).** A value ABOVE `compile_regions.SHIFT_MAX_CEILING` (0.5, the orchestrator-approval cap
   of `TRAINING_RUN_SOP.md` §3) is refused the same way, because a typo of 18 for 0.18 (a margin of 72 log-prob) silently
-  disarms every canary refusal. 0.3 (the ruled X34 / toy resume value) and 0.5 itself parse. A typed value is refused at parse
+  disarms every canary refusal. 0.3 (the ruled X34 / toy resume value) and 0.5 parse. A typed value is refused at parse
   (exit 2); an INHERITED one (the ceiling fell after the run recorded it) exits `FATAL_CONFIG` (3) from `resolve_config`, so
-  the launcher stops instead of crash-looping. Raising the ceiling is a code change with a measured basis, not a flag; no
-  acknowledgement flag exists.
+  the launcher stops, never crash-loops. Raising the ceiling is a code change with a measured basis, not a flag.
 - **A typed value needs the gate it moves.** `combination_checks.canary_shift_max_needs_the_compiled_cuda_learner` refuses a
-  TYPED value on `--no-compile-trainer` / `--device cpu` / `--debug` (silently inert otherwise); an INHERITED value is carried,
-  never refused (a CPU smoke of an X26 fork still launches).
+  TYPED value on `--no-compile-trainer` / `--device cpu` / `--debug`; an INHERITED value is carried,
+  never refused.
 - **Recorded and inherited like `--trunk-precision`** (config v158, `ModelVersion.canary_shift_max`, Optional[float], default
   None = the code's constant): a TYPED value wins and is what the next save records; an untyped restart, flagless resume or FORK
   inherits the recorded one. Never compared by `check_compatible`; the model attribute `_canary_shift_max` is never pickled.
