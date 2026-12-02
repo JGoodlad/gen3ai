@@ -33427,3 +33427,75 @@ commit, so a record copy there would HOLD the GPU; round 1's copy is `record/dec
 View: `STATUS.md` (§2 row "GPU", §3 item 1).
 
 Tag: **READ · X72 round 2 cross (PREREG §5, §6) · 3 lineages at 340M vs their own 320M finals · 9 cells × 4,000 pairs, 72,000 games, fixed-finals 90 % · D +1.78 pp [+1.48, +2.09] `GAIN` ⇒ CONTINUE to round 3 · lineages as a sample [+0.71, +2.85], reported · a stop-rule step, not a verdict**
+
+### 2026-12-02 · READ · **X72 round 3's stop-rule cross: `GAIN`, the chain CONTINUES to round 4, the last allowed — the three swap lineages at 360M against their own round-2 finals at 340M, D +1.82 pp, 90 % interval [+1.51, +2.13] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.35, +3.29]; a stop-rule step about six files, never a strength claim, a recipe claim or X72's verdict**
+
+**Question** (PREREG `c23e2c93f` 2026-11-25, full tier, blind; Amendment 1 `a0ba51b5f`, Amendment 2 `3f19c10d2`;
+`measurements/x72_swap_plateau_2026-11-25/PREREG.md` §5, §6). Same rule as rounds 1 and 2 (the two entries above):
+after each +20M round, did these three networks get stronger than their own files of the round before? Round 3's
+cross is rows = the round-3 finals (`rb_x72_swapplat_s7341` / `s7342` / `s7343` at step 360,000,170) against columns
+= the round-2 finals (the same three runs at 340M), every row against every column, both sides greedy, on the card
+at the play pin `333a73dd`. D = the mean of the nine cell scores − 50; SE = √(0.3125 / 9) pp, so the 90 % interval
+is D ± 0.3065 pp. `GAIN` iff its lower end > 0; `GAIN` at round k < 4 CONTINUES (§6.3).
+
+**Read: `GAIN`; next action `CONTINUE` to round 4.** D **+1.820 pp**, 90 % interval **[+1.514, +2.127]** (SE
+0.1863 pp, z 1.6449, 9 cells, cell variance 0.3125 pp²; `near_boundary: []`, so rule 8 fired nothing). Row means
+(a round-3 final against the three round-2 files): 51.81 / 52.76 / 50.88; column means (the three round-3 files
+against one round-2 file): 51.70 / 51.56 / 52.20. Written by `x72_rule.py decide-round 3` in the X72 window chain
+at 09:05:02 PST on 2026-12-02, read once; no arm label and no read round are set (`arm_label: null`,
+`read_round: null`, `next_round: 4`). The three crosses so far, for comparison: D +2.001 pp [+1.694, +2.307]
+(round 1), +1.782 pp [+1.475, +2.088] (round 2), +1.820 pp [+1.514, +2.127] (round 3). Round 3's point is 0.04 pp
+above round 2's and every interval overlaps the others, so nothing here says the per-round gain is falling or
+steady (the reads are not a trend test).
+
+**REPORTED beside the class, never deciding (§6.2):** treating the lineages as a sample of forks (X70's
+`rect_stat`), the 90 % interval is **[+0.347, +3.293]** (SE 0.5759 pp, df 2.50; neither variance floor bound). It
+also lies above zero, but is wider than round 2's [+0.71, +2.85] because the three row means spread more (50.88
+to 52.76). It is three lineages of ONE parent recipe and one look.
+
+**Round 3 as trained** (the chain's `launches.tsv`): three launches one at a time, each from the round-2 final to
+step 360,000,170, each launcher exit 0, 15,392 / 15,335 / 15,185 s of wall (256 / 255 / 253 min, 12.75 h together),
+from 19:51 PST on 2026-12-01 to 08:37 PST on 2026-12-02. The entropy floor (0.2419 nats, §7) was NOT-FIRED at every
+check (+5M, +10M, +15M and the end) on every lineage, the end-of-round statistic being 0.3882 nats (`s7341`),
+0.3889 (`s7342`) and 0.3874 (`s7343`), and the arm-end check K9(b) records verdict PASS on each lineage (all read
+from the chain's per-lineage files under `~/.claude/jobs/x35/x72/`: `r3_s734?.floor_*.json`, `r3_s734?.k9b.txt`).
+The magnet refreshes were 9 of 9 owed, the minimum.
+
+**Two UNCONFIRMED CompileCanary disagreements in round 3** (recorded, no action taken by the chain): `s7341` at
+update 200 (step 359,754,843), the R1 log-prob shift 0.799 on row 58; `s7342` at update 10 (step 341,077,262), shift
+0.944 on row 11. Each had 0 PPO-clip branch switches, no FATAL followed, and every later canary on both lineages
+passed. An orchestrator CPU diagnosis (2026-12-02) read them as bf16 precision noise on a sharpened policy: the rows
+are near-zero-probability taken actions, and eager bf16 alone moved `s7342`'s row 11 by 0.71 on CUDA. `s7341`'s case
+is consistent with that but not proven. Training was unaffected; the canary's default margin is discussed in
+`../training/compile_flags.md` (the margin section).
+
+**What it licenses.** Round 4 (each lineage 360M → 380M, then its own cross), the last round the PREREG allows,
+launched by the chain at 09:05:06 PST on 2026-12-02 (lineage 7341 first); its ETA is about 21:50 PST on 2026-12-02,
+then its cross. Nothing else.
+
+**Limits (they travel with every quote of this entry).**
+- **A stop-rule step, not a verdict.** X72's deciding contrast is `plat_U`: the finals the stop rule finally
+  names, against Kakuna on unfamiliar teams, beside the eight C0 finals (§8). This entry says nothing about it.
+- **In-house, each lineage against its own earlier file.** No external opponent, no panel of unfamiliar teams, no
+  control arm: C0 was not carried to 360M, so "+20M under the swap beats +20M without it" is not readable here.
+- **Fixed finals.** The deciding interval's only noise is game noise. §6.4: with fork luck of 0.3–0.5 pp a `GAIN`
+  at zero true round gain happens 16–25 % of the time; +1.82 pp is far from that margin, but neither it nor the
+  lineage-sample interval is a claim that the recipe gains with dose.
+- **Not a plateau statement.** `GAIN` means the arm is not at its plateau at this meter's reach (±0.31 pp).
+
+**Not re-derived by this entry.** The nine cell scores, their pair counts and the play log (`cross_r3/`) were not
+opened: the entry rests on the rule's own output, whose arithmetic was re-checked from its fields (the mean of
+the three row means − 50 = +1.8201; 1.8201 ± 1.6449 × 0.18634 = [1.514, 2.127]). That every cell holds exactly
+4,000 completed pairs is the rule's precondition (§5: otherwise `INCONCLUSIVE` and no statistic), not a count
+this entry made. The floor and K9(b) outcomes, the launch walls and the end statistics were read from the chain's
+per-lineage files (outcome and statistic only); the canary disagreements and the diagnosis are as reported to this
+entry's author and were not re-run.
+
+**Record:** `~/.claude/jobs/x35/x72/decide_r3.json` (sha256
+`db93bb0b1c66c884abb8af7b628fc174cb2ba48c83f4098cc001ae50b88393b7`), NOT copied under
+`measurements/x72_swap_plateau_2026-11-25/` (the live window chain diffs that whole directory against its GO
+commit, so a record copy there would HOLD the GPU; round 1's copy is `record/decide_r1.json`). The chain's log,
+`launches.tsv` and `cross_r3/` stay under `~/.claude/jobs/x35/x72/`. Entered 2026-12-02.
+View: `STATUS.md` (§2 row "GPU", §3 item 1).
+
+Tag: **READ · X72 round 3 cross (PREREG §5, §6) · 3 lineages at 360M vs their own 340M finals · 9 cells × 4,000 pairs, 72,000 games, fixed-finals 90 % · D +1.82 pp [+1.51, +2.13] `GAIN` ⇒ CONTINUE to round 4 · lineages as a sample [+0.35, +3.29], reported · two unconfirmed canary disagreements, bf16 noise on a sharpened policy · a stop-rule step, not a verdict**
