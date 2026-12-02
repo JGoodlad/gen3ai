@@ -33,7 +33,7 @@ def test_the_default_is_None_and_a_typed_number_parses():
 
 @pytest.mark.parametrize("bad", ["0.179", "0", "-1", "nan", "inf", "abc", ""])
 def test_a_value_below_the_constant_or_not_a_finite_number_is_REFUSED_typed(bad, capsys):
-    """THE RAISE-ONLY RULE: a lower bar has no measured basis (0.18 is the largest healthy shift measured). The refusal is
+    """THE RAISE-ONLY RULE: a lower bar has no measured basis (0.18 is the DEFAULT shift, not a healthy maximum). The refusal is
     an argparse error that names the flag and the reason, not a silently clamped value."""
     with pytest.raises(SystemExit) as e:
         build_parser().parse_args(["--canary-shift-max", bad])

@@ -369,8 +369,8 @@ def add_clean_world_flags(parser: argparse.ArgumentParser) -> None:
                         type=_canary_shift_max_arg, default=None, metavar="V",
                         help="T37 (gen3_canary_shift_max_v1, config v158): a CHECK-ONLY override of the compile gate's "
                              "and the in-run canary's margin constant, compile_regions.R1_LOGPROB_SHIFT_MAX (0.18, "
-                             "log-prob): the largest |d log pi| a healthy compiled-bf16 arm moves a fixture row from the "
-                             "fp32 reference. The clip margin is 4 x it (0.72); the rule refuses an arm that moves a "
+                             "log-prob): the DEFAULT |d log pi| shift a compiled-bf16 arm is allowed to move a fixture row "
+                             "from the fp32 reference (a sharpened policy can read higher). The clip margin is 4 x it (0.72); the rule refuses an arm that moves a "
                              "row past it. A live run's code pin cannot move at a restart, so this is how a RED read of "
                              "the X26 headroom watch (designs/endstate/design_x26_readiness.md 4.2) reaches the run: "
                              "resume the SAME run with --canary-shift-max V at the next planned restart. It can only "

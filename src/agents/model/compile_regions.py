@@ -1272,7 +1272,7 @@ R1_CLIP_MARGIN = R1_BAR_K * R1_LOGPROB_SHIFT_MAX
 #: a same-run RESUME instead. It is the margin's INPUT and nothing else: it moves where the gate relocates its fixture
 #: rows and where it refuses an arm, never a bar of the parity rule, never the training update (`canary_shift_max_test`
 #: holds one update bit-identical at two values). It can only RAISE the shift above `R1_LOGPROB_SHIFT_MAX`: a lower
-#: margin has no measured basis (0.18 is the largest healthy shift measured), and `resolve_shift_max` refuses one.
+#: margin has no measured basis (0.18 is the DEFAULT shift, not a healthy maximum), and `resolve_shift_max` refuses one.
 SHIFT_MAX_FLAG = "--canary-shift-max"
 #: THE CODE CEILING (T52 / OPS-8): the largest value `--canary-shift-max` may carry. 0.5 is the ceiling the operating rule
 #: already put on an orchestrator-approved raise (`TRAINING_RUN_SOP.md` section 3: "a raise to a value <= 0.5 needs the
@@ -1303,9 +1303,9 @@ def resolve_shift_max(value: Any) -> float:
         raise CanaryShiftMaxError(f"{SHIFT_MAX_FLAG} {value!r} is not finite")
     if v < R1_LOGPROB_SHIFT_MAX:
         raise CanaryShiftMaxError(
-            f"{SHIFT_MAX_FLAG} {v:g} is BELOW the code's R1_LOGPROB_SHIFT_MAX {R1_LOGPROB_SHIFT_MAX:g}, the largest "
-            f"healthy shift measured: the flag only RAISES the margin (4 x it) — a lower bar has no measured basis, "
-            f"and it would make the gate refuse arms the measurements call healthy")
+            f"{SHIFT_MAX_FLAG} {v:g} is BELOW the code's R1_LOGPROB_SHIFT_MAX {R1_LOGPROB_SHIFT_MAX:g}, the DEFAULT "
+            f"shift the margin (4 x it) is built from: the flag only RAISES the margin — a lower bar has no measured "
+            f"basis, and it would make the gate refuse arms the measurements call healthy")
     if v > SHIFT_MAX_CEILING:
         raise CanaryShiftMaxError(
             f"{SHIFT_MAX_FLAG} {v:g} is ABOVE the code ceiling SHIFT_MAX_CEILING {SHIFT_MAX_CEILING:g} (the orchestrator-"
@@ -1646,8 +1646,8 @@ def _clip_margin_rule(fix: ClipRelocation, arms: Dict[str, Dict[str, torch.Tenso
         raise ct.CompileTrainerError(
             f"--compile-trainer region R1: the {name} arm moved a fixture row's log-prob by up to {shift:.3g} "
             f"(row {row}) from the fp32 eager reference and switched {flips} row(s)' PPO clip branch (the clip margin "
-            f"is {fix.margin:.3g} = {R1_BAR_K:g} x the shift {fix.shift_max:.4g} [{fix.shift_source}]; the largest "
-            f"healthy shift measured is R1_LOGPROB_SHIFT_MAX {R1_LOGPROB_SHIFT_MAX:g}). The gate's rows are "
+            f"is {fix.margin:.3g} = {R1_BAR_K:g} x the shift {fix.shift_max:.4g} [{fix.shift_source}]; the default "
+            f"shift is R1_LOGPROB_SHIFT_MAX {R1_LOGPROB_SHIFT_MAX:g}, and a sharpened policy can read well above it). The gate's rows are "
             f"relocated off the clip boundary by that margin so no verdict depends "
             f"on a 0/1 switch (standing rule 8, gen3_r1_clip_margin_v1): a forward this far from the reference is "
             f"refused as itself. If this arm is HEALTHY, the margin is too small — re-measure "
