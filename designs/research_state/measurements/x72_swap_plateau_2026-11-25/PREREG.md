@@ -790,3 +790,31 @@ state is needed, and §8.1's "one pin, in one read: `b1_kakuna` imports no banke
    of after them: §13's free-disk figures for rounds 3 and 4 (≈ 36.5 and ≈ 44.0 GiB at X72's start) are ≈ 13 GiB
    harder to meet. The chain's guard HOLDs on a short disk and never thins (§13); thinning X72's periodic checkpoints
    stays the owner's act.
+
+
+### Amendment 3 (2026-12-02): the read round is 4; the three `plat` slots hold its archive copies
+
+Amendment 2 item 3's amendment (§8.2's planned one), written after X72's chain ended (2026-12-02 22:28:32 PST:
+`STOP`, `NOT-AT-PLATEAU-AT-CAP`, read round K = 4, the record `decide_r4.json` with `next.read_round` 4) and before
+any `plat` game. **Written knowing the four in-house stop-rule crosses** (§5; rounds 1 to 4: D +2.00, +1.78, +1.82
+and +1.52 pp, each `GAIN`) **and blind to every `plat` Kakuna game: none exists** (the read's `status` lists the
+three `plat` finals as `waiting` and not planned; no win field of the state was read). **It changes nothing else**:
+no arm, panel, unit seed, count, contrast, level, class, rule, bootstrap, `min_games_frac`,
+`allow_partial_at_stop`, spec or pin, and not the frozen `x72_rule.py`, `read_spec_kakuna*.json` or
+`selfcheck.log`. It registers no stop (Amendment 2 item 6).
+
+1. **K = 4.** `python -m main.x72.finals verify --round 4` exited 0. The three read finals, their archive copies and
+   sha256 (`main.x72.finals` writes one `finals.json` per final, `finals/r4/rb_x72_swapplat_s734N/finals.json`,
+   not one `finals/r4/finals.json` as Amendment 2 item 3 names it; these are its `final_model.zip` entries):
+
+   | label | archive copy (`/home/goodlad/gen3ai_archive/x72_swap_plateau/`) | recorded step | sha256 |
+   |---|---|---|---|
+   | `plat_s7341` | `finals/r4/rb_x72_swapplat_s7341/final_model.zip` | 380,014,439 | `8512d06afed234f62f8fd5817fcbb67c4a3ce1743e607d38b5b2a20563e9ce8f` |
+   | `plat_s7342` | `finals/r4/rb_x72_swapplat_s7342/final_model.zip` | 380,011,239 | `27ab1eeaf830359061d4875a791fe8bb4f1a0653fce6446600afcfc96ac7bff0` |
+   | `plat_s7343` | `finals/r4/rb_x72_swapplat_s7343/final_model.zip` | 380,012,738 | `2cee2edb8a7d21a4b13fcfd74442c060646fc12b5ef0504070a4155c809feaf4` |
+
+2. **The slots.** Each `kakuna_slots/plat_s734N/` receives `final_model.zip`, `model_config.json` and
+   `metadata.json` from `finals/r4/rb_x72_swapplat_s734N/`; each slot zip hashes equal to the table. The marker
+   line `X72 KAKUNA SLOTS VERIFIED round=4 amendment=<this commit>` is written only after this commit is on main.
+   Before `record`, each `plat_*` sha256 in the state's `models.json` must equal the table (Amendment 2 item 3: a
+   mismatch is a HOLD).
