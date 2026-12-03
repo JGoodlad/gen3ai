@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-33,502-line file. **The ledger itself is append-only and is never edited by this**;
+33,751-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1039 headings · 984 dated · 2026-08-01 → 2026-12-02 · ledger 33,502 lines.**
+**1045 headings · 990 dated · 2026-08-01 → 2026-12-03 · ledger 33,751 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1059,3 +1059,9 @@ rename.
   - `L33341` · `2026-12-01` · AMENDMENT · **X73 (ENT-STACK) PREREG Amendment 1 (blind: before any X73 training step, game or read): two orchestrator rulings on how §5.1 (the paired cross) is read, no number moved — a cell whose rows carry a voided pair or an aborted game is INCONCLUSIVE whatever its completed count (the play tool at `15136b61` cannot write such a row); the driver HOLDs on a planned batch with no row, so the one look is not spent on a cross a re-run can complete**
   - `L33370` · `2026-12-01` · READ · **X72 round 2's stop-rule cross: `GAIN`, the chain CONTINUES to round 3 — the three swap lineages at 340M against their own round-1 finals at 320M, D +1.78 pp, 90 % interval [+1.48, +2.09] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.71, +2.85]; a stop-rule step about six files, never a strength claim, a recipe claim or X72's verdict**
   - `L33431` · `2026-12-02` · READ · **X72 round 3's stop-rule cross: `GAIN`, the chain CONTINUES to round 4, the last allowed — the three swap lineages at 360M against their own round-2 finals at 340M, D +1.82 pp, 90 % interval [+1.51, +2.13] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.35, +3.29]; a stop-rule step about six files, never a strength claim, a recipe claim or X72's verdict**
+  - `L33503` · `2026-12-02` · READ · **X72 round 4's stop-rule cross: `GAIN` at the cap, so the chain STOPS — arm label `NOT-AT-PLATEAU-AT-CAP`, read round 4 — the three swap lineages at 380M against their own round-3 finals at 360M, D +1.52 pp, 90 % interval [+1.21, +1.83] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.43, +2.62]; every lineage-round of X72 `LR-MOVED`; a stop-rule step about six files, never a strength claim or X72's verdict**
+  - `L33552` · `2026-12-02` · AMENDMENT · **X72 PREREG Amendment 3 (blind to every `plat` Kakuna game; written knowing the four stop-rule crosses): the read round is K = 4, and the three `plat` read slots hold round 4's archive copies, sha256 pinned; no arm, panel, count, contrast, level, class, rule, spec or pin moves**
+  - `L33576` · `2026-12-03` · READ · **X72's two end crosses (PREREG §9), REPORTED, deciding nothing: the round-4 finals beat the three banked swap finals they grew from by +5.71 pp [+5.08, +6.34] and the eight C0 finals by +7.79 pp [+7.00, +8.59] (90 %, `rect_stat`), both on the card at the play pin; CE-3d's banked +3.97 pp [+3.31, +4.63] against the same C0 finals was played on the CPU, eager: another venue, so the two are neighbours, never one measurement and never a difference**
+  - `L33608` · `2026-12-03` · READ · **X72's decisive Kakuna read, RECORDED (50,400 games, COMPLETE): `plat_U POSITIVE` — the three networks X72 ended at (round 4, 380M) minus the eight C0 finals, against Kakuna on unfamiliar teams, +3.33 pp, 90 % interval [+1.95, +4.72]; REPORTED: positive on each panel (F +3.49, H +3.49, P72 +3.02), `dose_U` +0.80 pp [−1.14, +2.73] SPANS-ZERO, and the banked swap finals re-played reproduce their +2.61 pp exactly, so play at this pin is deterministic**
+  - `L33681` · `2026-12-03` · READ · **X72's exploitability probe (PREREG §10), the registered veto: `NOT-MORE-BY-BAR` — the gap two fresh 5M best responders learned against round 4's `s7341` final, minus the gap C0's learned, D −1.79 pp, 95 % interval [−5.52, +1.94] (t(0.975, 5) = 2.571); L(plat) +3.88 pp against C0's +5.66; REPORTED: L(plat) − L(swap) −1.20 pp [−4.93, +2.53]; no veto, not a clean bill**
+  - `L33720` · `2026-12-03` · VERDICT · **X72 ENDS: arm label `NOT-AT-PLATEAU-AT-CAP`, read round 4, Kakuna `plat_U POSITIVE` +3.33 pp [+1.95, +4.72] (90 %), probe `NOT-MORE-BY-BAR` — "the networks X72 ended at beat the P\* + 20M production control on U against Kakuna, by +3.33 pp [+1.95, +4.72]"; the round-4 finals are NOMINATED to the owner as the in-house baseline candidate (adoption is the owner's; the registry is unchanged); C2 and a fresh-run swap arm may be registered; NOT "more dose helps on Kakuna", NOT "the recipe beats production at matched dose"**

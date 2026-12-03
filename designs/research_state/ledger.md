@@ -33499,3 +33499,252 @@ commit, so a record copy there would HOLD the GPU; round 1's copy is `record/dec
 View: `STATUS.md` (§2 row "GPU", §3 item 1).
 
 Tag: **READ · X72 round 3 cross (PREREG §5, §6) · 3 lineages at 360M vs their own 340M finals · 9 cells × 4,000 pairs, 72,000 games, fixed-finals 90 % · D +1.82 pp [+1.51, +2.13] `GAIN` ⇒ CONTINUE to round 4 · lineages as a sample [+0.35, +3.29], reported · two unconfirmed canary disagreements, bf16 noise on a sharpened policy · a stop-rule step, not a verdict**
+
+### 2026-12-02 · READ · **X72 round 4's stop-rule cross: `GAIN` at the cap, so the chain STOPS — arm label `NOT-AT-PLATEAU-AT-CAP`, read round 4 — the three swap lineages at 380M against their own round-3 finals at 360M, D +1.52 pp, 90 % interval [+1.21, +1.83] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.43, +2.62]; every lineage-round of X72 `LR-MOVED`; a stop-rule step about six files, never a strength claim or X72's verdict**
+
+**Question** (PREREG `c23e2c93f` 2026-11-25, full tier, blind; Amendment 1 `a0ba51b5f`, Amendment 2 `3f19c10d2`;
+`measurements/x72_swap_plateau_2026-11-25/PREREG.md` §5, §6). The rule of rounds 1 to 3 (the three READ entries
+above): rows = the round-4 finals (`rb_x72_swapplat_s7341` / `s7342` / `s7343` at 380,014,439 / 380,011,239 /
+380,012,738 steps) against columns = the round-3 finals (the same runs at 360M), both sides greedy, on the card at
+the play pin `333a73dd`; D = the mean of the nine cell scores − 50, 90 % interval D ± 0.3065 pp. `GAIN` at round 4,
+the last the PREREG allows, is §6.3's cap: `STOP`, label `NOT-AT-PLATEAU-AT-CAP`, read round 4.
+
+**Read: `GAIN`; next action `STOP`, `NOT-AT-PLATEAU-AT-CAP`, read round 4.** D **+1.521 pp**, 90 % interval
+**[+1.214, +1.827]** (SE 0.1863 pp, 9 cells, cell variance 0.3125 pp²; `near_boundary: []`). Row means 51.94 /
+51.92 / 50.70; column means 51.48 / 51.18 / 51.90. Written by `x72_rule.py decide-round 4` in the X72 window chain
+at 22:28:32 PST on 2026-12-02, read once; the chain then logged `X72 WINDOW COMPLETE` and exited. The four crosses:
++2.00 [+1.69, +2.31], +1.78 [+1.48, +2.09], +1.82 [+1.51, +2.13], +1.52 [+1.21, +1.83]. Each is a separate look at
+another pair of files; they are not a trend test.
+
+**REPORTED beside the class, never deciding.**
+- **The lineages as a sample** (X70's `rect_stat`): **[+0.427, +2.615]** (SE 0.461 pp, df 2.94; neither floor bound).
+- **Round 4 as trained** (`launches.tsv`, the chain log): three launches one at a time from 09:05:06 to 22:00:54
+  PST on 2026-12-02, each launcher exit 0, 15,385 / 15,573 / 15,507 s of wall. The entropy floor (0.2419 nats) was
+  NOT-FIRED at +5M, +10M, +15M and the end on every lineage, the end statistic 0.3803 / 0.3777 / 0.3841 nats; K9(b)
+  PASS on each; the magnet refreshed 10 times on each lineage in round 4 (≥ 9 owed); all nine compile canaries (updates 10, 100,
+  200 on each lineage) read compiled == eager, no disagreement. Finals archived under
+  `/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/` (sha256 `8512d06a…`, `27ab1eea…`, `2cee2edb…`; in full
+  in Amendment 3). **All twelve lineage-rounds of X72 are COMPLETE**, every one K9(b) PASS and floor NOT-FIRED.
+- **Label `LR-MOVED` (§9), on every lineage in every round.** The round `lr_median` read by the chain was
+  8.372e-05 for each lineage in rounds 1 to 3 and for `s7341` and `s7342` in round 4, and 6.977e-05 for `s7343` in
+  round 4, each below §9's lower bound of 0.0000905. The label never changes a class; it means the KL controller
+  held the rate below the swap's banked 0.0001005 throughout, so X72's +80M is not a dose at the banked rate.
+
+**What it licenses.** The arm label licenses, by itself, REGISTERING a further continuation (a new registration;
+X72 ends at four rounds). The read round 4 fixed the Kakuna read's three `plat` finals (Amendment 3, below), the
+§9 end crosses and the §10 probe target. Nothing else.
+
+**Limits.** As for rounds 1 to 3: a stop-rule step, in-house, each lineage against its own earlier file, fixed
+finals, no control carried to 380M; `GAIN` at the cap means the arm is not at its plateau at this meter's reach
+(±0.31 pp), not that it would keep gaining.
+
+**Not re-derived by this entry.** The nine cells and `cross_r4/` were not opened; the rule's arithmetic was
+re-checked from its fields (mean row mean − 50 = +1.5208; ± 1.6449 × 0.18634). The floor, K9(b), canary, wall
+and `lr_median` facts are read from the chain's per-lineage files and launcher logs, outcome and statistic only.
+
+**Record:** `~/.claude/jobs/x35/x72/decide_r4.json` (sha256
+`efe038cccad7d583fcefd7cca883b465b073b0f148945ebc19684a8f304c65c0`), not copied; the chain's log, `launches.tsv`
+and `cross_r4/` stay under `~/.claude/jobs/x35/x72/`. Entered 2026-12-03.
+View: `STATUS.md` (§2, §4).
+
+Tag: **READ · X72 round 4 cross (PREREG §5, §6) · 3 lineages at 380M vs their own 360M finals · 72,000 games, fixed-finals 90 % · D +1.52 pp [+1.21, +1.83] `GAIN` at the cap ⇒ STOP `NOT-AT-PLATEAU-AT-CAP`, read round 4 · lineages as a sample [+0.43, +2.62], reported · all 12 lineage-rounds COMPLETE, K9(b) PASS, floor NOT-FIRED · every lineage-round `LR-MOVED` · a stop-rule step, not a verdict**
+
+### 2026-12-02 · AMENDMENT · **X72 PREREG Amendment 3 (blind to every `plat` Kakuna game; written knowing the four stop-rule crosses): the read round is K = 4, and the three `plat` read slots hold round 4's archive copies, sha256 pinned; no arm, panel, count, contrast, level, class, rule, spec or pin moves**
+
+**Why.** §8.2's planned amendment (Amendment 2 item 3's form): after the stop and before any `plat` game, record K
+and the three files the Kakuna read plays.
+
+**What was recorded** (`measurements/x72_swap_plateau_2026-11-25/PREREG.md` §18, Amendment 3, commit `59cee3ca6`;
+§1–§17, `x72_rule.py` and the read specs unedited). `python -m main.x72.finals verify --round 4` exited 0; the
+three read finals are `finals/r4/rb_x72_swapplat_s734N/final_model.zip` under
+`/home/goodlad/gen3ai_archive/x72_swap_plateau/`: `s7341` at 380,014,439 steps (sha256 `8512d06a…`), `s7342` at
+380,011,239 (`27ab1eea…`), `s7343` at 380,012,738 (`2cee2edb…`). Each `kakuna_slots/plat_s734N/` received the zip,
+`model_config.json` and `metadata.json`, each slot zip hashing equal to the table. The marker line
+`X72 KAKUNA SLOTS VERIFIED round=4 amendment=<the commit's full sha>` was written at 22:42:11 PST on 2026-12-02,
+13 s after the commit (22:41:58), and the supervisor planned the 540 `plat` units at 22:43. One deviation in form, recorded there:
+`main.x72.finals` writes one `finals.json` per final, not the one `finals/r4/finals.json` Amendment 2 item 3 names.
+
+**Blindness.** Written knowing the four in-house crosses (D +2.00, +1.78, +1.82, +1.52 pp, each `GAIN`) and before
+any `plat` Kakuna game existed (the read's `status` showed the three `plat` finals `waiting`, not planned; no win
+field of the state was read). It registers no stop (Amendment 2 item 6).
+
+**Record:** the PREREG's §18; the slots and marker under `/home/goodlad/gen3ai_archive/x72_swap_plateau/kakuna_slots/`.
+Entered 2026-12-03.
+
+Tag: **AMENDMENT · X72 Amendment 3 (`59cee3ca6`) · read round K = 4 · three `plat` slots = round 4's archive copies, sha256 pinned · blind to every `plat` game · nothing else moves**
+
+### 2026-12-03 · READ · **X72's two end crosses (PREREG §9), REPORTED, deciding nothing: the round-4 finals beat the three banked swap finals they grew from by +5.71 pp [+5.08, +6.34] and the eight C0 finals by +7.79 pp [+7.00, +8.59] (90 %, `rect_stat`), both on the card at the play pin; CE-3d's banked +3.97 pp [+3.31, +4.63] against the same C0 finals was played on the CPU, eager: another venue, so the two are neighbours, never one measurement and never a difference**
+
+**What was played** (§9, at the play pin `333a73dd`, after the STOP, once each, `python -m main.x72.cross --end
+swap|c0` built at `4842ed2ad`; both on cuda, graph backend, greedy against greedy; neither `inconclusive`).
+- **`end_swap_r4`:** rows = the three round-4 finals; columns = the banked CE-3d swap finals
+  (`rb_x35_ce3dswap_s7321` / `s7322` / `s7323` at 300M); 9 cells × 4,000 mirrored pairs, 72,000 games. D
+  **+5.709 pp, 90 % [+5.077, +6.341]** (df 3.86; the row variance at its floor). Every cell between 54.53 and 56.53.
+  Row means 55.79 / 55.90 / 55.43.
+- **`end_c0_r4`:** rows = the same three; columns = the eight C0 finals (`rb_x35_c0_s3501`–`s3508`); 24 cells ×
+  1,000 pairs, 48,000 games. D **+7.795 pp, 90 % [+6.998, +8.592]** (df 4.41; the column variance at its floor).
+  The report carries, beside it, CE-3d's deciding cross (the banked swap finals × the same eight C0 finals, 1,000
+  pairs a cell): +3.968 pp [+3.306, +4.629], whose `played_on` is "cpu / eager ... an end cross on the card is
+  another venue".
+
+**How to read them.** In-house, against files the arm started from or its control's: the +80M of X72 adds
++5.71 pp head to head over its own round-0 files (the four per-round crosses sum to +7.12 pp; head-to-head gains
+need not add across files, and nothing here tests whether they do). Beside CE-3d's +3.97 the +7.79 reads as
+the swap networks pulling further from C0 with dose; the venue's effect on a cell is UNVERIFIED (STATUS §2), so
+no difference of the two is quoted. Neither cross decides anything (§9), and neither says anything about Kakuna.
+
+**Not re-derived by this entry.** The cells and play logs were not opened; the figures are the two reports' own
+fields (`delta_hat_pp`, `interval90_pp`, `df`, the floor flags, `beside`).
+
+**Record:** `~/.claude/jobs/x35/x72/end_swap_r4/report.json` (sha256
+`d1bfbc07afa65060c898bd6ebe56f0000ffbda9bd4eee6f66f42e8cd30505843`, written 01:00:17 PST on 2026-12-03) and
+`~/.claude/jobs/x35/x72/end_c0_r4/report.json` (sha256
+`d36d5dd5fcc77fc308cc622c5b76703188dbeffd46406cd10fd63d2fbffcfdd3`, 01:24:15 PST), with their cells, plans and
+logs beside them; not copied. Entered 2026-12-03.
+View: `STATUS.md` (§4).
+
+Tag: **READ · X72 §9 end crosses, REPORTED, no class · round-4 finals vs banked swap finals +5.71 pp [+5.08, +6.34] (72,000 games) · vs C0's eight +7.79 pp [+7.00, +8.59] (48,000 games) · on the card; CE-3d's +3.97 [+3.31, +4.63] was CPU/eager: neighbours, not one measurement**
+
+### 2026-12-03 · READ · **X72's decisive Kakuna read, RECORDED (50,400 games, COMPLETE): `plat_U POSITIVE` — the three networks X72 ended at (round 4, 380M) minus the eight C0 finals, against Kakuna on unfamiliar teams, +3.33 pp, 90 % interval [+1.95, +4.72]; REPORTED: positive on each panel (F +3.49, H +3.49, P72 +3.02), `dose_U` +0.80 pp [−1.14, +2.73] SPANS-ZERO, and the banked swap finals re-played reproduce their +2.61 pp exactly, so play at this pin is deterministic**
+
+**Question** (PREREG §8, `b1_kakuna`, blind; Amendment 2 `3f19c10d2` let the 11 `c0` / `s0` finals play first into
+the read's own state; Amendment 3 `59cee3ca6` filled the three `plat` slots). Do the finals the stop rule named beat
+C0's eight finals against Kakuna (`metamon:Kakuna`) on U, the equal-weight mean of `forum72`, `heldout72_hpfix` and
+`p72`? Deciding contrast `plat_U` = mean(`plat`) − mean(`c0`); POSITIVE iff the 90 % two-way interval's lower end
+> 0 (rule 8 at 0.005 pp).
+
+**Result** (`python -m main.reads record`, 10:37:23 PST on 2026-12-03; `check-record` OK; spec
+`read_spec_kakuna_a2.json`, sha256 `974d100f…`; one state, played from the clean checkout at the pin `15136b61`,
+engine `port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130`, regime `5840e458780b1586`, greedy against greedy).
+14 finals × 3 panels × 60 units = 2,520 units, 180 a final, every one counted, 1,200 games each final-panel cell:
+50,400 games, completeness `COMPLETE`, `void` null, no cell inconclusive, the re-derived guards held nothing. Ties
+(non-wins) 50; turn-cap endings 237, at most 11 of a cell's 1,200.
+
+| contrast | ψ | 90 % interval | deciding scheme, df | class |
+|---|---|---|---|---|
+| **`plat_U`** (DECIDING) | **+3.33 pp** | **[+1.95, +4.72]** | our team, 9 | **POSITIVE** |
+| `plat_FH` (reported) | +3.49 | [+1.86, +5.12] | our team, 9 | positive |
+| `plat_F` | +3.49 | [+1.14, +5.85] | dyadic, 9 | positive |
+| `plat_H` | +3.49 | [+1.10, +5.87] | our team, 9 | positive |
+| `plat_P` | +3.02 | [+0.46, +5.58] | our team, 9 | positive |
+| `dose_U` (`plat` − `s0`) | +0.80 | [−1.14, +2.73] | our team, 4 | SPANS-ZERO |
+| `s0_U` (banked swap − C0) | +2.54 | [+1.15, +3.92] | our team, 9 | positive |
+| `s0_FH` | +2.61 | [+0.95, +4.28] | our team, 9 | positive |
+| `s0_P` | +2.38 | [−0.12, +4.88] | our team, 9 | SPANS-ZERO |
+
+`plat_U`'s other scheme reads [+2.05, +4.62] (dyadic), and both team bootstraps lie above zero (literal
+[+2.08, +4.58], Rao-Wu [+1.99, +4.66], 10,000 draws, reported). **Arm means on U:** `c0` 0.490, `s0` 0.515, `plat`
+0.523. By panel, `plat` scores 0.551 on F, 0.524 on H and 0.495 on P72 (C0: 0.516, 0.489, 0.465). Each `plat` final
+on U: 0.522 / 0.523 / 0.525 (`s7341` / `s7342` / `s7343`).
+
+**`s0_FH` reproduces the banked read exactly.** The three banked swap finals re-played here won 3,807 of 7,200 on F
+and H against C0's 9,650 of 19,200, the 11-18 read's counts, so `s0_FH` is +2.61 pp [+0.95, +4.28] again. §8.3's
+**UNVERIFIED** (play at pin `15136b61` is deterministic) closes: **VERIFIED** for these eleven finals on F and H.
+
+**What the class does (§12).** With the probe not `MORE-EXPLOITABLE` (its READ entry below), `POSITIVE` licenses
+the sentence "the networks X72 ended at beat the P\* + 20M production control on U against Kakuna, by +3.33 pp
+[+1.95, +4.72]", NOMINATING the round-4 finals to the owner as the in-house baseline candidate, and registering the
+lineage-level replication (the proposal's C2) and a fresh-run swap arm. The verdict entry below carries it. Adoption
+is the owner's: `designs/baselines.json` is unchanged and no `python -m main.baselines set` was run.
+
+**What it does NOT say.**
+- **Not "more dose helps on Kakuna".** `dose_U` (the round-4 finals minus the banked swap finals they grew from)
+  is +0.80 pp and SPANS-ZERO; it was registered underpowered (it resolves +4 pp). The in-house end cross's +5.71 pp
+  over the same files did not show as a resolved gain against Kakuna.
+- **Not "the recipe beats production at matched dose".** C0 is P\* + 20M; the `plat` networks are P\* + 20M of the
+  swap + 80M more (every lineage-round `LR-MOVED`). No matched-dose control was trained.
+- **Not a goal-(b) read.** The meter is the networks against Kakuna on U, against a control; P\* alone reads
+  0.487 [0.459, 0.515] on U (X51, another read). `plat` at 0.523 is a point estimate from this read, and no
+  interval on the arm's own rate against 0.50 is registered here.
+- **One opponent, three panels, three files of one parent; a single read.** `plat_P` resolves above zero where
+  `s0_P` did not, but no contrast between them is registered.
+
+**Blinding disclosure (2026-11-30).** While diagnosing the 2 exhausted `s0_s7323` units (`p72__14`,
+`heldout72_hpfix__28`; Metamon's known turn-250 race, transient), a diagnosing agent, not the orchestrator, saw
+`p72__14`'s per-game outcomes and attempt 1's win line. It did not relay them. Both units were replayed under the
+same pin through the normal resume and counted (`s0_s7323` 180 of 180, 0 exhausted). No decision of this read
+depends on that sight: the rule, spec and pin were fixed by Amendment 2, and Amendment 3 filled only the slots.
+Source: the orchestrator's hand-off `~/.cache/gen3ai/handoffs/x72_prepay_2026-11-28.md` (the 2026-11-30 section).
+
+**Not re-derived by this entry.** The contrasts and classes are the record's `decision.contrasts`, read as written;
+the arm means, game, tie and cap totals and the `s0_FH` counts were summed from its `per_run` block. No cell file of
+the state was opened.
+
+**Record:** `measurements/x72_swap_plateau_2026-11-25/record/kakuna_read.json` (sha256
+`eb1e8d068c48b99d0be40a7cb601e84e816117292f5d125b18dec24ec3a03bd2`, written by `record`); the state stays at
+`/home/goodlad/gen3ai_archive/x72_kakuna_2026-11-25/state`. Summary line: `x72_kakuna_2026-11-25: plat_U POSITIVE
+(rule b1_kakuna; regimes anchor.kakuna=5840e458780b1586; plat=8512d06a/27ab1eea/2cee2edb)`. Entered 2026-12-03.
+View: `UNDERSTANDING.md` (TL;DR 5, §4.16, §6), `STATUS.md` (§1, §2, §4, §5, §6).
+
+Tag: **READ · X72 §8 Kakuna read (DECIDING) · 14 finals × 180 units, 50,400 games, COMPLETE · rule `b1_kakuna`, 90 % · `plat_U` +3.33 pp [+1.95, +4.72] POSITIVE · reported: F/H/P each positive, `dose_U` +0.80 [−1.14, +2.73] SPANS-ZERO, `s0_U` +2.54 [+1.15, +3.92], `s0_FH` = the banked +2.61 (deterministic play VERIFIED), `s0_P` SPANS-ZERO · arm means on U c0 0.490, s0 0.515, plat 0.523 · blinding disclosure 11-30**
+
+### 2026-12-03 · READ · **X72's exploitability probe (PREREG §10), the registered veto: `NOT-MORE-BY-BAR` — the gap two fresh 5M best responders learned against round 4's `s7341` final, minus the gap C0's learned, D −1.79 pp, 95 % interval [−5.52, +1.94] (t(0.975, 5) = 2.571); L(plat) +3.88 pp against C0's +5.66; REPORTED: L(plat) − L(swap) −1.20 pp [−4.93, +2.53]; no veto, not a clean bill**
+
+**What** (§10, X71's design unchanged on one new target, chosen by rule: the read final of lineage 1,
+`rb_x72_swapplat_s7341` at 380,014,439, its archive copy, sha256 `8512d06a…`). Two fresh responders,
+`rb_x35_x71_plat_s7111` / `s7112`, forked from the target at pin `9e97cad5` with X71's argv (the five offense
+teams, `--fork-lr 5.6e-05 --fork-lr-freeze`, `--ent-coef 0.05 --magnet-kl-coef 0`, 5M steps); both launcher rc 0
+and record-checks OK (the orchestrator's check). Read at X71's play commit `62c4fe05` by the Rust eval core on CPU,
+greedy against greedy, seed 20261020: the target against itself 8,000 games, each responder against it 4,000
+(16,000 games); X71's banked cells of `c0`, `x67`, `swap` and `x70` reused, not re-played.
+
+**Read** (`x72_probe_verdict.json`, 12:30:17 PST on 2026-12-03): **`NOT-MORE-BY-BAR`.** L(plat) = +3.875 pp (the
+responders' gaps +5.73 and +9.08 pp over the target's own +3.53 pp side edge), L(c0) = +5.6625 pp; D **−1.79 pp
+[−5.52, +1.94]**; `near_boundary` empty. The pooled responder spread over the five targets is 0.93 pp (X71's two
+reads pooled to 0): the two `plat` responders differ by 3.35 pp, so this interval is wider than X71's
+(half-width 3.73 pp; at a 1 pp spread the registered power of `NOT-MORE-BY-BAR` at a true D of 0 is 0.75).
+**Reported, no class:** L(plat) − L(swap) = −1.20 pp [−4.93, +2.53].
+
+**What it does.** §10 makes the probe a veto on §12's licence, never on the class: `MORE-EXPLOITABLE` would have
+withheld the nomination. It is not, so the nomination stands (verdict entry below). Nothing else follows from it.
+
+**Limits (X71's, verbatim in kind).** One final of the arm, one responder recipe, 5M steps, the five offense teams;
+a hole it does not find is not ruled out; a responder starts as a copy of its target, so the gap mixes
+exploitability with how fast those weights move. "Not a clean bill."
+
+**Timing disclosure.** §10 says the responders train "right after the STOP, before any Kakuna game ... blind to the
+Kakuna class". They did: `s7111` launched at 22:31 PST on 2026-12-02, before the `plat` units were planned (22:43),
+and `s7112` at 23:28, while those units played unread. The probe's 16,000 GAMES, however, were played from 10:38 to
+12:30 PST on 2026-12-03, after the Kakuna record (10:37:23). The play and the reader are fixed code at a fixed seed
+on fixed files, so no choice remained that the Kakuna class could steer; the order is recorded, not excused.
+
+**Record:** `measurements/x72_swap_plateau_2026-11-25/record/probe_verdict.json` (a byte copy of
+`/home/goodlad/gen3ai_archive/x72_swap_plateau/probe_read_r4/x72_probe_verdict.json`, sha256
+`78a344f951c62c28ac92fe796d8b1cb3705a3369dfa5f1503308a0c27e37fffd`); the per-cell ledgers and `run.log` stay in
+that archive directory, the responders' argv, dry runs and launcher logs under `~/.claude/jobs/x35/x72/probe/`.
+Entered 2026-12-03.
+View: `UNDERSTANDING.md` (§4.16), `STATUS.md` (§4).
+
+Tag: **READ · X72 §10 exploitability probe (the veto) · target round-4 `s7341` · responders `rb_x35_x71_plat_s7111` / `s7112` · 16,000 CPU games + X71's banked cells · D = L(plat) − L(c0) −1.79 pp [−5.52, +1.94] (95 %, t 5 df) `NOT-MORE-BY-BAR` · L(plat) +3.88, L(c0) +5.66 · reported L(plat) − L(swap) −1.20 [−4.93, +2.53] · no veto, not a clean bill · games played after the Kakuna record (disclosed)**
+
+### 2026-12-03 · VERDICT · **X72 ENDS: arm label `NOT-AT-PLATEAU-AT-CAP`, read round 4, Kakuna `plat_U POSITIVE` +3.33 pp [+1.95, +4.72] (90 %), probe `NOT-MORE-BY-BAR` — "the networks X72 ended at beat the P\* + 20M production control on U against Kakuna, by +3.33 pp [+1.95, +4.72]"; the round-4 finals are NOMINATED to the owner as the in-house baseline candidate (adoption is the owner's; the registry is unchanged); C2 and a fresh-run swap arm may be registered; NOT "more dose helps on Kakuna", NOT "the recipe beats production at matched dose"**
+
+**The verdict line (§12).** Arm label `NOT-AT-PLATEAU-AT-CAP` (four rounds, each cross `GAIN`); read round 4;
+Kakuna class `plat_U POSITIVE`, +3.33 pp [+1.95, +4.72]; the probe `NOT-MORE-BY-BAR`, D −1.79 pp [−5.52, +1.94]
+(95 %), so §12's first row applies. The five entries above are its evidence.
+
+**What it licenses, and only this.**
+- **The sentence:** "the networks X72 ended at beat the P\* + 20M production control on U against Kakuna, by
+  +3.33 pp [+1.95, +4.72]".
+- **NOMINATING** the three round-4 finals (`rb_x72_swapplat_s7341` / `s7342` / `s7343` at 380M; archive copies and
+  sha256 in Amendment 3) **to the owner as the in-house baseline candidate.** Adoption is the owner's decision, on
+  the orchestrator's proposal; nothing is adopted here: `designs/baselines.json` is unchanged, no
+  `python -m main.baselines set` was run, and the production recipe (`--arch production`, entropy coefficient 0.05)
+  does not move.
+- **Registering** the lineage-level replication (the proposal's C2) and a fresh-run swap arm. Neither is
+  registered by this entry.
+- From the arm label alone: registering a further continuation.
+
+**What it does not license.** "More dose helps on Kakuna" (`dose_U` +0.80 pp [−1.14, +2.73], SPANS-ZERO, reported).
+"The recipe beats production at matched dose" (no matched-dose control; every lineage-round `LR-MOVED`). Any
+change by itself. Not a goal-(b) claim.
+
+**Where this leaves the Kakuna standing.** These three networks are now the strongest in-house networks measured
+against Kakuna on U: 0.523 on U in this read, beside P\* alone at 0.487 [0.459, 0.515] (X51, a different read; no
+contrast between them is registered, so no difference is quoted). P\* stays the named baseline `pstar_plateau`.
+
+**Record:** the five entries above; `measurements/x72_swap_plateau_2026-11-25/` (`PREREG.md`,
+`record/kakuna_read.json`, `record/probe_verdict.json`, `record/decide_r1.json`). Entered 2026-12-03.
+View: `UNDERSTANDING.md` (TL;DR 5, §4.16, §6), `STATUS.md` (§1, §3, §4, §6), `EXPERIMENT_BACKLOG.md` (row X72).
+
+Tag: **VERDICT · X72 (full tier) ENDS · `NOT-AT-PLATEAU-AT-CAP`, read round 4 · Kakuna `plat_U` +3.33 pp [+1.95, +4.72] POSITIVE · probe `NOT-MORE-BY-BAR` · licenses the sentence, NOMINATING the round-4 finals to the owner (registry unchanged), registering C2 and a fresh-run swap arm · not "more dose helps on Kakuna", not "the recipe beats production at matched dose"**
