@@ -4,6 +4,7 @@ and the unchanged forks read but never judged. Nothing touches ``models/``."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import statistics
 import subprocess
 import sys
@@ -181,6 +182,109 @@ def test_a_corrupt_lineage_record_is_refused_not_waited_on(world, capsys):  # no
         FL.read("5M", [7351], **where(world))
     args = ["read", "--mark", "5M", "--models-dir", str(models), "--marker-dir", str(markers), "--seed", "7351"]
     assert FL.main(args) == FL.EXIT_REFUSED and "REFUSED" in capsys.readouterr().err
+
+
+def _launch_stages(models, seed, par, scratch):
+    """The fork's run dir at each point of the REAL write order (yields a stage name after each write).
+
+    The order is the code's, not a guess: the launcher makes the dir and its logs (and seeds the pool); the trainer's
+    startup writes the compile cache, ``cuda_ledger.json`` and ``update_fit.json``, then ``save_model_snapshot``
+    (``model_config.json`` + ``metadata.json``, each atomic), then ``tb_inherit.inherit_tb`` (the inherited events
+    file as ``<name>.tmp``, renamed, then ``INHERITED_FROM.json`` via its own ``.tmp``), then the run's own
+    TensorBoard writer opens its file, the first rows land and the first checkpoint is saved
+    (``main.train.model_build``; fork 7352's dir at 10:55:24 on 2026-12-03). The inherit's bytes are the REAL
+    writer's, produced from a parent ``tb/`` into a scratch fork."""
+    from agents.training import tb_inherit as TI
+
+    d = _launching(models, seed)
+    (d / "launcher_child.log").write_text("starting ...\n")
+    yield "launcher: dir, logs, compile cache, pool"
+    (d / "cuda_ledger.json").write_text("{}")
+    (d / "update_fit.json").write_text("{}")
+    yield "trainer startup: cuda ledger, update fit"
+    done = make_fork(scratch, seed, par, tb=False)          # a finished fork's record, written the trainer's way
+    for name in ("model_config.json", "metadata.json"):
+        (d / name).write_bytes((done / name).read_bytes())
+        yield f"save_model_snapshot: {name}"
+    write_tb(models / par.run, "events.out.tfevents.1700000000.host.1.0",
+             [(par.step - (60 - i) * GAP, 1.0e9 + i, {ENT_TAG: -0.01}) for i in range(61)])
+    ref = scratch / "inherit_ref"
+    ref.mkdir()
+    TI.inherit_tb(str(ref), parent_run_dir=str(models / par.run), fork_step=par.step)
+    inh, prov = ref / "tb" / TI.INHERITED_EVENTS_BASENAME, ref / "tb" / TI.PROVENANCE_BASENAME
+    tb = d / "tb"
+    tb.mkdir()
+    tmp = tb / (TI.INHERITED_EVENTS_BASENAME + ".tmp")
+    whole = inh.read_bytes()
+    tmp.write_bytes(whole[: len(whole) // 2])
+    yield "inherit_tb: the events .tmp, half written"
+    tmp.write_bytes(whole)
+    yield "inherit_tb: the events .tmp, whole, before its rename"
+    tmp.replace(tb / TI.INHERITED_EVENTS_BASENAME)
+    yield "inherit_tb: renamed, no provenance yet"
+    ptmp = tb / (TI.PROVENANCE_BASENAME + ".tmp")
+    ptmp.write_bytes(prov.read_bytes())
+    yield "inherit_tb: the provenance .tmp"
+    ptmp.replace(tb / TI.PROVENANCE_BASENAME)
+    yield "inherit_tb: the provenance"
+    write_tb(d, OWN, [])
+    yield "the run's own TensorBoard writer opens its file"
+    write_tb(d, OWN, rows(par, 3, 0.45))
+    yield "the first own rows"
+    (d / "checkpoints").mkdir()
+    (d / "checkpoints" / f"checkpoint_{par.step + 1_000_000}_steps.zip").write_bytes(b"ckpt")
+    yield "the first checkpoint"
+
+
+def test_every_stage_of_a_forks_real_launch_is_not_ready_at_every_mark_and_never_raises(world, tmp_path,  # noqa: F811
+                                                                                         monkeypatch):
+    """The class test (three readiness misses on 2026-12-03 came from imagined launch states: no run dir, no
+    metadata.json, an events .tmp mid-rename): replay the real write order once, and read every mark at every
+    stage. A ``.tmp`` is a write in progress, so the read is raced the way fork 7352's was: the file leaves its
+    ``.tmp`` name between the listing and the open (it is put back after each read, for the next mark)."""
+    from tensorboard.backend.event_processing import event_accumulator as EA
+
+    models, _markers = world
+    par = parents_of(world)[1]
+    aside, reload = tmp_path / "renamed_mid_read", EA.EventAccumulator.Reload
+    aside.mkdir()
+    moved = []
+
+    def raced(self):
+        if str(self.path).endswith(".tmp"):
+            moved.append((Path(self.path), aside / Path(self.path).name))
+            Path(self.path).replace(moved[-1][1])
+        return reload(self)
+    monkeypatch.setattr(EA.EventAccumulator, "Reload", raced)
+    seen = []
+    for stage in _launch_stages(models, 7352, par, tmp_path / "scratch"):
+        seen.append(stage)
+        for mark in FL.MARKS:
+            try:
+                rec = FL.read(mark, [7352], **where(world))
+            finally:
+                for src, dst in moved:
+                    dst.replace(src)
+                moved.clear()
+            assert (rec["outcome"], FL.exit_code(rec)) == ("NOT-READY", FL.EXIT_NOT_READY), (stage, mark, rec)
+    assert len(seen) == 12 and "before its rename" in seen[5]
+
+
+def test_an_events_tmp_while_rows_pass_the_mark_is_refused_not_waited_on(world, tmp_path):  # noqa: F811
+    """The metadata rule's twin: a ``.tmp`` events file is NOT-READY only while no row has passed the mark."""
+    models, _markers = world
+    par = parents_of(world)[0]
+    d = make_fork(models, 7351, par, ent=0.45)
+    assert FL.read("5M", [7351], **where(world))["outcome"] == "NOT-FIRED"
+    write_tb(tmp_path, "x.tfevents.tmp", [])
+    torn = d / "tb" / "events.out.tfevents.0000000000.inherited.0.0.tmp"
+    torn.write_bytes((tmp_path / "tb" / "x.tfevents.tmp").read_bytes())
+    with pytest.raises(FL.FloorError, match="still being written although .* pass the 5M mark"):
+        FL.read("5M", [7351], **where(world))
+    with pytest.raises(FL.FloorError, match="pass the end mark"):
+        FL.read("end", [7351], **where(world))
+    torn.unlink()
+    assert FL.read("end", [7351], **where(world))["outcome"] == "NOT-FIRED"
 
 
 def test_the_end_is_the_first_point_at_or_past_the_target_with_its_two_rows(world):  # noqa: F811

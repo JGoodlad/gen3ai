@@ -53,3 +53,13 @@ def test_the_segments_reader_keeps_the_later_branch_and_counts_the_rest(tmp_path
     segs, dropped = superseded(load_segments(str(_run(tmp_path)), [TAG], after_step=None))
     assert [s.rows[TAG] for s in segs] == [[(100, 1.0)], [(150, 2.0), (220, 2.0), (280, 2.0), (280, 2.5)]]
     assert dropped == 4
+
+
+def test_an_events_tmp_file_is_a_write_in_progress_and_is_skipped(tmp_path):
+    """``tb_inherit`` writes ``<name>.tmp`` and renames it: opening the ``.tmp`` races the rename (2026-12-03 X73W
+    HOLD), and its rows are never data. A finished run holds none, so it reads as before."""
+    run = _run(tmp_path)
+    before = [(e.step, e.value) for e in scalar_events(run, [TAG])[TAG]]
+    _write(str(run / "tb"), "events.out.tfevents.0000000000.inherited.0.0.tmp", 10.0, [(50, 7.0), (60, 7.0)])
+    assert [(e.step, e.value) for e in scalar_events(run, [TAG])[TAG]] == before
+    assert len(scalar_events(run, [TAG], supersede=False)[TAG]) == 9

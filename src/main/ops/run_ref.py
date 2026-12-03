@@ -85,6 +85,10 @@ def scalar_events(run_dir: Path, tags, *, include_inherited: bool = False, super
     survive (``designs/training/telemetry_scalars.md`` "A launch's LAST step carries TWO update rows"); two rows
     at one step inside one file (a launch's final dump) both stay. ``supersede=False`` returns every row written,
     for a reader that applies its own registered rule (``main.x72.floor.clean``).
+
+    **A ``*.tmp`` events file is skipped**: it is a write in progress (``tb_inherit`` writes the inherited prefix to
+    ``<name>.tmp`` and renames it), never data; opening it races the rename (the 2026-12-03 X73W HOLD at fork
+    7352's +5M poll). A finished run holds none, so it reads byte-identically.
     """
     from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 
@@ -102,6 +106,8 @@ def scalar_events(run_dir: Path, tags, *, include_inherited: bool = False, super
     for d in event_dirs(Path(run_dir)):
         files = []                      # (first wall time, name, {tag: [ScalarEvent]}) a file, chronological
         for f in sorted(Path(d).glob("*tfevents*")):
+            if f.name.endswith(".tmp"):
+                continue
             ea = EventAccumulator(str(f), size_guidance={"scalars": 0})
             ea.Reload()
             avail = set(ea.Tags().get("scalars", []))

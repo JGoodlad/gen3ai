@@ -29,7 +29,10 @@ and never fires [§7: "Unchanged forks are read and reported, never judged"].
 Before that, and with fewer than 20 own points at or before the mark [§7], the fork is NOT-READY: nothing is
 compared, and at that mark it is a HOLD for the chain. So is a fork whose run dir exists before its lineage record
 (``metadata.json``, written at the trainer's first save) does, while no entropy row has passed the mark; a run that
-HAS trained past the mark with no record is refused (it can never become readable by waiting).
+HAS trained past the mark with no record is refused (it can never become readable by waiting). The same holds
+while an events file is still being written (a ``*.tmp`` in ``tb/``: the inherited prefix, written just AFTER the
+record and renamed; ``main.ops.run_ref.scalar_events`` skips it): NOT-READY while no row has passed the mark,
+refused once one has (a ``.tmp`` that outlives training is a torn write, not a wait).
 
 Exit codes: 0 every requested fork read, none below the floor · 10 FIRED · 5 NOT-READY (and none fired) ·
 3 refused (the parent does not verify, an unreadable run, a fork step that is not the parent's) · 2 usage.
@@ -42,7 +45,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence
 
 from main.x72 import floor as X72
 from main.x73 import forks as F
@@ -82,6 +85,12 @@ def _points_past(run_dir: Path, step: int, *, at_or_past: bool = False) -> int:
     return sum(1 for e in rows if (e.step >= step if at_or_past else e.step > step))
 
 
+def _writing(run_dir: Path) -> List[str]:
+    """The events files the run's ``tb/`` holds mid-write (``*tfevents*.tmp``), by name."""
+    tb = Path(run_dir) / "tb"
+    return sorted(p.name for p in tb.rglob("*tfevents*.tmp")) if tb.is_dir() else []
+
+
 def read_run(run_dir: Path, parent: F.Parent, mark: str) -> Dict[str, Any]:
     """One fork at one mark: ``{"status": READ, "stat_nats", ...}`` or ``{"status": NOT-READY, "reason"}``."""
     want = mark_step(parent, mark)
@@ -96,6 +105,15 @@ def read_run(run_dir: Path, parent: F.Parent, mark: str) -> Dict[str, Any]:
             raise FloorError(f"{run_dir}: no lineage record (metadata.json) although {past} point(s) already pass "
                              f"the {mark} mark: the run cannot be placed")
         return {"status": NOT_READY, "reason": "no lineage record yet (metadata.json not written)"}
+    writing = _writing(run_dir)
+    if writing:
+        # The record is written BEFORE the inherited prefix (model_build: save_model_snapshot, then inherit_tb's
+        # <name>.tmp + rename): the reader can land between them (2026-12-03 X73W HOLD at fork 7352's +5M poll).
+        past = _points_past(run_dir, parent.target if want is None else want, at_or_past=want is None)
+        if past:
+            raise FloorError(f"{run_dir}: events file(s) {writing} still being written although {past} point(s) "
+                             f"already pass the {mark} mark: a torn write, not a wait")
+        return {"status": NOT_READY, "reason": f"events file(s) being written ({', '.join(writing)})"}
     fork = _fork_step(run_dir)
     if fork != parent.step:
         raise FloorError(f"{run_dir}: the lineage record's fork step is {fork!r}, not the parent final's step "
