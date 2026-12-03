@@ -136,6 +136,53 @@ def test_a_mark_is_not_ready_until_a_point_past_it_exists_and_twenty_lie_before_
     assert FL.read("5M", [7352], **where(world))["forks"][0]["reason"].startswith("no run dir")
 
 
+def _launching(models, seed):
+    """A fork's run dir as the launcher leaves it BEFORE the trainer's first save: logs, the compile cache and
+    the pool's snapshots dir, and no lineage record (the 2026-12-03 X73W HOLD at fork 7351's first floor poll)."""
+    d = models / F.run_name(seed)
+    for sub in ("compile_cache", "snapshots"):
+        (d / sub).mkdir(parents=True, exist_ok=True)
+    (d / "launcher_child.full.log").write_text("starting ...\n")
+    return d
+
+
+def test_a_run_dir_before_its_lineage_record_is_not_ready_at_every_mark(world):  # noqa: F811
+    models, _markers = world
+    _launching(models, 7351)
+    for mark in FL.MARKS:
+        rec = FL.read(mark, [7351], **where(world))
+        assert (rec["outcome"], rec["not_ready"], FL.exit_code(rec)) == ("NOT-READY", [7351], FL.EXIT_NOT_READY)
+        assert rec["forks"][0]["reason"] == "no lineage record yet (metadata.json not written)"
+
+
+def test_a_run_dir_with_points_past_the_mark_and_no_lineage_record_is_refused(world, capsys):  # noqa: F811
+    models, markers = world
+    par = parents_of(world)[0]
+    d = _launching(models, 7351)
+    write_tb(d, OWN, rows(par, 50, 0.45))                 # the last point sits AT +5M: nothing past it yet
+    assert FL.exit_code(FL.read("5M", [7351], **where(world))) == FL.EXIT_NOT_READY
+    write_tb(d, OWN, rows(par, 51, 0.45))                 # one point past +5M and still no record: refused
+    with pytest.raises(FL.FloorError, match="no lineage record .* already pass the 5M mark"):
+        FL.read("5M", [7351], **where(world))
+    assert FL.exit_code(FL.read("10M", [7351], **where(world))) == FL.EXIT_NOT_READY   # +10M not passed yet
+    end = [(par.target + 24_000, 1.9e9, {ENT_TAG: -0.45})]
+    write_tb(d, OWN, rows(par, 51, 0.45) + end)           # a point at the target: the END is passed too
+    with pytest.raises(FL.FloorError, match="already pass the end mark"):
+        FL.read("end", [7351], **where(world))
+    args = ["read", "--mark", "5M", "--models-dir", str(models), "--marker-dir", str(markers), "--seed", "7351"]
+    assert FL.main(args) == FL.EXIT_REFUSED and "REFUSED" in capsys.readouterr().err
+
+
+def test_a_corrupt_lineage_record_is_refused_not_waited_on(world, capsys):  # noqa: F811
+    models, markers = world
+    d = _launching(models, 7351)
+    (d / "metadata.json").write_text('{"lineage": {"fork_st')        # a torn write
+    with pytest.raises(FL.FloorError):
+        FL.read("5M", [7351], **where(world))
+    args = ["read", "--mark", "5M", "--models-dir", str(models), "--marker-dir", str(markers), "--seed", "7351"]
+    assert FL.main(args) == FL.EXIT_REFUSED and "REFUSED" in capsys.readouterr().err
+
+
 def test_the_end_is_the_first_point_at_or_past_the_target_with_its_two_rows(world):  # noqa: F811
     models, _markers = world
     par = parents_of(world)[0]
