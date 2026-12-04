@@ -33748,3 +33748,243 @@ contrast between them is registered, so no difference is quoted). P\* stays the 
 View: `UNDERSTANDING.md` (TL;DR 5, §4.16, §6), `STATUS.md` (§1, §3, §4, §6), `EXPERIMENT_BACKLOG.md` (row X72).
 
 Tag: **VERDICT · X72 (full tier) ENDS · `NOT-AT-PLATEAU-AT-CAP`, read round 4 · Kakuna `plat_U` +3.33 pp [+1.95, +4.72] POSITIVE · probe `NOT-MORE-BY-BAR` · licenses the sentence, NOMINATING the round-4 finals to the owner (registry unchanged), registering C2 and a fresh-run swap arm · not "more dose helps on Kakuna", not "the recipe beats production at matched dose"**
+
+### 2026-12-03 · INCIDENT · **X73's window chain HELD three times on 2026-12-03, each a false HOLD of its own readers and never a fork's fault: the floor reader REFUSED a run dir that had no `metadata.json` yet (01:30:13), the first working resume's adopt step missed the held chain's end line (06:21:01), and the floor reader opened a TensorBoard `.tmp` file mid-rename (10:55:25); fixed by `44807e331` and `f9ff99eba`, resumed by chains v2 to v4 under two re-GOs; no fork was signalled, voided or relaunched, and neither `PREREG.md` nor `x73_rule.py` changed**
+
+**What held** (`~/.claude/jobs/x35/status.txt`, the `X73W:` lines, read by timestamp; the Training session's notes
+`~/.claude/jobs/x35/x73/NOTES.md`; the orchestrator's log). The chain accepted the GO (`GO_X73`, commit `59cee3ca6`)
+at 01:25:05 PST on 2026-12-03 and launched fork 7351 at 01:25:12.
+
+| when (12-03, PST) | chain | what it refused | the cause | the fix |
+|---|---|---|---|---|
+| 01:30:13 | 3851793 (the GO's) | the floor at +5M on 7351: `REFUSED`, exit 3, `metadata.json` unreadable | `main.x73.floor` treated a run dir before its first save as invalid, not as not yet readable | `44807e331`: NOT-READY when the run dir has no metadata and no point past the mark (readiness only; the rule untouched) |
+| 01:38:24 | v1, 1380546 | the core split, against the GO's snapshot | the resume compared the split while 7351 trained; the original compares inside the prechecks, when nothing is live | v2 compares only after the held chain exits |
+| 06:21:01 | v2, 1383183 | adopting 7351: "RUNNING, no end line yet" | `held_state` closed the held chain's window at the NEXT `ARMED` line; v1's and v2's `ARMED` lines came before the held chain's end line (06:20:14), so the end line was never seen | v3: `held_state` fixed, with fixtures in the real interleaved order (they read RUNNING under v2's code, so they fail on revert) |
+| 10:55:25 | v3, 1754621 | the floor at +5M on 7352: exit 1, `NotFoundError` on `tb/events.out.tfevents…inherited.0.0.tmp` | `run_ref.scalar_events` opened the launcher's inherited events file mid-rename | `f9ff99eba`: `run_ref` skips a `*.tmp` events file (a write in progress, never data), the floor's twin, and a stage test that replays the launcher's REAL write order; the full routine gate |
+
+**The resumes.** Each held chain let its live launch train to its target untouched and exited; the next chain
+waited for it, then ADOPTED the fork (its after-the-end steps) and went on. v1 (1380546) held at its own gate and
+launched nothing. v2 (1383183, `--check` 124 PASS / 0 FAIL / 7 NOT-YET) armed at 01:39:59. v3 (1754621, script
+sha256 `4890f95b0fa3aeb1…`, `--check` 131 / 0 / 6, its diff `resume_v3.diff`) armed at 06:25:28, adopted 7351, ran
+7361 and launched 7352. v4 (2124769, sha256 `857e6ffec5ba95b9…`, `--check` 157 / 0 / 2, `resume_v4.diff`) armed at
+11:21:41, adopted 7352 at 15:15:43 and ran to the end (04:53:38 PST on 12-04). The GO was rewritten twice by the
+orchestrator, each naming a commit that carries the fix: `44807e331` (the old marker kept as
+`GO_X73.superseded-20261203`) and `f9ff99eba` (`GO_X73.superseded-20261203b`). Every resume re-checked the
+registration (`39b7d6ac8`, `PREREG.md` and `x73_rule.py` unchanged, the rule's sha256 `fde8a16ee9e83265…`), G2,
+G5, G6, the lease and the ORIGINAL GO's core split.
+
+**What it did to the data: nothing that moves a number.** All six launches ended with launcher rc 0 and every
+guard PASS (the READ entry below). **One deviation from §7's timing, disclosed:** for forks 7351 and 7352 the floor
+at +5M, +10M and +15M was read AFTER the fork had ended (the adopting chain's after-the-end steps), not while it
+trained. The statistic and the marks are §7's and none fired (7351: 0.513 / 0.462 / 0.434 nats; 7352: 0.496 / 0.444
+/ 0.420; the floor 0.2419), but had one fired, the chain could not have stopped that run at the mark. For 7353 the
+floor was read live at every mark.
+
+**A benign finding, no code change (the orchestrator's ruling).** `x73_window_helper`'s `x72_state` counts the
+string `X72 WINDOW COMPLETE:` as a substring, and X73W's own `G1 X72 PASS` line QUOTES it, so `x72_state` run on
+the status file after the fact reads UNCLEAN 2. The live G1 ran before the quote existed, and `--resume` does not
+re-run G1.
+
+**The durable lessons (the orchestrator's class notes).** (1) A gate that compares against a snapshot must compare
+in the state the snapshot was taken in (nothing live); the original chain did so by position, and the resume lost
+it when the gate moved. (2) Every resume appends to the SAME status file, so a reader keyed on "the next `ARMED`
+line" breaks after the first resume: fixtures must interleave the real order. (3) Three readiness misses in one
+day (no run dir, no metadata, a `.tmp` mid-rename) came from testing a reader against imagined launch states; the
+stage test replays the launcher's real write order once. The same `.tmp` hazard in the other TensorBoard readers
+(`main.dose` first) went to a separate unit on 2026-12-04; this entry's `main.dose` reads come from checkpoint
+sidecars, not TensorBoard.
+
+**Record:** `~/.claude/jobs/x35/status.txt` (the `X73W:` lines from 2026-12-01 04:22 to 2026-12-04 04:53),
+`~/.claude/jobs/x35/x73/` (`NOTES.md`, `chain_resume*_20261203.out`, `resume_v3.diff`, `resume_v4.diff`, the
+`resume_*_check_20261203.out` files, both superseded GO markers); the resume scripts under
+`/home/goodlad/gen3ai_archive/`. Entered 2026-12-04.
+
+Tag: **X73 · INCIDENT · three false HOLDs of the chain's own readers on 12-03 (01:30:13 floor REFUSED before `metadata.json`; 06:21:01 adopt missed the end line after a resume; 10:55:25 TensorBoard `.tmp` mid-rename) plus v1's core-split gate · fixes `44807e331`, `f9ff99eba` · resumes v2–v4, re-GO ×2 · no fork signalled, voided or relaunched · the floor of 7351 and 7352 read after their end (disclosed) · G1 quote finding benign**
+
+### 2026-12-04 · READ · **X73's deciding cross (PREREG §5.1, §6): `NOT-SEPARATED` — on three from-scratch parents, each swap fork minus its own unchanged fork at +20M, D −0.13 pp, 90 % interval [−1.59, +1.34]; labels `SAMPLE-WIDER` (the three leads spread far more than the floor assumed) and `SIGN-SPLIT` (`rb_b1c_s5101` +1.31 pp [+0.85, +1.77], `s5102` +0.06, `s5110` −1.75 [−2.21, −1.29]); `LR-SPLIT` on `s5101`; one look, 96,000 games**
+
+**Question** (PREREG `39b7d6ac8` 2026-11-28, full tier, blind; Amendment 1 `b667d4fb1`;
+`measurements/ent_stack_2026-11-28/PREREG.md` §5.1, §6). Does the swap (`--ent-coef 0 --magnet-kl-coef 0.05`) lift
+lineages that were trained from scratch at `ent_coef` 0.0125, on three independent parents, at +20M? d_p = the swap
+fork's score against its own unchanged fork − 50; D = mean(d_p); 90 % interval D ± 1.6449 · sqrt(max(s2, V_FLOOR) /
+3), V_FLOOR 0.578125 pp²; `STACKS` iff the lower end > 0, `COSTS` iff the upper end < 0.
+
+**The forks, as trained** (the window chain, `launches.tsv`, `guards/`). The parents are Segment B's three
+candidates, every one `NOT-PLATEAUED` at its 300M bound (still `CLIMBING`, every 10M check `GAIN`): finals at
+300,029,717 / 300,028,635 / 300,032,754 steps, each hashing to its marker at every launch. Six forks, one at a time
+in §3's order at the pin `15136b61`, each launcher rc 0, 0 restarts, every VOID guard PASS (finished, K9(b), pin,
+parent, pool seed, lever, record, dose), thin: none.
+
+| parent | swap fork (final step; wall) | unchanged fork (final step; wall) |
+|---|---|---|
+| `rb_b1c_s5101` | `rb_x73_swap_s7351` (320,091,846; 295 min) | `rb_x73_ctl_s7361` (320,092,274; 263 min) |
+| `rb_b1c_s5102` | `rb_x73_swap_s7352` (320,092,785; 265 min) | `rb_x73_ctl_s7362` (320,091,161; 249 min) |
+| `rb_b1c_s5110` | `rb_x73_swap_s7353` (320,096,575; 260 min) | `rb_x73_ctl_s7363` (320,096,273; 251 min) |
+
+- **K9(b) PASS on every fork** (the X35 kit's reader): the judged maximum after the fork 1.24e-4 to 1.78e-4
+  (ceiling 1e-3), p99 2.1e-5 to 2.7e-5 (ceiling 1e-4).
+- **The lever:** each swap fork printed §4.3's `[MAGNET]` banner within a minute, `ent_coef` 0, and the magnet
+  refreshed 9 times (≥ 9 owed); each unchanged fork showed `ent_coef 0.0125 (TYPED)` and no `[MAGNET]` line. 10
+  epochs, effective batch 65,536 on all six.
+- **The entropy floor (§7), 0.24188 nats, NOT-FIRED at every mark on every swap fork.** At +5M / +10M / +15M / the
+  end: 7351 0.513 / 0.462 / 0.434 / **0.399**; 7352 0.496 / 0.444 / 0.420 / **0.413**; 7353 0.491 / 0.447 / 0.432 /
+  **0.423** (7351's and 7352's first three marks read after the end: the INCIDENT entry above). The unchanged forks,
+  reported and never judged, ended at 0.622 / 0.586 / 0.583.
+- **First-hour throughput** 1,330 to 1,466 steps/s (PAGE floor 1,000). Disk never held: 105.84 GiB free at the GO
+  against §11's expected HOLD. 26.4 GPU-h of training (the walls above), beside §12's ≈ 25.6.
+
+**The cross.** Each swap fork against its own unchanged fork, 3 cells × 16,000 mirrored pairs = 96,000 games, both
+sides greedy, on the card (`cuda`, `graph`, 96 rows) at the play pin `15136b61`
+(`/home/goodlad/dev/gen3ai-worktrees/b1_look_pin`), from 03:58:38 to 04:33:38 PST on 2026-12-04, one look; every
+cell `OK` with exactly 16,000 pairs, `inconclusive` empty, `rehearsal` false. The swap side's score: 51.313 /
+50.059 / 48.252.
+
+**Read: `NOT-SEPARATED`** (`x73_rule.py decide`, written by the chain at 04:33:38).
+
+| | |
+|---|---|
+| d_p (90 % game-noise interval each) | `s5101` **+1.31 pp [+0.85, +1.77]** · `s5102` **+0.06 [−0.40, +0.52]** · `s5110` **−1.75 [−2.21, −1.29]** |
+| D | **−0.126 pp** |
+| s2 (ddof 1) against V_FLOOR | **2.368 pp²** against 0.578 pp²: the sample variance governs |
+| 90 % interval | **[−1.587, +1.336]**, half-width 1.461 pp (registered 0.72 at the floor) |
+| `near_boundary` | empty |
+| REPORTED: Student t on 2 df | [−2.72, +2.47] |
+| REPORTED: fixed files (game noise only) | [−0.39, +0.14] |
+
+**Labels (§6.4; they never change the class).**
+- **`SAMPLE-WIDER`: fires** (s2 2.368 > 0.578). The interval ran on a 2-df sample variance with the normal
+  multiplier; by §6.3 it under-covers when the spread exceeds the floor.
+- **`SIGN-SPLIT`: fires.** `s5101`'s d is wholly above 0 and `s5110`'s wholly below at game noise: on these files
+  the lift depends on the parent (or on the fork pair; the FINDING entry below).
+- **`LR-SPLIT`: fires on `s5101` only** (the read's label: `decide.json` carries the first two; applied here from
+  `main.dose`, whose `lr_median` comes from each fork's 20 checkpoint sidecars and equals the guards' dose block).
+  `rb_x73_swap_s7351` 8.372e-05 against `rb_x73_ctl_s7361` 0.0001005, the swap 16.7 % below (bar 10 %): the swap
+  fork's controller cut the rate once, from 1.005e-4 to 8.372e-5, in its first half; its unchanged fork held
+  1.005e-4. `s5102` and `s5110`: both forks 8.372e-05, no split. So on the one parent where the swap won, it also
+  learned at the lower rate.
+- **`ENT-LOW`: does not fire.** Each swap fork's end (0.399 / 0.413 / 0.423) against half its parent's end entropy
+  (the parents' last 20 points of −`train/entropy_loss` at 300M, median 0.614 / 0.592 / 0.596, via
+  `main.ops.tb_read`): ratios 0.65 / 0.70 / 0.71, each at least 0.09 nats above the bar.
+
+**Not re-derived by this entry.** The cells were not opened; D, s2, the interval, the per-parent intervals and the
+2-df t interval were re-checked by hand from `decide.json`'s three d (mean −0.1255; sum of squared deviations
+4.736 / 2 = 2.368; ± 1.6449 × 0.8884; game noise ± 1.6449 × sqrt(2500 / 32,000)). The guard, floor, wall and
+throughput facts are the chain's per-fork files and status lines, outcome and statistic only.
+
+**Record:** `measurements/ent_stack_2026-11-28/record/decide.json` (a byte copy of `~/.claude/jobs/x35/x73/decide.json`,
+sha256 `10a27464a4082b87d5e44a3de6efd99d0b703d32c066a26d71382b7fb8683de1`) and `record/finals.sha256` (the six
+finals' sha256, a byte copy, sha256 `9a18c2ef…`); the cross's `d.json`, cells and plan stay in
+`~/.claude/jobs/x35/x73/cross/`, the guards in `~/.claude/jobs/x35/x73/guards/`. Entered 2026-12-04.
+View: `UNDERSTANDING.md` (TL;DR 5, §4.16), `STATUS.md` (§3, §4).
+
+Tag: **READ · X73 deciding cross (PREREG §5.1, §6) · 3 swap forks vs their own unchanged forks, +20M from 3 from-scratch parents at 300M (NOT-PLATEAUED) · 96,000 games on the card, one look · D −0.13 pp [−1.59, +1.34] (90 %) `NOT-SEPARATED` · `SAMPLE-WIDER` (s2 2.37 vs 0.578 pp²), `SIGN-SPLIT` (+1.31 / +0.06 / −1.75), `LR-SPLIT` on s5101, not `ENT-LOW` · 2-df t [−2.72, +2.47], fixed files [−0.39, +0.14], reported · six forks COMPLETE, every guard PASS, floor NOT-FIRED (end 0.399 / 0.413 / 0.423 nats)**
+
+### 2026-12-04 · READ · **X73's reported cross (PREREG §5.3), deciding nothing: each fork against its own parent at 2,000 mirrored pairs — the three unchanged forks beat their parents by +3.60 / +3.56 / +3.87 pp, the swap forks by +5.11 / +3.19 / +1.21; the second estimate of D, (swap − parent) − (unchanged − parent), is −0.51 pp, game-noise 90 % [−1.57, +0.55], no class, with the same per-parent pattern as the deciding cross**
+
+**What was played** (§5.3; 6 cells × 2,000 mirrored pairs = 24,000 games, family `x73_fork_vs_parent_h2h`, the
+deciding cross's protocol, on the card at the play pin `15136b61`, `cuda` / `graph`, 24 rows, from 04:33:38 to
+04:53:38 PST on 2026-12-04, one look; `inconclusive` empty). The fork's lead over its parent, pp, 90 % game-noise
+interval (± 1.30):
+
+| parent | swap fork − parent | unchanged fork − parent | swap − unchanged, through the parent |
+|---|---|---|---|
+| `rb_b1c_s5101` | +5.11 [+3.81, +6.41] | +3.60 [+2.30, +4.90] | +1.51 |
+| `rb_b1c_s5102` | +3.19 [+1.89, +4.49] | +3.56 [+2.26, +4.86] | −0.38 |
+| `rb_b1c_s5110` | +1.21 [−0.09, +2.51] | +3.87 [+2.57, +5.18] | −2.66 |
+
+**D2 = −0.508 pp, 90 % [−1.570, +0.553]** (game noise only, `z(0.95) · sqrt(2 · cell_var / 3)`); `decides:
+nothing`.
+
+**How to read it.** (1) The unchanged recipe still moved every NOT-PLATEAUED parent by about +3.6 pp in 20M, as
+Segment B's `CLIMBING` said it would. (2) The indirect swap-minus-unchanged leads order the parents as the deciding
+cross does (+1.51 / −0.38 / −2.66 against +1.31 / +0.06 / −1.75), so the split is in the files, not game noise; the
+two crosses share their files and are not independent evidence about fork luck. (3) **Descriptive, post hoc, no
+test:** the three unchanged forks' gains over their parents differ by less than one cell's game noise (SD 0.17 pp
+against a cell SD of 0.79), while the swap forks' spread (SD 1.95 pp); on these six files the spread of d sits on
+the swap side. One fork per arm per parent cannot say whether that is the lever's dependence on the parent or one
+swap fork's luck. The swap forks' end entropies run the same way as their d (0.399 / 0.413 / 0.423 nats against
++1.31 / +0.06 / −1.75), three points, no test.
+
+**Not re-derived by this entry.** The cells were not opened; the figures are the report's `fork_vs_parent`,
+`swap_minus_ctl_pp`, `D2_pp` and `interval90_pp` fields; the two SDs were computed by hand from them.
+
+**Record:** `measurements/ent_stack_2026-11-28/record/cross_reported_report.json` (a byte copy of
+`~/.claude/jobs/x35/x73/cross_reported/report.json`, sha256
+`be53ef37536009049648b71fa50f37394ace6fb8562650c2a96f63c609aa496c`); cells and plan stay in that directory.
+Entered 2026-12-04.
+
+Tag: **READ · X73 reported cross (PREREG §5.3), no class · 6 forks vs their own parents, 24,000 games on the card · unchanged forks +3.60 / +3.56 / +3.87 pp over their parents, swap forks +5.11 / +3.19 / +1.21 · D2 −0.51 pp [−1.57, +0.55] (game noise) · the per-parent pattern repeats the deciding cross's · post hoc: the spread sits on the swap side**
+
+### 2026-12-04 · FINDING · **Method: forks of from-scratch candidates spread far more than the banked P\* forks X73's variance floor assumed — the observed SD of d is ≈ 1.54 pp against the floor's ≈ 0.76 pp; with one fork pair per parent, fork luck cannot be separated from the lever's dependence on the parent, so a future paired-fork screen on these lineages needs at least two fork pairs per parent or a larger floor**
+
+**The numbers.** X73's floor (PREREG §6.2) took 0.5 pp of fork luck a side, above every banked P\* + 20M fork spread
+(≈ 0 to 0.39 pp), so V_FLOOR = 2 × 0.5² + game noise = 0.578 pp², an SD of d of 0.76 pp. The three d read
+s2 = 2.368 pp², **an SD of 1.54 pp**: twice the floor's SD, four times its variance. **Post hoc, a check of this
+entry, not registered:** under a true variance at the floor, 2 · s2 / V_FLOOR = 8.19 on 2 df has p ≈ 0.017, and the
+90 % interval on the SD from 2 df is ≈ [0.89, 6.8] pp, wholly above 0.76. Taking game noise out (0.078 pp²),
+2σ_F² + σ_τ² ≈ 2.29 pp²: σ_F ≈ 1.07 pp a fork if the lever does not depend on the parent, or σ_τ ≈ 1.33 pp of
+lever-by-parent spread if forks spread at the floor's 0.5. §6.3's table at σ_F 1.0 gives a median half-width of
+1.14 pp, P(`STACKS`) 0.40 at a true +1 pp and a false-`STACKS` rate of 0.095: the read ran in that regime, not the
+registered one.
+
+**Why the two cannot be told apart.** Each parent contributes ONE swap fork and ONE unchanged fork, so d_p carries
+both forks' luck and the lever-by-parent term in one number; both sources are file-level, which is why the reported
+cross (the same files, other games) repeats the pattern. The descriptive split in the reported cross (the unchanged
+forks' gains over their parents agree within game noise; the swap forks' do not) is consistent with either.
+
+**What follows (a design rule for the next registration, not a re-reading of X73).** A paired-fork screen on
+these from-scratch lineages (or any lineage whose fork spread is unmeasured) needs **at least two fork pairs per
+parent**, so that fork luck has its own degrees of freedom, **or a floor set from a measured spread on that
+lineage** (≈ 1.1 pp a fork on this evidence, which roughly doubles the half-width at three parents). The P\*-fork
+figures do not transfer to these lineages. X73's own class stands as registered: the normal multiplier on the
+sample variance was §6.2's stated fallback, and `SAMPLE-WIDER` is the label that says so.
+
+**Record:** the READ entries above; `measurements/ent_stack_2026-11-28/record/decide.json`; PREREG §6.2, §6.3.
+Entered 2026-12-04.
+
+Tag: **FINDING · method · X73 · SD of d 1.54 pp vs the floor's 0.76 (s2 2.37 vs 0.578 pp²; post hoc p ≈ 0.017 at the floor) · one fork pair per parent confounds fork luck with lever × parent · next paired-fork screen on these lineages: ≥ 2 fork pairs per parent or a measured floor (≈ 1.1 pp a fork)**
+
+### 2026-12-04 · VERDICT · **X73 (ENT-STACK) ENDS `NOT-SEPARATED`: "the swap adds less than +1.34 pp at +20M on these lineages" — D −0.13 pp [−1.59, +1.34] (90 %), with `SAMPLE-WIDER` and `SIGN-SPLIT` beside it, and §6.3's power line (a true +1 pp is seen 0.66–0.81 of the time at the floor's spread, 0.40 at the spread this read saw); the swap stays a P\*-only result, no further swap fork of these parents is queued, and X72's POSITIVE without an X73 `STACKS` carries no recipe proposal; NOT "the swap does nothing"**
+
+**The verdict line (§6.1, §10).** Class `NOT-SEPARATED`; D −0.126 pp, 90 % interval [−1.587, +1.336]; labels
+`SAMPLE-WIDER`, `SIGN-SPLIT` (`s5101` +1.31 [+0.85, +1.77], `s5102` +0.06 [−0.40, +0.52], `s5110` −1.75
+[−2.21, −1.29]) and `LR-SPLIT` on `s5101`; not `ENT-LOW`; `near_boundary` empty. The three entries above are its
+evidence.
+
+**The sentence §10 licenses, with its qualifiers:** "**the swap adds less than +1.34 pp at +20M on these
+lineages**". Beside it, §6.3's power line: while forks spread no more than the floor (0.5 pp a fork), the screen
+sees a true +1 pp 0.66–0.81 of the time and +1.5 pp 0.92–0.99; at a fork spread of 0.7–1.0 pp, 0.52–0.40 at +1 pp
+and 0.78–0.60 at +1.5 pp. This read is `SAMPLE-WIDER`, so it sits in the second regime. `SIGN-SPLIT`: on these
+files the swap won on one parent, tied on one and lost on one.
+
+**What it licenses, and only this (§10's `NOT-SEPARATED` row).**
+- **The swap stays a P\*-only result.** Every in-house and Kakuna gain of the swap is on forks of P\*, which trained
+  at `ent_coef` 0.05 (CE-3d, X70, X72); on lineages trained from scratch at 0.0125 it is not separated from the
+  unchanged recipe at +20M.
+- **No further swap fork of these parents is queued on it.**
+- **With X72 (§10):** "the combination that would carry a recipe proposal is X72 `POSITIVE` with X73 `STACKS`;
+  either alone is a sentence, not a proposal". X72 is `POSITIVE` and X73 is not `STACKS`, so **no recipe proposal
+  follows**. X72's nomination of its round-4 finals as the in-house baseline CANDIDATE (a network, not a recipe)
+  stands and is still the owner's decision; the production recipe (`ent_coef` 0.05) and BOUNDARY-1's base recipe
+  do not move.
+- **The proposal's C2 is X73.** X72's verdict listed "registering the lineage-level replication (the proposal's
+  C2)" as licensed and "not registered by this entry"; that item was already registered, blind, as X73 on
+  2026-11-28 (X73 PREREG's opening; X72 PREREG §1 "that is the proposal's item C2"), and this entry reads it. The
+  fresh-run swap arm X72 licensed is a separate item: not registered, not queued, and not licensed or forbidden by
+  this read.
+
+**What it does not license.** "The swap does nothing" or "the swap does not transfer": the interval holds +1.3 pp
+and the read ran at the wider spread. Any claim about P\* or about X72's networks. Anything about Kakuna (no
+Kakuna read is registered, §8). Anything about plateau height or dose (+20M only, on parents still `CLIMBING`).
+"The lever depends on the parent" as a finding: `SIGN-SPLIT` is a label on these six files, and one fork pair per
+parent cannot separate that from fork luck (the FINDING above).
+
+**Against the GUESS (§1, binding nothing).** D ≈ +1.0 pp (80 % range −0.5 to +2.5): D −0.13, inside the range,
+below the point. The swap forks end at 0.35–0.45 nats: held (0.399–0.423). The floor does not fire: held.
+
+**Record:** the three entries above; `measurements/ent_stack_2026-11-28/` (`PREREG.md` and its §17, the READ;
+`record/decide.json`, `record/cross_reported_report.json`, `record/finals.sha256`). The registry is unchanged; no
+`python -m main.baselines set` was run. Entered 2026-12-04.
+View: `UNDERSTANDING.md` (TL;DR 5, §4.16, §6), `STATUS.md` (§1, §2, §3, §4, §6), `EXPERIMENT_BACKLOG.md` (row X73).
+
+Tag: **VERDICT · X73 ENT-STACK (full tier) ENDS · `NOT-SEPARATED`, D −0.13 pp [−1.59, +1.34] (90 %) · "the swap adds less than +1.34 pp at +20M on these lineages" · `SAMPLE-WIDER`, `SIGN-SPLIT`, `LR-SPLIT` (s5101) · power 0.66–0.81 at +1 pp at the floor, ≈ 0.40 at the spread seen · the swap stays P\*-only; no further swap fork of these parents; X72 POSITIVE without X73 STACKS: no recipe proposal · C2 = X73 · not "the swap does nothing"**

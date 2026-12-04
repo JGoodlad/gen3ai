@@ -548,3 +548,40 @@ changes no number, bar, class, seed, arm, statistic or budget of this file**, §
 It launches nothing and holds no GO. It adds no look, no cell, no game and no statistic, and it edits nothing in
 §1–§15. **The GO marker `GO_X73` (§4.4) names this amendment's commit on main or a descendant of it:** the window
 chain refuses a GO whose commit predates a change to this file.
+
+## 17. The READ (2026-12-04)
+
+Written after the window chain's end line (`X73 WINDOW COMPLETE`, 04:53:38 PST on 2026-12-04), after both crosses
+were played once. Nothing in §1 to §16 is changed by it. The ledger's entries of 2026-12-03 (INCIDENT) and
+2026-12-04 (two READs, a FINDING and the VERDICT) carry the detail; [`record/`](record/) holds byte copies of the
+chain's `decide.json`, the reported cross's `report.json` (as `cross_reported_report.json`) and the six finals'
+`finals.sha256`. The originals and the cells stay under `~/.claude/jobs/x35/x73/`.
+
+**The forks.** All six COMPLETE at the pin `15136b61` (launcher rc 0, every §9 guard PASS, K9(b) PASS by the X35
+kit's reader, thin: none), from the three parents at 300M, all `NOT-PLATEAUED`. The entropy floor (§7) did not
+fire at any mark: the swap forks ended at 0.399 / 0.413 / 0.423 nats. For forks 7351 and 7352 the +5M, +10M and +15M
+marks were read after the fork's end, because the chain had HELD on its own readers and the resumed chain adopted
+the finished launch (the INCIDENT entry); the statistic and the marks are §7's.
+
+**The deciding cross (§5.1), one look, 96,000 games on the card.**
+
+| | |
+|---|---|
+| d_p, 90 % game-noise interval | `rb_b1c_s5101` +1.31 pp [+0.85, +1.77]; `s5102` +0.06 [−0.40, +0.52]; `s5110` −1.75 [−2.21, −1.29] |
+| D, 90 % interval | **−0.126 pp [−1.587, +1.336]** (s2 2.368 pp² > V_FLOOR 0.578, so SE from s2) |
+| class | **`NOT-SEPARATED`**; `near_boundary` empty |
+| labels (§6.4) | `SAMPLE-WIDER`; `SIGN-SPLIT`; `LR-SPLIT` on `s5101` (swap 8.372e-05 against unchanged 0.0001005, `main.dose`); not `ENT-LOW` |
+| reported | 2-df t [−2.72, +2.47]; fixed files [−0.39, +0.14] |
+
+**The reported cross (§5.3), 24,000 games.** Fork minus parent: swap +5.11 / +3.19 / +1.21 pp, unchanged +3.60 /
++3.56 / +3.87 (± 1.30, 90 %); D2 −0.51 pp, game-noise 90 % [−1.57, +0.55]; no class.
+
+**What §10 licenses.** "The swap adds less than +1.34 pp at +20M on these lineages", with §6.3's power line (P of
+seeing a true +1 pp 0.66–0.81 at the floor's spread; this read is `SAMPLE-WIDER`, the 0.40–0.52 regime) and the
+labels beside it. The swap stays a P\*-only result; no further swap fork of these parents is queued on it; with
+X72 `POSITIVE` and X73 not `STACKS`, no recipe proposal follows (§10 "With X72"). Not "the swap does nothing".
+
+**FINDING for the next registration.** The three d spread with an SD of 1.54 pp against the floor's 0.76 (§6.2's
+UNVERIFIED, now answered: forks of these candidates spread more than P\*'s). One fork pair per parent cannot
+separate fork luck from the lever's dependence on the parent; a paired-fork screen on these lineages needs at least
+two fork pairs per parent or a floor measured on the lineage.

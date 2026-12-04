@@ -6,7 +6,8 @@ its §14 lists tool paths as "NOT built" and its GO condition G6 waits on three 
 ones that now exist, in `src/main/x73/`. Each module's docstring is the detail of record (what it refuses, every
 file it writes). **None of them changes a number, a class or a rule of the registration.** The frozen rule file
 `x73_rule.py` is never edited: the tables a tool needs are restated and pinned to the frozen files by test, and the
-arithmetic (`floor`, `cell_var`, the z multiplier) is RUN from the frozen file, never restated.
+arithmetic (`floor`, `cell_var`, the z multiplier) is RUN from the frozen file, never restated. X73 ran on these
+tools and ended on 2026-12-04, `NOT-SEPARATED` (the PREREG's §17).
 
 | module | job (PREREG §) | what it hands on |
 |---|---|---|
@@ -110,8 +111,9 @@ python -m main.x73.cross drive --reported --pin-dir P --work-dir <W2> --guards-d
   at the pin (by reading `play_planned` at `15136b61`: `ClaimVoidedError` is caught, the batch is dropped and the
   exit stays 0), and that the pin's tool never voids a pair, which was executed at `333a73dd` and carries to
   `15136b61` by the identity of `src/main/h2h`'s non-test files (`git diff 333a73dd 15136b61 -- src/main/h2h`).
-- **UNVERIFIED:** any cross on `cuda` (no lease was held), so the cold compile's length and the 16,000-pair cell's
-  wall time are not measured; a REAL swap final loading at the pin (the load step is what checks it); every guard
-  on a real X73 fork (none exists: a false refusal is a HOLD, never a wrong read); that `15136b61` prints the
-  banner line verbatim (§4.3 says so too).
+- **Executed in X73's window (2026-12-03 to 12-04, on the card; the ledger's X73 entries):** the load step on a
+  real swap final at the pin (LOAD-OK); every guard on the six real forks (all PASS); the banner at `15136b61`
+  (matched on all three swap forks); the paired cross on `cuda` (96,000 games in 35 min, cold compile included)
+  and the reported cross (24,000 games in 20 min). The floor reader held the chain falsely twice before its
+  readiness fixes (`44807e331`: no lineage record yet; `f9ff99eba`: an events file mid-rename), both now NOT-READY.
 - **Not built here:** the window chain (§13; the Training session's), a paired-by-parent `b1_kakuna` contrast (§8).

@@ -1,0 +1,171 @@
+{
+ "cross": "x73_fork_vs_parent",
+ "pairs": 2000,
+ "family": "x73_fork_vs_parent_h2h",
+ "request": "x73_fork_vs_parent",
+ "play_pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "rehearsal": false,
+ "inconclusive": [],
+ "parents": [
+  "rb_b1c_s5101",
+  "rb_b1c_s5102",
+  "rb_b1c_s5110"
+ ],
+ "planned": [
+  {
+   "parent": "rb_b1c_s5101",
+   "parent_index": 1,
+   "arm": "swap",
+   "player_run": "rb_x73_swap_s7351",
+   "player_seed": 7351,
+   "player_sha256": "5a2a717fd66da1d9c9408fc9bf2abe4494023ade182cc7e4166ab1046e80ec5a",
+   "player_file": "/home/goodlad/dev/gen3ai/models/rb_x73_swap_s7351/final_model.zip",
+   "player_step": 320091846,
+   "opponent_run": "rb_b1c_s5101",
+   "opponent_sha256": "cdcc7f76735dcff5f3c7f8fb4b95bf111fcd4992e4f8f287da35e22c91c06b74",
+   "opponent_file": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5101/final_model.zip",
+   "opponent_step": 300029717
+  },
+  {
+   "parent": "rb_b1c_s5101",
+   "parent_index": 1,
+   "arm": "ctl",
+   "player_run": "rb_x73_ctl_s7361",
+   "player_seed": 7361,
+   "player_sha256": "fb3419449ff2c9ab0d3e4454cde260e2a24674b10d250341455f6039ccf4b78e",
+   "player_file": "/home/goodlad/dev/gen3ai/models/rb_x73_ctl_s7361/final_model.zip",
+   "player_step": 320092274,
+   "opponent_run": "rb_b1c_s5101",
+   "opponent_sha256": "cdcc7f76735dcff5f3c7f8fb4b95bf111fcd4992e4f8f287da35e22c91c06b74",
+   "opponent_file": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5101/final_model.zip",
+   "opponent_step": 300029717
+  },
+  {
+   "parent": "rb_b1c_s5102",
+   "parent_index": 2,
+   "arm": "swap",
+   "player_run": "rb_x73_swap_s7352",
+   "player_seed": 7352,
+   "player_sha256": "a227cdce387893efad84b413fb5eba4562f89d8b3fc7628af1b56e43b8a9b02e",
+   "player_file": "/home/goodlad/dev/gen3ai/models/rb_x73_swap_s7352/final_model.zip",
+   "player_step": 320092785,
+   "opponent_run": "rb_b1c_s5102",
+   "opponent_sha256": "9289ce5e5ec35cb4a0f65eae114b604b8d360ab0c8bd1eab547dac726198f807",
+   "opponent_file": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5102/final_model.zip",
+   "opponent_step": 300028635
+  },
+  {
+   "parent": "rb_b1c_s5102",
+   "parent_index": 2,
+   "arm": "ctl",
+   "player_run": "rb_x73_ctl_s7362",
+   "player_seed": 7362,
+   "player_sha256": "149c2e5b24f87f62f85d968ea980d2abeec0a828c0a7bb7aa8583dfb7888ffab",
+   "player_file": "/home/goodlad/dev/gen3ai/models/rb_x73_ctl_s7362/final_model.zip",
+   "player_step": 320091161,
+   "opponent_run": "rb_b1c_s5102",
+   "opponent_sha256": "9289ce5e5ec35cb4a0f65eae114b604b8d360ab0c8bd1eab547dac726198f807",
+   "opponent_file": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5102/final_model.zip",
+   "opponent_step": 300028635
+  },
+  {
+   "parent": "rb_b1c_s5110",
+   "parent_index": 3,
+   "arm": "swap",
+   "player_run": "rb_x73_swap_s7353",
+   "player_seed": 7353,
+   "player_sha256": "87e3780179b66bb7bd0ccf1b20ac52f69c3fed64576726c64ba3d5990bc1b812",
+   "player_file": "/home/goodlad/dev/gen3ai/models/rb_x73_swap_s7353/final_model.zip",
+   "player_step": 320096575,
+   "opponent_run": "rb_b1c_s5110",
+   "opponent_sha256": "586e4805961f190d176e7f2e98974c55ea75a9bdeb024df04b1b0d3463a89c0a",
+   "opponent_file": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5110/final_model.zip",
+   "opponent_step": 300032754
+  },
+  {
+   "parent": "rb_b1c_s5110",
+   "parent_index": 3,
+   "arm": "ctl",
+   "player_run": "rb_x73_ctl_s7363",
+   "player_seed": 7363,
+   "player_sha256": "26e96cb935c68344ea3076fece0039006cad3c0cf344f253ce50a18535db9a13",
+   "player_file": "/home/goodlad/dev/gen3ai/models/rb_x73_ctl_s7363/final_model.zip",
+   "player_step": 320096273,
+   "opponent_run": "rb_b1c_s5110",
+   "opponent_sha256": "586e4805961f190d176e7f2e98974c55ea75a9bdeb024df04b1b0d3463a89c0a",
+   "opponent_file": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5110/final_model.zip",
+   "opponent_step": 300032754
+  }
+ ],
+ "played_on": [
+  {
+   "device": "cuda",
+   "backend": "graph",
+   "rows": 24
+  }
+ ],
+ "decides": "nothing",
+ "read": true,
+ "fork_vs_parent": [
+  {
+   "parent": "rb_b1c_s5101",
+   "arm": "swap",
+   "fork": "rb_x73_swap_s7351",
+   "lead_pp": 5.112499999999997,
+   "lo_pp": 3.8121290303111035,
+   "hi_pp": 6.412870969688891
+  },
+  {
+   "parent": "rb_b1c_s5101",
+   "arm": "ctl",
+   "fork": "rb_x73_ctl_s7361",
+   "lead_pp": 3.6000000000000014,
+   "lo_pp": 2.2996290303111078,
+   "hi_pp": 4.900370969688895
+  },
+  {
+   "parent": "rb_b1c_s5102",
+   "arm": "swap",
+   "fork": "rb_x73_swap_s7352",
+   "lead_pp": 3.1875,
+   "lo_pp": 1.8871290303111066,
+   "hi_pp": 4.487870969688894
+  },
+  {
+   "parent": "rb_b1c_s5102",
+   "arm": "ctl",
+   "fork": "rb_x73_ctl_s7362",
+   "lead_pp": 3.5625,
+   "lo_pp": 2.2621290303111063,
+   "hi_pp": 4.862870969688894
+  },
+  {
+   "parent": "rb_b1c_s5110",
+   "arm": "swap",
+   "fork": "rb_x73_swap_s7353",
+   "lead_pp": 1.2125000000000057,
+   "lo_pp": -0.08787096968888775,
+   "hi_pp": 2.5128709696888993
+  },
+  {
+   "parent": "rb_b1c_s5110",
+   "arm": "ctl",
+   "fork": "rb_x73_ctl_s7363",
+   "lead_pp": 3.874999999999993,
+   "lo_pp": 2.5746290303110992,
+   "hi_pp": 5.1753709696888865
+  }
+ ],
+ "swap_minus_ctl_pp": [
+  1.5124999999999957,
+  -0.375,
+  -2.662499999999987
+ ],
+ "D2_pp": -0.5083333333333305,
+ "interval90_pp": [
+  -1.5700817840219838,
+  0.5534151173553227
+ ],
+ "half_pp": 1.0617484506886532,
+ "statistic": "D2 = the mean over parents of (swap fork vs parent) - (unchanged fork vs parent); GAME NOISE ONLY: z(0.95) sqrt(2 x cell_var / 3), cell_var = 2500 / (2 x 2000) pp^2 (designs/research_state/measurements/ent_stack_2026-11-28/x73_rule.py cell_var, Z90)"
+}
