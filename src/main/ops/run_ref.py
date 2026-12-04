@@ -92,7 +92,8 @@ def scalar_events(run_dir: Path, tags, *, include_inherited: bool = False, super
     """
     from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 
-    from agents.training.tb_inherit import INHERITED_EVENTS_BASENAME, ArmBoundaryError, own_step_floor
+    from agents.training.tb_inherit import (INHERITED_EVENTS_BASENAME, ArmBoundaryError, is_events_data_file,
+                                            own_step_floor)
 
     floor = None
     if not include_inherited:
@@ -105,9 +106,7 @@ def scalar_events(run_dir: Path, tags, *, include_inherited: bool = False, super
     want = list(tags)
     for d in event_dirs(Path(run_dir)):
         files = []                      # (first wall time, name, {tag: [ScalarEvent]}) a file, chronological
-        for f in sorted(Path(d).glob("*tfevents*")):
-            if f.name.endswith(".tmp"):
-                continue
+        for f in sorted(p for p in Path(d).glob("*tfevents*") if is_events_data_file(p)):
             ea = EventAccumulator(str(f), size_guidance={"scalars": 0})
             ea.Reload()
             avail = set(ea.Tags().get("scalars", []))

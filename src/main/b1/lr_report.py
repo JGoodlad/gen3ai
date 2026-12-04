@@ -255,10 +255,13 @@ def default_runs(models_dir: Optional[Path] = None) -> List[Path]:
 
 
 def event_files(run_dir: Path) -> List[Path]:
-    """The run's TensorBoard event files, oldest first (the timestamp in the name, then the name)."""
+    """The run's TensorBoard event files, oldest first (the timestamp in the name, then the name); a ``*.tmp``
+    write in progress is never one (``tb_inherit.is_events_data_file``)."""
+    from agents.training.tb_inherit import is_events_data_file
+
     tb = run_dir / "tb"
     found = [(int(m.group(1)), p.name, p) for p in (tb.rglob("events.out.tfevents.*") if tb.is_dir() else [])
-             if (m := _EVENT_FILE.match(p.name))]
+             if (m := _EVENT_FILE.match(p.name)) and is_events_data_file(p)]
     return [p for _ts, _name, p in sorted(found)]
 
 

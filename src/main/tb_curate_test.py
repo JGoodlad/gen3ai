@@ -258,3 +258,13 @@ def test_the_committed_list_parses_and_every_entry_has_a_reason():
     for e in entries:
         assert e["run"] and e["why"], f"{e['run']}: every curated run needs a one-line reason"
     assert len({e["run"] for e in entries}) == len(entries), "no duplicate runs"
+
+
+def test_the_proposal_never_counts_a_tmp_write_in_progress(tmp_path):
+    """A ``*.tmp`` events file is ``tb_inherit``'s write in progress, never one of the run's event files."""
+    from agents.training.tb_inherit_test import plant_writes_in_progress
+
+    models = _make_models(str(tmp_path), ["alpha"])
+    before = C.propose(models)
+    plant_writes_in_progress(os.path.join(models, "alpha", "tb"), [(10, "train/x", 1.0)])
+    assert C.propose(models) == before and before[0]["events"] == 1

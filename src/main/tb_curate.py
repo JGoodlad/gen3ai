@@ -305,6 +305,7 @@ def propose(models: str, *, top: int = 25) -> List[Dict[str, Any]]:
     that fork off them.
     """
     from agents.training import lineage as L
+    from agents.training.tb_inherit import is_events_data_file
     rows = []
     for name in sorted(os.listdir(models)):
         rd = os.path.join(models, name)
@@ -321,8 +322,8 @@ def propose(models: str, *, top: int = 25) -> List[Dict[str, Any]]:
             "role": (block or {}).get("role"),
             "fork_step": (block or {}).get("fork_step"),
             "parent": (((block or {}).get("fork_parent") or {}) or {}).get("run_name"),
-            "events": len(glob.glob(os.path.join(rd, "tb", "**", "events.out.tfevents.*"),
-                                    recursive=True)),
+            "events": sum(1 for f in glob.glob(os.path.join(rd, "tb", "**", "events.out.tfevents.*"),
+                                               recursive=True) if is_events_data_file(f)),
         })
     rows.sort(key=lambda r: r["max_step"], reverse=True)
     return rows[:top]

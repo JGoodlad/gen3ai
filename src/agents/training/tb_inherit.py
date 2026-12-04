@@ -82,6 +82,10 @@ PROVENANCE_BASENAME = "INHERITED_FROM.json"
 #: identifies an event file by the substring `tfevents` in its basename, not by the timestamp.
 INHERITED_EVENTS_BASENAME = "events.out.tfevents.0000000000.inherited.0.0"
 
+#: The suffix `_write_event_file` writes under before its `os.replace`: a file ending in it is a write in
+#: progress, never data (`is_events_data_file`).
+WRITE_IN_PROGRESS_SUFFIX = ".tmp"
+
 #: The plugin whose values we carry. Everything else is skipped (see the docstring).
 _SCALARS_PLUGIN = "scalars"
 
@@ -119,8 +123,22 @@ def read_provenance(run_dir: str) -> Optional[Dict[str, Any]]:
     return obj if isinstance(obj, dict) else None
 
 
+def is_events_data_file(path: Any) -> bool:
+    """True iff `path` names a TensorBoard events file that holds DATA — the one test every reader applies.
+
+    `tfevents` in the basename (TensorBoard's own test) and NOT a write in progress: `_write_event_file`
+    writes `<name>` + `WRITE_IN_PROGRESS_SUFFIX` and `os.replace`s it, so a reader that lists the
+    directory in that window either opens a file the rename is about to take away (`NotFoundError`:
+    the 2026-12-03 X73W HOLD) or reads the inherited prefix twice, once under each name. A finished
+    run holds no such file, so on it this is every `tfevents` file, as before.
+    """
+    name = os.path.basename(os.fspath(path))
+    return "tfevents" in name and not name.endswith(WRITE_IN_PROGRESS_SUFFIX)
+
+
 def event_files(tb_dir: str) -> List[str]:
-    """Every `events.out.tfevents.*` under `tb_dir`, recursively, in name order.
+    """Every `events.out.tfevents.*` under `tb_dir`, recursively, in name order — data files only
+    (`is_events_data_file`: a `*.tmp` write in progress is skipped).
 
     Name order is timestamp order for the writer's own files, and puts an inherited prefix first
     (see `INHERITED_EVENTS_BASENAME`) — the same order TensorBoard's directory walk uses.
@@ -128,7 +146,30 @@ def event_files(tb_dir: str) -> List[str]:
     if not os.path.isdir(tb_dir):
         return []
     found = glob.glob(os.path.join(tb_dir, "**", "events.out.tfevents.*"), recursive=True)
-    return sorted(f for f in found if os.path.isfile(f))
+    return sorted(f for f in found if os.path.isfile(f) and is_events_data_file(f))
+
+
+def events_accumulator(path: str, **kwargs: Any) -> Any:
+    """`EventAccumulator(path, **kwargs)` (not yet `Reload`ed) that never reads a `*.tmp` write in progress.
+
+    For a FILE it is the plain accumulator. For a DIRECTORY TensorBoard's own walk keeps every basename
+    containing `tfevents` (`io_wrapper.IsSummaryEventsFile`), a `.tmp` included; its generator is replaced
+    by the same `DirectoryWatcher` with `is_events_data_file` added to that filter. Same files in the same
+    order otherwise, so a directory without a `.tmp` reads byte-identically (cross-file orphan purging
+    included, which a per-file merge would lose).
+    """
+    from tensorboard.backend.event_processing import directory_watcher, event_file_loader, io_wrapper
+    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
+
+    ea = EventAccumulator(path, **kwargs)
+    if os.path.isdir(path):
+        if not isinstance(getattr(ea, "_generator", None), directory_watcher.DirectoryWatcher):
+            raise RuntimeError("tensorboard's EventAccumulator no longer keeps a DirectoryWatcher in `_generator`;"
+                               " events_accumulator cannot filter a directory's *.tmp files")
+        ea._generator = directory_watcher.DirectoryWatcher(
+            path, event_file_loader.LegacyEventFileLoader,
+            lambda p: io_wrapper.IsSummaryEventsFile(p) and is_events_data_file(p))
+    return ea
 
 
 def _sha256_file(path: str, *, chunk: int = 1 << 20) -> Optional[str]:
@@ -321,7 +362,7 @@ def _write_event_file(path: str, events: Iterable[Any]) -> None:
     header.wall_time = 0.0
     header.file_version = _FILE_VERSION
 
-    tmp = path + ".tmp"
+    tmp = path + WRITE_IN_PROGRESS_SUFFIX
     with open(tmp, "wb") as fh:
         writer = RecordWriter(fh)
         writer.write(header.SerializeToString())

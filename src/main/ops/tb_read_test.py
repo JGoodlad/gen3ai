@@ -244,3 +244,17 @@ def test_an_unconfirmable_fork_boundary_is_REFUSED(tmp_path, breakage):
     with pytest.raises(SystemExit) as exc:
         tb_read.load(run, ["rollout/ep_len_mean"])
     assert exc.value.code == 2
+
+
+def test_the_crossing_never_reads_a_tmp_write_in_progress(tmp_path):
+    """The crossing reads each event DIRECTORY whole: TensorBoard's own walk would take a `*.tmp` (a write in
+    progress, `tb_inherit`) as data and stall on one the rename took away. A finished run holds neither."""
+    from agents.training.tb_inherit_test import plant_writes_in_progress
+
+    run = _crossing_run(tmp_path, promote_step=2_000_016, pool_scalar_step=2_162_688)
+    before = tb_read.selfplay_crossing_step(run)
+    plant_writes_in_progress(str(run / "tb" / "run_0"), [(5, "eval/pool_snapshot_count", 1.0),
+                                                           (5, "train/selfplay_fraction", 0.9),
+                                                           (7, "eval/win_rate_vs_pool", 0.5)])
+    assert tb_read.selfplay_crossing_step(run) == before
+    assert (before["step"], before["promotion_step"]) == (2_162_688, 2_000_016)

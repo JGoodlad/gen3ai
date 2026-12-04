@@ -300,6 +300,9 @@ def _rows_from_tensorboard(run_dir: str, n_games: int = 100) -> list[EvalRow]:
         # Fallback: globbing under run_dir itself (covers run_dir already BEING a tb dir).
         event_files = glob.glob(os.path.join(run_dir, "**", "events.out.tfevents.*"),
                                 recursive=True)
+    from agents.training.tb_inherit import is_events_data_file
+
+    event_files = [f for f in event_files if is_events_data_file(f)]   # never a *.tmp write in progress
     if not event_files:
         return []
     # Bot roster names (so we can tell bot edges apart from the aggregate keys).

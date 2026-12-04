@@ -602,8 +602,10 @@ def _sha(path: Path) -> str:
 def tb_scalars(run_dir: Path) -> Dict[str, List[Tuple[int, float]]]:
     """Every scalar tag the run's own event files hold, as ``(step, value)`` rows in file then step order."""
     from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
+
+    from agents.training.tb_inherit import is_events_data_file
     out: Dict[str, List[Tuple[int, float]]] = {}
-    for f in sorted((run_dir / "tb").glob("events.out.tfevents.*")):
+    for f in sorted(p for p in (run_dir / "tb").glob("events.out.tfevents.*") if is_events_data_file(p)):
         ea = EventAccumulator(str(f), size_guidance={"scalars": 0})
         ea.Reload()
         for tag in ea.Tags().get("scalars", []):

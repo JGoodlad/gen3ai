@@ -107,16 +107,14 @@ def selfplay_crossing_step(run_dir: Path) -> Dict[str, object]:
     scalar — which is what a pure-bot arm looks like, and is reported as such rather than as a
     zero.
     """
-    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
-
-    from agents.training.tb_inherit import own_step_floor
+    from agents.training.tb_inherit import events_accumulator, own_step_floor
 
     # a FORK's inherited parent prefix is not this run's crossing (gen3_tb_inherit_v1; the lineage fork_step)
     floor = own_step_floor(str(run_dir)) or -1
     by_tag: Dict[str, object] = {t: None for t in CROSSING_TAGS}
     first_pool = None
     for d in event_dirs(run_dir):
-        ea = EventAccumulator(d, size_guidance={"scalars": 0})
+        ea = events_accumulator(d, size_guidance={"scalars": 0})     # never a *.tmp write in progress
         ea.Reload()
         avail = set(ea.Tags().get("scalars", []))
         for t in CROSSING_TAGS:

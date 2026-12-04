@@ -63,3 +63,16 @@ def test_an_events_tmp_file_is_a_write_in_progress_and_is_skipped(tmp_path):
     _write(str(run / "tb"), "events.out.tfevents.0000000000.inherited.0.0.tmp", 10.0, [(50, 7.0), (60, 7.0)])
     assert [(e.step, e.value) for e in scalar_events(run, [TAG])[TAG]] == before
     assert len(scalar_events(run, [TAG], supersede=False)[TAG]) == 9
+
+
+def test_the_segments_reader_skips_a_tmp_write_in_progress(tmp_path):
+    """``main.x35.tbrows`` lists ``*tfevents*`` itself: a non-inherited ``*.tmp`` would be one more segment (its rows
+    counted twice), and one the rename took away must not raise. A finished run holds neither."""
+    from agents.training.tb_inherit_test import plant_writes_in_progress
+
+    run = _run(tmp_path)
+    before = [(s.path, s.rows) for s in load_segments(str(run), [TAG], after_step=None)]
+    plant_writes_in_progress(str(run / "tb"), [(150, TAG, 2.0), (220, TAG, 2.0)],
+                             name="events.out.tfevents.1700000900.host.2.0.tmp")
+    assert [(s.path, s.rows) for s in load_segments(str(run), [TAG], after_step=None)] == before
+    assert len(before) == 2

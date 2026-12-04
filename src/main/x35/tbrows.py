@@ -20,7 +20,7 @@ import os
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from agents.training.tb_inherit import INHERITED_EVENTS_BASENAME, PROVENANCE_BASENAME
+from agents.training.tb_inherit import INHERITED_EVENTS_BASENAME, PROVENANCE_BASENAME, is_events_data_file
 
 Rows = List[Tuple[int, float]]
 
@@ -58,9 +58,11 @@ def fork_step(run_dir: str) -> Optional[int]:
 
 
 def own_event_files(run_dir: str) -> List[str]:
-    """Every event file of the run's ``tb/`` except the inherited prefix (name order; the caller orders by time)."""
+    """Every event file of the run's ``tb/`` except the inherited prefix and a ``*.tmp`` write in progress
+    (``tb_inherit.is_events_data_file``; name order; the caller orders by time)."""
     return sorted(f for f in glob.glob(os.path.join(tb_dir(run_dir), "*tfevents*"))
-                  if os.path.basename(f) != INHERITED_EVENTS_BASENAME and ".inherited." not in os.path.basename(f))
+                  if os.path.basename(f) != INHERITED_EVENTS_BASENAME and ".inherited." not in os.path.basename(f)
+                  and is_events_data_file(f))
 
 
 def load_segments(run_dir: str, tags: Sequence[str], *, after_step: Optional[int]) -> List[Segment]:

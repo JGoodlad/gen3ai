@@ -235,3 +235,17 @@ def test_fit_pairwise_round_robin_recovers_ratings():
 if __name__ == "__main__":
     import sys
     sys.exit(pytest.main([__file__, "-v"]))
+
+
+def test_the_tb_backfill_never_reads_a_tmp_write_in_progress(tmp_path):
+    """A `*.tmp` events file (`tb_inherit`'s write in progress) is never data: its eval cycles are not this run's
+    rows, and one the rename took away is not an error. A finished run holds neither, so it reads as before."""
+    from agents.training.tb_inherit_test import _write_events, plant_writes_in_progress
+
+    run = tmp_path / "r"
+    _write_events(str(run / "tb"), [(1000, "eval/win_rate_vs_random", 0.6), (2000, "eval/win_rate_vs_random", 0.7)])
+    before = elo._rows_from_tensorboard(str(run))
+    assert [r.step for r in before] == [1000, 2000]
+    plant_writes_in_progress(str(run / "tb"), [(500, "eval/win_rate_vs_random", 0.9),
+                                              (1000, "eval/win_rate_vs_heuristic", 0.9)])
+    assert elo._rows_from_tensorboard(str(run)) == before

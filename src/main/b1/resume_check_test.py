@@ -293,3 +293,17 @@ def test_the_two_segment_smoke_finds_no_difference_between_phased_and_run_throug
     rep = R.compare_report(paths["run_through"], str(bad / "phased"), paths["stop"], paths["logs"])
     said = "\n".join(rep.differences)
     assert "team_mix_sides" in said and "lineage role of B" in said, rep.render()
+
+
+def test_tb_scalars_never_reads_a_tmp_write_in_progress(tmp_path):
+    """Rows are appended file by file, so a ``*.tmp`` copy (``tb_inherit``'s write in progress) would count its rows
+    twice, and one the rename took away must not raise. A finished run holds neither."""
+    from agents.training.tb_inherit_test import _write_events, plant_writes_in_progress
+
+    run = tmp_path / "r"
+    rows = [(100, "train/learning_rate", 3e-4), (200, "train/learning_rate", 2e-4)]
+    _write_events(str(run / "tb"), rows)
+    before = R.tb_scalars(run)
+    assert before == {"train/learning_rate": [(100, pytest.approx(3e-4)), (200, pytest.approx(2e-4))]}
+    plant_writes_in_progress(str(run / "tb"), rows)
+    assert R.tb_scalars(run) == before

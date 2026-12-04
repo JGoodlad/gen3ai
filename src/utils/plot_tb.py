@@ -103,11 +103,11 @@ def generate_plots(tb_dir: str, out_dir: str, smoothing: float = 0.75) -> list[s
     Returns:
         List of absolute paths to the written PNG files.
     """
-    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator  # lazy import
+    from agents.training.tb_inherit import events_accumulator  # lazy: tensorboard is imported inside
 
     os.makedirs(out_dir, exist_ok=True)
 
-    ea = EventAccumulator(tb_dir)
+    ea = events_accumulator(tb_dir)  # never a *.tmp write in progress
     ea.Reload()
     tags = ea.Tags().get("scalars", [])
 

@@ -50,6 +50,22 @@ def _write_events(tb_dir: str, entries, *, name="events.out.tfevents.1700000000.
             w.write(ev.SerializeToString())
 
 
+#: A `*.tmp` events file the rename took away between a reader's listing and its open (`plant_writes_in_progress`).
+VANISHED_TMP = "events.out.tfevents.1699999999.host.9.0" + TI.WRITE_IN_PROGRESS_SUFFIX
+
+
+def plant_writes_in_progress(tb_dir: str, entries, *,
+                             name: str = TI.INHERITED_EVENTS_BASENAME + TI.WRITE_IN_PROGRESS_SUFFIX) -> None:
+    """Two `*.tmp` events files beside a run's real ones — the two ways a reader that lists one goes wrong.
+
+    `name` holds `entries` (rows the reader must NOT count: the inherited prefix caught under both its
+    names mid-rename, or a parent's rows a fork's own read would take as its own); `VANISHED_TMP` is a
+    dangling symlink, i.e. listed and then gone before the open (`NotFoundError`, the 2026-12-03 X73W HOLD).
+    """
+    _write_events(tb_dir, entries, name=name)
+    os.symlink(os.path.join(tb_dir, "renamed-away"), os.path.join(tb_dir, VANISHED_TMP))
+
+
 def _on_disk_value_forms(tb_dir: str):
     """`{field_name: count}` over the RAW records — no migration. What is really on disk."""
     from tensorboard.backend.event_processing.event_file_loader import LegacyEventFileLoader
@@ -495,3 +511,46 @@ def test_a_blank_parent_run_dir_is_a_no_op(tmp_path, bad):
     block = _lineage_block("x", 100)
     block["fork_parent"]["run_dir"] = bad
     assert not TI.inherit_from_lineage(fork, block).written
+
+
+# --------------------------------------------------------------------------------------------
+# a `*.tmp` events file is a write in progress, never data — the one predicate every reader uses
+# --------------------------------------------------------------------------------------------
+def test_is_events_data_file_is_tfevents_and_never_a_write_in_progress():
+    from pathlib import Path
+
+    assert TI.is_events_data_file("/r/tb/events.out.tfevents.1700000000.host.1.0")
+    assert TI.is_events_data_file(Path("/r/tb") / TI.INHERITED_EVENTS_BASENAME)
+    assert not TI.is_events_data_file("/r/tb/" + TI.INHERITED_EVENTS_BASENAME + ".tmp")
+    assert not TI.is_events_data_file(Path("/r/tb") / VANISHED_TMP)
+    assert not TI.is_events_data_file("/r/tb/INHERITED_FROM.json")
+    assert not TI.is_events_data_file("/r/tfevents.d/INHERITED_FROM.json"), "the BASENAME is tested, not the path"
+
+
+def test_event_files_skips_a_write_in_progress(tmp_path):
+    tb_dir = str(tmp_path / "tb")
+    _write_events(tb_dir, [(100, "train/x", 1.0)], name=TI.INHERITED_EVENTS_BASENAME)
+    _write_events(tb_dir, [(200, "train/x", 2.0)])
+    before = TI.event_files(tb_dir)
+    plant_writes_in_progress(tb_dir, [(100, "train/x", 1.0)])
+    assert TI.event_files(tb_dir) == before and len(before) == 2
+
+
+def test_events_accumulator_on_a_directory_reads_neither_tmp_and_is_unchanged_without_one(tmp_path):
+    """TensorBoard's own directory walk keeps every `tfevents` basename: with these two `.tmp` files beside the
+    real one it reads the duplicate's rows and stalls on the vanished file, never reaching the real rows."""
+    tb_dir = str(tmp_path / "tb")
+    _write_events(tb_dir, [(100, "train/x", 1.0), (200, "train/x", 2.0)])
+
+    def read():
+        ea = TI.events_accumulator(tb_dir, size_guidance={"scalars": 0})
+        ea.Reload()
+        return {t: [(e.step, e.value) for e in ea.Scalars(t)] for t in ea.Tags()["scalars"]}
+
+    before = read()
+    assert before == {"train/x": [(100, 1.0), (200, 2.0)]}
+    plant_writes_in_progress(tb_dir, [(10, "train/x", 9.0), (20, "zz/only_in_the_tmp", 9.0)])
+    assert read() == before
+    one = TI.events_accumulator(os.path.join(tb_dir, "events.out.tfevents.1700000000.host.1.0"))
+    one.Reload()
+    assert [(e.step, e.value) for e in one.Scalars("train/x")] == before["train/x"], "a FILE path reads as before"

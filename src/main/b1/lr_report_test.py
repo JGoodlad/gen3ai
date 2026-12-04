@@ -633,3 +633,16 @@ def test_the_fresh_report_writes_nothing_in_a_run_directory(tmp_path):
     assert R.main(["--look", "50M", "--fresh-arm", str(arm_file(tmp_path)), "--models-dir", str(models),
                    "--out", str(tmp_path / "out.json")]) == 0
     assert sorted((p.relative_to(models), p.stat().st_mtime_ns, p.stat().st_size) for p in models.rglob("*")) == before
+
+
+def test_a_tmp_events_file_is_a_write_in_progress_never_rows(tmp_path):
+    """``tb_inherit`` writes ``<name>.tmp`` and renames it; its timestamp ``0000000000`` sorts it FIRST, so read as
+    data its rows below the run's first step would survive every supersession. A finished run holds none."""
+    from agents.training.tb_inherit_test import plant_writes_in_progress
+
+    run = tmp_path / "r"
+    write_events(run, [(s, 3e-4, 0.02) for s in (5_000_000, 10_000_000)], stamp=1)
+    before = R.load_tags(run, lambda t: True)
+    plant_writes_in_progress(str(run / "tb"), [(1_000, R.LR_TAG, 9e-4), (5_000_000, R.KL_TAG, 9.0)])
+    assert R.load_tags(run, lambda t: True) == before
+    assert [p.name for p in R.event_files(run)] == ["events.out.tfevents.0000000001.host.1.0"]

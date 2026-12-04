@@ -411,3 +411,21 @@ def test_a_re_trained_step_RANGE_counts_only_the_redo(tmp_path):
         name="events.out.tfevents.1700000002.host.1.0")
     row = read_run(str(run))
     assert row["n_lr"] == 4 and row["lr_median"] == pytest.approx(1e-5) and row["lr_max"] == pytest.approx(1e-5)
+
+
+def test_a_tmp_events_file_is_a_write_in_progress_never_the_runs_own_LR(tmp_path, capsys):
+    """`tb_inherit` writes the inherited prefix to `<name>.tmp`, then renames it. Listed in that window the
+    `.tmp` is not the inherited basename, so its parent rows (below the fork's first own step, nothing supersedes
+    them) would read as this run's own LR; the vanished one must not raise. A finished run holds neither."""
+    from agents.training.tb_inherit import INHERITED_EVENTS_BASENAME
+    from agents.training.tb_inherit_test import plant_writes_in_progress
+
+    run = _history_only_run(tmp_path)
+    parent = [(s, "train/learning_rate", 3e-4) for s in range(10, 60, 10)]
+    _tb(run, parent, name=INHERITED_EVENTS_BASENAME)
+    _tb(run, [(s, "train/learning_rate", 3e-5) for s in range(100, 160, 10)])
+    before = read_run(str(run))
+    plant_writes_in_progress(str(run / "tb"), parent)
+    row = read_run(str(run))
+    assert (row["n_lr"], row["lr_median"]) == (before["n_lr"], before["lr_median"]) == (6, pytest.approx(3e-5))
+    assert main_json(capsys, [str(run), "--reference", "none"])[0]["n_lr"] == 6
