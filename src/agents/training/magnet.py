@@ -43,7 +43,7 @@ from __future__ import annotations
 
 import contextlib
 import os
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 import numpy as np
 import torch as th
@@ -63,6 +63,28 @@ TAG_KL = "train/magnet_kl"
 TAG_AGE = "magnet/age_steps"
 TAG_FORWARD_MS = "magnet/forward_ms"
 TAG_REFRESHES = "magnet/refreshes"
+
+
+def refresh_count(points: Sequence[Tuple[int, float]]) -> int:
+    """The run's REAL refresh total from its ``magnet/refreshes`` points, ``(step, value)`` sorted by step.
+
+    The counter (:attr:`Magnet.refreshes`) is PER-PROCESS: every process start (a resume, a 24 h restart) begins
+    at 0, so the highest value under-counts a run restarted mid-window. A segment ends at each strict decrease of
+    the value; the total is the sum of every segment's maximum. A segment whose first value is not 0 is a counter
+    this reader cannot account for (a cut prefix, a foreign series): it raises ``ValueError`` rather than guess.
+    No point is 0 (the caller owns "absence is not a zero")."""
+    total, seg_max, prev = 0, None, None
+    for step, value in points:
+        if prev is None or value < prev:
+            if value != 0:
+                raise ValueError(f"a magnet/refreshes segment starts at {value!r} (step {step}), not 0: "
+                                 f"the refresh count cannot be reconstructed")
+            total += int(seg_max or 0)
+            seg_max = value
+        else:
+            seg_max = max(seg_max, value)
+        prev = value
+    return total + int(seg_max or 0)
 
 
 class MagnetError(FatalConfigError):

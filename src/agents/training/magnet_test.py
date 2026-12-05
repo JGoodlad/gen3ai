@@ -462,3 +462,29 @@ def test_the_compile_cache_key_moves_only_when_the_magnet_is_on():
     off, on = _resolved([]), _resolved(["--magnet-kl-coef", "0.05"])
     assert "magnet_kl_coef" not in SH.run_fields(off)["compile_args"]      # an OFF run keeps the key it had
     assert SH.run_fields(on)["compile_args"]["magnet_kl_coef"] == 0.05
+
+
+# ------------------------------------------------------------------------------------ the refresh total
+def _pts(*values: float) -> List[Tuple[int, float]]:
+    return [(100_000 * (i + 1), float(v)) for i, v in enumerate(values)]
+
+
+def test_refresh_count_one_process_is_its_highest_value():
+    assert M.refresh_count(_pts(0, 0, 1, 2, 3, 4, 4)) == 4
+
+
+def test_refresh_count_sums_the_processes_of_a_restarted_run():
+    """The per-process counter resets at every start: the 2026-12-05 shape (0..4, reset, 0..6) is 10, not 6."""
+    assert M.refresh_count(_pts(0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 6)) == 10
+    assert M.refresh_count(_pts(0, 1, 2, 3, 0, 1, 2, 3, 4)) == 7           # an under-refreshed resume
+    assert M.refresh_count(_pts(0, 1, 2, 0, 1, 0, 1, 2, 3)) == 6           # two restarts
+
+
+def test_refresh_count_refuses_a_segment_that_does_not_start_at_zero():
+    for bad in ((3, 4), (0, 1, 2, 3, 2, 3), (0, 1, 2, 3, 1, 2)):
+        with pytest.raises(ValueError, match="starts at"):
+            M.refresh_count(_pts(*bad))
+
+
+def test_refresh_count_of_no_point_is_zero_and_the_caller_owns_absence():
+    assert M.refresh_count([]) == 0

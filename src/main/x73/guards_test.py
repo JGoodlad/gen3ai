@@ -109,6 +109,30 @@ def _few_refreshes(par):
             own_rows(par, F.SWAP)]
 
 
+def _restart_at(par, i0, cap=None):
+    """The swap fork's own rows with ONE process restart at row ``i0``: the per-process counter drops to 0 there
+    (the 2026-12-05 shape), so the real total is unchanged (``cap`` clips the second process's count)."""
+    rows = own_rows(par, F.SWAP)
+    base = rows[i0][2]["magnet/refreshes"]
+    assert rows[i0 - 1][2]["magnet/refreshes"] == base > 0        # the restart lands between two refreshes
+    return [(s, w, dict(t, **{"magnet/refreshes": (v if i < i0 else min(v - base, cap if cap is not None else v))}))
+            for i, (s, w, t) in enumerate(rows) for v in [t["magnet/refreshes"]]]
+
+
+def _restarted_ok(par):
+    return _restart_at(par, 65)
+
+
+def _restarted_short(par):
+    return _restart_at(par, 65, cap=5)               # 3 + 5 = 8 real refreshes
+
+
+def _foreign_segment(par):
+    rows = own_rows(par, F.SWAP)
+    return [(s, w, dict(t, **{"magnet/refreshes": 3.0 if i == 0 else t["magnet/refreshes"]}))
+            for i, (s, w, t) in enumerate(rows)]
+
+
 def _no_refresh_tag(par):
     return [(s, w, {k: v for k, v in t.items() if k != "magnet/refreshes"}) for s, w, t in own_rows(par, F.SWAP)]
 
@@ -185,8 +209,10 @@ OTHER_PIN = "9e97cad5709da21a1f9d4d8846096c87eb17b1d0"
     (7351, {"mutate": _append("child", "|    ent_coef   | 0.0125   |")}, "lever", "a VOID string of §4.3: 'ent_coef   | 0.0125 '"),
     (7351, {"mutate": _append("child", "|    ent_coef   | 0.05     |")}, "lever", "a VOID string of §4.3: 'ent_coef   | 0.05 '"),
     (7351, {"extra": ["[ModelVersion] FATAL: config 170 vs 161"]}, "lever", "'[ModelVersion] FATAL'"),
-    (7351, {"mutate": _tb(_few_refreshes)}, "lever", "magnet/refreshes reached 8.0"),
-    (7351, {"mutate": _tb(_no_refresh_tag)}, "lever", "magnet/refreshes reached None over 0 own point(s)"),
+    (7351, {"mutate": _tb(_few_refreshes)}, "lever", "magnet/refreshes totalled 8"),
+    (7351, {"mutate": _tb(_restarted_short)}, "lever", "magnet/refreshes totalled 8"),
+    (7351, {"mutate": _tb(_foreign_segment)}, "lever", "segment starts at 3.0"),
+    (7351, {"mutate": _tb(_no_refresh_tag)}, "lever", "magnet/refreshes totalled None over 0 own point(s)"),
     (7351, {"ent_coef": 0.0125}, "record", "metadata.json ent_coef is 0.0125"),
     (7351, {"mutate": _rm("final_model.magnet.pt")}, "record", "final_model.magnet.pt"),
     # the lever, unchanged
@@ -206,6 +232,17 @@ def test_each_guard_goes_void_on_its_own(world, tmp_path, seed, kw, guard, why):
     assert rec["void"] is True and guard in bad and any(why in p for p in bad[guard]), bad
     assert rec["void_guards"] == sorted(bad, key=G.GUARDS.index)
     assert void_of(judged(world, seed, tmp_path)) == {}            # the same fork without the fault is clean
+
+
+def test_a_restarted_swap_fork_counts_refreshes_across_processes(world, tmp_path):  # noqa: F811
+    """Each process held fewer than nine, the real total is the full run's: the maximum alone would VOID it."""
+    rows = own_rows(parents_of(world)[F.parent_index(7351) - 1], F.SWAP)
+    assert max(r[2]["magnet/refreshes"] for r in rows) >= G.MIN_REFRESHES
+    rec = judged(world, 7351, tmp_path, mutate=_tb(_restarted_ok))
+    assert void_of(rec) == {}
+    seg_max = [max(r[2]["magnet/refreshes"] for r in _restarted_ok(parents_of(world)[F.parent_index(7351) - 1])[a:b])
+               for a, b in ((0, 65), (65, len(rows)))]
+    assert max(seg_max) < G.MIN_REFRESHES <= sum(seg_max)          # so max() would have failed this fork
 
 
 def test_a_missing_final_voids_and_records_no_sha(world, tmp_path):  # noqa: F811

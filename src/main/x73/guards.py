@@ -27,7 +27,7 @@ The guards, in §9's order (a guard that cannot be read is VOID, never a pass):
 * ``pool_seed``: the post-spawn pool-seed record: schema 2, seeded from the parent's run at the parent final's
   step, no later snapshot, and the startup line ``[step filter <= N: ...]`` agreeing.
 * ``lever``: swap: §4.3's banner (the expected line, none of its VOID strings) and ``magnet/refreshes`` at least
-  nine over the fork's own points; unchanged: NO ``[MAGNET]`` line and the hyperparameter table's ``ent_coef``
+  nine in total over the fork's own points (summed across process restarts: the counter restarts at 0); unchanged: NO ``[MAGNET]`` line and the hyperparameter table's ``ent_coef``
   row at 0.0125 and nowhere else. The lever's RECORD halves are in the record guard.
 * ``record``: :func:`main.x73.forks.record_problems` (the final, the magnet sidecar or its absence, ``ent_coef``
   twice, the magnet's two config fields, the lineage's parent, sha256 and step, the pair's target as the typed
@@ -204,16 +204,19 @@ def pool_seed(run_dir: Path, par: F.Parent, launcher_log: Path) -> Check:
                    "startup_filter": sorted(set(filters))}
 
 
-def refreshes(run_dir: Path) -> Tuple[Optional[float], int]:
-    """``(the highest magnet/refreshes value, how many points)`` over the fork's OWN points (the inherited prefix
-    is cut at the lineage record's fork step); ``(None, 0)`` with no point (absence is not a zero)."""
+def refreshes(run_dir: Path) -> Tuple[Optional[int], int]:
+    """``(the fork's real refresh total, how many points)`` over its OWN points (the inherited prefix is cut at the
+    lineage record's fork step); ``(None, 0)`` with no point (absence is not a zero). The counter restarts at 0
+    with every process, so the total is :func:`agents.training.magnet.refresh_count` (the sum of each process's
+    highest value), never the maximum; it raises ``ValueError`` on a series it cannot account for."""
+    from agents.training.magnet import refresh_count
     from main.ops.run_ref import scalar_events
 
     try:
         ev = scalar_events(Path(run_dir), [REFRESH_TAG]).get(REFRESH_TAG, [])
     except SystemExit:                      # an unknown fork boundary: scalar_events refuses rather than guess
         return None, 0
-    return (max(float(e.value) for e in ev), len(ev)) if ev else (None, 0)
+    return (refresh_count([(int(e.step), float(e.value)) for e in ev]), len(ev)) if ev else (None, 0)
 
 
 def lever(run_dir: Path, seed: int, launcher_log: Path) -> Check:
@@ -228,10 +231,15 @@ def lever(run_dir: Path, seed: int, launcher_log: Path) -> Check:
             probs.append(f"a VOID string of §4.3: {hit[0]!r} in {hit[1]!r}")
         if not any(BANNER_EXPECT in ln for ln in lines):
             probs.append("no §4.3 banner line (the magnet beside ent_coef 0)")
-        top, n = refreshes(run_dir)
+        try:
+            top, n = refreshes(run_dir)
+        except ValueError as e:
+            top, n = None, 0
+            probs.append(str(e))
+        else:
+            if top is None or top < MIN_REFRESHES:
+                probs.append(f"{REFRESH_TAG} totalled {top!r} over {n} own point(s); at least {MIN_REFRESHES} are owed")
         facts.update(magnet_refreshes=top, refresh_points=n)
-        if top is None or top < MIN_REFRESHES:
-            probs.append(f"{REFRESH_TAG} reached {top!r} over {n} own point(s); at least {MIN_REFRESHES} are owed")
     else:
         if magnet:
             probs.append(f"a {MAGNET_LINE} line on an unchanged fork: {magnet[0]!r}")
