@@ -34102,3 +34102,221 @@ Entered 2026-12-04.
 View: `UNDERSTANDING.md` (§4.16, §6), `STATUS.md` (§2, §3, §6), `EXPERIMENT_BACKLOG.md` (row X74).
 
 Tag: **REGISTRATION · X74 (full tier, blind) · X72's three round-4 finals +20M a round, ≤ 4 rounds, to 460M, new runs `rb_x74_swapdose_s7371`–`s7373` at pin `9e97cad5` · X72's cross and stop rule unchanged · Kakuna dose read: 18 finals at six dose points, F / H / P, unit seeds 60–119, 64,800 games, `b1_kakuna`, deciding `trend_K<K>` (90 %) · `DOSE-PAYS` / `DOSE-BELOW-BAR` (+1 pp per 80M) / `DOSE-UNRESOLVED` / `DOSE-HURTS` · P(`DOSE-PAYS`) 0.53–0.69 at +1 pp per 80M, 0.85–0.97 at +1.5 · probe a veto on the nomination · ≈ 57 GPU-h at the cap · NOT LAUNCHED**
+
+### 2026-12-05 · VERDICT · **X35-A3′ ENDS `NO-FALL`, labels none (PREREG §15, Amendment 1): three P\* + 20M forks trained against nine banked, frozen exploiters did not measurably lower what a fresh 5M responder of that family LEARNS against them — E′ +0.54 pp, 90 % interval [−1.35, +2.44]; the control responded (lower end +5.33); G-F HOLDS, D −1.28 pp, 95 % [−2.06, −0.50]; REPORTED, no class: the raw gap fell 9.43 pp [−10.81, −8.06], all of it through k0 (Δk0 −9.97 pp [−11.02, −8.93]), the term the registration subtracts as team familiarity; "training against this family did not close, by a size §15.7 can see, the hole this family finds"; B-ROUND is dropped from LG-3's first build; NOT "exploiters do not help"; one sighting of a rehearsal's win line before the read is disclosed**
+
+**Question** (`measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md` §15, Amendment 1, registered 2026-11-28,
+full tier, blind; §16, Amendment 2, 2026-12-01, blind; GO marker `7076fce94`). A3 as first registered ended at its
+gate on 2026-11-23 (its three 5M unpinned exploiters did not measurably beat P\*). A3′ asks the same question with
+exploiters that already beat their target: if P\* trains +20M against nine frozen, banked, offense-team exploiters
+(R0 and X71's eight responders) in 40 % of its self-play, PFSP-weighted, does a FRESH responder of the same family
+then learn less against the result than against a plain continuation (C0)? Abbreviations: pp = percentage points;
+P\* = the baseline `pstar_plateau`; C0 = the banked P\* + 20M control forks; a responder = a fresh exploiter
+trained against one final to measure how beatable it is; PFSP = prioritised fictitious self-play; k0 = a target's
+own score against ITSELF when one copy pilots the five offense teams and the other draws from the pool; g0 = that
+score − 50; g = the responder's score against the target − 50; L = g − g0, the gap the responder LEARNED (it starts
+as a copy of its target, so it starts at k0); E′ = mean L over the three A3′ finals − mean L over C0's finals
+s3501–s3503 (Welch, 90 %, each side's variance floored at 0.9375 pp²); G-F = the head-to-head guard.
+
+**The class (§15.6), from `python -m main.a3p.decide eprime.json gf.json --out verdict.json`, run ONCE at 13:13 PST
+on 2026-12-05, exit 0: `NO-FALL`, labels none.** The interval's upper end, +2.44 pp, is above +0.05, so the hole
+does not CLOSE; its lower end, −1.35, is not above +0.05, so no `MORE-EXPLOITABLE` label; `near_boundary` is empty
+on both E′ and G-F; no fork is `LR-MOVED`; no VOID.
+
+| target | `k0` wins of 8,000 | responder wins of 4,000 | g0, pp | g, pp | **L, pp** |
+|---|---:|---:|---:|---:|---:|
+| A3′ `rb_x35_a3p_s3501` | 3,376 | 1,967 | −7.80 | −0.83 | **+6.98** |
+| A3′ `rb_x35_a3p_s3502` | 3,451 | 1,957 | −6.86 | −1.08 | **+5.79** |
+| A3′ `rb_x35_a3p_s3503` | 3,355 | 2,003 | −8.06 | +0.08 | **+8.14** |
+| C0 `rb_x35_c0_s3501` | 4,174 (X71's banked cell, reused by hash) | 2,379 | +2.18 | +9.48 | **+7.30** |
+| C0 `rb_x35_c0_s3502` | 4,212 | 2,356 | +2.65 | +8.90 | **+6.25** |
+| C0 `rb_x35_c0_s3503` | 4,190 | 2,324 | +2.38 | +8.10 | **+5.73** |
+
+| | |
+|---|---|
+| **E′** | **+0.54 pp, 90 % interval [−1.35, +2.44]**: mean L 6.97 (A3′) − 6.43 (C0); SE 0.879 pp, Welch df 3.86, t 2.154, half-width 1.89 pp; sample variance 1.381 pp² on the A3′ side, 0.643 on C0's, where the floor 0.9375 binds |
+| the control responded (§15.4) | mean L(C0) +6.43 pp, lower end **+5.33** > +0.05: yes |
+| **G-F** (§15.5) | **HOLDS**: D **−1.28 pp, 95 % interval [−2.06, −0.50]**, 90 % [−1.90, −0.65] (`rect_stat`, df 6.22, SE 0.323, both floors bound); FAIL needs the upper end below −2.05. The forks' rows 49.15 / 48.52 / 48.50 % against the eight C0 finals |
+| REPORTED, no class (§15.5 item 1) | **E_raw −9.43 pp [−10.81, −8.06]** (the same Welch on g, 4 df); **Δk0 −9.97 pp [−11.02, −8.93]** (on g0, df 3.94); 90 % each |
+
+Every attempted game finished in all twelve cells (ties 4 to 22 a cell). E′'s eleven new cells are 64,000 games on
+the Rust eval core, CPU, greedy against greedy, seed 20261020, at X71's play commit `62c4fe050`; G-F is 24 cells ×
+1,000 mirrored pairs (48,000 games), on the card at the play pin `333a73dd`, each cell at exactly 1,000 pairs, one
+look, read at 23:28 PST on 2026-12-04, before E′ was played (§15.8's order).
+
+**What Δk0 and E_raw say, from §15.4's definitions (the reasoning, not a class).**
+- Signs. g and g0 are the offense-team side's score minus 50, so a NEGATIVE difference between A3′ and C0 means
+  the offense-team side does worse against an A3′ fork. By construction L = g − g0, so **E_raw = E′ + Δk0** exactly:
+  −9.43 = +0.54 + (−9.97).
+- E_raw: after 5M of training a fresh responder scores 49.4 % against an A3′ fork (mean g −0.61) and 58.8 %
+  against a C0 final (mean g +8.83). The raw gap fell by 9.43 pp; against the forks it is gone.
+- Δk0: before any responder training, a copy of the target piloting the five offense teams scores 42.4 % against
+  an A3′ fork (mean g0 −7.58) and 52.4 % against a C0 final (+2.40). The forks met those five teams in 36 % of
+  their episodes; a copy of a fork that pilots them now scores 7.6 pp under 50 % against the fork. That is a fall of 9.97 pp,
+  slightly MORE than the raw fall.
+- So the whole raw fall passes through k0. What a responder ADDS in 5M, starting from a copy of its target, is
+  +6.97 pp against the forks and +6.43 against C0: not lower, with a fall larger than 1.35 pp excluded at the
+  registered level. The orchestrator's reading ("the raw gap fell about 10 pp entirely through k0, and what a
+  fresh responder learns did not change") is verified against the cells, with one qualifier: "did not change" is
+  "no fall seen, interval [−1.35, +2.44]", never an equivalence.
+- By team (descriptive, from `eprime.json`'s `by_team`, pooled over each side's three targets): k0 fell on every
+  one of the five teams (−13.3, −8.7, −10.4, −12.7, −4.8 pp) and L is alike on each (A3′ / C0: 5.6 / 5.1, 6.4 / 5.6,
+  8.4 / 8.8, 6.0 / 5.5, 8.5 / 7.0).
+- §15.2(a) and §15.4 registered k0 as the team-familiarity term BEFORE any game, which is why L decides and the
+  raw gap is only reported. This design cannot say whether the −10 pp is narrow familiarity with five teams or
+  something broader: no other team family and no longer responder was read (§15.6 would have required a responder
+  of another family before any general claim even under `ROBUSTNESS-GAIN`).
+
+**What it licenses, and only this (§15.6's `NO-FALL` row, quoted).** "Training against this family did not close,
+by a size §15.7 can see, the hole this family finds." The size: §15.7's read sees a 3 pp fall 63–88 % of the time
+and a 4 pp fall 85–99 % at a unit spread up to 1 pp, is weak at 2 pp (34–52 %) and blind at 1 pp; this read's
+half-width, 1.89 pp, sits in that band, and C0's learned gap here is +6.43 pp. Its consequence: league path §7's
+row "LG-1: R2 does not fall": **B-ROUND (the scheduled exploiter rounds) is dropped from LG-3's first build**;
+§15.6 calls this stronger than A3's own `NO-FALL` would have been, because the meter is the trained-against
+family. **Never "exploiters do not help"**, and nothing here moves a recipe, a baseline or a production run.
+
+**What it does not license.** "The forks are as exploitable as C0" (an equivalence; the interval is ±1.9 pp).
+"The forks are less exploitable" on E_raw (reported, no class, and registered as confounded with team
+familiarity). Anything about another exploiter family, a longer responder, unpinned exploiters, or Kakuna (no
+Kakuna game is registered). "The forks are weaker" as a class: G-F HOLDS; its interval does exclude zero (the forks
+scored 48.72 % against the eight C0 finals, D −1.28 pp), which is reported beside the class and is confounded with
+the pin (below).
+
+**REPORTED beside it (§15.5), deciding nothing.**
+- Item 2, the replication of one target's L: C0 s3501's three responders read **+4.93 pp (X71's seed 7111), +6.40
+  (7112) and +7.30 (this read's 7113)** on the one shared `k0` cell (X71's pooled +5.66). The widest pair differs by
+  2.37 pp, 2.1 times the game-noise SD of a difference of two responder cells (1.12 pp).
+- Item 3, the in-run greedy series against the nine (`eval_results.jsonl`, ten cycles a fork, 100 games an
+  exploiter a cycle): pooled over the nine, fork s3501 went from 42.6 % at +2M to 51.4 % at +20M, s3502 from 47.4
+  to 53.7, s3503 from 43.2 to 50.6; against R0 alone the first two cycles read 81 / 94 / 80 of 200 and the last two
+  110 / 106 / 99. **No mastery event:** no cell reached 80 of 100 (the highest is 65), and `train/stable_fraction`
+  is 0.36 at every logged point of every fork, so the nine stayed in the mix for the whole +20M and §15.8's
+  "mastered before +10M" case did not arise. The PFSP weights were not extracted.
+- Item 5: each fork's dose row is C0's (`lr_median` 1.005e-04, ratio 0.9997; 10 epochs; effective batch 65,536):
+  `LR-AS-C0` three times. End entropy (median of the last 20 points of −`train/entropy_loss`, `main.ops.tb_read`):
+  forks 0.970 / 0.979 / 0.977 nats against C0 s3501–s3503's 1.010 / 1.004 / 1.012.
+- Item 6 (optional: R0 against the six finals) was not played.
+
+**The runs** (the window chain A3PW, `window/`). GO 2026-12-04; nine launches one at a time in §15.8's order at
+the pin `9e97cad5`, each launcher rc 0; `A3PW: X35-A3′ WINDOW COMPLETE` at 23:04:49 PST on 2026-12-04, every arm-end
+check PASS, thin: none.
+
+| run | final step | wall | final sha256 |
+|---|---:|---:|---|
+| `rb_x35_a3p_s3501` | 300,061,090 | 248 min | `4bdb5a740cd23882…` |
+| `rb_x35_a3p_s3502` | 300,060,633 | 242 min | `3ff47b50df75ee9b…` |
+| `rb_x35_a3p_s3503` | 300,060,349 | 243 min | `9161f6215b818315…` |
+| `rb_x35_a3pr_a3ps3501_s7113` | 305,080,474 | 55 min | `b88e3bb81eb93582…` |
+| `rb_x35_a3pr_c0s3501_s7113` | 305,081,010 | 55 min | `b008284e9ca2baeb…` |
+| `rb_x35_a3pr_a3ps3502_s7113` | 305,079,442 | 55 min | `c88fd769fe87f66a…` |
+| `rb_x35_a3pr_c0s3502_s7113` | 305,080,769 | 56 min | `6b1a053352547c5d…` |
+| `rb_x35_a3pr_a3ps3503_s7113` | 305,079,263 | 55 min | `e8e12154ee126e6f…` |
+| `rb_x35_a3pr_c0s3503_s7113` | 305,080,751 | 55 min | `d4286f6d0fbc1bf0…` |
+
+Each fork: a FORK of `rb_x26_s2601` @280,000,170 by sha256, `ent_coef` 0.05, magnet 0, the nine at 0.4 with PFSP,
+the registered banner with `pilots ITS OWN pin` on all nine, the first table's `stable_fraction` 0.36 and
+`nonbot_fraction` 0.9, K9(b) PASS, 20 own checkpoints. Each responder: a FORK of its target's final by sha256, the
+target its SOLE opponent, the five offense teams, the rate frozen at 5.6e-05, seed 7113, K9(b) PASS. The nine
+finals hash equal in the window's `finals.sha256`, the E′ plan and (the forks) G-F's rows. **Cost:** 12.23 GPU-h
+for the forks, 5.52 for the responders, ≈ 0.39 for G-F on the card: ≈ 18.1 GPU-h against §15.10's ≈ 18.7.
+
+**Against the GUESS (§15.7, binding nothing).** E′ −2.5 pp (80 % range −5.5 to +0.5): +0.54, just above the range.
+E_raw −4 pp (−8 to 0): −9.43, below the range. G-F D −0.5 pp (−2 to +1): −1.28, inside. P(`ROBUSTNESS-GAIN`) was
+≈ 0.45.
+
+**Limits that bear on it.** One responder a target, one seed (7113), 5M steps, the five offense teams: a hole it
+does not find is not ruled out, and the meter is the training family (§15.15 item 3). Three forks a side. The pin
+is a second difference from C0 (`9e97cad5` against `f4b25238`, §15.3): the forks' dose rows match C0's and their
+end entropy sits 0.03–0.04 nats under it, but G-F's −1.28 pp cannot be assigned between the pin, the 36 % of
+episodes spent on nine fixed opponents, and the lever. k0 is measured by the target's OWN piloting of teams it
+never piloted in training. No multiplicity is involved (one decider, one look).
+
+**Disclosures.**
+- **(a) BLINDING FINDING: a rehearsal's win line was on screen before the read, and its games are games of the
+  read.** At about 01:20 PST on 2026-12-05 the orchestrator's grep of a rate REHEARSAL's `run.log` showed its line
+  `banked a3ps3501__k0.json: 867/2000 finished games won`. The rehearsal (`--rehearsal-games 200`: the `a3ps3501`
+  `k0` cell at 400 games a team, 2,000 games, 01:06:29 to 01:20:10, the read's seed, play commit, teams and files)
+  wrote to a scratch rehearsal ledger, was not part of the read, and the orchestrator reports that no decision was
+  taken on it. **Its games overlap the real cell's completely:** all 2,000 are, game for game (seed, deal, result,
+  length), the first 400 games a team of the real `a3ps3501` `k0` cell (`rederive_a3p.txt` part 5). The line was
+  therefore a 25 % prefix of one of the read's twelve cells: 43.35 % where the whole cell reads 42.20 %. It could
+  preview the REPORTED Δk0 for one fork (≈ 9 pp under C0 s3501's banked 52.2 %). It could not preview L or E′: no
+  responder cell of this read was banked until 08:09. G-F had been read by then, in the registered order. What followed the
+  sighting changed the lane count and the cell time bound only (item b): the plan's files, seed, cells, counts and
+  rule are the registered ones (`plan.json`: the nine finals' sha256 equal the window's), the verdict was written
+  once, and no class boundary is near (`near_boundary` empty). A second solo rehearsal at 06:22 (`--rehearsal-games
+  100`, 1,000 games, the first 200 a team of the same cell; its log line reads 435/1000) and three concurrent ones
+  at 06:28 (none banked) were run for item (c); **UNVERIFIED** whether the second one's line was read.
+- **(b) Execution: two three-lane attempts were refused and banked nothing; E′ was played as ONE serial drive.**
+  Three lanes started at 23:04 on 12-04 with the default 7,200 s cell bound: each lane's first `k0` cell ran past
+  it (exit 8, 01:04). Three lanes again at 01:21 with 18,000 s: the same (06:20). The serial drive ran 06:59 to
+  13:12 on 12-05 with `--max-chunk-s 14400`: `k0` cells took 2,630 to 2,881 s of slot time and responder cells
+  1,321 to 1,572 s, each banked on its first attempt. So a `k0` cell in three concurrent lanes on the agent cores
+  took more than 6 times its solo time. Nothing in the read's inputs changed between the attempts.
+- **(c) FINDING (unexplained; backlog T70): concurrent `probe_play` processes degrade super-linearly.** Measured
+  2026-12-05 on the agent cores (`taskset -c 5-7,13-15`, nice 19, one 8 GB heavy slot each, a training run live):
+  one 1,000-game `k0` rehearsal alone took 365 s (engine up in 8.3 s); three concurrent ones of the same size, on
+  three targets, did not finish in 1,800 s (engines up in 253 to 316 s). Not diagnosed. First lead, UNVERIFIED:
+  thread oversubscription (the meter sets torch's thread count itself, `agents/training/untaught_meter.py`).
+
+**FINDINGs.**
+- A3P-R1: (a) above.
+- A3P-R2: (c) above. Until it is diagnosed, a probe-style read plays one cell at a time.
+- A3P-R3: **§15.10's price for E′ rests on a misreading.** It says X71's read of the same 64,000 games ran "21:14
+  to 03:23 PST on three lanes" (≈ 18.5 lane-h). X71's driver played one cell at a time (its `record/read/`
+  `wrapper.out` and `run.log`: one chunk a heavy slot), so the measured price is ≈ 6.2 lane-h, which this serial
+  drive reproduced (6.2 h). A three-lane E′ had never been run before 12-04. No registered number that decides is
+  touched.
+- A3P-R4: the per-game cell files (eleven, 12.4 MB) are not in the repo; their sha256 are
+  (`ARCHIVE_SHA256SUMS`) and the files stay in the read's work directory. X71's record carried its cells; X72's
+  probe did not.
+- A3P-R5: §15.5 item 3's PFSP weights and item 6 were not produced.
+- A3P-R6: three registration-time tests (`src/main/x35/a3p_test.py`, `a3p_chain_test.py`, `a3_read_test.py`) refuse
+  any `verdict*.json`, `gf.json` or `GO*` file under this registration ("no read was played"). Their premise ended
+  with the read; the record is banked under names they pass (`a3p_verdict.json`, `a3p_gf.json`,
+  `a3p_go_marker.txt`), as X71's and A3's gate records were. The tests are unchanged by this entry.
+
+**Re-derived by this entry** (`read/rederive_a3p.py`, `rederive_a3p.txt`): the twelve cells' tallies summed from
+their per-team counts equal `eprime.json`'s units, and their model hashes equal the plan; g0, g, L, E′, E_raw, Δk0
+with their intervals and the control guard by hand equal `verdict.json`; G-F's D from the 24 cells, its interval by
+the frozen rule; the frozen rule's `decide` equals `verdict.json` in every field.
+
+**Record:** `measurements/x35_a3_main_exploiters_2026-11-16/` (`PREREG.md`: a READ banner and §17, appended; §1 to
+§16 unchanged) and `a3prime/read/` (its `README.md` is the map; `SHA256SUMS`): `a3p_verdict.json` (the work
+directory's `verdict.json`, renamed; sha256 `4c2360b3c0975d5284216f109d19d17ffc27de782811d5a75263566b275f99cd`),
+`eprime/eprime.json` (`a7e32c7ead0b6f1b2b48d7ab5bc9cbd93bfc51d3082e29cc4f3fe1703e36166b`), `gf/a3p_gf.json` (the
+work directory's `gf.json`, renamed; `291527c14739240a6c06b845357c11acc1df39f0f47f9ad24cda131002701935`), the plan, the cell requests, both drivers'
+logs, the refused lanes' stdout, `window/`, `rehearsal/`. The work directory is
+`/home/goodlad/gen3ai_archive/a3p_read/` (the cells, and `rehearsal_evidence/` with the two rehearsal cells). The
+nine runs stay banked under `models/`. The registry is unchanged; no `python -m main.baselines set` was run.
+Entered 2026-12-05.
+View: `STATUS.md` (§1 goal 4, §2, §3, §4), `UNDERSTANDING.md` (TL;DR 8, §4.10, §6),
+`../endstate/design_alphastar_league_path.md` (status, §0, §4.4, §6, §7, §8), `EXPERIMENT_BACKLOG.md` (rows MF-7,
+X35-A3), `../tools/a3p_tools.md`, `../ops/TASK_BACKLOG.md` (T70).
+
+Tag: **VERDICT · X35-A3′ (PREREG §15, full tier) ENDS · `NO-FALL`, labels none · E′ +0.54 pp [−1.35, +2.44] (90 %, Welch df 3.86) · mean L +6.97 (A3′) vs +6.43 (C0); control responded, lower end +5.33 · G-F HOLDS, D −1.28 pp [−2.06, −0.50] (95 %), 90 % [−1.90, −0.65] · reported: E_raw −9.43 [−10.81, −8.06], Δk0 −9.97 [−11.02, −8.93]: the raw fall is all k0 · 3 forks + 6 responders COMPLETE at pin 9e97cad5, LR-AS-C0 ×3, no mastery event · 64,000 CPU games + X71's banked cell, 48,000 on the card · B-ROUND dropped from LG-3's first build · never "exploiters do not help" · a rehearsal's win line (a 25 % prefix of one k0 cell) seen before the read, disclosed · two three-lane attempts refused, one serial drive**
+
+### 2026-12-05 · CORRECTION · **X74 PREREG §18, Amendment 1 item 2 names ONE dead-segment point excluded from lineage 7371's floor marks (388,083,218); TWO were excluded: 388,083,218 and 388,181,558. The +10M mark's class is NOT-FIRED on both windows; no class, mark, bar or launch changes. The PREREG is not edited (its window chain is live): this entry is the correction of record**
+
+**What the registration says.** `measurements/x74_swap_dose_2026-12-04/PREREG.md` §18, Amendment 1 (`8cea43b05`),
+item 2: "Floor marks exclude any point written before the restart's start (`floor_live`; the +10M mark's disclosure
+line names the one excluded point, 388,083,218)."
+
+**What happened.** The chain's disclosure line for lineage 7371's +10M mark (`X74W`, 2026-12-05 03:46:20 PST,
+repeated by the v3 resume at 06:28:56) reads: "2 dead point(s) excluded in all (steps 388,083,218..388,181,558)".
+The dead bf16 segment (388.0M to 389.85M, written by the launch that FATALed, past the step the fp32 restart
+resumed from, 388,000,208) left two points in the mark's reach, not one. With them excluded, the live-only window (387,985,261 to
+389,974,976) reads 0.37598 nats; the registered reader's window, which holds them (388,181,558 to 389,974,976),
+reads 0.37619. Both are `NOT-FIRED` against the 0.2419-nat floor, and the two classes agree, as the line says.
+
+**What it changes.** The count in one sentence of the amendment, from one to two. The rule (`floor_live`: exclude
+every point written before the restart's start) is as registered and was applied as registered; no floor class,
+mark, bar, VOID guard, launch or cost moves. **Why here and not in the PREREG:** X74's window chain is live, and
+nothing under a live chain's registration directory (`x74_swap_dose_2026-12-04/`) is edited while it runs.
+
+**Record:** `~/.claude/jobs/x35/status.txt` (the two `X74W` lines above) and
+`~/.claude/jobs/x35/x74/r1_s7371_fp32_v3.floor_10M.live.txt` (the live-only read; `…floor_10M.json` is the registered
+reader's). Entered 2026-12-05.
+View: none (no view quotes the count).
+
+Tag: **CORRECTION · X74 Amendment 1 item 2 · two dead-segment points excluded from lineage 7371's +10M floor mark (388,083,218 and 388,181,558), not one · both windows NOT-FIRED (0.37598 live-only, 0.37619 reader) · rule and classes unchanged · the PREREG is not edited while its chain is live**

@@ -114,7 +114,11 @@ under `measurements/`. A number with no pointer is not a measurement.
    played P\*. [MEASURED · Kakuna harness · `82f273eff`, `4d8d9eef8`, `df35d1bb0`]
 8. **Population levers: the headroom is there, the cheap levers do not reach it.** A fresh best responder beats
    P\* by +11.1 pp [+8.3, +13.8], saturated by 8M steps; an archive opponent pool (A1, +0.19 pp) and promotion by a sequential
-   test (SPRT, −0.25 pp) are NULL in-house. [MEASURED · in-house · `c456b6a09`, `806e50931`, `4290d652a`]
+   test (SPRT, −0.25 pp) are NULL in-house. Training P\* + 20M against nine banked exploiters does not measurably
+   lower what a fresh responder of that family learns against the result (A3′ `NO-FALL`, +0.54 pp [−1.35, +2.44],
+   90 %); the responder's raw edge on the exploiters' five teams falls 9.4 pp, all of it through the term the
+   registration subtracts as team familiarity (§4.10).
+   [MEASURED · in-house · `c456b6a09`, `806e50931`, `4290d652a`; ledger 2026-12-05 · *X35-A3′ ENDS `NO-FALL`*]
 9. **The plateau is a treadmill, not a collapse.** About 30 % of greedy choices change per 20M steps without
    improvement, the self-play pool goes stale and the learning rate halves; no coverage, rank or dormant-unit
    collapse, and no repeat of the pre-era lineage's starvation. Holding the rate up shows no sign of lifting S (LR-F, −1.13 pp
@@ -747,6 +751,26 @@ registration) and what a deployable player needs (a game clock, the hardware) ar
   [+8.3, +13.8]** against P\* (SATURATED, 90 % of it by 8M) and +11.8 pp against the toy's T\*; its edge transfers to
   C0 (+14.5 [+7.6, +21.2]). Both plateau policies leave ≈ 11–12 pp on the table; whether one-ply search defends it is
   deferred with search. [`92f1aa93e`, `c456b6a09`, `1459416fb`]
+- **Exploiters folded back into training (X35-A3 and A3′).** Three 5M unpinned exploiters of P\* do not measurably
+  beat it (+1.91 pp [−0.99, +4.81], 90 %), so A3's own phase 2 never ran. A3′ trains three P\* + 20M forks against
+  nine exploiters that already beat their targets (R0 and X71's eight responders, frozen, on the five offense teams,
+  36 % of episodes, PFSP), then trains one fresh 5M responder against each fork and each of C0's finals s3501–s3503.
+  - **The registered answer: `NO-FALL`.** The gap a responder LEARNS (its score minus the target's own score against
+    itself on the same teams) is +6.97 pp against the forks and +6.43 against C0: **E′ +0.54 pp [−1.35, +2.44]**
+    (90 %). "Training against this family did not close, by a size the read can see, the hole this family finds":
+    it sees a 3 pp fall 63–88 % of the time and is blind at 1 pp. Never "exploiters do not help".
+  - **Reported, no class.** After 5M a responder is level with a fork (49.4 %) where it beats a C0 final (58.8 %): the
+    raw gap falls 9.43 pp [−10.81, −8.06]. All of it is k0, the fork's own score against itself on those five teams
+    (−9.97 pp [−11.02, −8.93], on every one of the five), which the registration subtracts as team familiarity.
+    Whether that is narrow familiarity or something broader is not separated: no other team family was read.
+  - **The price.** Head to head the forks read −1.28 pp [−2.06, −0.50] against the eight C0 finals: inside the −2 pp
+    guard, and not zero. The forks trained at another pin than C0 (`9e97cad5`), so this is not assigned to the lever.
+    No exploiter was mastered (the forks ended near 50 % against the nine).
+  - **What it steers.** The scheduled exploiter rounds are dropped from the league continuation's first build
+    (`../endstate/design_alphastar_league_path.md` §7).
+  [MEASURED · in-house best-response gap, CPU, greedy; forks and responders at tag `ce3d-pin-9e97cad5`, C0 at pin
+  `f4b25238` · one responder a target · ledger 2026-11-23 · *X35-A3 the phase-boundary gate*; 2026-12-05 · *X35-A3′
+  ENDS `NO-FALL`*; [`a3prime/read/`](measurements/x35_a3_main_exploiters_2026-11-16/a3prime/read/README.md)]
 
 ### 4.11 A fresher pool via SPRT promotion: the lever acts, S does not move (2026-10-24)
 
@@ -1065,15 +1089,15 @@ read, STOPPED-AT-50M (§4.17). Segment B, the continuation of BOUNDARY-1's contr
 2026-11-25 to 2026-11-30 and ended at its 300M bound with every run NOT-PLATEAUED; its candidates' read against P\*
 on Kakuna is recorded, SPANS-ZERO (§4.17). X72 ran four rounds on the card from 2026-11-30 to 2026-12-02 and its
 Kakuna read and probe were read on 2026-12-03 (§4.16). X73 (ENT-STACK), the swap on Segment B's three candidates
-paired by parent, ran on the card from 2026-12-03 to 2026-12-04 and is read, NOT-SEPARATED (§4.16); the card then
-waits for A3′'s window chain (STATUS §2).
+paired by parent, ran on the card from 2026-12-03 to 2026-12-04 and is read, NOT-SEPARATED (§4.16). A3′ ran on the
+card on 2026-12-04 and is read, NO-FALL (§4.10). X74's round 1 has been on the card since 2026-12-04 (STATUS §2).
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 
 | question | the read that answers it |
 |---|---|
 | Do the breadth levers help by +1–2 pp each, below what one read can see? | **PR-1′**, the zero-GPU precision read re-scoped by [`REVIEW_2.md`](measurements/strategy_review_2026-10-26/REVIEW_2.md): D3 and N1-P against C0 on F (D1 reported only: its F is its own population), 30,000–38,000 new Kakuna games at one post-`b0441623e` pin. Information only; X48's read has landed (2026-10-30) and the agent cores are free (X60-T's read ended 2026-11-11), so it can run on them (no rented box: owner, 2026-11-09) |
-| Does more swap dose buy Kakuna win rate on unfamiliar teams, or only in-house strength (X72's `dose_U` +0.80 pp [−1.14, +2.73], registered underpowered; §4.16)? | **X74**, REGISTERED 2026-12-04, not launched ([`measurements/x74_swap_dose_2026-12-04/PREREG.md`](measurements/x74_swap_dose_2026-12-04/PREREG.md), full tier): X72's three round-4 finals continue in rounds of +20M, at most four (to 460M), under X72's stop rule; then eighteen finals at six dose points (300M to the read round) play Kakuna on F, H and P at fresh deals (64,800 games) and the deciding contrast is the linear trend of the win rate on dose: `DOSE-PAYS`, `DOSE-BELOW-BAR` (not positive, and +1 pp per 80M excluded: the dose line closes), `DOSE-UNRESOLVED` or `DOSE-HURTS`. It sees +1.5 pp per 80M nine times in ten and +1 pp two times in three; it cannot say that X74's own rounds, as distinct from X72's, are what paid. The card's item behind A3′ |
+| Does more swap dose buy Kakuna win rate on unfamiliar teams, or only in-house strength (X72's `dose_U` +0.80 pp [−1.14, +2.73], registered underpowered; §4.16)? | **X74**, REGISTERED 2026-12-04, round 1 on the card since 2026-12-04 under an fp32 trunk (its Amendment 1; [`measurements/x74_swap_dose_2026-12-04/PREREG.md`](measurements/x74_swap_dose_2026-12-04/PREREG.md), full tier): X72's three round-4 finals continue in rounds of +20M, at most four (to 460M), under X72's stop rule; then eighteen finals at six dose points (300M to the read round) play Kakuna on F, H and P at fresh deals (64,800 games) and the deciding contrast is the linear trend of the win rate on dose: `DOSE-PAYS`, `DOSE-BELOW-BAR` (not positive, and +1 pp per 80M excluded: the dose line closes), `DOSE-UNRESOLVED` or `DOSE-HURTS`. It sees +1.5 pp per 80M nine times in ten and +1 pp two times in three; it cannot say that X74's own rounds, as distinct from X72's, are what paid. The card's item behind A3′ |
 | Does training on new sixes of familiar sets close the piloting gap? | **X62** (REVISED DRAFT, `../endstate/design_x62_team_recombination.md`, `58cb02dc6`): its first gate, H-CTX, read SUPPORTED (2026-10-27), so its corpus `x62_recomb_v1` is built (2026-10-29, inside X63's union, which read NOT PURSUED at Stage A); PR-1′ KILL retires the 20M fork; N1-P read NULL, so it is not redundant. Its in-pool cost is a registered price (net = Δ_home72 + r · Δ_U, r = 1) |
 | Does one-ply search on V have headroom on unfamiliar teams (H-MID's open question)? | **S-U** registered (`ffd9a443a`, `../endstate/design_search_u_headroom.md`), stage 0 HELD. Its review (`7aafa527f`, `measurements/su_headroom_2026-10-27/REVIEW.md`): 2 BLOCKERs; where the registered search rule departs from the policy at P\* it picks the better move 0.513 [0.447, 0.580] of the time (0.580 at 25M), so a 10–15 CPU-h sign-accuracy gate came first. **That gate read GO** (2026-10-28, `measurements/su_gate_2026-10-27/`): 0.635 [0.578, 0.687] on U, home72 0.537, but its review (`52f470c21`) put the excess in the TRUE-SEED-LEAK-exposed states (the leak's value, not its exposure, is higher on U). **The leak-reduced re-gate SUPERSEDES it and also reads GO** (`measurements/su_regate_rolls_2026-10-28/`, `dice="rolls"`): 0.599 [0.543, 0.649] (home72 0.551; exposed 0.632, leak-clean 0.564 [0.478, 0.639]). GO is a licence under S's own referee, not a gain. **The deviation-only live read against the real Kakuna then read STOP** (2026-11-01, `measurements/dlive_read_2026-10-28/`): +0.0120 [−0.0155, +0.0388] a departure on U, with the self-referee's own edge on those fresh states only +0.0099. So S-U is not played on S′. **S′-LIVE then read GO-LEAKY on G_U alone** (2026-11-05, `measurements/sprime_live_play_2026-11-01/`): +4.60 pp [+2.66, +6.48] on 2,698 fresh U deals, leak-inclusive; the home72 interaction stays unplayed. **The leak-honest replication, S′-HONEST, was built, played and read GO-HONEST** (2026-11-09, `e81f80657`; `../endstate/design_sprime_honest.md`; +2.00 pp [+0.34, +3.51] on 5,097 fresh paired U deals; §3); V-RANK (`../endstate/design_v_rank_on_u.md`), re-pointed at MF-4's funding, was REGISTERED 2026-11-18 (`measurements/v_rank_2026-11-18/PREREG.md`); it READ **RANK-HOLDS-ON-U** on 2026-11-20 (the final look, 200 blocks; ledger 2026-11-20): β_U +0.315 [+0.153, +0.449], β_home +0.333 [+0.210, +0.447], Δβ −0.018 [−0.215, +0.167] on 1,124 U / 1,114 home positions, so a within-position deficit of 0.25 or more on U is excluded (LB(Δβ) clears the bar by 0.035; "equal" is not shown), MF-4's leaf-value step is NOT FUNDED on this evidence, and the class licenses nothing about search (the contender slope is near zero on both sets) |
 
@@ -1090,6 +1114,7 @@ primary cannot be powered on the toy, and it costs more than the production read
 | Does Foul Play beat P\*? | a direct read; only the Kakuna proxy exists (§3.1) |
 | Do a human's choices identify a human's team (L3-H)? | the L3 read on ladder states with a human opponent model |
 | Is the anchor's +0.73 pp over no regulariser the anchor's direction, or the entropy level and learning rate it held (X70, §4.16)? | **The matched-realised-entropy arm**: a small entropy bonus tuned to end near 0.49 nats, against the swap. X70's `ANCHOR-ADDS` with `ENT-BELOW-SWAP` licenses REGISTERING it first; it is PROPOSED, not registered. Its registration has to say how it treats the learning rate (X70's four forks were all `LR-MOVED`). Not registered either: a C0-recipe control at the same pin, and any exploitability read of the swap |
+| Is the 10 pp fall in A3′'s forks' own score on the exploiters' five teams narrow team familiarity, or robustness that reaches other teams (§4.10)? | a responder of another team family against the same finals, and a responder trained longer than 5M; neither is registered |
 | Does one-ply search add to a best responder, or defend its target? | R0's search cells, DEFERRED (S′-HONEST un-paused search for goal (b) only) |
 | Can P\* + S′h's gain be bought cheaper, and played as a deployable player? | search ledger Q19: the player is designed (`../endstate/design_searched_player.md`) and its cost read DRAFTED, not registered; CPU-side, below the model-first GPU queue (owner, 2026-11-09; [`EXPERIMENT_BACKLOG.md`](EXPERIMENT_BACKLOG.md) §2.0) |
 | Can the network absorb honest search's gain? | Supervised distillation at two recipes did not deliver the search's choices: X65 on the leak-inclusive labels and X66 (ExIt-0H) on S′h's 188k honest labels both read NOT-DELIVERED (§4). What stays open, each needing its own case and registration and none planned on X66 alone: a de-noised target (several search keys a decision; a third of S′h's departures reproduce under another key), whether the network can memorise the honest departures in-sample at all, more labels, an in-loop form (ExIt-1). X66 is not evidence for or against the scale bet |

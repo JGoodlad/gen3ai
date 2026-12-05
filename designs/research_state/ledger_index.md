@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-34,105-line file. **The ledger itself is append-only and is never edited by this**;
+34,323-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1051 headings · 996 dated · 2026-08-01 → 2026-12-04 · ledger 34,105 lines.**
+**1053 headings · 998 dated · 2026-08-01 → 2026-12-05 · ledger 34,323 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1071,3 +1071,5 @@ rename.
   - `L33918` · `2026-12-04` · FINDING · **Method: forks of from-scratch candidates spread far more than the banked P\* forks X73's variance floor assumed — the observed SD of d is ≈ 1.54 pp against the floor's ≈ 0.76 pp; with one fork pair per parent, fork luck cannot be separated from the lever's dependence on the parent, so a future paired-fork screen on these lineages needs at least two fork pairs per parent or a larger floor**
   - `L33947` · `2026-12-04` · VERDICT · **X73 (ENT-STACK) ENDS `NOT-SEPARATED`: "the swap adds less than +1.34 pp at +20M on these lineages" — D −0.13 pp [−1.59, +1.34] (90 %), with `SAMPLE-WIDER` and `SIGN-SPLIT` beside it, and §6.3's power line (a true +1 pp is seen 0.66–0.81 of the time at the floor's spread, 0.40 at the spread this read saw); the swap stays a P\*-only result, no further swap fork of these parents is queued, and X72's POSITIVE without an X73 `STACKS` carries no recipe proposal; NOT "the swap does nothing"**
   - `L33992` · `2026-12-04` · REGISTRATION · **X74, the swap lineages carried four more rounds and the dose read against Kakuna (full tier; blind: before any X74 training step or game): X72's three round-4 finals continue at their own recipe and pin in rounds of +20M, at most four (380M → 460M), as new runs, under X72's cross and stop rule unchanged; the dose is then read against Kakuna on F, H and P at fresh deals over six dose points (300M to the read round), 18 finals, 64,800 games, deciding contrast the linear dose trend `trend_K<K>`: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, and +1 pp per 80M excluded) / `DOSE-UNRESOLVED` / `DOSE-HURTS`; an X71-style probe is a veto on the nomination. NOT LAUNCHED; licensed by X72's arm label `NOT-AT-PLATEAU-AT-CAP`**
+  - `L34106` · `2026-12-05` · VERDICT · **X35-A3′ ENDS `NO-FALL`, labels none (PREREG §15, Amendment 1): three P\* + 20M forks trained against nine banked, frozen exploiters did not measurably lower what a fresh 5M responder of that family LEARNS against them — E′ +0.54 pp, 90 % interval [−1.35, +2.44]; the control responded (lower end +5.33); G-F HOLDS, D −1.28 pp, 95 % [−2.06, −0.50]; REPORTED, no class: the raw gap fell 9.43 pp [−10.81, −8.06], all of it through k0 (Δk0 −9.97 pp [−11.02, −8.93]), the term the registration subtracts as team familiarity; "training against this family did not close, by a size §15.7 can see, the hole this family finds"; B-ROUND is dropped from LG-3's first build; NOT "exploiters do not help"; one sighting of a rehearsal's win line before the read is disclosed**
+  - `L34299` · `2026-12-05` · CORRECTION · **X74 PREREG §18, Amendment 1 item 2 names ONE dead-segment point excluded from lineage 7371's floor marks (388,083,218); TWO were excluded: 388,083,218 and 388,181,558. The +10M mark's class is NOT-FIRED on both windows; no class, mark, bar or launch changes. The PREREG is not edited (its window chain is live): this entry is the correction of record**

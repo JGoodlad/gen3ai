@@ -4,7 +4,8 @@ A3′ (three P\* + 20M forks against nine banked exploiters, decided by the chan
 is registered in §15 (Amendment 1) of
 [`../research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md`](../research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md);
 its §15.12 items 3 and 4 list the read's pieces as owed, and its §16 (Amendment 2) holds two rulings on how §15 is
-read. This page is the map of the ones that now exist: the rule
+read. **The read was run once, on 2026-12-04 and 2026-12-05: `NO-FALL`** (the PREREG's §17; its record is
+`a3prime/read/` beside the PREREG). This page is the map of the tools that produced it: the rule
 file beside the PREREG and `src/main/a3p/`. The launch side (the kit arms, the chain items) is `main.x35.a3p`. Each
 module's docstring is the detail of record (what it refuses, every file it writes). **None of them changes a number,
 a class or a rule of the registration.** The statistic and the classes live in ONE place, the rule file: no module
@@ -32,9 +33,8 @@ python -m main.a3p.eprime drive --play-dir P62 --work-dir <scratch> --rehearsal-
 # once the third fork's arm-end checks pass (§15.8 item 3): G-F, on the card (needs the GPU lease) or the CPU
 python -m main.a3p.gf drive --pin-dir P33 --work-dir W2 --device cuda
 
-# once the sixth responder's pass: E′'s 64,000 games on the CPU, three lanes, then the read
-python -m main.a3p.eprime drive --play-dir P62 --work-dir W1 --lane 1/3     # and 2/3, 3/3, each its own process
-python -m main.a3p.eprime drive --play-dir P62 --work-dir W1                # after every lane ends: plays what is left, reads
+# once the sixth responder's pass: E′'s 64,000 games on the CPU, ONE serial drive (≈ 6.2 h), then the read
+python -m main.a3p.eprime drive --play-dir P62 --work-dir W1 --max-chunk-s 14400   # plays every cell, reads
 
 # the class, written ONCE
 python -m main.a3p.decide W1/eprime.json W2/gf.json --out <verdict.json> \
@@ -75,9 +75,13 @@ python -m main.a3p.decide W1/eprime.json W2/gf.json --out <verdict.json> \
 - **X71's banked C0 s3501 `k0` cell is reused by hash, never replayed:** X71's twelve chunks are re-verified
   against its `SHA256SUMS`, the chunk must name C0 s3501's registered sha256 as both sides, and the plan and the
   read carry the chunk's own sha256.
-- **Lanes.** `--lane I/N` plays lane I's share of the eleven cells (balanced by games: 24,000 / 20,000 / 20,000 at
-  N = 3) and writes no read. One lane count a work dir. The reading `drive` HOLDs while a lane holds the work dir's
-  lock, and no lane starts under a reading driver.
+- **Lanes: do not use them until T70 is diagnosed.** `--lane I/N` plays lane I's share of the eleven cells
+  (balanced by games: 24,000 / 20,000 / 20,000 at N = 3) and writes no read. One lane count a work dir. The reading
+  `drive` HOLDs while a lane holds the work dir's lock, and no lane starts under a reading driver. On 2026-12-05
+  three concurrent lanes on the agent cores did not finish one `k0` cell in 18,000 s (alone a `k0` cell takes
+  2,630–2,881 s and a responder cell 1,321–1,572 s), and both three-lane attempts banked nothing
+  (`../ops/TASK_BACKLOG.md` T70, unexplained). X71's read, which the PREREG's §15.10 priced as "three lanes",
+  played one cell at a time.
 - **G-F needs the GPU lease** on `--device cuda` (it runs under `scripts/ops/gpu_lock.sh`), carries NO run bound
   (the first batch compiles the eval graphs cold) and has a `TORCHINDUCTOR_CACHE_DIR` of its own. One venue for
   the whole cross (§15.5): a cross started on one device is refused on the other.
@@ -127,11 +131,16 @@ with a voided pair cannot come from the registered tool and makes G-F `INCONCLUS
   `h_pp`, and a second `drive` that HOLDs (exit 5). The fork record guard refused the stand-ins as first built (a
   recorded `f4b25238` pin). The play tool at `333a73dd` with one game removed from a batch's log: exit 1, no row
   for the batch, and the re-run replays it whole at the same seed (`a3prime/gf_void_check_2026-12-01.txt`).
+- **Executed for the read, 2026-12-04 and 2026-12-05** (ledger 2026-12-05 · *X35-A3′ ENDS `NO-FALL`*): the three
+  real forks and six real responders passed every record guard; the real finals loaded at `62c4fe05` and at
+  `333a73dd`; G-F on `cuda` took 23 min for its 48,000 games, cold compile included; E′'s eleven cells banked on
+  their first attempt in one serial drive of 6.2 h; `decide` wrote the verdict once.
+- **A rehearsal's games are a PREFIX of the real cell's.** `--rehearsal-games N` plays the same seed, teams and
+  deals as the read, so its counts are the real cell's first games: a rehearsal on a REAL target shows part of the
+  read (the 2026-12-05 blinding disclosure). Rehearse on a stand-in, or never look at a rehearsal's counts.
 - **UNVERIFIED:** a ledger claim voided while its batch plays (read at the pin, not executed: `play-many` drops the
   batch and exits 0, which the HOLD on a planned batch with no row is for; the HOLD itself is tested with a
-  recorded runner); G-F on `cuda` (no lease was held), so the cold compile's length and the cross's wall time are not
-  measured; a REAL A3′ final loading at `62c4fe05` or `333a73dd` (the two load steps above check it); every record
-  guard on a real A3′ fork or responder (none exists: a false refusal is a HOLD, never a wrong read); the
-  three-lane wall time of the 64,000 games.
+  recorded runner).
 - **Not built here:** the window chain (§15.13; the Training session's); §15.5's REPORTED item 3 (the in-run
-  series, the mastery events), the end entropy of item 5, and the optional item 6 (R0 against the six finals).
+  series, the mastery events) and the end entropy of item 5 (read by hand for the ledger entry, from
+  `eval_results.jsonl` and `main.ops.tb_read`); the PFSP weights and the optional item 6 (not produced).

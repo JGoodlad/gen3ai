@@ -1,6 +1,6 @@
 # STATUS — where gen3ai stands, on one page
 
-**As of 2026-12-04.** The dashboard: where each goal stands, what is running, what is queued and what waits on the
+**As of 2026-12-05.** The dashboard: where each goal stands, what is running, what is queued and what waits on the
 owner. Each number carries its interval and the commit that proves it. The reasoning is in
 [`research_state/UNDERSTANDING.md`](research_state/UNDERSTANDING.md), the plans are in
 [`endstate/README.md`](endstate/README.md), and the research ledger wins any disagreement. A backticked hex string
@@ -36,7 +36,7 @@ priority (§3).
 | 2a | **Beat Metamon on our teams** | **MET.** | P\* vs Kakuna on home72: **0.598 [0.549, 0.644]** | `3010c81ba` |
 | 2b | **Beat Metamon on unfamiliar teams** | **MET WITH SEARCH only, AS REGISTERED** (S′-HONEST), **and NOT ESTABLISHED once the games are clustered on teams** (the project's own unit of analysis). P\* alone is NOT MET, about 4 pp short (the lower bound must clear 0.50). "Goal (b) met with search" is only ever quoted with its regime (the leak-honest search S′h, `r0s4_honest_inc@10`, on every eligible decision from turn 10; Kakuna checkpoint 34, greedy; the deals treated as independent) AND its team-clustered interval. No TRAINING lever's interval clears 0.50 on U. One training change is detected against its control on Kakuna: the swap forks, **+2.61 pp [+0.95, +4.28]** (90 %) on F and H, and carried on to 380M (X72) **+3.33 pp [+1.95, +4.72]** (90 %) on U, P72 included: those networks score 0.523 on U, the strongest in-house networks against Kakuna there, beside P\* alone's 0.487. Neither is a goal-(b) read (each is a contrast with a control; no interval on the arm's own rate against 0.50 is registered). Human data is no lever so far (X59-S), and human ladder teams did not transfer at the plateau for the slice read (X60-T; §4). | P\* + S′h against Kakuna on U: **0.5145 [0.5008, 0.5282]**, 5,100 fresh deals, ties as non-wins. Clustered on our team [0.494, 0.535], on both sides' teams [0.491, 0.538] ([addendum](research_state/measurements/sprime_honest_play_2026-11-06/addendum_clustering/README.md)). P\* alone 0.487 [0.459, 0.515] (X51). | `3010c81ba`, `e81f80657`, `f299a7243`, `eb99ab362`, `25a736170`, `c1d2d7fcb`, `71ef78a79` |
 | 3 | **Know where we are** | **MAPPED.** The deficit is **piloting** an unfamiliar team, not facing one. In-house meters cannot see it; only Kakuna games can. It shows from level positions after turn 10 (descriptive) and goes with the TEAM, not its sets (H-CTX SUPPORTED); P\*'s own critic does not see it (H-MID). Why the six matters is open. | Piloting deficit, strength-corrected (X26 @161M, PROVISIONAL, resting on the unverified assumption A-K): +0.123 [+0.039, +0.206]; facing +0.017 [−0.062, +0.095]; their difference is UNDECIDED. New sixes of familiar sets minus home72: −10.1 pp [−14.2, −6.0]. | `8b43eb44a`, `82858f433`, `c758fcb82`, `905c29f5b`, `f200258f6`, `90708bff5`, `6f126c4af` |
-| 4 | **AlphaStar-style improvement** (league, PFSP, exploiters) | **NO GAIN YET.** The archive-pool and promotion levers are NULL. A best responder beats P\* easily, so headroom exists. No league arm has been read: X35-A3 ended at its gate (its 5M exploiters did not measurably beat P\*, §4), and its amendment A3′ is queued (§3). | Best responder vs P\*: **+11.1 pp [+8.3, +13.8]** (saturates by 8M steps) | `806e50931`, `4290d652a`, `c456b6a09` |
+| 4 | **AlphaStar-style improvement** (league, PFSP, exploiters) | **NO GAIN YET; the first league arm read `NO-FALL`.** The archive-pool and promotion levers are NULL. A best responder beats P\* easily, so headroom exists. X35-A3 ended at its gate (its 5M exploiters did not measurably beat P\*), and its amendment A3′ is read (§4): three P\* + 20M forks trained against nine banked exploiters did not measurably lower what a fresh responder of that family LEARNS against them, so the scheduled exploiter rounds are dropped from the league continuation's first build (§3). Never "exploiters do not help": the responder's raw edge on the exploiters' five teams fell 9.4 pp, all of it the term the registration subtracts as team familiarity (reported, no class). | Best responder vs P\*: **+11.1 pp [+8.3, +13.8]** (saturates by 8M steps). A3′, the change in the learned gap: **+0.54 pp [−1.35, +2.44]** (90 %) | `806e50931`, `4290d652a`, `c456b6a09`, `7076fce94` |
 | 5 | **What search needs** | **A LEAK-HONEST GO in games against the real bot (S′-HONEST).** P\* + S′h beats P\* alone against Kakuna on unfamiliar teams. The gain holds under every team clustering and is detected on P72 alone. The search program for goal (b) is un-paused, CPU-side and below the model-first GPU queue (owner, 11-09; §3). Distilling the search's choices into P\* did not deliver them (X65, X66), V-RANK reads no ranking deficit of 0.25 or more at the leaf on U, so no leaf-value step is funded, and graded by our own model alone search gains do not show at P\* (L1). | S′-HONEST **+2.00 pp [+0.34, +3.51]** (5,097 paired deals; P72 +4.69, H +1.32, F 0.00; team-clustered lower bound ≥ +0.31; H and F together +0.66 [−1.39, +2.67], post hoc). S′-LIVE (leaky) +4.60 [+2.66, +6.48]. L1 at P\*: +0.0001 [−0.0097, +0.0101]. | `e81f80657`, `f7da935ab`, `9c2f023e4`, `f756019d7`, `0b9e6f354` |
 | 6 | **Which collapse, and counterfactuals** | **READ: a treadmill, not a collapse** (one seed, provisional). The policy keeps changing without improving, the opponent pool goes stale and the learning rate halves. No coverage, rank or dormant-unit collapse. No counterfactual source is built into training. | about 30 % of greedy choices change per 20M steps | `3e8a41249` |
 
@@ -47,16 +47,17 @@ the training of P\*, X26c and every X35 arm (arm-vs-C0 bias ≤ 0.2 pp, no verdi
 `away` cannot run (`48eeb0b70`). Detail: [`tools/reads.md`](tools/reads.md) and
 [`x35_pack_regime_2026-10-27/`](research_state/measurements/x35_pack_regime_2026-10-27/README.md).
 
-## 2. Running now (as of 2026-12-04)
+## 2. Running now (as of 2026-12-05)
 
-Read at about 05:00 PST on 2026-12-04 from the X73 chain's log under `~/.claude/jobs/x35/x73/` and the orchestrator's
-log. X73 ENDED on 2026-12-04: its window chain wrote its end line at 04:53:38 PST and exited (§4).
+Read at about 13:20 PST on 2026-12-05 from the chains' status lines under `~/.claude/jobs/x35/`. A3′ ENDED on
+2026-12-05 (§4): its window chain wrote its end line at 23:04:49 PST on 12-04, and its verdict was written at 13:13
+PST on 12-05. X74 launched at 23:28 PST on 12-04.
 
 | where | job | state | what it decides |
 |---|---|---|---|
-| GPU | **idle until A3′** | X73's six forks and both crosses are done; the card has been idle since 04:53 PST on 12-04. | — |
-| GPU queue | **A3′** (§3 item 3), next | Its window chain (A3PW) is being built by the Training session on 12-04; the orchestrator's GO is expected about 08:00 PST, after a review of its `--check`. **X74** is REGISTERED behind it (§3 item 4) and not launched: its tools are built; it needs its window chain and its own GO. A HOLD in one chain stops every chain behind it. | §3 |
-| CPU lanes | none | No read supervisor runs. | — |
+| GPU | **X74, round 1** (§3 item 4) | Lineages 7371 and 7372 are COMPLETE at 400M under Amendment 1's fp32 trunk (`8cea43b05`; 7371's final is mixed precision, bf16 to 388M, disclosed there). Lineage 7373 has trained since 11:34 PST and ends about 16:40 PST on 12-05; then the round-1 archive step and the round-1 cross. | whether round 2 runs (only on a `GAIN`) |
+| GPU queue | **X74's rounds 2 to 4**, each behind a `GAIN` | Nothing is registered behind X74. A HOLD stops the chain and goes to the orchestrator. | §3 |
+| CPU lanes | none | A3′'s read ended at 13:12 PST on 12-05; no read supervisor runs. Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (unexplained; ledger 2026-12-05). | — |
 
 **The current baselines.** No read since 2026-11-01 moved a baseline, the recipe or the production config. X72's
 round-4 finals are NOMINATED as the in-house baseline candidate (§6 item 9), not adopted.
@@ -109,22 +110,20 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
    [−1.59, +1.34], 90 %), with `SAMPLE-WIDER` and `SIGN-SPLIT` beside it. The swap stays a P\*-only result, no
    further swap fork of these parents is queued, and X72's POSITIVE without an X73 `STACKS` carries no recipe
    proposal. Not "the swap does nothing".
-3. **A3′, the league arm with exploiters that are already banked: REGISTERED 2026-11-28, NOT LAUNCHED, next on the card** (Amendment 1
-   of [X35-A3's PREREG](research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md), §15).
-   - **Arm:** three P\* + 20M forks meet R0 and X71's eight banked responders at share 0.4, at the CE-3d
-     pin (tag `ce3d-pin-9e97cad5`). Decided by the change in what one fresh 5M responder LEARNS against the A3′
-     finals versus C0's. ≈ 18.7 GPU-h.
-   - **Built on CPU:** the kit arms and chain items (`b4437a9cb`, `71ef6f0de`) and the read side (`e6b91bddb`,
-     `c40c881c4`, `2b7dbbc28`; `main.a3p`, [`tools/a3p_tools.md`](tools/a3p_tools.md)). UNVERIFIED: its cross G-F on
-     the card, and a real A3′ final loading at the two play commits.
-   - **Amendment 2 (2026-12-01, §16), blind:** two rulings on how §15 is read, no number moved. A GO marker names
-     its commit.
-   - **Blockers:** its window chain (A3PW, being built by the Training session on 12-04) and the orchestrator's GO
-     on it (expected about 08:00 PST).
+3. **A3′, the league arm with exploiters that are already banked: ENDED 2026-12-05, `NO-FALL`** (§4;
+   [PREREG](research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md) §15 and §17, full tier). Three P\* + 20M forks
+   met R0 and X71's eight banked responders at share 0.4; the gap a fresh 5M responder then learned against them
+   did not fall below the gap learned against C0's finals (E′ +0.54 pp [−1.35, +2.44], 90 %). Licensed:
+   "training against this family did not close, by a size §15.7 can see, the hole this family finds", and the
+   scheduled exploiter rounds (B-ROUND) are dropped from the league continuation's first build
+   ([`endstate/design_alphastar_league_path.md`](endstate/design_alphastar_league_path.md) §7). Never "exploiters
+   do not help". Reported, no class: the responder's raw edge fell 9.43 pp, all of it through the forks' own score
+   on the five exploiter teams (the team-familiarity term); head to head the forks read −1.28 pp against C0's
+   finals, inside the guard.
 
-4. **X74, the swap lineages carried four more rounds, and the dose read against Kakuna: REGISTERED 2026-12-04, NOT
-   LAUNCHED, behind A3′** ([PREREG](research_state/measurements/x74_swap_dose_2026-12-04/PREREG.md), full tier,
-   blind; licensed by X72's arm label).
+4. **X74, the swap lineages carried four more rounds, and the dose read against Kakuna: ROUND 1 ON THE CARD since
+   2026-12-04 23:28 PST** ([PREREG](research_state/measurements/x74_swap_dose_2026-12-04/PREREG.md), full tier,
+   blind; licensed by X72's arm label; §2 for its state).
    - **Arm:** X72's three round-4 finals continue at their own recipe and pin (tag `ce3d-pin-9e97cad5`) in rounds of
      +20M, at most four (380M → 460M), as new runs `rb_x74_swapdose_s7371`–`s7373`; the nominated X72 run dirs are
      never written. X72's cross and stop rule, unchanged: a round continues only on a `GAIN`.
@@ -136,11 +135,12 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      +0.8 a little under half the time; X72's `dose_U` saw +1 pp one time in ten.
    - **Price:** ≈ 12.9 GPU-h a round, ≈ 57 GPU-h at the cap; ≈ 64 h of wall on three CPU lanes, about 40 h of it
      beside the rounds; ≈ 50 GiB of disk by the end.
-   - **Blockers:** the window chain (PREREG §16), then the orchestrator's GO. Its tools (§15: the archive step, the
-     round cross, the floor's reader) are built: `python -m main.x74.finals` / `cross` / `floor`
-     ([`tools/x74_tools.md`](tools/x74_tools.md)).
+   - **Amendment 1 (2026-12-05, `8cea43b05`, before any X74 cross game or read):** every remaining launch types
+     `--trunk-precision fp32`, because past 380M every bf16 read of lineage 7371 tripped a bf16 gate; the precision
+     switch coincides with the dose increment, a disclosed confound. Its tools: `python -m main.x74.finals` /
+     `cross` / `floor` ([`tools/x74_tools.md`](tools/x74_tools.md)).
 
-**Disk:** 84 GiB free on `/` at X73's end (`df`, 12-04); 76 GiB at X74's registration, with A3′ training.
+**Disk:** 61 GiB free on `/` (`df`, 12-05 13:20 PST), with X74's round 1 training.
 
 **Licensed or open, not registered.** Nothing below is queued.
 - **X72's follow-ups** (its POSITIVE, §4): a fresh-run swap arm (weighed and not registered: X74's PREREG §1). Its
@@ -153,7 +153,8 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
 - **Carrying an entropy lever into the baseline** stays the orchestrator's proposal and the owner's decision.
 - **BOUNDARY-1's candidates:** training them past 300M needs a new amendment; Tier 2 of the plateau rule (the cycle
   monitor and the panel) was not run for them (the PREREG's slot S9, open).
-- **X35-A3's own phase 2** stays unlaunched; a longer or pinned exploiter is a dated amendment first.
+- **After A3′'s `NO-FALL`:** no league arm is registered. A responder of another team family, a longer responder
+  or unpinned exploiters would each need a new registration; X35-A3's own phase 2 stays unlaunched.
 - **MF-2**, one retrain boundary for the op's opponent side (E13, round 2 of the mechanics fixes, E9), each screened
   first by a forward census on P\*'s rows: it rides fresh runs and has no GPU of its own (EXPERIMENT_BACKLOG §2.0).
 
@@ -186,6 +187,7 @@ its record; the ledger entry of the same date has the rest.
 
 | read (date) | what was compared | verdict | number | record |
 |---|---|---|---|---|
+| X35-A3′ (12-05) | what a fresh 5M responder LEARNS against three P\* + 20M forks trained against nine banked exploiters, minus against C0's finals (64,000 CPU games) | `NO-FALL`, labels none: "training against this family did not close, by a size §15.7 can see, the hole this family finds"; never "exploiters do not help". The guard holds (head to head −1.28 pp [−2.06, −0.50]). Reported, no class: the raw gap fell 9.43 pp, all through the team-familiarity term (Δk0 −9.97 pp). The exploiter rounds are dropped from the league continuation's first build | E′ +0.54 pp [−1.35, +2.44] (90 %) | [PREREG §17](research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md), [`a3prime/read/`](research_state/measurements/x35_a3_main_exploiters_2026-11-16/a3prime/read/README.md) |
 | X73, ENT-STACK (12-04) | on Segment B's three from-scratch candidates (300M, `ent_coef` 0.0125), each +20M swap fork minus its own unchanged fork, head to head (96,000 games, on the card) | `NOT-SEPARATED`: "the swap adds less than +1.34 pp at +20M on these lineages"; `SAMPLE-WIDER` (the forks spread twice the floor's SD) and `SIGN-SPLIT` (+1.31 / +0.06 / −1.75 pp by parent). The swap stays P\*-only; no recipe proposal. Not "the swap does nothing" | −0.13 pp [−1.59, +1.34] (90 %) | [PREREG §17](research_state/measurements/ent_stack_2026-11-28/PREREG.md), [`record/`](research_state/measurements/ent_stack_2026-11-28/record/) |
 | X72 (12-03) | the three swap forks carried 4 × 20M to 380M (every round GAIN: `NOT-AT-PLATEAU-AT-CAP`), minus C0's eight finals, against Kakuna on U | `plat_U` POSITIVE; the probe `NOT-MORE-BY-BAR` (−1.79 pp [−5.52, +1.94]), so the finals are NOMINATED to the owner (§6 item 9). Reported: `dose_U` +0.80 pp [−1.14, +2.73] SPANS-ZERO (not "more dose helps"); end crosses +5.71 pp over the banked swap finals, +7.79 over C0's (90 %, on the card) | **+3.33 pp [+1.95, +4.72]** (90 %; 50,400 games) | [PREREG](research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md), [`record/`](research_state/measurements/x72_swap_plateau_2026-11-25/record/), Amendment 3 `59cee3ca6` |
 | BOUNDARY-1's candidates vs P\* (11-30) | the control cell's three from-scratch runs at 300M, NOT-PLATEAUED, minus P\*, against Kakuna on U | `candidate_U SPANS-ZERO`; P\* stands. Registered WEAK (a true +4 pp reads POSITIVE one time in five): a point estimate, not a finding | +2.79 pp [−1.78, +7.37] (90 %, 2 df) | [PREREG §18](research_state/measurements/boundary1_scratch_2026-11-09/PREREG.md), [`record/plateau_pstar/`](research_state/measurements/boundary1_scratch_2026-11-09/record/plateau_pstar/); spec `33b7fa9cc` |
@@ -298,7 +300,8 @@ Not asked, and the owner's alone: deleting Q5-N's and Q6-N's six runs (their gro
    (assumption A-K, open). Foul Play has never been read against P\*. In-house meters are blind to the deficit, so
    only slow Kakuna reads steer goal (b).
 3. **The plateau may be the recipe, not the ceiling.** Plain training is FLAT and the population levers are NULL,
-   yet a best responder still finds +11 pp and the plateau trunk has not lost its plasticity. Holding the learning
+   yet a best responder still finds +11 pp, training against nine banked exploiters did not measurably lower what a
+   fresh one learns (A3′), and the plateau trunk has not lost its plasticity. Holding the learning
    rate up, per-kind FFN experts and a 4× wider toy FFN showed no in-house gain (§4).
 4. **The X35 family trains under the legacy packer.** `f4b25238` and its corpus-only pins predate `d8d674b99` and
    launch without the pack oracle, so a new corpus can bring Frustration sets that play at base power 1, unseen.
