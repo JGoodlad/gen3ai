@@ -1,0 +1,171 @@
+{
+ "self_check": "OK",
+ "problems": [],
+ "x72_frozen_rule_matrices_compared": 16,
+ "deciding_half_width_pp": 0.306500376908381,
+ "floor_nats": 0.24188438802957535,
+ "targets": {
+  "round 0": 380000170,
+  "round 1": 400000170,
+  "round 2": 420000170,
+  "round 3": 440000170,
+  "round 4": 460000170
+ },
+ "dose_steps": {
+  "read round 1": 100000000,
+  "read round 2": 120000000,
+  "read round 3": 140000000,
+  "read round 4": 160000000
+ },
+ "trend": {
+  "trend_K1": {
+   "arms": {
+    "d0": -5,
+    "d1": -3,
+    "d2": -1,
+    "d3": 1,
+    "d4": 3,
+    "end": 5
+   },
+   "pp_per_80M_per_rule_unit": 0.11428571428571428
+  },
+  "trend_K2": {
+   "arms": {
+    "d0": -8,
+    "d1": -5,
+    "d2": -2,
+    "d3": 1,
+    "d4": 4,
+    "end": 10
+   },
+   "pp_per_80M_per_rule_unit": 0.05714285714285714
+  },
+  "trend_K3": {
+   "arms": {
+    "d0": -17,
+    "d1": -11,
+    "d2": -5,
+    "d3": 1,
+    "d4": 7,
+    "end": 25
+   },
+   "pp_per_80M_per_rule_unit": 0.021621621621621623
+  },
+  "trend_K4": {
+   "arms": {
+    "d0": -3,
+    "d1": -2,
+    "d2": -1,
+    "d4": 1,
+    "end": 5
+   },
+   "pp_per_80M_per_rule_unit": 0.1
+  }
+ },
+ "bar_pp_per_80M": 1.0,
+ "verdict_cases": {
+  "POSITIVE, step spans, probe passes": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, step positive, probe LESS": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE at K = 3, probe UNRESOLVED": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, step NEGATIVE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe MORE-EXPLOITABLE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe not read": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe INCONCLUSIVE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "SPANS, upper end 0.75 pp per 80M": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "SPANS, upper end 1.25 pp per 80M": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "SPANS at K = 1, upper end 0.9 pp per 80M": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "SPANS at K = 1, upper end 1.1 pp per 80M": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "rule 8, upper end exactly the bar": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "rule 8, upper end 0.004 pp per 80M under the bar": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "upper end 0.006 pp per 80M under the bar": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "AT-BOUNDARY lower end (SPANS at +0.004)": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "NEGATIVE": [
+   "DOSE-HURTS",
+   "KEEP",
+   "CLOSED"
+  ]
+ },
+ "record_verdict_cases": {
+  "K 4, +1.2 pp per 80M [0.3, 2.1]: PAYS, SUPERSEDE": [
+   "DOSE-PAYS",
+   "SUPERSEDE"
+  ],
+  "K 4, upper end 1.2 pp per 80M (12 rule units): UNRESOLVED": [
+   "DOSE-UNRESOLVED",
+   "KEEP"
+  ],
+  "K 4, upper end 0.9 pp per 80M (9 rule units): BELOW-BAR": [
+   "DOSE-BELOW-BAR",
+   "KEEP"
+  ],
+  "K 1, upper end 1.2 pp per 80M (10.5 rule units): UNRESOLVED": [
+   "DOSE-UNRESOLVED",
+   "KEEP"
+  ],
+  "K 4, PAYS but step_U NEGATIVE": [
+   "DOSE-PAYS",
+   "KEEP"
+  ]
+ },
+ "spec_sha256": "b1d358daee642b88ebe3cbb2eeddb51fa054071f98fa7ac07faeb45aedf040c4"
+}

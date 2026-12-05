@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-33,991-line file. **The ledger itself is append-only and is never edited by this**;
+34,105-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1050 headings · 995 dated · 2026-08-01 → 2026-12-04 · ledger 33,991 lines.**
+**1051 headings · 996 dated · 2026-08-01 → 2026-12-04 · ledger 34,105 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1070,3 +1070,4 @@ rename.
   - `L33882` · `2026-12-04` · READ · **X73's reported cross (PREREG §5.3), deciding nothing: each fork against its own parent at 2,000 mirrored pairs — the three unchanged forks beat their parents by +3.60 / +3.56 / +3.87 pp, the swap forks by +5.11 / +3.19 / +1.21; the second estimate of D, (swap − parent) − (unchanged − parent), is −0.51 pp, game-noise 90 % [−1.57, +0.55], no class, with the same per-parent pattern as the deciding cross**
   - `L33918` · `2026-12-04` · FINDING · **Method: forks of from-scratch candidates spread far more than the banked P\* forks X73's variance floor assumed — the observed SD of d is ≈ 1.54 pp against the floor's ≈ 0.76 pp; with one fork pair per parent, fork luck cannot be separated from the lever's dependence on the parent, so a future paired-fork screen on these lineages needs at least two fork pairs per parent or a larger floor**
   - `L33947` · `2026-12-04` · VERDICT · **X73 (ENT-STACK) ENDS `NOT-SEPARATED`: "the swap adds less than +1.34 pp at +20M on these lineages" — D −0.13 pp [−1.59, +1.34] (90 %), with `SAMPLE-WIDER` and `SIGN-SPLIT` beside it, and §6.3's power line (a true +1 pp is seen 0.66–0.81 of the time at the floor's spread, 0.40 at the spread this read saw); the swap stays a P\*-only result, no further swap fork of these parents is queued, and X72's POSITIVE without an X73 `STACKS` carries no recipe proposal; NOT "the swap does nothing"**
+  - `L33992` · `2026-12-04` · REGISTRATION · **X74, the swap lineages carried four more rounds and the dose read against Kakuna (full tier; blind: before any X74 training step or game): X72's three round-4 finals continue at their own recipe and pin in rounds of +20M, at most four (380M → 460M), as new runs, under X72's cross and stop rule unchanged; the dose is then read against Kakuna on F, H and P at fresh deals over six dose points (300M to the read round), 18 finals, 64,800 games, deciding contrast the linear dose trend `trend_K<K>`: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, and +1 pp per 80M excluded) / `DOSE-UNRESOLVED` / `DOSE-HURTS`; an X71-style probe is a veto on the nomination. NOT LAUNCHED; licensed by X72's arm label `NOT-AT-PLATEAU-AT-CAP`**

@@ -1,0 +1,375 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "x74_kakuna_2026-12-04",
+ "prereg": "designs/research_state/measurements/x74_swap_dose_2026-12-04/PREREG.md",
+ "pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "note": "X74's Kakuna read (PREREG section 8): the DOSE read of the three swap lineages. Six arms of three finals each, one per dose index x (20M of the swap recipe a step): d0 = the banked CE-3d swap finals at 300M (x = 0); d1..d4 = X72's round-1..4 finals at 320M..380M, its archive copies at the sha256 of their finals.json (x = 1..4; d4 = the networks nominated to the owner); end = the three finals X74's stop rule names, read round K in 1..4 (x = 4 + K, 400M..460M), as `final` refs on three read SLOTS that stay empty until the stop rule has named the read round. Panels forum72, heldout72_hpfix, p72; unit seeds 60-119 (FRESH deals: X72's read played 0-59), 1,200 games a final a panel, 64,800 games, one state, one pin (15136b61, X72's read pin), engine E6. DECIDING contrast: trend_K<K>, the linear dose trend (the least-squares slope of the arm means on x, integer coefficients, x74_rule.TREND) for the read round K the stop rule names; the other three trend_K contrasts are computed by the rule and read by nobody. REPORTED: dose_U (end - d0), step_U (end - d4; it gates the nomination), mid_U (d4 - d0, X72's dose_U on fresh deals), x72trend_U (the trend over d0..d4 alone), dose_F, dose_H, dose_P.",
+ "models": {
+  "d0_s7321": {
+   "arm": "d0",
+   "seed": 7321,
+   "ref": {
+    "kind": "pinned",
+    "path": "models/rb_x35_ce3dswap_s7321/final_model.zip",
+    "sha256": "c068bb1a0df29afe3ebdaba4e15452c42df76020f02e1d48871ba68216100cb7"
+   }
+  },
+  "d0_s7322": {
+   "arm": "d0",
+   "seed": 7322,
+   "ref": {
+    "kind": "pinned",
+    "path": "models/rb_x35_ce3dswap_s7322/final_model.zip",
+    "sha256": "f1306f8dc3c62a4660db1fccc1e2ab9c96a08bc7895304160cb989329fc8aaff"
+   }
+  },
+  "d0_s7323": {
+   "arm": "d0",
+   "seed": 7323,
+   "ref": {
+    "kind": "pinned",
+    "path": "models/rb_x35_ce3dswap_s7323/final_model.zip",
+    "sha256": "7eee05c7cc06502284f8373001d47975c0f2c2cd0430e224a2b590ecf7c647dd"
+   }
+  },
+  "d1_s7341": {
+   "arm": "d1",
+   "seed": 7341,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7341/final_model.zip",
+    "sha256": "a0aca7e11da9f6bdd24075bb25a401a3a7ef409f42bccbcac7e27e4bec8fa2ac"
+   }
+  },
+  "d1_s7342": {
+   "arm": "d1",
+   "seed": 7342,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7342/final_model.zip",
+    "sha256": "d5d7e3f965120659821dfcead6e8d2fcaf33944a64f09b4bc384aff6ac5644c4"
+   }
+  },
+  "d1_s7343": {
+   "arm": "d1",
+   "seed": 7343,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7343/final_model.zip",
+    "sha256": "c8c2040294448debe43a659279c86f998badfa2c599db710d8505542c5a4657f"
+   }
+  },
+  "d2_s7341": {
+   "arm": "d2",
+   "seed": 7341,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7341/final_model.zip",
+    "sha256": "c456f6e1b4bf37a62b601e24dea354f01a058fc55b025b891603761ec9c7cc8c"
+   }
+  },
+  "d2_s7342": {
+   "arm": "d2",
+   "seed": 7342,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7342/final_model.zip",
+    "sha256": "4c9f48a8c35220b1adf90a57819b287ab79e924022aca0af43f600bda1abc74e"
+   }
+  },
+  "d2_s7343": {
+   "arm": "d2",
+   "seed": 7343,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7343/final_model.zip",
+    "sha256": "e8d05f31cc36f4605260b42b1bbd067a7f54cc81d4e6e0a8ce6f40cdf72ca63e"
+   }
+  },
+  "d3_s7341": {
+   "arm": "d3",
+   "seed": 7341,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7341/final_model.zip",
+    "sha256": "49499913ce3d14e21e910d0cbb2384bb255a6c950f8c32f65b03faeacfda625a"
+   }
+  },
+  "d3_s7342": {
+   "arm": "d3",
+   "seed": 7342,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7342/final_model.zip",
+    "sha256": "279ed74847a3b82db9d8e04f7736a49b203d550473d13324e218fe93b2f587cd"
+   }
+  },
+  "d3_s7343": {
+   "arm": "d3",
+   "seed": 7343,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7343/final_model.zip",
+    "sha256": "fb8392703615b307026cb6e543018d5d8b286ed1adeb22f0980c5547003de9cf"
+   }
+  },
+  "d4_s7341": {
+   "arm": "d4",
+   "seed": 7341,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7341/final_model.zip",
+    "sha256": "8512d06afed234f62f8fd5817fcbb67c4a3ce1743e607d38b5b2a20563e9ce8f"
+   }
+  },
+  "d4_s7342": {
+   "arm": "d4",
+   "seed": 7342,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7342/final_model.zip",
+    "sha256": "27ab1eeaf830359061d4875a791fe8bb4f1a0653fce6446600afcfc96ac7bff0"
+   }
+  },
+  "d4_s7343": {
+   "arm": "d4",
+   "seed": 7343,
+   "ref": {
+    "kind": "pinned",
+    "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7343/final_model.zip",
+    "sha256": "2cee2edb8a7d21a4b13fcfd74442c060646fc12b5ef0504070a4155c809feaf4"
+   }
+  },
+  "end_s7371": {
+   "arm": "end",
+   "seed": 7371,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x74_swap_dose/kakuna_slots/end_s7371",
+    "min_step": 400000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x74_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X74 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "end_s7372": {
+   "arm": "end",
+   "seed": 7372,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x74_swap_dose/kakuna_slots/end_s7372",
+    "min_step": 400000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x74_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X74 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "end_s7373": {
+   "arm": "end",
+   "seed": 7373,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x74_swap_dose/kakuna_slots/end_s7373",
+    "min_step": 400000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x74_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X74 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ],
+   "unit_seeds": "60-119",
+   "models": [
+    "d0_s7321",
+    "d0_s7322",
+    "d0_s7323",
+    "d1_s7341",
+    "d1_s7342",
+    "d1_s7343",
+    "d2_s7341",
+    "d2_s7342",
+    "d2_s7343",
+    "d3_s7341",
+    "d3_s7342",
+    "d3_s7343",
+    "d4_s7341",
+    "d4_s7342",
+    "d4_s7343",
+    "end_s7371",
+    "end_s7372",
+    "end_s7373"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": true,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "trend_K1": {
+     "arms": {
+      "d0": -5,
+      "d1": -3,
+      "d2": -1,
+      "d3": 1,
+      "d4": 3,
+      "end": 5
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "trend_K2": {
+     "arms": {
+      "d0": -8,
+      "d1": -5,
+      "d2": -2,
+      "d3": 1,
+      "d4": 4,
+      "end": 10
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "trend_K3": {
+     "arms": {
+      "d0": -17,
+      "d1": -11,
+      "d2": -5,
+      "d3": 1,
+      "d4": 7,
+      "end": 25
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "trend_K4": {
+     "arms": {
+      "d0": -3,
+      "d1": -2,
+      "d2": -1,
+      "d4": 1,
+      "end": 5
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "dose_U": {
+     "arms": {
+      "end": 1,
+      "d0": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "step_U": {
+     "arms": {
+      "end": 1,
+      "d4": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "mid_U": {
+     "arms": {
+      "d4": 1,
+      "d0": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "x72trend_U": {
+     "arms": {
+      "d0": -2,
+      "d1": -1,
+      "d3": 1,
+      "d4": 2
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "dose_F": {
+     "arms": {
+      "end": 1,
+      "d0": -1
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "dose_H": {
+     "arms": {
+      "end": 1,
+      "d0": -1
+     },
+     "panels": [
+      "heldout72_hpfix"
+     ]
+    },
+    "dose_P": {
+     "arms": {
+      "end": 1,
+      "d0": -1
+     },
+     "panels": [
+      "p72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "dose_U",
+    "step_U",
+    "mid_U",
+    "x72trend_U",
+    "dose_F",
+    "dose_H",
+    "dose_P"
+   ],
+   "nets": {},
+   "level": 0.9,
+   "games_per_panel": 1200,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261204
+   }
+  }
+ }
+}

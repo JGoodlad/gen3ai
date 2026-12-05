@@ -1,0 +1,1 @@
+--model /home/goodlad/dev/gen3ai/models/rb_x72_swapplat_s7343/final_model.zip --steps 400000170 --device cuda --seed 7373 --run-name rb_x74_swapdose_s7373

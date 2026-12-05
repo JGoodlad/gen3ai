@@ -33988,3 +33988,117 @@ below the point. The swap forks end at 0.35–0.45 nats: held (0.399–0.423). T
 View: `UNDERSTANDING.md` (TL;DR 5, §4.16, §6), `STATUS.md` (§1, §2, §3, §4, §6), `EXPERIMENT_BACKLOG.md` (row X73).
 
 Tag: **VERDICT · X73 ENT-STACK (full tier) ENDS · `NOT-SEPARATED`, D −0.13 pp [−1.59, +1.34] (90 %) · "the swap adds less than +1.34 pp at +20M on these lineages" · `SAMPLE-WIDER`, `SIGN-SPLIT`, `LR-SPLIT` (s5101) · power 0.66–0.81 at +1 pp at the floor, ≈ 0.40 at the spread seen · the swap stays P\*-only; no further swap fork of these parents; X72 POSITIVE without X73 STACKS: no recipe proposal · C2 = X73 · not "the swap does nothing"**
+
+### 2026-12-04 · REGISTRATION · **X74, the swap lineages carried four more rounds and the dose read against Kakuna (full tier; blind: before any X74 training step or game): X72's three round-4 finals continue at their own recipe and pin in rounds of +20M, at most four (380M → 460M), as new runs, under X72's cross and stop rule unchanged; the dose is then read against Kakuna on F, H and P at fresh deals over six dose points (300M to the read round), 18 finals, 64,800 games, deciding contrast the linear dose trend `trend_K<K>`: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, and +1 pp per 80M excluded) / `DOSE-UNRESOLVED` / `DOSE-HURTS`; an X71-style probe is a veto on the nomination. NOT LAUNCHED; licensed by X72's arm label `NOT-AT-PLATEAU-AT-CAP`**
+
+**Why.** The orchestrator's brief of 2026-12-04 asked for the card's next item after A3′, so that the card does not
+idle, and named four candidates. X72 ended `NOT-AT-PLATEAU-AT-CAP` (four in-house `GAIN`s of +2.00, +1.78, +1.82 and
++1.52 pp) with `plat_U` POSITIVE, and its §12 licenses REGISTERING a further continuation. What X72 left open is the
+dose: its round-4 finals minus the banked swap finals they grew from read `dose_U` +0.80 pp [−1.14, +2.73] against
+Kakuna, `SPANS-ZERO`, from a contrast registered as resolving +4 pp, while in-house the same files read +5.71 pp
+[+5.08, +6.34]. The registration is built on that gap: a continuation is worth card hours only as an experiment
+that can read the dose, so its end read is the dose trend and not X72's `plat_U` again.
+
+**The alternatives, weighed and not registered** (`PREREG.md` §1). A fresh-run swap arm: the fresh-cell frame's
+half-width is at least 3.06 pp and it read no class three times; X73 read the swap `NOT-SEPARATED` on from-scratch
+lineages; ≥ 44 GPU-h for a read that cannot see the GUESS. The matched-realised-entropy arm: it resolves at most the
++0.73 pp of X70's `ANCHOR-ADDS`, a question of mechanism, and needs a pilot first. A matched-dose production
+control: 51 GPU-h for a sentence no pending decision needs. BOUNDARY-1's candidates past 300M: needs its own
+amendment. A league follow-up: waits for A3′'s read.
+
+**What is registered** (`measurements/x74_swap_dose_2026-12-04/PREREG.md`).
+
+- **The arm, three lineages:** `rb_x74_swapdose_s7371` / `s7372` / `s7373`, continuing `rb_x72_swapplat_s7341` /
+  `s7342` / `s7343` (380M; the sha256 of X72's Amendment 3) at the lineages' training pin `9e97cad5` with nothing
+  typed but the target, the seed and the name. Round 1 is a FORK of each X72 final to step 400,000,170; rounds 2 to
+  4 are restarts of the same run to 420,000,170 / 440,000,170 / 460,000,170. **The X72 run dirs, which hold the
+  networks nominated to the owner, are never written**; every round's finals are copied aside with their sha256
+  before the next launch. No control is trained: the read compares the lineages with their own archived earlier
+  finals. The orchestrator may pause the chain between rounds for a higher-ranked item; a pause sets no label.
+- **The stop rule** (`x74_rule.py`): X72's, unchanged, and its self-check runs X72's frozen `x72_rule.py` beside its
+  own functions and requires equal output. After round k the three round-k finals play the three round-(k−1)
+  finals, 9 cells × 4,000 mirrored pairs, on the card at the play pin `333a73dd`, one look; D = mean(h) − 50 with the
+  fixed-finals 90 % interval D ± 0.3065 pp. `GAIN` continues; `FLAT` stops, `PLATEAU-AT-REACH`, read round k; `LOSS`
+  stops, `DOSE-HARM`, read round k − 1; `GAIN` at round 4 stops, `NOT-AT-PLATEAU-AT-CAP`; `INCONCLUSIVE` HOLDs.
+- **The entropy floor:** X72's 0.2419 nats, its statistic and its marks (the lineages ended X72 at ≈ 0.38 nats).
+- **The decisive read** (`read_spec_kakuna.json`, sha256 `b1d358da…`, `check-spec` exit 0 at HEAD and at the pin;
+  rule `b1_kakuna`, opponent `metamon:Kakuna`, pin `15136b61`, X72's read pin): six arms of three finals, one per
+  dose index: `d0` (the banked CE-3d swap finals, 300M), `d1`–`d4` (X72's round-1 to round-4 archive copies, each
+  re-hashed), `end` (the finals the stop rule names, on three read slots filled by one planned, bounded amendment
+  after the stop). Panels `forum72`, `heldout72_hpfix`, `p72`; unit seeds 60–119, which X72's read (0–59) did not
+  play, so every cell is unseen; 1,200 games a final a panel; 64,800 games in one state. **Deciding: `trend_K<K>`,
+  the least-squares slope of the six arm means on the dose index for the read round K**, registered for every K
+  with integer coefficients (K = 4: −3, −2, −1, 0, +1, +5), classed by the rule's 90 % two-way interval; in pp per
+  80M of dose it is in the unit of X72's `dose_U`. **The label:** `DOSE-PAYS` iff `POSITIVE`; `DOSE-HURTS` iff
+  `NEGATIVE`; `DOSE-BELOW-BAR` iff `SPANS-ZERO` with the upper end below +1.0 pp per 80M by more than 0.005;
+  `DOSE-UNRESOLVED` otherwise; `x74_rule.py verdict` computes it from the read's record itself, so no interval end is
+  typed by hand. The bar is a judgment about price (80M costs ≈ 51.6 GPU-h; under +1 pp per 80M is
+  under a tenth of the swap's own first-round rate per GPU-h). Reported: `dose_U` (`end` − `d0`), `step_U` (`end` −
+  `d4`), `mid_U` (`d4` − `d0`, X72's `dose_U` on other deals), `x72trend_U`, the per-panel dose contrasts. The
+  fifteen banked finals' cells may play beside the rounds once round 1's decision guarantees a read; one look. When
+  the read round is 0 no Kakuna game is played.
+- **The probe:** X71's design on one new target, the read final of lineage 1: two 5M responders (seeds 7111, 7112,
+  the control recipe typed), D against X71's banked C0 cell with the responder variance pooled over six targets
+  (t 2.447). **A veto on the nomination, never on a class or a label.**
+- **Licence:** `DOSE-PAYS` with `step_U` not `NEGATIVE` and the probe read and neither `MORE-EXPLOITABLE` nor
+  `INCONCLUSIVE` ⇒ `SUPERSEDE`: the read finals are NOMINATED in place of X72's round-4 finals, and a further
+  continuation and a goal-(b) level read may be registered. `DOSE-BELOW-BAR` or `DOSE-HURTS` ⇒ the dose line closes
+  on Kakuna grounds; X72's finals stay nominated. `DOSE-UNRESOLVED` ⇒ X72's finals stay nominated, and a further
+  continuation is registered only with a sharper Kakuna meter. A baseline changes only by `python -m main.baselines
+  set … --reason` and the production recipe only in code: the orchestrator's proposal and the owner's decision.
+
+**Power** (computed before any game). The chain (`power.log`, 50,000 reps, X72's model): with gains that fade as
+X72's did (+1.3, +1.1, +0.9, +0.7 pp) it reaches the cap 0.87 / 0.69 / 0.31 of the time at a fork-luck SD of 0.3 /
+0.5 / 1.0 pp; with none it stops after round 1 two times in three or more. Kakuna (`kakuna_power.log`, through the
+rule's own `contrast` / `classify` and this registration's label, BOUNDARY-1's assumed team model, the lineages
+persisting across arms, 600 reads a cell): at K = 4 the trend's median half-width is 0.83–0.87 pp per 80M for a
+final SD up to 1 pp; P(`DOSE-PAYS`) is 0.42–0.46 at a true +0.8 pp per 80M (X72's point estimate), 0.53–0.69 at +1,
+0.85–0.97 at +1.5 and 0.98–1.00 at +2; false `POSITIVE` 0.01–0.04; with no dose effect P(`DOSE-BELOW-BAR`) is
+0.53–0.65. A chain that stops at K = 1 has a half-width of 1.25 pp per 80M and sees +1 one time in three. For
+scale: X72's `dose_U` had a half-width of 2.23 pp over its 80M and saw +1 pp 0.09 of the time; twice the deals move
+a contrast of three finals against three from 2.2 to 1.96 pp (part 7), so the reach comes from the six dose points.
+The probe (`probe_power.log`, X71's own `simulate` at six targets): half-width 2.72 pp and 0.96 / 0.97 for
+`NOT-MORE-BY-BAR` at 0 / `MORE-EXPLOITABLE` at +5 pp at a responder spread of 0; 0.78 / 0.80 at 1 pp.
+
+**Validated on CPU at the registration** (worktree at `5bd660bb7`, nothing created under `models/`):
+`python -m main.checkargs --argv … --pin 9e97cad5…` exit 0 for the three round-1 argvs; `python -m main.launcher
+--dry-run` exit 3 at exactly the registering shell's two refusals (the hidden card, nice 19), resolving role `FORK
+of …/rb_x72_swapplat_s734N`, the pin, `ent_coef 0.0`, `magnet_kl_coef 0.05` inherited, `+19,985,731` steps for
+lineage 1, 21.15 GiB REQUIRED against 76.43 GiB free; the restart form on a banked stand-in, 20.42 GiB REQUIRED; the
+three parents' run-dir finals hash equal to X72's round-4 archive copies; the nine round-1 to round-3 archive copies
+hash to the spec.
+
+**Limits registered with it.** Three lineages of ONE parent: nothing at the lineage level (X73 is `NOT-SEPARATED`).
+**The trend pools X72's 80M and X74's**: if X72's rounds paid and X74's add nothing, the slope is still positive
+(at +1.6 pp over X72's rounds and nothing after, `POSITIVE` 0.48 of the time), and `step_U`, the contrast about
+X74's own rounds, sees a true +2 pp two times in five. A lineage's six finals are successive checkpoints of one
+run: an offset that accumulates with dose is not simulated and makes the interval err narrow, so the sentence is
+about these three lineages. No matched-dose production control. Not a goal-(b) level read. The team model's
+interaction term and P72's team SDs are ASSUMED.
+
+**Reviewed before landing** by an independent agent (read-only): every table re-checked against its log, the
+fifteen pinned files re-hashed, the trend coefficients re-derived, the simulation spot-checked; no blocker; its
+four major findings (the verdict command's unit, the launch gate's wording, the cost cap, three outcomes with no
+row) are fixed in the registered text.
+
+**Cost.** ≈ 12.9 GPU-h a round measured on X72 (13.8 for a fork round), ≈ 52.5 for four; crosses ≈ 2.7; the probe
+≈ 2: **≈ 57 GPU-h at the cap**. 64,800 Kakuna games: 450 lane-h at the registered 144 a lane-h, ≈ 64 h of wall on
+three lanes at the realised rate, about 40 h of it beside the rounds, so the verdict comes ≈ 1 day after the stop
+at four rounds. Disk ≈ 50 GiB by the end (26 of runs, 22 of Kakuna state); the launcher's
+guard needs 21.15 GiB free at a fork and 20.42 at a restart.
+
+**NOT built, each a build unit that may change no number here** (`PREREG.md` §15): `main.x72`'s archive step, round
+cross and floor reader hold X72's lineages as constants and need X74's parameter set (gates the first launch); the
+third end cross; the probe at a sixth target; the slots step; the window chain (§16 is its checklist).
+
+**GUESS (binding nothing).** Round gains +1.3, +1.1, +0.9, +0.7 pp; the cap with probability ≈ 0.6; a Kakuna dose
+rate of +0.6 pp per 80M (80 % range −0.5 to +1.5); P(`DOSE-PAYS`) ≈ 0.4, P(`DOSE-BELOW-BAR`) ≈ 0.2,
+P(`DOSE-UNRESOLVED`) ≈ 0.4; the floor does not fire.
+
+**Record:** `measurements/x74_swap_dose_2026-12-04/` (`PREREG.md`, `x74_rule.py`, `selfcheck.log`, `power.log`,
+`read_spec_kakuna.json`, `check_spec.txt`, `check_spec_at_pin_15136b61.txt`, `kakuna_power.py` / `.log`,
+`probe_power.py` / `.log`, the three round-1 argvs with their `checkargs` and dry runs, the restart-form dry run).
+Entered 2026-12-04.
+View: `UNDERSTANDING.md` (§4.16, §6), `STATUS.md` (§2, §3, §6), `EXPERIMENT_BACKLOG.md` (row X74).
+
+Tag: **REGISTRATION · X74 (full tier, blind) · X72's three round-4 finals +20M a round, ≤ 4 rounds, to 460M, new runs `rb_x74_swapdose_s7371`–`s7373` at pin `9e97cad5` · X72's cross and stop rule unchanged · Kakuna dose read: 18 finals at six dose points, F / H / P, unit seeds 60–119, 64,800 games, `b1_kakuna`, deciding `trend_K<K>` (90 %) · `DOSE-PAYS` / `DOSE-BELOW-BAR` (+1 pp per 80M) / `DOSE-UNRESOLVED` / `DOSE-HURTS` · P(`DOSE-PAYS`) 0.53–0.69 at +1 pp per 80M, 0.85–0.97 at +1.5 · probe a veto on the nomination · ≈ 57 GPU-h at the cap · NOT LAUNCHED**

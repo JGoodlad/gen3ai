@@ -55,7 +55,7 @@ log. X73 ENDED on 2026-12-04: its window chain wrote its end line at 04:53:38 PS
 | where | job | state | what it decides |
 |---|---|---|---|
 | GPU | **idle until A3′** | X73's six forks and both crosses are done; the card has been idle since 04:53 PST on 12-04. | — |
-| GPU queue | **A3′** (§3 item 3), next | Its window chain (A3PW) is being built by the Training session on 12-04; the orchestrator's GO is expected about 08:00 PST, after a review of its `--check`. Nothing is queued behind it. A HOLD in one chain stops every chain behind it. | §3 |
+| GPU queue | **A3′** (§3 item 3), next | Its window chain (A3PW) is being built by the Training session on 12-04; the orchestrator's GO is expected about 08:00 PST, after a review of its `--check`. **X74** is REGISTERED behind it (§3 item 4) and not launched: it needs its tools, its window chain and its own GO. A HOLD in one chain stops every chain behind it. | §3 |
 | CPU lanes | none | No read supervisor runs. | — |
 
 **The current baselines.** No read since 2026-11-01 moved a baseline, the recipe or the production config. X72's
@@ -122,11 +122,28 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
    - **Blockers:** its window chain (A3PW, being built by the Training session on 12-04) and the orchestrator's GO
      on it (expected about 08:00 PST).
 
-**Disk:** 84 GiB free on `/` at X73's end (`df`, 12-04).
+4. **X74, the swap lineages carried four more rounds, and the dose read against Kakuna: REGISTERED 2026-12-04, NOT
+   LAUNCHED, behind A3′** ([PREREG](research_state/measurements/x74_swap_dose_2026-12-04/PREREG.md), full tier,
+   blind; licensed by X72's arm label).
+   - **Arm:** X72's three round-4 finals continue at their own recipe and pin (tag `ce3d-pin-9e97cad5`) in rounds of
+     +20M, at most four (380M → 460M), as new runs `rb_x74_swapdose_s7371`–`s7373`; the nominated X72 run dirs are
+     never written. X72's cross and stop rule, unchanged: a round continues only on a `GAIN`.
+   - **Decided by the dose, against Kakuna:** eighteen finals at six dose points (300M to the read round), on F, H
+     and P at fresh deals, 64,800 games; the deciding contrast is the straight-line trend of the win rate on dose.
+     `DOSE-PAYS` makes the read finals the nominated candidate in place of X72's (with a probe as veto);
+     `DOSE-BELOW-BAR` (not positive, and +1 pp per 80M excluded) closes the dose line; `DOSE-UNRESOLVED` keeps
+     X72's finals nominated. It sees +1.5 pp per 80M nine times in ten, +1 pp two times in three, and X72's own
+     +0.8 a little under half the time; X72's `dose_U` saw +1 pp one time in ten.
+   - **Price:** ≈ 12.9 GPU-h a round, ≈ 57 GPU-h at the cap; ≈ 64 h of wall on three CPU lanes, about 40 h of it
+     beside the rounds; ≈ 50 GiB of disk by the end.
+   - **Blockers:** `main.x72`'s tools under X74's parameters and the window chain (PREREG §15, §16), then the
+     orchestrator's GO.
+
+**Disk:** 84 GiB free on `/` at X73's end (`df`, 12-04); 76 GiB at X74's registration, with A3′ training.
 
 **Licensed or open, not registered.** Nothing below is queued.
-- **X72's follow-ups** (its POSITIVE, §4): a fresh-run swap arm; by the arm label, a further continuation of the
-  three lineages. Its third, the lineage-level replication (C2), was X73, now read.
+- **X72's follow-ups** (its POSITIVE, §4): a fresh-run swap arm (weighed and not registered: X74's PREREG §1). Its
+  further continuation is X74, registered (item 4); its lineage-level replication (C2) was X73, now read.
 - **X73's method finding** (ledger 2026-12-04): forks of the from-scratch candidates spread far more than the P\*
   forks X73's floor assumed (SD of the paired lead 1.54 pp against 0.76). A paired-fork screen on these lineages
   needs at least two fork pairs per parent or a floor measured on the lineage.
@@ -263,7 +280,9 @@ Not asked, and the owner's alone: deleting Q5-N's and Q6-N's six runs (their gro
    the probe not MORE-EXPLOITABLE licenses the nomination (§4; PREREG §12): `rb_x72_swapplat_s7341` / `s7342` /
    `s7343` at 380M, sha256 pinned in Amendment 3. Adopting one is `python -m main.baselines set … --reason`, on the
    orchestrator's proposal; nothing is set, and the production recipe does not move. The claim is about networks,
-   never "the recipe beats production at matched dose".
+   never "the recipe beats production at matched dose". X74 (§3 item 4) trains on from these files as new runs and
+   may name its own finals in their place (`SUPERSEDE`); it writes nothing under these run dirs, and adopting them
+   meanwhile changes nothing in it.
 
 ## 7. The biggest risks and unknowns
 
