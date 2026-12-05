@@ -1,5 +1,8 @@
 # X74 — the swap lineages carried four more rounds, and the dose read against Kakuna: PRE-REGISTRATION (2026-12-04)
 
+**AMENDED 2026-12-05 (Amendment 1, §18: every remaining X74 launch trains with an fp32 trunk; lineage 7371's round 1
+continues from its own 388,000,208 checkpoint).**
+
 **Status: REGISTERED 2026-12-04, blind: before any X74 training step, any X74 game and any read. NOTHING HAS
 TRAINED and no launch is authorised by this file.** The launch is the orchestrator's GO (§4.4), through a window
 chain the Training session builds (§16). Nothing below changes after the first fork launches except by a dated
@@ -782,3 +785,72 @@ second β or refresh cadence, no entropy bonus beside the magnet, no fresh-run a
 column for C0, X67 or X70, no class on `dose_U`, `step_U`, `mid_U`, any end cross or goal (b)'s level, and no rule
 for what lies below the entropy floor. It moves no recipe, baseline or default. It builds no driver, chain or reader
 (§15). It does not thin, delete or move run data, and it writes nothing under an X72 run dir.
+
+## 18. Amendments
+
+### Amendment 1 (2026-12-05, before any X74 cross game and any X74 read): an fp32 trunk for every remaining launch
+
+**What happened.**
+- Round 1, lineage 7371 (`rb_x74_swapdose_s7371`) FORKED at 380,014,439, as registered. Its banner, pool-seed and
+  throughput checks passed (best 1,358 steps/s), and so did its +5M floor (0.3811 nats).
+- At update 100 (2026-12-05 01:40) the CompileCanary FATALed on the bf16 rule's per-parameter gradient statistic:
+  `features_extractor.history_events.denial_emb.weight`, compiled 1.55 vs eager 7.33e-2, about 21x against the
+  bar of 12. §11 HOLDs on a canary FATAL, and the chain HELD.
+- The GPU diagnosis at the pin read the FATAL's weights, checkpoints 389,000,137 and 388,000,208, and the parent's
+  final. It ran the Training session's read-only supplement to `main.ops.diag_bf16_canary`, because the stock tool
+  crashed on a magnet argv; the fix is `06989584e`. Evidence: `~/.cache/gen3ai/diag_x74_canary/supp_gpu/`, and the
+  weights are copied with SHA256SUMS to `~/gen3ai_archive/x74_canary_evidence/s7371/`. It found:
+  - the compiled graph is arithmetically correct: compiled fp32 vs eager fp32 per-parameter rel-L2 ≤ 1.1e-4 and
+    |Δ log π| ≤ 1.1e-4 on every checkpoint;
+  - the FATAL's statistic (23.4 / 28.8) sits inside the dithered eager-bf16 null (32 seeds, 992 pairs, max 214.8;
+    2.5 % of the healthy pairs exceed 23.4). `--canary-shift-max 0.30` leaves it unchanged (27.6 / 21.2, still
+    refused);
+  - but past 380M every bf16 read trips some bf16 gate:
+    - 389,000,137 fails the EAGER loss-drift rule (2.48e-2 / 3.95e-2 > 0.014, "bf16 no longer represents this
+      model: run --trunk-precision fp32");
+    - 388,000,208 has a compiled bf16 forward shift of 0.966 against the 0.72 margin. A RESTART there at the default
+      shift was refused by its startup gate (2026-12-05 02:35:43). The orchestrator's resume ruling had missed this
+      number in the diagnosis table;
+    - the parent at 380M passes everything (compiled bf16 shift 0.243).
+
+**The reading.** These lineages train with `ent_coef` 0 under the magnet. Their policies sharpen, and past 380M the
+bf16 trunk no longer represents them within the gates' bars. This is not a miscompile. The code's own remedy is an
+fp32 trunk.
+
+**The amendment.**
+1. Every remaining X74 launch, all three lineages and every round, TYPES `--trunk-precision fp32`. A fork or
+   restart keeps its parent's recorded precision, but the token is typed anyway so that the chain's argv gate can
+   check it. The §4.1 commands become:
+   ```bash
+   # round 1, lineage 7371: a RESTART of its own run from its 388,000,208 checkpoint
+   python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 \
+     --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/checkpoints/checkpoint_388000208_steps.zip \
+     --steps 400000170 --device cuda --trunk-precision fp32
+   # round 1, lineages 7372 and 7373: §4.1's fork command plus --trunk-precision fp32
+   # rounds 2, 3, 4: §4.1's restart command plus --trunk-precision fp32
+   ```
+   Both forms dry-ran clean at the pin (2026-12-05: `trunk_precision 'fp32' (TYPED)`, `✓ DRY RUN`). Transcripts:
+   `~/.claude/jobs/x35/x74/resume/fp32_dry_737{1,2}.txt`.
+2. **Lineage 7371's round-1 final is mixed precision, and is disclosed as such.** It trained 380,014,439 →
+   388,000,208 in bf16, under a passing startup gate and a passing u10 canary, then 388,000,208 → 400,000,170 in
+   fp32. The dead bf16 segment, 388.0M → 389.85M, stays on disk and is never read. Floor marks exclude any point
+   written before the restart's start (`floor_live`; the +10M mark's disclosure line names the one excluded point,
+   388,083,218). §11's "the wrong parent" for this launch reads: a RESTART of `rb_x74_swapdose_s7371` that loaded
+   `checkpoint_388000208_steps.zip` (sha256 `3a89f188a67cbaeb…`), first and on every crash restart before its own
+   first save.
+3. **§11 VOID adds:** a launch whose `model_config.json` / `metadata.json` record a trunk precision other than
+   fp32, other than 7371's pre-388M segment.
+4. **The canary.** The orchestrator's ruling of 2026-12-02, as extended to X74 on 2026-12-04, is WITHDRAWN for
+   X74: no `--canary-shift-max` resume is pre-ruled. Under an fp32 trunk the canary runs the fp32 rule (per-parameter
+   gradient ≤ 9.88e-3, loss ≤ 1e-4). The diagnosis read 4.7e-5 / 6.4e-5 at 388M, about 150x of headroom. Any
+   canary FATAL or startup refusal HOLDs and goes to the orchestrator.
+   - **UNVERIFIED:** the fp32 rule's LOSS term at 388M was not measured; the first launch's startup gate is the
+     check.
+5. **Cost (§14), an ESTIMATE until the first fp32 hour.** The fp32 trunk's `train_ms` is +29 % (measured at another
+   pin, `designs/training/compile_flags.md`). That gives about 1,160 steps/s, about 4.9–5.0 h per +20M launch, a
+   round about 15 GPU-h and the cap about 66 GPU-h. §11's PAGE bar stays at 1,000 steps/s.
+6. **What the read can claim (§8.6, §12).** X74's continuation trains in fp32 on lineages that trained in bf16 to
+   380M, so the precision switch coincides with the dose increment. The bf16 adoption A/B (ledger 2026-10-14)
+   showed bf16 NOT-WORSE than fp32 at 15M, which does not cover this regime. So every X74 class reads as "the dose
+   of continued training **under an fp32 trunk**". A `DOSE-PAYS` or `DOSE-HURTS` cannot separate the dose from the
+   precision change. No class, statistic, bar, read spec or stop rule changes.
