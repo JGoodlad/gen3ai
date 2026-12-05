@@ -71,17 +71,27 @@ python -m main.a3p.decide W1/eprime.json W2/gf.json --out <verdict.json> \
   banked cell and the eleven new ones must be one game. The driver HOLDs at any other commit. The player is the
   by-path one X72's probe built (`src/main/x72/probe_play.py`), which X72's build checked against X71's banked
   cells game for game. Cells run on the CPU (the Rust eval core), nice 19 on the agent cores, each under
-  `scripts/ops/mem_cap.sh --max-run-s` (never an outer `timeout`).
+  `scripts/ops/mem_cap.sh --max-run-s` (never an outer `timeout`). The driver's `OMP_NUM_THREADS=1` does not bind
+  the forward (the meter sets four threads itself).
 - **X71's banked C0 s3501 `k0` cell is reused by hash, never replayed:** X71's twelve chunks are re-verified
   against its `SHA256SUMS`, the chunk must name C0 s3501's registered sha256 as both sides, and the plan and the
   read carry the chunk's own sha256.
-- **Lanes: do not use them until T70 is diagnosed.** `--lane I/N` plays lane I's share of the eleven cells
-  (balanced by games: 24,000 / 20,000 / 20,000 at N = 3) and writes no read. One lane count a work dir. The reading
-  `drive` HOLDs while a lane holds the work dir's lock, and no lane starts under a reading driver. On 2026-12-05
-  three concurrent lanes on the agent cores did not finish one `k0` cell in 18,000 s (alone a `k0` cell takes
-  2,630–2,881 s and a responder cell 1,321–1,572 s), and both three-lane attempts banked nothing
-  (`../ops/TASK_BACKLOG.md` T70, unexplained). X71's read, which the PREREG's §15.10 priced as "three lanes",
-  played one cell at a time.
+- **Lanes work since the player's fix (T70), and three of them buy about 1.6× one cell at a time, not 3×.**
+  `--lane I/N` plays lane I's share of the eleven cells (balanced by games: 24,000 / 20,000 / 20,000 at N = 3) and
+  writes no read. One lane count a work dir. The reading `drive` HOLDs while a lane holds the work dir's lock, and no
+  lane starts under a reading driver. **What went wrong in the read (2026-12-05):** three lanes did not finish one
+  `k0` cell in 18,000 s (alone a `k0` cell took 2,630–2,881 s) and banked nothing. The meter plays its forward on
+  four OpenMP threads whatever `OMP_NUM_THREADS` says, and libgomp's default makes an idle thread spin: three cells
+  were twelve always-runnable threads on the six agent CPUs, with 99 % of a player's CPU inside libgomp's barrier
+  waits. The player now sets `OMP_WAIT_POLICY=passive` before torch loads; four cells (3,200 games) were byte for
+  byte the chunks played with spinning threads. **Measured the same day** on 1,000-game `k0` rehearsal cells (agent
+  cores, a training run live, one run each): alone 418 s (before the fix 365 s at 06:22, 474 s at 15:07); two at
+  once 573–599 s each; three at once 736–766 s each (before the fix: none in 1,800 s). That is 2.4, 3.3 and 3.9
+  games a second: the agent cores are three physical cores and a cell wants more than one. A fourth lane buys
+  nothing (200-game cells: three at once 226–252 s each, four at once 307–337 s each). With ONE forward thread (a
+  scratch player, not shipped; six cells, 3,600 games, the same bytes as four threads) three at once took
+  516–543 s each, 5.5 games a second: the lever a later read's own registration can take, since it changes the
+  recorded compute.
 - **G-F needs the GPU lease** on `--device cuda` (it runs under `scripts/ops/gpu_lock.sh`), carries NO run bound
   (the first batch compiles the eval graphs cold) and has a `TORCHINDUCTOR_CACHE_DIR` of its own. One venue for
   the whole cross (§15.5): a cross started on one device is refused on the other.

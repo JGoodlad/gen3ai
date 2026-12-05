@@ -37,7 +37,8 @@ registration names no play commit for the probe's read.
     python -m main.x72.probe drive --round K --play-dir <checkout at X71's play commit> --work-dir W
 
 ``K`` is the READ round (1..4; when the read round is 0 no probe is played). ``drive``: plan, one cell a heavy slot
-(``mem_cap.sh --max-run-s``, nice 19, the agent cores, CUDA hidden, one OpenMP thread, as X71's read ran), then the
+(``mem_cap.sh --max-run-s``, nice 19, the agent cores, CUDA hidden, ``OMP_NUM_THREADS=1`` as X71's read ran; the
+meter overrides it with four forward threads, whose idle ones the player makes sleep: ``probe_play.py``, T70), then the
 verdict ``W/x72_probe_verdict.json`` written ONCE. It resumes: a banked cell is never replayed. Exit codes (X71's
 driver's): 0 the verdict is written with a class, 2 usage, 3 the plan or a cell REFUSED, 4 a cell failed, 5 HOLD (the
 venue; the work dir is locked, inside a checkout or ``models/``, or another plan's), 6 the verdict is

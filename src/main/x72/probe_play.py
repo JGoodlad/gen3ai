@@ -18,6 +18,15 @@ default CPU compute, one seed. Before any game it refuses (exit 3, nothing writt
 
 The chunk is ``want`` plus ``counts`` (one cell a team), ``transport`` and ``game_rows``, written atomically: X71's
 chunk with the team paths, the round and the playing commit added.
+
+**The forward's idle threads SLEEP** (:data:`OMP_WAIT_POLICY`; T70, measured 2026-12-05). The meter plays its
+forward on FOUR OpenMP threads whatever ``OMP_NUM_THREADS`` says (``default_compute``: ``torch.set_num_threads(4)``),
+and libgomp's default makes a waiting thread SPIN. One cell alone then burns four CPUs, and three cells put twelve
+always-runnable threads on the six agent CPUs, where every fork and join waits on a preempted spinner: 99 % of a
+player's CPU was inside libgomp's two barrier waits, and no 200-game cell ended in 900 s where one alone took 170 s.
+:func:`main` sets the passive policy before the meter imports torch (libgomp reads it once, when it is loaded). It
+changes no number, the threads and the split of the work being the same: four cells (3,200 games) were byte for byte
+the chunks played with spinning threads.
 """
 from __future__ import annotations
 
@@ -31,6 +40,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 EXIT_OK, EXIT_REFUSED = 0, 3
+#: libgomp's wait policy for the forward's threads (the module docstring): set by :func:`main`, whatever is inherited
+OMP_WAIT_POLICY = "passive"
 
 
 class PlayRefused(Exception):
@@ -76,6 +87,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--out", required=True, help="the chunk file; never overwritten")
     ap.add_argument("--checkout", required=True, help="the play checkout whose meter must be the one imported")
     a = ap.parse_args(argv)
+    os.environ["OMP_WAIT_POLICY"] = OMP_WAIT_POLICY          # before play() imports the meter, and with it torch
     out = Path(a.out)
     try:
         if out.exists():

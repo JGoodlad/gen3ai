@@ -68,6 +68,11 @@ python -m main.x72.cross drive --end c0   --round R --pin-dir <checkout at the p
   not at the cross's play pin: the two differ in game code, and the twelve banked cells and the three new ones must
   be one game. The driver HOLDs at any other commit. Its cells run on CPU (the Rust eval core), nice 19 on the agent
   cores, each under `scripts/ops/mem_cap.sh`; the work dir must be outside every checkout and `models/`.
+- **The probe's player sleeps its idle forward threads** (`probe_play.py` sets `OMP_WAIT_POLICY=passive` before
+  torch loads; T70, 2026-12-05). The meter plays on four OpenMP threads whatever `OMP_NUM_THREADS` says, and with
+  libgomp's default spin a cell burned four CPUs alone and stalled beside any other (three at once: no 1,000-game
+  cell in 1,800 s, against 736–766 s each now and 418 s alone). The chunks are byte-identical with and without it.
+  Lane figures and the one-thread lever: [`a3p_tools.md`](a3p_tools.md), "Lanes".
 - **`--end swap --round 1` plays nothing:** that cross IS round 1's (§9). The plan says so (`reuses`), nothing is
   registered, and the report is read from request `x72_r1`. Every other end cross is its own family
   (`x72_end_swap_h2h`, `x72_end_c0_h2h`) and request (`x72_end_<kind>_r<R>`), one look a work dir.

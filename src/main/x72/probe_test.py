@@ -7,6 +7,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import json
+import os
 import random
 import shutil
 import subprocess
@@ -407,6 +408,7 @@ def test_the_player_refuses_a_meter_or_a_commit_that_is_not_the_play_checkouts(m
 def test_the_player_banks_a_chunk_once_and_imports_nothing_of_this_checkouts_tools(monkeypatch, tmp_path, capsys):
     w = _want(tmp_path)
     (tmp_path / "want.json").write_text(json.dumps(w))
+    monkeypatch.setenv("OMP_WAIT_POLICY", "active")          # main() sets it; monkeypatch gives the old value back
     monkeypatch.setattr(PP, "play", lambda want, checkout=None: dict(want, counts={"X_a": {"wins": 2, "finished": 3}},
                                                                      transport="rust_eval", game_rows={}))
     out = tmp_path / "ledger" / "plat__r7111.json"
@@ -419,6 +421,34 @@ def test_the_player_banks_a_chunk_once_and_imports_nothing_of_this_checkouts_too
     mods = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {
         a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     assert {m for m in mods if m.split(".")[0] in ("main", "utils", "agents")} == {"agents.training"}
+
+
+def test_the_player_makes_the_forwards_idle_threads_sleep_before_the_meter_is_imported(monkeypatch, tmp_path):
+    """T70: the meter plays on four OpenMP threads whatever ``OMP_NUM_THREADS`` says, and libgomp's default makes an
+    idle one SPIN, so three concurrent cells on the six agent CPUs finished nothing in 900 s. libgomp reads the policy
+    once, when torch loads it: the player must set it BEFORE ``play`` (which imports the meter), over anything
+    inherited, and refuse nothing for it."""
+    seen = []
+
+    def play(want, checkout=None):
+        seen.append(os.environ.get("OMP_WAIT_POLICY"))
+        return dict(want, counts={"X_a": {"wins": 2, "finished": 3}}, transport="rust_eval", game_rows={})
+
+    (tmp_path / "want.json").write_text(json.dumps(_want(tmp_path)))
+    monkeypatch.setattr(PP, "play", play)
+    for i, inherited in enumerate(("active", None)):
+        if inherited is None:
+            monkeypatch.delenv("OMP_WAIT_POLICY")
+        else:
+            monkeypatch.setenv("OMP_WAIT_POLICY", inherited)
+        argv = ["--want", str(tmp_path / "want.json"), "--out", str(tmp_path / f"c{i}.json"), "--checkout", "x"]
+        assert PP.main(argv) == 0
+    assert seen == ["passive", "passive"] == [PP.OMP_WAIT_POLICY] * 2
+    # the import that loads libgomp is play()'s own: nothing at module level may load torch before main() runs
+    tree = ast.parse(Path(PP.__file__).read_text())
+    top = {a.name.split(".")[0] for n in tree.body if isinstance(n, ast.Import) for a in n.names} | {
+        (n.module or "").split(".")[0] for n in tree.body if isinstance(n, ast.ImportFrom)}
+    assert top <= {"__future__", "argparse", "json", "os", "subprocess", "sys", "dataclasses", "pathlib", "typing"}
 
 
 # ------------------------------------------------------------------------------------------- the plan's records

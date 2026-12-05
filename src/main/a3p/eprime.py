@@ -34,8 +34,10 @@ eprime.json gf.json``.
     python -m main.a3p.eprime drive --play-dir P --work-dir W [--lane I/N]
     python -m main.a3p.eprime drive --play-dir P --work-dir W2 --rehearsal-games 1 --target a3ps3501 --k0-only
 
-``drive``: plan, one cell a heavy slot (``mem_cap.sh --max-run-s``, nice 19, the agent cores, CUDA hidden, one
-OpenMP thread, as X71's read ran; never an outer ``timeout``), then the read. It resumes: a banked cell is never replayed. ``--lane I/N`` plays
+``drive``: plan, one cell a heavy slot (``mem_cap.sh --max-run-s``, nice 19, the agent cores, CUDA hidden,
+``OMP_NUM_THREADS=1`` as X71's read ran; never an outer ``timeout``), then the read. The meter overrides that
+variable with four forward threads, and the player makes the idle ones sleep (``probe_play.py``, T70), which is what
+lets lanes share the agent cores. It resumes: a banked cell is never replayed. ``--lane I/N`` plays
 only lane I's share of the cells (N lanes, balanced by games) and writes no read; ``drive`` without it plays what
 is left and reads, and HOLDs while a lane holds its lock. Exit codes (X71's driver's): 0 the read is written and
 every unit is readable (or a lane's share is banked), 2 usage, 3 the plan or a cell REFUSED, 4 a cell failed, 5 HOLD
