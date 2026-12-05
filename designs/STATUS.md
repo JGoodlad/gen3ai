@@ -55,7 +55,7 @@ log. X73 ENDED on 2026-12-04: its window chain wrote its end line at 04:53:38 PS
 | where | job | state | what it decides |
 |---|---|---|---|
 | GPU | **idle until A3′** | X73's six forks and both crosses are done; the card has been idle since 04:53 PST on 12-04. | — |
-| GPU queue | **A3′** (§3 item 3), next | Its window chain (A3PW) is being built by the Training session on 12-04; the orchestrator's GO is expected about 08:00 PST, after a review of its `--check`. **X74** is REGISTERED behind it (§3 item 4) and not launched: it needs its tools, its window chain and its own GO. A HOLD in one chain stops every chain behind it. | §3 |
+| GPU queue | **A3′** (§3 item 3), next | Its window chain (A3PW) is being built by the Training session on 12-04; the orchestrator's GO is expected about 08:00 PST, after a review of its `--check`. **X74** is REGISTERED behind it (§3 item 4) and not launched: its tools are built; it needs its window chain and its own GO. A HOLD in one chain stops every chain behind it. | §3 |
 | CPU lanes | none | No read supervisor runs. | — |
 
 **The current baselines.** No read since 2026-11-01 moved a baseline, the recipe or the production config. X72's
@@ -136,8 +136,9 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      +0.8 a little under half the time; X72's `dose_U` saw +1 pp one time in ten.
    - **Price:** ≈ 12.9 GPU-h a round, ≈ 57 GPU-h at the cap; ≈ 64 h of wall on three CPU lanes, about 40 h of it
      beside the rounds; ≈ 50 GiB of disk by the end.
-   - **Blockers:** `main.x72`'s tools under X74's parameters and the window chain (PREREG §15, §16), then the
-     orchestrator's GO.
+   - **Blockers:** the window chain (PREREG §16), then the orchestrator's GO. Its tools (§15: the archive step, the
+     round cross, the floor's reader) are built: `python -m main.x74.finals` / `cross` / `floor`
+     ([`tools/x74_tools.md`](tools/x74_tools.md)).
 
 **Disk:** 84 GiB free on `/` at X73's end (`df`, 12-04); 76 GiB at X74's registration, with A3′ training.
 

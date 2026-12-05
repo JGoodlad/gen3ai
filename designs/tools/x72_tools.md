@@ -9,6 +9,14 @@ are never imported and never edited: each tool restates the tables it needs and 
 to the frozen files. The one exception is a statistic: the end crosses RUN X70's frozen `screen_rule.py` for its
 `rect_stat` (§9 registers that function; no copy of it lives in `src/`).
 
+**One code, two registrations (2026-12-04).** `main.x72.finals`, `cross` and `floor` take a parameter set,
+`main.x72.lineage_spec.LineageSpec` (`spec=`; the default is X72's, built from `main.x72.finals`' tables at each
+call). X74 runs the same three tools under its own (`python -m main.x74.<tool>`, [`x74_tools.md`](x74_tools.md));
+X72's names, files and outputs are unchanged (its round-1 cross re-read from the ledger re-derives
+`record/decide_r1.json` exactly). The floor reader carries X73's two fixes of 2026-12-03: a run dir with no
+`metadata.json` yet, or with an events file still a `*.tmp`, is NOT-READY until a row passes the mark (then REFUSED),
+and a torn record is refused (it used to read as a fresh run with no fork boundary).
+
 | module | job (PREREG §) | what it hands on |
 |---|---|---|
 | `main.x72.finals` | the ARCHIVE COPIES of a round's three finals (§3): the copy step, and the sha256-and-record check every cross and read goes through | `~/gen3ai_archive/x72_swap_plateau/finals/r<k>/<run>/` with a `finals.json` |
@@ -44,7 +52,7 @@ python -m main.x72.cross drive --end c0   --round R --pin-dir <checkout at the p
 | `finals` | 0 done; 3 refused (a file missing, a sha256 or a record that does not verify, an archive that already holds another file) |
 | `cross drive` | X70's driver's: 0 read; 2 usage; 3 the plan or the family registration refused; 4 play failed (re-run resumes); 5 HOLD (the pin checkout does not verify, or the work dir already holds its ONE read); 6 `INCONCLUSIVE` (a cell missing or not exactly 4,000 pairs: `h.json` carries an empty matrix, which the frozen rule answers `INCONCLUSIVE` / HOLD); 7 the rows name another venue, pin or seed |
 | `cross drive --end` | the same codes; 3 also when X70's rule file does not reproduce a banked interval; 6 = a cell missing or not exactly the cross's pairs (the report carries no statistic); 7 also when `--end swap --round 1` finds round 1's cross unplayed |
-| `floor read` | 0 no lineage under the floor; **10 FIRED** (at least one statistic under it); 5 NOT-READY (the mark is not written yet); 3 refused; 2 usage |
+| `floor read` | 0 no lineage under the floor; **10 FIRED** (at least one statistic under it); 5 NOT-READY (the mark is not written yet; no run dir; no `metadata.json` yet; an events file still a `*.tmp`); 3 refused (fewer than 20 own points, an unreadable run or record, an unknown fork boundary, or no record / a `*.tmp` although rows already pass the mark); 2 usage |
 | `probe drive` | X71's driver's: 0 a verdict; 2 usage; 3 refused (a file or record is not the registered one; the player refused); 4 a cell's play failed (re-run resumes); 5 HOLD (the play checkout, the work dir, the lock); 6 the verdict is `INCONCLUSIVE`; 8 a cell ran past its bound |
 
 ## Rules a caller must know

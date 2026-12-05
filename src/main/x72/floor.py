@@ -36,8 +36,21 @@ Before that the lineage is NOT-READY and nothing is compared. A run resumed from
 the mark was read can change that mark's statistic (the abandoned points are replaced): the output counts the
 dropped points (``superseded``) so that case is visible.
 
-Exit codes: 0 every requested lineage read, none below the floor · 10 FIRED · 5 NOT-READY (and none fired) ·
-3 refused (fewer than 20 points, an unreadable run, an unknown fork boundary) · 2 usage.
+**A run dir caught mid-launch** (X73's two fixes of 2026-12-03, carried here): a FORK's dir exists before its
+lineage record (the launcher makes it; ``metadata.json`` is written at the trainer's first save), and the inherited
+prefix is written as ``<name>.tmp`` and renamed just AFTER the record. Either state is NOT-READY while no entropy row
+has passed the mark, and REFUSED once one has (a run that trained past a mark with no record, or with an events file
+still mid-write, can never become readable by waiting). No reader here opens a ``*.tmp`` events file
+(``agents.training.tb_inherit.is_events_data_file``; ``main.ops.run_ref.scalar_events`` skips them).
+
+**X74** runs this reader under its own parameter set (``python -m main.x74.floor``; :mod:`main.x72.lineage_spec`):
+its seeds 7371..7373, its marks from its own targets (round start = 380,000,170 in round 1), ``x74_rule.py floor``'s
+command in the output. The floor and the statistic are X72's, unchanged (X74 PREREG §7).
+
+Exit codes: 0 every requested lineage read, none below the floor · 10 FIRED · 5 NOT-READY (and none fired; also a
+run dir with no lineage record yet or an events file mid-write, while no row has passed the mark) · 3 refused (fewer
+than 20 points, an unreadable run or lineage record, an unknown fork boundary, a run caught mid-launch with rows
+already past the mark) · 2 usage.
 """
 from __future__ import annotations
 
@@ -52,6 +65,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
 from main.x72 import finals as F
+from main.x72.lineage_spec import LineageSpec
 from utils.paths import repo_path
 
 TAG = "train/entropy_loss"
@@ -67,7 +81,7 @@ FLOOR_FRACTION = 0.5
 ENT_EPS_NATS = 1e-9
 #: CE-3d's banked record, the only source of the swap end entropies [§7]
 CE3D_RECORD = "designs/research_state/measurements/ce3d_magnet_screen_2026-11-11/record/diag9_ce3d.json"
-RULE_FILE = "designs/research_state/measurements/x72_swap_plateau_2026-11-25/x72_rule.py"
+RULE_FILE = F.RULE_FILE
 #: a normal end's last step holds this many rows of a ``train/*`` tag (gen3_final_update_dump_v1)
 END_ROWS = 2
 
@@ -99,12 +113,12 @@ def floor_nats() -> float:
     return FLOOR_FRACTION * min(vals)
 
 
-def mark_step(k: int, mark: str) -> Optional[int]:
+def mark_step(k: int, mark: str, *, spec: Optional[LineageSpec] = None) -> Optional[int]:
     """The step of a +5M / +10M / +15M mark of round ``k``; None for the END (its step is read from the run)."""
     F.check_round(k, lo=1)
     if mark not in MARKS:
         raise FloorError(f"mark {mark!r} is not one of {list(MARKS)}")
-    return None if mark == END else F.target(k - 1) + OFFSETS[mark]
+    return None if mark == END else F.target(k - 1, spec=spec) + OFFSETS[mark]
 
 
 def clean(evs: Iterable[Any]) -> Tuple[List[Any], int]:
@@ -147,17 +161,67 @@ def statistic(pts: Sequence[Any], step: int) -> Dict[str, Any]:
             "min_nats": min(last), "max_nats": max(last)}
 
 
-def read_run(run_dir: Path, k: int, mark: str) -> Dict[str, Any]:
+def _points_past(run_dir: Path, step: int, *, at_or_past: bool = False) -> int:
+    """How many entropy rows the run's ``tb/`` holds past ``step`` (at or past it with ``at_or_past``), read with
+    no fork boundary: used only before the run can be read (no lineage record yet, or an events file mid-write),
+    where an inherited row (at or before the fork step, so before every mark) cannot pass a mark anyway."""
+    from main.ops.run_ref import scalar_events
+
+    rows = scalar_events(Path(run_dir), [TAG], include_inherited=True, supersede=False).get(TAG, [])
+    return sum(1 for e in rows if (e.step >= step if at_or_past else e.step > step))
+
+
+def _writing(run_dir: Path) -> List[str]:
+    """The events files the run's ``tb/`` holds mid-write, by name: a ``tfevents`` file that is not data by the
+    shared predicate (``agents.training.tb_inherit.is_events_data_file``: a ``*.tmp`` write in progress)."""
+    from agents.training.tb_inherit import is_events_data_file
+
+    tb = Path(run_dir) / "tb"
+    if not tb.is_dir():
+        return []
+    return sorted(p.name for p in tb.rglob("*tfevents*") if not is_events_data_file(p))
+
+
+def _not_placed(run_dir: Path, k: int, mark: str, want: Optional[int], *,
+                spec: Optional[LineageSpec] = None) -> Optional[Dict[str, Any]]:
+    """A run dir caught mid-launch (module docstring): NOT-READY while no row has passed the mark, a refusal once
+    one has; None when the run can be read."""
+    md = Path(run_dir) / "metadata.json"
+    if not md.exists():
+        why, what = "no lineage record yet (metadata.json not written)", "no lineage record (metadata.json)"
+    else:
+        try:                                # written atomically: a torn record is a fault, never a wait
+            ok = isinstance(json.loads(md.read_text(encoding="utf-8")), dict)
+        except (OSError, ValueError):
+            ok = False
+        if not ok:
+            raise FloorError(f"{md}: unreadable or not a JSON object: the run's own points cannot be placed")
+        writing = _writing(run_dir)
+        if not writing:
+            return None
+        why = f"events file(s) being written ({', '.join(writing)})"
+        what = f"events file(s) {writing} still being written"
+    past = _points_past(run_dir, F.target(k, spec=spec) if want is None else want, at_or_past=want is None)
+    if past:
+        raise FloorError(f"{run_dir}: {what} although {past} point(s) already pass the {mark} mark: the run cannot "
+                         f"be placed (a torn write, not a wait)")
+    return {"status": NOT_READY, "reason": why}
+
+
+def read_run(run_dir: Path, k: int, mark: str, *, spec: Optional[LineageSpec] = None) -> Dict[str, Any]:
     """One run at one mark: ``{"status": READ, "stat_nats", ...}`` or ``{"status": NOT-READY, "reason"}``."""
-    want = mark_step(k, mark)
+    want = mark_step(k, mark, spec=spec)
     if not Path(run_dir).is_dir():
         return {"status": NOT_READY, "reason": f"no run dir {run_dir}"}
+    waiting = _not_placed(Path(run_dir), k, mark, want, spec=spec)
+    if waiting is not None:
+        return waiting
     raw = raw_points(Path(run_dir))
     pts, dropped = clean(raw)
     base: Dict[str, Any] = {"own_points": len(pts), "superseded": dropped,
                             "last_own_step": pts[-1].step if pts else None}
     if want is None:
-        lo = F.target(k)
+        lo = F.target(k, spec=spec)
         ends = [p.step for p in pts if p.step >= lo]
         if not ends:
             return {"status": NOT_READY, **base,
@@ -187,26 +251,27 @@ def compare(stats: Sequence[Tuple[int, float]]) -> Dict[str, Any]:
 
 
 def read(k: int, mark: str, *, seeds: Optional[Sequence[int]] = None, models_dir: Optional[Path] = None,
-         now: Optional[_dt.datetime] = None) -> Dict[str, Any]:
+         now: Optional[_dt.datetime] = None, spec: Optional[LineageSpec] = None) -> Dict[str, Any]:
     """The floor at one mark of round ``k`` for the named lineages (default: all three), in lineage order."""
-    mark_step(k, mark)
-    picked = [s for s in F.SEEDS if s in set(seeds)] if seeds else list(F.SEEDS)
-    unknown = sorted(set(seeds or ()) - set(F.SEEDS))
+    sp = F._spec(spec)
+    mark_step(k, mark, spec=sp)
+    picked = [s for s in sp.seeds if s in set(seeds)] if seeds else list(sp.seeds)
+    unknown = sorted(set(seeds or ()) - set(sp.seeds))
     if unknown:
-        raise FloorError(f"seed(s) {unknown} are not X72 lineages ({list(F.SEEDS)})")
+        raise FloorError(f"seed(s) {unknown} are not {sp.name} lineages ({list(sp.seeds)})")
     models = F._models(models_dir)
     lineages = []
     for seed in picked:
-        run = F.run_name(seed)
-        lineages.append({"seed": seed, "run": run, **read_run(models / run, k, mark)})
+        run = F.run_name(seed, spec=sp)
+        lineages.append({"seed": seed, "run": run, **read_run(models / run, k, mark, spec=sp)})
     stats = [(x["seed"], x["stat_nats"]) for x in lineages if x["status"] == READ]
     cmp_ = compare(stats)
     waiting = [x["seed"] for x in lineages if x["status"] != READ]
     outcome = FIRED if cmp_["fired"] else NOT_READY if waiting else CLEAR
     stamp = (now or _dt.datetime.now(_dt.timezone.utc)).isoformat(timespec="seconds")
-    return {"registration": F.PREREG, "round": k, "mark": mark, "outcome": outcome, **cmp_,
+    return {"registration": sp.prereg, "round": k, "mark": mark, "outcome": outcome, **cmp_,
             "read": [s for s, _ in stats], "not_ready": waiting, "lineages": lineages,
-            "rule_command": (f"python {RULE_FILE} floor " + " ".join(repr(x) for _, x in stats)) if stats else None,
+            "rule_command": (f"python {sp.rule_file} floor " + " ".join(repr(x) for _, x in stats)) if stats else None,
             "read_at": stamp}
 
 
@@ -214,8 +279,9 @@ def exit_code(rec: Dict[str, Any]) -> int:
     return {FIRED: EXIT_FIRED, NOT_READY: EXIT_NOT_READY, CLEAR: EXIT_OK}[rec["outcome"]]
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m main.x72.floor", description=(__doc__ or "").split("\n\n")[0])
+def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[LineageSpec] = None) -> int:
+    sp = F._spec(spec)
+    ap = argparse.ArgumentParser(prog=f"python -m {sp.module('floor')}", description=(__doc__ or "").split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("read", help="the floor statistic of each lineage at one mark, compared against the floor")
     p.add_argument("--round", type=int, required=True)
@@ -226,7 +292,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--out", default=None, help="also write the JSON record here (replaced atomically)")
     a = ap.parse_args(argv)
     try:
-        rec = read(a.round, a.mark, seeds=a.seed, models_dir=Path(a.models_dir) if a.models_dir else None)
+        rec = read(a.round, a.mark, seeds=a.seed, models_dir=Path(a.models_dir) if a.models_dir else None, spec=sp)
     except (FloorError, F.FinalsError) as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return EXIT_REFUSED

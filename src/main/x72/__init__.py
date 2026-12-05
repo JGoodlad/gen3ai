@@ -6,6 +6,8 @@ tables it needs, and the tests pin every restated value to the frozen files (the
 file for its ``rect_stat``, the statistic §9 registers). Nothing here changes a number, a class or a rule of the
 registration.
 
+* :mod:`main.x72.lineage_spec`: the parameter set ``finals``, ``cross`` and ``floor`` take, so X74 (``main.x74``)
+  runs the same three tools under its own tables; the default everywhere is X72's.
 * :mod:`main.x72.finals`: the ARCHIVE COPIES of the round finals (§3): the copy step with its ``finals.json``, and
   the sha256-and-record verification every cross and read goes through.
 * :mod:`main.x72.cross`: the round cross (§5): plan, driver and reader; its ``h.json`` is the input of

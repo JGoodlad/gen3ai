@@ -25,6 +25,12 @@ next round overwrites the run dir's final, so nothing of X72 ever plays a run di
     python -m main.x72.finals archive --round K     # the chain's copy step, after round K's three launches pass §11
     python -m main.x72.finals verify --round K      # re-hash and re-judge the round's three copies; exit 3 on a problem
 
+**One code, two registrations.** Every function takes a :class:`main.x72.lineage_spec.LineageSpec` (``spec=``; the
+default is X72's, :func:`x72_spec`, built from this module's tables at each call). X74 (``python -m main.x74.finals``)
+is the same code under :func:`main.x74.spec.x74_spec`: its round 0 is X72's round-4 ARCHIVE COPIES (re-verified by
+X72's own record and ``finals.json``) at the sha256 X74's PREREG §2 names, its parents are those files, and its
+``finals.json`` is X72's schema.
+
 STDLIB ONLY (it sits under the cross's plan, which must not open a CUDA context).
 """
 from __future__ import annotations
@@ -39,10 +45,15 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
+from main.x72.lineage_spec import LineageSpec
 from utils.hashing import sha256_file
-from utils.paths import gen3ai_archive_dir, main_models_dir
+from utils.paths import main_models_dir
 
 PREREG = "designs/research_state/measurements/x72_swap_plateau_2026-11-25/PREREG.md"
+RULE_FILE = "designs/research_state/measurements/x72_swap_plateau_2026-11-25/x72_rule.py"
+#: the h2h label of the round cross [PREREG §5] and the archive dir under the gen3ai archive [PREREG §3]
+LABEL = "x72_swap_plateau"
+ARCHIVE_SUBDIR = "x72_swap_plateau"
 #: the three lineages' seeds, in lineage order [PREREG §3]
 SEEDS = (7341, 7342, 7343)
 RUN_FMT = "rb_x72_swapplat_s{seed}"
@@ -82,6 +93,17 @@ MAGNET_KL_COEF = 0.05
 MAGNET_REFRESH_STEPS = 2_000_000
 
 
+def x72_spec() -> LineageSpec:
+    """X72's parameter set, built from this module's tables at each call (a test's stand-in table is seen)."""
+    return LineageSpec(name="X72", tag="x72", prereg=PREREG, rule_file=RULE_FILE, seeds=SEEDS, run_fmt=RUN_FMT,
+                       parents=SWAP, round0_target=ROUND0_TARGET, archive_subdir=ARCHIVE_SUBDIR, label=LABEL,
+                       round0_from=None, end_crosses=True)
+
+
+def _spec(spec: Optional[LineageSpec]) -> LineageSpec:
+    return spec if spec is not None else x72_spec()
+
+
 class FinalsError(ValueError):
     """A final that is missing, moved, or not what the registration says it is: a refusal, never a guess."""
 
@@ -94,13 +116,14 @@ class Final:
     path: str         # the final_model.zip a cross or read plays
     sha256: str
     step: int
-    source: str       # "banked" (round 0, the run archive) or "archive" (an archive copy)
+    source: str       # "banked" (round 0, the run archive) or "archive" (an archive copy; X74's round 0 too)
 
 
-def run_name(seed: int) -> str:
-    if seed not in SEEDS:
-        raise FinalsError(f"seed {seed} is not an X72 lineage ({list(SEEDS)})")
-    return RUN_FMT.format(seed=seed)
+def run_name(seed: int, *, spec: Optional[LineageSpec] = None) -> str:
+    sp = _spec(spec)
+    if seed not in sp.seeds:
+        raise FinalsError(f"seed {seed} is not an {sp.name} lineage ({list(sp.seeds)})")
+    return sp.run_name(seed)
 
 
 def check_round(k: int, *, lo: int = 0) -> int:
@@ -109,17 +132,18 @@ def check_round(k: int, *, lo: int = 0) -> int:
     return k
 
 
-def target(k: int) -> int:
-    """The registered target step of round ``k`` (round 0: the banked swap forks' own target)."""
-    return ROUND0_TARGET + check_round(k) * ROUND_STEPS
+def target(k: int, *, spec: Optional[LineageSpec] = None) -> int:
+    """The registered target step of round ``k`` (round 0: X72's banked swap forks' own target; X74's: X72's
+    round 4's)."""
+    return _spec(spec).round0_target + check_round(k) * ROUND_STEPS
 
 
-def archive_root() -> Path:
-    return gen3ai_archive_dir() / "x72_swap_plateau" / "finals"
+def archive_root(*, spec: Optional[LineageSpec] = None) -> Path:
+    return _spec(spec).archive_root()
 
 
-def copy_dir(k: int, seed: int, root: Optional[Path] = None) -> Path:
-    return Path(root or archive_root()) / f"r{check_round(k, lo=1)}" / run_name(seed)
+def copy_dir(k: int, seed: int, root: Optional[Path] = None, *, spec: Optional[LineageSpec] = None) -> Path:
+    return Path(root or archive_root(spec=spec)) / f"r{check_round(k, lo=1)}" / run_name(seed, spec=spec)
 
 
 def _models(models_dir: Optional[Path]) -> Path:
@@ -150,11 +174,12 @@ def _dict(x: Any) -> Dict[str, Any]:
     return x if isinstance(x, dict) else {}
 
 
-def record_problems(d: Path, k: int, seed: int) -> List[str]:
+def record_problems(d: Path, k: int, seed: int, *, spec: Optional[LineageSpec] = None) -> List[str]:
     """Why the four files in ``d`` are NOT a round-``k`` final of lineage ``seed`` by their own record (module
     docstring; PREREG §11). ``[]`` = they are."""
+    sp = _spec(spec)
     check_round(k, lo=1)
-    run, d = run_name(seed), Path(d)
+    run, d = run_name(seed, spec=sp), Path(d)
     missing = [f for f in FILES if not (d / f).is_file() or (d / f).stat().st_size == 0]
     if missing:
         return [f"{run} r{k}: missing or empty {', '.join(missing)} in {d}"]
@@ -164,7 +189,7 @@ def record_problems(d: Path, k: int, seed: int) -> List[str]:
     except FinalsError as exc:
         return [str(exc)]
     probs: List[str] = []
-    lo = target(k)
+    lo = target(k, spec=sp)
     if not lo <= step < lo + ROUND_STEPS:
         probs.append(f"{run} r{k}: final at {step:,}, not in [{lo:,}, {lo + ROUND_STEPS:,}) (the round's target and "
                      f"one round past it)")
@@ -180,10 +205,10 @@ def record_problems(d: Path, k: int, seed: int) -> List[str]:
         probs.append(f"{run} r{k}: model_config.json magnet_kl_coef {cfg.get('magnet_kl_coef')!r} / "
                      f"magnet_refresh_steps {cfg.get('magnet_refresh_steps')!r}, not {MAGNET_KL_COEF} / "
                      f"{MAGNET_REFRESH_STEPS:,} (half of the lever)")
-    parent = _dict(_dict(md.get("lineage")).get("fork_parent"))
-    if parent.get("sha256") != SWAP[seed][1]:
+    parent, (prun, psha) = _dict(_dict(md.get("lineage")).get("fork_parent")), sp.parents[seed]
+    if parent.get("sha256") != psha:
         probs.append(f"{run} r{k}: lineage.fork_parent.sha256 is {str(parent.get('sha256'))[:12]}, not the banked "
-                     f"final of {SWAP[seed][0]} ({SWAP[seed][1][:12]}): the wrong parent")
+                     f"final of {prun} ({psha[:12]}): the wrong parent")
     for name, want in (("seed", seed), ("run_name", run)):
         if cli.get(name) is not None and cli.get(name) != want:
             probs.append(f"{run} r{k}: cli_args.{name} is {cli.get(name)!r}, not {want!r}")
@@ -207,16 +232,36 @@ def _banked(seed: int, run: str, want: str, models_dir: Optional[Path]) -> Final
     return Final(0, seed, run, str(z), got, _step(_json(d / "metadata.json"), d), "banked")
 
 
-def load_final(k: int, seed: int, *, root: Optional[Path] = None, models_dir: Optional[Path] = None) -> Final:
+def _round0(seed: int, sp: LineageSpec, models_dir: Optional[Path]) -> Final:
+    """Round 0 of lineage ``seed``: the parent's final at its REGISTERED sha256, from the run archive (X72) or as
+    another registration's verified archive copy (X74: X72's round 4, through X72's own ``finals.json`` and record)."""
+    prun, psha = sp.parents[seed]
+    if sp.round0_from is None:
+        return _banked(seed, prun, psha, models_dir)
+    up_fn, up_k = sp.round0_from
+    up = up_fn()
+    up_seed = [s for s in up.seeds if up.run_name(s) == prun]
+    if len(up_seed) != 1:
+        raise FinalsError(f"{sp.name} lineage {seed}: its round 0 {prun} is not one {up.name} lineage")
+    f = load_final(up_k, up_seed[0], models_dir=models_dir, spec=up)
+    if f.sha256 != psha:
+        raise FinalsError(f"{sp.run_name(seed)} r0: {up.name}'s round-{up_k} copy {f.path} has sha256 {f.sha256[:12]}, "
+                          f"not the {psha[:12]} {sp.name}'s registration names")
+    return Final(0, seed, f.run, f.path, f.sha256, f.step, f.source)
+
+
+def load_final(k: int, seed: int, *, root: Optional[Path] = None, models_dir: Optional[Path] = None,
+               spec: Optional[LineageSpec] = None) -> Final:
     """The final of lineage ``seed`` after round ``k``, VERIFIED (module docstring), or :class:`FinalsError`."""
+    sp = _spec(spec)
     check_round(k)
-    run = run_name(seed)
+    run = run_name(seed, spec=sp)
     if k == 0:
-        return _banked(seed, *SWAP[seed], models_dir)
-    d = copy_dir(k, seed, root)
+        return _round0(seed, sp, models_dir)
+    d = copy_dir(k, seed, root, spec=sp)
     if not (d / MANIFEST).is_file():
         raise FinalsError(f"{run} r{k}: no {MANIFEST} in {d} (the round is not archived: "
-                          f"python -m main.x72.finals archive --round {k})")
+                          f"python -m {sp.module('finals')} archive --round {k})")
     man = _json(d / MANIFEST)
     ident = {"schema": SCHEMA, "round": k, "seed": seed, "run": run}
     off = {f: man.get(f) for f, v in ident.items() if man.get(f) != v}
@@ -230,7 +275,7 @@ def load_final(k: int, seed: int, *, root: Optional[Path] = None, models_dir: Op
     moved = [f for f in FILES if not isinstance(files.get(f), dict) or files[f].get("sha256") != now[f]["sha256"]]
     if moved:
         raise FinalsError(f"{run} r{k}: {', '.join(moved)} in {d} no longer match(es) {MANIFEST}'s sha256")
-    probs = record_problems(d, k, seed)
+    probs = record_problems(d, k, seed, spec=sp)
     step = _step(_json(d / "metadata.json"), d)
     if man.get("step") != step:
         probs.append(f"{run} r{k}: {MANIFEST} records step {man.get('step')!r}, metadata.json {step:,}")
@@ -239,12 +284,14 @@ def load_final(k: int, seed: int, *, root: Optional[Path] = None, models_dir: Op
     return Final(k, seed, run, str(d / "final_model.zip"), now["final_model.zip"]["sha256"], step, "archive")
 
 
-def load_round(k: int, *, root: Optional[Path] = None, models_dir: Optional[Path] = None) -> List[Final]:
+def load_round(k: int, *, root: Optional[Path] = None, models_dir: Optional[Path] = None,
+               spec: Optional[LineageSpec] = None) -> List[Final]:
     """The three finals of round ``k`` in lineage order; every problem of every lineage in ONE refusal."""
+    sp = _spec(spec)
     out, probs = [], []
-    for seed in SEEDS:
+    for seed in sp.seeds:
         try:
-            out.append(load_final(k, seed, root=root, models_dir=models_dir))
+            out.append(load_final(k, seed, root=root, models_dir=models_dir, spec=sp))
         except FinalsError as exc:
             probs.append(str(exc))
     if probs:
@@ -280,16 +327,17 @@ def _copy_one(src: Path, dst: Path, want: str) -> None:
 
 
 def archive(k: int, *, root: Optional[Path] = None, models_dir: Optional[Path] = None,
-            now: Optional[_dt.datetime] = None) -> List[Final]:
+            now: Optional[_dt.datetime] = None, spec: Optional[LineageSpec] = None) -> List[Final]:
     """Copy round ``k``'s three finals from their run dirs to the archive and record their sha256 (PREREG §3; §16
     step 6). The run dirs are only read. Every lineage's source is judged (:func:`record_problems`) BEFORE any file
     is copied; a copy that exists with other bytes is a refusal, one with the same bytes is left as it is."""
+    sp = _spec(spec)
     check_round(k, lo=1)
     models = _models(models_dir)
     plans, probs = [], []
-    for seed in SEEDS:
-        src, dst = models / run_name(seed), copy_dir(k, seed, root)
-        p = record_problems(src, k, seed)
+    for seed in sp.seeds:
+        src, dst = models / run_name(seed, spec=sp), copy_dir(k, seed, root, spec=sp)
+        p = record_problems(src, k, seed, spec=sp)
         if p:
             probs += p
             continue
@@ -297,7 +345,7 @@ def archive(k: int, *, root: Optional[Path] = None, models_dir: Optional[Path] =
         if (dst / MANIFEST).is_file():
             had = _json(dst / MANIFEST).get("files")
             if had != before:
-                probs.append(f"{run_name(seed)} r{k}: {dst} already holds a copy with OTHER bytes than {src} "
+                probs.append(f"{run_name(seed, spec=sp)} r{k}: {dst} already holds a copy with OTHER bytes than {src} "
                              f"(an archive copy is never overwritten)")
                 continue
         plans.append((seed, src, dst, before))
@@ -310,29 +358,31 @@ def archive(k: int, *, root: Optional[Path] = None, models_dir: Optional[Path] =
         dst.mkdir(parents=True, exist_ok=True)
         for f in FILES:
             _copy_one(src / f, dst / f, before[f]["sha256"])
-        man = {"schema": SCHEMA, "round": k, "seed": seed, "run": run_name(seed),
+        man = {"schema": SCHEMA, "round": k, "seed": seed, "run": run_name(seed, spec=sp),
                "step": _step(_json(dst / "metadata.json"), dst), "source_dir": str(src), "archived_at": stamp,
                "files": before}
         tmp = dst / f".{MANIFEST}.tmp-{os.getpid()}"
         tmp.write_text(json.dumps(man, indent=1) + "\n", encoding="utf-8")
         os.replace(tmp, dst / MANIFEST)
-    return load_round(k, root=root, models_dir=models)
+    return load_round(k, root=root, models_dir=models, spec=sp)
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m main.x72.finals", description=__doc__.split("\n\n")[0])
+def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[LineageSpec] = None) -> int:
+    sp = _spec(spec)
+    ap = argparse.ArgumentParser(prog=f"python -m {sp.module('finals')}", description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
+    zero = "the banked swap finals" if sp.round0_from is None else "the parents' archive copies"
     for name, text in (("archive", "copy round K's three finals to the archive and record their sha256"),
-                       ("verify", "re-hash and re-judge round K's three finals (0 = the banked swap finals)")):
+                       ("verify", f"re-hash and re-judge round K's three finals (0 = {zero})")):
         p = sub.add_parser(name, help=text)
         p.add_argument("--round", type=int, required=True)
-        p.add_argument("--archive-root", default=None, help="default: <gen3ai archive>/x72_swap_plateau/finals")
+        p.add_argument("--archive-root", default=None, help=f"default: <gen3ai archive>/{sp.archive_subdir}/finals")
         p.add_argument("--models-dir", default=None, help="default: the run archive (models/)")
     a = ap.parse_args(argv)
     root = Path(a.archive_root) if a.archive_root else None
     models = Path(a.models_dir) if a.models_dir else None
     try:
-        got = (archive if a.cmd == "archive" else load_round)(a.round, root=root, models_dir=models)
+        got = (archive if a.cmd == "archive" else load_round)(a.round, root=root, models_dir=models, spec=sp)
     except FinalsError as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 3

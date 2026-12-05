@@ -35,6 +35,12 @@ belongs to one round's cross; a plan that no longer matches its ``shas.json`` (a
     python -m main.x72.cross venue-check --work-dir W --device cuda
     python -m main.x72.cross read --work-dir W                      # re-derive the read from the ledger (no game)
 
+**X74** runs this code under its own parameter set (:mod:`main.x72.lineage_spec`; ``python -m main.x74.cross``, the
+same subcommands without ``--end``): rows and columns are X74's round-k and round-(k-1) finals (round 0 = X72's
+round-4 archive copies), family ``x74_round_h2h``, request ``x74_r<k>``, label ``x74_swap_dose``, and ``h.json`` is the
+input of ``x74_rule.py decide-round``. Every function takes ``spec=`` (default X72's); a work dir planned for one
+registration is refused by the other's ``read`` (exit 3: not its registered cross).
+
 ``drive``'s exit codes are X70's driver's: 0 read, 2 usage, 3 the plan or the family registration refused, 4 play
 failed (re-run to resume), 5 HOLD (the pin checkout does not verify; the work dir is finished or another cross's),
 6 INCONCLUSIVE, 7 REFUSED rows (above). On ``cuda`` the caller holds the GPU lease (its token in the environment):
@@ -82,6 +88,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from agents.training import eval_ledger as L
 from main.x72 import finals as F
+from main.x72.lineage_spec import LineageSpec
 from utils.paths import repo_path
 
 #: the pin the cross is played at [PREREG §5]: CE-3d's and X70's play pin
@@ -90,13 +97,16 @@ PAIRS = 4000          # [x72_rule.PAIRS]
 BATCH_PAIRS = 500
 SCHEDULE_SEED = 0
 PROTOCOL = "gen3_eval_protocol_v1_h2h"
+_ROUND_RULE = ("{prereg} §5-§6: round-k finals x round-(k-1) finals, 9 cells x 4,000 mirrored pairs, one look a "
+               "round; {rule} decide-round")
+_REHEARSAL_RULE = "a rehearsal of {module}'s tool path: no registered read, no class"
+#: X72's names (the defaults; X74's come from its spec through the same functions)
 FAMILY = "x72_round_h2h"
-LABEL = "x72_swap_plateau"
-FAMILY_RULE = (f"{F.PREREG} §5-§6: round-k finals x round-(k-1) finals, 9 cells x 4,000 mirrored pairs, one look a "
-               f"round; x72_rule.py decide-round")
+LABEL = F.LABEL
+FAMILY_RULE = _ROUND_RULE.format(prereg=F.PREREG, rule="x72_rule.py")
 REHEARSAL_FAMILY = "x72_rehearsal_h2h"
-REHEARSAL_RULE = "a rehearsal of main.x72.cross's tool path: no registered read, no class"
-RULE_FILE = "designs/research_state/measurements/x72_swap_plateau_2026-11-25/x72_rule.py"
+REHEARSAL_RULE = _REHEARSAL_RULE.format(module="main.x72.cross")
+RULE_FILE = F.RULE_FILE
 #: the mem_cap a venue's play declares (GB) and its extra play flags [X70's drive_cross.sh]
 VENUES: Dict[str, Tuple[str, Tuple[str, ...]]] = {"cuda": ("32", ()), "cpu": ("24", ("--threads", "3",
                                                                                  "--torch-threads", "3"))}
@@ -122,35 +132,45 @@ class CrossRefused(Exception):
         self.code = code
 
 
-def request(k: int) -> str:
-    return f"x72_r{F.check_round(k, lo=1)}"
+def request(k: int, *, spec: Optional[LineageSpec] = None) -> str:
+    return F._spec(spec).request(F.check_round(k, lo=1))
+
+
+def family_rule_of(spec: LineageSpec) -> str:
+    """The rule text a registration's ROUND cross family is registered with (X72's is :data:`FAMILY_RULE`)."""
+    return _ROUND_RULE.format(prereg=spec.prereg, rule=spec.rule_name())
 
 
 # ------------------------------------------------------------------------------------------------------- the plan
 def plan(k: int, *, root: Optional[Path] = None, models_dir: Optional[Path] = None,
-         rehearsal_pairs: Optional[int] = None) -> Tuple[List[List[str]], Dict[str, Any]]:
+         rehearsal_pairs: Optional[int] = None,
+         spec: Optional[LineageSpec] = None) -> Tuple[List[List[str]], Dict[str, Any]]:
     """``(cells, shas)`` of round ``k``'s cross: ``cells`` is ``main.h2h play-many --cells``' list (rows outer),
     ``shas`` names the cross for the reader. A final that does not verify is :class:`main.x72.finals.FinalsError`."""
+    sp = F._spec(spec)
     F.check_round(k, lo=1)
-    rows = F.load_round(k, root=root, models_dir=models_dir)
-    cols = F.load_round(k - 1, root=root, models_dir=models_dir)
+    rows = F.load_round(k, root=root, models_dir=models_dir, spec=sp)
+    cols = F.load_round(k - 1, root=root, models_dir=models_dir, spec=sp)
     shas = [f.sha256 for f in rows + cols]
     if len(set(shas)) != len(shas):
         raise F.FinalsError(f"round {k}'s cross names the same file twice (sha256 {sorted(shas)}): six distinct "
                             f"finals are registered")
-    return _planned(f"x72_round_{k}", k, rows, cols, PAIRS, FAMILY, f"r{k}", rehearsal_pairs)
+    return _planned(f"{sp.tag}_round_{k}", k, rows, cols, PAIRS, sp.family, f"r{k}", rehearsal_pairs, spec=sp)
 
 
 def _planned(cross: str, k: int, rows: Sequence[F.Final], cols: Sequence[F.Final], full: int, family: str,
-             tag: str, rehearsal_pairs: Optional[int]) -> Tuple[List[List[str]], Dict[str, Any]]:
+             tag: str, rehearsal_pairs: Optional[int], *,
+             spec: Optional[LineageSpec] = None) -> Tuple[List[List[str]], Dict[str, Any]]:
     """The cells and the ``shas.json`` of ``rows`` x ``cols`` at ``full`` pairs a cell (or a rehearsal's count)."""
+    sp = F._spec(spec)
     reh = rehearsal_pairs is not None
     pairs = full if rehearsal_pairs is None else int(rehearsal_pairs)
     if reh and not 0 < pairs < full:
         raise F.FinalsError(f"--rehearsal-pairs {rehearsal_pairs!r} is not in 1..{full - 1}")
     doc = {"cross": cross, "round": k, "pairs": pairs, "batch_pairs": min(BATCH_PAIRS, pairs),
-           "family": REHEARSAL_FAMILY if reh else family,
-           "request": f"x72_rehearsal_{tag}" if reh else f"x72_{tag}", "rehearsal": reh, "play_pin": PLAY_PIN,
+           "family": sp.rehearsal_family if reh else family,
+           "request": f"{sp.tag}_rehearsal_{tag}" if reh else f"{sp.tag}_{tag}", "rehearsal": reh,
+           "play_pin": PLAY_PIN,
            "rows": [f.sha256 for f in rows], "cols": [f.sha256 for f in cols],
            "row_seeds": [f.seed for f in rows], "col_seeds": [f.seed for f in cols],
            "row_runs": [f.run for f in rows], "col_runs": [f.run for f in cols],
@@ -199,10 +219,15 @@ def banked_c0(rule: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def plan_end(end: str, k: int, *, root: Optional[Path] = None, models_dir: Optional[Path] = None,
-             rehearsal_pairs: Optional[int] = None) -> Tuple[List[List[str]], Dict[str, Any]]:
+             rehearsal_pairs: Optional[int] = None,
+             spec: Optional[LineageSpec] = None) -> Tuple[List[List[str]], Dict[str, Any]]:
     """``(cells, shas)`` of §9's end cross ``end`` at READ round ``k``: the round-k finals against the banked swap
     finals (``swap``) or the eight banked C0 finals (``c0``). ``shas`` is :func:`plan`'s plus ``end``, ``reuses``
-    and ``beside``. Refused before any game unless the statistic's file reproduces its banked intervals."""
+    and ``beside``. Refused before any game unless the statistic's file reproduces its banked intervals. X72's
+    only: a registration whose spec has no end crosses (X74, PREREG §15: NOT built) is refused."""
+    sp = F._spec(spec)
+    if not sp.end_crosses:
+        raise F.FinalsError(f"{sp.name}'s end crosses are not built (its PREREG §15): only the round cross is")
     if end not in ENDS:
         raise F.FinalsError(f"end cross {end!r} is not one of {sorted(ENDS)}")
     F.check_round(k, lo=1)
@@ -212,35 +237,37 @@ def plan_end(end: str, k: int, *, root: Optional[Path] = None, models_dir: Optio
         if rehearsal_pairs is not None:
             raise F.FinalsError("the swap end cross at read round 1 IS round 1's cross: it plays nothing, so there "
                                 "is nothing to rehearse (--rehearsal-pairs)")
-        cells, doc = plan(1, root=root, models_dir=models_dir)
+        cells, doc = plan(1, root=root, models_dir=models_dir, spec=sp)
         doc["reuses"] = doc["cross"]
     else:
-        rows = F.load_round(k, root=root, models_dir=models_dir)
-        cols = F.load_round(0, models_dir=models_dir) if end == "swap" else F.load_c0(models_dir=models_dir)
+        rows = F.load_round(k, root=root, models_dir=models_dir, spec=sp)
+        cols = F.load_round(0, models_dir=models_dir, spec=sp) if end == "swap" else F.load_c0(models_dir=models_dir)
         shas = [f.sha256 for f in rows + cols]
         if len(set(shas)) != len(shas):
             raise F.FinalsError(f"the end cross '{end}' names the same file twice (sha256 {sorted(shas)})")
-        cells, doc = _planned("", k, rows, cols, full, family, f"end_{end}_r{k}", rehearsal_pairs)
+        cells, doc = _planned("", k, rows, cols, full, family, f"end_{end}_r{k}", rehearsal_pairs, spec=sp)
         doc["reuses"] = None
     doc.update(cross=f"x72_end_{end}_r{k}", end=end, beside=banked_c0(rule) if end == "c0" else None)
     return cells, doc
 
 
-def family_rule(shas: Mapping[str, Any]) -> str:
+def family_rule(shas: Mapping[str, Any], *, spec: Optional[LineageSpec] = None) -> str:
     """The rule text the cross's family is registered with."""
+    sp = F._spec(spec)
     if shas["rehearsal"]:
-        return REHEARSAL_RULE
+        return _REHEARSAL_RULE.format(module=sp.module("cross"))
     if shas.get("end") and not shas.get("reuses"):
         pairs, _family, what = ENDS[shas["end"]]
         return END_RULE.format(what=what, pairs=f"{pairs:,}")
-    return FAMILY_RULE
+    return family_rule_of(sp)
 
 
-def _registered(shas: Mapping[str, Any]) -> Tuple[int, str, str]:
+def _registered(shas: Mapping[str, Any], *, spec: Optional[LineageSpec] = None) -> Tuple[int, str, str]:
     """``(pairs, family, request)`` a plan must carry to be a REGISTERED cross (a rehearsal is none)."""
+    sp = F._spec(spec)
     end, k = shas.get("end"), F.check_round(shas["round"], lo=1)
     if end is None or reuses(end, k):
-        return PAIRS, FAMILY, request(k)
+        return PAIRS, sp.family, request(k, spec=sp)
     return ENDS[end][0], ENDS[end][1], f"x72_end_{end}_r{k}"
 
 
@@ -255,10 +282,11 @@ def write_plan(work: Path, cells: List[List[str]], shas: Dict[str, Any]) -> None
     old.write_text(json.dumps(shas, indent=1))
 
 
-def _shas(work: Path) -> Dict[str, Any]:
+def _shas(work: Path, *, spec: Optional[LineageSpec] = None) -> Dict[str, Any]:
     p = work / "shas.json"
     if not p.is_file():
-        raise CrossRefused(EXIT_USAGE, f"{p}: no plan in this work dir (python -m main.x72.cross plan)")
+        raise CrossRefused(EXIT_USAGE,
+                           f"{p}: no plan in this work dir (python -m {F._spec(spec).module('cross')} plan)")
     doc: Dict[str, Any] = json.loads(p.read_text())
     return doc
 
@@ -327,16 +355,23 @@ def venue_check(shas: Mapping[str, Any], device: str, root: Path) -> None:
 
 
 # ------------------------------------------------------------------------------------------------------ the read
-def read(work: Path, root: Path, *, now: Optional[_dt.datetime] = None) -> Dict[str, Any]:
+def read(work: Path, root: Path, *, now: Optional[_dt.datetime] = None,
+         spec: Optional[LineageSpec] = None) -> Dict[str, Any]:
     """Read the planned cross from the ledger and write ``cells.json``, ``h.json``, ``read.json`` (module
     docstring). Returns the read record; :class:`CrossRefused` (exit 7) when the rows are not one registered cross."""
     import main.h2h.cross as X
 
-    shas = _shas(work)
+    sp = F._spec(spec)
+    shas = _shas(work, spec=sp)
     pairs, reh = int(shas["pairs"]), bool(shas["rehearsal"])
-    if not reh and (pairs, shas["family"], shas["request"]) != _registered(shas):
+    if shas.get("end") and not sp.end_crosses:
+        raise CrossRefused(EXIT_REFUSED, f"{work / 'shas.json'} plans an end cross; {sp.name}'s are not built")
+    if not reh and (pairs, shas["family"], shas["request"]) != _registered(shas, spec=sp):
         raise CrossRefused(EXIT_REFUSED, f"{work / 'shas.json'} is not the registered cross {shas['cross']} "
-                                         f"(pairs, family, request: {_registered(shas)})")
+                                         f"(pairs, family, request: {_registered(shas, spec=sp)})")
+    if reh and shas["family"] != sp.rehearsal_family:
+        raise CrossRefused(EXIT_REFUSED, f"{work / 'shas.json'} is a rehearsal of family {shas['family']}, not "
+                                         f"{sp.name}'s {sp.rehearsal_family}")
     never = "; it is round 1's cross, which `drive --round 1` plays and this never replays"
     try:
         rows = request_rows(root, shas["family"], shas["request"])
@@ -370,7 +405,7 @@ def read(work: Path, root: Path, *, now: Optional[_dt.datetime] = None) -> Dict[
         h["rehearsal_h_pp"] = matrix
     outcome = "INCONCLUSIVE" if reasons else ("REHEARSAL" if reh else "READ")
     rec = dict(h, outcome=outcome, n_cells_read=len(cells), cells=list(m.cells), read_at=when,
-               decide=f"python {RULE_FILE} decide-round {shas['round']} {work / 'h.json'}")
+               decide=f"python {sp.rule_file} decide-round {shas['round']} {work / 'h.json'}")
     (work / "cells.json").write_text(json.dumps(list(m.cells), indent=1))
     (work / "h.json").write_text(json.dumps(h, indent=1))
     (work / "read.json").write_text(json.dumps(rec, indent=1))
@@ -403,12 +438,14 @@ def _read_end(work: Path, shas: Mapping[str, Any], where: Mapping[Tuple[str, str
 
 
 # ---------------------------------------------------------------------------------------------------- the driver
-def play_argv(py: str, work: Path, shas: Mapping[str, Any], device: str, root: Path) -> List[str]:
+def play_argv(py: str, work: Path, shas: Mapping[str, Any], device: str, root: Path, *,
+              spec: Optional[LineageSpec] = None) -> List[str]:
     """``main.h2h play-many`` as registered (X70's protocol), without the venue's wrappers."""
+    sp = F._spec(spec)
     return [py, "-m", "main.h2h", "play-many", "--cells", str(work / "cells_plan.json"),
             "--pairs", str(shas["pairs"]), "--batch-pairs", str(shas["batch_pairs"]), "--seed", str(SCHEDULE_SEED),
             "--device", device, "--purpose", "ab", "--family", shas["family"], "--request", shas["request"],
-            "--label", LABEL if not shas["rehearsal"] else "x72_rehearsal", "--oracle-reveal-mode", "off",
+            "--label", sp.label if not shas["rehearsal"] else f"{sp.tag}_rehearsal", "--oracle-reveal-mode", "off",
             "--out", str(root)]
 
 
@@ -436,10 +473,12 @@ def _pin_problems(pin_dir: Path, run: Callable[..., Any]) -> List[str]:
 def drive(k: int, pin_dir: Path, work: Path, device: str, *, ledger_root: Optional[Path] = None,
           archive_root: Optional[Path] = None, models_dir: Optional[Path] = None,
           rehearsal_pairs: Optional[int] = None, run: Callable[..., Any] = subprocess.run,
-          py: Optional[str] = None, cpus: Optional[str] = None, end: Optional[str] = None) -> int:
+          py: Optional[str] = None, cpus: Optional[str] = None, end: Optional[str] = None,
+          spec: Optional[LineageSpec] = None) -> int:
     """Plan, register the family, check the venue, play (or resume), read ONCE. Returns the exit code (module
     docstring). ``run`` is ``subprocess.run`` (the tests pass a recorder). With ``end``, §9's end cross of that
     kind at READ round ``k``; the one that IS round 1's cross is planned and read, and nothing else runs."""
+    sp = F._spec(spec)
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
     log = work / "run.log"
@@ -458,22 +497,22 @@ def drive(k: int, pin_dir: Path, work: Path, device: str, *, ledger_root: Option
         probs = [] if reuses(end, k) else _pin_problems(Path(pin_dir), run)
         if probs:
             raise CrossRefused(EXIT_HOLD, "; ".join(probs))
-        cells, shas = _plan(end, k, archive_root, models_dir, rehearsal_pairs)
+        cells, shas = _plan(end, k, archive_root, models_dir, rehearsal_pairs, spec=sp)
         write_plan(work, cells, shas)
         root = _ledger_root(ledger_root)
         if shas.get("reuses"):
             say(f"[x72 cross] end cross 'swap' at read round 1 IS round 1's cross: nothing is registered or played; "
                 f"reading request {shas['request']} of {shas['family']} from {root}")
-            return _report(read(work, root), say)
+            return _report(read(work, root, spec=sp), say, spec=sp)
         py = py or os.environ.get("GEN3AI_PYTHON") or sys.executable
         env = dict(os.environ, PYTHONPATH=str(Path(pin_dir) / "src"), GEN3AI_SHARED_COMPILE_CACHE="0")
         if device == "cpu":
             env["CUDA_VISIBLE_DEVICES"] = ""
-        say(f"[x72 cross] {_what(shas)}: {len(cells)} cells x {shas['pairs']} pairs on {device}; family "
+        say(f"[{sp.tag} cross] {_what(shas)}: {len(cells)} cells x {shas['pairs']} pairs on {device}; family "
             f"{shas['family']}, request {shas['request']}; ledger {root}; play pin {PLAY_PIN[:8]} at {pin_dir}")
         with open(log, "a", encoding="utf-8") as lf:
             reg = run([py, "-m", "main.eval_ledger", "family-register", "--root", str(root), "--id", shas["family"],
-                       "--decision-kind", "ab_verdict", "--rule", family_rule(shas),
+                       "--decision-kind", "ab_verdict", "--rule", family_rule(shas, spec=sp),
                        "--protocol", PROTOCOL, "--commit", PLAY_PIN],
                       cwd=str(pin_dir), env=env, stdout=lf, stderr=subprocess.STDOUT)
         if reg.returncode != 0:
@@ -483,25 +522,27 @@ def drive(k: int, pin_dir: Path, work: Path, device: str, *, ledger_root: Option
             from utils.core_split import agent_cpus
 
             cpus = agent_cpus()
-        argv = venue_argv(play_argv(py, work, shas, device, root), device, cpus or "")
-        say("[x72 cross] play: " + " ".join(argv))
+        argv = venue_argv(play_argv(py, work, shas, device, root, spec=sp), device, cpus or "")
+        say(f"[{sp.tag} cross] play: " + " ".join(argv))
         with open(log, "a", encoding="utf-8") as lf:
             played = run(argv, cwd=str(pin_dir), env=env, stdout=lf, stderr=subprocess.STDOUT)
         if played.returncode != 0:
             raise CrossRefused(EXIT_PLAY, f"play-many exited {played.returncode} (see {log}); re-run to resume")
-        rec = read(work, root)
+        rec = read(work, root, spec=sp)
     except CrossRefused as exc:
-        say(f"[x72 cross] {'HOLD' if exc.code == EXIT_HOLD else 'REFUSED'} (exit {exc.code}): {exc}")
+        say(f"[{sp.tag} cross] {'HOLD' if exc.code == EXIT_HOLD else 'REFUSED'} (exit {exc.code}): {exc}")
         return exc.code
-    return _report(rec, say)
+    return _report(rec, say, spec=sp)
 
 
 def _plan(end: Optional[str], k: int, archive_root: Optional[Path], models_dir: Optional[Path],
-          rehearsal_pairs: Optional[int]) -> Tuple[List[List[str]], Dict[str, Any]]:
+          rehearsal_pairs: Optional[int], *,
+          spec: Optional[LineageSpec] = None) -> Tuple[List[List[str]], Dict[str, Any]]:
     try:
         if end is None:
-            return plan(k, root=archive_root, models_dir=models_dir, rehearsal_pairs=rehearsal_pairs)
-        return plan_end(end, k, root=archive_root, models_dir=models_dir, rehearsal_pairs=rehearsal_pairs)
+            return plan(k, root=archive_root, models_dir=models_dir, rehearsal_pairs=rehearsal_pairs, spec=spec)
+        return plan_end(end, k, root=archive_root, models_dir=models_dir, rehearsal_pairs=rehearsal_pairs,
+                        spec=spec)
     except F.FinalsError as exc:
         raise CrossRefused(EXIT_REFUSED, str(exc)) from exc
 
@@ -510,11 +551,13 @@ def _what(doc: Mapping[str, Any]) -> str:
     return f"{doc['cross']} (REPORTED, decides nothing)" if doc.get("end") else f"round {doc['round']}"
 
 
-def _report(rec: Mapping[str, Any], say: Callable[[str], None] = print) -> int:
-    say(f"[x72 cross] {_what(rec)}: {rec['outcome']}; {rec['n_cells_read']} cell(s) read"
+def _report(rec: Mapping[str, Any], say: Callable[[str], None] = print, *,
+            spec: Optional[LineageSpec] = None) -> int:
+    tag = F._spec(spec).tag
+    say(f"[{tag} cross] {_what(rec)}: {rec['outcome']}; {rec['n_cells_read']} cell(s) read"
         + "".join(f"\n  - {r}" for r in rec["inconclusive"]))
     if not rec.get("end"):
-        say(f"[x72 cross] next: {rec['decide']}")
+        say(f"[{tag} cross] next: {rec['decide']}")
     elif rec["read"]:
         lo, hi = rec["interval90_pp"]
         say(f"[x72 cross] D = {rec['delta_hat_pp']:+.2f} pp, 90 % interval [{lo:+.2f}, {hi:+.2f}] (X70's rect_stat, "
@@ -526,8 +569,9 @@ def _report(rec: Mapping[str, Any], say: Callable[[str], None] = print) -> int:
     return EXIT_INCONCLUSIVE if rec["inconclusive"] else EXIT_OK
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m main.x72.cross", description=__doc__.split("\n\n")[0])
+def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[LineageSpec] = None) -> int:
+    sp = F._spec(spec)
+    ap = argparse.ArgumentParser(prog=f"python -m {sp.module('cross')}", description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def common(p: argparse.ArgumentParser, planned: bool) -> None:
@@ -535,9 +579,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         p.add_argument("--ledger-root", default=None, help="default: the run archive's _ledger")
         if planned:
             p.add_argument("--round", type=int, required=True, help="the round; with --end, the READ round")
-            p.add_argument("--end", choices=sorted(ENDS), default=None,
-                           help="§9's REPORTED end cross: the read finals against the banked swap / C0 finals")
-            p.add_argument("--archive-root", default=None, help="default: <gen3ai archive>/x72_swap_plateau/finals")
+            if sp.end_crosses:
+                p.add_argument("--end", choices=sorted(ENDS), default=None,
+                               help="§9's REPORTED end cross: the read finals against the banked swap / C0 finals")
+            p.add_argument("--archive-root", default=None,
+                           help=f"default: <gen3ai archive>/{sp.archive_subdir}/finals")
             p.add_argument("--models-dir", default=None, help="default: the run archive (models/)")
             p.add_argument("--rehearsal-pairs", type=int, default=None, help="a tool-path rehearsal, never a look")
 
@@ -556,24 +602,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     def opt(name: str) -> Optional[Path]:
         return Path(getattr(a, name)) if getattr(a, name, None) else None
 
+    end = getattr(a, "end", None)
     try:
         if a.cmd == "drive":
             return drive(a.round, Path(a.pin_dir), work, a.device, ledger_root=opt("ledger_root"),
                          archive_root=opt("archive_root"), models_dir=opt("models_dir"),
-                         rehearsal_pairs=a.rehearsal_pairs, end=a.end)
+                         rehearsal_pairs=a.rehearsal_pairs, end=end, spec=sp)
         if a.cmd == "plan":
-            cells, shas = _plan(a.end, a.round, opt("archive_root"), opt("models_dir"), a.rehearsal_pairs)
+            cells, shas = _plan(end, a.round, opt("archive_root"), opt("models_dir"), a.rehearsal_pairs, spec=sp)
             write_plan(work, cells, shas)
             print(f"{len(cells)} cells planned in {work}"
                   + (f": {shas['cross']} IS {shas['reuses']} (request {shas['request']}); nothing to play"
-                     if shas.get("reuses") else f" x {shas['pairs']} pairs: {shas['cross']}" if a.end else ""))
+                     if shas.get("reuses") else f" x {shas['pairs']} pairs: {shas['cross']}" if end else ""))
             return EXIT_OK
         root = _ledger_root(opt("ledger_root"))
         if a.cmd == "venue-check":
-            venue_check(_shas(work), a.device, root)
+            venue_check(_shas(work, spec=sp), a.device, root)
             print(f"venue OK: nothing recorded for this request off '{a.device}'")
             return EXIT_OK
-        return _report(read(work, root))
+        return _report(read(work, root, spec=sp), spec=sp)
     except CrossRefused as exc:
         print(f"REFUSED (exit {exc.code}): {exc}", file=sys.stderr)
         return exc.code
