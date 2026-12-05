@@ -22,13 +22,15 @@ diag_bf16_canary.sh — the bf16 canary FATAL on trained weights: the GPU diagno
 
 USAGE
     GEN3AI_GPU_LEASE_TOKEN=<token> scripts/ops/diag_bf16_canary.sh RUN [--out DIR] [--ckpts LIST] [--budget-min 14]
-                                   [--timeout-s 1200] [--mem-gb 16] [--cpus LIST]
+                                   [--watch PREFIX ...] [--timeout-s 1200] [--mem-gb 16] [--cpus LIST]
     scripts/ops/diag_bf16_canary.sh RUN --plan       # print the command; touches nothing
 
     RUN       the run NAME under models/ (rb_toy_ent_s4001) or a run directory
     --ckpts   comma list for `main.ops.diag_bf16_canary gpu --ckpts` (default: fatal,72M,70M,66M,60M,45M,30M,15M —
               the FIRST builds the learners; `fatal` = final_model_canary_fatal.zip, the canary's own weights)
     --budget-min  stop STARTING checkpoints after this many minutes (default 14); the hard wall is --timeout-s
+    --watch   a parameter-name prefix the per-parameter reads cover (repeatable; default pointer_head.), e.g.
+              features_extractor.history_events.denial_emb. — forwarded as `--watch PREFIX`
 
 OUTPUT (DIR, default ~/.cache/gen3ai/diag_bf16_canary/<sha>):
     gpu_<label>.json per checkpoint (written as each finishes: a cut-off window keeps its head), gpu_meta.json,
@@ -47,12 +49,14 @@ fi
 case "$1" in -h|--help) usage; exit 0 ;; esac
 RUN_ARG="$1"; shift
 OUT="" CKPTS="" BUDGET=14 TIMEOUT_S=1200 MEM_GB=16 CPUS="" PLAN=0
+WATCH=()
 while [ $# -gt 0 ]; do
     case "$1" in
         -h|--help) usage; exit 0 ;;
         --out) OUT="$2"; shift 2 ;;
         --ckpts) CKPTS="$2"; shift 2 ;;
         --budget-min) BUDGET="$2"; shift 2 ;;
+        --watch) WATCH+=(--watch "$2"); shift 2 ;;
         --timeout-s) TIMEOUT_S="$2"; shift 2 ;;
         --mem-gb) MEM_GB="$2"; shift 2 ;;
         --cpus) CPUS="$2"; shift 2 ;;
@@ -73,7 +77,7 @@ CK=()
 [ -n "$CKPTS" ] && CK=(--ckpts "$CKPTS")
 CMD=("$ROOT/scripts/ops/gpu_lock.sh" "$ROOT/scripts/ops/mem_cap.sh" --name diag-bf16-canary "$MEM_GB"
      timeout "$TIMEOUT_S" "${PIN[@]}" "$PY" -m main.ops.diag_bf16_canary gpu --run "$RUN_DIR" --out "$OUT"
-     --budget-min "$BUDGET" "${CK[@]}")
+     --budget-min "$BUDGET" "${CK[@]}" "${WATCH[@]}")
 
 if [ "$PLAN" = 1 ]; then
     printf 'cd %s && GEN3AI_TEST_ALLOW_GPU=1 PYTHONPATH=%s/src \\\n    ' "$ROOT" "$ROOT"

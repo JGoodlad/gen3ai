@@ -610,7 +610,8 @@ static flags (`MicroStatic`, resolved by `TrainSetup._micro_static`) and guards 
 at startup from the resolved config (`compile_regions.install` records `R1Declaration`) and held to that declaration every
 update: `check_r1_declared(model, st)` runs at every compiled `train()` and raises a typed `CompileSentinelError`
 (`FATAL_CONFIG`) naming the field or key that moved. R1 takes NO per-update tensor dict: every value it multiplies by is a
-static flag or coefficient. The gate, the prewarm and the canary build R1's arguments through the same `_r1_static`.
+static flag or coefficient. The gate, the prewarm and the canary build R1's arguments through the same `_r1_static`, and
+read them back only through `agents.model.r1_args` (a magnet column follows the static: never `args[-1]`).
 **A new R1 lever is declared in that static, never by relaxing the lock.** The lever inventory of `r1_declared_levers_test`
 is the production argv plus the fork mask (`--fork-fraction > 0`: the obs key `fork_pg_m`, present in the env's obs space at
 startup). The test (routine, CPU) builds the learner per inventory row, runs the real startup lifecycle and two real updates (0
@@ -714,17 +715,17 @@ their PPO ratio spreads over 0.002 ... 6.9. A row whose ratio sits within roundi
   rows carry its gradient).
 - **It reaches the production surface**: a row sat within 0.01 of its switching boundary at 2 of 10 end-state states, and a
   flip's SIZE scales with the row's |A| x ratio. The startup gate is SINGLE-SHOT (no confirmation step), so a boundary row at a
-  6-hourly restart ends the run there. The old confirmation could not catch it: slice 1 is a SUBSET of slice 0.
+  6-hourly restart ends the run there.
 - **Diagnosis**: (iv) the FIXTURE was CONFIRMED by the GPU read; "the yardstick is unusually small" is the same bimodality; bf16
   numerics in the compiled graph is unlikely by construction (the heads, the masked log-softmax and the losses run outside the
-  bf16 region); a real Inductor miscompile would be deterministic and read in the no-flip mode too. Rejected: fp32 for the
-  pointer head (MOOT, already fp32), `emulate_precision_casts` (eager flips too), recalibrating the bar (a bimodal statistic has
-  no bar with teeth), an fp32 trunk (a stopgap, `train_ms` +29 %), an eager learner (removes the canary's subject, not the defect).
+  bf16 region); a real Inductor miscompile would be deterministic and read in the no-flip mode too. Rejected: recalibrating the bar
+  (a bimodal statistic has no bar with teeth) and the stopgaps (an fp32 trunk, `train_ms` +29 %; an eager learner).
 - **The diagnostic**: `scripts/ops/diag_bf16_canary.sh <run>`, run by the lease holder (`--plan` prints the command; module
   `src/main/ops/diag_bf16_canary.py`; CPU reads: `python -m main.ops.diag_bf16_canary cpu --run <run> --ckpts … --out D`). It
   reads the run's own checkpoints on the canary's own rows through the arms E32 / Ebf / Cbf / C32 / Cbf_emul / Cbf_aot /
   Cbf_pheager, tells a backward that disagrees with its own forward from a forward whose logits moved, and writes
-  `gpu_<label>.json` per checkpoint plus `VERDICT.md` under `~/.cache/gen3ai/diag_bf16_canary/<sha>/`.
+  `gpu_<label>.json` per checkpoint plus `VERDICT.md` under `~/.cache/gen3ai/diag_bf16_canary/<sha>/`. `--watch PREFIX`
+  (repeatable; default `pointer_head.`) picks what its per-parameter reads cover.
 
 **THE FIX (T36, `gen3_r1_clip_margin_v1`).** Standing rule 8 (exclude inputs within a rounding error of a decision boundary
 rather than tolerate them by chance) applied to the gate's own fixture, in `compile_regions` / `compile_canary`, for the STARTUP

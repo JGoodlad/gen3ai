@@ -15,9 +15,10 @@ through the run's own `MicroStatic`, on the run's own checkpoints, built at THIS
 * ARMS (`ARMS`): E32 eager fp32 (the canary's REFERENCE), Ebf eager bf16 (its yardstick), and on CUDA Cbf compiled bf16
   (the production `compile_regions.install`), C32 compiled fp32 (a second learner at fp32), Cbf_emul compiled bf16 with
   Inductor's `emulate_precision_casts`, Cbf_aot compiled bf16 through `aot_eager` (dynamo + AOTAutograd, eager kernels).
-* PER-PARAMETER DISTANCES between every pair of arms over the pointer head (`pairwise`), the canary's own statistic
-  replayed (`canary_stat`: d(Cbf, E32) / max(d(Ebf, E32), floor) over every judged parameter) and its verdict through
-  `compile_regions._r1_verdict_bf16` itself.
+* PER-PARAMETER DISTANCES between every pair of arms over the WATCHED parameters (`pairwise`; `--watch PREFIX`,
+  repeatable, default the pointer head), the canary's own statistic replayed (`canary_stat`: d(Cbf, E32) /
+  max(d(Ebf, E32), floor) over every judged parameter, every watched one recorded) and its verdict through
+  `compile_regions._r1_verdict_bf16` itself. The null and the flip attribution read the watched parameters too.
 * THE FORWARD vs THE BACKWARD (`implied_dz` / `implied_read`). Every arm returns its masked log-probs, so the gradient
   of the PPO + entropy loss with respect to the logits it IMPLIES is computable from its own forward; pushed through the
   eager fp32 pointer head it must reproduce the arm's pointer-head gradient up to activation rounding. A backward that
@@ -76,8 +77,19 @@ BATCH = 2048
 #: rows tiled, so a CPU read at 64 sees every row once: the clip decisions and the margins are EXACT, the gradient
 #: differs only by the advantage normalisation's Bessel factor (std over 64 vs over 2,048 tiled rows, 0.8 %)
 RUN_BATCH = BATCH
-#: the parameter family the FATAL named
-WATCH = "pointer_head."
+#: the pointer head's parameter-name prefix (the policy's `pointer_head` module): the implied-gradient reads' family
+HEAD = "pointer_head."
+#: the parameter family the FATAL named: `--watch`'s default
+WATCH = HEAD
+#: the WATCHED parameter prefixes (`--watch PREFIX`, repeatable; set by `run_mode`): the pairwise table, the canary's
+#: and the fp32 rule's watch records, the dithered null, the per-seed raw record and the flip attribution read every
+#: parameter named ``<prefix>*``. A prefix that names no parameter of the learner is refused.
+WATCH_PREFIXES: Tuple[str, ...] = (WATCH,)
+
+
+def watched(name: str, prefixes: Optional[Sequence[str]] = None) -> bool:
+    """``name`` is under one of ``prefixes`` (default: the process's `WATCH_PREFIXES`)."""
+    return name.startswith(tuple(WATCH_PREFIXES if prefixes is None else prefixes))
 #: the dither's relative sigma: half a bf16 ulp (2^-8 relative spacing)
 DITHER_REL = 2.0 ** -9
 FATAL_ZIP = "final_model_canary_fatal.zip"
@@ -221,6 +233,19 @@ def param_table(model: Any) -> Tuple[List[str], List[int]]:
     return [n for n, _ in named], [int(p.numel()) for _, p in named]
 
 
+def _static(call_args: Tuple[Any, ...]) -> Any:
+    """R1's static from an `_r1_args` tuple, by `agents.model.r1_args`' accessor: never ``call_args[-1]``, which on a
+    magnet run (`--magnet-kl-coef` > 0) is the magnet column."""
+    from agents.model.r1_args import r1_static_of
+    return r1_static_of(call_args)
+
+
+def _magnet(call_args: Tuple[Any, ...]) -> Optional[torch.Tensor]:
+    """R1's magnet column from an `_r1_args` tuple (None with the magnet off), by `agents.model.r1_args`."""
+    from agents.model.r1_args import r1_magnet_of
+    return r1_magnet_of(call_args)
+
+
 def run_arm(model: Any, fn: Callable[..., Any], call_args: Tuple[Any, ...], *, fp32_trunk: bool) -> ArmOut:
     """One R1 call + backward (as `compile_regions._r1_arm`), keeping the forward's outputs. ``fp32_trunk``: run under
     `fp32_scope` (the reference arm; NEVER with a compiled ``fn``, which traced the bf16 classes)."""
@@ -253,16 +278,16 @@ def rel_l2(a: torch.Tensor, b: torch.Tensor) -> float:
 
 
 def pairwise(arms: Dict[str, ArmOut], names: Sequence[str], sizes: Sequence[int],
-             prefix: str = WATCH) -> Dict[str, Dict[str, float]]:
-    """``{"X|Y": {param: d(X, Y) = ||X_p - Y_p|| / ||Y_p||}}`` over every ordered pair (X != Y) and every parameter
-    named ``prefix*``, plus ``"_global"`` (the whole flat gradient)."""
+             prefixes: Optional[Sequence[str]] = None) -> Dict[str, Dict[str, float]]:
+    """``{"X|Y": {param: d(X, Y) = ||X_p - Y_p|| / ||Y_p||}}`` over every ordered pair (X != Y) and every WATCHED
+    parameter (`watched`), plus ``"_global"`` (the whole flat gradient)."""
     sp = {k: split(v.grad, names, sizes) for k, v in arms.items()}
     out: Dict[str, Dict[str, float]] = {}
     for x in arms:
         for y in arms:
             if x == y:
                 continue
-            row = {n: rel_l2(sp[x][n], sp[y][n]) for n in names if n.startswith(prefix)}
+            row = {n: rel_l2(sp[x][n], sp[y][n]) for n in names if watched(n, prefixes)}
             row["_global"] = rel_l2(arms[x].grad, arms[y].grad)
             out[f"{x}|{y}"] = row
     return out
@@ -272,7 +297,9 @@ def canary_stat(comp: ArmOut, eager: ArmOut, ref: ArmOut, names: Sequence[str], 
                 regime: str) -> Dict[str, Any]:
     """THE CANARY'S PER-PARAMETER STATISTIC, exactly as `compile_regions._r1_verdict_bf16` computes it (the same
     judged set, floor and K; unmoved-parameter bar overrides are not modelled — none is on the pointer head):
-    ``{"k", "worst": [...top 8 by ratio], "watch": {param: {...}}, "over_k": [names]}``."""
+    ``{"k", "worst": [...top 8 by ratio], "watch": {param: {...}}, "watch_unjudged": {param: {...}}, "over_k":
+    [names]}``. ``watch`` holds EVERY watched parameter the rule judges, ``watch_unjudged`` every watched one it does
+    not (below the per-parameter floor of the reference: the raw distances, no ratio — the rule never reads them)."""
     from agents.model import compile_regions as cr
     from agents.model import compile_trainer as ct
     from agents.model.compile_gate_probe import per_param_grad_errors
@@ -285,8 +312,12 @@ def canary_stat(comp: ArmOut, eager: ArmOut, ref: ArmOut, names: Sequence[str], 
         de = err_e[i]
         rows.append({"param": names[i], "compiled": dc, "eager": de, "floor": floor, "ratio": dc / max(de, floor)})
     rows.sort(key=lambda r: -r["ratio"])
+    judged = {r["param"] for r in rows}
+    sc, se, sr = (split(a.grad, names, sizes) for a in (comp, eager, ref))
     return {"k": k, "floor": floor, "judged": len(rows), "worst": rows[:8],
-            "watch": {r["param"]: r for r in rows if r["param"].startswith(WATCH)},
+            "watch": {r["param"]: r for r in rows if watched(r["param"])},
+            "watch_unjudged": {n: {"compiled": rel_l2(sc[n], sr[n]), "eager": rel_l2(se[n], sr[n])}
+                               for n in names if watched(n) and n not in judged},
             "over_k": [r["param"] for r in rows if not r["ratio"] <= k]}
 
 
@@ -320,14 +351,20 @@ def ppo_active(arm: ArmOut, old_log_prob: torch.Tensor, st: Any) -> torch.Tensor
 
 
 def implied_dz(arm: ArmOut, actions: torch.Tensor, old_log_prob: torch.Tensor, masks: torch.Tensor,
-               st: Any, active: Optional[torch.Tensor] = None) -> torch.Tensor:
-    """dL/dz [B, 11] (float64) — the gradient of R1's POLICY + ENTROPY terms with respect to the pointer head's
-    logits, IMPLIED by the arm's own forward (its masked log-probs, its normalised advantages): the PPO clipped
-    surrogate (`micro_step`: -mean(min(A rho, A clip(rho))), rho = exp(log pi - old)) and -ent_coef * mean(H). Only
+               st: Any, active: Optional[torch.Tensor] = None,
+               magnet_logp: Optional[torch.Tensor] = None) -> torch.Tensor:
+    """dL/dz [B, 11] (float64) — the gradient of R1's POLICY + ENTROPY (+ MAGNET) terms with respect to the pointer
+    head's logits, IMPLIED by the arm's own forward (its masked log-probs, its normalised advantages): the PPO clipped
+    surrogate (`micro_step`: -mean(min(A rho, A clip(rho))), rho = exp(log pi - old)), -ent_coef * mean(H) and, on a
+    magnet run (`st.magnet_coef` > 0; ``magnet_logp`` = R1's magnet column, `r1_args.r1_magnet_of`),
+    beta * mean(KL(pi || pi_mag)) over the legal actions, whose logit gradient is p (log p - log pi_mag - KL). Only
     those terms reach the pointer head (the critic and the win-prob head read the value features). ``active``: hold
     the clip branch to another arm's decisions (`ppo_active`) — the FROZEN-BRANCH read."""
     if st.fork_pg_mask:
         raise DiagError("the fork policy mask is on: the implied-gradient formula does not model it")
+    beta = float(getattr(st, "magnet_coef", 0.0))
+    if beta > 0.0 and magnet_logp is None:
+        raise DiagError("magnet_coef > 0 and no magnet column: the implied gradient would omit the magnet term")
     legal = masks.bool().cpu()
     logp = arm.logp.double()
     p = torch.where(legal, logp.exp(), torch.zeros_like(logp))
@@ -341,6 +378,11 @@ def implied_dz(arm: ArmOut, actions: torch.Tensor, old_log_prob: torch.Tensor, m
     coef = -(a_n * rho * active.double()) / b * float(st.policy_grad_coef)
     onehot = torch.nn.functional.one_hot(actions.long().reshape(-1).cpu(), logp.shape[-1]).double()
     dz = coef[:, None] * (onehot - p) + (float(st.ent_coef) / b) * p * (lp + h[:, None])
+    if beta > 0.0:
+        assert magnet_logp is not None
+        diff = lp - torch.where(legal, magnet_logp.detach().double().cpu(), torch.zeros_like(lp))
+        kl = (p * diff).sum(-1)
+        dz = dz + (beta / b) * p * (diff - kl[:, None])
     return torch.where(legal, dz, torch.zeros_like(dz))
 
 
@@ -357,10 +399,6 @@ def head_inputs(model: Any, obs: Dict[str, torch.Tensor], *, fp32_trunk: bool) -
     return tuple(t.detach() for t in (lat, tok, valid, team, mcells, scells))
 
 
-def head_names(model: Any) -> List[str]:
-    return [WATCH + n for n, _ in model.policy.pointer_head.named_parameters()]
-
-
 def head_grads(model: Any, inputs: Tuple[torch.Tensor, ...], dzs: Sequence[torch.Tensor]) -> List[Dict[str, torch.Tensor]]:
     """The pointer head's parameter gradient for each injected logit gradient in ``dzs`` (one fp32 forward of the head
     on ``inputs``, one `autograd.grad` per dz): ``[{param: grad}]``."""
@@ -373,7 +411,7 @@ def head_grads(model: Any, inputs: Tuple[torch.Tensor, ...], dzs: Sequence[torch
         for i, dz in enumerate(dzs):
             gs = torch.autograd.grad(logits, params, grad_outputs=dz.to(logits.dtype).to(logits.device),
                                      retain_graph=i + 1 < len(dzs), allow_unused=True)
-            out.append({WATCH + n: (g if g is not None else torch.zeros_like(p)).detach().double().cpu()
+            out.append({HEAD + n: (g if g is not None else torch.zeros_like(p)).detach().double().cpu()
                         for (n, p), g in zip(named, gs)})
     return out
 
@@ -386,13 +424,13 @@ def implied_read(model: Any, arms: Dict[str, ArmOut], call_args: Tuple[Any, ...]
     * ``vs_ref``: d(G(dz_X), G(dz_E32)) — how far X's FORWARD alone moves the head's gradient;
     * ``dz_vs_ref``: ||dz_X - dz_E32|| / ||dz_E32|| (the logit-gradient difference itself).
     ``validity``: d(G(dz_E32), grad_E32) — the formula's own check (must be ~1e-6; above 1e-3 the read is INVALID)."""
-    st = call_args[-1]
+    st, mag = _static(call_args), _magnet(call_args)
     obs, actions, masks, old = call_args[1], call_args[2], call_args[3], call_args[4]
     inputs = head_inputs(model, obs, fp32_trunk=True)
     order = list(arms)
     act_ref = ppo_active(arms["E32"], old, st)
-    dzs = [implied_dz(arms[k], actions, old, masks, st) for k in order]
-    dzf = [implied_dz(arms[k], actions, old, masks, st, active=act_ref) for k in order]
+    dzs = [implied_dz(arms[k], actions, old, masks, st, magnet_logp=mag) for k in order]
+    dzf = [implied_dz(arms[k], actions, old, masks, st, active=act_ref, magnet_logp=mag) for k in order]
     allg = head_grads(model, inputs, dzs + dzf)
     gs = dict(zip(order, allg[:len(order)]))
     gf = dict(zip(order, allg[len(order):]))
@@ -455,15 +493,15 @@ def row_decomposition(model: Any, arms: Dict[str, ArmOut], call_args: Tuple[Any,
     """The pointer head's gradient (E32's implied one) split per FIXTURE ROW: per head parameter, kappa =
     sum_u |g_u| / |sum_u g_u| (pg + entropy, and the policy term alone), the top rows' shares with the row's facts,
     and for every other arm X the rows that carry its error: |G_u(dz_X) - G_u(dz_E32)| / |sum_u G_u(dz_E32)|."""
-    st = call_args[-1]
+    st, mag = _static(call_args), _magnet(call_args)
     obs, actions, masks, old = call_args[1], call_args[2], call_args[3], call_args[4]
     groups = _row_groups(int(actions.shape[0]), slice_, n_fixture)
     inputs = head_inputs(model, obs, fp32_trunk=True)
-    st_pg = st._replace(ent_coef=0.0)
-    dz_ref = implied_dz(arms["E32"], actions, old, masks, st)
+    st_pg = st._replace(ent_coef=0.0, magnet_coef=0.0)
+    dz_ref = implied_dz(arms["E32"], actions, old, masks, st, magnet_logp=mag)
     dz_pg = implied_dz(arms["E32"], actions, old, masks, st_pg)
     others = [k for k in arms if k != "E32"]
-    dz_x = {k: implied_dz(arms[k], actions, old, masks, st) for k in others}
+    dz_x = {k: implied_dz(arms[k], actions, old, masks, st, magnet_logp=mag) for k in others}
     us = sorted(groups)
     dzs: List[torch.Tensor] = []
     for u in us:
@@ -569,7 +607,7 @@ def relocated_read(ctx: "Context", slice_: int, arms: Dict[str, ArmOut], call_ar
                    regime: str) -> Tuple[Dict[str, Any], Dict[str, ArmOut]]:
     """Every arm again on the RELOCATED batch: the canary's statistic and verdict, the branch flips (expected 0) and
     the watched parameters' distances — the T36 fix (production's relocation), validated on the same weights."""
-    st = call_args[-1]
+    st = _static(call_args)
     new_old, info = relocate_old_log_prob(arms["E32"], call_args[4], st)
     arms_r, args_r = ctx.run_arms(slice_, old_override=new_old)
     act = ppo_active(arms_r["E32"], args_r[4], st)
@@ -628,8 +666,9 @@ def activation_stats(model: Any, obs: Dict[str, torch.Tensor], masks: torch.Tens
 
 
 def weight_norms(model: Any) -> Dict[str, Dict[str, float]]:
-    return {WATCH + n: {"norm": float(p.detach().double().norm()), "max_abs": float(p.detach().abs().max())}
-            for n, p in model.policy.pointer_head.named_parameters()}
+    """Every WATCHED parameter's weight norm and largest magnitude."""
+    return {n: {"norm": float(p.detach().double().norm()), "max_abs": float(p.detach().abs().max())}
+            for n, p in model.policy.named_parameters() if watched(n)}
 
 
 # ------------------------------------------------------------------------------------------------- the null
@@ -815,7 +854,7 @@ def read_checkpoint(ctx: Context, label: str, zip_path: Path, *, dither_n: int, 
     st: Any = None
     for sl in slices:
         arms, call_args = ctx.run_arms(sl)
-        st = call_args[-1]
+        st = _static(call_args)
         grp = sorted(_row_groups(RUN_BATCH, sl, nfx).items())
         uniq = [int(torch.nonzero(m)[0]) for _, m in grp]
         fx_rows = [int(u) for u, _ in grp]
@@ -882,9 +921,11 @@ def _fp32_rule(c32: ArmOut, e32: ArmOut, names: Sequence[str], sizes: Sequence[i
     worst = sorted(((v, names[i]) for i, v in err.items()), reverse=True)[:8]
     a, b = c32.grad.double(), e32.grad.double()
     cos = float((a * b).sum() / (a.norm() * b.norm()))
+    s32, e32s = split(c32.grad, names, sizes), split(e32.grad, names, sizes)
     return {"bar": bar, "cosine": cos, "loss_rel": abs(c32.loss - e32.loss) / max(1.0, abs(e32.loss)),
             "worst": [{"param": n, "rel": v} for v, n in worst], "over_bar": [n for v, n in worst if not v <= bar],
-            "watch": {names[i]: v for i, v in err.items() if names[i].startswith(WATCH)}}
+            "watch": {names[i]: v for i, v in err.items() if watched(names[i])},
+            "watch_unjudged": {n: rel_l2(s32[n], e32s[n]) for i, n in enumerate(names) if watched(n) and i not in err}}
 
 
 def _canary_replay(model: Any, slice_: int) -> Dict[str, str]:
@@ -901,7 +942,7 @@ def _canary_replay(model: Any, slice_: int) -> Dict[str, str]:
 
 def _headline(srec: Dict[str, Any]) -> str:
     pw = srec["pairwise"]
-    n = WATCH + "move_proj.weight"
+    n = HEAD + "move_proj.weight"
     parts = []
     for pair in ("Ebf|E32", "Cbf|E32", "Cbf|Ebf", "C32|E32", "Cbf_emul|Ebf", "Cbf_aot|Ebf", "Cbf_pheager|Ebf"):
         if pair in pw:
@@ -912,9 +953,10 @@ def _headline(srec: Dict[str, Any]) -> str:
 
 
 def _dither(ctx: Context, n: int, regime: str) -> Dict[str, Any]:
-    """The dithered null on slice 0: per seed, every arm's head error vs that seed's own E32, the number of PPO
-    clip-branch FLIPS against E32 (batch rows), and the error with the branch HELD to E32's decisions (the implied
-    gradient through the eager fp32 head) — so a bimodal error is attributed, or not, to the clip boundary."""
+    """The dithered null on slice 0: per seed, every arm's error on every WATCHED parameter vs that seed's own E32, the
+    number of PPO clip-branch FLIPS against E32 (batch rows), and — for the watched POINTER-HEAD parameters — the error
+    with the branch HELD to E32's decisions (the implied gradient through the eager fp32 head), so a bimodal error is
+    attributed, or not, to the clip boundary."""
     from agents.model import compile_regions as cr
     per_seed: List[Dict[str, Dict[str, float]]] = []
     per_seed_r: List[Dict[str, Dict[str, float]]] = []
@@ -922,13 +964,13 @@ def _dither(ctx: Context, n: int, regime: str) -> Dict[str, Any]:
     for s in range(n):
         with dithered(ctx.models, seed=1 + s):
             arms, call_args = ctx.run_arms(0)
-            st = call_args[-1]
+            st, mag = _static(call_args), _magnet(call_args)
             obs, actions, masks, old = call_args[1], call_args[2], call_args[3], call_args[4]
             inputs = head_inputs(ctx.model, obs, fp32_trunk=True)
             act_ref = ppo_active(arms["E32"], old, st)
             order = list(arms)
             gf = dict(zip(order, head_grads(ctx.model, inputs, [
-                implied_dz(arms[a], actions, old, masks, st, active=act_ref) for a in order])))
+                implied_dz(arms[a], actions, old, masks, st, active=act_ref, magnet_logp=mag) for a in order])))
             _, arms_r = relocated_read(ctx, 0, arms, call_args, regime)
         sp = {k: split(v.grad, ctx.names, ctx.sizes) for k, v in arms.items()}
         spr = {k: split(v.grad, ctx.names, ctx.sizes) for k, v in arms_r.items()}
@@ -936,12 +978,12 @@ def _dither(ctx: Context, n: int, regime: str) -> Dict[str, Any]:
         # parameter below it (the struggle score, ~1e-9 of the largest gradient) reads pure rounding as a ratio
         jd, jdr = judged_params(arms["E32"], ctx.names, ctx.sizes), judged_params(arms_r["E32"], ctx.names, ctx.sizes)
         per_seed.append({a: {nm: rel_l2(sp[a][nm], sp["E32"][nm]) for nm in sp[a]
-                             if nm.startswith(WATCH) and nm in jd} for a in arms if a != "E32"})
+                             if watched(nm) and nm in jd} for a in arms if a != "E32"})
         per_seed_r.append({a: {nm: rel_l2(spr[a][nm], spr["E32"][nm]) for nm in spr[a]
-                               if nm.startswith(WATCH) and nm in jdr} for a in arms_r if a != "E32"})
+                               if watched(nm) and nm in jdr} for a in arms_r if a != "E32"})
         raw.append({a: {"flips": int((ppo_active(arms[a], old, st) != act_ref).sum()),
-                        "err": {nm: rel_l2(sp[a][nm], sp["E32"][nm]) for nm in _RAW_PARAMS},
-                        "err_frozen_branch": {nm: rel_l2(gf[a][nm], gf["E32"][nm]) for nm in _RAW_PARAMS}}
+                        "err": {nm: rel_l2(sp[a][nm], sp["E32"][nm]) for nm in ctx.names if watched(nm)},
+                        "err_frozen_branch": {nm: rel_l2(gf[a][nm], gf["E32"][nm]) for nm in gf[a] if watched(nm)}}
                     for a in arms if a != "E32"})
     k = float(cr.BF16_ENVELOPE_K["param"]) if cr.BF16_ENVELOPE_K else float("nan")
     out = null_summary(per_seed, k, float(cr.R1_PARAM_BAR[regime]))
@@ -951,25 +993,24 @@ def _dither(ctx: Context, n: int, regime: str) -> Dict[str, Any]:
     return out
 
 
-#: the per-seed raw record's parameters (the three the FATAL named)
-_RAW_PARAMS = (WATCH + "move_proj.weight", WATCH + "move_proj.bias", WATCH + "move_score.weight")
-
-
-def flip_attribution(raw: List[Dict[str, Any]], param: str = WATCH + "move_proj.weight") -> Dict[str, Any]:
-    """Per arm: the head error's median over the seeds WITH a clip-branch flip vs WITHOUT, and the frozen-branch
-    error's maximum — if the flips carry the bad mode, the with-flip median is large and the frozen-branch error
-    stays in the good mode for every seed."""
-    out: Dict[str, Any] = {}
+def flip_attribution(raw: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """Per arm and per watched parameter (every one the per-seed raw record carries): the error's median over the
+    seeds WITH a clip-branch flip vs WITHOUT, and the frozen-branch error's maximum (None off the pointer head: the
+    frozen-branch read pushes the implied logit gradient through the head alone) — if the flips carry the bad mode,
+    the with-flip median is large and the frozen-branch error stays in the good mode for every seed."""
+    out: Dict[str, Dict[str, Any]] = {}
     arms = list(raw[0]) if raw else []
     for a in arms:
-        w = [r[a]["err"][param] for r in raw if r[a]["flips"] > 0]
-        wo = [r[a]["err"][param] for r in raw if r[a]["flips"] == 0]
-        fr = [r[a]["err_frozen_branch"][param] for r in raw]
-        out[a] = {"seeds_with_flip": len(w), "seeds_without": len(wo),
-                  "median_err_with_flip": float(np.median(w)) if w else None,
-                  "median_err_without": float(np.median(wo)) if wo else None,
-                  "max_err_frozen_branch": float(max(fr)) if fr else None,
-                  "max_err_without_flip": float(max(wo)) if wo else None}
+        out[a] = {}
+        for param in sorted({p for r in raw for p in r[a]["err"]}):
+            w = [r[a]["err"][param] for r in raw if r[a]["flips"] > 0 and param in r[a]["err"]]
+            wo = [r[a]["err"][param] for r in raw if r[a]["flips"] == 0 and param in r[a]["err"]]
+            fr = [r[a]["err_frozen_branch"][param] for r in raw if param in r[a]["err_frozen_branch"]]
+            out[a][param] = {"seeds_with_flip": len(w), "seeds_without": len(wo),
+                             "median_err_with_flip": float(np.median(w)) if w else None,
+                             "median_err_without": float(np.median(wo)) if wo else None,
+                             "max_err_frozen_branch": float(max(fr)) if fr else None,
+                             "max_err_without_flip": float(max(wo)) if wo else None}
     return out
 
 
@@ -990,7 +1031,7 @@ def render_verdict(out_dir: Path) -> str:
                 r = json.loads(p.read_text())
                 if isinstance(r, dict) and "slices" in r:
                     recs[p.stem] = r
-    n = WATCH + "move_proj.weight"
+    n = HEAD + "move_proj.weight"
 
     def g(d: Any, *ks: str) -> Any:
         for k in ks:
@@ -1085,8 +1126,9 @@ def select_buffer(run: Path, spec: str) -> Path:
 
 
 def run_mode(mode: str, a: argparse.Namespace) -> int:
-    global ALLOW_FP32_RUN, RUN_BATCH
+    global ALLOW_FP32_RUN, RUN_BATCH, WATCH_PREFIXES
     ALLOW_FP32_RUN = bool(getattr(a, "allow_fp32_run", False))
+    WATCH_PREFIXES = tuple(getattr(a, "watch", None) or (WATCH,))
     RUN_BATCH = int(getattr(a, "batch", None) or BATCH)
     if mode == "gpu" and RUN_BATCH != BATCH:
         raise DiagError(f"the gpu mode reads R1's declared signature, B = {BATCH} (got --batch {RUN_BATCH})")
@@ -1111,7 +1153,8 @@ def run_mode(mode: str, a: argparse.Namespace) -> int:
     t_start = time.perf_counter()
     ctx = Context(ckpts[0][1], "cuda" if mode == "gpu" else "cpu", arms, _say,
                   smoke_backend=getattr(a, "smoke_backend", None) or None)
-    meta = {"mode": mode, "run": str(run), "torch": torch.__version__, "cuda": torch.version.cuda,
+    check_watch(ctx.names)
+    meta = {"watch": list(WATCH_PREFIXES), "mode": mode, "run": str(run), "torch": torch.__version__, "cuda": torch.version.cuda,
             "device_name": torch.cuda.get_device_name(0) if mode == "gpu" else "cpu",
             "threads": torch.get_num_threads(), "batch": RUN_BATCH, "dither_rel": DITHER_REL,
             "commit": _commit(), "argv": sys.argv[1:], "started": time.time(), "buffer": str(buffer)}
@@ -1138,6 +1181,13 @@ def run_mode(mode: str, a: argparse.Namespace) -> int:
     (out / "VERDICT.md").write_text(render_verdict(out))
     _say(f"[diag] {mode}: {status}; done {done}, skipped {skipped}, not started {incomplete} -> {out}/VERDICT.md")
     return 0 if not incomplete else 3
+
+
+def check_watch(names: Sequence[str]) -> None:
+    """Refuse a `--watch` prefix that names no parameter of the learner (a typo would read as "nothing to see")."""
+    empty = [p for p in WATCH_PREFIXES if not any(n.startswith(p) for n in names)]
+    if empty:
+        raise DiagError(f"--watch {empty}: no parameter of the learner starts with it (e.g. {list(names)[:3]})")
 
 
 def _commit() -> str:
@@ -1173,6 +1223,10 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument("--allow-fp32-run", action="store_true",
                        help="judge an fp32-trained run's weights under the bf16 rule (as the production baseline's "
                             "gate read does)")
+        s.add_argument("--watch", action="append", default=None, metavar="PREFIX",
+                       help=f"a parameter-name prefix to read (repeatable; default {WATCH!r}): the pairwise table, the "
+                            "canary's and the fp32 rule's watch records, the null and the flip attribution cover every "
+                            "parameter under it (e.g. features_extractor.history_events.denial_emb.)")
         s.add_argument("--buffer", default="auto",
                        help="the K9 golden buffer whose rows every read judges: 'auto' = the run's PINNED rows when "
                             "src/agents/model/testdata/k9_golden_buffer_<run>_pin.npz exists, else the committed "

@@ -7,7 +7,11 @@ held to the code they model, on CPU:
   meaningful if this holds; and the per-row decomposition sums back to it (kappa >= 1);
 * the canary's statistic replayed (`canary_stat`) equals the rule's own numbers (`compile_regions.GradWatch`);
 * the dither restores the weights BIT-EXACTLY and applies the same noise to every learner;
-* the checkpoint resolution refuses rather than substitutes; the null's share above K; the verdict renders.
+* the checkpoint resolution refuses rather than substitutes; the null's share above K; the verdict renders;
+* R1's static is read by NAME from `_r1_args`' tuple (`agents.model.r1_args.r1_static_of`), never ``call_args[-1]``: on a
+  magnet run that is the magnet column (2026-12-05: the GPU read died after its compile), and the implied gradient
+  carries the magnet term;
+* `--watch PREFIX` picks the parameters the per-parameter reads cover, a non-pointer-head one included.
 """
 from __future__ import annotations
 
@@ -236,7 +240,7 @@ def test_the_per_row_decomposition_SUMS_BACK_to_the_heads_gradient(golden_arms):
             assert sum(r["share_of_abs"] for r in rec["top_rows"]) <= 1.0 + 1e-9
     # the decomposition's total is the implied gradient's: the sum over rows equals the head's E32 gradient
     inputs = D.head_inputs(model, call_args[1], fp32_trunk=True)
-    st = call_args[-1]
+    st = D._static(call_args)
     dz = D.implied_dz(arms["E32"], call_args[2], call_args[4], call_args[3], st)
     (g,) = D.head_grads(model, inputs, [dz])
     n = D.WATCH + "move_proj.weight"
@@ -262,3 +266,112 @@ def test_the_rows_judged_are_the_runs_PINNED_rows_when_committed(tmp_path, monke
     assert D.select_buffer(s4001, "golden") == golden
     with pytest.raises(D.DiagError, match="no such file"):
         D.select_buffer(s4001, str(tmp_path / "missing.npz"))
+
+
+# ------------------------------------------------------------------------- R1's static on a MAGNET run; --watch
+def _magnet_tuple(coef: float):
+    """An `_r1_args`-shaped tuple: nine arguments, the static at index 8 and, with the magnet on, its column last."""
+    from agents.training.instrumented_ppo.micro_step import MicroStatic
+    st = MicroStatic(*([None] * 2), clip_range=0.2, **{f: None for f in MicroStatic._fields[3:-1]}, magnet_coef=coef)
+    head = (object(), {}, torch.zeros(4), torch.ones(4, 11), torch.zeros(4), torch.zeros(4), torch.zeros(4),
+            torch.zeros(4), st)
+    return head + ((torch.zeros(4, 11),) if coef > 0 else ())
+
+
+def test_the_static_is_read_by_NAME_never_as_the_last_argument_on_a_MAGNET_run():
+    """On a magnet run (`--magnet-kl-coef` > 0) `_r1_args` ends with the magnet column, not the static: the tool's
+    accessor reaches the static (and the column) all the same, and a tuple whose static slot is anything else is
+    refused rather than read. Fails on revert to ``call_args[-1]`` (a Tensor has no ``clip_range``)."""
+    from agents.model import compile_trainer as ct
+    from agents.model import r1_args as RA
+    on, off = _magnet_tuple(0.05), _magnet_tuple(0.0)
+    assert len(on) == 10 and isinstance(on[-1], torch.Tensor)
+    assert D._static(on) is on[8] and float(D._static(on).clip_range) == 0.2
+    assert D._magnet(on) is on[9] and D._magnet(off) is None and D._static(off) is off[8]
+    with pytest.raises(ct.CompileTrainerError, match="not the MicroStatic"):
+        RA.r1_static_of(on[:8] + (on[9], on[8]))
+    with pytest.raises(ct.CompileTrainerError, match="magnet_coef"):
+        RA.r1_magnet_of(on[:9])                                  # the term with no column
+
+
+@pytest.mark.integration
+def test_the_tools_reads_RUN_on_a_MAGNET_learner_and_the_implied_gradient_carries_the_magnet_term():
+    """The K9 golden learner with the magnet ON (its `_r1_args` = ten arguments, the magnet column last): the implied
+    read, the per-row decomposition and the clip relocation reach R1's static through the tool's own code path, and
+    the implied logit gradient (PPO + entropy + beta KL(pi || pi_mag)) still reproduces the real micro-step's
+    pointer-head gradient — a formula without the magnet term reads INVALID here."""
+    from agents.model import compile_regions as cr
+    from agents.training import learner_golden as LG
+    from agents.training.instrumented_ppo.micro_step import micro_step
+    model = LG.build_learner(trunk_precision="fp32")
+    LG.load_buffer_into(model)
+    model.magnet_kl_coef = 0.5                                   # large: the term must matter to the validity check
+    model.policy.set_training_mode(True)
+    names, sizes = D.param_table(model)
+    call_args = cr._r1_args(model, cr.r1_batch(model, 64, 0))
+    assert len(call_args) == 10 and float(call_args[8].magnet_coef) == 0.5
+    arms = {"E32": D.run_arm(model, micro_step, call_args, fp32_trunk=True),
+            "Ebf": D.run_arm(model, micro_step, call_args, fp32_trunk=False)}
+    read = D.implied_read(model, arms, call_args, names, sizes)
+    assert read["validity"]["valid"] and read["validity"]["worst_self_E32"] < 1e-4, read["validity"]
+    rows = D.row_decomposition(model, arms, call_args, 0, 64)
+    assert rows["rows"] == 64
+    st = D._static(call_args)
+    _, info = D.relocate_old_log_prob(arms["E32"], call_args[4], st)
+    assert info["moved_batch_rows"] >= 0
+    # without the magnet term the same formula does NOT reproduce the gradient: the term is load-bearing here
+    no_mag = D.implied_dz(arms["E32"], call_args[2], call_args[4], call_args[3], st._replace(magnet_coef=0.0))
+    with_mag = D.implied_dz(arms["E32"], call_args[2], call_args[4], call_args[3], st, magnet_logp=call_args[9])
+    assert D.rel_l2(no_mag, with_mag) > 1e-2
+
+
+DENIAL = "features_extractor.history_events.denial_emb."
+
+
+def test_WATCH_selects_a_NON_pointer_head_parameter_in_every_per_parameter_read(monkeypatch):
+    """`--watch PREFIX` (here the live FATAL's `denial_emb`): the pairwise table, the canary statistic's and the fp32
+    rule's watch records (every watched parameter, judged or not, never only the top 8) and the flip attribution
+    cover it, and the pointer head drops out."""
+    monkeypatch.setattr(D, "WATCH_PREFIXES", (DENIAL,))
+    names = ["pointer_head.move_proj.weight", DENIAL + "weight", DENIAL + "bias", "trunk.w"]
+    sizes = [2, 2, 2, 2]
+    ref = _arm([1.0, 1.0, 1.0, 1.0, 1e-12, 1e-12, 1.0, 1.0])  # the denial bias sits under the per-parameter floor
+    eager = _arm([1.02, 1.0, 1.0, 1.01, 1e-12, 1e-12, 1.0, 1.0])
+    comp = _arm([1.5, 1.0, 1.6, 1.0, 1e-12, 1e-12, 1.0, 1.0])
+    pw = D.pairwise({"E32": ref, "Ebf": eager, "Cbf": comp}, names, sizes)
+    assert set(pw["Cbf|E32"]) == {DENIAL + "weight", DENIAL + "bias", "_global"}
+    cs = D.canary_stat(comp, eager, ref, names, sizes, "trained")
+    assert set(cs["watch"]) == {DENIAL + "weight"} and DENIAL + "weight" in cs["over_k"]
+    assert set(cs["watch_unjudged"]) == {DENIAL + "bias"}
+    fr = D._fp32_rule(comp, ref, names, sizes, "trained")
+    assert set(fr["watch"]) == {DENIAL + "weight"} and set(fr["watch_unjudged"]) == {DENIAL + "bias"}
+    raw = [{"Cbf": {"flips": f, "err": {DENIAL + "weight": e}, "err_frozen_branch": {}}}
+           for f, e in ((1, 0.5), (0, 0.01), (0, 0.02))]
+    fa = D.flip_attribution(raw)["Cbf"][DENIAL + "weight"]
+    assert fa["seeds_with_flip"] == 1 and fa["median_err_without"] == pytest.approx(0.015)
+    assert fa["max_err_frozen_branch"] is None
+
+
+def test_WATCH_is_threaded_from_the_CLI_and_a_prefix_naming_nothing_is_REFUSED(monkeypatch, tmp_path):
+    """`--watch` is repeatable and reaches `WATCH_PREFIXES` before the first read; the default is the pointer head;
+    a prefix no learner parameter starts with refuses (exit 2) instead of reading as "nothing to see"."""
+    seen = []
+    monkeypatch.setattr(D, "WATCH_PREFIXES", D.WATCH_PREFIXES)            # restored after the test
+    monkeypatch.setattr(D, "resolve_run", lambda spec: tmp_path)
+    monkeypatch.setattr(D, "select_buffer", lambda run, spec: tmp_path / "b.npz")
+    monkeypatch.setattr(D, "resolve_checkpoint", lambda run, s: ("x", tmp_path / "x.zip"))
+    monkeypatch.setattr(D, "Context", lambda *a, **k: SimpleNamespace(
+        names=["pointer_head.move_proj.weight", DENIAL + "weight"]))
+
+    def fake_read(ctx, label, zp, *, dither_n):
+        seen.append(D.WATCH_PREFIXES)
+        return {"seconds": 0.0}
+    monkeypatch.setattr(D, "read_checkpoint", fake_read)
+    monkeypatch.setattr(D, "render_verdict", lambda out: "")
+    base = ["cpu", "--ckpts", "x", "--out", str(tmp_path / "o")]
+    assert D.main(base + ["--watch", DENIAL, "--watch", "pointer_head.move_"]) == 0
+    assert seen[-1] == (DENIAL, "pointer_head.move_")
+    assert json.loads((tmp_path / "o" / "cpu_meta.json").read_text())["watch"] == [DENIAL, "pointer_head.move_"]
+    assert D.main(base + ["--force"]) == 0 and seen[-1] == (D.WATCH,)
+    assert D.main(base + ["--force", "--watch", "features_extractor.no_such."]) == 2
+    assert len(seen) == 2

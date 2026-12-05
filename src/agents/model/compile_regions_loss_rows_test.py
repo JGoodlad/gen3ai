@@ -24,6 +24,7 @@ import torch
 from agents.model import compile_control as cc
 from agents.model import compile_regions as cr
 from agents.model import compile_trainer as ct
+from agents.model import r1_args as RA
 from agents.model import trunk_precision as TP
 from agents.training.instrumented_ppo.micro_step import micro_step
 
@@ -67,7 +68,7 @@ def test_golden_row_loss_IS_the_loss_of_a_forward_on_the_golden_rows(learner, pr
     moved = int(fix.moved.sum())
     assert moved > 0, "precondition: the wide margin relocates rows"
     on_reloc, on_raw = _arm(learner, args), _arm(learner, raw_args)
-    got = cr.golden_row_loss(on_reloc, fix, args[-1])
+    got = cr.golden_row_loss(on_reloc, fix, RA.r1_static_of(args))
     want = float(on_raw["loss"])
     # precondition: the relocation moves the loss far more than the reconstruction's float rounding
     assert abs(float(on_reloc["loss"]) - want) > 1e-3, (float(on_reloc["loss"]), want)
@@ -138,9 +139,15 @@ def _case(delta_rows, rest=1.0, eager_extra=0.0, comp_extra=0.0):
         return {"loss": torch.tensor([_pg(lp, old, adv) + rest + extra]), "log_prob": lp.float(),
                 "grad": g * gscale, "grad_sizes": sizes}
     ref, eager, comp = arm(ref_lp, 0.0, 1.0), arm(e_lp, eager_extra, 1.001), arm(e_lp, eager_extra + comp_extra, 1.001)
-    st = type("St", (), {"policy_grad_coef": 1.0, "fork_pg_mask": False})()
-    gl = cr.golden_row_losses({"ref": ref, "eager": eager, "comp": comp}, fix, [(None, st)])
+    gl = cr.golden_row_losses({"ref": ref, "eager": eager, "comp": comp}, fix,
+                              [(None,) * RA.R1_STATIC_INDEX + (_static(policy_grad_coef=1.0, fork_pg_mask=False),)])
     return ref, eager, comp, (gl["ref"], gl["eager"], gl["comp"]), fix
+
+
+def _static(**given):
+    """A `MicroStatic` with ``given`` set and every other field None (the loss reconstruction reads only these)."""
+    from agents.training.instrumented_ppo.micro_step import MicroStatic
+    return MicroStatic(**{**{f: None for f in MicroStatic._fields}, **given})
 
 
 def _verdict(ref, eager, comp, losses):
@@ -188,3 +195,21 @@ def test_a_record_without_raw_rows_is_REFUSED_by_name():
     st = type("St", (), {"policy_grad_coef": 1.0, "fork_pg_mask": False})()
     with pytest.raises(ct.CompileTrainerError, match="no raw old log-probs"):
         cr.golden_row_loss(eager, fix._replace(raw_old_log_prob=None), st)
+
+
+def test_golden_row_losses_reads_the_static_by_NAME_on_a_MAGNET_run():
+    """On a magnet run R1's arguments END with the magnet column, not the static: `golden_row_losses` must read the
+    static (here its `policy_grad_coef` 0.5) through `r1_static_of`. Reading ``args[-1]`` took the column, whose
+    missing attributes defaulted SILENTLY (coef 1.0, no fork mask): a different golden-row loss, no error."""
+    st = _static(clip_range=0.2, policy_grad_coef=0.5, fork_pg_mask=False, magnet_coef=0.05)
+    n = 4
+    args = (None, {}, torch.zeros(n), torch.ones(n, 11), torch.zeros(n), torch.zeros(n), torch.zeros(n),
+            torch.zeros(n), st, torch.zeros(n, 11))
+    raw = torch.tensor([0.0, 0.3, -0.3, 0.1], dtype=torch.float64)
+    moved = torch.tensor([0.0, -0.5, 0.5, 0.1], dtype=torch.float64)
+    fix = cr.ClipRelocation(moved.float(), moved.ne(raw), torch.zeros(n, dtype=torch.float64),
+                            torch.tensor([1.0, 1.0, -1.0, -1.0], dtype=torch.float64), 0.2, 0.72, 1.0, "default", raw)
+    arm = {"loss": torch.tensor([2.0]), "log_prob": torch.zeros(n)}
+    got = cr.golden_row_losses({"x": arm}, fix, [args])["x"]
+    assert got == pytest.approx(cr.golden_row_loss(arm, fix, st), rel=1e-12)
+    assert got != pytest.approx(cr.golden_row_loss(arm, fix, st._replace(policy_grad_coef=1.0)), rel=1e-6)

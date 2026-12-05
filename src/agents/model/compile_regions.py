@@ -79,6 +79,7 @@ from agents.model import inductor_compile as _ic
 from agents.model import compile_trainer as ct
 from agents.model.compile_gate_probe import per_param_grad_errors
 from agents.model import region_calls as RC
+from agents.model.r1_args import R1_OLD_LOG_PROB_INDEX, r1_static_of
 from agents.training.lifecycle_decl import startup_builder
 
 
@@ -1438,8 +1439,8 @@ def _pg_weights(args_list: List[Tuple[Any, ...]]) -> Optional[torch.Tensor]:
 
 def golden_row_losses(arms: Dict[str, Dict[str, torch.Tensor]], fix: "ClipRelocation",
                       args_list: List[Tuple[Any, ...]]) -> Dict[str, float]:
-    """`golden_row_loss` for every arm (one rung's micro-batches ``args_list``, the static last in each)."""
-    st = args_list[0][-1]
+    """`golden_row_loss` for every arm (one rung's micro-batches ``args_list``, each an `_r1_args` tuple)."""
+    st = r1_static_of(args_list[0])
     w = _pg_weights(args_list) if bool(getattr(st, "fork_pg_mask", False)) else None
     return {k: golden_row_loss(v, fix, st, w, len(args_list)) for k, v in arms.items()}
 
@@ -1478,7 +1479,7 @@ def relocate_clip_boundary(model: Any, args: Tuple[Any, ...], margin: Optional[f
     from agents.model.trunk_precision import fp32_scope
     from agents.training.instrumented_ppo.micro_step import micro_step
     from agents.training.rust_rollout.consistency import _drop_saved, _never_unpacked
-    st = args[8]
+    st = r1_static_of(args)
     # gen3_gate_releases_memory_v1: this forward is NEVER backpropagated, so autograd keeps NOTHING for it
     # (`saved_tensors_hooks` that drop every saved tensor — K9(b)'s probe recipe, `gen3_probe_releases_graph_v1`: it
     # changes what autograd keeps, never a kernel or a value). Before, its outputs were STASHED on the policy (the
@@ -1488,8 +1489,8 @@ def relocate_clip_boundary(model: Any, args: Tuple[Any, ...], margin: Optional[f
     # 8.2 GiB (the 2026-10-15 `rb_xs_s2701` UpdateWontFit; `compile_regions_memory_test`).
     with fp32_scope(model.policy), torch.autograd.graph.saved_tensors_hooks(_drop_saved, _never_unpacked):
         out = micro_step(*args)
-    fix = clip_relocation(out.log_prob.detach(), args[4], out.advantages.detach(), float(st.clip_range),
-                          clip_margin_of(model) if margin is None else margin, shift_max_source(model))
+    fix = clip_relocation(out.log_prob.detach(), args[R1_OLD_LOG_PROB_INDEX], out.advantages.detach(),
+                          float(st.clip_range), clip_margin_of(model) if margin is None else margin, shift_max_source(model))
     del out
     release_gate_memory(model)
     _mem("relocation forward")
