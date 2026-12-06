@@ -293,3 +293,30 @@ changes only at a launch, where one write does both sides.
   model).
 
 Revisit the first of these if a static split is adopted and CPU still binds.
+
+## 10. Idle OpenMP threads sleep on the agent cores (T70)
+
+**Every `main.*` process sets `OMP_WAIT_POLICY=passive`** (`src/main/__init__.py`, `setdefault`; pinned by
+`src/main/omp_wait_policy_test.py`). A CPU forward on more than one torch thread (`main.h2h --device cpu`,
+`main.untaught_meter` and its `--workers` shards, `main.plateau`, `main.cycle_monitor`, `main.ops.eval_trace_gen`: 4
+threads; `main.team_strength`, `main.probe_battery`: 3; `main.policy_drift`: 2) leaves its waiting threads SPINNING
+under libgomp's default. Three such jobs on the six agent CPUs collapsed more than 6x, 99 % of their samples in libgomp's barrier waits
+(T70, `designs/ops/TASK_BACKLOG.md`). libgomp reads the policy once, when `import torch` loads it, and
+`python -m main.<tool>` imports the `main` package before any module of the tool, so the package is the one place
+that is always early enough; every process a tool spawns inherits it. The place that sets `torch.set_num_threads`
+is too late, and `mem_cap.sh` would miss every job started without it.
+
+- **It changes scheduling, never a number.** A 16-pair `main.h2h` CPU cell (`rb_b1c_s5101` vs `rb_b1c_s5102`,
+  4 torch threads) wrote the same row, outcome digests and near-tie counts unset, passive and active; only the
+  timing fields moved (2026-12-05). The probe player's four cells (3,200 games) were the same bytes too.
+- **Measured (2026-12-05, a training run live):** that cell took 60 s alone. Three at once on the agent cores: passive
+  101 s each, the same digest; unset, none finished in 480 s (engines up in 38-39 s against 12 s). T70's figures for
+  the probe player: `designs/tools/a3p_tools.md`, "Lanes".
+- **Training is untouched.** The launcher's child runs `OMP_NUM_THREADS=1` (`src/main/launcher/child.py`; the trainer
+  script sets it too), so no OpenMP team forms and the policy is never consulted; the GPU path does not use libgomp.
+- **Not covered:** a tool outside `main.*` (`agents.training.rust_env_opponents_benchmark` and
+  `agents.inference.service.grouped_benchmark` set several threads; a `python -c`) whose parent is not a `main.*`
+  process, and a pinned checkout older than the owner started straight from a shell. Such a job sets the policy
+  itself or is started with `OMP_WAIT_POLICY=passive`. `src/main/x72/probe_play.py` keeps its own line for this
+  reason: its play checkout may predate the owner, and it forces the policy over an inherited value.
+- **A value in the environment wins** (a measurement of the spinning default types `OMP_WAIT_POLICY=active`).

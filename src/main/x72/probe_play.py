@@ -27,6 +27,9 @@ player's CPU was inside libgomp's two barrier waits, and no 200-game cell ended 
 :func:`main` sets the passive policy before the meter imports torch (libgomp reads it once, when it is loaded). It
 changes no number, the threads and the split of the work being the same: four cells (3,200 games) were byte for byte
 the chunks played with spinning threads.
+Every ``main.*`` process now gets the passive policy from ``main/__init__.py`` (``designs/ops/core_split.md`` §10),
+with ``setdefault``; this line stays because the play checkout may predate that owner and it overrides an inherited
+value.
 """
 from __future__ import annotations
 

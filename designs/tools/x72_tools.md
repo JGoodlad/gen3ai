@@ -72,7 +72,9 @@ python -m main.x72.cross drive --end c0   --round R --pin-dir <checkout at the p
   torch loads; T70, 2026-12-05). The meter plays on four OpenMP threads whatever `OMP_NUM_THREADS` says, and with
   libgomp's default spin a cell burned four CPUs alone and stalled beside any other (three at once: no 1,000-game
   cell in 1,800 s, against 736–766 s each now and 418 s alone). The chunks are byte-identical with and without it.
-  Lane figures and the one-thread lever: [`a3p_tools.md`](a3p_tools.md), "Lanes".
+  Lane figures and the one-thread lever: [`a3p_tools.md`](a3p_tools.md), "Lanes". Every `main.*` process now gets
+  the policy from `src/main/__init__.py` ([`../ops/core_split.md`](../ops/core_split.md) §10); the player keeps its own
+  line because its play checkout may predate that owner and it overrides an inherited value.
 - **`--end swap --round 1` plays nothing:** that cross IS round 1's (§9). The plan says so (`reuses`), nothing is
   registered, and the report is read from request `x72_r1`. Every other end cross is its own family
   (`x72_end_swap_h2h`, `x72_end_c0_h2h`) and request (`x72_end_<kind>_r<R>`), one look a work dir.
