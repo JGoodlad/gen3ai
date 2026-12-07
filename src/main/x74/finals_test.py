@@ -94,7 +94,7 @@ def test_the_spec_is_x74s_and_the_cli_is_bound_to_it_by_module_name():
     assert x.seeds == (7371, 7372, 7373) and [x.run_name(s) for s in x.seeds] == [
         "rb_x74_swapdose_s7371", "rb_x74_swapdose_s7372", "rb_x74_swapdose_s7373"]
     assert x.family == "x74_round_h2h" and x.request(3) == "x74_r3" and x.label == "x74_swap_dose"
-    assert x.module("finals") == "main.x74.finals" and not x.end_crosses
+    assert x.module("finals") == "main.x74.finals" and x.end_crosses and x.root().name == "X72"
     up, k = x.round0_from
     assert up().name == "X72" and k == 4
     assert [F.target(k, spec=x) for k in range(5)] == [380_000_170, 400_000_170, 420_000_170, 440_000_170, 460_000_170]

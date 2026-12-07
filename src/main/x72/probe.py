@@ -53,6 +53,16 @@ The plan reads the responders' records with ``agents.training.best_response_gap`
 repo-relative team paths (and judges their recorded fingerprints) from the working directory: ``drive`` reads them
 in the PLAY checkout, the files the cells are played on; ``plan`` there too with ``--play-dir``, else in this
 checkout.
+
+**One code, two registrations** (:class:`ProbeSpec`; ``spec=`` on every function, the default X72's). X74
+(``python -m main.x74.probe``, :mod:`main.x74.probe`) is the probe at a SIXTH target, tag ``end``: the read final of
+X74's lineage 1 (seed 7371), responders ``rb_x35_x71_end_s<seed>``. Its banked cells are X71's twelve AND X72's three
+(the ``plat`` target's, read from X72's verdict of record at its pinned sha256: :func:`upstream_cells`), so the
+responder variance pools over SIX targets and the multiplier is t(0.975, 6) = 2.447; the reported no-class difference
+is ``L(end) - L(plat)``. Every name it writes starts ``x74_probe``; a work dir or chunk of one registration is another
+plan to the other. ``card`` prints each responder's launch line and can dry-run it:
+
+    python -m main.x74.probe card --round K [--dry-run]           # the two launch lines; --dry-run runs main.launcher --dry-run
 """
 from __future__ import annotations
 
@@ -64,11 +74,13 @@ import math
 import os
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 from main.x35 import x71 as X
 from main.x72 import finals as F
+from main.x72.lineage_spec import LineageSpec
 from utils.hashing import sha256_file
 from utils.paths import repo_path
 
@@ -117,6 +129,69 @@ REHEARSAL_MAX_S = 600
 EXIT_OK, EXIT_USAGE, EXIT_REFUSED, EXIT_CHUNK, EXIT_HOLD, EXIT_INCONCLUSIVE, EXIT_BOUND = 0, 2, 3, 4, 5, 6, 8
 MEM_CAP_BOUND_RC = 89
 PLAYER_REFUSED_RC = 3
+#: how X72's responders were launched (their records' ``original_command``): the launcher's flags before the
+#: trainer argv. ``card`` prints them; the registrations name the pin only.
+LAUNCHER_FLAGS = ("--restart-interval-hours", "24", "--pin-commit", PIN)
+
+
+@dataclass(frozen=True)
+class ProbeSpec:
+    """One registration's probe at ONE new target: what differs between X72's (a fifth target, ``plat``) and X74's
+    (a sixth, ``end``). X71's design, seeds, recipe, counts, classes and bars are module constants of the shared code
+    and each registration's tests pin them to its own PREREG. Built at each call from its package's tables
+    (:func:`x72_probe_spec`, :func:`main.x74.probe.x74_probe_spec`); the CLI binds it by module name."""
+    #: the registration's name in messages ("X72") and its tag: the prefix of its schemas, its verdict file, its log
+    #: lines and its CLI (``python -m main.x72.probe``)
+    name: str
+    tag: str
+    prereg: str
+    #: the NEW target's tag (its responders are ``rb_x35_x71_<target_tag>_s<seed>``) and the registration whose
+    #: lineage 1 (the lowest seed) it is the read final of
+    target_tag: str
+    lineage: Callable[[], LineageSpec]
+    #: the banked target the no-class difference is reported against
+    reported: str
+    #: an EARLIER probe whose own target's three cells are reused beside X71's twelve (X74: X72's ``plat``), with
+    #: its verdict of record (repo-relative) and that file's sha256
+    upstream: Optional[Callable[[], "ProbeSpec"]] = None
+    upstream_verdict: Optional[Tuple[str, str]] = None
+
+    @property
+    def lineage_seed(self) -> int:
+        return self.lineage().seeds[0]
+
+    @property
+    def banked(self) -> Tuple[str, ...]:
+        """The targets whose cells are banked: X71's four, then the earlier probes' own targets, oldest first."""
+        return BANKED if self.upstream is None else self.upstream().targets
+
+    @property
+    def targets(self) -> Tuple[str, ...]:
+        return self.banked + (self.target_tag,)
+
+    def run_name(self, seed: int) -> str:
+        return X.RUN_FMT.format(tag=self.target_tag).format(seed=int(seed))
+
+    def schema(self, what: str) -> str:
+        """``chunk`` / ``rehearsal_chunk`` / ``plan`` / ``verdict`` / ``rehearsal`` -> the registration's schema."""
+        return f"{self.tag}_probe_{what}_v1"
+
+    @property
+    def verdict_name(self) -> str:
+        return f"{self.tag}_probe_verdict.json"
+
+    @property
+    def module(self) -> str:
+        return f"main.{self.tag}.probe"
+
+
+def x72_probe_spec() -> ProbeSpec:
+    """X72's probe (the default everywhere), from this module's tables."""
+    return ProbeSpec(name="X72", tag="x72", prereg=PREREG, target_tag=TAG, lineage=F.x72_spec, reported=REPORTED)
+
+
+def _spec(spec: Optional[ProbeSpec]) -> ProbeSpec:
+    return spec if spec is not None else x72_probe_spec()
 
 
 class ProbeRefused(Exception):
@@ -139,22 +214,26 @@ def _cwd(path: Optional[Path]) -> Iterator[None]:
         os.chdir(old)
 
 
-def run_name(seed: int) -> str:
+def run_name(seed: int, *, spec: Optional[ProbeSpec] = None) -> str:
     if int(seed) not in SEEDS:
         raise ProbeRefused(EXIT_USAGE, f"seed {seed} is not a registered responder seed ({list(SEEDS)})")
-    return RUN_FMT.format(seed=int(seed))
+    return _spec(spec).run_name(seed)
 
 
-def target_final(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Path] = None) -> F.Final:
+def target_final(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Path] = None,
+                 spec: Optional[ProbeSpec] = None) -> F.Final:
     """The probe's target: the ARCHIVE COPY of lineage 1's round-``k`` final, verified. Round 0 is refused."""
+    sp = _spec(spec)
     try:
-        return F.load_final(F.check_round(k, lo=1), LINEAGE, root=archive_root, models_dir=models_dir)
+        return F.load_final(F.check_round(k, lo=1), sp.lineage_seed, root=archive_root, models_dir=models_dir,
+                            spec=sp.lineage())
     except F.FinalsError as exc:
         raise ProbeRefused(EXIT_REFUSED, f"{exc} (the probe's target is the read round's final of lineage "
-                                         f"{LINEAGE}; when the read round is 0 no probe is played)") from exc
+                                         f"{sp.lineage_seed}; when the read round is 0 no probe is played)") from exc
 
 
-def responder_argv(seed: int, target: str, target_step: int, *, teams: Optional[str] = None) -> List[str]:
+def responder_argv(seed: int, target: str, target_step: int, *, teams: Optional[str] = None,
+                   spec: Optional[ProbeSpec] = None) -> List[str]:
     """One responder's trainer argv (the launcher's own flags excluded): X71's, on this target."""
     if teams is None:
         from main.x35.ge import offense_teams
@@ -164,7 +243,15 @@ def responder_argv(seed: int, target: str, target_step: int, *, teams: Optional[
     return ["--model", f, "--exploiter", f, "--no-self-play", "--trainee-teams", teams,
             "--fork-lr", FORK_LR, "--fork-lr-freeze", "--behaviour-check", "warn",
             "--steps", str(int(target_step) + L_RESP), "--checkpoint-every-steps", "1000000",
-            "--device", "cuda", *RECIPE, "--seed", str(int(seed)), "--run-name", run_name(seed)]
+            "--device", "cuda", *RECIPE, "--seed", str(int(seed)), "--run-name", run_name(seed, spec=spec)]
+
+
+def launch_argv(seed: int, target: str, target_step: int, *, teams: Optional[str] = None, dry_run: bool = False,
+                spec: Optional[ProbeSpec] = None) -> List[str]:
+    """One responder's LAUNCH line after ``python``: ``-m main.launcher`` with X72's responders' launcher flags
+    (:data:`LAUNCHER_FLAGS`: the registered pin) and :func:`responder_argv`; ``dry_run`` adds ``--dry-run``."""
+    return ["-m", "main.launcher", *(["--dry-run"] if dry_run else []), *LAUNCHER_FLAGS,
+            *responder_argv(seed, target, target_step, teams=teams, spec=spec)]
 
 
 # ------------------------------------------------------------------------------------------------- the records
@@ -222,10 +309,11 @@ def check_responder(run_dir: Path, target: F.Final, seed: int, run: Any) -> List
     return probs
 
 
-def record_check(seed: int, *, models_dir: Optional[Path] = None) -> Tuple[int, List[str]]:
+def record_check(seed: int, *, models_dir: Optional[Path] = None,
+                 spec: Optional[ProbeSpec] = None) -> Tuple[int, List[str]]:
     """X71's G6 on a responder that may still be training: ``(0, [])`` OK, ``(5, [why])`` no record yet,
     ``(3, problems)``."""
-    rd = _models(models_dir) / run_name(seed)
+    rd = _models(models_dir) / run_name(seed, spec=spec)
     try:
         md = _metadata(rd)
     except ValueError as exc:
@@ -251,9 +339,73 @@ def _sums(cells: Mapping[str, Mapping[str, Any]]) -> Dict[str, int]:
     return {k: sum(int(c[k]) for c in cells.values()) for k in ("wins", "finished", "attempted", "ties")}
 
 
-def banked(record: Optional[Path] = None) -> Dict[str, Any]:
-    """X71's twelve banked cells, VERIFIED (module docstring): ``{cells, by_team, teams, team_paths, transport,
-    play_commit, chunks}``. Any mismatch is a refusal that names every problem."""
+def banked(record: Optional[Path] = None, *, spec: Optional[ProbeSpec] = None,
+           upstream_verdict: Optional[Path] = None) -> Dict[str, Any]:
+    """The banked cells, VERIFIED (module docstring): ``{cells, by_team, teams, team_paths, transport, play_commit,
+    chunks}``. X71's twelve; with a spec that names an earlier probe (X74: X72's), ITS target's three too
+    (:func:`upstream_cells`; ``upstream`` then names the verdict they were read from). Any mismatch is a refusal
+    that names every problem."""
+    b = _banked_x71(record)
+    sp = _spec(spec)
+    if sp.upstream is not None:
+        up = upstream_cells(sp, b, upstream_verdict)
+        b["cells"] = dict(b["cells"], **{up["tag"]: up["cells"]})
+        b["by_team"] = dict(b["by_team"], **{up["tag"]: up["by_team"]})
+        b["upstream"] = up["source"]
+    return b
+
+
+def upstream_cells(spec: ProbeSpec, b: Mapping[str, Any], verdict_file: Optional[Path] = None) -> Dict[str, Any]:
+    """An earlier probe's OWN target's three cells (X74: X72's ``plat``), from its verdict of record: ``{tag, cells,
+    by_team, source}``. Reused, never re-played, and only as the SAME game as X71's twelve (``b``, :func:`banked` at
+    X71's four): the file at the sha256 the spec names, that probe's schema and registration, a classed verdict over
+    X71's same twelve chunks, play commit, transport, regime, seed, counts and team files."""
+    assert spec.upstream is not None and spec.upstream_verdict is not None
+    up = spec.upstream()
+    rel, sha = spec.upstream_verdict
+    f = Path(verdict_file) if verdict_file is not None else repo_path(*rel.split("/"))
+    tag = up.target_tag
+    if not f.is_file():
+        raise ProbeRefused(EXIT_REFUSED, f"{up.name}'s probe verdict is missing: {f}")
+    if sha256_file(f) != sha:
+        raise ProbeRefused(EXIT_REFUSED, f"{f}: no longer the verdict {spec.name}'s tool names (sha256 {sha[:12]}): "
+                                         f"{up.name}'s banked record changed")
+    doc = json.loads(f.read_text())
+    plan_, bank = doc.get("plan") or {}, doc.get("banked") or {}
+    cells, by_team = (doc.get("cells") or {}).get(tag) or {}, (doc.get("by_team") or {}).get(tag) or {}
+    keys = sorted(t[1] for t in b["teams"])
+    checks = [
+        ("its schema and registration", (doc.get("schema"), doc.get("prereg")), (up.schema("verdict"), up.prereg)),
+        ("its targets", sorted(doc.get("cells") or {}), sorted(up.targets)),
+        ("X71's twelve cells in it", {t: (doc.get("cells") or {}).get(t) for t in BANKED},
+         {t: b["cells"][t] for t in BANKED}),
+        ("X71's chunks and play commit", (bank.get("chunks"), bank.get("play_commit"), plan_.get("play_commit")),
+         (b["chunks"], b["play_commit"], b["play_commit"])),
+        ("its transport, regime and games", (doc.get("transport"), doc.get("regime"), doc.get("games")),
+         (b["transport"], REGIME, {"G": G, "G0": G0, "seed": READ_SEED})),
+        ("its team files", (plan_.get("teams"), plan_.get("team_paths")), (b["teams"], b["team_paths"])),
+        ("its target tag and plan", (plan_.get("tag"), plan_.get("rehearsal")), (tag, False)),
+        ("its cells", sorted(cells), sorted(CELLS)),
+        ("its games attempted", {c: (cells.get(c) or {}).get("attempted") for c in CELLS},
+         {c: (G0 if c == "k0" else G) for c in CELLS}),
+        ("its teams by cell", {c: sorted(by_team.get(c) or {}) for c in CELLS}, {c: keys for c in CELLS}),
+        ("its by-team sums", {c: [sum(v[i] for v in (by_team.get(c) or {}).values()) for i in (0, 1)] for c in CELLS},
+         {c: [(cells.get(c) or {}).get("wins"), (cells.get(c) or {}).get("finished")] for c in CELLS}),
+    ]
+    probs = [f"{what}: {got!r}, not {want_!r}" for what, got, want_ in checks if got != want_]
+    if (doc.get("cls") or {}).get(tag) in (None, "INCONCLUSIVE"):
+        probs.append(f"its class of {tag!r} is {(doc.get('cls') or {}).get(tag)!r}: not a read target")
+    if probs:
+        raise ProbeRefused(EXIT_REFUSED, f"{up.name}'s banked cells of '{tag}' ({f}) do not verify:\n  "
+                           + "\n  ".join(probs))
+    return {"tag": tag, "cells": {c: dict(cells[c]) for c in CELLS},
+            "by_team": {c: {k: list(v) for k, v in by_team[c].items()} for c in CELLS},
+            "source": {"verdict": rel, "sha256": sha, "target": tag, "round": doc.get("round"),
+                       "target_sha256": plan_.get("target_sha256")}}
+
+
+def _banked_x71(record: Optional[Path] = None) -> Dict[str, Any]:
+    """X71's twelve banked cells, VERIFIED (:func:`banked`)."""
     rec = _record(record)
     probs: List[str] = []
     try:
@@ -418,31 +570,34 @@ def classify(cells: Mapping[str, Mapping[str, Any]], targets: Sequence[str] = TA
     return out
 
 
-def reported(doc: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
-    """``L(plat) - L(swap)`` with the same SE and multiplier: REPORTED, never classed. ``None`` when a target is
-    unreadable."""
+def reported(doc: Mapping[str, Any], *, spec: Optional[ProbeSpec] = None) -> Optional[Dict[str, Any]]:
+    """``L(plat) - L(swap)`` (X74: ``L(end) - L(plat)``) with the same SE and multiplier: REPORTED, never classed.
+    ``None`` when a target is unreadable."""
+    sp = _spec(spec)
+    tag, rep = sp.target_tag, sp.reported
     st = doc["targets"]
-    if "s2r" not in doc or any(st[t]["bad"] for t in (TAG, REPORTED)):
+    if "s2r" not in doc or any(st[t]["bad"] for t in (tag, rep)):
         return None
-    d = st[TAG]["L"] - st[REPORTED]["L"]
-    se = math.sqrt(st[TAG]["V"] + st[REPORTED]["V"] + doc["s2r"])
-    return {"what": f"L({TAG}) - L({REPORTED}): reported, NO class", "D": d, "se": se,
+    d = st[tag]["L"] - st[rep]["L"]
+    se = math.sqrt(st[tag]["V"] + st[rep]["V"] + doc["s2r"])
+    return {"what": f"L({tag}) - L({rep}): reported, NO class", "D": d, "se": se,
             "lo": d - doc["mult"] * se, "hi": d + doc["mult"] * se}
 
 
 # ------------------------------------------------------------------------------------------------- plan and ledger
 def plan(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Path] = None,
          record: Optional[Path] = None, rehearsal_games: Optional[int] = None,
-         teams_root: Optional[Path] = None) -> Dict[str, Any]:
+         teams_root: Optional[Path] = None, spec: Optional[ProbeSpec] = None) -> Dict[str, Any]:
     """The read's files, each judged: the target (the archive copy), the two FINISHED responders by their records,
-    X71's banked cells. A refusal names every problem at once. ``teams_root`` is the checkout the responders'
+    the banked cells. A refusal names every problem at once. ``teams_root`` is the checkout the responders'
     recorded team paths are read in (``None``: the working directory)."""
     from agents.training import best_response_gap as E
 
+    sp = _spec(spec)
     if rehearsal_games is not None and not 1 <= int(rehearsal_games) < G // N_TEAMS:
         raise ProbeRefused(EXIT_USAGE, f"--rehearsal-games {rehearsal_games}: 1..{G // N_TEAMS - 1} games a team")
-    t = target_final(k, archive_root=archive_root, models_dir=models_dir)
-    b = banked(record)
+    t = target_final(k, archive_root=archive_root, models_dir=models_dir, spec=sp)
+    b = banked(record, spec=sp)
     md = _models(models_dir)
     with _cwd(teams_root):
         try:
@@ -455,7 +610,7 @@ def plan(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Pa
     cells: Dict[str, Any] = {"k0": {"path": t.path, "sha256": t.sha256, "games_per_team": per["k0"]}}
     probs: List[str] = []
     for s in SEEDS:
-        rd = md / run_name(s)
+        rd = md / run_name(s, spec=sp)
         if not rd.is_dir():
             probs.append(f"{rd.name}: no such run under {md}")
             continue
@@ -475,30 +630,32 @@ def plan(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Pa
                               "games_per_team": per[f"r{s}"]}
     if probs:
         raise ProbeRefused(EXIT_REFUSED, "the read's files are not the registered ones:\n  " + "\n  ".join(probs))
-    return {"schema": PLAN_SCHEMA, "round": int(k), "tag": TAG, "target_run": t.run, "target": t.path,
+    return {"schema": sp.schema("plan"), "round": int(k), "tag": sp.target_tag, "target_run": t.run, "target": t.path,
             "target_step": t.step, "target_sha256": t.sha256, "team_paths": b["team_paths"], "teams": b["teams"],
             "play_commit": b["play_commit"], "rehearsal": rehearsal_games is not None, "cells": cells}
 
 
-def want(p: Mapping[str, Any], cell: str) -> Dict[str, Any]:
+def want(p: Mapping[str, Any], cell: str, *, spec: Optional[ProbeSpec] = None) -> Dict[str, Any]:
     """What the chunk of ``cell`` must say (and what the player is asked to play): X71's chunk identity plus the
     round, the team paths and the playing commit."""
+    sp = _spec(spec)
     c = p["cells"][cell]
-    return {"schema": REHEARSAL_SCHEMA if p["rehearsal"] else CHUNK_SCHEMA, "target_tag": TAG, "cell": cell,
+    return {"schema": sp.schema("rehearsal_chunk" if p["rehearsal"] else "chunk"), "target_tag": sp.target_tag,
+            "cell": cell,
             "round": p["round"], "path": c["path"], "sha256": c["sha256"], "target": p["target"],
             "target_sha256": p["target_sha256"], "team_paths": list(p["team_paths"]),
             "teams": [list(t) for t in p["teams"]], "seed": READ_SEED, "games_per_team": c["games_per_team"],
             "regime": REGIME, "play_commit": p["play_commit"]}
 
 
-def chunk_file(ledger: Path, cell: str) -> Path:
-    return Path(ledger) / f"{TAG}__{cell}.json"
+def chunk_file(ledger: Path, cell: str, tag: str = TAG) -> Path:
+    return Path(ledger) / f"{tag}__{cell}.json"
 
 
 def banked_chunk(ledger: Path, w: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     """The banked chunk of ``w``'s cell, or ``None``; one banked for another read is a refusal, never replayed
     over."""
-    f = chunk_file(ledger, w["cell"])
+    f = chunk_file(ledger, w["cell"], w["target_tag"])
     if not f.is_file():
         return None
     got: Dict[str, Any] = json.loads(f.read_text())
@@ -509,15 +666,16 @@ def banked_chunk(ledger: Path, w: Mapping[str, Any]) -> Optional[Dict[str, Any]]
     return got
 
 
-def collect(p: Mapping[str, Any], ledger: Path, transport: str) -> Dict[str, Any]:
+def collect(p: Mapping[str, Any], ledger: Path, transport: str, *,
+            spec: Optional[ProbeSpec] = None) -> Dict[str, Any]:
     """The target's three cells from its banked chunks (X71's ``collect``): ``{cells, by_team}``."""
     cells: Dict[str, Dict[str, int]] = {}
     by_team: Dict[str, Dict[str, List[int]]] = {}
     keys = sorted(t[1] for t in p["teams"])
     for cell in CELLS:
-        w = want(p, cell)
+        w = want(p, cell, spec=spec)
         got = banked_chunk(ledger, w)
-        f = chunk_file(ledger, cell)
+        f = chunk_file(ledger, cell, w["target_tag"])
         if got is None:
             raise ProbeRefused(EXIT_REFUSED, f"{f.name} is not banked (play first)")
         if sorted(got["counts"]) != keys:
@@ -534,31 +692,37 @@ def collect(p: Mapping[str, Any], ledger: Path, transport: str) -> Dict[str, Any
     return {"cells": cells, "by_team": by_team}
 
 
-def verdict(p: Mapping[str, Any], ledger: Path, *, record: Optional[Path] = None) -> Dict[str, Any]:
-    """The probe's verdict document from the three banked chunks and X71's banked cells. A rehearsal plan is
-    refused: its cells are not the registered counts."""
+def verdict(p: Mapping[str, Any], ledger: Path, *, record: Optional[Path] = None,
+            spec: Optional[ProbeSpec] = None) -> Dict[str, Any]:
+    """The probe's verdict document from the three banked chunks and the banked cells (X71's; X74: X72's too). A
+    rehearsal plan is refused: its cells are not the registered counts."""
+    sp = _spec(spec)
+    tag = sp.target_tag
     if p["rehearsal"]:
         raise ProbeRefused(EXIT_REFUSED, "a rehearsal has no verdict")
-    b = banked(record)
-    got = collect(p, ledger, b["transport"])
-    cells = dict(b["cells"], **{TAG: got["cells"]})
-    doc = classify(cells)
-    doc.update(schema=VERDICT_SCHEMA, prereg=PREREG, round=p["round"], cells=cells, reported=reported(doc),
-               by_team=dict(b["by_team"], **{TAG: got["by_team"]}), transport=b["transport"], regime=REGIME,
-               plan=dict(p), banked={"record": X71_RECORD, "play_commit": b["play_commit"], "chunks": b["chunks"]})
+    b = banked(record, spec=sp)
+    got = collect(p, ledger, b["transport"], spec=sp)
+    cells = dict(b["cells"], **{tag: got["cells"]})
+    doc = classify(cells, sp.targets, (tag,))
+    bank = {"record": X71_RECORD, "play_commit": b["play_commit"], "chunks": b["chunks"]}
+    if "upstream" in b:
+        bank["upstream"] = b["upstream"]
+    doc.update(schema=sp.schema("verdict"), prereg=sp.prereg, round=p["round"], cells=cells,
+               reported=reported(doc, spec=sp), by_team=dict(b["by_team"], **{tag: got["by_team"]}),
+               transport=b["transport"], regime=REGIME, plan=dict(p), banked=bank)
     return doc
 
 
 def exit_of(doc: Mapping[str, Any]) -> int:
-    return EXIT_INCONCLUSIVE if doc["cls"].get(TAG) == "INCONCLUSIVE" else EXIT_OK
+    return EXIT_INCONCLUSIVE if "INCONCLUSIVE" in doc["cls"].values() else EXIT_OK
 
 
 # ------------------------------------------------------------------------------------------------- the driver
-def _venue_problems(play_dir: Path, commit: str, run: Callable[..., Any]) -> List[str]:
+def _venue_problems(play_dir: Path, commit: str, run: Callable[..., Any], n_targets: int = len(TARGETS)) -> List[str]:
     head = run(["git", "-C", str(play_dir), "rev-parse", "HEAD"], capture_output=True, text=True)
     if head.returncode != 0 or head.stdout.strip() != commit:
         return [f"{play_dir} is at {head.stdout.strip() or 'no commit'}, and X71's banked cells were played at "
-                f"{commit} (one playing commit for the five targets)"]
+                f"{commit} (one playing commit for the {_COUNT.get(n_targets, n_targets)} targets)"]
     dirty = run(["git", "-C", str(play_dir), "status", "--porcelain", "--untracked-files=no", "--", "src", "data"],
                 capture_output=True, text=True)
     if dirty.returncode != 0 or dirty.stdout.strip():
@@ -566,16 +730,19 @@ def _venue_problems(play_dir: Path, commit: str, run: Callable[..., Any]) -> Lis
     return []
 
 
+_COUNT = {5: "five", 6: "six"}
+
+
 def _inside(path: Path, root: Path) -> bool:
     return (os.path.realpath(path) + os.sep).startswith(os.path.realpath(root) + os.sep)
 
 
 def play_argv(py: str, play_dir: Path, want_file: Path, out: Path, cpus: str, *, rehearsal: bool,
-              mem_gb: int = MEM_GB, max_s: int = CHUNK_MAX_S) -> List[str]:
+              mem_gb: int = MEM_GB, max_s: int = CHUNK_MAX_S, tag: str = "x72") -> List[str]:
     """One cell's command: the by-path player on the play checkout's code, in rule 5b's shape."""
     bound = ["--max-s", str(REHEARSAL_MAX_S)] if rehearsal else ["--max-run-s", str(int(max_s))]
     return ["nice", "-n", "19", "taskset", "-c", cpus, str(repo_path("scripts", "ops") / "mem_cap.sh"),
-            "--name", f"x72_probe_{out.stem}", *bound, str(int(mem_gb)), py, "-P",
+            "--name", f"{tag}_probe_{out.stem}", *bound, str(int(mem_gb)), py, "-P",
             str(Path(__file__).with_name("probe_play.py")), "--want", str(want_file), "--out", str(out),
             "--checkout", str(play_dir)]
 
@@ -583,9 +750,11 @@ def play_argv(py: str, play_dir: Path, want_file: Path, out: Path, cpus: str, *,
 def drive(k: int, play_dir: Path, work: Path, *, archive_root: Optional[Path] = None,
           models_dir: Optional[Path] = None, record: Optional[Path] = None, rehearsal_games: Optional[int] = None,
           run: Callable[..., Any] = subprocess.run, py: Optional[str] = None, cpus: Optional[str] = None,
-          mem_gb: int = MEM_GB, max_s: int = CHUNK_MAX_S) -> int:
+          mem_gb: int = MEM_GB, max_s: int = CHUNK_MAX_S, spec: Optional[ProbeSpec] = None) -> int:
     """Plan, play the cells not banked yet (one a heavy slot), write the verdict ONCE. Returns the exit code
     (module docstring). ``run`` is ``subprocess.run`` (the tests pass a recorder)."""
+    sp = _spec(spec)
+    me = f"[{sp.tag} probe]"
     work, play_dir = Path(work), Path(play_dir)
     lock = None
 
@@ -599,7 +768,7 @@ def drive(k: int, play_dir: Path, work: Path, *, archive_root: Optional[Path] = 
             for root, what in ((repo_path(), "this checkout"), (play_dir, "the play checkout"),
                                (_models(models_dir), "models/")):
                 if _inside(work, root):
-                    print(f"[x72 probe] HOLD (exit {EXIT_HOLD}): the work dir {work} is inside {what}", flush=True)
+                    print(f"{me} HOLD (exit {EXIT_HOLD}): the work dir {work} is inside {what}", flush=True)
                     return EXIT_HOLD
             work.mkdir(parents=True, exist_ok=True)
             lock = open(work / "lock", "w")
@@ -607,17 +776,17 @@ def drive(k: int, play_dir: Path, work: Path, *, archive_root: Optional[Path] = 
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError as exc:
                 raise ProbeRefused(EXIT_HOLD, f"another driver holds {work / 'lock'} (one lane a work dir)") from exc
-            out = work / VERDICT
+            out = work / sp.verdict_name
             if out.is_file():
                 doc = json.loads(out.read_text())
-                say(f"[x72 probe] DONE before: {out} exists (a verdict is written ONCE); nothing was played or "
-                    f"read; class {doc['cls'].get(TAG)}")
+                say(f"{me} DONE before: {out} exists (a verdict is written ONCE); nothing was played or "
+                    f"read; class {doc['cls'].get(sp.target_tag)}")
                 return exit_of(doc)
-            probs = _venue_problems(play_dir, banked(record)["play_commit"], run)
+            probs = _venue_problems(play_dir, banked(record, spec=sp)["play_commit"], run, len(sp.targets))
             if probs:
                 raise ProbeRefused(EXIT_HOLD, "; ".join(probs))
             p = plan(k, archive_root=archive_root, models_dir=models_dir, record=record,
-                     rehearsal_games=rehearsal_games, teams_root=play_dir)
+                     rehearsal_games=rehearsal_games, teams_root=play_dir, spec=sp)
             pf = work / ("rehearsal_plan.json" if p["rehearsal"] else "plan.json")
             text = json.dumps(p, indent=1, sort_keys=True) + "\n"
             if pf.is_file() and pf.read_text() != text:
@@ -632,18 +801,18 @@ def drive(k: int, play_dir: Path, work: Path, *, archive_root: Optional[Path] = 
                 from utils.core_split import agent_cpus
 
                 cpus = agent_cpus()
-            say(f"[x72 probe] round {k}{' REHEARSAL' if p['rehearsal'] else ''}: target {p['target']} at "
+            say(f"{me} round {k}{' REHEARSAL' if p['rehearsal'] else ''}: target {p['target']} at "
                 f"{p['target_step']:,}; play commit {p['play_commit'][:8]} at {play_dir}; ledger {ledger}")
             for cell in CELLS:
-                w = want(p, cell)
+                w = want(p, cell, spec=sp)
                 if banked_chunk(ledger, w) is not None:
-                    say(f"[x72 probe] {cell}: banked before")
+                    say(f"{me} {cell}: banked before")
                     continue
                 wf = ledger / f"want_{cell}.json"
                 wf.write_text(json.dumps(w, indent=1, sort_keys=True) + "\n")
-                argv = play_argv(py, play_dir, wf, chunk_file(ledger, cell), cpus, rehearsal=p["rehearsal"],
-                                 mem_gb=mem_gb, max_s=max_s)
-                say(f"[x72 probe] {cell}: " + " ".join(argv))
+                argv = play_argv(py, play_dir, wf, chunk_file(ledger, cell, sp.target_tag), cpus,
+                                 rehearsal=p["rehearsal"], mem_gb=mem_gb, max_s=max_s, tag=sp.tag)
+                say(f"{me} {cell}: " + " ".join(argv))
                 with open(work / "run.log", "a", encoding="utf-8") as lf:
                     rc = run(argv, cwd=str(play_dir), env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
                 if rc == PLAYER_REFUSED_RC:
@@ -657,45 +826,82 @@ def drive(k: int, play_dir: Path, work: Path, *, archive_root: Optional[Path] = 
                 if banked_chunk(ledger, w) is None:
                     raise ProbeRefused(EXIT_BOUND, f"{cell}: the player exited 0 and banked nothing")
             if p["rehearsal"]:
-                got = collect(p, ledger, banked(record)["transport"])
+                got = collect(p, ledger, banked(record, spec=sp)["transport"], spec=sp)
                 (work / "rehearsal.json").write_text(json.dumps(
-                    {"schema": "x72_probe_rehearsal_v1", "note": "a REHEARSAL of the tool path: counts only, no "
+                    {"schema": sp.schema("rehearsal"), "note": "a REHEARSAL of the tool path: counts only, no "
                      "class, never a verdict", "round": p["round"], "cells": got["cells"],
                      "by_team": got["by_team"]}, indent=1, sort_keys=True) + "\n")
-                say(f"[x72 probe] REHEARSAL: {got['cells']} (no verdict)")
+                say(f"{me} REHEARSAL: {got['cells']} (no verdict)")
                 return EXIT_OK
-            doc = verdict(p, ledger, record=record)
+            doc = verdict(p, ledger, record=record, spec=sp)
             with open(out, "x", encoding="utf-8") as f:
                 f.write(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         except ProbeRefused as exc:
-            msg = f"[x72 probe] {'HOLD' if exc.code == EXIT_HOLD else 'REFUSED'} (exit {exc.code}): {exc}"
+            msg = f"{me} {'HOLD' if exc.code == EXIT_HOLD else 'REFUSED'} (exit {exc.code}): {exc}"
             say(msg) if work.is_dir() else print(msg, flush=True)
             return exc.code
-        say(_summary(doc))
+        say(_summary(doc, spec=sp))
         return exit_of(doc)
     finally:
         if lock is not None:
             lock.close()
 
 
-def _summary(doc: Mapping[str, Any]) -> str:
-    a = (doc.get("arms") or {}).get(TAG)
+def _summary(doc: Mapping[str, Any], *, spec: Optional[ProbeSpec] = None) -> str:
+    sp = _spec(spec)
+    tag = sp.target_tag
+    a = (doc.get("arms") or {}).get(tag)
     r = doc.get("reported")
-    lines = [f"[x72 probe] round {doc['round']}: {doc['cls'].get(TAG)}" + (f" ({doc['why']})" if doc["why"] else "")]
+    lines = [f"[{sp.tag} probe] round {doc['round']}: {doc['cls'].get(tag)}"
+             + (f" ({doc['why']})" if doc["why"] else "")]
     if a:
-        lines.append(f"  D = L({TAG}) - L({CONTROL}) = {100 * a['D']:+.2f} pp [{100 * a['lo']:+.2f}, "
-                     f"{100 * a['hi']:+.2f}] (t(0.975, {len(TARGETS)}) = {doc['mult']:.3f}; L({TAG}) "
+        lines.append(f"  D = L({tag}) - L({CONTROL}) = {100 * a['D']:+.2f} pp [{100 * a['lo']:+.2f}, "
+                     f"{100 * a['hi']:+.2f}] (t(0.975, {len(sp.targets)}) = {doc['mult']:.3f}; L({tag}) "
                      f"{100 * a['L']:+.2f} pp, L({CONTROL}) {100 * doc['control_L']:+.2f} pp)")
     if r:
-        lines.append(f"  reported, no class: L({TAG}) - L({REPORTED}) = {100 * r['D']:+.2f} pp "
+        lines.append(f"  reported, no class: L({tag}) - L({sp.reported}) = {100 * r['D']:+.2f} pp "
                      f"[{100 * r['lo']:+.2f}, {100 * r['hi']:+.2f}]")
     return "\n".join(lines + [f"  - near a boundary: {n}" for n in doc.get("near_boundary") or []])
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m main.x72.probe", description=(__doc__ or "").split("\n\n")[0])
+def card(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Path] = None, dry_run: bool = False,
+         run: Callable[..., Any] = subprocess.run, py: Optional[str] = None,
+         spec: Optional[ProbeSpec] = None) -> int:
+    """The LAUNCH CARD of the two responders at read round ``k``: the target (the verified archive copy), each
+    responder's launch line, its dry-run line and its record check. With ``dry_run`` each dry-run line is RUN from
+    this checkout (``main.launcher --dry-run`` creates nothing) and its output printed with the checks that
+    REFUSED named on one line; exit 3 when a dry run did not exit 0. The caller's shell decides what it sees: from
+    an agent's shell (the card hidden, nice 19) the launcher stops at exactly those two refusals of its own, which is
+    the CPU check; the launch's own dry run is the same line from a nice-0 shell with the card visible."""
+    sp = _spec(spec)
+    t = target_final(k, archive_root=archive_root, models_dir=models_dir, spec=sp)
+    py = py or os.environ.get("GEN3AI_PYTHON") or sys.executable
+    print(f"[{sp.tag} probe] launch card, read round {k}: target '{sp.target_tag}' = {t.path}\n"
+          f"  run {t.run}, step {t.step:,}, sha256 {t.sha256}; responders +{L_RESP:,} to {t.step + L_RESP:,} at pin "
+          f"{PIN[:8]}; from {repo_path()} with PYTHONPATH=src", flush=True)
+    rc = EXIT_OK
+    with _cwd(repo_path()):              # the committed teamsets file and the recorded team paths are repo-relative
+        for seed in SEEDS:
+            print(f"\n# {run_name(seed, spec=sp)}\n"
+                  f"launch : {py} {' '.join(launch_argv(seed, t.path, t.step, spec=sp))}\n"
+                  f"dry run: {py} {' '.join(launch_argv(seed, t.path, t.step, dry_run=True, spec=sp))}\n"
+                  f"G6     : {py} -m {sp.module} record-check --seed {seed}", flush=True)
+            if dry_run:
+                got = run([py, *launch_argv(seed, t.path, t.step, dry_run=True, spec=sp)], capture_output=True,
+                          text=True)
+                out = (got.stdout or "") + (got.stderr or "")
+                refused = [ln.split(":")[0].strip(" \u2717") for ln in out.splitlines() if "REFUSED (" in ln]
+                print(out.rstrip("\n") + f"\n[{sp.tag} probe] {run_name(seed, spec=sp)}: the dry run exited "
+                      f"{got.returncode}" + (f"; refused by: {', '.join(refused)}" if refused else ""), flush=True)
+                rc = rc or (EXIT_REFUSED if got.returncode else EXIT_OK)
+    return rc
+
+
+def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[ProbeSpec] = None) -> int:
+    sp = _spec(spec)
+    ap = argparse.ArgumentParser(prog=f"python -m {sp.module}", description=(__doc__ or "").split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("argv", "record-check", "plan", "drive"):
+    for name in ("argv", "card", "record-check", "plan", "drive"):
         q = sub.add_parser(name)
         if name != "record-check":
             q.add_argument("--round", type=int, required=True, help="the READ round (1..4)")
@@ -704,6 +910,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if name in ("argv", "record-check"):
             q.add_argument("--seed", type=int, required=True, choices=SEEDS)
         q.add_argument("--models-dir", type=Path, default=None, help="where the runs are (default: main's models/)")
+        if name == "card":
+            q.add_argument("--dry-run", action="store_true", help="RUN each responder's `main.launcher --dry-run` "
+                                                                  "(creates nothing)")
         if name == "plan":
             q.add_argument("--play-dir", type=Path, default=None, help="read the recorded team files in this "
                                                                        "checkout (default: this one)")
@@ -721,27 +930,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
              if k in ("archive_root", "models_dir", "x71_record", "play_dir", "work_dir")}
     try:
         if a.cmd == "argv":
-            t = target_final(a.round, archive_root=paths["archive_root"], models_dir=paths["models_dir"])
+            t = target_final(a.round, archive_root=paths["archive_root"], models_dir=paths["models_dir"], spec=sp)
             with _cwd(repo_path()):      # the committed teamsets file is repo-relative
-                print(" ".join(responder_argv(a.seed, t.path, t.step)))
+                print(" ".join(responder_argv(a.seed, t.path, t.step, spec=sp)))
             return EXIT_OK
+        if a.cmd == "card":
+            return card(a.round, archive_root=paths["archive_root"], models_dir=paths["models_dir"],
+                        dry_run=a.dry_run, spec=sp)
         if a.cmd == "record-check":
-            code, probs = record_check(a.seed, models_dir=paths["models_dir"])
-            print(f"[x72 probe] {run_name(a.seed)}: " + ("the record holds the typed recipe (G6)" if not probs
-                                                         else "; ".join(probs)))
+            code, probs = record_check(a.seed, models_dir=paths["models_dir"], spec=sp)
+            print(f"[{sp.tag} probe] {run_name(a.seed, spec=sp)}: "
+                  + ("the record holds the typed recipe (G6)" if not probs else "; ".join(probs)))
             return code
         if a.cmd == "plan":
             print(json.dumps(plan(a.round, archive_root=paths["archive_root"], models_dir=paths["models_dir"],
                                   record=paths["x71_record"], rehearsal_games=a.rehearsal_games,
-                                  teams_root=paths["play_dir"] or repo_path()), indent=1, sort_keys=True))
+                                  teams_root=paths["play_dir"] or repo_path(), spec=sp), indent=1, sort_keys=True))
             return EXIT_OK
         play_dir, work = paths["play_dir"], paths["work_dir"]
         assert play_dir is not None and work is not None
         return drive(a.round, play_dir, work, archive_root=paths["archive_root"],
                      models_dir=paths["models_dir"], record=paths["x71_record"],
-                     rehearsal_games=a.rehearsal_games, mem_gb=a.mem_gb, max_s=a.max_chunk_s)
+                     rehearsal_games=a.rehearsal_games, mem_gb=a.mem_gb, max_s=a.max_chunk_s, spec=sp)
     except ProbeRefused as exc:
-        print(f"[x72 probe] REFUSED: {exc}", file=sys.stderr)
+        print(f"[{sp.tag} probe] REFUSED: {exc}", file=sys.stderr)
         return exc.code
 
 

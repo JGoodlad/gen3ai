@@ -138,7 +138,7 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
    - **Amendment 1 (2026-12-05, `8cea43b05`, before any X74 cross game or read):** every remaining launch types
      `--trunk-precision fp32`, because past 380M every bf16 read of lineage 7371 tripped a bf16 gate; the precision
      switch coincides with the dose increment, a disclosed confound. Its tools: `python -m main.x74.finals` /
-     `cross` / `floor` ([`tools/x74_tools.md`](tools/x74_tools.md)).
+     `cross` (with §9's three `--end` crosses) / `floor` / `probe` ([`tools/x74_tools.md`](tools/x74_tools.md)).
 
 **Disk:** 61 GiB free on `/` (`df`, 12-05 13:20 PST), with X74's round 1 training.
 

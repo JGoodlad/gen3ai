@@ -16,5 +16,6 @@ registration.
 * :mod:`main.x72.floor`: the entropy floor's reader (§7): marks, the statistic at each, the comparison of
   ``x72_rule.py floor``.
 * :mod:`main.x72.probe`: the exploitability probe at a FIFTH target (§10): X71's rule and reader with the read
-  final of lineage 1 added, X71's banked cells reused.
+  final of lineage 1 added, X71's banked cells reused. It takes a ``ProbeSpec``; X74's (``main.x74.probe``) is the
+  sixth target.
 """

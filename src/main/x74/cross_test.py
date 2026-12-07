@@ -96,7 +96,7 @@ def test_the_plan_refuses_an_unarchived_round_and_x72s_files_under_x74s_names(wo
         X.plan(1, models_dir=models, spec=sp())
     with pytest.raises(F.FinalsError, match="round 0 is not one of 1..4"):
         X.plan(0, models_dir=models, spec=sp())
-    with pytest.raises(F.FinalsError, match="X74's end crosses are not built"):
+    with pytest.raises(F.FinalsError, match="rb_x74_swapdose_s7371 r1: no finals.json"):
         X.plan_end("swap", 1, models_dir=models, spec=sp())
 
 
@@ -194,7 +194,7 @@ def repo_scripts(name: str) -> Path:
     return repo_path("scripts", "ops", name)
 
 
-def test_the_x74_cli_plans_and_reads_x74s_cross_and_offers_no_end_cross(planned, capsys):
+def test_the_x74_cli_plans_and_reads_x74s_cross_and_offers_only_x74s_end_crosses(planned, capsys):
     work, ledger, shas, models = planned
     other = work.parent / "w2"
     assert CLI.main(["plan", "--round", "1", "--work-dir", str(other), "--models-dir", str(models)]) == 0
@@ -203,7 +203,10 @@ def test_the_x74_cli_plans_and_reads_x74s_cross_and_offers_no_end_cross(planned,
     assert CLI.main(["read", "--work-dir", str(work), "--ledger-root", str(ledger)]) == X.EXIT_OK
     assert "[x74 cross] next: python " + S.RULE_FILE in capsys.readouterr().out
     with pytest.raises(SystemExit) as exc:
-        CLI.main(["plan", "--round", "1", "--end", "swap", "--work-dir", str(other)])
-    assert exc.value.code == 2 and "python -m main.x74.cross" in capsys.readouterr().err
+        CLI.main(["plan", "--round", "1", "--end", "x67", "--work-dir", str(other)])
+    err = capsys.readouterr().err
+    assert exc.value.code == 2 and "python -m main.x74.cross" in err and "'c0', 'swap', 'x72'" in err
+    with pytest.raises(SystemExit):                                  # X72's CLI knows no cross against itself
+        X.main(["plan", "--round", "1", "--end", "x72", "--work-dir", str(other)])
     # X72's CLI on the same work dir: refused, nothing written
     assert X.main(["read", "--work-dir", str(work), "--ledger-root", str(ledger)]) == X.EXIT_REFUSED

@@ -49,8 +49,12 @@ class LineageSpec:
     #: where round 0's files are read: None = the parent's final in the run archive (``models/<run>/``); ``(spec, k)``
     #: = round ``k``'s ARCHIVE COPIES of that registration (re-verified by its own record), at ``parents``' sha256
     round0_from: Optional[Tuple[Callable[[], "LineageSpec"], int]] = None
-    #: whether the registration's REPORTED end crosses (``cross --end``) are built for it
+    #: whether the registration's REPORTED end crosses (``cross --end``) are built for it. Their kinds
+    #: (:func:`main.x72.cross.ends`): ``swap`` (the banked swap finals), ``c0`` (the eight C0 finals) and, for a
+    #: registration whose round 0 is another's archive copies, that registration's tag (X74: ``x72``)
     end_crosses: bool = False
+    #: whether the registration prints its C0 end cross BESIDE CE-3d's banked +3.97 pp (X72's §9 does; X74's does not)
+    c0_beside: bool = False
 
     def run_name(self, seed: int) -> str:
         return self.run_fmt.format(seed=seed)
@@ -75,3 +79,10 @@ class LineageSpec:
 
     def rule_name(self) -> str:
         return Path(self.rule_file).name
+
+    def root(self) -> "LineageSpec":
+        """The registration these lineages START in: the one whose round 0 is the banked swap finals themselves."""
+        sp = self
+        while sp.round0_from is not None:
+            sp = sp.round0_from[0]()
+        return sp

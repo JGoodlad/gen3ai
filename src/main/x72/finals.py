@@ -97,7 +97,7 @@ def x72_spec() -> LineageSpec:
     """X72's parameter set, built from this module's tables at each call (a test's stand-in table is seen)."""
     return LineageSpec(name="X72", tag="x72", prereg=PREREG, rule_file=RULE_FILE, seeds=SEEDS, run_fmt=RUN_FMT,
                        parents=SWAP, round0_target=ROUND0_TARGET, archive_subdir=ARCHIVE_SUBDIR, label=LABEL,
-                       round0_from=None, end_crosses=True)
+                       round0_from=None, end_crosses=True, c0_beside=True)
 
 
 def _spec(spec: Optional[LineageSpec]) -> LineageSpec:

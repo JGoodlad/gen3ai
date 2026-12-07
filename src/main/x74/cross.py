@@ -3,6 +3,8 @@
     python -m main.x74.cross --help
 
 The detail of record is :mod:`main.x72.cross`'s docstring; X74's names and files are :mod:`main.x74.spec`'s.
+``--end x72 | swap | c0`` is PREREG §9's three REPORTED end crosses at the read round (``--round K``): the read
+finals against X72's round-4 finals, the three banked swap finals and the eight C0 finals.
 """
 from __future__ import annotations
 

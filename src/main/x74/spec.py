@@ -1,4 +1,4 @@
-"""X74's tables (PREREG §2, §3, §5), and :func:`x74_spec`, the parameter set X72's tools run under for X74.
+"""X74's tables (PREREG §2, §3, §5, §9), and :func:`x74_spec`, the parameter set X72's tools run under for X74.
 
 Every value is the registration's, pinned by ``spec_test.py`` to the PREREG's text and to the frozen
 ``x74_rule.py``; none is guessed. STDLIB ONLY.
@@ -36,4 +36,4 @@ def x74_spec() -> LineageSpec:
     """X74's parameter set, built from this module's tables at each call (a test's stand-in table is seen)."""
     return LineageSpec(name="X74", tag="x74", prereg=PREREG, rule_file=RULE_FILE, seeds=SEEDS, run_fmt=RUN_FMT,
                        parents=PARENTS, round0_target=ROUND0_TARGET, archive_subdir=ARCHIVE_SUBDIR, label=LABEL,
-                       round0_from=(X72F.x72_spec, ROUND0_FROM_ROUND), end_crosses=False)
+                       round0_from=(X72F.x72_spec, ROUND0_FROM_ROUND), end_crosses=True, c0_beside=False)

@@ -12,6 +12,8 @@ to the frozen files. The one exception is a statistic: the end crosses RUN X70's
 **One code, two registrations (2026-12-04).** `main.x72.finals`, `cross` and `floor` take a parameter set,
 `main.x72.lineage_spec.LineageSpec` (`spec=`; the default is X72's, built from `main.x72.finals`' tables at each
 call). X74 runs the same three tools under its own (`python -m main.x74.<tool>`, [`x74_tools.md`](x74_tools.md));
+since 2026-12-07 also the end crosses (X74's are three: `ends()`) and the probe (`main.x72.probe.ProbeSpec`; X74's
+is the sixth target, with X72's `plat` cells banked beside X71's twelve and a `card` subcommand for the launch lines);
 X72's names, files and outputs are unchanged (its round-1 cross re-read from the ledger re-derives
 `record/decide_r1.json` exactly). The floor reader carries X73's two fixes of 2026-12-03: a run dir with no
 `metadata.json` yet, or with an events file still a `*.tmp`, is NOT-READY until a row passes the mark (then REFUSED),

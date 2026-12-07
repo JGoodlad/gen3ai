@@ -36,10 +36,11 @@ belongs to one round's cross; a plan that no longer matches its ``shas.json`` (a
     python -m main.x72.cross read --work-dir W                      # re-derive the read from the ledger (no game)
 
 **X74** runs this code under its own parameter set (:mod:`main.x72.lineage_spec`; ``python -m main.x74.cross``, the
-same subcommands without ``--end``): rows and columns are X74's round-k and round-(k-1) finals (round 0 = X72's
-round-4 archive copies), family ``x74_round_h2h``, request ``x74_r<k>``, label ``x74_swap_dose``, and ``h.json`` is the
-input of ``x74_rule.py decide-round``. Every function takes ``spec=`` (default X72's); a work dir planned for one
-registration is refused by the other's ``read`` (exit 3: not its registered cross).
+same subcommands): rows and columns are X74's round-k and round-(k-1) finals (round 0 = X72's round-4 archive
+copies), family ``x74_round_h2h``, request ``x74_r<k>``, label ``x74_swap_dose``, and ``h.json`` is the input of
+``x74_rule.py decide-round``. Every function takes ``spec=`` (default X72's); a work dir planned for one
+registration is refused by the other's ``read`` (exit 3: not its registered cross). Its THREE end crosses are the
+last paragraph of this docstring.
 
 ``drive``'s exit codes are X70's driver's: 0 read, 2 usage, 3 the plan or the family registration refused, 4 play
 failed (re-run to resume), 5 HOLD (the pin checkout does not verify; the work dir is finished or another cross's),
@@ -73,6 +74,20 @@ reproduces X70's own banked interval and, for ``c0``, CE-3d's banked one. The re
 NEVER an ``h.json``: nothing an end cross writes can be handed to ``decide-round``. The cell rule, the refusals,
 the one look a work dir and the exit codes are the round cross's; a rehearsal's statistic goes under
 ``rehearsal_stat``.
+
+**X74's THREE end crosses (its PREREG §9)** are the same code under X74's spec (:func:`ends`), every name starting
+``x74_end_``; K is the read round the stop rule names:
+
+    python -m main.x74.cross drive --end x72  --round K --pin-dir <checkout at the play pin> --work-dir W1 --device cuda
+    python -m main.x74.cross drive --end swap --round K --pin-dir <checkout at the play pin> --work-dir W2 --device cuda
+    python -m main.x74.cross drive --end c0   --round K --pin-dir <checkout at the play pin> --work-dir W3 --device cuda
+
+* ``x72``: the round-K finals x X72's three round-4 finals (X74's round 0, its archive copies), 9 x 4,000; family
+  ``x74_end_x72_h2h``. **At K = 1 it IS round 1's cross**: read from request ``x74_r1``, never replayed.
+* ``swap``: the round-K finals x the three banked swap finals (X72's round 0, in the run archive), 9 x 4,000; family
+  ``x74_end_swap_h2h``. It is played at every K (X74's round 1 never met those files).
+* ``c0``: the round-K finals x the eight banked C0 finals, 24 x 1,000; family ``x74_end_c0_h2h``. X74's §9 registers
+  no number beside it, so its report's ``beside`` is ``null``.
 """
 from __future__ import annotations
 
@@ -111,11 +126,15 @@ RULE_FILE = F.RULE_FILE
 VENUES: Dict[str, Tuple[str, Tuple[str, ...]]] = {"cuda": ("32", ()), "cpu": ("24", ("--threads", "3",
                                                                                  "--torch-threads", "3"))}
 EXIT_OK, EXIT_USAGE, EXIT_REFUSED, EXIT_PLAY, EXIT_HOLD, EXIT_INCONCLUSIVE, EXIT_ROWS = 0, 2, 3, 4, 5, 6, 7
-#: §9's two REPORTED end crosses: kind -> (pairs a cell, family, what the columns are) [PREREG §9]
+#: X72's §9, two REPORTED end crosses: kind -> (pairs a cell, family, what the columns are) [PREREG §9]. Every
+#: registration's are :func:`ends`; these are its answer for X72 (pinned equal by test).
 ENDS: Dict[str, Tuple[int, str, str]] = {"swap": (PAIRS, "x72_end_swap_h2h", "the three banked swap finals"),
                                          "c0": (1000, "x72_end_c0_h2h", "the eight banked C0 finals")}
-END_RULE = (f"{F.PREREG} §9: REPORTED, decides nothing, no class: the read finals x {{what}}, {{pairs}} mirrored "
-            f"pairs a cell, once after the STOP; X70's rect_stat interval")
+#: the pairs a cell of the C0 end cross [X72 PREREG §9; X74 PREREG §9]
+C0_PAIRS = 1000
+_END_RULE = ("{prereg} §9: REPORTED, decides nothing, no class: the read finals x {what}, {pairs} mirrored "
+             "pairs a cell, once after the STOP; X70's rect_stat interval")
+END_RULE = _END_RULE.format(prereg=F.PREREG, what="{what}", pairs="{pairs}")
 _M = "designs/research_state/measurements"
 #: X70's frozen rule file (the owner of ``rect_stat``) and the banked deciding cross it must reproduce
 X70_RULE = f"{_M}/x70_ent0_control_2026-11-13/screen_rule.py"
@@ -180,9 +199,42 @@ def _planned(cross: str, k: int, rows: Sequence[F.Final], cols: Sequence[F.Final
 
 
 # ------------------------------------------------------------------------------- §9's end crosses: plan, statistic
-def reuses(end: Optional[str], k: int) -> bool:
-    """The swap end cross at read round 1 IS round 1's cross [PREREG §9]: the same six files, nothing to play."""
-    return end == "swap" and k == 1
+def ends(spec: Optional[LineageSpec] = None) -> Dict[str, Tuple[int, str, str]]:
+    """A registration's REPORTED end crosses [its PREREG §9]: kind -> (pairs a cell, family, what the columns are);
+    ``{}`` when none is built. ``swap`` and ``c0`` are every registration's; one whose round 0 is another's archive
+    copies (X74: X72's round 4) also crosses its read finals with THOSE files, under that registration's tag
+    (``x72``). X72's answer is :data:`ENDS`."""
+    sp = F._spec(spec)
+    if not sp.end_crosses:
+        return {}
+    out: Dict[str, Tuple[int, str, str]] = {}
+    if sp.round0_from is not None:
+        up_fn, up_k = sp.round0_from
+        up = up_fn()
+        out[up.tag] = (PAIRS, f"{sp.tag}_end_{up.tag}_h2h", f"{up.name}'s three round-{up_k} finals")
+    out["swap"] = (PAIRS, f"{sp.tag}_end_swap_h2h", "the three banked swap finals")
+    out["c0"] = (C0_PAIRS, f"{sp.tag}_end_c0_h2h", "the eight banked C0 finals")
+    return out
+
+
+def round0_end(spec: Optional[LineageSpec] = None) -> str:
+    """The end cross whose columns are the registration's OWN round 0 (X72: ``swap``; X74: ``x72``)."""
+    sp = F._spec(spec)
+    return "swap" if sp.round0_from is None else sp.round0_from[0]().tag
+
+
+def reuses(end: Optional[str], k: int, *, spec: Optional[LineageSpec] = None) -> bool:
+    """The end cross against the registration's own round 0, at read round 1, IS round 1's cross [PREREG §9]: the
+    same six files, nothing to play (X72: ``swap``; X74: ``x72``)."""
+    return end == round0_end(spec) and k == 1
+
+
+def _end_cols(end: str, sp: LineageSpec, models_dir: Optional[Path]) -> List[F.Final]:
+    """The columns of end cross ``end``: the eight C0 finals, the banked swap finals (round 0 of the registration
+    the lineages START in), or the registration's own round 0."""
+    if end == "c0":
+        return F.load_c0(models_dir=models_dir)
+    return F.load_round(0, models_dir=models_dir, spec=sp.root() if end == "swap" else sp)
 
 
 def _close(got: Mapping[str, Any], banked: Mapping[str, Any]) -> bool:
@@ -223,31 +275,33 @@ def plan_end(end: str, k: int, *, root: Optional[Path] = None, models_dir: Optio
              spec: Optional[LineageSpec] = None) -> Tuple[List[List[str]], Dict[str, Any]]:
     """``(cells, shas)`` of §9's end cross ``end`` at READ round ``k``: the round-k finals against the banked swap
     finals (``swap``) or the eight banked C0 finals (``c0``). ``shas`` is :func:`plan`'s plus ``end``, ``reuses``
-    and ``beside``. Refused before any game unless the statistic's file reproduces its banked intervals. X72's
-    only: a registration whose spec has no end crosses (X74, PREREG §15: NOT built) is refused."""
+    and ``beside``. Refused before any game unless the statistic's file reproduces its banked intervals. The kinds
+    are the registration's (:func:`ends`); one whose spec builds none is refused."""
     sp = F._spec(spec)
-    if not sp.end_crosses:
+    kinds = ends(sp)
+    if not kinds:
         raise F.FinalsError(f"{sp.name}'s end crosses are not built (its PREREG §15): only the round cross is")
-    if end not in ENDS:
-        raise F.FinalsError(f"end cross {end!r} is not one of {sorted(ENDS)}")
+    if end not in kinds:
+        raise F.FinalsError(f"end cross {end!r} is not one of {sorted(kinds)}")
     F.check_round(k, lo=1)
-    full, family, _what = ENDS[end]
+    full, family, _what = kinds[end]
     rule = x70_rule()
-    if reuses(end, k):
+    beside = banked_c0(rule) if end == "c0" and sp.c0_beside else None
+    if reuses(end, k, spec=sp):
         if rehearsal_pairs is not None:
-            raise F.FinalsError("the swap end cross at read round 1 IS round 1's cross: it plays nothing, so there "
-                                "is nothing to rehearse (--rehearsal-pairs)")
+            raise F.FinalsError(f"the {end} end cross at read round 1 IS round 1's cross: it plays nothing, so there "
+                                f"is nothing to rehearse (--rehearsal-pairs)")
         cells, doc = plan(1, root=root, models_dir=models_dir, spec=sp)
         doc["reuses"] = doc["cross"]
     else:
         rows = F.load_round(k, root=root, models_dir=models_dir, spec=sp)
-        cols = F.load_round(0, models_dir=models_dir, spec=sp) if end == "swap" else F.load_c0(models_dir=models_dir)
+        cols = _end_cols(end, sp, models_dir)
         shas = [f.sha256 for f in rows + cols]
         if len(set(shas)) != len(shas):
             raise F.FinalsError(f"the end cross '{end}' names the same file twice (sha256 {sorted(shas)})")
         cells, doc = _planned("", k, rows, cols, full, family, f"end_{end}_r{k}", rehearsal_pairs, spec=sp)
         doc["reuses"] = None
-    doc.update(cross=f"x72_end_{end}_r{k}", end=end, beside=banked_c0(rule) if end == "c0" else None)
+    doc.update(cross=f"{sp.tag}_end_{end}_r{k}", end=end, beside=beside)
     return cells, doc
 
 
@@ -257,8 +311,8 @@ def family_rule(shas: Mapping[str, Any], *, spec: Optional[LineageSpec] = None) 
     if shas["rehearsal"]:
         return _REHEARSAL_RULE.format(module=sp.module("cross"))
     if shas.get("end") and not shas.get("reuses"):
-        pairs, _family, what = ENDS[shas["end"]]
-        return END_RULE.format(what=what, pairs=f"{pairs:,}")
+        pairs, _family, what = ends(sp)[shas["end"]]
+        return _END_RULE.format(prereg=sp.prereg, what=what, pairs=f"{pairs:,}")
     return family_rule_of(sp)
 
 
@@ -266,9 +320,10 @@ def _registered(shas: Mapping[str, Any], *, spec: Optional[LineageSpec] = None) 
     """``(pairs, family, request)`` a plan must carry to be a REGISTERED cross (a rehearsal is none)."""
     sp = F._spec(spec)
     end, k = shas.get("end"), F.check_round(shas["round"], lo=1)
-    if end is None or reuses(end, k):
+    if end is None or reuses(end, k, spec=sp):
         return PAIRS, sp.family, request(k, spec=sp)
-    return ENDS[end][0], ENDS[end][1], f"x72_end_{end}_r{k}"
+    kinds = ends(sp)
+    return kinds[end][0], kinds[end][1], f"{sp.tag}_end_{end}_r{k}"
 
 
 def write_plan(work: Path, cells: List[List[str]], shas: Dict[str, Any]) -> None:
@@ -364,8 +419,9 @@ def read(work: Path, root: Path, *, now: Optional[_dt.datetime] = None,
     sp = F._spec(spec)
     shas = _shas(work, spec=sp)
     pairs, reh = int(shas["pairs"]), bool(shas["rehearsal"])
-    if shas.get("end") and not sp.end_crosses:
-        raise CrossRefused(EXIT_REFUSED, f"{work / 'shas.json'} plans an end cross; {sp.name}'s are not built")
+    if shas.get("end") and shas["end"] not in ends(sp):
+        raise CrossRefused(EXIT_REFUSED, f"{work / 'shas.json'} plans the end cross {shas['end']!r}; {sp.name}'s are "
+                                         f"{sorted(ends(sp)) or 'not built'}")
     if not reh and (pairs, shas["family"], shas["request"]) != _registered(shas, spec=sp):
         raise CrossRefused(EXIT_REFUSED, f"{work / 'shas.json'} is not the registered cross {shas['cross']} "
                                          f"(pairs, family, request: {_registered(shas, spec=sp)})")
@@ -494,15 +550,15 @@ def drive(k: int, pin_dir: Path, work: Path, device: str, *, ledger_root: Option
         if (work / "read.json").is_file():
             raise CrossRefused(EXIT_HOLD, f"{work / 'read.json'} exists: this round's ONE look is spent (no top-up, "
                                           f"no replay); `read` re-derives it from the ledger without a game")
-        probs = [] if reuses(end, k) else _pin_problems(Path(pin_dir), run)
+        probs = [] if reuses(end, k, spec=sp) else _pin_problems(Path(pin_dir), run)
         if probs:
             raise CrossRefused(EXIT_HOLD, "; ".join(probs))
         cells, shas = _plan(end, k, archive_root, models_dir, rehearsal_pairs, spec=sp)
         write_plan(work, cells, shas)
         root = _ledger_root(ledger_root)
         if shas.get("reuses"):
-            say(f"[x72 cross] end cross 'swap' at read round 1 IS round 1's cross: nothing is registered or played; "
-                f"reading request {shas['request']} of {shas['family']} from {root}")
+            say(f"[{sp.tag} cross] end cross '{end}' at read round 1 IS round 1's cross: nothing is registered or "
+                f"played; reading request {shas['request']} of {shas['family']} from {root}")
             return _report(read(work, root, spec=sp), say, spec=sp)
         py = py or os.environ.get("GEN3AI_PYTHON") or sys.executable
         env = dict(os.environ, PYTHONPATH=str(Path(pin_dir) / "src"), GEN3AI_SHARED_COMPILE_CACHE="0")
@@ -560,11 +616,11 @@ def _report(rec: Mapping[str, Any], say: Callable[[str], None] = print, *,
         say(f"[{tag} cross] next: {rec['decide']}")
     elif rec["read"]:
         lo, hi = rec["interval90_pp"]
-        say(f"[x72 cross] D = {rec['delta_hat_pp']:+.2f} pp, 90 % interval [{lo:+.2f}, {hi:+.2f}] (X70's rect_stat, "
+        say(f"[{tag} cross] D = {rec['delta_hat_pp']:+.2f} pp, 90 % interval [{lo:+.2f}, {hi:+.2f}] (X70's rect_stat, "
             f"{rec['shape'][0]} x {rec['shape'][1]} at {rec['pairs']} pairs a cell); no class")
         b = rec["beside"]
         if b:
-            say(f"[x72 cross] beside: D = {b['delta_hat_pp']:+.2f} pp, [{b['interval90_pp'][0]:+.2f}, "
+            say(f"[{tag} cross] beside: D = {b['delta_hat_pp']:+.2f} pp, [{b['interval90_pp'][0]:+.2f}, "
                 f"{b['interval90_pp'][1]:+.2f}]: {b['what']}; played on {b['played_on']} ({b['source']})")
     return EXIT_INCONCLUSIVE if rec["inconclusive"] else EXIT_OK
 
@@ -579,9 +635,10 @@ def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[LineageSpec] = 
         p.add_argument("--ledger-root", default=None, help="default: the run archive's _ledger")
         if planned:
             p.add_argument("--round", type=int, required=True, help="the round; with --end, the READ round")
-            if sp.end_crosses:
-                p.add_argument("--end", choices=sorted(ENDS), default=None,
-                               help="§9's REPORTED end cross: the read finals against the banked swap / C0 finals")
+            if ends(sp):
+                p.add_argument("--end", choices=sorted(ends(sp)), default=None,
+                               help="§9's REPORTED end cross: the read finals against "
+                                    + "; ".join(f"{k} = {w}" for k, (_p, _f, w) in ends(sp).items()))
             p.add_argument("--archive-root", default=None,
                            help=f"default: <gen3ai archive>/{sp.archive_subdir}/finals")
             p.add_argument("--models-dir", default=None, help="default: the run archive (models/)")

@@ -126,7 +126,10 @@ def test_section_15s_row_names_exactly_these_values(text):
     for want in ("seeds 7371–7373", f"`{S.RUN_FMT}`", "`ROUND0_TARGET` 380,000,170", "`…/x74_swap_dose/finals`",
                  f"`{x.request(1)[:-1]}<k>` / `{x.family}`", "`x74_rule.py` in place of `x72_rule.py`"):
         assert want in row, want
-    assert "**the three end crosses** | **NOT built for X74.**" in text and not x.end_crosses
+    # the rows the registration lists as NOT built at its writing; the end crosses and the probe are built since
+    # (cross_end_test.py, probe_test.py), the frozen text is not edited
+    assert "**the three end crosses** | **NOT built for X74.**" in text and x.end_crosses and not x.c0_beside
+    assert "| **the probe at a sixth target** | **NOT built.**" in text
 
 
 def test_the_rules_decide_round_reads_only_h_pp(rule, tmp_path):
