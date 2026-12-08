@@ -57,7 +57,7 @@ run is on the card.
 | where | job | state | what it decides |
 |---|---|---|---|
 | GPU | none | X74's training and its post-stop card work are done (§3 item 4). | — |
-| GPU queue | **X75** (§3 item 5) | REGISTERED 2026-12-07, NOT LAUNCHED: its window chain and guard reader are being built by the Training session from the PREREG's §16; then the orchestrator's GO. Nothing else is registered for the card. | §3 |
+| GPU queue | **X75** (§3 item 5) | REGISTERED 2026-12-07, NOT LAUNCHED: its guard reader is built (`python -m main.x75.guards`); its window chain is being built by the Training session from the PREREG's §16; then the orchestrator's GO. Nothing else is registered for the card. | §3 |
 | CPU lanes | **X74's Kakuna read**, BLIND | Its five banked dose arms are almost all played and its `end` arm (round 4's finals) is playing; nothing of it is read until every unit is counted. X74's probe read is the orchestrator's, on the CPU. X75's banked Kakuna cells wait for X74's record. Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (unexplained; ledger 2026-12-05). | X74's label (§3 item 4) |
 
 **The current baselines.** No read since 2026-11-01 moved a baseline, the recipe or the production config. X72's
@@ -162,8 +162,9 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      lineages.
    - **Price:** ≈ 32 GPU-h a leg-round, ≈ 64 GPU-h at the bound; ≈ 57–64 h of wall on three CPU lanes, two thirds
      of it beside the legs.
-   - **Not built:** its window chain and its guard reader (the PREREG's §16 is their build spec); no launch
-     before both are checked.
+   - **Tools:** the guard reader is built (`python -m main.x75.guards`,
+     [`tools/x75_tools.md`](tools/x75_tools.md)); the window chain is not (the PREREG's §16 is its build spec); no
+     launch before both are checked.
 
 **Disk:** 65 GiB free on `/` (the launcher's dry run, 12-07 22:30 PST); X75's whole plan fits (its PREREG §13).
 
