@@ -2,6 +2,8 @@
 
 **AMENDED 2026-12-05 (Amendment 1, §18: every remaining X74 launch trains with an fp32 trunk; lineage 7371's round 1
 continues from its own 388,000,208 checkpoint).**
+**AMENDED 2026-12-07 (Amendment 2, §18: §8.2's planned amendment: the read round is K = 4; the three `end` Kakuna
+slots hold round 4's archive copies, sha256 pinned).**
 
 **Status: REGISTERED 2026-12-04, blind: before any X74 training step, any X74 game and any read. NOTHING HAS
 TRAINED and no launch is authorised by this file.** The launch is the orchestrator's GO (§4.4), through a window
@@ -854,3 +856,32 @@ fp32 trunk.
    showed bf16 NOT-WORSE than fp32 at 15M, which does not cover this regime. So every X74 class reads as "the dose
    of continued training **under an fp32 trunk**". A `DOSE-PAYS` or `DOSE-HURTS` cannot separate the dose from the
    precision change. No class, statistic, bar, read spec or stop rule changes.
+
+### Amendment 2 (2026-12-07): the read round is 4; the three `end` slots hold its archive copies
+
+§8.2's planned amendment, written after X74's chain ended (2026-12-07 18:15:37 PST: `X74 WINDOW COMPLETE`, round 4
+cross `GAIN` → `STOP`, `NOT-AT-PLATEAU-AT-CAP`, read round K = 4; the record `~/.claude/jobs/x35/x74/decide_r4.json`
+with `next.read_round` 4) and before any `end` game. **Written knowing the four in-house stop-rule crosses** (§5;
+rounds 1 to 4: D +1.301, +1.482, +0.708 and +0.806 pp, each `GAIN`) **and blind to every `end` Kakuna game: none
+exists** (the read's `status` lists the three `end` finals as `waiting` and not planned; no win field of the state
+was read). **It changes nothing else**: no arm, panel, unit seed, count, contrast, level, class, rule, bar, spec or
+pin, and not the frozen `x74_rule.py`, `read_spec_kakuna.json` or `selfcheck.log`. It registers no stop.
+
+1. **K = 4.** `python -m main.x74.finals verify --round 4` exited 0. §8.2 names round K's three `finals.json`
+   (one per final, under `/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s737N/`); the table
+   gives each file's sha256 and the `final_model.zip` sha256 it records:
+
+   | label | `finals.json` sha256 | recorded step | `final_model.zip` sha256 |
+   |---|---|---|---|
+   | `end_s7371` | `cd463e510d7f660ac533f62b3199371ae25dd94f3cb37abf968397de8a26bad7` | 460,088,622 | `8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18` |
+   | `end_s7372` | `146daf142b6ffe4f85ab5aabd708e5a156818c83a9f0023232997ec9a3ff0748` | 460,062,308 | `f9ca2dd0cb37d55b70d23c4c361dff36106e30b813794d76d64a126d13742a9c` |
+   | `end_s7373` | `395e5c4ca66ea397539016272f0f8218de1273eb36d57e48906b7eb5c6e7c3b4` | 460,062,946 | `e1f7ba5c61a133ea235966d97266abeb8a6b624ef867f48158a7d3c78e77735c` |
+
+2. **The slots.** Each `/home/goodlad/gen3ai_archive/x74_swap_dose/kakuna_slots/end_s737N/` received
+   `final_model.zip`, `model_config.json` and `metadata.json` from `finals/r4/rb_x74_swapdose_s737N/`
+   (2026-12-07 18:16); every one of the nine files hashes equal to its entry in that final's `finals.json`. The
+   marker line `X74 KAKUNA SLOTS VERIFIED round=4 amendment=<this commit>` is written only after this commit is on
+   main. Before `record`, each `end_*` sha256 in the state's `models.json` must equal the table's `final_model.zip`
+   column (§8.2: a mismatch is a HOLD).
+3. **Disclosed with the read (Amendment 1 items 2 and 6).** All three round-4 finals trained 380M → 460M under an
+   fp32 trunk, except lineage 7371's bf16 segment 380,014,439 → 388,000,208 in round 1.
