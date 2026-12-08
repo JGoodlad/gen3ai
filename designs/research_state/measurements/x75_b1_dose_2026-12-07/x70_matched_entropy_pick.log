@@ -1,0 +1,5 @@
+# 2026-12-07, CPU, from designs/research_state/measurements/x70_followups_drafts_2026-11-17/ at main 4e836e92c
+# X70's four end entropies, read from ../x70_ent0_control_2026-11-13/record/diag9_x70.json (runs rb_x35_x70ent0_s7331..s7334, train/entropy_loss end_mean), never retyped:
+$ python coef_rule.py pick 0.4716636523604393 0.4755659237504005 0.46346628963947295 0.4766585066914558
+REFUSED: X70-IS-MATCHED: X70's mean 0.4718 is within the KEEP band (0.03) of the target 0.4907, so X70's own cross already compared the anchor at a matched entropy; no arm
+exit=3

@@ -193,11 +193,17 @@ BANKED_B1_REASON = ("BOUNDARY-1 banked cell: the control of every later fresh-ce
 #: names"): run-name prefix -> the PREREG that keeps the runs. A card's three runs AND its spare-seed replacement
 #: (Q5-N's `rb_q5n_s5209` and Q6-N's `rb_q6n_s5219` were two) carry the prefix. Same force as :data:`BANKED_B1_PREFIXES`: no plan by the
 #: standing policy, the tiered policy or `--thin-run`. The one source: every site reads :func:`fresh_cell_hold`.
-#: EMPTY since 2026-11-25: both registered cards are read and released, and no card is open.
+#: THE SAME HOLD covers the runs of a REGISTERED READ'S LINEAGE that is not a fresh cell: X75's three forks of
+#: BOUNDARY-1's candidates (`rb_x75_b1c_`, registered 2026-12-07), whose periodic checkpoints are the plateau tool's
+#: nodes and whose leg-end finals its Kakuna read plays (X75 PREREG §3). The fresh-cell rule fits it (held until the
+#: closing read is RECORDED, released by that commit); :data:`BANKED_B1_PREFIXES` does not (it holds a CONTROL for
+#: ever, until the owner's written release). No fresh-cell card is open since 2026-11-25.
 #: RELEASE: the commit that RECORDS the card's closing read (its 100M class, or its STOPPED-AT-50M) moves the entry to
 #: :data:`RELEASED_FRESH_CELLS` with the ledger citation. `fresh_cell_hold_test.py` fails while a registered
 #: `fresh_arm_*.json` names a run that is in neither dict, so an entry cannot be dropped silently.
-OPEN_FRESH_CELLS: "dict[str, str]" = {}
+OPEN_FRESH_CELLS: "dict[str, str]" = {
+    "rb_x75_b1c_": "designs/research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md",
+}
 #: prefix -> where the closing read is recorded (a ledger heading). Deleting the runs stays the owner's alone.
 RELEASED_FRESH_CELLS: "dict[str, str]" = {
     "rb_q6n_": "designs/research_state/ledger.md, 2026-11-24 READ, Q6-N the 50M look: STOPPED-AT-50M (no 100M leg)",
@@ -209,7 +215,7 @@ def fresh_cell_hold(name: str) -> "str | None":
     """The reason ``name`` is a registered fresh cell's run that no plan may thin, or ``None``."""
     for prefix, prereg in OPEN_FRESH_CELLS.items():
         if name.startswith(prefix):
-            return (f"registered fresh cell ({prefix}*), its read not yet recorded: every checkpoint is kept until "
+            return (f"registered fresh cell or read lineage ({prefix}*), its read not yet recorded: every checkpoint is kept until "
                     f"the read closes ({prereg} §3-§4; models_retention_policy.md)")
     return None
 

@@ -2,9 +2,10 @@
 SYNTHETIC tree: no planner plans a deletion in one of their runs, no ``--apply`` path executes one, and a registered
 card cannot be left out of the hold. Each test fails when its part of the hold is removed.
 
-No card is open since 2026-11-25 (Q6-N and Q5-N are both read and released), so the tests of the hold's FORCE open a
-synthetic card (the ``open_card`` fixture: one entry put into the real dict for the test); the registry tests read
-the dicts as committed.
+No fresh-cell card is open since 2026-11-25 (Q6-N and Q5-N are both read and released), so the tests of the hold's
+FORCE open a synthetic card (the ``open_card`` fixture: one entry put into the real dict for the test); the registry
+tests read the dicts as committed. The ONE committed entry is X75's (``rb_x75_b1c_``, the three forks of BOUNDARY-1's
+candidates, registered 2026-12-07): the last section's tests read it with no fixture and fail when it is removed.
 
     python -m pytest src/main/ops/archive_grooming/fresh_cell_hold_test.py -q
 
@@ -36,6 +37,10 @@ RELEASED = ["rb_q6n_s5211", "rb_q6n_s5212", "rb_q6n_s5213", "rb_q6n_s5219",
 #: Same-shaped runs outside the hold: the DROPPED wide arms and a pilot. Each test's control (a non-vacuous plan).
 NEIGHBOURS = ["rb_q6w_s5214", "rb_q5w_s5204", "q6n_pilot_s5299"]
 MEASUREMENTS = os.path.join("designs", "research_state", "measurements")
+#: The committed entry: X75's three forks of BOUNDARY-1's candidates, held until X75's read is recorded (PREREG §3).
+X75_PREFIX = "rb_x75_b1c_"
+X75_PREREG = os.path.join(MEASUREMENTS, "x75_b1_dose_2026-12-07", "PREREG.md")
+X75_FORKS = ["rb_x75_b1c_s5101", "rb_x75_b1c_s5102", "rb_x75_b1c_s5110"]
 
 
 @pytest.fixture
@@ -75,7 +80,7 @@ def test_every_run_a_registered_fresh_arm_file_names_is_held_or_released():
 
 
 def test_each_open_cell_names_its_prereg_and_each_release_its_record():
-    assert set(tiers.OPEN_FRESH_CELLS) == set()                        # edited only with a recorded release
+    assert set(tiers.OPEN_FRESH_CELLS) == {X75_PREFIX}                 # edited only with a recorded release
     assert set(tiers.RELEASED_FRESH_CELLS) == {"rb_q6n_", "rb_q5n_"}
     for prefix, prereg in tiers.OPEN_FRESH_CELLS.items():
         assert prefix.endswith("_") and os.path.isfile(str(repo_path(prereg))), (prefix, prereg)
@@ -87,7 +92,7 @@ def test_the_synthetic_open_card_is_shaped_as_a_registered_one(open_card):
     """The fixture's entry passes the checks a committed entry must pass, and collides with no real card."""
     assert open_card.endswith("_") and os.path.isfile(str(repo_path(OPEN_PREREG)))
     assert open_card not in tiers.RELEASED_FRESH_CELLS and not open_card.startswith(tiers.BANKED_B1_PREFIXES)
-    assert set(tiers.OPEN_FRESH_CELLS) == {open_card}
+    assert set(tiers.OPEN_FRESH_CELLS) == {open_card, X75_PREFIX}
 
 
 @pytest.mark.parametrize("name", HELD)
@@ -216,3 +221,47 @@ def test_apply_thin_run_refuses_a_plan_for_a_held_run(open_card, tmp_path, name)
     with pytest.raises(ag.UnsafeDeletion, match="HELD"):
         ag.apply_thin_run(p, str(tmp_path / "log"))
     assert zips(run) == before and not (tmp_path / "log").exists()
+
+
+# ------------------------------------------------------------------------------------- X75's forks (committed)
+def test_x75s_entry_names_its_registration():
+    """Fails when the entry is removed, renamed or pointed at another file."""
+    assert tiers.OPEN_FRESH_CELLS.get(X75_PREFIX) == X75_PREREG.replace(os.sep, "/")
+    assert os.path.isfile(str(repo_path(X75_PREREG)))
+    assert X75_PREFIX not in tiers.RELEASED_FRESH_CELLS
+
+
+@pytest.mark.parametrize("name", X75_FORKS)
+def test_x75s_fork_runs_are_held_until_their_read_is_recorded(name):
+    why = tiers.fresh_cell_hold(name)
+    assert why and "x75_b1_dose_2026-12-07/PREREG.md" in why and X75_PREFIX in why
+    assert tiers.retention_hold(name) == why
+
+
+@pytest.mark.parametrize("name", X75_FORKS)
+def test_thin_run_refuses_an_x75_fork_run(tmp_path, name):
+    with pytest.raises(ag.ThinRefused, match=X75_PREFIX):
+        check(make_fork(str(tmp_path), name), tmp_path)
+
+
+def test_no_planner_plans_an_x75_fork_run(tmp_path):
+    """The standing and the tiered policy on a synthetic tree: the forks get no plan, a neighbour does."""
+    models, repo = _old_tree(tmp_path, X75_FORKS + ["rb_x73_ctl_s7361"])
+    standing = ag.build_census(models, repo, recent_days=0)
+    tiered = census(models, repo)
+    for run in X75_FORKS:
+        assert standing["runs"][run]["status"] == "REFERENCED" and not standing["runs"][run]["plan"]["delete"], run
+        assert tiered["runs"][run]["plan"]["delete"] == [] and "REVIEW HOLD" in tiered["runs"][run]["plan"]["skipped"]
+    assert standing["runs"]["rb_x73_ctl_s7361"]["plan"]["delete"] and tiered["runs"]["rb_x73_ctl_s7361"]["plan"]["delete"]
+
+
+@pytest.mark.parametrize("name", ["rb_x75_b1c", "rb_x75_b1cx_s5101", "rb_x75_s5101", "xrb_x75_b1c_s5101",
+                                  "rb_x73_ctl_s7361", "rb_x74_swapdose_s7371"])
+def test_x75s_hold_is_its_prefix_and_nothing_wider(name):
+    assert tiers.fresh_cell_hold(name) is None and tiers.retention_hold(name) is None
+
+
+def test_x75s_parents_stay_under_the_banked_b1_rule():
+    """The forks' PARENTS are BOUNDARY-1's protected runs: held by the banked rule, not by X75's entry."""
+    for name in ("rb_b1c_s5101", "rb_b1c_s5102", "rb_b1c_s5110"):
+        assert tiers.retention_hold(name) == tiers.BANKED_B1_REASON and tiers.fresh_cell_hold(name) is None

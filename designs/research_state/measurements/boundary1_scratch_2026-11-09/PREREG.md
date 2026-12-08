@@ -1962,6 +1962,36 @@ ledger or ladder was read; that `rb_b1c_s5101` continues past 150M is the one pl
    python -m main.b1.plateau_read files-fixed --record ~/gen3ai_archive/boundary1_plateau_pstar/record.json
    ```
 
+### Amendment 10 (2026-12-07, with X75's registration): training past 300M is X75's, in FORKS; the candidates' run dirs stay unwritten
+
+**A pointer; it registers nothing by itself. It lands in the commit that registers X75.** Amendment 6
+item 3, at the bound: a run at 300M without `TIER1_PLATEAU` is NOT-PLATEAUED, "and training it further needs a new
+amendment". This is that amendment. Written after the candidates' read against P\* (`candidate_U SPANS-ZERO`,
+2026-11-30) and after X73's forks of them, so NOT blind to this registration's own games; it is blind to every
+game of the continuation it points to, none of which exists.
+
+1. **The continuation past 300M is registered in its own file**:
+   [`../x75_b1_dose_2026-12-07/PREREG.md`](../x75_b1_dose_2026-12-07/PREREG.md) (X75, full tier).
+2. **It does NOT continue the three runs in place, and item 3's "No fork, no new run name" does not bind it.**
+   Amendment 7 item 1 and `designs/research_state/models_retention_policy.md` protect the twelve run dirs ("never
+   thinned, moved or rewritten … until a written owner decision releases them"), and a resume rewrites a run's
+   final, metadata and pool in place. Item 3's in-place legs ran as registered because Amendment 7 excepted them;
+   a new continuation has no such exception and asks for none. X75 therefore FORKS each candidate's 300M final
+   into a new run (`rb_x75_b1c_s5101`, `_s5102`, `_s5110`) at the launch pin, from a sha256-verified archive copy
+   of the final and of the files a fork reads beside it, and trains at most two 50M legs a lineage (400M) under
+   item 3's stop rule read on the forked lineage and item 8's torch precondition. **Nothing under
+   `models/rb_b1c_*` is written by X75**: the three finals keep the sha256 of their Segment B markers, so
+   BOUNDARY-1's read, the fresh-cell frame's banked cell C and X73's `main.x73.forks.load_parent` re-hash stay
+   valid, and the retention rule is neither used up nor in conflict.
+3. **What X75 owns, and this registration does not:** the archive parents; the forks and every difference a
+   fork makes against a restart (its §2.2); the hours stop on its own price; a Kakuna DOSE read of the lineages'
+   files at 200M to 400M (the 200M to 300M files read in place from these run dirs, never copied or changed)
+   beside the nominated swap finals; its labels and what they license. Its records live in X75's folder, not in
+   slot S9.
+4. **Nothing of BOUNDARY-1 moves**: no class, bar, view, panel, seed, run name, argv, pin or kit commit; the
+   candidates stay the three 300M finals, NOT-PLATEAUED; their read and its `SPANS-ZERO` stand as recorded;
+   `pstar_plateau` is unchanged. Tier 2 (slot S9 item (a)) stays open and REPORTED.
+
 ### Pre-launch and launch records
 
 Written here, each before the launch or look it gates: the re-pin; §13's

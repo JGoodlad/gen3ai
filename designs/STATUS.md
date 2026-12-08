@@ -1,6 +1,6 @@
 # STATUS — where gen3ai stands, on one page
 
-**As of 2026-12-05.** The dashboard: where each goal stands, what is running, what is queued and what waits on the
+**As of 2026-12-07.** The dashboard: where each goal stands, what is running, what is queued and what waits on the
 owner. Each number carries its interval and the commit that proves it. The reasoning is in
 [`research_state/UNDERSTANDING.md`](research_state/UNDERSTANDING.md), the plans are in
 [`endstate/README.md`](endstate/README.md), and the research ledger wins any disagreement. A backticked hex string
@@ -47,17 +47,18 @@ the training of P\*, X26c and every X35 arm (arm-vs-C0 bias ≤ 0.2 pp, no verdi
 `away` cannot run (`48eeb0b70`). Detail: [`tools/reads.md`](tools/reads.md) and
 [`x35_pack_regime_2026-10-27/`](research_state/measurements/x35_pack_regime_2026-10-27/README.md).
 
-## 2. Running now (as of 2026-12-05)
+## 2. Running now (as of 2026-12-07)
 
-Read at about 13:20 PST on 2026-12-05 from the chains' status lines under `~/.claude/jobs/x35/`. A3′ ENDED on
-2026-12-05 (§4): its window chain wrote its end line at 23:04:49 PST on 12-04, and its verdict was written at 13:13
-PST on 12-05. X74 launched at 23:28 PST on 12-04.
+Read at about 22:30 PST on 2026-12-07 from the chains' status lines under `~/.claude/jobs/x35/`. X74's window chain
+ended at 18:15:37 PST on 12-07 (round 4's cross a `GAIN`, so the arm stopped at its cap), and its post-stop driver
+(the probe's two responders and §9's three end crosses) wrote `X74 POST-STOP COMPLETE` at 22:22:19 PST. No training
+run is on the card.
 
 | where | job | state | what it decides |
 |---|---|---|---|
-| GPU | **X74, round 1** (§3 item 4) | Lineages 7371 and 7372 are COMPLETE at 400M under Amendment 1's fp32 trunk (`8cea43b05`; 7371's final is mixed precision, bf16 to 388M, disclosed there). Lineage 7373 has trained since 11:34 PST and ends about 16:40 PST on 12-05; then the round-1 archive step and the round-1 cross. | whether round 2 runs (only on a `GAIN`) |
-| GPU queue | **X74's rounds 2 to 4**, each behind a `GAIN` | Nothing is registered behind X74. A HOLD stops the chain and goes to the orchestrator. | §3 |
-| CPU lanes | none | A3′'s read ended at 13:12 PST on 12-05; no read supervisor runs. Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (unexplained; ledger 2026-12-05). | — |
+| GPU | none | X74's training and its post-stop card work are done (§3 item 4). | — |
+| GPU queue | **X75** (§3 item 5) | REGISTERED 2026-12-07, NOT LAUNCHED: its window chain and guard reader are being built by the Training session from the PREREG's §16; then the orchestrator's GO. Nothing else is registered for the card. | §3 |
+| CPU lanes | **X74's Kakuna read**, BLIND | Its five banked dose arms are almost all played and its `end` arm (round 4's finals) is playing; nothing of it is read until every unit is counted. X74's probe read is the orchestrator's, on the CPU. X75's banked Kakuna cells wait for X74's record. Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (unexplained; ledger 2026-12-05). | X74's label (§3 item 4) |
 
 **The current baselines.** No read since 2026-11-01 moved a baseline, the recipe or the production config. X72's
 round-4 finals are NOMINATED as the in-house baseline candidate (§6 item 9), not adopted.
@@ -121,9 +122,13 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
    on the five exploiter teams (the team-familiarity term); head to head the forks read −1.28 pp against C0's
    finals, inside the guard.
 
-4. **X74, the swap lineages carried four more rounds, and the dose read against Kakuna: ROUND 1 ON THE CARD since
-   2026-12-04 23:28 PST** ([PREREG](research_state/measurements/x74_swap_dose_2026-12-04/PREREG.md), full tier,
-   blind; licensed by X72's arm label; §2 for its state).
+4. **X74, the swap lineages carried four more rounds, and the dose read against Kakuna: TRAINED TO ITS CAP
+   (2026-12-04 to 12-07); its Kakuna read is running, BLIND**
+   ([PREREG](research_state/measurements/x74_swap_dose_2026-12-04/PREREG.md), full tier, blind; licensed by
+   X72's arm label; §2 for its state). All four in-house round crosses read `GAIN` (D +1.30, +1.48, +0.71,
+   +0.81 pp), so the arm stopped `NOT-AT-PLATEAU-AT-CAP` at 460M and the read round is 4 (its Amendment 2,
+   `4e836e92c`). A further continuation needs a new registration AND, on Kakuna grounds, the label of the read
+   that is still running.
    - **Arm:** X72's three round-4 finals continue at their own recipe and pin (tag `ce3d-pin-9e97cad5`) in rounds of
      +20M, at most four (380M → 460M), as new runs `rb_x74_swapdose_s7371`–`s7373`; the nominated X72 run dirs are
      never written. X72's cross and stop rule, unchanged: a round continues only on a `GAIN`.
@@ -140,7 +145,27 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      switch coincides with the dose increment, a disclosed confound. Its tools: `python -m main.x74.finals` /
      `cross` (with §9's three `--end` crosses) / `floor` / `probe` ([`tools/x74_tools.md`](tools/x74_tools.md)).
 
-**Disk:** 61 GiB free on `/` (`df`, 12-05 13:20 PST), with X74's round 1 training.
+5. **X75, BOUNDARY-1's three from-scratch candidates carried past 300M as forks, and their dose read against
+   Kakuna: REGISTERED 2026-12-07, NOT LAUNCHED**
+   ([PREREG](research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md), full tier, blind; under BOUNDARY-1's
+   Amendment 6 item 3 and its Amendment 10).
+   - **Arm:** each candidate's 300M final is FORKED into a new run (`rb_x75_b1c_s5101` / `s5102` / `s5110`) at its
+     own recipe, pin and seed and trained at most two 50M legs (to 400M), round-robin, under Segment B's Tier-1
+     stop rule. BOUNDARY-1's protected run dirs are never written. A canary FATAL stops a lineage; no precision
+     switch is registered.
+   - **Decided by the dose, against Kakuna:** the lineages' files at 200M, 250M, 300M, 350M and 400M beside the
+     three nominated swap finals, on F, H and P at fresh deals, 64,800 games; the deciding contrast is the
+     straight-line trend of the win rate on dose. `DOSE-PAYS` licenses registering a further continuation only
+     when the last segment's own contrast does not point the other way; `DOSE-BELOW-BAR` (not positive, and
+     +1.2 pp per 100M excluded) closes the from-scratch dose line on Kakuna grounds. It sees +2 pp per 100M nine
+     times in ten or better and +1.2 pp six to seven times in ten; every sentence it licenses is about these three
+     lineages.
+   - **Price:** ≈ 32 GPU-h a leg-round, ≈ 64 GPU-h at the bound; ≈ 57–64 h of wall on three CPU lanes, two thirds
+     of it beside the legs.
+   - **Not built:** its window chain and its guard reader (the PREREG's §16 is their build spec); no launch
+     before both are checked.
+
+**Disk:** 65 GiB free on `/` (the launcher's dry run, 12-07 22:30 PST); X75's whole plan fits (its PREREG §13).
 
 **Licensed or open, not registered.** Nothing below is queued.
 - **X72's follow-ups** (its POSITIVE, §4): a fresh-run swap arm (weighed and not registered: X74's PREREG §1). Its
@@ -148,11 +173,16 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
 - **X73's method finding** (ledger 2026-12-04): forks of the from-scratch candidates spread far more than the P\*
   forks X73's floor assumed (SD of the paired lead 1.54 pp against 0.76). A paired-fork screen on these lineages
   needs at least two fork pairs per parent or a floor measured on the lineage.
-- **The matched-realised-entropy arm** (a small entropy bonus tuned to end near 0.49 nats, against the swap): X70's
-  `ANCHOR-ADDS` licenses registering it first, because the result is not yet "the anchor". PROPOSED.
+- **The matched-realised-entropy arm is NOT licensed to register: its own blind draft refuses it.** The draft of
+  2026-11-17 has an exit, `X70-IS-MATCHED`: X70's forks ended within 0.030 nats of the swap's (0.4718 against
+  0.4907), so "X70's own deciding cross already compared the anchor with no regulariser at a matched entropy: no
+  matched arm is trained" (its `coef_rule.py pick` exits 3 on X70's recorded entropies; ledger 2026-12-07, X75's
+  REGISTRATION entry). X70's `ANCHOR-ADDS` then reads as the licence of the fresh-run anchor arm, which is weighed
+  and not registered (X74's PREREG §1). What X70 left open is the learning rate its forks ran at, not their end
+  entropy.
 - **Carrying an entropy lever into the baseline** stays the orchestrator's proposal and the owner's decision.
-- **BOUNDARY-1's candidates:** training them past 300M needs a new amendment; Tier 2 of the plateau rule (the cycle
-  monitor and the panel) was not run for them (the PREREG's slot S9, open).
+- **BOUNDARY-1's candidates:** their continuation past 300M is X75, registered (item 5), as forks; Tier 2 of the
+  plateau rule (the cycle monitor and the panel) was not run for them (the PREREG's slot S9, open).
 - **After A3′'s `NO-FALL`:** no league arm is registered. A responder of another team family, a longer responder
   or unpinned exploiters would each need a new registration; X35-A3's own phase 2 stays unlaunched.
 - **MF-2**, one retrain boundary for the op's opponent side (E13, round 2 of the mechanics fixes, E9), each screened

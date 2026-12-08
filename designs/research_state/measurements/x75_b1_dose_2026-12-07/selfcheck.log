@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "problems": [],
+ "hours_stop_s": 280435,
+ "bar_pp_per_100m": 1.2,
+ "targets": [
+  350000000,
+  400000000
+ ],
+ "spec_sha256": {
+  "0": "1a1f98ab61a8b8358dbc730055eb9d702a320b91add1e6a0d0fd3d53637f42ab",
+  "1": "e26d25fdb633f00a98284af5e3bf21c415da168d6f1186f64def29dc6cdf846d",
+  "2": "1612c150735447eed686c21da6fcb98402ea2b89fb6c29e789be57110f28b642"
+ }
+}

@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-34,323-line file. **The ledger itself is append-only and is never edited by this**;
+34,418-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1053 headings · 998 dated · 2026-08-01 → 2026-12-05 · ledger 34,323 lines.**
+**1054 headings · 999 dated · 2026-08-01 → 2026-12-07 · ledger 34,418 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1073,3 +1073,4 @@ rename.
   - `L33992` · `2026-12-04` · REGISTRATION · **X74, the swap lineages carried four more rounds and the dose read against Kakuna (full tier; blind: before any X74 training step or game): X72's three round-4 finals continue at their own recipe and pin in rounds of +20M, at most four (380M → 460M), as new runs, under X72's cross and stop rule unchanged; the dose is then read against Kakuna on F, H and P at fresh deals over six dose points (300M to the read round), 18 finals, 64,800 games, deciding contrast the linear dose trend `trend_K<K>`: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, and +1 pp per 80M excluded) / `DOSE-UNRESOLVED` / `DOSE-HURTS`; an X71-style probe is a veto on the nomination. NOT LAUNCHED; licensed by X72's arm label `NOT-AT-PLATEAU-AT-CAP`**
   - `L34106` · `2026-12-05` · VERDICT · **X35-A3′ ENDS `NO-FALL`, labels none (PREREG §15, Amendment 1): three P\* + 20M forks trained against nine banked, frozen exploiters did not measurably lower what a fresh 5M responder of that family LEARNS against them — E′ +0.54 pp, 90 % interval [−1.35, +2.44]; the control responded (lower end +5.33); G-F HOLDS, D −1.28 pp, 95 % [−2.06, −0.50]; REPORTED, no class: the raw gap fell 9.43 pp [−10.81, −8.06], all of it through k0 (Δk0 −9.97 pp [−11.02, −8.93]), the term the registration subtracts as team familiarity; "training against this family did not close, by a size §15.7 can see, the hole this family finds"; B-ROUND is dropped from LG-3's first build; NOT "exploiters do not help"; one sighting of a rehearsal's win line before the read is disclosed**
   - `L34299` · `2026-12-05` · CORRECTION · **X74 PREREG §18, Amendment 1 item 2 names ONE dead-segment point excluded from lineage 7371's floor marks (388,083,218); TWO were excluded: 388,083,218 and 388,181,558. The +10M mark's class is NOT-FIRED on both windows; no class, mark, bar or launch changes. The PREREG is not edited (its window chain is live): this entry is the correction of record**
+  - `L34324` · `2026-12-07` · REGISTRATION · **X75, BOUNDARY-1's three from-scratch candidates carried past 300M as FORKS and their dose read against Kakuna (full tier; blind: before any X75 training step, game or read): each candidate's 300M final is forked into a new run (`rb_x75_b1c_s5101` / `s5102` / `s5110`) at its own recipe, pin and seed and trained at most two 50M legs (to 400M) under Segment B's Tier-1 stop rule; BOUNDARY-1's protected run dirs are never written; the dose is then read against Kakuna on F, H and P at fresh deals over five marks (200M to 400M) beside the nominated swap finals, 18 files, 64,800 games, deciding contrast the linear dose trend `trend_L<L>`: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, and +1.2 pp per 100M excluded) / `DOSE-UNRESOLVED` / `DOSE-HURTS`, with the continuation licence tied to the last segment's own contrast. NOT LAUNCHED; a new registration under BOUNDARY-1's Amendment 6 item 3 ("training it further needs a new amendment": its Amendment 10)**

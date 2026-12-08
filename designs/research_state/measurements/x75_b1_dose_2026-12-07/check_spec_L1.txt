@@ -1,0 +1,50 @@
+{
+ "allow_partial_at_stop": false,
+ "anchor": [
+  "kakuna"
+ ],
+ "choices_guard": "require",
+ "models": [
+  "d200_s5101",
+  "d200_s5102",
+  "d200_s5110",
+  "d250_s5101",
+  "d250_s5102",
+  "d250_s5110",
+  "d300_s5101",
+  "d300_s5102",
+  "d300_s5110",
+  "d350_s5101",
+  "d350_s5102",
+  "d350_s5110",
+  "nom_s7341",
+  "nom_s7342",
+  "nom_s7343"
+ ],
+ "pin": {
+  "commit": "15136b61634b667bb9da5ccc6647ff9265238829",
+  "files": [
+   "changed designs/ops/anchors.json",
+   "changed scripts/ops/mem_cap.sh",
+   "changed src/agents/inference/service/__init__.py",
+   "changed src/agents/inference/service/engine.py",
+   "added src/agents/inference/service/integrity.py",
+   "changed src/agents/inference/service/service.py",
+   "changed src/agents/inference/service/spec.py",
+   "changed src/agents/model/compile_cache_shared.py",
+   "changed src/agents/model/compile_control.py",
+   "changed src/agents/model/compile_regions.py",
+   "added src/agents/model/r1_args.py",
+   "changed src/agents/model/snapshot.py"
+  ],
+  "head": "cf02c4376ccace8737a1eb577d7ee61ebb82b2d8",
+  "is_head": false,
+  "play_path_differs_at_head": 68
+ },
+ "read": "x75_kakuna_L1_2026-12-07",
+ "rederived_guards": "count",
+ "rule": "b1_kakuna",
+ "s": [],
+ "sha256": "e26d25fdb633f00a98284af5e3bf21c415da168d6f1186f64def29dc6cdf846d",
+ "sha256_final": true
+}

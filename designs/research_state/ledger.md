@@ -34320,3 +34320,98 @@ reader's). Entered 2026-12-05.
 View: none (no view quotes the count).
 
 Tag: **CORRECTION · X74 Amendment 1 item 2 · two dead-segment points excluded from lineage 7371's +10M floor mark (388,083,218 and 388,181,558), not one · both windows NOT-FIRED (0.37598 live-only, 0.37619 reader) · rule and classes unchanged · the PREREG is not edited while its chain is live**
+
+### 2026-12-07 · REGISTRATION · **X75, BOUNDARY-1's three from-scratch candidates carried past 300M as FORKS and their dose read against Kakuna (full tier; blind: before any X75 training step, game or read): each candidate's 300M final is forked into a new run (`rb_x75_b1c_s5101` / `s5102` / `s5110`) at its own recipe, pin and seed and trained at most two 50M legs (to 400M) under Segment B's Tier-1 stop rule; BOUNDARY-1's protected run dirs are never written; the dose is then read against Kakuna on F, H and P at fresh deals over five marks (200M to 400M) beside the nominated swap finals, 18 files, 64,800 games, deciding contrast the linear dose trend `trend_L<L>`: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, and +1.2 pp per 100M excluded) / `DOSE-UNRESOLVED` / `DOSE-HURTS`, with the continuation licence tied to the last segment's own contrast. NOT LAUNCHED; a new registration under BOUNDARY-1's Amendment 6 item 3 ("training it further needs a new amendment": its Amendment 10)**
+
+**Why.** X74 trained its four rounds (each in-house cross a `GAIN`: D +1.301, +1.482, +0.708, +0.806 pp; its PREREG's
+Amendment 2) and its post-stop work left the card with nothing registered behind it, while its Kakuna read is still
+running and unread. The orchestrator asked for the card's next item. BOUNDARY-1's three control runs stopped at
+their 300M bound still climbing (75 of 75 plateau checks `GAIN`; ledger 2026-11-30), a +20M unchanged fork of each
+beat its parent by +3.60 / +3.56 / +3.87 pp in-house (X73's reported cross; ledger 2026-12-04), and their only
+Kakuna number is one dose point: +2.79 pp [−1.78, +7.37] over P\* on U, `SPANS-ZERO` on a read registered weak. They
+are the fastest-climbing networks the project has by the in-house meter (about five times the swap lineages' gain
+per GPU-h; two crosses at two pins, not a measured ratio) and its only three independent lineages near a plateau,
+and nobody has read whether their dose is worth anything against Kakuna. The registration is built on that gap, as
+X74's was: the continuation is worth card hours only as an experiment that can read its own dose.
+
+**The alternatives, weighed and not registered** (`PREREG.md` §1).
+- **The matched-realised-entropy arm is REFUSED BY ITS OWN BLIND RULE.** The draft of 2026-11-17
+  (`measurements/x70_followups_drafts_2026-11-17/DRAFT_PREREG_i_matched_entropy.md` §1) has an exit,
+  `X70-IS-MATCHED`: if X70's mean end entropy is within 0.030 nats of the swap's, "X70's own deciding cross already
+  compared the anchor with no regulariser at a matched entropy: no matched arm is trained". Its `coef_rule.py pick`,
+  run on X70's four recorded end entropies (0.4717, 0.4756, 0.4635, 0.4767; mean 0.4718 against the swap's 0.4907),
+  exits 3 with that name (`measurements/x75_b1_dose_2026-12-07/x70_matched_entropy_pick.log`). The exit was written
+  before X70 trained and was never recorded when X70 read: the views listed the arm as licensed to register until
+  this entry. By the draft's §1, X70's `ANCHOR-ADDS` is then read as the licence of its sibling draft (ii), a
+  fresh-run anchor arm, which stays unregistered for X74 §1's reasons. What X70 left open is the learning rate and
+  the path (its forks ran at 0.83 of the swap's rate), which a matched END entropy does not address.
+- **Training an X74 continuation before X74's Kakuna label**: not registered. X74 §12 makes a further continuation
+  need "a new registration AND, on Kakuna grounds, the label"; three of the five labels forbid or reshape it; the
+  label was about ten hours away.
+- A fresh-run swap arm, MF-2, R9's arms, a league follow-up, a matched-dose production control: X74 §1's reasons.
+
+**What is registered** (`measurements/x75_b1_dose_2026-12-07/PREREG.md`).
+
+- **The arm, three lineages, as FORKS.** BOUNDARY-1's twelve run dirs are protected until a written owner release
+  (`models_retention_policy.md`; BOUNDARY-1's Amendment 7 item 1), and a restart re-saves a run in place, so X75
+  writes nothing under `models/rb_b1c_*`. Leg 1 forks each candidate's 300M final (steps 300,029,717 / 300,028,635 /
+  300,032,754; Segment B's marker sha256, re-hashed) to 350M into `rb_x75_b1c_s<seed>`, from a sha256-verified
+  archive copy of the final and of the files a fork reads beside it
+  (`~/gen3ai_archive/x75_b1_dose/parents/`, 2.4 GiB, read-only); leg 2 restarts the fork to 400M. Pin `15136b61`,
+  the parents' own; nothing typed but the target, the parent's seed and the run name; no `--fork-lr`; the 6-hour
+  restart interval of Segment B. Round-robin, at most two legs a lineage. No control is trained.
+- **What a fork changes against a restart** (PREREG §2.2, read from the records of X73's three executed unchanged
+  forks of these parents at this pin): the weights, the optimizer's state, the learning-rate number (each fork's
+  recorded rate equals its parent's last and never moved in 20M), the live KL controller, the step counter, 10
+  epochs at an effective batch of 65,536, every recipe value and the pool (20 of 20 snapshots copied) carry over;
+  no cosine and no adaptive batch is on, so the checkpoint-sidecar hazard does not apply. What differs: a new run
+  dir, a fork's lineage record, and the path, which is not testable (no in-place continuation past 300M exists);
+  it is carried as a limit of the read and simulated.
+- **The stop rule** (`x75_rule.py`, self-check OK): BOUNDARY-1's Amendment 6 item 3. After each leg
+  `python -m main.plateau tick | status models/<parent> --lineage-run models/<fork>`: asked about the parent, the
+  25 checks Segment B decided stand and only the new ones are played (executed on a banked X73 fork: 25 `GAIN`, the
+  50M `MISSING_NODE`, two new checks due). `TIER1_PLATEAU` stops a lineage (`TIER1-PLATEAU`); the bound stops it at
+  400M (`NOT-PLATEAUED-AT-BOUND`); a canary FATAL or a startup gate's refusal stops it with `PRECISION-STOP`, and no
+  precision switch is registered. The hours stop is one number, 280,435 s of summed leg walls. A lineage that
+  stops before finishing leg 1 HOLDs the chain after the leg in flight.
+- **The decisive read**: rule `b1_kakuna`, opponent `metamon:Kakuna`, pin `15136b61`, panels `forum72`,
+  `heldout72_hpfix`, `p72`, unit seeds 120–179 (X72's read played 0–59, X74's 60–119, BOUNDARY-1's candidate read
+  0–35), 1,200 games a file a panel. Arms `d200`, `d250`, `d300` (the parents' plateau nodes, read in place),
+  `d350`, `d400` (the forks' leg-end finals, on read slots filled by one planned, bounded amendment) and `nom`
+  (X72's three round-4 finals). **Three specs, one a read round L** (the number of leg marks all three lineages
+  reached), each with only its own models and trend, `allow_partial_at_stop` false, `check-spec` exit 0 on each:
+  L2 `1612c150…` (the one the read starts on, 64,800 games), L1 `e26d25fd…` (54,000), L0 `1a1f98ab…` (43,200).
+  When L < 2 the L2 state is abandoned unread and the L spec replays whole in a fresh state. **Deciding:
+  `trend_L<L>`**, the least-squares slope of the arm means on dose; the label's bar is +1.2 pp per 100M, X74's bar
+  at X75's price. `x75_rule.py verdict` takes the read round from the spec the record carries and checks the slot
+  files against the amendment. **The licence to register a further continuation** needs `DOSE-PAYS` AND the late
+  contrast (`step400_U` at L = 2) not `NEGATIVE` with its point above +0.005 pp.
+- **Power** (`kakuna_power.log`, through the rule's own code, 600 reads a cell): at L = 2 and the central case a
+  median half-width of 0.91 to 1.01 pp per 100M; +2 pp per 100M read `DOSE-PAYS` 0.94 to 0.99 of the time, +1.2 pp
+  0.58 to 0.70, +0.6 pp not resolved; with no dose effect `DOSE-BELOW-BAR` five to seven times in ten. If the
+  lineages' own slopes differ by an SD of 1 pp per 100M or their forks by 1.5 pp, the interval covers the recipe's
+  MEAN slope only 0.84 to 0.91 of the time, so every licensed sentence says "these three lineages".
+- **What it cannot say**: that X75's own legs paid (the trend pools the banked 200M → 300M); that an in-place
+  continuation would have done the same; anything about the recipe, another lineage, the swap, goal (b)'s level or
+  exploitability.
+- **Price**: ≈ 10.6 GPU-h a fork leg, ≈ 10.4 a restart leg, ≈ 64 GPU-h at the bound; 450 lane-h of Kakuna games
+  (≈ 57–64 h on three lanes, two thirds of it beside the training); the L < 2 branch replays 43,200 to 54,000
+  games. Disk: 65.02 GiB free at the registration's dry run; the plan needs 33.7 GiB before leg-round 1 and 25.0
+  before leg-round 2 and fits with ≈ 15 GiB to spare at its tightest.
+- **Validated on the CPU**: `checkargs` exit 0 on the three leg-1 argvs; the launcher's dry runs exit 3 on the
+  registering shell's own two refusals (the hidden card, nice 19) and resolve `FORK of` the archive parent,
+  `ent_coef=0.0125`, the parent's seed typed, torch 2.8.0+cu126; a fork from the archive copy and from the run dir
+  differ in five path lines. **UNVERIFIED** until the card: the dry run at nice 0 with the card visible; the
+  child-only steps of a fork from an archive parent (the pool seed, the TensorBoard inheritance); the bf16 gates
+  past 300M; `check-spec` at the pin's own checkout.
+- **NOT built**: the window chain (PREREG §16 is its build spec), the guard reader `main.x75.guards`, the archive
+  step, the slots step, the three reported end crosses. **Built with the registration**: the grooming hold on
+  `rb_x75_b1c_` (`tiers.OPEN_FRESH_CELLS`), with tests that fail when it is removed.
+
+**What it moves: nothing.** No recipe, baseline, default or nomination changes; BOUNDARY-1's candidates stay the
+three 300M finals, NOT-PLATEAUED, and its read's `SPANS-ZERO` stands. The launch is the orchestrator's GO.
+
+View: `designs/STATUS.md` §2, §3 item 5 and the "Licensed or open" list; `UNDERSTANDING.md` §4.16 and §6;
+`EXPERIMENT_BACKLOG.md` §2.0.
+
+Tag: **REGISTRATION · X75 · three forks of BOUNDARY-1's candidates, 300M → 400M at most, Tier-1 stop · Kakuna dose trend `trend_L<L>` over 200M to 400M beside the nominated swap finals, bar +1.2 pp per 100M · three specs, one a read round · the matched-realised-entropy arm refused by its draft's own `X70-IS-MATCHED` exit · NOT LAUNCHED**

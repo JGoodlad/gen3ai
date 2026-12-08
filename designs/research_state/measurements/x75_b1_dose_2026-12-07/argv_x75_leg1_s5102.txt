@@ -1,0 +1,1 @@
+--model /home/goodlad/gen3ai_archive/x75_b1_dose/parents/rb_b1c_s5102/final_model.zip --steps 350000000 --device cuda --log-level periodic --seed 5102 --run-name rb_x75_b1c_s5102
