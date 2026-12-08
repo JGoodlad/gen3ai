@@ -34415,3 +34415,350 @@ View: `designs/STATUS.md` §2, §3 item 5 and the "Licensed or open" list; `UNDE
 `EXPERIMENT_BACKLOG.md` §2.0.
 
 Tag: **REGISTRATION · X75 · three forks of BOUNDARY-1's candidates, 300M → 400M at most, Tier-1 stop · Kakuna dose trend `trend_L<L>` over 200M to 400M beside the nominated swap finals, bar +1.2 pp per 100M · three specs, one a read round · the matched-realised-entropy arm refused by its draft's own `X70-IS-MATCHED` exit · NOT LAUNCHED**
+
+### 2026-12-07 · READ · **X74 round 4's stop-rule cross: `GAIN` at the cap, so the chain STOPS — arm label `NOT-AT-PLATEAU-AT-CAP`, read round 4 — the three swap lineages at 460M against their own round-3 finals at 440M, D +0.81 pp, 90 % interval [+0.50, +1.11] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); rounds 1 to 3 read `GAIN` too (D +1.30, +1.48, +0.71 pp) and are recorded here; REPORTED, never deciding: the lineages as a sample [−0.50, +2.11], which holds zero in rounds 3 and 4; every lineage-round `LR-MOVED`, and trained under an fp32 trunk (Amendment 1; lineage 7371 from 388M); a stop-rule step about six files, never a strength claim or X74's verdict**
+
+**Question** (PREREG `758253a2e` 2026-12-04, full tier, blind; Amendment 1 `8cea43b05`;
+`measurements/x74_swap_dose_2026-12-04/PREREG.md` §5, §6). X72's cross and rule, unchanged: rows = the round-4
+finals (`rb_x74_swapdose_s7371` / `s7372` / `s7373` at 460,088,622 / 460,062,308 / 460,062,946 steps) against
+columns = the round-3 finals (the same runs at 440,026,906 / 440,000,901 / 440,001,276), both sides greedy, on the
+card at the play pin `333a73dd`; D = the mean of the nine cell scores − 50, 90 % interval D ± 0.3065 pp. `GAIN` at
+round 4, the last the PREREG allows, is §6.3's cap: `STOP`, label `NOT-AT-PLATEAU-AT-CAP`, read round 4.
+
+**Read: `GAIN`; next action `STOP`, `NOT-AT-PLATEAU-AT-CAP`, read round 4.** D **+0.806 pp**, 90 % interval
+**[+0.499, +1.112]** (SE 0.1863 pp, 9 cells, cell variance 0.3125 pp²; `near_boundary: []`). Row means 51.45 /
+51.10 / 49.87; column means 50.11 / 51.31 / 50.99. Written by `x74_rule.py decide-round 4` in the X74 window chain
+at 18:15 PST on 2026-12-07, read once; the chain then logged `X74 WINDOW COMPLETE` (18:15:37) and exited.
+
+**The four rounds.** Rounds 1 to 3 have no ledger entry of their own (STATUS carried them from the chain's status
+lines); this entry is their record. Each row is one look at another pair of files; the four are not a trend test.
+
+| round | rows vs columns | D (pp) | 90 % interval, fixed finals | class → action | lineages as a sample (reported) | read (PST) |
+|---|---|---|---|---|---|---|
+| 1 | 400M vs X72's round-4 finals at 380M | +1.301 | [+0.995, +1.608] | `GAIN` → CONTINUE | [+0.389, +2.214] | 12-05 17:06 |
+| 2 | 420M vs 400M | +1.482 | [+1.175, +1.788] | `GAIN` → CONTINUE | [+0.754, +2.210] | 12-06 09:33 |
+| 3 | 440M vs 420M | +0.708 | [+0.402, +1.015] | `GAIN` → CONTINUE | [−0.060, +1.477] | 12-07 01:47 |
+| 4 | 460M vs 440M | +0.806 | [+0.499, +1.112] | `GAIN` → STOP at the cap | [−0.500, +2.111] | 12-07 18:15 |
+
+X72's four crosses on the same lineages read +2.00, +1.78, +1.82 and +1.52 pp (ledger 2026-12-01 to 12-02).
+
+**REPORTED beside the class, never deciding.**
+- **The lineages as a sample** (X70's `rect_stat`), round 4: **[−0.500, +2.111]** (SE 0.598 pp, df 3.71; neither
+  floor bound). In rounds 3 and 4 this interval holds zero, which X72's four never did; the registered class is the
+  fixed-finals one (§6.2), and this interval never decides.
+- **Round 4 as trained** (`launches.tsv`, the chain log): three launches one at a time from 01:48:00 to 17:41:27
+  PST on 2026-12-07, each launcher exit 0, 18,982 / 19,101 / 18,983 s of wall. The entropy floor (0.2419 nats) was
+  NOT-FIRED at +5M, +10M, +15M and the end on every lineage, the end statistic 0.3647 / 0.3581 / 0.3650 nats;
+  K9(b) PASS on each; the magnet refreshed 10 times on each lineage in round 4 (≥ 9 owed); no canary FATAL; each
+  run's `model_config.json` and `metadata.json` record `trunk_precision` fp32 (Amendment 1 item 3). Finals archived
+  under `/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/` (sha256 `86382132…`, `f9ca2dd0…`, `e1f7ba5c…`; in
+  full in Amendment 2). **All twelve lineage-rounds of X74 are COMPLETE**, every one K9(b) PASS, floor NOT-FIRED
+  and (after Amendment 1) no canary FATAL; the end-of-round entropy statistic read 0.370–0.377 nats in round 1
+  and 0.358–0.365 in round 4.
+- **Label `LR-MOVED` (§9), on every lineage in every round.** The `lr_median` the chain read was 6.977e-05 for every
+  lineage-round, below §9's lower bound of 0.0000905. The label never changes a class.
+- **Training wall:** 63.06 h over the fourteen launches of `launches.tsv` (15.70 / 15.86 / 15.64 / 15.85 h a round;
+  round 1 includes the bf16 launch that FATALed at update 100 and the refused bf16 restart, Amendment 1), against
+  Amendment 1's estimate of about 15 GPU-h a round.
+
+**What it licenses.** The arm label by itself: the in-house climb has not ended at 460M; a further continuation
+needs a new registration AND, on Kakuna grounds, the label of the read (§12; the Kakuna entry below). The read
+round 4 fixed the Kakuna read's three `end` finals (Amendment 2, below), the §9 end crosses and the §10 probe
+target. Nothing else.
+
+**Limits.** As in X72: a stop-rule step, in-house, each lineage against its own earlier file, fixed finals, no
+control carried to 460M; `GAIN` at the cap means the arm is not at its plateau at this meter's reach (±0.31 pp),
+not that it would keep gaining. Amendment 1 item 6 holds for every round: the fp32 trunk coincides with X74's dose
+(lineage 7371's 380.0M → 388.0M is bf16), so no cross separates the dose from the precision switch.
+
+**Not re-derived by this entry.** The nine cells and `cross_r4/` were not opened; the rule's arithmetic was
+re-checked from its fields (mean row mean − 50 = +0.8056; ± 1.6449 × 0.18634). The floor, K9(b), canary, wall,
+precision and `lr_median` facts are read from the chain's `COMPLETE` lines, floor files and `launches.tsv`,
+outcome and statistic only.
+
+**Record:** `~/.claude/jobs/x35/x74/decide_r4.json` (sha256
+`cee91f81806fcbe6b6d892e73ded7f5525f658c81a090d1958259f19c347f587`); `decide_r1.json` (`d604b5cd…`),
+`decide_r2.json` (`beb82356…`), `decide_r3.json` (`9af6f023…`) beside it; not copied. The chain's log
+(`x74w_resume_v3_chain.out`), `launches.tsv` and the per-launch files stay under `~/.claude/jobs/x35/x74/`, the
+cells under `/home/goodlad/gen3ai_archive/x74_swap_dose/cross_r<k>/`. Entered 2026-12-08.
+View: `STATUS.md` (§3 item 4, §4).
+
+Tag: **READ · X74 round 4 cross (PREREG §5, §6) · 3 lineages at 460M vs their own 440M finals · 72,000 games, fixed-finals 90 % · D +0.81 pp [+0.50, +1.11] `GAIN` at the cap ⇒ STOP `NOT-AT-PLATEAU-AT-CAP`, read round 4 · rounds 1–3 +1.30 / +1.48 / +0.71 pp, each `GAIN`, recorded here · lineages as a sample [−0.50, +2.11], reported, holds zero in rounds 3 and 4 · all 12 lineage-rounds COMPLETE, K9(b) PASS, floor NOT-FIRED, `LR-MOVED`, fp32 trunk (lineage 7371 from 388M) · a stop-rule step, not a verdict**
+
+### 2026-12-07 · AMENDMENT · **X74 PREREG Amendment 2 (blind to every `end` Kakuna game; written knowing the four stop-rule crosses): the read round is K = 4, and the three `end` read slots hold round 4's archive copies, sha256 pinned; no arm, panel, unit seed, count, contrast, level, class, rule, bar, spec or pin moves**
+
+**Why.** §8.2's planned amendment: after the stop and before any `end` game, record K and the three files the
+Kakuna read plays.
+
+**What was recorded** (`measurements/x74_swap_dose_2026-12-04/PREREG.md` §18, Amendment 2, commit `4e836e92c`,
+18:17:32 PST on 2026-12-07; §1–§17, `x74_rule.py`, `read_spec_kakuna.json` and `selfcheck.log` unedited).
+`python -m main.x74.finals verify --round 4` exited 0; the three read finals are
+`finals/r4/rb_x74_swapdose_s737N/final_model.zip` under `/home/goodlad/gen3ai_archive/x74_swap_dose/`: `s7371` at
+460,088,622 steps (sha256 `86382132…`), `s7372` at 460,062,308 (`f9ca2dd0…`), `s7373` at 460,062,946
+(`e1f7ba5c…`); the amendment's table has each in full with its `finals.json` sha256. Each
+`kakuna_slots/end_s737N/` received the zip, `model_config.json` and `metadata.json` (18:16), every one of the nine
+files hashing equal to its `finals.json` entry. The marker line `X74 KAKUNA SLOTS VERIFIED round=4
+amendment=4e836e92ca2fab2821e41e62fe9d93d07d2a37ab` was written at 18:17:51 PST, 19 s after the commit. It
+discloses with the read (its item 3) that all three finals trained 380M → 460M under an fp32 trunk, except lineage
+7371's bf16 segment 380,014,439 → 388,000,208.
+
+**Blindness.** Written knowing the four in-house crosses (D +1.301, +1.482, +0.708, +0.806 pp, each `GAIN`) and
+before any `end` Kakuna game existed (the read's `status` listed the three `end` finals as `waiting`, not planned;
+no win field of the state was read). It registers no stop.
+
+**Record:** the PREREG's §18; the slots and marker under
+`/home/goodlad/gen3ai_archive/x74_swap_dose/kakuna_slots/`. Entered 2026-12-08.
+
+Tag: **AMENDMENT · X74 Amendment 2 (`4e836e92c`) · read round K = 4 · three `end` slots = round 4's archive copies, sha256 pinned · blind to every `end` game · nothing else moves**
+
+### 2026-12-07 · READ · **X74's three end crosses (PREREG §9), REPORTED, deciding nothing: the round-4 finals at 460M beat X72's round-4 finals at 380M by +3.79 pp [+2.74, +4.85], the three banked swap finals at 300M by +4.39 pp [+3.18, +5.61] and the eight C0 finals by +6.57 pp [+4.51, +8.62] (90 %, `rect_stat`), all on the card at the play pin; beside them, X72's own finals read +5.71 and +7.79 pp over the same swap and C0 files: X74's point estimates against those files are the lower ones, no difference is registered, and none is quoted**
+
+**What was played** (§9, at the play pin `333a73dd`, after the STOP, once each, `python -m main.x74.cross drive
+--end x72|swap|c0 --round 4` built at `072818342`, run by the post-stop driver; all on cuda, graph backend, greedy
+against greedy; none `inconclusive`). Rows in each = the three round-4 finals (`rb_x74_swapdose_s7371` / `s7372` /
+`s7373`, the sha256 of Amendment 2).
+- **`x74_end_x72_r4`:** columns = X72's round-4 finals (`rb_x72_swapplat_s7341`–`s7343` at 380M, the networks
+  nominated on 2026-12-03); 9 cells × 4,000 mirrored pairs, 72,000 games. D **+3.793 pp, 90 %
+  [+2.741, +4.845]** (df 3.70; neither floor bound). Every cell between 52.69 and 55.04. Row means 53.23 / 54.53 /
+  53.61.
+- **`x74_end_swap_r4`:** columns = the banked CE-3d swap finals (`rb_x35_ce3dswap_s7321`–`s7323` at 300M); 9 cells
+  × 4,000 pairs, 72,000 games. D **+4.394 pp, 90 % [+3.179, +5.609]** (df 2.66; the column variance at its
+  floor). Every cell between 53.31 and 55.88. Row means 53.52 / 55.04 / 54.61.
+- **`x74_end_c0_r4`:** columns = the eight C0 finals (`rb_x35_c0_s3501`–`s3508`); 24 cells × 1,000 pairs, 48,000
+  games. D **+6.567 pp, 90 % [+4.510, +8.623]** (df 2.46; neither floor bound). Every cell between 52.90 and
+  58.93. Row means 55.07 / 57.13 / 57.50.
+
+**How to read them.** In-house, against files the arm grew from or its control's.
+- Head to head the +80M of X74 adds +3.79 pp over X72's finals (the four round crosses sum to +4.30 pp;
+  head-to-head gains need not add across files, and nothing here tests whether they do).
+- **Beside X72's own end crosses** (ledger 2026-12-03, the same columns, the same venue and pin): X72's round-4
+  finals read +5.71 pp [+5.08, +6.34] over the banked swap finals and +7.79 pp [+7.00, +8.59] over C0's. X74's
+  finals, which beat X72's head to head, read +4.39 and +6.57 over those same files: lower point estimates, on
+  intervals that overlap X72's (the swap pair only between +5.08 and +5.61). Two crosses each; no contrast between
+  them is registered, in-house scores are not transitive, and X74's intervals are about twice as wide (its three
+  finals differ from each other more: against the banked swap finals the row variance is 0.61 pp² where X72's sat
+  at its floor of 0.10), so **no difference is quoted and "X74's finals are
+  weaker against the old files" is not a reading this entry makes**. It is recorded because the next reader will
+  see the two pairs side by side.
+- The three X74 finals trained under an fp32 trunk and X72's, the swap's and C0's under bf16 (Amendment 1 item 6);
+  the crosses cannot separate that from the dose.
+- Lineage 7371's final is the lowest row against all three column sets and the highest of the three against Kakuna
+  on U (the Kakuna entry below): a description of three files, no contrast.
+None of the three decides anything (§9), and none says anything about Kakuna.
+
+**Not re-derived by this entry.** The cells and play logs were not opened; the figures are the three reports' own
+fields (`delta_hat_pp`, `interval90_pp`, `df`, the floor flags, `matrix_pp`, `row_means_pp`); their `beside` field
+is null, and X72's figures are its ledger entry's.
+
+**Record:** under `/home/goodlad/gen3ai_archive/x74_swap_dose/`: `end_x72/report.json` (sha256
+`82ad3c71ec1776593fc8dbdf8700a490004a3783e799b4888f87f3435dcdaacc`, written 21:25:40 PST on 2026-12-07),
+`end_swap/report.json` (`ca3fc341070b8d9559e7decc9bf1a2e3e7b5573f365194cee32863e420906e86`, 21:56:33) and
+`end_c0/report.json` (`562afeb8e68d6adfb13132bfedfe7952530d00d01a236dbd432749a6862d9305`, 22:22:19), with their
+cells, plans and logs beside them; not copied. Entered 2026-12-08.
+View: `STATUS.md` (§4), `UNDERSTANDING.md` (§4.16).
+
+Tag: **READ · X74 §9 end crosses, REPORTED, no class · round-4 finals (460M) vs X72's round-4 finals +3.79 pp [+2.74, +4.85] (72,000 games) · vs the banked swap finals +4.39 pp [+3.18, +5.61] (72,000) · vs C0's eight +6.57 pp [+4.51, +8.62] (48,000) · on the card · beside X72's own +5.71 / +7.79 over the same files: lower point estimates, no contrast registered, none quoted**
+
+### 2026-12-08 · READ · **X74's decisive Kakuna read, RECORDED (64,760 games of 64,800 planned, COMPLETE): `trend_K4 POSITIVE`, label `DOSE-PAYS` — on the three swap lineages, the straight-line trend of the Kakuna win rate on U over dose from 300M to 460M is +1.57 pp per 80M, 90 % interval [+0.81, +2.34], above zero; REPORTED: `dose_U` (460M − 300M) +3.41 pp [+1.41, +5.42] POSITIVE; `step_U` (X74's own rounds, 460M − 380M) +1.66 pp [−0.30, +3.62] SPANS-ZERO; `mid_U` (X72's rounds on fresh deals) +1.75 pp [−0.21, +3.72] SPANS-ZERO; `x72trend_U` POSITIVE; the `end` arm trained under an fp32 trunk, so the class reads "the dose of continued training under an fp32 trunk"**
+
+**Question** (PREREG §8, rule `b1_kakuna`, blind; Amendment 1 `8cea43b05`; Amendment 2 `4e836e92c` filled the three
+`end` slots). Does swap dose on these three lineages raise the win rate against Kakuna (`metamon:Kakuna`) on U,
+the equal-weight mean of `forum72`, `heldout72_hpfix` and `p72`? Six arms of three finals, one per dose point:
+`d0` (the banked swap finals, 300M), `d1`–`d4` (X72's round-1 to round-4 finals, 320M to 380M), `end` (X74's
+round-4 finals, 460M). Deciding contrast `trend_K4`, the least-squares slope of the arm means on the dose index
+(coefficients −3, −2, −1, 0, +1, +5; `d3` enters no deciding statistic); `POSITIVE` iff the 90 % two-way
+interval's lower end > 0 (rule 8 at 0.005 pp). Label by §8.3: `DOSE-PAYS` iff `POSITIVE`.
+
+**Result** (`python -m main.reads record`, 06:08:12 PST on 2026-12-08; `check-record` OK on the committed copy; spec
+`read_spec_kakuna.json`, sha256 `b1d358da…`, the PREREG §8.1's; one state, played from the clean checkout at the
+pin `15136b61`, engine `port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130`, regime `5840e458780b1586`, greedy
+against greedy, unit seeds 60–119, none of which X72's read played). 18 finals × 3 panels × 60 units = 3,240 units
+planned; **3,238 counted and 2 exhausted after the resume** (one unit of `d0_s7322` on `p72` and one of
+`end_s7372` on `forum72`: 1,180 of 1,200 games in each of those two cells, above the 95 % bar of 1,140); 64,760
+games, completeness `COMPLETE`, `void` null, no cell inconclusive, the re-derived guards held nothing (3,240 units
+checked). Ties (non-wins) 68; turn-cap endings 329, at most 16 of a cell's 1,200. The first unit started at 17:07
+PST on 2026-12-05 (after round 1's `CONTINUE`, §8.1), the last at 06:02 on 2026-12-08.
+
+**The label** (`x74_rule.py verdict 4 <the record> NOT-MORE-BY-BAR`, re-run on the committed copy: its output is
+byte-equal to the archive's `verdict.out`): **`DOSE-PAYS`**; deciding contrast `trend_K4`, class `POSITIVE`, **+1.57
+pp per 80M, 90 % interval [+0.81, +2.34]** (in the rule's own units psi +15.74 [+8.09, +23.39], × 0.1); not at the
+boundary of the +1.0 bar; `step_U` `SPANS-ZERO`; nomination `SUPERSEDE`; further dose on Kakuna grounds
+`MAY-REGISTER`.
+
+| contrast | ψ | 90 % interval | deciding scheme, df | class |
+|---|---|---|---|---|
+| **`trend_K4`** (DECIDING), pp per 80M | **+1.57** | **[+0.81, +2.34]** | our team, 10 | **POSITIVE** |
+| `dose_U` (`end` − `d0`), pp | +3.41 | [+1.41, +5.42] | our team, 4 | POSITIVE (reported) |
+| `step_U` (`end` − `d4`; it gates the nomination) | +1.66 | [−0.30, +3.62] | our team, 4 | SPANS-ZERO |
+| `mid_U` (`d4` − `d0`) | +1.75 | [−0.21, +3.72] | our team, 4 | SPANS-ZERO |
+| `x72trend_U` (the trend over `d0`…`d4` alone), the rule's units | +4.17 | [+0.30, +8.03] | our team, 8 | POSITIVE (reported) |
+| `dose_F` | +3.79 | [+0.33, +7.25] | our team, 4 | POSITIVE (reported) |
+| `dose_H` | +4.00 | [+0.39, +7.61] | our team, 4 | POSITIVE (reported) |
+| `dose_P` | +2.46 | [−0.90, +5.81] | our team, 4 | SPANS-ZERO |
+
+`trend_K4`'s other scheme reads [+0.91, +2.24] pp per 80M (dyadic), and both team bootstraps lie above zero (literal
+[+0.74, +2.44], Rao-Wu [+0.62, +2.59], 10,000 draws, reported). By panel the trend's point estimate is +1.62 (F),
++1.86 (H), +1.24 (P72) pp per 80M (no interval a panel). `x72trend_U`'s coefficients are −2, −1, 0, +1, +2, so
+its psi × 0.4 is pp per 80M (+1.67 [+0.12, +3.21], by this entry's arithmetic; a change of unit). By panel,
+`step_U` is −0.24 (F), +2.58 (H), +2.64 (P72) and `mid_U` +4.03, +1.42, −0.18. The rule also computed `trend_K1`,
+`trend_K2` and `trend_K3` (each `POSITIVE`); they use a dose index the `end` arm does not have and are nobody's
+class (§8.3).
+
+**The six arm means** (reported; each the mean of its three finals, no class):
+
+| arm (dose) | F | H | P72 | U |
+|---|---|---|---|---|
+| `d0` (300M) | 0.518 | 0.499 | 0.469 | 0.496 |
+| `d1` (320M) | 0.546 | 0.511 | 0.4625 | 0.506 |
+| `d2` (340M) | 0.531 | 0.504 | 0.479 | 0.505 |
+| `d3` (360M) | 0.536 | 0.524 | 0.478 | 0.513 |
+| `d4` (380M) | 0.559 | 0.513 | 0.467 | 0.513 |
+| `end` (460M) | 0.556 | 0.539 | 0.494 | 0.530 |
+
+Each `end` final on U: 0.546 / 0.524 / 0.519 (`s7371` / `s7372` / `s7373`).
+
+**The models are Amendment 2's.** The record's `models.end_s7371` / `end_s7372` / `end_s7373` sha256
+(`8638213219…`, `f9ca2dd0cb…`, `e1f7ba5c61…`) and steps equal Amendment 2's table (§8.2's check before `record`;
+the orchestrator checked it, and this entry re-checked it against the PREREG's text). §8.6 limit 6's
+**UNVERIFIED** (an X74 archive copy loads at the read pin) closes: the three `end` finals played 539 of their 540
+units, **VERIFIED**.
+
+**Reported beside it (§9).**
+- **`mid_U` beside X72's `dose_U`:** the same six files on two disjoint sets of deals read +1.75 pp
+  [−0.21, +3.72] here and +0.80 pp [−1.14, +2.73] in X72's read. Both SPANS-ZERO.
+- **The transfer ratio** (the Kakuna trend over the in-house gain across the same dose; no tool computes it, so by
+  this entry's arithmetic): the trend line rises 2 × 1.574 = +3.15 pp over the 160M, the in-house end cross against
+  the banked swap finals reads +4.39 pp over the same span: **0.72**. No interval, no class.
+- **Levels move between deal sets.** `d0` reads 0.496 on U here and read 0.515 in X72's read (as `s0`); `d4` reads
+  0.513 here and 0.523 there (as `plat`). The files are the same and play is deterministic at this pin, so that is
+  the deals; an arm's own level carries no registered interval in either read, and this read has no C0 arm.
+
+**What the class does (§12).** With `step_U` not `NEGATIVE` and the probe read and `NOT-MORE-BY-BAR` (its entry
+below), §12's first row applies: the sentence, `SUPERSEDE`, and the two registrations it names. The verdict entry
+below carries it. Adoption is the owner's: `designs/baselines.json` is unchanged and no
+`python -m main.baselines set` was run.
+
+**What it does NOT say.**
+- **Not "X74's own rounds paid".** `step_U` (460M − 380M) is +1.66 pp and SPANS-ZERO, registered as seeing a true
+  +2 pp two times in five; `mid_U` (X72's rounds) SPANS-ZERO as well. The trend over the whole 160M is what
+  resolves; a positive trend is what a dose that paid only in X72's rounds would also read some of the time (§8.6
+  limit 1).
+- **Not separable from the precision switch.** Amendment 1 item 6: the `end` arm, the one with the largest
+  coefficient, is the only arm trained under an fp32 trunk, so the class reads "the dose of continued training
+  under an fp32 trunk". Beside it, reported: `x72trend_U`, over the five arms that all trained in bf16, is
+  `POSITIVE` on its own.
+- **Not "the recipe beats production at matched dose".** No C0 or matched-dose arm is in this read and none was
+  trained to 460M.
+- **Not a goal-(b) read.** The `end` arm's 0.530 on U is a point estimate with no registered interval against 0.50
+  (and levels move between deal sets, above). A goal-(b) level read of the read finals is what §12 licenses
+  REGISTERING.
+- **A straight line is the registered summary, not the shape** (§8.6 limit 2): the arm means are in the table.
+- **These three lineages only** (§8.6 limits 3 and 7): one parent; a lineage's finals at every dose are successive
+  checkpoints of one run, and an offset that accumulates with dose would make the interval err narrow. One
+  opponent, three panels, 216 teams.
+
+**Blinding.** The one look of §8.1 held: no win field of the state was read (no `assemble`, `record` or `decide`,
+no unit's result) before `record` at 06:08:12 PST on 2026-12-08, by which time every unit was counted or exhausted
+after the resume; only `status` was read meanwhile. Source: the orchestrator's hand-off for this entry. No stop was
+registered and `allow_partial_at_stop` was not used.
+
+**Not re-derived by this entry.** The contrasts and classes are the record's `decision.contrasts`, read as written;
+the per-80M figures come from `x74_rule.per_80m` on those fields; the arm means and the game, unit, tie and cap
+totals were summed from its `per_run` block. No cell file of the state was opened.
+
+**Record:** `measurements/x74_swap_dose_2026-12-04/record/kakuna_read.json` (sha256
+`9c028cf50c55017b14ba1e8feeb833630a8277eab1b68363f33d9a32aea85a19`, written by `record`, a byte copy of
+`/home/goodlad/gen3ai_archive/x74_kakuna_2026-12-04/record.json`); the state and `verdict.out` stay in that archive
+directory. Summary line: `x74_kakuna_2026-12-04: trend_K1 POSITIVE; trend_K2 POSITIVE; trend_K3 POSITIVE; trend_K4
+POSITIVE (rule b1_kakuna; regimes anchor.kakuna=5840e458780b1586; …; end_s7371=86382132, end_s7372=f9ca2dd0,
+end_s7373=e1f7ba5c)`. Entered 2026-12-08.
+View: `UNDERSTANDING.md` (TL;DR 5, §4.16, §6), `STATUS.md` (§1, §2, §4, §5, §6).
+
+Tag: **READ · X74 §8 Kakuna read (DECIDING) · 18 finals, 3,238 units counted + 2 exhausted, 64,760 games, COMPLETE · rule `b1_kakuna`, 90 % · `trend_K4` +1.57 pp per 80M [+0.81, +2.34] POSITIVE ⇒ `DOSE-PAYS` · reported: `dose_U` +3.41 [+1.41, +5.42] POSITIVE, `step_U` +1.66 [−0.30, +3.62] SPANS-ZERO, `mid_U` +1.75 [−0.21, +3.72] SPANS-ZERO, `x72trend_U` POSITIVE, `dose_F` and `dose_H` POSITIVE, `dose_P` SPANS-ZERO · arm means on U 0.496 / 0.506 / 0.505 / 0.513 / 0.513 / 0.530 · `end` trained under fp32 (Amendment 1) · blinding held**
+
+### 2026-12-07 · READ · **X74's exploitability probe (PREREG §10), the registered veto: `NOT-MORE-BY-BAR` — the gap two fresh 5M best responders learned against round 4's `s7371` final, minus the gap C0's learned, D −2.00 pp, 95 % interval [−5.34, +1.34] (t(0.975, 6) = 2.447); L(end) +3.66 pp against C0's +5.66; REPORTED: L(end) − L(plat) −0.21 pp [−3.55, +3.12]; DISCLOSED: the two `end` responders trained under an fp32 trunk, the ten banked responders under bf16; no veto, not a clean bill**
+
+**What** (§10, X71's design as X72 ran it, on one new target, chosen by rule at the registration: the read final of
+lineage 1, `rb_x74_swapdose_s7371` at 460,088,622, its archive copy, sha256 `86382132…`). Two fresh responders,
+`rb_x35_x71_end_s7111` / `s7112`, forked from the target at pin `9e97cad5` with §10's argv (the five offense teams,
+`--fork-lr 5.6e-05 --fork-lr-freeze`, `--ent-coef 0.05 --magnet-kl-coef 0`, 5M steps); both launcher rc 0 and
+record-checks OK (the post-stop driver's lines, 88 and 70 min of wall). Read by `python -m main.x74.probe` at X71's
+play commit `62c4fe05`, the Rust eval core on CPU, greedy against greedy, seed 20261020: the target against itself
+8,000 games, each responder against it 4,000 (16,000 games); X71's twelve banked cells (`c0`, `x67`, `swap`, `x70`)
+and X72's three (`plat`) reused, not re-played.
+
+**Read** (`x74_probe_verdict.json`, 23:22:45 PST on 2026-12-07): **`NOT-MORE-BY-BAR`.** L(end) = +3.66 pp (the
+responders' gaps +6.575 and +6.600 pp over the target's own +2.925 pp side edge), L(c0) = +5.66 pp; D **−2.00 pp
+[−5.34, +1.34]**; `near_boundary` empty. The pooled responder spread over the six targets is 0.79 pp (the two `end`
+responders differ by 0.025 pp; X72's two differed by 3.35), so the half-width is 3.34 pp, between the registered
+rows for a spread of 0 (2.72 pp) and of 1 pp (3.52 pp, where `NOT-MORE-BY-BAR` at a true D of 0 has power 0.78). **Reported, no class:**
+L(end) − L(plat) = −0.21 pp [−3.55, +3.12].
+
+**DISCLOSED: the responders' trunk precision differs across targets.** The two `end` responders trained under an
+fp32 trunk: a fork keeps its parent's recorded precision (Amendment 1 item 1), the round-4 finals record fp32, and
+both responders' `model_config.json` record `trunk_precision` fp32 (the driver checked it while they trained). The
+ten banked responders (`c0`, `x67`, `swap`, `x70`, `plat`, two each) record bf16. §10's argv is otherwise X71's,
+and the rule's arithmetic is as registered: a disclosed difference between the arms of D, not a deviation from the
+rule. What it bounds: L(end) − L(c0) compares an fp32-trained responder pair with a bf16-trained one, so a
+precision effect on how much a 5M responder learns is not separated from the target's exploitability. The bf16
+adoption A/B (ledger 2026-10-14) read bf16 NOT-WORSE than fp32 at 15M, a different regime.
+
+**What it does.** §10 makes the probe a veto on §12's nomination, never on a class or a label:
+`MORE-EXPLOITABLE`, `INCONCLUSIVE` or an unread probe would have kept the nomination with X72's finals. It is
+`NOT-MORE-BY-BAR`, so `SUPERSEDE` stands (verdict entry below). Nothing else follows from it.
+
+**Limits (X71's, verbatim in kind).** One final of the arm, one responder recipe, 5M steps, the five offense teams;
+a hole it does not find is not ruled out; a responder starts as a copy of its target, so the gap mixes
+exploitability with how fast those weights move. "Not a clean bill."
+
+**Timing: blind to the Kakuna class.** The responders trained right after the STOP (`s7111` from 18:16:05 PST on
+2026-12-07, before the slots' marker line at 18:17:51; `s7112` from 19:44:13), and the probe's 16,000 games were
+played from 20:54 to 23:22 PST on 2026-12-07, while the `end` Kakuna units played unread and before the Kakuna
+record (06:08:12 PST on 2026-12-08). §10's order held, where X72's probe games came after its record.
+
+**Record:** `measurements/x74_swap_dose_2026-12-04/record/probe_verdict.json` (a byte copy of
+`/home/goodlad/gen3ai_archive/x74_swap_dose/probe_read_r4/x74_probe_verdict.json`, sha256
+`6afcd4f206441fa7d09059055a0634e6b7aae05d2aad67f2fe39444a458709d4`); the per-cell ledgers and `run.log` stay in
+that archive directory, the responders' dry runs and launcher logs under `~/.claude/jobs/x35/x74/post/`.
+Entered 2026-12-08.
+View: `UNDERSTANDING.md` (§4.16), `STATUS.md` (§4).
+
+Tag: **READ · X74 §10 exploitability probe (the veto) · target round-4 `s7371` (460M) · responders `rb_x35_x71_end_s7111` / `s7112` · 16,000 CPU games + X71's and X72's banked cells · D = L(end) − L(c0) −2.00 pp [−5.34, +1.34] (95 %, t 6 df) `NOT-MORE-BY-BAR` · L(end) +3.66, L(c0) +5.66 · reported L(end) − L(plat) −0.21 [−3.55, +3.12] · DISCLOSED: `end` responders fp32, banked responders bf16 · read before the Kakuna record · no veto, not a clean bill**
+
+### 2026-12-08 · VERDICT · **X74 ENDS: arm label `NOT-AT-PLATEAU-AT-CAP`, read round 4, Kakuna label `DOSE-PAYS` (`trend_K4` +1.57 pp per 80M [+0.81, +2.34], 90 %), `step_U` SPANS-ZERO, probe `NOT-MORE-BY-BAR` — "on these three lineages, swap dose from 300M to 460M raises the Kakuna win rate on U, by +1.57 pp per 80M [+0.81, +2.34]"; `SUPERSEDE`: the round-4 finals are NOMINATED to the owner as the in-house baseline candidate IN PLACE OF X72's round-4 finals (adoption is the owner's; the registry is unchanged); a further continuation and a goal-(b) level read of the read finals may be registered; NOT "X74's own rounds paid", NOT "the recipe beats production at matched dose", nothing about another lineage**
+
+**The verdict line (§12).** Arm label `NOT-AT-PLATEAU-AT-CAP` (four rounds, each cross `GAIN`); read round 4;
+Kakuna label `DOSE-PAYS`, `trend_K4` +1.57 pp per 80M [+0.81, +2.34] (90 %); `step_U` `SPANS-ZERO` (+1.66 pp
+[−0.30, +3.62]), so not `NEGATIVE`; the probe read, `NOT-MORE-BY-BAR`, D −2.00 pp [−5.34, +1.34] (95 %). §12's
+first row applies. The five entries above are its evidence.
+
+**What it licenses, and only this.**
+- **The sentence:** "on these three lineages, swap dose from 300M to 460M raises the Kakuna win rate on U, by
+  +1.57 pp per 80M [+0.81, +2.34]". By Amendment 1 item 6 it reads as the dose of continued training **under an
+  fp32 trunk** past 380M: the read cannot separate X74's dose from the precision switch.
+- **`SUPERSEDE`: NOMINATING** the three round-4 finals (`rb_x74_swapdose_s7371` / `s7372` / `s7373` at 460M;
+  archive copies and sha256 in Amendment 2) **to the orchestrator and the owner as the in-house baseline candidate,
+  IN PLACE OF X72's round-4 finals.** Adoption is the owner's decision, on the orchestrator's proposal; nothing is
+  adopted here: `designs/baselines.json` is unchanged, no `python -m main.baselines set` was run, and the
+  production recipe (`--arch production`, entropy coefficient 0.05) does not move.
+- **Registering a further continuation of this line.** Both grounds §12 asks for are met: on Kakuna grounds the
+  label (`MAY-REGISTER`), and the arm label `NOT-AT-PLATEAU-AT-CAP` (the in-house climb has not ended at 460M). It
+  needs a new registration; none is made by this entry.
+- **Registering a goal-(b) level read of the read finals.** Not registered by this entry.
+
+**What it does not license.** Any change by itself. "X74's own rounds paid" (`step_U` spans zero; §8.6 limit 1).
+"The recipe beats production at matched dose" (no matched-dose control, every lineage-round `LR-MOVED`). Anything
+about another lineage (three lineages of one parent, P\*; X73 read the swap `NOT-SEPARATED` on the from-scratch
+lineages). Not a goal-(b) claim.
+
+**Where this leaves the Kakuna standing.** In this read the `end` finals score 0.530 on U and X72's finals 0.513
+(0.523 in X72's own read, on other deals); P\* alone read 0.487 [0.459, 0.515] on U (X51, another read). No
+contrast between the X74 finals and P\* or C0 against Kakuna is registered, so no difference is quoted. P\* stays
+the named baseline `pstar_plateau`.
+
+**Record:** the five entries above; `measurements/x74_swap_dose_2026-12-04/` (`PREREG.md`,
+`record/kakuna_read.json`, `record/probe_verdict.json`). Entered 2026-12-08.
+View: `UNDERSTANDING.md` (TL;DR 5, §4.16, §6), `STATUS.md` (§1, §2, §3, §4, §5, §6), `EXPERIMENT_BACKLOG.md` (row
+X74).
+
+Tag: **VERDICT · X74 (full tier) ENDS · `NOT-AT-PLATEAU-AT-CAP`, read round 4 · Kakuna `DOSE-PAYS`, `trend_K4` +1.57 pp per 80M [+0.81, +2.34] POSITIVE · `step_U` SPANS-ZERO · probe `NOT-MORE-BY-BAR` · licenses the sentence, `SUPERSEDE` (NOMINATING the round-4 finals to the owner in place of X72's; registry unchanged), registering a further continuation and a goal-(b) level read · not "X74's own rounds paid", not "the recipe beats production at matched dose", nothing about another lineage**
