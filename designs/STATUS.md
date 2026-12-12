@@ -1,6 +1,6 @@
 # STATUS — where gen3ai stands, on one page
 
-**As of 2026-12-08.** The dashboard: where each goal stands, what is running, what is queued and what waits on the
+**As of 2026-12-11.** The dashboard: where each goal stands, what is running, what is queued and what waits on the
 owner. Each number carries its interval and the commit that proves it. The reasoning is in
 [`research_state/UNDERSTANDING.md`](research_state/UNDERSTANDING.md), the plans are in
 [`endstate/README.md`](endstate/README.md), and the research ledger wins any disagreement. A backticked hex string
@@ -47,17 +47,22 @@ the training of P\*, X26c and every X35 arm (arm-vs-C0 bias ≤ 0.2 pp, no verdi
 `away` cannot run (`48eeb0b70`). Detail: [`tools/reads.md`](tools/reads.md) and
 [`x35_pack_regime_2026-10-27/`](research_state/measurements/x35_pack_regime_2026-10-27/README.md).
 
-## 2. Running now (as of 2026-12-08)
+## 2. Running now (as of 2026-12-11)
 
-Read at about 06:15 PST on 2026-12-08 from the chains' status lines under `~/.claude/jobs/x35/`. X74 ENDED on
-2026-12-08 (§3 item 4, §4): its chain stopped at 18:15:37 PST on 12-07, its probe was read at 23:22 PST on 12-07 and
-its Kakuna read was recorded at 06:08 PST on 12-08. X75's window chain was armed at 01:53 PST on 12-08.
+Read at about 23:00 PST on 2026-12-11 from the chains' status lines under `~/.claude/jobs/x35/` and the Kakuna read's
+state. X74 ENDED on 2026-12-08 (§3 item 4, §4). X75's window chain, armed at 01:53 PST on 12-08, died with the box:
+**the power failed without warning at 15:33 PST on 12-09** (no shutdown sequence, no kernel error in the journal),
+mid-leg in `rb_x75_b1c_s5101_to400M`, whose child had reached 373,784,882 steps; the last checkpoint was at 373,000,337
+steps (15:23). On 12-11 at 16:18 the box booted into a kernel without its prebuilt NVIDIA module package, so the card
+was unusable until the owner installed the meta package at about 21:44 (the module loaded live, no reboot): about 55 h
+of idle GPU in all. The orchestrator ruled the relaunch from `latest.txt`'s file a crash restart of a valid leg (ledger
+2026-12-11).
 
 | where | job | state | what it decides |
 |---|---|---|---|
-| GPU | **X75, leg 1** (BOUNDARY-1's three from-scratch candidates carried past 300M as forks, §3 item 5) | Training since 01:53 PST on 12-08: `rb_x75_b1c_s5101`, a fork of `rb_b1c_s5101`'s 300M final at its own pin and recipe, toward 350M; its start and fork-record checks PASS, 1,325 steps/s over its first hour. Then `s5102` and `s5110` to 350M, round-robin, under Segment B's Tier-1 stop rule; at most two 50M legs a lineage. | Whether each lineage continues to 400M; the decisive read is its Kakuna dose trend (§3 item 5). |
+| GPU | **X75, round 2 of leg 1, RESUMED** (BOUNDARY-1's three from-scratch candidates carried past 300M as forks, §3 item 5) | `rb_x75_b1c_s5101` resumed from the 373,000,337-step checkpoint by the resume copy of the chain (`~/gen3ai_archive/x75_window_chain_resume.sh`, its crash-resume arm mode, armed 22:26 PST on 12-11); its start-1 check PASSed at 22:47:44 (a 21-minute banner of the 30 allowed), first-hour 1,379 steps/s (bar 1,000). It should end near 04:15 PST on 12-12; then `s5102` and `s5110` leg 2, round-robin, under Segment B's Tier-1 stop rule. 784,545 steps are trained twice (the dead launch's, past the checkpoint): disclosed, never dropped. | Whether each lineage continues to 400M; the decisive read is its Kakuna dose trend (§3 item 5). |
 | GPU queue | none | Nothing else is registered for the card. A HOLD in X75's chain stops it. | — |
-| CPU lanes | **X75's Kakuna read**, BLIND | Started 06:09 PST on 12-08 (the L2 spec's state, `/home/goodlad/gen3ai_archive/x75_kakuna_L2_2026-12-07/state`): its twelve banked files (the lineages at 200M, 250M and 300M, and X72's three round-4 finals) play beside the legs, 43,200 games; nothing of it is read until every unit is counted. X74's Kakuna read (64,760 games) is recorded and its probe read. Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (unexplained; ledger 2026-12-05). | X75's label (§3 item 5) |
+| CPU lanes | **X75's Kakuna read**, BLIND | Resumed 16:21 PST on 12-11 with `main.reads resume` after the outage (the L2 spec's state, `/home/goodlad/gen3ai_archive/x75_kakuna_L2_2026-12-07/state`): all 2,160 planned units of its twelve banked files were counted by 22:48, and it stays BLIND until the six slot models (the round-2 finals) are added; nothing is read or written until then. X74's Kakuna read (64,760 games) is recorded and its probe read. Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (unexplained; ledger 2026-12-05). | X75's label (§3 item 5) |
 
 **The current baselines.** No read since 2026-11-01 moved a baseline, the recipe or the production config. X74's
 round-4 finals are NOMINATED as the in-house baseline candidate, in place of X72's (§6 item 9), not adopted.
@@ -138,7 +143,7 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      `python -m main.x74.finals` / `cross` / `floor` / `probe` ([`tools/x74_tools.md`](tools/x74_tools.md)).
 
 5. **X75, BOUNDARY-1's three from-scratch candidates carried past 300M as forks, and their dose read against
-   Kakuna: RUNNING since 2026-12-08, leg 1** (§2)
+   Kakuna: RUNNING since 2026-12-08, leg 1 (resumed after a power loss on 12-11)** (§2)
    ([PREREG](research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md), full tier, blind; under BOUNDARY-1's
    Amendment 6 item 3 and its Amendment 10).
    - **Arm:** each candidate's 300M final is FORKED into a new run (`rb_x75_b1c_s5101` / `s5102` / `s5110`) at its

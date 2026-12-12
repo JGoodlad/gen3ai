@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-34,765-line file. **The ledger itself is append-only and is never edited by this**;
+34,809-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1060 headings · 1005 dated · 2026-08-01 → 2026-12-08 · ledger 34,765 lines.**
+**1061 headings · 1006 dated · 2026-08-01 → 2026-12-11 · ledger 34,809 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1080,3 +1080,4 @@ rename.
   - `L34562` · `2026-12-08` · READ · **X74's decisive Kakuna read, RECORDED (64,760 games of 64,800 planned, COMPLETE): `trend_K4 POSITIVE`, label `DOSE-PAYS` — on the three swap lineages, the straight-line trend of the Kakuna win rate on U over dose from 300M to 460M is +1.57 pp per 80M, 90 % interval [+0.81, +2.34], above zero; REPORTED: `dose_U` (460M − 300M) +3.41 pp [+1.41, +5.42] POSITIVE; `step_U` (X74's own rounds, 460M − 380M) +1.66 pp [−0.30, +3.62] SPANS-ZERO; `mid_U` (X72's rounds on fresh deals) +1.75 pp [−0.21, +3.72] SPANS-ZERO; `x72trend_U` POSITIVE; the `end` arm trained under an fp32 trunk, so the class reads "the dose of continued training under an fp32 trunk"**
   - `L34679` · `2026-12-07` · READ · **X74's exploitability probe (PREREG §10), the registered veto: `NOT-MORE-BY-BAR` — the gap two fresh 5M best responders learned against round 4's `s7371` final, minus the gap C0's learned, D −2.00 pp, 95 % interval [−5.34, +1.34] (t(0.975, 6) = 2.447); L(end) +3.66 pp against C0's +5.66; REPORTED: L(end) − L(plat) −0.21 pp [−3.55, +3.12]; DISCLOSED: the two `end` responders trained under an fp32 trunk, the ten banked responders under bf16; no veto, not a clean bill**
   - `L34728` · `2026-12-08` · VERDICT · **X74 ENDS: arm label `NOT-AT-PLATEAU-AT-CAP`, read round 4, Kakuna label `DOSE-PAYS` (`trend_K4` +1.57 pp per 80M [+0.81, +2.34], 90 %), `step_U` SPANS-ZERO, probe `NOT-MORE-BY-BAR` — "on these three lineages, swap dose from 300M to 460M raises the Kakuna win rate on U, by +1.57 pp per 80M [+0.81, +2.34]"; `SUPERSEDE`: the round-4 finals are NOMINATED to the owner as the in-house baseline candidate IN PLACE OF X72's round-4 finals (adoption is the owner's; the registry is unchanged); a further continuation and a goal-(b) level read of the read finals may be registered; NOT "X74's own rounds paid", NOT "the recipe beats production at matched dose", nothing about another lineage**
+  - `L34766` · `2026-12-11` · INCIDENT · **X75's window chain died in a power loss mid-leg (2026-12-09 15:33 PST) and the card sat idle about 55 h; the orchestrator's rulings R1 to R3: the relaunch from `latest.txt`'s file is a §11(c) crash restart and the leg stays valid, only the by-construction `starts` guard VOID is accepted on the resumed launch, and the leg's `legs.tsv` row is the resumed launcher alone; 784,545 steps are trained twice and disclosed; the Kakuna read resumed on the CPU and stays BLIND; no arm, bar, class, guard or spec moves, nothing is read**

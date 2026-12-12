@@ -34762,3 +34762,47 @@ View: `UNDERSTANDING.md` (TL;DR 5, §4.16, §6), `STATUS.md` (§1, §2, §3, §4
 X74).
 
 Tag: **VERDICT · X74 (full tier) ENDS · `NOT-AT-PLATEAU-AT-CAP`, read round 4 · Kakuna `DOSE-PAYS`, `trend_K4` +1.57 pp per 80M [+0.81, +2.34] POSITIVE · `step_U` SPANS-ZERO · probe `NOT-MORE-BY-BAR` · licenses the sentence, `SUPERSEDE` (NOMINATING the round-4 finals to the owner in place of X72's; registry unchanged), registering a further continuation and a goal-(b) level read · not "X74's own rounds paid", not "the recipe beats production at matched dose", nothing about another lineage**
+
+### 2026-12-11 · INCIDENT · **X75's window chain died in a power loss mid-leg (2026-12-09 15:33 PST) and the card sat idle about 55 h; the orchestrator's rulings R1 to R3: the relaunch from `latest.txt`'s file is a §11(c) crash restart and the leg stays valid, only the by-construction `starts` guard VOID is accepted on the resumed launch, and the leg's `legs.tsv` row is the resumed launcher alone; 784,545 steps are trained twice and disclosed; the Kakuna read resumed on the CPU and stays BLIND; no arm, bar, class, guard or spec moves, nothing is read**
+
+**What happened.**
+- **The outage.** The box lost power abruptly at 15:33 PST on 2026-12-09, with no shutdown sequence and no kernel
+  error in the journal. X75's window chain (pid 2205339) died with it, mid-leg in `rb_x75_b1c_s5101_to400M`, whose
+  child had reached `373,784,882` steps. The last checkpoint was `checkpoint_373000337_steps.zip` (15:23 PST).
+- **The idle card.** At 16:18 PST on 2026-12-11 the box booted into kernel 7.0.0-48 without its prebuilt NVIDIA
+  module package (`linux-modules-nvidia-595-open-7.0.0-48-generic`), so the GPU was unusable. The owner installed
+  `linux-modules-nvidia-595-open-generic-hwe-26.04` at about 21:44 PST; the module loaded live and no reboot was
+  needed. GPU idle time was about 55 h in all.
+- **The CPU read.** At 16:21 PST the X75 L2 Kakuna read resumed with `main.reads resume`, and all 2,160 planned
+  units were counted by 22:48 PST. It stays BLIND until the six slot models (the round-2 finals) are added; **no
+  result is written or read**.
+
+**The rulings** (the orchestrator's, `~/.claude/jobs/x35/x75/GO_X75_RESUME`):
+- **R1.** A power-loss relaunch from `latest.txt`'s file is a §11(c) crash restart of the same leg, and the leg is
+  valid.
+- **R2.** Only the by-construction `starts` guard VOID on the resumed launch is accepted; any other VOID is a HOLD.
+- **R3.** The `legs.tsv` row is the resumed launcher alone; the dead launch's ~18,300 s are disclosed here and are not
+  in it.
+
+**The resume.** The resume copy of the chain is `~/gen3ai_archive/x75_window_chain_resume.sh` (sha256 prefix
+`c94d496e`; helper `56a71467`, fixtures `aee64732`; the originals `6bb48679`, `b6feb538` and `c2894265` are
+unchanged). Its new mode `arm --resume-crash 2205339` was armed at 22:26 PST on 2026-12-11 as pid 280931; its check
+script gave 301 PASS, 0 FAIL, 9 NOT-YET, and its fixtures 265 PASS, 0 FAIL. Start 1 PASSed at 22:47:44 PST (a
+21-minute banner of the 30 allowed); first-hour time per frame read 1,379 steps/s against the 1,000 bar. The leg
+should end near 04:15 PST on 2026-12-12; then `s5102` and `s5110` leg 2.
+
+**Disclosed lost work.** `373,784,882 − 373,000,337 = 784,545` steps past the checkpoint were trained by the dead
+launch and are trained again by the resumed one: the resumed leg's weights come from the checkpoint, not the dead
+child's. The two launches' TensorBoard rows overlap on that range (both are kept; a reader of the curves takes the
+resumed launch's rows for the leg). The dead launch's ~18,300 s of
+wall are in no `legs.tsv` row (R3).
+
+**What it changes.** Nothing registered: no arm, bar, class, guard, spec, panel or price moves, and the PREREG under
+`measurements/x75_b1_dose_2026-12-07/` is not edited (its chain is live; nothing under that directory is written
+while it runs). The leg's data stand as a crash-restarted leg. The cost is wall time only (about 55 h of idle card).
+
+**Record:** `~/.claude/jobs/x35/x75/GO_X75_RESUME`, `~/.claude/jobs/x35/status.txt`, the resume chain and its check
+output under `~/gen3ai_archive/`. Entered 2026-12-11.
+View: `STATUS.md` (§2, §3 item 5).
+
+Tag: **INCIDENT · X75 · power loss 2026-12-09 15:33 PST, mid-leg `rb_x75_b1c_s5101_to400M` at 373,784,882 steps, resumed from 373,000,337 · rulings R1 (§11(c) crash restart, leg valid), R2 (only the `starts` guard VOID accepted), R3 (resumed launcher's `legs.tsv` row alone, dead launch's ~18,300 s disclosed) · 784,545 steps trained twice, TensorBoard rows overlap · GPU idle about 55 h (NVIDIA module package, fixed 12-11) · Kakuna read resumed, BLIND, nothing read · nothing registered moves**
