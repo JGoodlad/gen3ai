@@ -1,5 +1,9 @@
 # X75 — BOUNDARY-1's three from-scratch candidates carried past 300M as forks, and their dose read against Kakuna: PRE-REGISTRATION (2026-12-07)
 
+**AMENDED 2026-12-12 (Amendment 1, §18: the read round is L = 1; the `d350` slots hold the 350M archive copies,
+pinned in [`slots_L1.json`](slots_L1.json); the L2 state is abandoned unread and the L1 spec is played whole in a
+fresh state).**
+
 **Status: REGISTERED 2026-12-07, blind: before any X75 training step, game or read. NOTHING HAS TRAINED and no
 launch is authorised by this file.** It was drafted and twice reviewed the same day (§18's revision record), while
 X74's Kakuna read was running and unread: no win field of that read was opened (only
@@ -1056,4 +1060,69 @@ false; a missing file a clean refusal; the matchup guard; the grooming hold; the
 chain's build spec. The orchestrator's rulings that stand: the parent's seed on each fork; the 6-hour interval;
 the turn-cap flag REPORTED only; the 100M and 150M nodes not added.
 
-No amendment yet.
+### Amendment 1 (2026-12-12): the read round is L = 1; the three `d350` slots hold the 350M archive copies; the L2 state is abandoned unread
+
+§8.2's planned amendment, written after X75's chain ended (2026-12-12 21:03:33 PST: `X75W: X75 WINDOW COMPLETE:
+read round L=1; rb_x75_b1c_s5101 NOT-PLATEAUED-AT-BOUND at 400000000; rb_x75_b1c_s5102 PRECISION-STOP at
+350000000; rb_x75_b1c_s5110 NOT-PLATEAUED-AT-BOUND at 400000000; legs 5, 174484 s`) and before any slot game.
+**Written knowing the in-house plateau checks** (the markers `~/.claude/jobs/x35/x75/<fork run>.stopped`: lineages
+5101 and 5110 `CLIMBING` at 400M, every 10M tick from 310M to 400M a `GAIN`) **and blind to every Kakuna game of
+this read**: only `python -m main.reads status` was run on the L2 state; no win field, unit result, `assemble`,
+`record` or `decide` of it was read or run, and no slot game exists. **It changes nothing else**: no arm, panel,
+unit seed, count, contrast, level, class, bar, spec or pin, and not the frozen `x75_rule.py`, the three read specs
+or `selfcheck.log`.
+
+1. **The lineages' stops** (the chain's markers and `legs.tsv`, five rows):
+
+   | lineage (fork run) | label | stop mark | completed legs |
+   |---|---|---|---|
+   | `rb_x75_b1c_s5101` | `NOT-PLATEAUED-AT-BOUND` | 400M | 2 |
+   | `rb_x75_b1c_s5102` | `PRECISION-STOP` | 350M | 1 |
+   | `rb_x75_b1c_s5110` | `NOT-PLATEAUED-AT-BOUND` | 400M | 2 |
+
+   Lineage 5102's leg 2 ended at its 6-hour interval restart (2026-12-12 10:27:49 PST, near 379M): the startup
+   compile gate refused (`[CompileSentinel] FATAL: --compile-trainer region R1 (bf16 rule)`, on
+   `features_extractor.edge_bias.t_map`), launcher exit 3. §7 and §16.15: the leg is not re-run and has no
+   `legs.tsv` row.
+
+2. **L = 1.** `python x75_rule.py read-round 2 1 2` prints `1` (§6.3: the least of the three lineages' completed
+   legs). The read is the **L1 spec**, [`read_spec_kakuna_L1.json`](read_spec_kakuna_L1.json) (sha256
+   `e26d25fdb633f00a98284af5e3bf21c415da168d6f1186f64def29dc6cdf846d`, read `x75_kakuna_L1_2026-12-07`: `d200` to
+   `d350` and `nom`, 15 files, 54,000 games, unit seeds 120–179, pin `15136b61`). The label and the licence come
+   from `trend_L1` and its late and lead contrasts, as registered (§8.3).
+
+3. **Mark 350: the three `finals.json`** (under `/home/goodlad/gen3ai_archive/x75_b1_dose/finals/L350/<fork run>/`),
+   each file's sha256 and the `final_model.zip` sha256 it records. The last column is committed as
+   [`slots_L1.json`](slots_L1.json):
+
+   | slot label | `finals.json` of | `finals.json` sha256 | recorded step | `final_model.zip` sha256 |
+   |---|---|---|---|---|
+   | `d350_s5101` | `rb_x75_b1c_s5101` | `6e2c5d64d7e9a06eb3e827a9795644f4f6c03b45c3f26b0ff773555cfefdae4a` | 350,084,527 | `d16f482396ec7638dd052cdad5ed2a79f6240ce000c8c0dc8c270b0ab79178ec` |
+   | `d350_s5102` | `rb_x75_b1c_s5102` | `374f6e91a3416e9c4886011127c4e232ccef702e54f78bd892959eb4b4b7fb54` | 350,082,194 | `31122e266e80baec96c13e9d1ff8e4f23f75f11f0bbdcc07f2aa708bd686706b` |
+   | `d350_s5110` | `rb_x75_b1c_s5110` | `f9e9b8ffc0ae75e24dd88dd217120e36c61ef5317504e6023825b953a44f93d0` | 350,087,262 | `f9db2de04f0b468c7458fc4328951aee3673f2d8fd9e9d52f51baac13ede5f29` |
+
+4. **The slots.** Each `/home/goodlad/gen3ai_archive/x75_b1_dose/kakuna_slots/d350_s51NN/` received
+   `final_model.zip`, `model_config.json` and `metadata.json` from `finals/L350/rb_x75_b1c_s51NN/` (2026-12-12
+   21:09 PST, after the L2 state's supervisor had stopped); every one of the nine files hashes equal to its entry
+   in that final's `finals.json`, and to the chain's own archive lines. The marker line `X75 KAKUNA SLOTS VERIFIED
+   d350 amendment=<this commit>` is written to `…/kakuna_slots/SLOTS_VERIFIED_d350` only after this commit is on
+   main. **No `d400` slot is filled and no `SLOTS_VERIFIED_d400` is written, ever** (§8.2): the two 400M finals
+   (5101 step 400,043,737, 5110 step 400,043,688, under `finals/L400/`) are played in no Kakuna read under this
+   registration and are reported in-house only (§9). `x75_rule.py verdict <record.json> slots_L1.json` refuses a
+   record whose slot files are off this table.
+
+5. **The L2 state is ABANDONED UNREAD** (§8.2, L < 2): `/home/goodlad/gen3ai_archive/x75_kakuna_L2_2026-12-07/`.
+   At its abandonment `status` showed the twelve banked files' 2,160 units counted (43,200 games), none exhausted,
+   and the six slot files waiting and never planned. Its supervisor was stopped on 2026-12-12 at 21:08:09 PST,
+   before any slot file or marker existed. No win field of it was read and no `record` was run on it, and none
+   can be now: at 21:10 PST the orchestrator, on the owner's instruction to free disk, deleted its per-game results
+   (`state/anchor`, `state/ckpts`, ≈ 14 GiB) unread; the state's spec, model list, locks and logs remain. That
+   deletion is the owner's act, not this registration's. **The L1 spec is played whole in a FRESH state**,
+   `/home/goodlad/gen3ai_archive/x75_kakuna_L1_2026-12-07/state`, on the same unit seeds, from the clean checkout
+   at the pin; the seeds stay unseen because the abandoned state was never read. One look, as registered (§8.1):
+   only `status` is read until every planned unit of the L1 state is counted, or exhausted after a resume.
+
+6. **Disclosed with the read.** The three 350M finals come from leg 1, each one launch with its guards reader at
+   exit 0. The power loss of 2026-12-09 and the ruled crash restart (the ledger's `INCIDENT` entry of 2026-12-11)
+   touched only lineage 5101's leg 2, whose final is not played. **Disk:** the box has ≈ 60 GiB free at this
+   amendment (after that deletion), against §8.2's ≈ 18 GiB for the L1 state and X76's rounds live beside it.
