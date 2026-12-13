@@ -34891,8 +34891,9 @@ arm, a re-arm after a pause and a re-arm after a crash are the same command. A l
 record, a dead launcher, a cut log and an empty card is relaunched from the file `latest.txt` names (the zip's CRC,
 its sidecar's step, its magnet sidecar and that it is the newest save are checked; a checkpoint sidecar carries no
 hash to compare); a live launcher is adopted; a cross that died mid-play is resumed in its own work dir. Its
-fixtures: `245 PASS, 0 FAIL`. Its check from the registering worktree: `X76W --check: 169 PASS, 0 FAIL, 7 NOT-YET`
-(on main before this entry: `101 PASS, 0 FAIL, 21 NOT-YET`). **Not built in it:** a way on after a `LINEAGE-HELD` or a
+fixtures: `245 PASS, 0 FAIL`. Its check from the registering worktree, at the registration's commit:
+`X76W --check: 171 PASS, 0 FAIL, 6 NOT-YET` (the six: `shellcheck` is not installed; X75's end line is not written
+yet; a real launch; a real crash resume; the cross on the card; a real GO marker). **Not built in it:** a way on after a `LINEAGE-HELD` or a
 launch-failure ruling (a re-arm HOLDs again). **Its ARM needs X75's literal end line `X75 WINDOW COMPLETE`**: if
 X75's chain ends in a HOLD, X76 does not arm until the orchestrator rules. UNVERIFIED: everything on the card; the
 archive step on a partial archive; the cross driver's resume; whether a twice-resumed launch still reads nine
