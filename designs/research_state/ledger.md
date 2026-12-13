@@ -34806,3 +34806,106 @@ output under `~/gen3ai_archive/`. Entered 2026-12-11.
 View: `STATUS.md` (§2, §3 item 5).
 
 Tag: **INCIDENT · X75 · power loss 2026-12-09 15:33 PST, mid-leg `rb_x75_b1c_s5101_to400M` at 373,784,882 steps, resumed from 373,000,337 · rulings R1 (§11(c) crash restart, leg valid), R2 (only the `starts` guard VOID accepted), R3 (resumed launcher's `legs.tsv` row alone, dead launch's ~18,300 s disclosed) · 784,545 steps trained twice, TensorBoard rows overlap · GPU idle about 55 h (NVIDIA module package, fixed 12-11) · Kakuna read resumed, BLIND, nothing read · nothing registered moves**
+
+### 2026-12-12 · REGISTRATION · **X76, the swap lineages carried past 460M under an fp32 trunk, toward their plateau, and the new dose read against Kakuna (full tier; blind: before any X76 training step, game or read): X74's three round-4 finals are forked into `rb_x76_swapdose_s7381`–`s7383` and trained at their own recipe and pin in rounds of +20M, at most eight (to 620M), every launch typing `--trunk-precision fp32`; a look every SECOND round (X72's cross and class, the newest finals against the finals of 40M earlier) continues on `GAIN` and stops on `FLAT`, `LOSS`, the cap or the entropy floor; the new dose is then read against Kakuna on F, H and P at fresh deals, X74's rounds 3 and 4 against X76's last two read rounds, 12 files, 43,200 games, deciding contrast `late_U` in pp per 80M: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, and +1.25 pp per 80M excluded) / `DOSE-UNRESOLVED` / `DOSE-HURTS`. NOT LAUNCHED; licensed by X74's `DOSE-PAYS` and its arm label `NOT-AT-PLATEAU-AT-CAP`**
+
+**Why.** X75's chain ends on 2026-12-12 and nothing else is registered for the card. X74 ended `DOSE-PAYS`
+(+1.57 pp per 80M [+0.81, +2.34] against Kakuna on U, 300M to 460M) with every in-house round a `GAIN`, and both of
+its labels license a further continuation under a new registration (ledger 2026-12-08, *X74 ENDS*). It is the only
+line in the project with a measured positive dose trend on the goal-(b) meter, at about 0.024 pp of Kakuna win rate
+a GPU-h; no other model lever of `EXPERIMENT_BACKLOG.md` §2.0 is licensed today (X75's follow-up is blind until its
+read; the others wait on prerequisites or are priced at or under 0.05 pp a GPU-h on a GUESS).
+
+**What is registered** (`measurements/x76_swap_dose_2026-12-12/PREREG.md`).
+
+- **The arm.** Three forks of X74's round-4 finals (sha256 `86382132…`, `f9ca2dd0…`, `e1f7ba5c…`, re-hashed in the
+  run dirs and in X74's archive), seeds 7381 to 7383, pin `9e97cad5`, nothing typed but the target, the precision,
+  the seed and the run name. Rounds of +20M, three launches a round, targets 480,000,170 to 620,000,170. The X74 run
+  dirs are never written. No control is trained.
+- **fp32 on every launch, and no interval restart inside a launch.** X74 switched to fp32 mid-round after a canary
+  FATAL (its Amendment 1), and on 2026-12-12 X75 lost lineage 5102 to a `[CompileSentinel] FATAL … (bf16 rule)` when
+  a 6-hour interval restart re-ran the startup gate mid-leg. X76 types the precision from the first step and keeps
+  the 24-hour restart interval above a ≈ 5.3-hour launch. A gate FATAL on one lineage is `LINEAGE-HELD`: the round's
+  other launches finish, then the chain HOLDs before the archive (PREREG §11 (d)).
+- **A look every second round.** The rule, interval (D ± 0.3065 pp) and classes are X72's, run beside its frozen
+  file by the self-check; what changes is the dose between the two sets of files (40M). At X74's last gains
+  (+0.71, +0.81 pp per 20M) a per-round look stops on fork luck: with +0.75 pp a round held, eight per-round looks
+  reach the cap 54 %, 20 % or 2 % of the time at X72's three spreads of fork luck, four 40M looks 100 %, 99 % or 71 %
+  (`power_per_round_look.log`, `power.log`). A look's D is a gain per 40M and is never set beside X72's or X74's.
+- **The decisive read**: rule `b1_kakuna`, opponent `metamon:Kakuna`, pin `15136b61`, panels `forum72`,
+  `heldout72_hpfix`, `p72`, unit seeds 180–239 (X72's read played 0–59, X74's 60–119, X75's 120–179), 1,200 games a
+  file a panel. Arms `lo1`, `lo2` (X74's round-3 and round-4 archive copies, pinned) and `hi1`, `hi2` (X76's rounds
+  K − 1 and K, K the read round, on six read slots filled by one planned, bounded amendment). ONE spec for every read
+  round (sha256 `9d56879a…`, `check-spec` exit 0), `allow_partial_at_stop` false. **Deciding: `late_U`** =
+  (`hi1` + `hi2`) − (`lo1` + `lo2`); the blocks lie 20M × K apart, so pp per 80M = psi × 2 / K. Every step past
+  388M of all twelve files trained under fp32, so X74's precision confound does not enter it. The bar, +1.25 pp per
+  80M, is X74's +1 at the fp32 price (+1.21 to +1.22), rounded up. A read round below 4 plays no Kakuna game and no
+  probe. The verdict takes the read round from the amendment's slots file and checks it against the steps of the
+  files the record played.
+- **Power, at a fixed read round** (`kakuna_power.log`, the rule's own code, 600 reads a cell; a final SD of 0 to
+  1 pp, then 1.5 pp): at the cap the half-width is 0.68–0.71 pp per 80M (0.87); P(`DOSE-PAYS`) 0.89–0.97 at +1.25
+  (0.74), 0.98–1.00 at X74's +1.57 (0.90), 0.72–0.89 at +1 (0.57); with no effect `DOSE-BELOW-BAR` 0.85–0.96 (0.68)
+  and a false `POSITIVE` 0.01–0.05. At round 6: 0.84–0.93 at +1.57. At round 4: half-width 1.36–1.41, 0.56–0.64 at
+  +1.57. X74's own 460M arm spread by 1.42 pp across its three finals, so the 1.5 pp row is not remote.
+- **Two disclosed limits of the read** (PREREG §8.6): if X74's round 4 gained and X76 adds nothing, `late_U` reads
+  `POSITIVE` 3 to 7 % of the time (limit 1); and the in-house looks choose the read's files (limit 9,
+  `selection_bias.log`): with no real gain a read happens 11 to 16 % of the time, mostly at round 4, and the fork luck
+  inside `late_U` there averages +0.1 to +0.5 pp per 80M in in-house units (+0.3 to +1.0 if luck accumulates). The read is unbiased
+  about the files it plays; it is the reading as a dose rate that is selected.
+- **The nomination and the licences** (PREREG §12): `SUPERSEDE` (X76's read finals in place of X74's) iff
+  `DOSE-PAYS`, `step_U` not `NEGATIVE`, and an X71-style probe of lineage 1's read final (a seventh target) read and
+  neither `MORE-EXPLOITABLE` nor `INCONCLUSIVE`; `DOSE-BELOW-BAR` and `DOSE-HURTS` close the dose line on Kakuna
+  grounds; `PLATEAU-AT-REACH` and `DOSE-HARM` close it in-house. Adoption stays the owner's.
+- **Crash restarts are pre-ruled** (PREREG §11 (c), the rulings R1 to R3 of 2026-12-11): a launch cut by a fault of
+  the box is relaunched from the file `latest.txt` names, the round stays valid, the row in `launches.tsv` is the
+  resumed launcher alone and the twice-trained steps are disclosed; the chain is re-armed with its one `arm` verb.
+
+**Price.** ≈ 15.8 GPU-h a round (X74's fp32 rounds 2 to 4: 15.86, 15.64, 15.85 h; ≈ 1,056 steps/s over a launch
+against ≈ 1,380–1,430 under bf16), ≈ 0.53 a cross: **≈ 132 GPU-h and ≈ 5.6 days of card at the cap**; ≈ 37–45 GPU-h
+when no gain is left. The read: 300 lane-h, ≈ 43 h of wall on three lanes. **Disk: 33.0 GiB free at the
+registration; a round writes ≈ 6.5 GiB above a 13.1 GiB launch floor, so about two rounds fit.** The chain HOLDs on
+its disk guard and frees nothing; thinning under the owner's grant of 2026-12-07 is the orchestrator's act between
+rounds, and the cap also needs a recorded Kakuna state released (PREREG §13).
+
+**Reviewed before landing** by an agent that had not seen the draft's reasoning: three MAJOR and eleven MINOR
+findings, no BLOCKER, all fixed before this entry (PREREG §18).
+
+**Executed at the registration, all on CPU** (PREREG §18): the three round-1 dry runs (exit 3 at exactly the shell's
+two refusals: the hidden card, nice 19; `trunk_precision 'fp32' (TYPED)`, 13.88 GiB REQUIRED), `checkargs` exit 0
+on all three, the restart and crash-resume forms dry-run against banked X74 runs (13.14 GiB REQUIRED), the rule's
+self-check OK, both chain simulations, the spec's `check-spec`, both powers and the selection simulation.
+
+**The round tools are built** (`src/main/x76/`, `designs/tools/x76_tools.md`): X72's archive step, cross and floor
+reader under a third parameter set (`LineageSpec.max_rounds` 8, `cross_back` 2, and `trunk_precision` `fp32` in the
+archive step's record check); X72's and X74's behaviour is unchanged and their tests pass unedited.
+`pytest src/main/x72 src/main/x74 src/main/x76`: 342 passed. The routine gate on the registering worktree
+(`scripts/ops/ship_gate.sh run`): 16,719 passed, 3 skipped, 12 xfailed, exit 0. Executed read-only on the real files:
+`main.x76.finals verify --round 0` exits 0 on X74's round-4 archive copies; `floor read --round 1` is NOT-READY (no
+run dir); `cross plan --round 1` refuses (no look after an odd round) and `--round 2` refuses (not archived).
+UNVERIFIED: anything on the card; every guard on a real X76 run.
+
+**The window chain is built, not armed** (`~/gen3ai_archive/x76_window_chain.sh` sha256 `5d89895b…`,
+`x76_window_helper.py` `7b368627…`, `x76_window_fixtures.py` `b58320fb…`; from X74's v3 chain and X75's resume copy,
+PREREG §16). ONE script and ONE `arm` verb: every arm derives the state from the journal and the disk, so a first
+arm, a re-arm after a pause and a re-arm after a crash are the same command. A launch with a start record, no end
+record, a dead launcher, a cut log and an empty card is relaunched from the file `latest.txt` names (the zip's CRC,
+its sidecar's step, its magnet sidecar and that it is the newest save are checked; a checkpoint sidecar carries no
+hash to compare); a live launcher is adopted; a cross that died mid-play is resumed in its own work dir. Its
+fixtures: `245 PASS, 0 FAIL`. Its check from the registering worktree: `X76W --check: 169 PASS, 0 FAIL, 7 NOT-YET`
+(on main before this entry: `101 PASS, 0 FAIL, 21 NOT-YET`). **Not built in it:** a way on after a `LINEAGE-HELD` or a
+launch-failure ruling (a re-arm HOLDs again). **Its ARM needs X75's literal end line `X75 WINDOW COMPLETE`**: if
+X75's chain ends in a HOLD, X76 does not arm until the orchestrator rules. UNVERIFIED: everything on the card; the
+archive step on a partial archive; the cross driver's resume; whether a twice-resumed launch still reads nine
+magnet refreshes. Two defects of X74's chain were found while copying it and are fixed in X76's: its banner's void
+strings were looked for in the launcher log, where they never appear (they are in the child log), and its load gate
+accepted any path ending `/final_model.zip`.
+
+**Not built** (needed only after the STOP): the probe at a seventh target, the slots step, the post-stop driver.
+**Not registered here:** the goal-(b) level read of X74's 460M finals that X74 licensed (CPU only).
+
+**Record:** `measurements/x76_swap_dose_2026-12-12/` (the PREREG, `x76_rule.py`, `read_spec_kakuna.json`,
+`make_spec.py`, the dry runs, `selfcheck.log`, `power.log`, `power_per_round_look.log`, `kakuna_power.log`,
+`selection_bias.log`, `probe_power.log`). Entered 2026-12-12.
+View: `STATUS.md` (§2, §3 item 6), `EXPERIMENT_BACKLOG.md` (§1), `UNDERSTANDING.md` (§6).
+
+Tag: **REGISTRATION · X76 · full tier, blind · three forks of X74's round-4 finals, `rb_x76_swapdose_s7381`–`s7383`, pin `9e97cad5`, fp32 typed on every launch, rounds of +20M, at most eight (to 620M) · a look every second round (X72's cross and class against the finals of 40M earlier) · Kakuna: `lo1`, `lo2` (X74's 440M and 460M finals) against `hi1`, `hi2` (X76's rounds K − 1 and K), unit seeds 180–239, 43,200 games, `late_U` in pp per 80M, bar +1.25, no read below round 4 · power at the cap 0.74–0.97 at +1.25 pp per 80M, at a fixed read round · ≈ 132 GPU-h at the cap · about two rounds of disk · NOT LAUNCHED**

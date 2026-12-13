@@ -45,7 +45,8 @@ still mid-write, can never become readable by waiting). No reader here opens a `
 
 **X74** runs this reader under its own parameter set (``python -m main.x74.floor``; :mod:`main.x72.lineage_spec`):
 its seeds 7371..7373, its marks from its own targets (round start = 380,000,170 in round 1), ``x74_rule.py floor``'s
-command in the output. The floor and the statistic are X72's, unchanged (X74 PREREG §7).
+command in the output. The floor and the statistic are X72's, unchanged (X74 PREREG §7). **X76** is the same under
+its own (``python -m main.x76.floor``): seeds 7381..7383, rounds 1..8, round start = 460,000,170 in round 1.
 
 Exit codes: 0 every requested lineage read, none below the floor · 10 FIRED · 5 NOT-READY (and none fired; also a
 run dir with no lineage record yet or an events file mid-write, while no row has passed the mark) · 3 refused (fewer
@@ -115,7 +116,7 @@ def floor_nats() -> float:
 
 def mark_step(k: int, mark: str, *, spec: Optional[LineageSpec] = None) -> Optional[int]:
     """The step of a +5M / +10M / +15M mark of round ``k``; None for the END (its step is read from the run)."""
-    F.check_round(k, lo=1)
+    F.check_round(k, lo=1, spec=spec)
     if mark not in MARKS:
         raise FloorError(f"mark {mark!r} is not one of {list(MARKS)}")
     return None if mark == END else F.target(k - 1, spec=spec) + OFFSETS[mark]

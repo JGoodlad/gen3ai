@@ -225,8 +225,9 @@ def target_final(k: int, *, archive_root: Optional[Path] = None, models_dir: Opt
     """The probe's target: the ARCHIVE COPY of lineage 1's round-``k`` final, verified. Round 0 is refused."""
     sp = _spec(spec)
     try:
-        return F.load_final(F.check_round(k, lo=1), sp.lineage_seed, root=archive_root, models_dir=models_dir,
-                            spec=sp.lineage())
+        lin = sp.lineage()
+        return F.load_final(F.check_round(k, lo=1, spec=lin), sp.lineage_seed, root=archive_root,
+                            models_dir=models_dir, spec=lin)
     except F.FinalsError as exc:
         raise ProbeRefused(EXIT_REFUSED, f"{exc} (the probe's target is the read round's final of lineage "
                                          f"{sp.lineage_seed}; when the read round is 0 no probe is played)") from exc
@@ -904,7 +905,7 @@ def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[ProbeSpec] = No
     for name in ("argv", "card", "record-check", "plan", "drive"):
         q = sub.add_parser(name)
         if name != "record-check":
-            q.add_argument("--round", type=int, required=True, help="the READ round (1..4)")
+            q.add_argument("--round", type=int, required=True, help=f"the READ round (1..{sp.lineage().max_rounds})")
             q.add_argument("--archive-root", type=Path, default=None, help="the finals archive (default: the "
                                                                               "registered one)")
         if name in ("argv", "record-check"):

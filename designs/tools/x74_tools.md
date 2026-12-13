@@ -7,7 +7,8 @@ This page maps three of its §15 rows: "the archive step, the round cross, the f
 at a sixth target" (§10) (**built 2026-12-07**). Still NOT built as tools: the slots step (§8.2, done by hand) and
 the window chain (the Training session's).
 
-**One code, two registrations.** The tools are X72's (`src/main/x72/`, [`x72_tools.md`](x72_tools.md)), run
+**One code, a parameter set a registration** (X72's, X74's, and since 2026-12-12 X76's:
+[`x76_tools.md`](x76_tools.md)). The tools are X72's (`src/main/x72/`, [`x72_tools.md`](x72_tools.md)), run
 under X74's parameter sets: `main.x72.lineage_spec.LineageSpec`, built from `main.x74.spec`'s tables, and
 `main.x72.probe.ProbeSpec`, built from `main.x74.probe`'s. Each module in
 `src/main/x74/` is a thin entry point, so `python -m main.x74.<tool>` is ALWAYS X74's and `python -m main.x72.<tool>`

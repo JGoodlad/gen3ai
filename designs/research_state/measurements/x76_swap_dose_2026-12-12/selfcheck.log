@@ -1,0 +1,175 @@
+{
+ "self_check": "OK",
+ "problems": [],
+ "x72_frozen_rule_matrices_compared": 18,
+ "deciding_half_width_pp": 0.306500376908381,
+ "floor_nats": 0.24188438802957535,
+ "targets": {
+  "round 0": 460000170,
+  "round 1": 480000170,
+  "round 2": 500000170,
+  "round 3": 520000170,
+  "round 4": 540000170,
+  "round 5": 560000170,
+  "round 6": 580000170,
+  "round 7": 600000170,
+  "round 8": 620000170
+ },
+ "dose_steps": {
+  "read round 4": 80000000,
+  "read round 5": 100000000,
+  "read round 6": 120000000,
+  "read round 7": 140000000,
+  "read round 8": 160000000
+ },
+ "late_U": {
+  "arms": {
+   "lo1": -1,
+   "lo2": -1,
+   "hi1": 1,
+   "hi2": 1
+  },
+  "pp_per_80M_per_rule_unit": {
+   "read round 4": 0.5,
+   "read round 5": 0.4,
+   "read round 6": 0.3333333333333333,
+   "read round 7": 0.2857142857142857,
+   "read round 8": 0.25
+  }
+ },
+ "bar_pp_per_80M": 1.25,
+ "verdict_cases": {
+  "POSITIVE at K 8, step spans, probe passes": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE at K 5, step positive, probe LESS": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE at K 4, probe UNRESOLVED": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE whose upper end is under the bar": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, step NEGATIVE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe MORE-EXPLOITABLE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe not read": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe INCONCLUSIVE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "SPANS at K 8, upper end 1.0 pp per 80M": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "SPANS at K 8, upper end 1.5 pp per 80M": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "SPANS at K 4, upper end 1.2 pp per 80M": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "SPANS at K 4, upper end 1.3 pp per 80M": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "rule 8, upper end exactly the bar": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "rule 8, upper end 0.004 pp per 80M under the bar": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "upper end 0.006 pp per 80M under the bar": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "AT-BOUNDARY lower end (SPANS at +0.004)": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "NEGATIVE": [
+   "DOSE-HURTS",
+   "KEEP",
+   "CLOSED"
+  ]
+ },
+ "record_verdict_cases": {
+  "K 8, +1.5 pp per 80M [0.5, 2.5]: PAYS, SUPERSEDE": [
+   "DOSE-PAYS",
+   "SUPERSEDE"
+  ],
+  "K 8, upper end 1.5 pp per 80M (6 rule units): UNRESOLVED": [
+   "DOSE-UNRESOLVED",
+   "KEEP"
+  ],
+  "K 8, upper end 1.0 pp per 80M (4 rule units): BELOW-BAR": [
+   "DOSE-BELOW-BAR",
+   "KEEP"
+  ],
+  "the same numbers at K 4 (4 rule units = 2 pp per 80M): UNRESOLVED": [
+   "DOSE-UNRESOLVED",
+   "KEEP"
+  ],
+  "K 6, PAYS but step_U NEGATIVE": [
+   "DOSE-PAYS",
+   "KEEP"
+  ],
+  "K 5 (an ENT-FLOOR stop in round 6), PAYS": [
+   "DOSE-PAYS",
+   "SUPERSEDE"
+  ]
+ },
+ "refused_records": [
+  "X74's banked record",
+  "a CLASSIFIED record whose late_U has no interval end",
+  "a VOID record",
+  "a read round that is not an integer",
+  "a slot file the amendment does not pin",
+  "a slot file with no recorded step",
+  "a slots file missing a label",
+  "a slots file that names read round 4 for round-7 and round-8 files",
+  "a slots file that names read round 8 for round-3 and round-4 files",
+  "a slots file with another sha256",
+  "another read",
+  "another rule",
+  "another spec",
+  "coefficients that are not the registered ones",
+  "no slots file",
+  "read round 3 in the slots file",
+  "read round 9 in the slots file",
+  "the prev and end files swapped"
+ ],
+ "spec_sha256": "9d56879afede7028a38333bdf0b43fb5a62a71785c3ac7ed042ffd4bcd9534c7"
+}

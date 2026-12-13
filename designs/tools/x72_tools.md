@@ -9,7 +9,7 @@ are never imported and never edited: each tool restates the tables it needs and 
 to the frozen files. The one exception is a statistic: the end crosses RUN X70's frozen `screen_rule.py` for its
 `rect_stat` (§9 registers that function; no copy of it lives in `src/`).
 
-**One code, two registrations (2026-12-04).** `main.x72.finals`, `cross` and `floor` take a parameter set,
+**One code, a parameter set a registration (2026-12-04).** `main.x72.finals`, `cross` and `floor` take a parameter set,
 `main.x72.lineage_spec.LineageSpec` (`spec=`; the default is X72's, built from `main.x72.finals`' tables at each
 call). X74 runs the same three tools under its own (`python -m main.x74.<tool>`, [`x74_tools.md`](x74_tools.md));
 since 2026-12-07 also the end crosses (X74's are three: `ends()`) and the probe (`main.x72.probe.ProbeSpec`; X74's
@@ -17,7 +17,10 @@ is the sixth target, with X72's `plat` cells banked beside X71's twelve and a `c
 X72's names, files and outputs are unchanged (its round-1 cross re-read from the ledger re-derives
 `record/decide_r1.json` exactly). The floor reader carries X73's two fixes of 2026-12-03: a run dir with no
 `metadata.json` yet, or with an events file still a `*.tmp`, is NOT-READY until a row passes the mark (then REFUSED),
-and a torn record is refused (it used to read as a fresh run with no fork boundary).
+and a torn record is refused (it used to read as a fresh run with no fork boundary). Since 2026-12-12 the spec also
+carries what X76 ([`x76_tools.md`](x76_tools.md)) changes: the rounds a registration has (`max_rounds`; 4 here and
+for X74), how many rounds back the round cross's columns are (`cross_back`; 1 here and for X74: a cross after every
+round) and an optional `trunk_precision` the record check reads (none here or for X74).
 
 | module | job (PREREG §) | what it hands on |
 |---|---|---|

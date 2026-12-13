@@ -25,11 +25,14 @@ next round overwrites the run dir's final, so nothing of X72 ever plays a run di
     python -m main.x72.finals archive --round K     # the chain's copy step, after round K's three launches pass §11
     python -m main.x72.finals verify --round K      # re-hash and re-judge the round's three copies; exit 3 on a problem
 
-**One code, two registrations.** Every function takes a :class:`main.x72.lineage_spec.LineageSpec` (``spec=``; the
-default is X72's, :func:`x72_spec`, built from this module's tables at each call). X74 (``python -m main.x74.finals``)
-is the same code under :func:`main.x74.spec.x74_spec`: its round 0 is X72's round-4 ARCHIVE COPIES (re-verified by
-X72's own record and ``finals.json``) at the sha256 X74's PREREG §2 names, its parents are those files, and its
-``finals.json`` is X72's schema.
+**One code, a parameter set a registration.** Every function takes a :class:`main.x72.lineage_spec.LineageSpec`
+(``spec=``; the default is X72's, :func:`x72_spec`, built from this module's tables at each call). X74 (``python -m
+main.x74.finals``) is the same code under :func:`main.x74.spec.x74_spec`: its round 0 is X72's round-4 ARCHIVE COPIES
+(re-verified by X72's own record and ``finals.json``) at the sha256 X74's PREREG §2 names, its parents are those
+files, and its ``finals.json`` is X72's schema. X76 (``python -m main.x76.finals``, :func:`main.x76.spec.x76_spec`)
+is X74's round-4 archive copies carried the same way. The rounds a registration has are its spec's (``max_rounds``:
+4 for X72 and X74, 8 for X76), and a spec that names a ``trunk_precision`` (X76: ``fp32``) adds that to
+:func:`record_problems`.
 
 STDLIB ONLY (it sits under the cross's plan, which must not open a CUDA context).
 """
@@ -82,6 +85,7 @@ TRAIN_PIN = "9e97cad5709da21a1f9d4d8846096c87eb17b1d0"
 #: round 1's start = the banked swap forks' target; a round's target is this + 20M a round [PREREG §3's table]
 ROUND0_TARGET = 300_000_170
 ROUND_STEPS = 20_000_000
+#: X72's rounds (and the default of a spec that names none: X74's); a registration's own are its spec's ``max_rounds``
 MAX_ROUNDS = 4
 #: the four files a copy holds [PREREG §3]
 FILES = ("final_model.zip", "final_model.magnet.pt", "model_config.json", "metadata.json")
@@ -97,7 +101,7 @@ def x72_spec() -> LineageSpec:
     """X72's parameter set, built from this module's tables at each call (a test's stand-in table is seen)."""
     return LineageSpec(name="X72", tag="x72", prereg=PREREG, rule_file=RULE_FILE, seeds=SEEDS, run_fmt=RUN_FMT,
                        parents=SWAP, round0_target=ROUND0_TARGET, archive_subdir=ARCHIVE_SUBDIR, label=LABEL,
-                       round0_from=None, end_crosses=True, c0_beside=True)
+                       round0_from=None, end_crosses=True, c0_beside=True, max_rounds=MAX_ROUNDS)
 
 
 def _spec(spec: Optional[LineageSpec]) -> LineageSpec:
@@ -126,16 +130,19 @@ def run_name(seed: int, *, spec: Optional[LineageSpec] = None) -> str:
     return sp.run_name(seed)
 
 
-def check_round(k: int, *, lo: int = 0) -> int:
-    if isinstance(k, bool) or not isinstance(k, int) or not lo <= k <= MAX_ROUNDS:
-        raise FinalsError(f"round {k!r} is not one of {lo}..{MAX_ROUNDS}")
+def check_round(k: int, *, lo: int = 0, spec: Optional[LineageSpec] = None) -> int:
+    """``k`` if it is a round of the registration (``lo``..its spec's ``max_rounds``), else :class:`FinalsError`."""
+    hi = _spec(spec).max_rounds
+    if isinstance(k, bool) or not isinstance(k, int) or not lo <= k <= hi:
+        raise FinalsError(f"round {k!r} is not one of {lo}..{hi}")
     return k
 
 
 def target(k: int, *, spec: Optional[LineageSpec] = None) -> int:
     """The registered target step of round ``k`` (round 0: X72's banked swap forks' own target; X74's: X72's
-    round 4's)."""
-    return _spec(spec).round0_target + check_round(k) * ROUND_STEPS
+    round 4's; X76's: X74's round 4's)."""
+    sp = _spec(spec)
+    return sp.round0_target + check_round(k, spec=sp) * ROUND_STEPS
 
 
 def archive_root(*, spec: Optional[LineageSpec] = None) -> Path:
@@ -143,7 +150,7 @@ def archive_root(*, spec: Optional[LineageSpec] = None) -> Path:
 
 
 def copy_dir(k: int, seed: int, root: Optional[Path] = None, *, spec: Optional[LineageSpec] = None) -> Path:
-    return Path(root or archive_root(spec=spec)) / f"r{check_round(k, lo=1)}" / run_name(seed, spec=spec)
+    return Path(root or archive_root(spec=spec)) / f"r{check_round(k, lo=1, spec=spec)}" / run_name(seed, spec=spec)
 
 
 def _models(models_dir: Optional[Path]) -> Path:
@@ -178,7 +185,7 @@ def record_problems(d: Path, k: int, seed: int, *, spec: Optional[LineageSpec] =
     """Why the four files in ``d`` are NOT a round-``k`` final of lineage ``seed`` by their own record (module
     docstring; PREREG §11). ``[]`` = they are."""
     sp = _spec(spec)
-    check_round(k, lo=1)
+    check_round(k, lo=1, spec=sp)
     run, d = run_name(seed, spec=sp), Path(d)
     missing = [f for f in FILES if not (d / f).is_file() or (d / f).stat().st_size == 0]
     if missing:
@@ -205,6 +212,12 @@ def record_problems(d: Path, k: int, seed: int, *, spec: Optional[LineageSpec] =
         probs.append(f"{run} r{k}: model_config.json magnet_kl_coef {cfg.get('magnet_kl_coef')!r} / "
                      f"magnet_refresh_steps {cfg.get('magnet_refresh_steps')!r}, not {MAGNET_KL_COEF} / "
                      f"{MAGNET_REFRESH_STEPS:,} (half of the lever)")
+    if sp.trunk_precision is not None:
+        for name, got in (("model_config.json trunk_precision", cfg.get("trunk_precision")),
+                          ("cli_args.trunk_precision", cli.get("trunk_precision"))):
+            if got != sp.trunk_precision:
+                probs.append(f"{run} r{k}: {name} is {got!r}, not {sp.trunk_precision!r} (every {sp.name} launch "
+                             f"types it)")
     parent, (prun, psha) = _dict(_dict(md.get("lineage")).get("fork_parent")), sp.parents[seed]
     if parent.get("sha256") != psha:
         probs.append(f"{run} r{k}: lineage.fork_parent.sha256 is {str(parent.get('sha256'))[:12]}, not the banked "
@@ -234,7 +247,8 @@ def _banked(seed: int, run: str, want: str, models_dir: Optional[Path]) -> Final
 
 def _round0(seed: int, sp: LineageSpec, models_dir: Optional[Path]) -> Final:
     """Round 0 of lineage ``seed``: the parent's final at its REGISTERED sha256, from the run archive (X72) or as
-    another registration's verified archive copy (X74: X72's round 4, through X72's own ``finals.json`` and record)."""
+    another registration's verified archive copy (X74: X72's round 4, through X72's own ``finals.json`` and record;
+    X76: X74's round 4, through X74's)."""
     prun, psha = sp.parents[seed]
     if sp.round0_from is None:
         return _banked(seed, prun, psha, models_dir)
@@ -254,7 +268,7 @@ def load_final(k: int, seed: int, *, root: Optional[Path] = None, models_dir: Op
                spec: Optional[LineageSpec] = None) -> Final:
     """The final of lineage ``seed`` after round ``k``, VERIFIED (module docstring), or :class:`FinalsError`."""
     sp = _spec(spec)
-    check_round(k)
+    check_round(k, spec=sp)
     run = run_name(seed, spec=sp)
     if k == 0:
         return _round0(seed, sp, models_dir)
@@ -332,7 +346,7 @@ def archive(k: int, *, root: Optional[Path] = None, models_dir: Optional[Path] =
     step 6). The run dirs are only read. Every lineage's source is judged (:func:`record_problems`) BEFORE any file
     is copied; a copy that exists with other bytes is a refusal, one with the same bytes is left as it is."""
     sp = _spec(spec)
-    check_round(k, lo=1)
+    check_round(k, lo=1, spec=sp)
     models = _models(models_dir)
     plans, probs = [], []
     for seed in sp.seeds:
