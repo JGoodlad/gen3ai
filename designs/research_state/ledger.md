@@ -34998,3 +34998,63 @@ gate, none reached a plateau verdict).
 View: `STATUS.md` (§2, §3 item 5), `UNDERSTANDING.md` (§6).
 
 Tag: **AMENDMENT · X75 · training ended, `X75 WINDOW COMPLETE: read round L=1` 2026-12-12 21:03:33 PST · 5101 and 5110 `NOT-PLATEAUED-AT-BOUND` at 400M (steps 400,043,737 and 400,043,688), 5102 `PRECISION-STOP` at 350M · five completed legs, 174,484 s · Amendment 1 `6e15107fc`: L = 1, 15 files, 54,000 games, the 400M finals in no Kakuna read, the L2 state abandoned unread · the L1 read started 21:13 PST, BLIND, 1,921 of 2,700 units counted at 08:00 PST 2026-12-14 · X76 armed 21:04:52 PST**
+
+### 2026-12-14 · READ · **X76 round 2's stop-rule cross, its first look: `GAIN`, so the chain CONTINUES to round 3 — the three swap lineages at 500M against their round-0 parents at 460M (X74's round-4 finals), D +2.14 pp, 90 % interval [+1.83, +2.45] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+1.53, +2.75]; round 1 had no look; both rounds trained under an fp32 trunk; a stop-rule step about six files, never a strength claim or X76's verdict**
+
+**Question** (PREREG `a7c3a5174` 2026-12-12, full tier, blind; `measurements/x76_swap_dose_2026-12-12/PREREG.md`
+§5, §6). X72's cross and class, unchanged, played after every second round against the finals of 40M earlier:
+rows = the round-2 finals (`rb_x76_swapdose_s7381` / `s7382` / `s7383` at 500,015,710 / 500,087,100 / 500,087,278
+steps) against columns = the round-0 finals (X74's round-4 finals, `rb_x74_swapdose_s7371` / `s7372` / `s7373` at
+460,088,622 / 460,062,308 / 460,062,946), on the card at the play pin `333a73dd`; request `x76_r2`, family
+`x76_round_h2h`; D = the mean of the nine cell scores − 50, 90 % interval D ± 0.3065 pp. `GAIN` below the cap
+continues; `FLAT`, `LOSS`, the cap (round 8) or the entropy floor stops.
+
+**Read: `GAIN`; next action `CONTINUE` to round 3.** D **+2.141 pp**, 90 % interval **[+1.834, +2.447]** (SE
+0.1863 pp, 9 cells, cell variance 0.3125 pp²; `near_boundary: []`). Row means 52.56 / 51.88 / 51.98; column means
+52.23 / 52.01 / 52.19. Written by `x76_rule.py decide-round 2` in the X76 window chain at 05:53 PST on 2026-12-14,
+read once; the chain started round 3 (lineage 7381, 500M → 520M) at 05:53:49. The record's `next` block:
+`arm_label` null, `read_round` null, `kakuna_read` null, `kakuna_cells_may_start` false.
+
+**The rounds so far.** Each look is about one pair of file sets 40M apart; looks are not a trend test.
+
+| round | rows vs columns | D (pp) | 90 % interval, fixed finals | class → action | lineages as a sample (reported) | read (PST) |
+|---|---|---|---|---|---|---|
+| 1 | no look (a cross after every second round) | | | → CONTINUE (`after_r1.json`, floor not fired) | | 12-13 13:14 |
+| 2 | 500M vs the 460M parents | +2.141 | [+1.834, +2.447] | `GAIN` → CONTINUE | [+1.534, +2.748] | 12-14 05:53 |
+
+This look spans 40M, where each of X74's four spanned 20M (+1.30, +1.48, +0.71, +0.81 pp; ledger 2026-12-07): the
+numbers are not on one scale.
+
+**REPORTED beside the class, never deciding.**
+- **The lineages as a sample** (X70's `rect_stat`): **[+1.534, +2.748]** (SE 0.283 pp, df 3.93; the column floor
+  bound, the row floor not). It excludes zero; the registered class is the fixed-finals one (§6), and this interval
+  never decides.
+- **Rounds 1 and 2 as trained** (`launches.tsv`, the chain's `X76W:` lines): six launches one at a time from 21:05
+  PST on 2026-12-12 to 05:19 on 2026-12-14, each launcher exit 0; 19,937 / 18,976 / 19,064 s of wall in round 1
+  (a FORK of each X74 parent) and 19,001 / 19,593 / 19,114 s in round 2 (a RESTART of each run's own final): 16.10
+  and 16.03 h a round. Every launch typed an fp32 trunk and a 24-hour restart interval, so each ran as one child.
+  The entropy floor (0.2419 nats) was not reached at +5M, +10M, +15M or the end on any lineage, the end statistic
+  0.3620 / 0.3528 / 0.3633 nats in round 1 and 0.3531 / 0.3453 / 0.3581 in round 2; K9(b) PASS on each
+  lineage-round; the magnet refreshed 9 times on each lineage in round 1 and 10 in round 2 (≥ 9 owed); first-hour
+  throughput 1,035–1,117 steps/s (floor 1,000); no chain HOLD. Finals archived after each round under
+  `/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/` and `r2/`, the archive tool's verify exit 0 both times
+  (round 2's finals sha256 `2457e774…`, `0b031c0d…`, `8d60e421…`).
+
+**What it licenses.** The next round, and nothing else: the in-house climb had not ended at 500M by this meter. No
+Kakuna game is licensed by it (a read round below 4 plays none; the read round is fixed only at the stop).
+
+**Limits.** As in X72 and X74: a stop-rule step, in-house, each lineage against its own earlier file, fixed finals,
+no control carried to 500M; `GAIN` says the arm is not at its plateau at this meter's reach (±0.31 pp), not that it
+would keep gaining, and not that the dose buys anything against Kakuna. All of X76's dose trained under fp32.
+
+**Not re-derived by this entry.** The nine cells and `cross_r2/` were not opened; the rule's arithmetic was
+re-checked from its fields (mean row mean − 50 = +2.1410; ± 1.6449 × 0.18634). The floor, K9(b), magnet, wall and
+throughput facts are read from the chain's status lines and `launches.tsv`, outcome and statistic only.
+
+**Record:** `~/.claude/jobs/x35/x76/decide_r2.json` (sha256
+`d2a228e79161aff418f447ae2643df23f5a1746fd313ac323f24b130bf0f4ee2`); `after_r1.json` (`533f0e3f…`) beside it; not
+copied. The chain's log, `launches.tsv` and the per-launch files stay under `~/.claude/jobs/x35/x76/`, the cells
+under `/home/goodlad/gen3ai_archive/x76_swap_dose/cross_r2/`. Entered 2026-12-14.
+View: `STATUS.md` (§2, §3 item 6), `EXPERIMENT_BACKLOG.md` (§1).
+
+Tag: **READ · X76 round 2 cross (PREREG §5, §6), the first look · 3 lineages at 500M vs their 460M parents (X74's round-4 finals) · request `x76_r2`, family `x76_round_h2h`, 9 cells × 4,000 pairs at `333a73dd`, 72,000 games, fixed-finals 90 % · D +2.14 pp [+1.83, +2.45] `GAIN` ⇒ CONTINUE to round 3 · lineages as a sample [+1.53, +2.75], reported, never decides · 6 lineage-rounds COMPLETE, K9(b) PASS, floor not reached, fp32 trunk · a stop-rule step, not a verdict**

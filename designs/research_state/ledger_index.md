@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-35,001-line file. **The ledger itself is append-only and is never edited by this**;
+35,061-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1064 headings · 1009 dated · 2026-08-01 → 2026-12-12 · ledger 35,001 lines.**
+**1065 headings · 1010 dated · 2026-08-01 → 2026-12-14 · ledger 35,061 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1084,3 +1084,4 @@ rename.
   - `L34810` · `2026-12-12` · REGISTRATION · **X76, the swap lineages carried past 460M under an fp32 trunk, toward their plateau, and the new dose read against Kakuna (full tier; blind: before any X76 training step, game or read): X74's three round-4 finals are forked into `rb_x76_swapdose_s7381`–`s7383` and trained at their own recipe and pin in rounds of +20M, at most eight (to 620M), every launch typing `--trunk-precision fp32`; a look every SECOND round (X72's cross and class, the newest finals against the finals of 40M earlier) continues on `GAIN` and stops on `FLAT`, `LOSS`, the cap or the entropy floor; the new dose is then read against Kakuna on F, H and P at fresh deals, X74's rounds 3 and 4 against X76's last two read rounds, 12 files, 43,200 games, deciding contrast `late_U` in pp per 80M: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, and +1.25 pp per 80M excluded) / `DOSE-UNRESOLVED` / `DOSE-HURTS`. NOT LAUNCHED; licensed by X74's `DOSE-PAYS` and its arm label `NOT-AT-PLATEAU-AT-CAP`**
   - `L34914` · `2026-12-12` · INCIDENT · **X75 lineage 5102 `PRECISION-STOP` at 350M: the startup compile gate passed at the launch of its leg 2 and REFUSED at the 6-hour interval restart (bf16 rule, one parameter), so the lineage stops with one completed leg; the class finding: the gate is decided again at every interval restart, so a launch's pass does not cover the launch**
   - `L34960` · `2026-12-12` · AMENDMENT · **X75 PREREG Amendment 1 and the end of its training: X75's training ENDS (`X75 WINDOW COMPLETE: read round L=1`, 21:03:33 PST): lineages 5101 and 5110 `NOT-PLATEAUED-AT-BOUND` at 400M, lineage 5102 `PRECISION-STOP` at 350M; Amendment 1 (`6e15107fc`) fixes the read round at L = 1 and abandons the L2 Kakuna state unread; the L1 Kakuna read started at 21:13 PST in a fresh state and is BLIND; X76's chain armed at 21:05 PST behind it**
+  - `L35002` · `2026-12-14` · READ · **X76 round 2's stop-rule cross, its first look: `GAIN`, so the chain CONTINUES to round 3 — the three swap lineages at 500M against their round-0 parents at 460M (X74's round-4 finals), D +2.14 pp, 90 % interval [+1.83, +2.45] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+1.53, +2.75]; round 1 had no look; both rounds trained under an fp32 trunk; a stop-rule step about six files, never a strength claim or X76's verdict**
