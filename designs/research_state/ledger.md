@@ -34910,3 +34910,91 @@ accepted any path ending `/final_model.zip`.
 View: `STATUS.md` (§2, §3 item 6), `EXPERIMENT_BACKLOG.md` (§1), `UNDERSTANDING.md` (§6).
 
 Tag: **REGISTRATION · X76 · full tier, blind · three forks of X74's round-4 finals, `rb_x76_swapdose_s7381`–`s7383`, pin `9e97cad5`, fp32 typed on every launch, rounds of +20M, at most eight (to 620M) · a look every second round (X72's cross and class against the finals of 40M earlier) · Kakuna: `lo1`, `lo2` (X74's 440M and 460M finals) against `hi1`, `hi2` (X76's rounds K − 1 and K), unit seeds 180–239, 43,200 games, `late_U` in pp per 80M, bar +1.25, no read below round 4 · power at the cap 0.74–0.97 at +1.25 pp per 80M, at a fixed read round · ≈ 132 GPU-h at the cap · about two rounds of disk · NOT LAUNCHED**
+
+### 2026-12-12 · INCIDENT · **X75 lineage 5102 `PRECISION-STOP` at 350M: the startup compile gate passed at the launch of its leg 2 and REFUSED at the 6-hour interval restart (bf16 rule, one parameter), so the lineage stops with one completed leg; the class finding: the gate is decided again at every interval restart, so a launch's pass does not cover the launch**
+
+**What happened** (the chain's `X75W:` lines in `~/.claude/jobs/x35/status.txt`; the launcher log
+`~/.claude/jobs/x35/x75/rb_x75_b1c_s5102_to400M.launcher.log`; all times PST, 2026-12-12).
+- 04:18:38: the chain started leg 2 of `rb_x75_b1c_s5102` (a RESTART from its own 350M final, step 350,082,194, to
+  400M; pin `15136b61`, bf16 trunk, `--restart-interval-hours 6`). The startup gates passed and the leg trained.
+- 10:23:57: the launcher's restart interval (360 min) elapsed and it restarted the child at a rollout boundary from
+  `final_model_interrupted.zip`, near 379M.
+- 10:27:49: the restarted child's startup compile gate refused: `[CompileSentinel] FATAL: --compile-trainer region
+  R1 (bf16 rule): the compiled TRAIN graph's gradient is farther from the fp32 reference than 12 x eager bf16's own
+  error on 1 parameter(s) (e.g. features_extractor.edge_bias.t_map.weight compiled 2.10e-01 vs eager 1.37e-02)`.
+  The launcher classed it a fatal config error, did not restart, and exited 3 after 369 min.
+- 10:28:00: the chain wrote `rb_x75_b1c_s5102 STOPS at 350000000: PRECISION-STOP after 1 completed leg(s)` and went
+  on to lineage 5110, as the PREREG's §7 registers (a canary or gate FATAL stops a lineage; no precision switch is
+  registered for X75). The leg is not re-run and has no `legs.tsv` row.
+
+**What it costs.** About 29M trained steps of lineage 5102 (350M to near 379M, about 6.1 h of card) are outside the
+experiment: the lineage's last file under the registration is its 350M final (archived under
+`finals/L350/rb_x75_b1c_s5102/`, sha256 `31122e26…`). Because the read round is the least of the three lineages'
+completed legs, this one stop sets L = 1 for the whole Kakuna read (the next entry): the two 400M finals of the
+other lineages are played in no Kakuna read.
+
+**The class finding.** The startup compile gate runs in every child the launcher starts, so it runs again at every
+interval restart, on the weights and rows of that moment. A lineage can therefore pass at its launch and be refused
+hours later inside the same launch, with nothing changed but the weights. Every registration so far that wrote "the
+gate runs at the launch" for a leg longer than its restart interval was exposed to this; X75 is the first to lose a
+lineage to it. X74 met the same family of refusal past 380M on lineage 7371 and answered with a registered switch
+to an fp32 trunk (its Amendment 1); X76 types fp32 and a 24-hour interval above its ≈ 5.3 h launch, so its gate
+runs once a launch.
+
+**Not established.** Whether this refusal was a real backward miscompile at the restart's weights or the
+single-shot gate reading boundary rows (the startup gate has no confirmation step:
+`designs/training/compile_flags.md`). Nothing was replayed; the run dir is untouched. Whether a relaunch from the
+same file would have passed is unknown and was not tried (the registration forbids re-running the leg).
+
+**What it changes.** Nothing registered. For future registrations (backlog `designs/ops/TASK_BACKLOG.md` T71): a
+registration on a bf16 trunk states its restart interval against its launch length and what a mid-leg refusal
+means, until the restart's gate is made to follow the launch's verdict or a precision fallback is built.
+
+**Record:** `~/.claude/jobs/x35/status.txt` (the `X75W:` lines of 2026-12-12), the launcher log above, the marker
+`~/.claude/jobs/x35/x75/rb_x75_b1c_s5102.stopped`, the run's `crashes/restart_err_20261212_102755_53803d.txt`.
+Entered 2026-12-14.
+View: `STATUS.md` (§2 and its hazards, §3 item 5), `ops/TASK_BACKLOG.md` (T71).
+
+Tag: **INCIDENT · X75 · lineage 5102 `PRECISION-STOP` at 350M · leg 2 launched 04:18:38, refused at the 6-hour interval restart 10:27:49 PST 2026-12-12 near 379M · `[CompileSentinel] FATAL: --compile-trainer region R1 (bf16 rule)`, `features_extractor.edge_bias.t_map.weight` compiled 2.10e-01 against eager 1.37e-02 · launcher exit 3 after 369 min · about 29M steps outside the experiment · CLASS: the startup compile gate is decided again at every interval restart · cause of the refusal NOT established · backlog T71 · nothing registered moves**
+
+### 2026-12-12 · AMENDMENT · **X75 PREREG Amendment 1 and the end of its training: X75's training ENDS (`X75 WINDOW COMPLETE: read round L=1`, 21:03:33 PST): lineages 5101 and 5110 `NOT-PLATEAUED-AT-BOUND` at 400M, lineage 5102 `PRECISION-STOP` at 350M; Amendment 1 (`6e15107fc`) fixes the read round at L = 1 and abandons the L2 Kakuna state unread; the L1 Kakuna read started at 21:13 PST in a fresh state and is BLIND; X76's chain armed at 21:05 PST behind it**
+
+**The chain's end** (the resume copy armed on 2026-12-11, pid 280931; the `X75W:` lines; all times PST).
+
+| lineage (fork run) | leg 2 | label | last file under the registration |
+|---|---|---|---|
+| `rb_x75_b1c_s5101` | the crash-restarted leg (ledger 2026-12-11): launcher exit 0 at 04:17:59 on 12-12 after 351 min, COMPLETE 04:18:32, step 400,043,737 | `NOT-PLATEAUED-AT-BOUND` (in-house status CLIMBING: every 10M check from 310M to 400M a `GAIN`) | the 400M final, sha256 `746858c8…` |
+| `rb_x75_b1c_s5102` | launched 04:18:38, refused at its 6-hour restart 10:27:49 (the entry above) | `PRECISION-STOP`, one completed leg | the 350M final, step 350,082,194, sha256 `31122e26…` |
+| `rb_x75_b1c_s5110` | launched 10:28:06, launcher exit 0 at 20:32:41 after 604 min, COMPLETE 20:33:14 with its guards reader at exit 0, step 400,043,688 | `NOT-PLATEAUED-AT-BOUND` (CLIMBING, the same ten `GAIN` checks) | the 400M final, sha256 `bd221497…` |
+
+The end line: `X75 WINDOW COMPLETE: read round L=1; rb_x75_b1c_s5101 NOT-PLATEAUED-AT-BOUND at 400000000;
+rb_x75_b1c_s5102 PRECISION-STOP at 350000000; rb_x75_b1c_s5110 NOT-PLATEAUED-AT-BOUND at 400000000; legs 5,
+174484 s`. Lineage 5101's leg 2 carries the one disclosed guard VOID the ruling of 2026-12-11 accepts (`starts`,
+start 1 only: it loaded the ruled checkpoint); its seven other guards pass.
+
+**Amendment 1** (the PREREG's §8.2 planned amendment; commit `6e15107fc`, 2026-12-12 21:12 PST; written knowing the
+in-house plateau checks and blind to every Kakuna game): the read round is L = 1, the least of the lineages'
+completed legs. The read is the L1 spec (`x75_kakuna_L1_2026-12-07`: the files at 200M, 250M, 300M and 350M and the
+three nominated X72 finals, 15 files, 54,000 games, unit seeds 120–179), its three `d350` slots holding the 350M
+archive copies pinned in `slots_L1.json`. The two 400M finals are played in no Kakuna read under this registration
+and are reported in-house only. The L2 state is abandoned unread; its per-game results were deleted unread on the
+owner's instruction to free disk. No arm, panel, seed, count, contrast, level, class, bar, spec or pin moves.
+
+**The read.** The L1 spec is played whole in a fresh state
+(`/home/goodlad/gen3ai_archive/x75_kakuna_L1_2026-12-07/state`), its supervisor started at 21:13:26 PST on
+2026-12-12. At 08:00 PST on 2026-12-14 `python -m main.reads status` counted 1,921 of 2,700 planned units. Only
+`status` is read until every planned unit is counted; **no result is written or read here**.
+
+**What follows it.** X76's window chain read this end line as its first ARM check and armed at 21:04:52 PST
+(GO commit `72478cf7a`).
+
+**Not licensed by this entry.** Any sentence about the lineages' dose against Kakuna (the read is blind); "the
+from-scratch lineages plateau past 400M" (two of three were still climbing at the bound, one was stopped by a
+gate, none reached a plateau verdict).
+
+**Record:** `~/.claude/jobs/x35/status.txt`, `~/.claude/jobs/x35/x75/` (`legs.tsv`, the `.stopped` markers),
+`/home/goodlad/gen3ai_archive/x75_b1_dose/finals/`, `measurements/x75_b1_dose_2026-12-07/` (the PREREG's Amendment
+1, `slots_L1.json`). Entered 2026-12-14.
+View: `STATUS.md` (§2, §3 item 5), `UNDERSTANDING.md` (§6).
+
+Tag: **AMENDMENT · X75 · training ended, `X75 WINDOW COMPLETE: read round L=1` 2026-12-12 21:03:33 PST · 5101 and 5110 `NOT-PLATEAUED-AT-BOUND` at 400M (steps 400,043,737 and 400,043,688), 5102 `PRECISION-STOP` at 350M · five completed legs, 174,484 s · Amendment 1 `6e15107fc`: L = 1, 15 files, 54,000 games, the 400M finals in no Kakuna read, the L2 state abandoned unread · the L1 read started 21:13 PST, BLIND, 1,921 of 2,700 units counted at 08:00 PST 2026-12-14 · X76 armed 21:04:52 PST**

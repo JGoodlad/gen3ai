@@ -1,6 +1,6 @@
 # STATUS — where gen3ai stands, on one page
 
-**As of 2026-12-11.** The dashboard: where each goal stands, what is running, what is queued and what waits on the
+**As of 2026-12-14.** The dashboard: where each goal stands, what is running, what is queued and what waits on the
 owner. Each number carries its interval and the commit that proves it. The reasoning is in
 [`research_state/UNDERSTANDING.md`](research_state/UNDERSTANDING.md), the plans are in
 [`endstate/README.md`](endstate/README.md), and the research ledger wins any disagreement. A backticked hex string
@@ -47,22 +47,19 @@ the training of P\*, X26c and every X35 arm (arm-vs-C0 bias ≤ 0.2 pp, no verdi
 `away` cannot run (`48eeb0b70`). Detail: [`tools/reads.md`](tools/reads.md) and
 [`x35_pack_regime_2026-10-27/`](research_state/measurements/x35_pack_regime_2026-10-27/README.md).
 
-## 2. Running now (as of 2026-12-11)
+## 2. Running now (as of 2026-12-14)
 
-Read at about 23:00 PST on 2026-12-11 from the chains' status lines under `~/.claude/jobs/x35/` and the Kakuna read's
-state. X74 ENDED on 2026-12-08 (§3 item 4, §4). X75's window chain, armed at 01:53 PST on 12-08, died with the box:
-**the power failed without warning at 15:33 PST on 12-09** (no shutdown sequence, no kernel error in the journal),
-mid-leg in `rb_x75_b1c_s5101_to400M`, whose child had reached 373,784,882 steps; the last checkpoint was at 373,000,337
-steps (15:23). On 12-11 at 16:18 the box booted into a kernel without its prebuilt NVIDIA module package, so the card
-was unusable until the owner installed the meta package at about 21:44 (the module loaded live, no reboot): about 55 h
-of idle GPU in all. The orchestrator ruled the relaunch from `latest.txt`'s file a crash restart of a valid leg (ledger
-2026-12-11).
+Read at about 08:00 PST on 2026-12-14 from the chains' status lines under `~/.claude/jobs/x35/` and the Kakuna
+read's `status` counts. **X75's training ENDED on 2026-12-12** (§3 item 5): its window chain, resumed on 12-11 after
+the power loss of 12-09 (ledger 2026-12-11), wrote `X75 WINDOW COMPLETE: read round L=1` at 21:03 PST. Two lineages
+reached 400M still climbing; lineage 5102 stopped at 350M when a startup numerics gate refused its launch at a
+6-hour restart (ledger 2026-12-12). X76's chain armed at 21:05 PST the same evening and has held the card since.
 
 | where | job | state | what it decides |
 |---|---|---|---|
-| GPU | **X75, round 2 of leg 1, RESUMED** (BOUNDARY-1's three from-scratch candidates carried past 300M as forks, §3 item 5) | `rb_x75_b1c_s5101` resumed from the 373,000,337-step checkpoint by the resume copy of the chain (`~/gen3ai_archive/x75_window_chain_resume.sh`, its crash-resume arm mode, armed 22:26 PST on 12-11); its start-1 check PASSed at 22:47:44 (a 21-minute banner of the 30 allowed), first-hour 1,379 steps/s (bar 1,000). It should end near 04:15 PST on 12-12; then `s5102` and `s5110` leg 2, round-robin, under Segment B's Tier-1 stop rule. 784,545 steps are trained twice (the dead launch's, past the checkpoint): disclosed, never dropped. | Whether each lineage continues to 400M; the decisive read is its Kakuna dose trend (§3 item 5). |
-| GPU queue | **X76**, the swap lineages carried past 460M under an fp32 trunk (§3 item 6) | REGISTERED 2026-12-12, NOT launched: it needs the orchestrator's GO, X75's end line, and its window chain armed. A HOLD in X75's chain stops it. | Where these lineages' in-house plateau is, and whether dose past 460M still buys Kakuna win rate on U (§3 item 6). |
-| CPU lanes | **X75's Kakuna read**, BLIND | Resumed 16:21 PST on 12-11 with `main.reads resume` after the outage (the L2 spec's state, `/home/goodlad/gen3ai_archive/x75_kakuna_L2_2026-12-07/state`): all 2,160 planned units of its twelve banked files were counted by 22:48, and it stays BLIND until the six slot models (the round-2 finals) are added; nothing is read or written until then. X74's Kakuna read (64,760 games) is recorded and its probe read. Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (unexplained; ledger 2026-12-05). | X75's label (§3 item 5) |
+| GPU | **X76, round 3 of at most 8** (the swap lineages carried past 460M under an fp32 trunk, §3 item 6) | Round 1 (460M → 480M) ended and was archived at 13:14 PST on 12-13; no look after an odd round. Round 2 (→ 500M) ended at 05:20 on 12-14, and its look, the round-2 finals against the 460M parents (9 cells × 4,000 mirrored pairs), read **`GAIN`: D +2.141 pp, 90 % interval [+1.834, +2.447]** (reported, never deciding: the interval that treats the three lineages as a sample, [+1.53, +2.75]); the rule says CONTINUE. Round 3 (→ 520M) started at 05:54 on 12-14 with lineage 7381; a launch takes ≈ 5.3 h and a round ≈ 16 h, so round 3 should end near 22:00 on 12-14 and round 4, with the next look, near 14:30 on 12-15. Every launch so far: exit 0, the entropy floor never reached (0.34–0.37 nats against a floor of 0.242), first-hour throughput 1,035–1,117 steps/s (bar 1,000). | Where these lineages' in-house plateau is: a look that is not `GAIN` stops the arm, and the cap is round 8 (620M). Then whether the dose past 460M still buys Kakuna win rate on U (§3 item 6). |
+| GPU queue | nothing | Nothing is registered behind X76. | |
+| CPU lanes | **X75's Kakuna read**, BLIND (read round L = 1: the files at 200M to 350M and the nominated X72 finals) | Started at 21:13 PST on 12-12 in a fresh state (`/home/goodlad/gen3ai_archive/x75_kakuna_L1_2026-12-07/state`), after X75's Amendment 1 (`6e15107fc`). 1,921 of its 2,700 planned units were counted at 08:00 on 12-14 (54,000 games planned); at that rate the last unit lands near 22:00 on 12-14 or in the early hours of 12-15. Only `python -m main.reads status` is read until every planned unit is counted; then it is recorded and decided once. The earlier L2 state is abandoned unread (Amendment 1). Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (libgomp's spinning idle threads, backlog T70). | X75's label (§3 item 5): `DOSE-PAYS` licenses registering a further continuation of the from-scratch lineages; `DOSE-BELOW-BAR` closes that line on Kakuna grounds. |
 
 **The current baselines.** No read since 2026-11-01 moved a baseline, the recipe or the production config. X74's
 round-4 finals are NOMINATED as the in-house baseline candidate, in place of X72's (§6 item 9), not adopted.
@@ -91,6 +88,12 @@ round-4 finals are NOMINATED as the in-house baseline candidate, in place of X72
   `latest.txt`'s checkpoint (BOUNDARY-1's Amendment 5, `cf9258ab6`). Every run at it logs its last update twice and
   `main.b1.lr_report` keeps the second row silently; the fix is not built
   ([Q5-N's PREREG](research_state/measurements/q5n_epochs_fresh_2026-11-20/PREREG.md) §13.5).
+- **A startup numerics gate runs again at every interval restart, and a launch that passed it can be refused
+  later.** X75's lineage 5102 passed at its launch (04:18 PST on 12-12) and was refused at its 6-hour restart
+  (10:27; the compile gate's bf16 rule on one parameter, compiled error 2.10e-01 against eager's 1.37e-02): the
+  launcher exits 3 and does not restart, and the leg's steps are lost to the experiment. A registration on a bf16
+  trunk either keeps `--restart-interval-hours` above a launch's length (X76 types 24 under fp32) or registers
+  what a mid-leg refusal means; making the restart's gate outcome follow the launch's is backlog T71 (not built).
 - **UNVERIFIED:** the venue's effect on a cross's cell (the card against the CPU), which bears on reading a card
   cross beside a banked CPU cross (X70's Amendment 1).
 
@@ -143,7 +146,7 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      `python -m main.x74.finals` / `cross` / `floor` / `probe` ([`tools/x74_tools.md`](tools/x74_tools.md)).
 
 5. **X75, BOUNDARY-1's three from-scratch candidates carried past 300M as forks, and their dose read against
-   Kakuna: RUNNING since 2026-12-08, leg 1 (resumed after a power loss on 12-11)** (§2)
+   Kakuna: TRAINING ENDED 2026-12-12, read round L = 1; its Kakuna read is PLAYING, BLIND** (§2)
    ([PREREG](research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md), full tier, blind; under BOUNDARY-1's
    Amendment 6 item 3 and its Amendment 10).
    - **Arm:** each candidate's 300M final is FORKED into a new run (`rb_x75_b1c_s5101` / `s5102` / `s5110`) at its
@@ -158,14 +161,21 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      +1.2 pp per 100M excluded) closes the from-scratch dose line on Kakuna grounds. It sees +2 pp per 100M nine
      times in ten or better and +1.2 pp six to seven times in ten; every sentence it licenses is about these three
      lineages.
+   - **How the training ended (ledger 2026-12-12; Amendment 1, `6e15107fc`):** lineages 5101 and 5110 completed
+     both legs and stopped at the 400M bound still climbing (`NOT-PLATEAUED-AT-BOUND`: every 10M in-house check
+     from 310M to 400M a `GAIN`). Lineage 5102 completed leg 1 only: in leg 2, near 379M, the startup compile gate
+     refused its relaunch at the 6-hour interval restart (`PRECISION-STOP`), and that leg is not re-run. The read
+     round is the least of the three, L = 1, so the Kakuna read plays the files at 200M, 250M, 300M and 350M and
+     the nominated X72 finals (15 files, 54,000 games, contrast `trend_L1`); the two 400M finals are played in no
+     Kakuna read under this registration and are reported in-house only.
    - **Price:** ≈ 32 GPU-h a leg-round, ≈ 64 GPU-h at the bound; ≈ 57–64 h of wall on three CPU lanes, two thirds
      of it beside the legs.
    - **Tools:** the guard reader (`python -m main.x75.guards`, [`tools/x75_tools.md`](tools/x75_tools.md)) and
-     the Training session's window chain (built from the PREREG's §16) are built; the chain's ARM checks passed at
-     01:53 PST on 12-08.
+     the Training session's window chain (built from the PREREG's §16) are built; the chain ran from 12-08 to
+     12-12 (five completed legs, 174,484 s of leg wall, one power loss).
 
 6. **X76, the swap lineages carried past 460M under an fp32 trunk, toward their plateau, and the new dose read
-   against Kakuna: REGISTERED 2026-12-12, NOT launched** ([PREREG](research_state/measurements/x76_swap_dose_2026-12-12/PREREG.md), full tier, blind; licensed by X74's
+   against Kakuna: RUNNING since 2026-12-12, round 3 of at most 8; the round-2 look read `GAIN`** (§2) ([PREREG](research_state/measurements/x76_swap_dose_2026-12-12/PREREG.md), full tier, blind; licensed by X74's
    `DOSE-PAYS` and its arm label).
    - **Arm:** X74's three round-4 finals are FORKED into new runs `rb_x76_swapdose_s7381`–`s7383` (the nominated
      X74 run dirs are never written) and trained in rounds of +20M, at most eight (460M → 620M), at their own pin
@@ -175,6 +185,9 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      and class, unchanged): `GAIN` continues; `FLAT`, `LOSS`, the cap or the entropy floor stops. A per-20M look
      would stop on fork luck: at +0.75 pp a round held it reaches the cap 2 to 54 % of the time, a 40M look 71 to
      100 % (simulated).
+   - **Looks so far:** round 2 (500M against the 460M parents, 2026-12-14): D +2.141 pp, 90 % interval
+     [+1.834, +2.447], `GAIN`, CONTINUE (the chain's record `~/.claude/jobs/x35/x76/decide_r2.json`). The next
+     look follows round 4.
    - **Decided by the NEW dose, against Kakuna:** X74's round-3 and round-4 finals (440M, 460M) against X76's
      last two read rounds, F, H and P at fresh deals (unit seeds 180–239), 43,200 games; the deciding contrast
      `late_U` in pp per 80M: `DOSE-PAYS` / `DOSE-BELOW-BAR` (not positive, +1.25 pp per 80M excluded) /
@@ -188,10 +201,11 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      window chain `~/gen3ai_archive/x76_window_chain.sh` is re-armable after a crash from the file `latest.txt`
      names, with no resume copy (the PREREG's §11 (c), §16).
 
-**Disk:** 33.0 GiB free on 2026-12-12 (17:50 PST). X76's rounds need ≈ 6.5 GiB each above a 13.1 GiB launch floor:
-about two rounds fit, and its chain HOLDs rather than free anything. Thinning under the owner's grant of 12-07 is
-the orchestrator's act between rounds; the cap also needs a recorded Kakuna state released, which is the owner's
-decision (X76's PREREG §13).
+**Disk:** 44.7 GiB free at 08:00 PST on 2026-12-14. Free space has fallen ≈ 11.8 GiB a round (X76's checkpoints and
+archive copies, and the X75 Kakuna state growing beside them), and a round's first launch needs ≈ 18.4 GiB free
+(13.44 GiB required plus 5.0), so rounds 4 and 5 start and **round 6 would HOLD unless space is freed first**; the
+chain HOLDs rather than free anything. The plan: once X75's Kakuna read is recorded, the orchestrator thins the
+X75 runs' checkpoints under the owner's grants of 12-07 and 12-12, between rounds.
 
 **Licensed or open, not registered.** Nothing below is queued.
 - **X74's follow-ups** (its `DOSE-PAYS`, §4): the further continuation of the three swap lineages past 460M is
