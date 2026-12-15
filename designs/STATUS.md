@@ -32,7 +32,7 @@ priority (§3).
 
 | # | goal | status | best number [95 % interval] | proof |
 |---|---|---|---|---|
-| 1 | **The strongest baseline** | **AT ITS PLATEAU.** P\* = X26 @ 280M. Training on to 480M changed nothing, and LR-F, X48 and the toy N4 showed no in-house gain at the plateau (§4). BOUNDARY-1's three from-scratch runs at 300M (NOT-PLATEAUED) read SPANS-ZERO against P\* on a weak read: P\* stands, and that is never "equal to P\*", "no gain" or a gain. **A candidate is NOMINATED to the owner (§6 item 9):** X74's three round-4 finals (P\* + 20M of the swap + 160M more, the last 80M under an fp32 trunk but for one lineage's first 8M), in place of X72's at 380M, which beat C0 against Kakuna on U; on these lineages swap dose from 300M to 460M raises the Kakuna win rate on U (X74, `DOSE-PAYS`). Adoption is the owner's, and P\* stays the named baseline until then. On the three from-scratch lineages the swap is NOT-SEPARATED from their own recipe at +20M (X73), so no recipe proposal follows. | P\* vs the production baseline: 0.694 [0.666, 0.721]. The 480M continuation vs P\* against Kakuna: +0.08 pp [−3.90, +4.06]. The from-scratch runs minus P\* against Kakuna on U: +2.79 pp [−1.78, +7.37] (90 %, 2 df). X72's finals minus C0 against Kakuna on U: **+3.33 pp [+1.95, +4.72]** (90 %). The swap lineages' dose trend against Kakuna on U, 300M to 460M: **+1.57 pp per 80M [+0.81, +2.34]** (90 %). | `d172c10ed`, `204204bbf`, `f7fddc39b`, `1355d2d3f`, `b01dc048b`, `59cee3ca6`, `4e836e92c` |
+| 1 | **The strongest baseline** | **AT ITS PLATEAU.** P\* = X26 @ 280M. Training on to 480M changed nothing, and LR-F, X48 and the toy N4 showed no in-house gain at the plateau (§4). BOUNDARY-1's three from-scratch runs at 300M (NOT-PLATEAUED) read SPANS-ZERO against P\* on a weak read: P\* stands, and that is never "equal to P\*", "no gain" or a gain. Carried on as forks (X75), those lineages' dose from 200M to 350M buys less than +1.2 pp per 100M against Kakuna on U (`DOSE-BELOW-BAR`, §4), so that dose line is closed on Kakuna grounds. **A candidate is NOMINATED to the owner (§6 item 9):** X74's three round-4 finals (P\* + 20M of the swap + 160M more, the last 80M under an fp32 trunk but for one lineage's first 8M), in place of X72's at 380M, which beat C0 against Kakuna on U; on these lineages swap dose from 300M to 460M raises the Kakuna win rate on U (X74, `DOSE-PAYS`). Adoption is the owner's, and P\* stays the named baseline until then. On the three from-scratch lineages the swap is NOT-SEPARATED from their own recipe at +20M (X73), so no recipe proposal follows. | P\* vs the production baseline: 0.694 [0.666, 0.721]. The 480M continuation vs P\* against Kakuna: +0.08 pp [−3.90, +4.06]. The from-scratch runs minus P\* against Kakuna on U: +2.79 pp [−1.78, +7.37] (90 %, 2 df). X72's finals minus C0 against Kakuna on U: **+3.33 pp [+1.95, +4.72]** (90 %). The swap lineages' dose trend against Kakuna on U, 300M to 460M: **+1.57 pp per 80M [+0.81, +2.34]** (90 %). | `d172c10ed`, `204204bbf`, `f7fddc39b`, `1355d2d3f`, `b01dc048b`, `59cee3ca6`, `4e836e92c` |
 | 2a | **Beat Metamon on our teams** | **MET.** | P\* vs Kakuna on home72: **0.598 [0.549, 0.644]** | `3010c81ba` |
 | 2b | **Beat Metamon on unfamiliar teams** | **MET WITH SEARCH only, AS REGISTERED** (S′-HONEST), **and NOT ESTABLISHED once the games are clustered on teams** (the project's own unit of analysis). P\* alone is NOT MET, about 4 pp short (the lower bound must clear 0.50). "Goal (b) met with search" is only ever quoted with its regime (the leak-honest search S′h, `r0s4_honest_inc@10`, on every eligible decision from turn 10; Kakuna checkpoint 34, greedy; the deals treated as independent) AND its team-clustered interval. No TRAINING lever's interval clears 0.50 on U. One training change is detected against its control on Kakuna: the swap forks, **+2.61 pp [+0.95, +4.28]** (90 %) on F and H, and carried on to 380M (X72) **+3.33 pp [+1.95, +4.72]** (90 %) on U, P72 included: those networks score 0.523 on U, beside P\* alone's 0.487. Carried on to 460M (X74), the same lineages' Kakuna win rate on U rises with dose, **+1.57 pp per 80M [+0.81, +2.34]** (90 %, `DOSE-PAYS`), and their finals score 0.530 on U in that read (X72's 0.513 on its deals). None of these is a goal-(b) read (each is a contrast with a control or a trend across doses; no interval on an arm's own rate against 0.50 is registered, and a goal-(b) level read of X74's finals is licensed, not registered). Human data is no lever so far (X59-S), and human ladder teams did not transfer at the plateau for the slice read (X60-T; §4). | P\* + S′h against Kakuna on U: **0.5145 [0.5008, 0.5282]**, 5,100 fresh deals, ties as non-wins. Clustered on our team [0.494, 0.535], on both sides' teams [0.491, 0.538] ([addendum](research_state/measurements/sprime_honest_play_2026-11-06/addendum_clustering/README.md)). P\* alone 0.487 [0.459, 0.515] (X51). | `3010c81ba`, `e81f80657`, `f299a7243`, `eb99ab362`, `25a736170`, `c1d2d7fcb`, `71ef78a79` |
 | 3 | **Know where we are** | **MAPPED.** The deficit is **piloting** an unfamiliar team, not facing one. In-house meters cannot see it; only Kakuna games can. It shows from level positions after turn 10 (descriptive) and goes with the TEAM, not its sets (H-CTX SUPPORTED); P\*'s own critic does not see it (H-MID). Why the six matters is open. | Piloting deficit, strength-corrected (X26 @161M, PROVISIONAL, resting on the unverified assumption A-K): +0.123 [+0.039, +0.206]; facing +0.017 [−0.062, +0.095]; their difference is UNDECIDED. New sixes of familiar sets minus home72: −10.1 pp [−14.2, −6.0]. | `8b43eb44a`, `82858f433`, `c758fcb82`, `905c29f5b`, `f200258f6`, `90708bff5`, `6f126c4af` |
@@ -49,17 +49,17 @@ the training of P\*, X26c and every X35 arm (arm-vs-C0 bias ≤ 0.2 pp, no verdi
 
 ## 2. Running now (as of 2026-12-14)
 
-Read at about 08:00 PST on 2026-12-14 from the chains' status lines under `~/.claude/jobs/x35/` and the Kakuna
-read's `status` counts. **X75's training ENDED on 2026-12-12** (§3 item 5): its window chain, resumed on 12-11 after
-the power loss of 12-09 (ledger 2026-12-11), wrote `X75 WINDOW COMPLETE: read round L=1` at 21:03 PST. Two lineages
-reached 400M still climbing; lineage 5102 stopped at 350M when a startup numerics gate refused its launch at a
-6-hour restart (ledger 2026-12-12). X76's chain armed at 21:05 PST the same evening and has held the card since.
+The GPU row was read at about 08:00 PST on 2026-12-14 from the chain's status lines under `~/.claude/jobs/x35/`;
+the CPU row at 22:40 PST the same day, after X75's Kakuna read was recorded. **X75 ENDED on 2026-12-14,
+`DOSE-BELOW-BAR`** (§3 item 5, §4): its training ended on 12-12 (read round L = 1), its Kakuna read was recorded
+at 22:38 PST on 12-14, and nothing of X75 is running. X76's chain armed at 21:05 PST on 12-12 and has held the card
+since.
 
 | where | job | state | what it decides |
 |---|---|---|---|
 | GPU | **X76, round 3 of at most 8** (the swap lineages carried past 460M under an fp32 trunk, §3 item 6) | Round 1 (460M → 480M) ended and was archived at 13:14 PST on 12-13; no look after an odd round. Round 2 (→ 500M) ended at 05:20 on 12-14, and its look, the round-2 finals against the 460M parents (9 cells × 4,000 mirrored pairs), read **`GAIN`: D +2.141 pp, 90 % interval [+1.834, +2.447]** (reported, never deciding: the interval that treats the three lineages as a sample, [+1.53, +2.75]); the rule says CONTINUE. Round 3 (→ 520M) started at 05:54 on 12-14 with lineage 7381; a launch takes ≈ 5.3 h and a round ≈ 16 h, so round 3 should end near 22:00 on 12-14 and round 4, with the next look, near 14:30 on 12-15. Every launch so far: exit 0, the entropy floor never reached (0.34–0.37 nats against a floor of 0.242), first-hour throughput 1,035–1,117 steps/s (bar 1,000). | Where these lineages' in-house plateau is: a look that is not `GAIN` stops the arm, and the cap is round 8 (620M). Then whether the dose past 460M still buys Kakuna win rate on U (§3 item 6). |
 | GPU queue | nothing | Nothing is registered behind X76. | |
-| CPU lanes | **X75's Kakuna read**, BLIND (read round L = 1: the files at 200M to 350M and the nominated X72 finals) | Started at 21:13 PST on 12-12 in a fresh state (`/home/goodlad/gen3ai_archive/x75_kakuna_L1_2026-12-07/state`), after X75's Amendment 1 (`6e15107fc`). 1,921 of its 2,700 planned units were counted at 08:00 on 12-14 (54,000 games planned); at that rate the last unit lands near 22:00 on 12-14 or in the early hours of 12-15. Only `python -m main.reads status` is read until every planned unit is counted; then it is recorded and decided once. The earlier L2 state is abandoned unread (Amendment 1). Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (libgomp's spinning idle threads, backlog T70). | X75's label (§3 item 5): `DOSE-PAYS` licenses registering a further continuation of the from-scratch lineages; `DOSE-BELOW-BAR` closes that line on Kakuna grounds. |
+| CPU lanes | **nothing: the lanes are FREE** | X75's Kakuna read finished and was recorded at 22:38 PST on 12-14 (all 2,700 units counted, 54,000 games; §4). No read is registered behind it; what may take the lanes next is under "CPU-side" in §3. Play a probe-style read one cell at a time: on 12-05 three concurrent lanes ran more than 6 times slower a cell (libgomp's spinning idle threads, backlog T70). | |
 
 **The current baselines.** No read since 2026-11-01 moved a baseline, the recipe or the production config. X74's
 round-4 finals are NOMINATED as the in-house baseline candidate, in place of X72's (§6 item 9), not adopted.
@@ -69,7 +69,7 @@ round-4 finals are NOMINATED as the in-house baseline candidate, in place of X72
   experiment only (§6 item 6).
 - C0 = the eight banked P\* + 20M forks at the unchanged recipe (pin `f4b25238`).
 - BOUNDARY-1's three control runs at 300M (`rb_b1c_s5101`, `s5102`, `s5110`) are candidates only: not adopted, not
-  registered as a baseline. X73 forked from them (read, §4).
+  registered as a baseline. X73 and X75 forked from them (both read, §4).
 - The registry is `baselines.json` (`python -m main.baselines`); a change needs the orchestrator's proposal and the
   owner's decision.
 
@@ -146,33 +146,32 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
      `python -m main.x74.finals` / `cross` / `floor` / `probe` ([`tools/x74_tools.md`](tools/x74_tools.md)).
 
 5. **X75, BOUNDARY-1's three from-scratch candidates carried past 300M as forks, and their dose read against
-   Kakuna: TRAINING ENDED 2026-12-12, read round L = 1; its Kakuna read is PLAYING, BLIND** (§2)
-   ([PREREG](research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md), full tier, blind; under BOUNDARY-1's
-   Amendment 6 item 3 and its Amendment 10).
-   - **Arm:** each candidate's 300M final is FORKED into a new run (`rb_x75_b1c_s5101` / `s5102` / `s5110`) at its
-     own recipe, pin and seed and trained at most two 50M legs (to 400M), round-robin, under Segment B's Tier-1
-     stop rule. BOUNDARY-1's protected run dirs are never written. A canary FATAL stops a lineage; no precision
-     switch is registered.
-   - **Decided by the dose, against Kakuna:** the lineages' files at 200M, 250M, 300M, 350M and 400M beside
-     X72's three round-4 swap finals (the nominated candidate when X75 was registered), on F, H and P at fresh
-     deals, 64,800 games; the deciding contrast is the
-     straight-line trend of the win rate on dose. `DOSE-PAYS` licenses registering a further continuation only
-     when the last segment's own contrast does not point the other way; `DOSE-BELOW-BAR` (not positive, and
-     +1.2 pp per 100M excluded) closes the from-scratch dose line on Kakuna grounds. It sees +2 pp per 100M nine
-     times in ten or better and +1.2 pp six to seven times in ten; every sentence it licenses is about these three
-     lineages.
+   Kakuna: ENDED 2026-12-14, `DOSE-BELOW-BAR`** (§4;
+   [PREREG](research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md), full tier, blind; under BOUNDARY-1's
+   Amendment 6 item 3 and its Amendment 10). Each candidate's 300M final was forked into a new run
+   (`rb_x75_b1c_s5101` / `s5102` / `s5110`) at its own recipe, pin and seed and trained in 50M legs toward 400M;
+   BOUNDARY-1's protected run dirs were never written.
    - **How the training ended (ledger 2026-12-12; Amendment 1, `6e15107fc`):** lineages 5101 and 5110 completed
      both legs and stopped at the 400M bound still climbing (`NOT-PLATEAUED-AT-BOUND`: every 10M in-house check
      from 310M to 400M a `GAIN`). Lineage 5102 completed leg 1 only: in leg 2, near 379M, the startup compile gate
      refused its relaunch at the 6-hour interval restart (`PRECISION-STOP`), and that leg is not re-run. The read
-     round is the least of the three, L = 1, so the Kakuna read plays the files at 200M, 250M, 300M and 350M and
-     the nominated X72 finals (15 files, 54,000 games, contrast `trend_L1`); the two 400M finals are played in no
-     Kakuna read under this registration and are reported in-house only.
-   - **Price:** ≈ 32 GPU-h a leg-round, ≈ 64 GPU-h at the bound; ≈ 57–64 h of wall on three CPU lanes, two thirds
-     of it beside the legs.
-   - **Tools:** the guard reader (`python -m main.x75.guards`, [`tools/x75_tools.md`](tools/x75_tools.md)) and
-     the Training session's window chain (built from the PREREG's §16) are built; the chain ran from 12-08 to
-     12-12 (five completed legs, 174,484 s of leg wall, one power loss).
+     round is the least of the three, L = 1: the files at 200M, 250M, 300M and 350M beside X72's three round-4
+     swap finals (15 files, 54,000 games); the two 400M finals were played in no Kakuna read.
+   - **The read (ledger 2026-12-14):** against Kakuna on U the straight-line trend of the win rate on dose is
+     +0.04 pp per 100M, 90 % interval [−1.11, +1.18]: not above zero, and its upper end is below the registered
+     +1.2 bar, by 0.024. X75's own leg (350M minus 300M) reads −0.53 pp [−2.62, +1.57], so no continuation
+     licence. The four dose arms score 0.496, 0.484, 0.497 and 0.492 on U.
+   - **What it closes:** the from-scratch dose line, on Kakuna grounds. No further leg of these lineages is
+     registered for strength against Kakuna, although two of them were still climbing in-house at 400M. For
+     goal 3: these files are stronger in-house and not shown stronger against Kakuna.
+   - **Not licensed:** "dose does nothing" (the interval admits up to +1.18 pp per 100M, the margin under the
+     bar is thin, and both reported team bootstraps reach the bar); closing these lineages as parents for a
+     lever's replication; any sentence about the recipe or the swap. Reported, never deciding: on the same
+     deals the from-scratch files score below X72's nominated swap finals, −3.47 pp [−5.51, −1.43] at 350M and
+     −2.94 pp [−5.02, −0.87] at 300M (90 %; three files of one parent a side).
+   - **Not done:** the three in-house end crosses the registration reports (its §9) are not built and were
+     not played; they decide nothing. Tools: `python -m main.x75.guards`
+     ([`tools/x75_tools.md`](tools/x75_tools.md)).
 
 6. **X76, the swap lineages carried past 460M under an fp32 trunk, toward their plateau, and the new dose read
    against Kakuna: RUNNING since 2026-12-12, round 3 of at most 8; the round-2 look read `GAIN`** (§2) ([PREREG](research_state/measurements/x76_swap_dose_2026-12-12/PREREG.md), full tier, blind; licensed by X74's
@@ -204,8 +203,10 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
 **Disk:** 44.7 GiB free at 08:00 PST on 2026-12-14. Free space has fallen ≈ 11.8 GiB a round (X76's checkpoints and
 archive copies, and the X75 Kakuna state growing beside them), and a round's first launch needs ≈ 18.4 GiB free
 (13.44 GiB required plus 5.0), so rounds 4 and 5 start and **round 6 would HOLD unless space is freed first**; the
-chain HOLDs rather than free anything. The plan: once X75's Kakuna read is recorded, the orchestrator thins the
-X75 runs' checkpoints under the owner's grants of 12-07 and 12-12, between rounds.
+chain HOLDs rather than free anything. At 22:45 PST on 12-14, 33 GiB were free (`df`). X75's Kakuna read is now
+recorded, which is the condition its registration set for thinning the three X75 fork runs' periodic checkpoints
+(its §3): the plan is that the orchestrator thins them under the owner's grants of 12-07 and 12-12, between
+rounds, once the grooming tool's hold on that run prefix is released.
 
 **Licensed or open, not registered.** Nothing below is queued.
 - **X74's follow-ups** (its `DOSE-PAYS`, §4): the further continuation of the three swap lineages past 460M is
@@ -224,7 +225,9 @@ X75 runs' checkpoints under the owner's grants of 12-07 and 12-12, between round
   and not registered (X74's PREREG §1). What X70 left open is the learning rate its forks ran at, not their end
   entropy.
 - **Carrying an entropy lever into the baseline** stays the orchestrator's proposal and the owner's decision.
-- **BOUNDARY-1's candidates:** their continuation past 300M is X75, registered (item 5), as forks; Tier 2 of the
+- **BOUNDARY-1's candidates:** their continuation past 300M was X75, read `DOSE-BELOW-BAR` (item 5): no further
+  leg is registered for strength against Kakuna. They stay available as parents for a lever's replication, and
+  lineage 5102's precision (its `PRECISION-STOP`) is a question for a registration of its own. Tier 2 of the
   plateau rule (the cycle monitor and the panel) was not run for them (the PREREG's slot S9, open).
 - **After A3′'s `NO-FALL`:** no league arm is registered. A responder of another team family, a longer responder
   or unpinned exploiters would each need a new registration; X35-A3's own phase 2 stays unlaunched.
@@ -249,7 +252,8 @@ S′. **X53-N1** is not triggered (N1-P read NULL).
 what stays open): growth at the plateau (X48, N4; `D_MODEL` stays open and unqueued); breadth at the plateau,
 except X62 (D1 and D3 UNDECIDED, N1-P NULL, X63 NOT PURSUED, X60-T NO-TRANSFER); from-scratch breadth (stopped for
 harm at 50M: not a LOSS at 100M, and procedural teams are not retired by it); from-scratch width 256 (`NO-CLASS`:
-not adopted, not retired); distilling search labels at two recipes (X65, X66); the move-belief gradient lever at
+not adopted, not retired); more dose on the three from-scratch lineages for strength against Kakuna (X75,
+`DOSE-BELOW-BAR` from 200M to 350M: not "dose does nothing", and the lineages stay open as parents); distilling search labels at two recipes (X65, X66); the move-belief gradient lever at
 this dose (X69); the leaf-value step (V-RANK: not funded on this evidence). Dropped: X64, N2, PR-1 as first
 written, rc72, the 20M stack fork (UNDERSTANDING §6).
 
@@ -260,6 +264,7 @@ its record; the ledger entry of the same date has the rest.
 
 | read (date) | what was compared | verdict | number | record |
 |---|---|---|---|---|
+| X75 (12-14) | BOUNDARY-1's three from-scratch lineages at four dose points, 200M to 350M (the last 50M trained in forks; two lineages still climbing in-house at 400M, one stopped at 350M by a compile gate: read round L = 1), against Kakuna on U at fresh deals: the straight-line trend of the win rate on dose | `DOSE-BELOW-BAR` (`trend_L1` SPANS-ZERO, its upper end 0.024 under the +1.2 pp per 100M bar; both reported bootstraps reach the bar), no continuation licence: the from-scratch dose line closes on Kakuna grounds. Not "dose does nothing". Reported: 350M minus 300M −0.53 pp [−2.62, +1.57]; 300M minus 200M +0.14 pp [−2.00, +2.28]; the 350M files minus X72's nominated swap finals −3.47 pp [−5.51, −1.43]. The in-house end crosses were not played | **+0.04 pp per 100M [−1.11, +1.18]** (90 %; 54,000 games) | [PREREG](research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md), [`record/`](research_state/measurements/x75_b1_dose_2026-12-07/record/), Amendment 1 `6e15107fc` |
 | X74 (12-08) | the three swap lineages at six dose points, 300M to 460M (X74's four rounds each `GAIN`: `NOT-AT-PLATEAU-AT-CAP`), against Kakuna on U at fresh deals: the straight-line trend of the win rate on dose | `DOSE-PAYS` (`trend_K4` POSITIVE); the probe `NOT-MORE-BY-BAR` (−2.00 pp [−5.34, +1.34]), so the round-4 finals are NOMINATED in place of X72's (§6 item 9). Reported: 460M minus 300M +3.41 pp [+1.41, +5.42]; X74's own 80M `step_U` +1.66 pp [−0.30, +3.62] SPANS-ZERO (not "X74's own rounds paid"); end crosses +3.79 pp over X72's finals, +4.39 over the banked swap finals, +6.57 over C0's (90 %, on the card). The last 80M trained under an fp32 trunk (Amendment 1; one lineage's first 8M in bf16), not separable from the dose | **+1.57 pp per 80M [+0.81, +2.34]** (90 %; 64,760 games) | [PREREG](research_state/measurements/x74_swap_dose_2026-12-04/PREREG.md), [`record/`](research_state/measurements/x74_swap_dose_2026-12-04/record/), Amendment 2 `4e836e92c` |
 | X35-A3′ (12-05) | what a fresh 5M responder LEARNS against three P\* + 20M forks trained against nine banked exploiters, minus against C0's finals (64,000 CPU games) | `NO-FALL`, labels none: "training against this family did not close, by a size §15.7 can see, the hole this family finds"; never "exploiters do not help". The guard holds (head to head −1.28 pp [−2.06, −0.50]). Reported, no class: the raw gap fell 9.43 pp, all through the team-familiarity term (Δk0 −9.97 pp). The exploiter rounds are dropped from the league continuation's first build | E′ +0.54 pp [−1.35, +2.44] (90 %) | [PREREG §17](research_state/measurements/x35_a3_main_exploiters_2026-11-16/PREREG.md), [`a3prime/read/`](research_state/measurements/x35_a3_main_exploiters_2026-11-16/a3prime/read/README.md) |
 | X73, ENT-STACK (12-04) | on Segment B's three from-scratch candidates (300M, `ent_coef` 0.0125), each +20M swap fork minus its own unchanged fork, head to head (96,000 games, on the card) | `NOT-SEPARATED`: "the swap adds less than +1.34 pp at +20M on these lineages"; `SAMPLE-WIDER` (the forks spread twice the floor's SD) and `SIGN-SPLIT` (+1.31 / +0.06 / −1.75 pp by parent). The swap stays P\*-only; no recipe proposal. Not "the swap does nothing" | −0.13 pp [−1.59, +1.34] (90 %) | [PREREG §17](research_state/measurements/ent_stack_2026-11-28/PREREG.md), [`record/`](research_state/measurements/ent_stack_2026-11-28/record/) |

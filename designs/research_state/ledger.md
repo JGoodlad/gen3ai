@@ -35058,3 +35058,164 @@ under `/home/goodlad/gen3ai_archive/x76_swap_dose/cross_r2/`. Entered 2026-12-14
 View: `STATUS.md` (§2, §3 item 6), `EXPERIMENT_BACKLOG.md` (§1).
 
 Tag: **READ · X76 round 2 cross (PREREG §5, §6), the first look · 3 lineages at 500M vs their 460M parents (X74's round-4 finals) · request `x76_r2`, family `x76_round_h2h`, 9 cells × 4,000 pairs at `333a73dd`, 72,000 games, fixed-finals 90 % · D +2.14 pp [+1.83, +2.45] `GAIN` ⇒ CONTINUE to round 3 · lineages as a sample [+1.53, +2.75], reported, never decides · 6 lineage-rounds COMPLETE, K9(b) PASS, floor not reached, fp32 trunk · a stop-rule step, not a verdict**
+
+### 2026-12-14 · READ · **X75's decisive Kakuna read, RECORDED (54,000 games, COMPLETE), and X75's Kakuna question ENDS: `trend_L1 SPANS-ZERO`, label `DOSE-BELOW-BAR`, `NO-CONTINUATION-LICENCE` — on the three from-scratch lineages, the straight-line trend of the Kakuna win rate on U over dose from 200M to 350M is +0.04 pp per 100M, 90 % interval [−1.11, +1.18], its upper end 0.024 below the +1.2 bar; the late contrast `step350_U` (350M − 300M, X75's own leg) −0.53 pp [−2.62, +1.57] SPANS-ZERO; the from-scratch dose line CLOSES on Kakuna grounds; REPORTED, never deciding: against X72's nominated swap finals `lead350_U` −3.47 pp [−5.51, −1.43] and `lead300_U` −2.94 pp [−5.02, −0.87], both NEGATIVE; `banked_U` (300M − 200M) +0.14 pp [−2.00, +2.28]; both reported bootstraps' upper ends reach the bar**
+
+**Question** (PREREG §8, rule `b1_kakuna`, blind; `measurements/x75_b1_dose_2026-12-07/PREREG.md`; Amendment 1
+`6e15107fc` fixed the read round at L = 1 and filled the three `d350` slots). Does dose on BOUNDARY-1's three
+from-scratch lineages (seeds 5101, 5102, 5110; `ent_coef` 0.0125, the weight of the entropy bonus) raise the win
+rate against Kakuna (`metamon:Kakuna`, Metamon's strongest published policy) on U, the equal-weight mean of the
+three unfamiliar-team panels `forum72` (F), `heldout72_hpfix` (H) and `p72` (P72)? Five arms of three files: `d200`,
+`d250`, `d300` (the parents' plateau-tool nodes at 200M, 250M and 300M, read in place), `d350` (the forks' leg-1
+finals, the archive copies Amendment 1 pins) and `nom` (X72's three round-4 swap finals at 380M, the nominated
+candidate when X75 was registered). Deciding contrast `trend_L1`, the least-squares slope of the four dose arms'
+means (coefficients −3, −1, +1, +3; psi ÷ 5 is pp per 100M); `POSITIVE` iff the 90 % two-way interval's lower end
+> 0 (rule 8 at 0.005 pp). Label by §8.3: `DOSE-BELOW-BAR` iff the class is `SPANS-ZERO` and the upper end, in pp
+per 100M, is below +1.2 by more than 0.005.
+
+**Result** (`python -m main.reads record`, 22:38:31 PST on 2026-12-14, run by the orchestrator from the clean
+checkout at the pin; `check-record` OK on the committed copy; spec `read_spec_kakuna_L1.json`, sha256
+`e26d25fd…`, Amendment 1's; one fresh state, played at pin `15136b61` (`code.json`: not dirty, no repin), engine
+`port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130`, regime `5840e458780b1586`, greedy against greedy, unit seeds
+120–179). No recorded read at this pin played those seeds (the abandoned L2 state played the twelve banked files on
+them and was never read: Amendment 1). 15 files × 3 panels × 60 units = 2,700 units planned; **all
+2,700 counted, 54,000 games**, completeness `COMPLETE`, `void` null, no cell inconclusive, the re-derived guards
+held nothing (2,700 units checked). Ties (non-wins) 68; turn-cap endings 292, at most 14 of a cell's 1,200. The
+first unit started at 21:13 PST on 2026-12-12, the last ended at 22:37 on 2026-12-14.
+
+**The label** (`x75_rule.py verdict <the record> slots_L1.json`, re-run on the committed copy: its output is
+byte-equal to the archive's `verdict.out`; the rule takes the read round from the record's spec, and exits 3
+unless the three `d350` files carry Amendment 1's sha256): read round 1; **`DOSE-BELOW-BAR`**; deciding contrast
+`trend_L1`, class `SPANS-ZERO`, **+0.04 pp per 100M, 90 % interval [−1.11, +1.18]** (in the rule's own units psi
++0.176 [−5.528, +5.879], ÷ 5); the upper end is +1.176, below the +1.2 bar by 0.024, so not at the bar's boundary
+(band 0.005). Continuation licence **`NO-CONTINUATION-LICENCE`**: the label is not `DOSE-PAYS` (the late contrast
+`step350_U` is `SPANS-ZERO` at −0.53 pp, not at a boundary). `nomination_read_may_be_registered`: false.
+
+| contrast | ψ | 90 % interval | deciding scheme, df | class |
+|---|---|---|---|---|
+| **`trend_L1`** (DECIDING), pp per 100M | **+0.04** | **[−1.11, +1.18]** | our team, 8 | **SPANS-ZERO** |
+| `step350_U` (`d350` − `d300`; the late contrast: X75's own leg 1), pp | −0.53 | [−2.62, +1.57] | our team, 4 | SPANS-ZERO |
+| `banked_U` (`d300` − `d200`: the dose the parents had already trained) | +0.14 | [−2.00, +2.28] | our team, 4 | SPANS-ZERO (reported) |
+| `lead350_U` (`d350` − `nom`) | −3.47 | [−5.51, −1.43] | our team, 4 | NEGATIVE (reported) |
+| `lead300_U` (`d300` − `nom`) | −2.94 | [−5.02, −0.87] | our team, 4 | NEGATIVE (reported) |
+
+`trend_L1`'s other scheme (dyadic) reads the same interval. **The two team bootstraps, reported and deciding
+nothing, both reach the bar:** literal [−1.17, +1.20] (upper end +1.2015), Rao-Wu [−1.33, +1.40] pp per 100M
+(10,000 draws, seed 20261207). By panel the trend's point estimate is +0.10 (F), +0.03 (H), −0.02 (P72) pp per
+100M (no interval a panel). By panel, `step350_U` is +0.22 (F), −1.06 (H), −0.75 (P72); `lead350_U` −4.58, −3.50,
+−2.33; `lead300_U` −4.81, −2.44, −1.58; `banked_U` −0.28, +0.56, +0.14. The lead contrasts' dyadic intervals are
+`lead350_U` [−5.34, −1.61] and `lead300_U` [−4.81, −1.08], and their bootstraps lie below zero as well.
+
+**The five arm means** (reported; each the mean of its three files, no class):
+
+| arm (dose) | F | H | P72 | U | each file on U (`s5101` / `s5102` / `s5110`) |
+|---|---|---|---|---|---|
+| `d200` (200M) | 0.513 | 0.4925 | 0.482 | 0.496 | 0.489 / 0.486 / 0.513 |
+| `d250` (250M) | 0.504 | 0.482 | 0.466 | 0.484 | 0.476 / 0.474 / 0.501 |
+| `d300` (300M) | 0.511 | 0.498 | 0.484 | 0.497 | 0.496 / 0.507 / 0.489 |
+| `d350` (350M) | 0.513 | 0.4875 | 0.476 | 0.492 | 0.4875 / 0.490 / 0.499 |
+| `nom` (X72's round 4, 380M of another lineage) | 0.559 | 0.5225 | 0.499 | 0.527 | 0.529 / 0.533 / 0.519 (`s7341` / `s7342` / `s7343`) |
+
+**What the label does (§12).** The verdict line: lineages 5101 and 5110 `NOT-PLATEAUED-AT-BOUND` at 400M, lineage
+5102 `PRECISION-STOP` at 350M (ledger 2026-12-12); L = 1; Kakuna label `DOSE-BELOW-BAR`, `trend_L1` +0.04 pp per
+100M [−1.11, +1.18]; late contrast `step350_U` SPANS-ZERO, `NO-CONTINUATION-LICENCE`; lead contrasts `lead350_U`
+and `lead300_U` NEGATIVE (reported).
+- **Licensed:** "on these three lineages, dose from 200M to 350M buys less than +1.2 pp per 100M against Kakuna on
+  U".
+- **The dose line CLOSES on Kakuna grounds:** no further leg of these lineages is registered for strength against
+  Kakuna. Two of them were still climbing in-house at 400M; the continuation that arm label would otherwise allow
+  needs, on Kakuna grounds, the licence this read did not give.
+- **A finding for goal 3 ("know where we are"), beside X74's:** the files are stronger in-house and not shown
+  stronger outside. In-house, every 10M plateau check of every lineage from 310M to 350M read `GAIN` (the newest
+  node against the node 50M behind it; at the 350M mark, 240 / 360 / 240 pairs), and Segment B's 75 checks from
+  60M to 300M all read `GAIN`; against Kakuna on U the four dose arms read 0.496, 0.484, 0.497, 0.492. On the swap
+  lineages the in-house crosses and Kakuna agreed in sign (X74, `DOSE-PAYS`); on these lineages the in-house climb
+  does not show there.
+- **Not licensed:** "dose does nothing" (below); closing the from-scratch lineages as parents for a lever's
+  replication; any sentence about the recipe, another lineage or the swap; any change of a recipe, a baseline, a
+  default or a nomination (`designs/baselines.json` is unchanged and no `python -m main.baselines set` was run).
+
+**What it does NOT say.**
+- **Not "dose does nothing".** The interval admits up to +1.18 pp per 100M. The label rests on an upper end 0.024
+  inside the bar, and both reported bootstraps put it at or past the bar: the analytic interval decides, as
+  registered, and the margin is thin. At L = 1 the read was registered as weaker than the planned L = 2 read:
+  a median half-width of 1.29 pp per 100M (this read: 1.14), a true +1.2 seen as `DOSE-PAYS` 0.38 of the time and
+  a true +2 0.84, and `DOSE-BELOW-BAR` at no effect 0.36 of the time (§8.4).
+- **Not "the from-scratch recipe loses to the swap".** `nom` is three files of one parent at another pin and
+  precision history, and at another dose (380M); the lead contrasts are reported, with 4 df and three files a side
+  (§8.6 limit 8, §1 item 4). What they do show: on the same deals, these three from-scratch files at 300M and at
+  350M score below those three swap files by about 3 pp, and both intervals lie below zero.
+- **Nothing about 400M.** The two 400M finals were played in no Kakuna read (Amendment 1); lineage 5102 has none.
+- **Not an in-place continuation** (the dose past 300M was trained in forks, §8.6 limit 4), **not a plateau** in
+  the evaluation design's sense (Tier 2 was never run on these lineages), **not goal (b)'s level** (an arm's own
+  rate carries no registered interval against 0.50) and nothing about exploitability (no probe is registered).
+- **A straight line is the registered summary, not the shape** (§8.6 limit 2): the arm means are in the table;
+  `d250` is the lowest of the four.
+- **These three lineages only** (§8.6 limits 3 and 9): a lineage's files are successive checkpoints of one training
+  history, and a lineage-specific slope would make the interval err narrow. One opponent, three panels, 216 teams.
+
+**The registered GUESS, scored (§1; binding nothing).** The dose rate was guessed at +1.5 pp per 100M (80 % range
+−0.5 to +4): the estimate, +0.04, is inside the range and well below its centre. `DOSE-BELOW-BAR` was given
+probability ≈ 0.10, the second least likely label. "Every lineage climbing at 350M and 400M, L = 2" (≈ 0.8) did
+not hold: L = 1, by a precision stop and not by a plateau. The end files' lead over `nom` was guessed at +1 pp
+(−2 to +4), spanning zero: it reads −3.47 pp [−5.51, −1.43], outside that range. §1 item 2's "the from-scratch line
+already stands near the swap line, on weak evidence" is not what these deals show.
+
+**Reported beside it.**
+- **Levels on other deals.** The 300M files: 0.497 on U here (the plateau nodes) and 0.498 in BOUNDARY-1's
+  candidate read (the 300M finals, 0.500 / 0.486 / 0.507, unit seeds 0–35). `nom`: 0.527 here, 0.523 in X72's read
+  (as `plat`, seeds 0–59) and 0.513 in X74's (as `d4`, seeds 60–119). An arm's own level carries no registered
+  interval in any of these reads.
+- **Limit 6 (§8.6), the turn-cap counts by arm and the hours:** `d200` 63, `d250` 54, `d300` 66, `d350` 51, `nom`
+  58 of 10,800 games each (0.47 % to 0.61 %): no arm's share differs from another's by a factor of two. Because
+  the L1 spec was played whole in one fresh state with unit seeds as the outer loop, the five arms were played
+  interleaved over the same 49 hours (each arm's first unit within 45 minutes of the start, its last within 45
+  minutes of the first supervisor's end), all of it beside X76's training. No unit hit the short lane's time
+  bound (no exit 88) and the record skips no unit.
+- **§9's three end crosses were NOT played and the transfer ratio is not computed:** the crosses are not built
+  (§15) and the card has been X76's since X75's chain ended. They decide nothing and remain owed or to be waived
+  by the orchestrator. The per-leg training reports of §9 are the chain's records under
+  `~/.claude/jobs/x35/x75/` and are not restated here.
+
+**The units, and the resume.** Nineteen unit attempts ended uncounted, every one voided by the play guard for the
+same cause, a long-tail force-reset line from Metamon's peer (exit 2: "this unit is VOID and never counts"); none
+was a timeout. Fifteen of those units counted on their second attempt. Two spent both attempts of the first
+supervisor's life and were EXHAUSTED when it ended (`done`, 22:30:57 PST on 2026-12-14, 2,698 counted):
+`d300_s5101__p72__121` (both attempts on 12-12) and `d200_s5101__p72__137` (both on 12-13). The orchestrator ran
+`python -m main.reads resume --state … --lane anchor --hours 6 --by gen3ai-42` from the same clean checkout at the
+same pin (second supervisor 22:32:10 to 22:37:41, one unit at a time, `done` with nothing uncounted); both units
+counted on that attempt. **This is inside the registration:** §8.1 and Amendment 1 item 5 set the one look at
+"every planned unit … counted, or exhausted after a resume", so a resume before the look is the registered path,
+and `designs/tools/reads.md` §3 defines `resume` as `run` with a registered stop, bounds attempts per supervisor
+life, and never replays a counted unit. No amendment is needed: no hold, repin, spec, seed or count changed.
+
+**The models are Amendment 1's.** The record's `d350_s5101` / `d350_s5102` / `d350_s5110` sha256 (`d16f4823…`,
+`31122e26…`, `f9db2de0…`) and steps (350,084,527 / 350,082,194 / 350,087,262) equal Amendment 1's table and
+`slots_L1.json`; the rule's exit 0 is that check. The twelve banked files carry the spec's pinned sha256 (compared for this
+entry, twelve of twelve).
+
+**Blinding.** The one look of §8.1 held, on the orchestrator's account in its hand-off for this entry: only
+`status` was read until every unit was counted. What this entry could check from the files agrees: the state's
+`inputs.json`, `cells.json`, `decision.json` and `record.json` were all written at 22:38 on 2026-12-14, after the
+second supervisor's `done`, and the 73 seconds between the first supervisor's end and the resume hold no such
+file. The abandoned L2 state was not opened for this entry. No stop was registered and `allow_partial_at_stop`
+is false.
+
+**Not re-derived by this entry.** The contrasts and classes are the record's `decision.contrasts`, read as
+written; the per-100M figures are `x75_rule.py verdict`'s and the same fields ÷ 5; the arm means and the game,
+unit, tie and cap totals were summed from its `per_run` block. After the record existed, the state's
+`units.jsonl` and unit logs were read for the uncounted attempts' cause, and the chain's leg-1 status files for
+the in-house checks.
+
+**Record:** `measurements/x75_b1_dose_2026-12-07/record/kakuna_read.json` (sha256
+`2021ffcbadbbbf775a702e1f76c16140a4b9a33db4eeae6d981729bedb4ed906`, written by `record`, a byte copy of
+`/home/goodlad/gen3ai_archive/x75_kakuna_L1_2026-12-07/x75_L1_record.json`); the state, `record.log` and
+`verdict.out` stay in that archive directory. Summary line: `x75_kakuna_L1_2026-12-07: trend_L1 SPANS-ZERO (rule
+b1_kakuna; regimes anchor.kakuna=5840e458780b1586; …; d350_s5101=d16f4823, d350_s5102=31122e26,
+d350_s5110=f9db2de0, nom_s7341=8512d06a, nom_s7342=27ab1eea, nom_s7343=2cee2edb)`. With the record on main, PREREG
+§3's hold on the fork runs' periodic checkpoints has met its condition; releasing the prefix in the grooming tool
+is a separate commit. Entered 2026-12-14.
+View: `UNDERSTANDING.md` (TL;DR 5, §4.17, §6), `STATUS.md` (§1, §2, §3 item 5, §4), `EXPERIMENT_BACKLOG.md` (§1,
+§2.0).
+
+Tag: **READ · X75 §8 Kakuna read (DECIDING), read round L = 1 · 15 files, 2,700 units counted (2 after a resume), 54,000 games, COMPLETE · rule `b1_kakuna`, 90 % · `trend_L1` +0.04 pp per 100M [−1.11, +1.18] SPANS-ZERO ⇒ `DOSE-BELOW-BAR` (upper end 0.024 inside the +1.2 bar; both reported bootstraps reach it) · `NO-CONTINUATION-LICENCE`, `step350_U` −0.53 [−2.62, +1.57] SPANS-ZERO · reported: `banked_U` +0.14 [−2.00, +2.28], `lead350_U` −3.47 [−5.51, −1.43] NEGATIVE, `lead300_U` −2.94 [−5.02, −0.87] NEGATIVE · arm means on U 0.496 / 0.484 / 0.497 / 0.492, `nom` 0.527 · the from-scratch dose line closes on Kakuna grounds · §9's end crosses not played · blinding held**
