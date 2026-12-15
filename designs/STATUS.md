@@ -205,8 +205,8 @@ archive copies, and the X75 Kakuna state growing beside them), and a round's fir
 (13.44 GiB required plus 5.0), so rounds 4 and 5 start and **round 6 would HOLD unless space is freed first**; the
 chain HOLDs rather than free anything. At 22:45 PST on 12-14, 33 GiB were free (`df`). X75's Kakuna read is now
 recorded, which is the condition its registration set for thinning the three X75 fork runs' periodic checkpoints
-(its §3): the plan is that the orchestrator thins them under the owner's grants of 12-07 and 12-12, between
-rounds, once the grooming tool's hold on that run prefix is released.
+(its §3), and the grooming tool's hold on that run prefix is released (`tiers.RELEASED_FRESH_CELLS`): the plan is
+that the orchestrator thins them under the owner's grants of 12-07 and 12-12, between rounds.
 
 **Licensed or open, not registered.** Nothing below is queued.
 - **X74's follow-ups** (its `DOSE-PAYS`, §4): the further continuation of the three swap lineages past 460M is

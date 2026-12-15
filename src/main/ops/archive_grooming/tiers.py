@@ -193,21 +193,23 @@ BANKED_B1_REASON = ("BOUNDARY-1 banked cell: the control of every later fresh-ce
 #: names"): run-name prefix -> the PREREG that keeps the runs. A card's three runs AND its spare-seed replacement
 #: (Q5-N's `rb_q5n_s5209` and Q6-N's `rb_q6n_s5219` were two) carry the prefix. Same force as :data:`BANKED_B1_PREFIXES`: no plan by the
 #: standing policy, the tiered policy or `--thin-run`. The one source: every site reads :func:`fresh_cell_hold`.
-#: THE SAME HOLD covers the runs of a REGISTERED READ'S LINEAGE that is not a fresh cell: X75's three forks of
-#: BOUNDARY-1's candidates (`rb_x75_b1c_`, registered 2026-12-07), whose periodic checkpoints are the plateau tool's
-#: nodes and whose leg-end finals its Kakuna read plays (X75 PREREG §3). The fresh-cell rule fits it (held until the
-#: closing read is RECORDED, released by that commit); :data:`BANKED_B1_PREFIXES` does not (it holds a CONTROL for
-#: ever, until the owner's written release). No fresh-cell card is open since 2026-11-25.
+#: THE SAME HOLD covers the runs of a REGISTERED READ'S LINEAGE that is not a fresh cell, when a registration asks
+#: for it: the fresh-cell rule fits such a lineage (held until the closing read is RECORDED, released by that
+#: commit); :data:`BANKED_B1_PREFIXES` does not (it holds a CONTROL for ever, until the owner's written release).
+#: X75's three forks of BOUNDARY-1's candidates (`rb_x75_b1c_`, registered 2026-12-07; their periodic checkpoints
+#: were the plateau tool's nodes and their leg-end finals what its Kakuna read played, X75 PREREG §3) were held this
+#: way and are RELEASED: the read was recorded on 2026-12-14. NOTHING IS OPEN: no fresh-cell card since 2026-11-25,
+#: no read lineage since 2026-12-14.
 #: RELEASE: the commit that RECORDS the card's closing read (its 100M class, or its STOPPED-AT-50M) moves the entry to
 #: :data:`RELEASED_FRESH_CELLS` with the ledger citation. `fresh_cell_hold_test.py` fails while a registered
 #: `fresh_arm_*.json` names a run that is in neither dict, so an entry cannot be dropped silently.
-OPEN_FRESH_CELLS: "dict[str, str]" = {
-    "rb_x75_b1c_": "designs/research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md",
-}
+OPEN_FRESH_CELLS: "dict[str, str]" = {}
 #: prefix -> where the closing read is recorded (a ledger heading). Deleting the runs stays the owner's alone.
 RELEASED_FRESH_CELLS: "dict[str, str]" = {
     "rb_q6n_": "designs/research_state/ledger.md, 2026-11-24 READ, Q6-N the 50M look: STOPPED-AT-50M (no 100M leg)",
     "rb_q5n_": "designs/research_state/ledger.md, 2026-11-25 READ, Q5-N the 50M look: STOPPED-AT-50M (no 100M leg)",
+    "rb_x75_b1c_": "designs/research_state/ledger.md, 2026-12-14 READ, X75's decisive Kakuna read, RECORDED: "
+                   "DOSE-BELOW-BAR (read round L = 1; landed 74867cedb)",
 }
 
 
