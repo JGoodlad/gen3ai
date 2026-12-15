@@ -20,7 +20,10 @@ X72's names, files and outputs are unchanged (its round-1 cross re-read from the
 and a torn record is refused (it used to read as a fresh run with no fork boundary). Since 2026-12-12 the spec also
 carries what X76 ([`x76_tools.md`](x76_tools.md)) changes: the rounds a registration has (`max_rounds`; 4 here and
 for X74), how many rounds back the round cross's columns are (`cross_back`; 1 here and for X74: a cross after every
-round) and an optional `trunk_precision` the record check reads (none here or for X74).
+round) and an optional `trunk_precision` the record check reads (none here or for X74). Since 2026-12-15 the
+probe's spec carries X76's seventh target: `ProbeSpec.upstream` is a CHAIN that `banked` walks (X76 reuses X74's
+`end` cells beside the fifteen X74 pooled) and `min_round` is the lowest read round with a probe (1 here and for
+X74; 4 for X76).
 
 | module | job (PREREG §) | what it hands on |
 |---|---|---|

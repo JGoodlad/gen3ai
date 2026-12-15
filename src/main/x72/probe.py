@@ -54,7 +54,7 @@ repo-relative team paths (and judges their recorded fingerprints) from the worki
 in the PLAY checkout, the files the cells are played on; ``plan`` there too with ``--play-dir``, else in this
 checkout.
 
-**One code, two registrations** (:class:`ProbeSpec`; ``spec=`` on every function, the default X72's). X74
+**One code, three registrations** (:class:`ProbeSpec`; ``spec=`` on every function, the default X72's). X74
 (``python -m main.x74.probe``, :mod:`main.x74.probe`) is the probe at a SIXTH target, tag ``end``: the read final of
 X74's lineage 1 (seed 7371), responders ``rb_x35_x71_end_s<seed>``. Its banked cells are X71's twelve AND X72's three
 (the ``plat`` target's, read from X72's verdict of record at its pinned sha256: :func:`upstream_cells`), so the
@@ -63,6 +63,16 @@ is ``L(end) - L(plat)``. Every name it writes starts ``x74_probe``; a work dir o
 plan to the other. ``card`` prints each responder's launch line and can dry-run it:
 
     python -m main.x74.probe card --round K [--dry-run]           # the two launch lines; --dry-run runs main.launcher --dry-run
+
+X76 (``python -m main.x76.probe``, :mod:`main.x76.probe`) is the probe at a SEVENTH target, tag ``end2``: the read
+final of X76's lineage 1 (seed 7381), responders ``rb_x35_x71_end2_s<seed>``. A spec's ``upstream`` is a CHAIN
+(:func:`banked` walks it): X76's banked cells are X71's twelve, X72's three (as X74's probe read them) and X74's three
+(the ``end`` target's, from X74's verdict of record at its pinned sha256, accepted only when it pooled the very cells
+this checkout verifies), so the responder variance pools over SEVEN targets and the multiplier is t(0.975, 7) = 2.365;
+the reported no-class difference is ``L(end2) - L(end)``. X76 registers a probe only from read round 4
+(``ProbeSpec.min_round``): ``argv``, ``card``, ``plan`` and ``drive`` refuse a lower round. One work dir a read
+round, for every registration: a work dir that already holds a verdict answers with that verdict, whatever
+``--round`` a later ``drive`` names.
 """
 from __future__ import annotations
 
@@ -136,10 +146,11 @@ LAUNCHER_FLAGS = ("--restart-interval-hours", "24", "--pin-commit", PIN)
 
 @dataclass(frozen=True)
 class ProbeSpec:
-    """One registration's probe at ONE new target: what differs between X72's (a fifth target, ``plat``) and X74's
-    (a sixth, ``end``). X71's design, seeds, recipe, counts, classes and bars are module constants of the shared code
-    and each registration's tests pin them to its own PREREG. Built at each call from its package's tables
-    (:func:`x72_probe_spec`, :func:`main.x74.probe.x74_probe_spec`); the CLI binds it by module name."""
+    """One registration's probe at ONE new target: what differs between X72's (a fifth target, ``plat``), X74's
+    (a sixth, ``end``) and X76's (a seventh, ``end2``). X71's design, seeds, recipe, counts, classes and bars are
+    module constants of the shared code and each registration's tests pin them to its own PREREG. Built at each call
+    from its package's tables (:func:`x72_probe_spec`, :func:`main.x74.probe.x74_probe_spec`,
+    :func:`main.x76.probe.x76_probe_spec`); the CLI binds it by module name."""
     #: the registration's name in messages ("X72") and its tag: the prefix of its schemas, its verdict file, its log
     #: lines and its CLI (``python -m main.x72.probe``)
     name: str
@@ -151,10 +162,13 @@ class ProbeSpec:
     lineage: Callable[[], LineageSpec]
     #: the banked target the no-class difference is reported against
     reported: str
-    #: an EARLIER probe whose own target's three cells are reused beside X71's twelve (X74: X72's ``plat``), with
-    #: its verdict of record (repo-relative) and that file's sha256
+    #: an EARLIER probe whose own target's three cells are reused beside the cells IT banked (X74: X72's ``plat``
+    #: beside X71's twelve; X76: X74's ``end`` beside those fifteen), with its verdict of record (repo-relative) and
+    #: that file's sha256
     upstream: Optional[Callable[[], "ProbeSpec"]] = None
     upstream_verdict: Optional[Tuple[str, str]] = None
+    #: the lowest READ round the registration plays a probe at (X72, X74: any round but 0; X76: 4)
+    min_round: int = 1
 
     @property
     def lineage_seed(self) -> int:
@@ -222,15 +236,17 @@ def run_name(seed: int, *, spec: Optional[ProbeSpec] = None) -> str:
 
 def target_final(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Path] = None,
                  spec: Optional[ProbeSpec] = None) -> F.Final:
-    """The probe's target: the ARCHIVE COPY of lineage 1's round-``k`` final, verified. Round 0 is refused."""
+    """The probe's target: the ARCHIVE COPY of lineage 1's round-``k`` final, verified. Round 0 is refused, and
+    every round below the spec's ``min_round``."""
     sp = _spec(spec)
     try:
         lin = sp.lineage()
-        return F.load_final(F.check_round(k, lo=1, spec=lin), sp.lineage_seed, root=archive_root,
+        return F.load_final(F.check_round(k, lo=sp.min_round, spec=lin), sp.lineage_seed, root=archive_root,
                             models_dir=models_dir, spec=lin)
     except F.FinalsError as exc:
+        below = "is 0" if sp.min_round <= 1 else f"is below {sp.min_round}"
         raise ProbeRefused(EXIT_REFUSED, f"{exc} (the probe's target is the read round's final of lineage "
-                                         f"{sp.lineage_seed}; when the read round is 0 no probe is played)") from exc
+                                         f"{sp.lineage_seed}; when the read round {below} no probe is played)") from exc
 
 
 def responder_argv(seed: int, target: str, target_step: int, *, teams: Optional[str] = None,
@@ -343,24 +359,28 @@ def _sums(cells: Mapping[str, Mapping[str, Any]]) -> Dict[str, int]:
 def banked(record: Optional[Path] = None, *, spec: Optional[ProbeSpec] = None,
            upstream_verdict: Optional[Path] = None) -> Dict[str, Any]:
     """The banked cells, VERIFIED (module docstring): ``{cells, by_team, teams, team_paths, transport, play_commit,
-    chunks}``. X71's twelve; with a spec that names an earlier probe (X74: X72's), ITS target's three too
-    (:func:`upstream_cells`; ``upstream`` then names the verdict they were read from). Any mismatch is a refusal
-    that names every problem."""
-    b = _banked_x71(record)
+    chunks}``. X71's twelve; with a spec that names an earlier probe (X74: X72's; X76: X74's), the cells THAT probe
+    banked (its own chain, walked first) and then ITS target's three (:func:`upstream_cells`; ``upstream`` then
+    names the verdict they were read from, and under its own ``upstream`` the verdict before it). Any mismatch is a
+    refusal that names every problem. ``upstream_verdict`` stands in for the spec's OWN upstream verdict only."""
     sp = _spec(spec)
-    if sp.upstream is not None:
-        up = upstream_cells(sp, b, upstream_verdict)
-        b["cells"] = dict(b["cells"], **{up["tag"]: up["cells"]})
-        b["by_team"] = dict(b["by_team"], **{up["tag"]: up["by_team"]})
-        b["upstream"] = up["source"]
+    if sp.upstream is None:
+        return _banked_x71(record)
+    b = banked(record, spec=sp.upstream())
+    up = upstream_cells(sp, b, upstream_verdict)
+    b["cells"] = dict(b["cells"], **{up["tag"]: up["cells"]})
+    b["by_team"] = dict(b["by_team"], **{up["tag"]: up["by_team"]})
+    b["upstream"] = dict(up["source"], upstream=b["upstream"]) if "upstream" in b else up["source"]
     return b
 
 
 def upstream_cells(spec: ProbeSpec, b: Mapping[str, Any], verdict_file: Optional[Path] = None) -> Dict[str, Any]:
-    """An earlier probe's OWN target's three cells (X74: X72's ``plat``), from its verdict of record: ``{tag, cells,
-    by_team, source}``. Reused, never re-played, and only as the SAME game as X71's twelve (``b``, :func:`banked` at
-    X71's four): the file at the sha256 the spec names, that probe's schema and registration, a classed verdict over
-    X71's same twelve chunks, play commit, transport, regime, seed, counts and team files."""
+    """An earlier probe's OWN target's three cells (X74: X72's ``plat``; X76: X74's ``end``), from its verdict of
+    record: ``{tag, cells, by_team, source}``. Reused, never re-played, and only as the SAME game as the cells that
+    probe banked (``b``, :func:`banked` under the EARLIER probe's spec: X71's twelve, and for X76 X72's three): the
+    file at the sha256 the spec names, that probe's schema and registration, a classed verdict over X71's same twelve
+    chunks, play commit, transport, regime, seed, counts and team files, which pooled the same earlier cells from the
+    same earlier verdict."""
     assert spec.upstream is not None and spec.upstream_verdict is not None
     up = spec.upstream()
     rel, sha = spec.upstream_verdict
@@ -382,6 +402,9 @@ def upstream_cells(spec: ProbeSpec, b: Mapping[str, Any], verdict_file: Optional
          {t: b["cells"][t] for t in BANKED}),
         ("X71's chunks and play commit", (bank.get("chunks"), bank.get("play_commit"), plan_.get("play_commit")),
          (b["chunks"], b["play_commit"], b["play_commit"])),
+        ("the earlier probes' cells in it, and the verdict it read them from",
+         ({t: (doc.get("cells") or {}).get(t) for t in up.banked[len(BANKED):]}, bank.get("upstream")),
+         ({t: b["cells"].get(t) for t in up.banked[len(BANKED):]}, b.get("upstream"))),
         ("its transport, regime and games", (doc.get("transport"), doc.get("regime"), doc.get("games")),
          (b["transport"], REGIME, {"G": G, "G0": G0, "seed": READ_SEED})),
         ("its team files", (plan_.get("teams"), plan_.get("team_paths")), (b["teams"], b["team_paths"])),
@@ -731,7 +754,7 @@ def _venue_problems(play_dir: Path, commit: str, run: Callable[..., Any], n_targ
     return []
 
 
-_COUNT = {5: "five", 6: "six"}
+_COUNT = {5: "five", 6: "six", 7: "seven"}
 
 
 def _inside(path: Path, root: Path) -> bool:
@@ -905,7 +928,8 @@ def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[ProbeSpec] = No
     for name in ("argv", "card", "record-check", "plan", "drive"):
         q = sub.add_parser(name)
         if name != "record-check":
-            q.add_argument("--round", type=int, required=True, help=f"the READ round (1..{sp.lineage().max_rounds})")
+            q.add_argument("--round", type=int, required=True,
+                           help=f"the READ round ({sp.min_round}..{sp.lineage().max_rounds})")
             q.add_argument("--archive-root", type=Path, default=None, help="the finals archive (default: the "
                                                                               "registered one)")
         if name in ("argv", "record-check"):
