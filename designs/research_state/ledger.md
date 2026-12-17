@@ -35294,3 +35294,78 @@ under `/home/goodlad/gen3ai_archive/x76_swap_dose/cross_r4/`. Entered 2026-12-15
 View: `STATUS.md` (§2, §3 item 6), `EXPERIMENT_BACKLOG.md` (§1).
 
 Tag: **READ · X76 round 4 cross (PREREG §5, §6), the second look · 3 lineages at 540M vs their 500M round-2 finals · request `x76_r4`, family `x76_round_h2h`, 9 cells × 4,000 pairs at `333a73dd`, 72,000 games, fixed-finals 90 % · D +2.10 pp [+1.79, +2.41] `GAIN` ⇒ CONTINUE to round 5 · lineages as a sample [+0.55, +3.64], reported, never decides · 6 lineage-rounds COMPLETE, K9(b) PASS, floor not reached, fp32 trunk · `kakuna_cells_may_start` true · a stop-rule step, not a verdict**
+
+### 2026-12-16 · READ · **X76 round 6's stop-rule cross, its third look: `GAIN`, so the chain CONTINUES to round 7 — the three swap lineages at 580M against their round-4 finals at 540M, D +2.06 pp, 90 % interval [+1.76, +2.37] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.87, +3.25]; rounds 5 and 6 trained under an fp32 trunk; three looks, three `GAIN`s (+2.14, +2.10, +2.06 pp); the cap is round 8, so the next look is the last; a stop-rule step about six files, never a strength claim or X76's verdict**
+
+**Question** (PREREG `a7c3a5174` 2026-12-12, full tier, blind; `measurements/x76_swap_dose_2026-12-12/PREREG.md`
+§5, §6). The same cross and class as rounds 2 and 4 (ledger 2026-12-14, 2026-12-15), played after the third pair of
+rounds: rows = the round-6 finals (`rb_x76_swapdose_s7381` / `s7382` / `s7383` at 580,065,156 / 580,037,151 /
+580,038,160 steps) against columns = the round-4 finals (the same runs at 540,040,391 / 540,013,741 /
+540,013,513), on the card at the play pin `333a73dd`; request `x76_r6`, family `x76_round_h2h`; 9 cells × 4,000
+pairs; D = the mean of the nine cell scores − 50, 90 % interval D ± 0.3065 pp. `GAIN` below the cap continues;
+`FLAT`, `LOSS`, the cap (round 8) or the entropy floor stops.
+
+**Read: `GAIN`; next action `CONTINUE` to round 7.** D **+2.062 pp**, 90 % interval **[+1.755, +2.368]** (SE
+0.1863 pp, 9 cells, cell variance 0.3125 pp²; `near_boundary: []`). Row means 52.44 / 51.64 / 52.10; column means
+51.29 / 52.84 / 52.06. Written by the X76 window chain at 20:25 PST on 2026-12-16, read once (the cross started at
+19:59:38, the card's lease held by the training session); the chain started round 7 (lineage 7381, 580M → 600M)
+at 20:25:44, its dry run OK and its disk gate passing (34.52 GiB free against 13.44 GiB required plus 5.0). The
+record's `next` block: `arm_label` null, `read_round` null, `kakuna_read` null, `next_round` 7,
+`kakuna_cells_may_start` true.
+
+**The rounds so far.** Each look is about one pair of file sets 40M apart; looks are not a trend test.
+
+| round | rows vs columns | D (pp) | 90 % interval, fixed finals | class → action | lineages as a sample (reported) | read (PST) |
+|---|---|---|---|---|---|---|
+| 1 | no look (a cross after every second round) | | | → CONTINUE (`after_r1.json`, floor not fired) | | 12-13 13:14 |
+| 2 | 500M vs the 460M parents | +2.141 | [+1.834, +2.447] | `GAIN` → CONTINUE | [+1.534, +2.748] | 12-14 05:53 |
+| 3 | no look | | | → CONTINUE (`after_r3.json`, floor not fired) | | 12-14 21:42 |
+| 4 | 540M vs the 500M round-2 finals | +2.099 | [+1.793, +2.406] | `GAIN` → CONTINUE | [+0.555, +3.644] | 12-15 13:06 |
+| 5 | no look | | | → CONTINUE (`after_r5.json`, floor not fired) | | 12-16 04:51 |
+| 6 | 580M vs the 540M round-4 finals | +2.062 | [+1.755, +2.368] | `GAIN` → CONTINUE | [+0.875, +3.249] | 12-16 20:25 |
+
+The three looks read alike at the registered meter (+2.14, +2.10, +2.06 pp; each interval half-width 0.31 pp and
+each overlapping the others nearly wholly): the gain per 40M did not shrink between them by more than this meter
+resolves, and three overlapping looks are not a trend test. Each look's columns are the previous look's rows, so
+consecutive looks share files.
+
+**REPORTED beside the class, never deciding.**
+- **The lineages as a sample** (X70's `rect_stat`): **[+0.875, +3.249]** (SE 0.505 pp, df 3.01; neither floor bound).
+  It excludes zero and sits between round 2's [+1.534, +2.748] and round 4's [+0.555, +3.644]: the row means spread
+  51.64 to 52.44 and the column means 51.29 to 52.84. The registered class is the fixed-finals one (§6), and this
+  interval never decides.
+- **Rounds 5 and 6 as trained** (`launches.tsv`, the chain's `X76W:` lines): six launches one at a time from 13:06
+  PST on 2026-12-15 to 19:58 on 2026-12-16, each launcher exit 0; 18,739 / 18,847 / 18,856 s of wall in round 5 and
+  18,700 / 17,846 / 17,773 s in round 6 (each a RESTART of the run's own final, one child per launch; about 15.7
+  and 15.1 h a round). Every launch typed an fp32 trunk. The entropy floor (0.2419 nats) was not reached at +5M,
+  +10M, +15M or the end on any lineage, the end statistic 0.3505 / 0.3394 / 0.3519 nats in round 5 and 0.3542 /
+  0.3342 / 0.3541 in round 6; K9(b) PASS on each lineage-round; the magnet refreshed 10 times on each lineage in
+  both rounds (≥ 9 owed); first-hour throughput 1,071–1,173 steps/s in round 5 and 1,119–1,186 in round 6 (floor
+  1,000); no chain HOLD. Finals archived after each round under
+  `/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r5/` and `r6/`, the archive tool's verify exit 0 both times
+  (round 6's finals, by the chain's archive line, `6902ae61…`, `48b1c3a1…`, `4525d949…`).
+
+**What it licenses.** The next round (round 7, then round 8 and its look, the last: the cap is 620M), and nothing
+else: the in-house climb had not ended at 580M by this meter. It starts no Kakuna game: no read round is fixed
+before the stop (`kakuna_read` null). Per the orchestrator's report, X76's Kakuna read state (`/home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state`)
+has all six lo files (X74's banked finals, 1,080 units) counted, 1,080 of 1,080 and none exhausted, as of about
+08:50 PST on 2026-12-16, and its anchor lane was held at about 09:00: nothing is left to play until X76 STOPs and
+its six slot files are filled and verified. No win field has been read (one look, after all twelve finals are
+counted).
+
+**Limits.** As in rounds 2 and 4: a stop-rule step, in-house, each lineage against its own earlier file, fixed
+finals, no control carried to 580M; `GAIN` says the arm is not at its plateau at this meter's reach (±0.31 pp), not
+that it would keep gaining, and not that the dose buys anything against Kakuna. All of X76's dose trained under fp32.
+
+**Not re-derived by this entry.** The nine cells and `cross_r6/` were not opened; the rule's arithmetic was checked
+from its fields (mean row mean − 50 = +2.0618; ± 1.6449 × 0.18634 = ± 0.3065). The floor, K9(b), magnet, wall and
+throughput facts are read from the chain's status lines and `launches.tsv`, outcome and statistic only. The Kakuna
+state's lo-file count and the anchor lane's hold are the orchestrator's report and were not verified here.
+
+**Record:** `~/.claude/jobs/x35/x76/decide_r6.json` (sha256
+`823f7e843ba1fef8be50c13d69a2659ff98c285fb7600ba9e7f8a060c786ba70`); `after_r5.json` (`44617fa3…`) beside it; not
+copied. The chain's log, `launches.tsv` and the per-launch files stay under `~/.claude/jobs/x35/x76/`, the cells
+under `/home/goodlad/gen3ai_archive/x76_swap_dose/cross_r6/`. Entered 2026-12-16.
+View: `STATUS.md` (§2, §3 item 6), `EXPERIMENT_BACKLOG.md` (§1), `UNDERSTANDING.md` (§6, In flight).
+
+Tag: **READ · X76 round 6 cross (PREREG §5, §6), the third look · 3 lineages at 580M vs their 540M round-4 finals · request `x76_r6`, family `x76_round_h2h`, 9 cells × 4,000 pairs at `333a73dd`, 72,000 games, fixed-finals 90 % · D +2.06 pp [+1.76, +2.37] `GAIN` ⇒ CONTINUE to round 7 · lineages as a sample [+0.87, +3.25], reported, never decides · 6 lineage-rounds COMPLETE, K9(b) PASS, floor not reached, fp32 trunk · the next look (round 8, the cap) is the last · a stop-rule step, not a verdict**

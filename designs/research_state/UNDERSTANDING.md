@@ -1143,7 +1143,7 @@ retired for the fold-gift question only; they live in the last full text (§0) a
 
 **In flight** (what runs now, and its progress: [`../STATUS.md`](../STATUS.md) §2)
 
-No read is on the CPU play lanes: the Kakuna read of the entropy finals finished 2026-11-18 (§4.15, §4.16).
+No read is playing on the CPU lanes now. The Kakuna read of the entropy finals finished 2026-11-18 (§4.15, §4.16).
 BOUNDARY-1's survivor ended on 2026-11-21 (C's and W's six runs at 100M and both survivor looks, §4.17). X70's
 window (four forks and three crosses on the card) ran 2026-11-21 to 11-22 and is read (§4.16); the card then went
 to the next armed window chains (STATUS §2's rows). Q6-N's window ran 2026-11-23 to 11-24 and Q5-N's 2026-11-24 to 11-25; both are
@@ -1156,8 +1156,10 @@ card on 2026-12-04 and is read, NO-FALL (§4.10). X74 trained on the card from 2
 cross a `GAIN`, stopped at its cap) and its probe and Kakuna read were read on 2026-12-07 and 2026-12-08,
 `DOSE-PAYS` (§4.16). X75 trained on the card from 2026-12-08 to 2026-12-12 (two lineages to 400M, one stopped at 350M
 by a compile-gate refusal, so its read round is L = 1) and its Kakuna read was recorded on 2026-12-14,
-`DOSE-BELOW-BAR` (§4.17); the CPU play lanes are free again. X76, the
-continuation of X74's lineages past 460M, runs on the card since 2026-12-12 (its round-2 look read `GAIN`).
+`DOSE-BELOW-BAR` (§4.17). X76, the continuation of X74's lineages past 460M, runs on the card since 2026-12-12 and its
+looks at rounds 2, 4 and 6 all read `GAIN` (D +2.14, +2.10, +2.06 pp; ledger 2026-12-14, 2026-12-15, 2026-12-16); the
+cap is round 8. Its Kakuna read has played its six lo files (X74's banked finals) and waits for X76's STOP to fill and
+play its six slot files; no win field is read until all twelve finals are counted.
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 
