@@ -24,9 +24,13 @@ round) and an optional `trunk_precision` the record check reads (none here or fo
 probe's spec carries X76's seventh target: `ProbeSpec.upstream` is a CHAIN that `banked` walks (X76 reuses X74's
 `end` cells beside the fifteen X74 pooled) and `min_round` is the lowest read round with a probe (1 here and for
 X74; 4 for X76). Since 2026-12-18 X77 ([`x77_tools.md`](x77_tools.md)) is a fourth parameter set of `finals`,
-`cross` and `floor`; it adds no field, and an end cross's `report.json` now carries `rows_round` beside
-`read_round` (the same value, the round whose finals are the rows: X77 plays its cross against round 0 at rounds
-below the read round, where the older key's name is wrong).
+`cross` and `floor`; it adds one field, `cumulative_end` (the rule text its cumulative cross's family is registered with),
+and an end cross's `report.json` now carries `rows_round` beside `read_round` (the same value, the round whose finals are the rows: X77 plays its cross against round 0 at rounds
+below the read round, where the older key's name is wrong). The probe's spec carries X77's eighth target since 2026-12-18 ([`x77_tools.md`](x77_tools.md)): X77's entry point
+chooses the spec by its registration's pooling rule (the chain's last link is X76's committed verdict, or the chain
+ends at X74's link and the read pools seven targets), and the spec carries that choice into the plan and the verdict
+(`ProbeSpec.pooling`) and a second no-class difference (`ProbeSpec.also_reported`, the verdict's `reported_also`);
+neither is set here, for X74 or for X76, whose plans and verdicts are unchanged.
 
 | module | job (PREREG §) | what it hands on |
 |---|---|---|

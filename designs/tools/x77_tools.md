@@ -1,12 +1,12 @@
-# `main.x77` — X77's tools: the round tools, the end crosses, the slots step
+# `main.x77` — X77's tools: the round tools, the end crosses, the slots step, the probe
 
 X77 (X76's three swap lineages carried up to EIGHT more rounds of +20M, 620M → 780M, as new fork runs, launched only
 under its §0's launch condition) is registered in
 [`../research_state/measurements/x77_swap_dose_2026-12-18/PREREG.md`](../research_state/measurements/x77_swap_dose_2026-12-18/PREREG.md).
 This page maps §15's row "the archive step, the look's cross, the floor's reader, the end crosses" (GO condition G6;
 **built 2026-12-18**) and, in its own section at the end, §15's row "the slots step" (§8.2; **built 2026-12-18**,
-needed only after the STOP). NOT on this page, each a separate build unit of §15 with its own review: the probe at
-an eighth target (§10), the window chain (§16) and the post-STOP driver. The launch condition
+needed only after the STOP) and "the probe at an eighth target" (§10; **built 2026-12-18**, needed only after the
+STOP). NOT on this page, each a separate build unit of §15: the window chain (§16) and the post-STOP driver. The launch condition
 has no tool: it is the frozen rule file's own command.
 
 **One code, four registrations.** The tools are X72's (`src/main/x72/`, [`x72_tools.md`](x72_tools.md)) under a
@@ -213,3 +213,135 @@ serialisation (`json.dumps(doc, indent=1)` and a newline); `amendment_K<K>.md` (
 - **UNVERIFIED:** a fill on real X77 copies and a mark against a real amendment commit (neither exists before the
   STOP); X77's chain's real STOP record (the chain is not built); that the registered slots root is writable at
   the STOP (the directory `x77_swap_dose` does not exist before the first archive step).
+
+## The probe at an eighth target, with the seven-target fallback
+
+`python -m main.x77.probe` (`src/main/x77/probe.py`, **built 2026-12-18**) is the row "the probe at an eighth
+target" of §15 of
+[`../research_state/measurements/x77_swap_dose_2026-12-18/PREREG.md`](../research_state/measurements/x77_swap_dose_2026-12-18/PREREG.md),
+needed only after the STOP and only when the read round K is 4..8 (§10, §16 step 7). It is X76's probe
+([`x76_tools.md`](x76_tools.md): X71's design in `main.x72.probe`, its exit codes, launcher flags, the
+`card --dry-run` behaviour from an agent's shell, the play commit `62c4fe05`) on ONE new target, tag **`end3`** =
+the round-K ARCHIVE COPY of X77's lineage 1 (seed 7391), responders `rb_x35_x71_end3_s7111` / `s7112`,
+`D = L(end3) − L(c0)`, verdict `x77_probe_verdict.json`. What is new is §10's pooling RULE. **Nothing here changes a
+number, a class or a rule of the registration**; the frozen `x77_rule.py` is never imported, and
+`src/main/x77/probe_test.py` pins every restated value to the PREREG's literal strings, to the rule file (RUN), to
+the registration's `probe_power.log` and to X71's frozen rule asked about eight and about seven targets.
+
+### The commands
+
+`PYTHONPATH` = the checkout's `src`; `K` is the READ round the stop record names (`next.read_round`), typed by the
+caller.
+
+```bash
+python -m main.x77.probe card --round K [--dry-run]     # the two responders' launch lines; --dry-run RUNS each dry run
+python -m main.x77.probe record-check --seed 7111       # also 7112: X71's G6, once the responder wrote its record
+python -m main.x77.probe pooling                        # §10's rule on the repository NOW: eight or seven, and why
+python -m main.x77.probe plan --round K                 # the read's files, judged, and the pooling now; nothing played
+python -m main.x77.probe drive --round K --play-dir <checkout at X71's play commit> --work-dir <W>
+python designs/research_state/measurements/x77_swap_dose_2026-12-18/x77_rule.py verdict <record.json> <W>/x77_probe_verdict.json <the committed slots file>
+```
+
+`card`, `argv` and `record-check` never read the pooling rule (the target and the responders are the same under
+both poolings). `pooling` and `plan` PREVIEW it and record nothing. Exit codes are `main.x72.probe`'s; `pooling`
+exits 0 (eight or seven) or 3 (refused).
+
+### The pooling rule as built (§10)
+
+X76's probe was unread at the registration, so its verdict has no path or sha256 the code could pin as
+`main.x76.probe` pins X74's. The tool FINDS it; nothing is typed.
+
+| what the tool finds | result |
+|---|---|
+| no file committed on the LOCAL `main` under `designs/research_state/measurements/x76_swap_dose_2026-12-12/` is an X76 probe verdict (a `.json` whose top-level `schema` is `x76_probe_verdict_v1` and whose `plan.rehearsal` is false). A file only in the working tree, staged, or on another branch is not committed | **SEVEN** targets (X71's four, `plat`, `end`, `end3`), t(0.975, 7) = 2.365; reason `no X76 probe verdict is committed …` |
+| more than one such file, with different bytes | **REFUSED**, exit 3: a HOLD for the orchestrator. The tool never picks. Copies with the same bytes are one verdict (the first path in sorted order is recorded, the rest under `also_at`) |
+| one, whose working copy in this checkout is not byte-equal to the committed blob (changed or missing) | **REFUSED**, exit 3: a dirty record. Run from a checkout at `main` |
+| one, clean, and all three checks hold | **EIGHT** targets (the seven and X76's `end2`), t(0.975, 8) = 2.306 |
+| one, clean, and a check fails | **SEVEN**, every failed check named in the recorded reason (§10's "otherwise": a failure of X76's link is not a refusal) |
+
+The three checks of the one candidate: **(i)** it is X76's probe of X76's read final: schema, X76's PREREG as its
+`prereg`, `plan.tag` `end2`, not a rehearsal, `round` and `plan.round` 8, `plan.target_sha256` equal to
+`end_s7381` of X76's committed `slots_K8.json` (read at the sha256 `x77_rule.py` pins; a slots file that moved is a
+refusal). This is the identity `x77_rule.py`'s `X76_PROBE` check uses. **(ii)** its class of `end2` is one of X71's
+four read classes: `INCONCLUSIVE` (or no class) is not pooled. **(iii)** it is the same game as the eighteen banked
+cells this checkout verifies under X76's own probe spec: `main.x72.probe.upstream_cells`, the check `main.x76.probe`
+runs on X74's verdict (X71's twelve cells, chunks and play commit; the earlier probes' cells and the verdict they
+were read from; transport, regime, seed and counts; team files; the three `end2` cells and their by-team sums).
+
+**Only X76's link is dropped.** Under SEVEN the banked chain ends at X74's link, the one X76's own spec names; a
+failure of X74's, X72's or X71's link is a refusal (exit 3) under both poolings, when the rule is read and at every
+later command.
+
+**The choice is made once a work dir.** The first `drive` that gets as far as its plan writes the block `pooling`
+into `<W>/plan.json`, and the verdict carries the same block (top level, and inside its `plan`):
+
+```
+"pooling": {"rule": "PREREG §10", "targets": 8 | 7, "x76_cells": "pooled" | "not pooled", "multiplier": …,
+            "reason": "…", "x76_verdict": {"path", "sha256", "commit", "committed"} | null,
+            "main": "<main's commit when the rule was read>", "evaluated_at": "<UTC>"}
+```
+
+`commit` / `committed` are the commit on `main` that last changed the file (the one that added a record written
+once) and its committer date. `x76_verdict` is also filled when a committed verdict was judged and NOT pooled. A
+later `drive` on the same work dir uses the recorded choice and does not read `main` again: a verdict committed
+after the plan changes nothing there, and under an EIGHT plan the file must still hash to the recorded sha256 and
+still pass check (iii), else exit 3 (never a read on seven). A finished work dir answers with its verdict. A
+rehearsal records its own choice in `<W>/rehearsal_plan.json` and freezes nothing for the read.
+
+**Reported, no class:** the verdict's `reported` is `L(end3) − L(end)` under both poolings (the shape every earlier
+probe's `reported` has); `reported_also` is `{"end2": L(end3) − L(end2)}` when X76's cells are pooled and `{}` when
+they are not. Both use the pooling's own multiplier and pooled responder variance.
+
+**In the shared code** (`src/main/x72/probe.py`; X72's, X74's and X76's specs, plans, verdicts, messages and
+refusals are unchanged and their test files pass unedited): `ProbeSpec.pooling` (the block; none for the earlier
+probes), `ProbeSpec.also_reported` (the verdict's `reported_also`; none for the earlier probes),
+`ProbeRefused.problems` (the names of an upstream verdict's failed checks, which the recorded reason quotes), a
+`resolve` hook on the CLI (the entry point chooses the spec after the arguments are parsed) and "eight" among the
+target counts a message spells.
+
+### Rules a caller must know
+
+- **The tool cannot see when X77's arm stopped.** §10 words the condition "committed … when X77's arm stops"; the
+  tool evaluates it when the read is first planned, which is days later (the responders must have finished). The
+  block's `x76_verdict.commit` and `committed` are there so the reader checks them against the STOP. Whether a
+  verdict committed after the STOP and before the plan may be pooled is the orchestrator's ruling; a caller who
+  wants the rule frozen at a known moment runs `drive` (or reads `pooling`) at that moment.
+- **Run it from a checkout at `main`.** "Committed" is the LOCAL `main` branch of the repository the tool runs in
+  (a worktree shares it); the bytes it then pools are the working copy's, which must equal the committed blob.
+- **`plan` and `pooling` are previews.** Only `<W>/plan.json` binds a read. Two work dirs made on either side of
+  X76's verdict landing differ in their pooling; the one whose verdict goes to `x77_rule.py verdict` is the read's.
+- **`x77_rule.py verdict` takes the verdict FILE** and itself refuses one that is not X77's probe of the read
+  final (schema, prereg, `plan.tag`, `plan.rehearsal`, `round`, `plan.round`, `plan.target_sha256` against the
+  amendment's slots file's `end_s7391`), so the caller's manual check of X76's days is the rule's now. It reads no
+  `pooling`: which pooling applied is quoted from the verdict by whoever writes the ledger entry.
+- **Nothing binds `--round` to the stop record** (X74's design, unchanged): the caller types K. One work dir a read
+  round.
+- **A read round below 4 has no probe**: `card`, `argv`, `plan` and `drive` refuse rounds 0..3 and 9 (exit 3)
+  before the repository is read, even when the round is archived. After an `ENT-FLOOR` stop K can be odd (5, 7).
+- **Building a spec by hand does not skip the rule**: `main.x77.probe.x77_probe_spec()` with no pooling choice is
+  the card's spec, and a plan or a verdict under it is refused.
+- **The responders' precision is not checked** (§10 types none; a fork keeps its parent's `fp32`), as for X76.
+
+### Verified by execution, and not
+
+- **Executed on CPU on the box's real records (read-only, 2026-12-18, X77 not launched, `main` at `fd61b6040`):**
+  the banked chain under X76's probe spec verifies (X71's twelve chunks against its `SHA256SUMS`, X72's and X74's
+  verdicts at their pinned sha256: eighteen cells, six targets); `pooling` reads SEVEN (`no X76 probe verdict is
+  committed under …/x76_swap_dose_2026-12-12/ on main (fd61b6040)`; the directory holds two `.json` files, neither
+  a probe verdict), and X77's spec under it banks those same eighteen cells; `card --round 3` refuses (below 4),
+  `card --round 4` and `plan --round 4` refuse (round 4 not archived), all exit 3; `record-check --seed 7111`
+  exits 5 (no record yet).
+- **Tested on synthetic runs, archives and a scratch git repository** (`src/main/x77/probe_test.py`; X76's own
+  probe is read there by X76's tool at its round 8, pooled over the real eighteen cells, to make the verdict the
+  rule looks for): the statistic against X71's frozen `classify` asked about eight and about seven targets (600
+  seeded cell sets each, every class), rule 8, the pooled variance, both reported differences; every row of the
+  table above, sixteen ways a committed verdict fails a check (each named in the reason, and the frozen
+  `x77_rule.py`'s own identity check of X76's probe agreeing on which are X76's probe), five files that are not
+  candidates; the choice frozen by the plan (a verdict committed after it; a changed file under an EIGHT plan; a
+  finished work dir; a rehearsal; a work dir of another tool); X74's, X72's and X71's links broken under both
+  poolings; the frozen rule's `probe_class` accepting a verdict written at eight and at seven targets for the read
+  round and target, and refusing it for another; rounds 0..3 and 9; the card and the CLI. X72's, X74's and X76's
+  probe suites pass unedited.
+- **UNVERIFIED:** the rule on a REAL committed X76 probe verdict (none exists; its real path and layout under the
+  measurement directory are unknown, which is why the tool searches the whole directory); `card --dry-run` on a
+  real X77 target; the read on real `end3` responders; anything on `cuda`.

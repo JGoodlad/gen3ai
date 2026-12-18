@@ -54,7 +54,7 @@ repo-relative team paths (and judges their recorded fingerprints) from the worki
 in the PLAY checkout, the files the cells are played on; ``plan`` there too with ``--play-dir``, else in this
 checkout.
 
-**One code, three registrations** (:class:`ProbeSpec`; ``spec=`` on every function, the default X72's). X74
+**One code, four registrations** (:class:`ProbeSpec`; ``spec=`` on every function, the default X72's). X74
 (``python -m main.x74.probe``, :mod:`main.x74.probe`) is the probe at a SIXTH target, tag ``end``: the read final of
 X74's lineage 1 (seed 7371), responders ``rb_x35_x71_end_s<seed>``. Its banked cells are X71's twelve AND X72's three
 (the ``plat`` target's, read from X72's verdict of record at its pinned sha256: :func:`upstream_cells`), so the
@@ -73,6 +73,18 @@ the reported no-class difference is ``L(end2) - L(end)``. X76 registers a probe 
 (``ProbeSpec.min_round``): ``argv``, ``card``, ``plan`` and ``drive`` refuse a lower round. One work dir a read
 round, for every registration: a work dir that already holds a verdict answers with that verdict, whatever
 ``--round`` a later ``drive`` names.
+
+X77 (``python -m main.x77.probe``, :mod:`main.x77.probe`) is the probe at an EIGHTH target, tag ``end3``: the read
+final of X77's lineage 1 (seed 7391), responders ``rb_x35_x71_end3_s<seed>``, read rounds 4..8. Its banked targets
+are chosen by its PREREG §10's RULE, in :mod:`main.x77.probe` and never here: X76's three ``end2`` cells are pooled
+(EIGHT targets, t(0.975, 8) = 2.306: the chain above with X76's verdict as its last link) only when X76's probe
+verdict of record is committed, classed and the same game; otherwise the spec's chain ENDS at X74's link (SEVEN
+targets, t(0.975, 7) = 2.365). What the shared code carries for it: the choice as a block of the plan and of the
+verdict (``ProbeSpec.pooling`` -> ``pooling``), a second no-class difference (``ProbeSpec.also_reported`` ->
+``reported_also``, beside ``reported``, whose shape is every registration's), the names of an upstream verdict's
+failed checks on the refusal (``ProbeRefused.problems``), and the CLI's ``resolve`` hook, which lets the entry point
+choose the spec after the arguments are parsed. X72's, X74's and X76's specs set none of them: their plans,
+verdicts, messages and refusals are what they were.
 """
 from __future__ import annotations
 
@@ -137,6 +149,8 @@ CHUNK_MAX_S = 7200
 REHEARSAL_MAX_S = 600
 
 EXIT_OK, EXIT_USAGE, EXIT_REFUSED, EXIT_CHUNK, EXIT_HOLD, EXIT_INCONCLUSIVE, EXIT_BOUND = 0, 2, 3, 4, 5, 6, 8
+#: :attr:`ProbeRefused.problems`' name for "the upstream verdict has no class, or is INCONCLUSIVE"
+UNCLASSED = "its class"
 MEM_CAP_BOUND_RC = 89
 PLAYER_REFUSED_RC = 3
 #: how X72's responders were launched (their records' ``original_command``): the launcher's flags before the
@@ -147,10 +161,11 @@ LAUNCHER_FLAGS = ("--restart-interval-hours", "24", "--pin-commit", PIN)
 @dataclass(frozen=True)
 class ProbeSpec:
     """One registration's probe at ONE new target: what differs between X72's (a fifth target, ``plat``), X74's
-    (a sixth, ``end``) and X76's (a seventh, ``end2``). X71's design, seeds, recipe, counts, classes and bars are
-    module constants of the shared code and each registration's tests pin them to its own PREREG. Built at each call
-    from its package's tables (:func:`x72_probe_spec`, :func:`main.x74.probe.x74_probe_spec`,
-    :func:`main.x76.probe.x76_probe_spec`); the CLI binds it by module name."""
+    (a sixth, ``end``), X76's (a seventh, ``end2``) and X77's (an eighth, ``end3``). X71's design, seeds, recipe,
+    counts, classes and bars are module constants of the shared code and each registration's tests pin them to its
+    own PREREG. Built at each call from its package's tables (:func:`x72_probe_spec`,
+    :func:`main.x74.probe.x74_probe_spec`, :func:`main.x76.probe.x76_probe_spec`,
+    :func:`main.x77.probe.x77_probe_spec`); the CLI binds it by module name."""
     #: the registration's name in messages ("X72") and its tag: the prefix of its schemas, its verdict file, its log
     #: lines and its CLI (``python -m main.x72.probe``)
     name: str
@@ -167,8 +182,14 @@ class ProbeSpec:
     #: that file's sha256
     upstream: Optional[Callable[[], "ProbeSpec"]] = None
     upstream_verdict: Optional[Tuple[str, str]] = None
-    #: the lowest READ round the registration plays a probe at (X72, X74: any round but 0; X76: 4)
+    #: the lowest READ round the registration plays a probe at (X72, X74: any round but 0; X76, X77: 4)
     min_round: int = 1
+    #: MORE banked targets a no-class difference is reported against, in the verdict's ``reported_also`` (X77: X76's
+    #: ``end2`` when its cells are pooled, else none). ``None`` (X72, X74, X76): the verdict has no such key
+    also_reported: Optional[Tuple[str, ...]] = None
+    #: how the registration's RULE chose the banked targets (X77, PREREG §10: eight or seven), written as the
+    #: ``pooling`` block of the plan and of the verdict. ``None`` (X72, X74, X76): one registered set, no block
+    pooling: Optional[Mapping[str, Any]] = None
 
     @property
     def lineage_seed(self) -> int:
@@ -209,9 +230,13 @@ def _spec(spec: Optional[ProbeSpec]) -> ProbeSpec:
 
 
 class ProbeRefused(Exception):
-    def __init__(self, code: int, why: str) -> None:
+    """A refusal with its exit code. ``problems`` names the failed checks, one short name each, where the refusal is
+    a list of them (:func:`upstream_cells`): a caller that must RECORD why reads them there, never from the text."""
+
+    def __init__(self, code: int, why: str, problems: Sequence[str] = ()) -> None:
         super().__init__(why)
         self.code = code
+        self.problems = tuple(problems)
 
 
 @contextlib.contextmanager
@@ -359,10 +384,10 @@ def _sums(cells: Mapping[str, Mapping[str, Any]]) -> Dict[str, int]:
 def banked(record: Optional[Path] = None, *, spec: Optional[ProbeSpec] = None,
            upstream_verdict: Optional[Path] = None) -> Dict[str, Any]:
     """The banked cells, VERIFIED (module docstring): ``{cells, by_team, teams, team_paths, transport, play_commit,
-    chunks}``. X71's twelve; with a spec that names an earlier probe (X74: X72's; X76: X74's), the cells THAT probe
-    banked (its own chain, walked first) and then ITS target's three (:func:`upstream_cells`; ``upstream`` then
-    names the verdict they were read from, and under its own ``upstream`` the verdict before it). Any mismatch is a
-    refusal that names every problem. ``upstream_verdict`` stands in for the spec's OWN upstream verdict only."""
+    chunks}``. X71's twelve; with a spec that names an earlier probe (X74: X72's; X76: X74's; X77: X76's, or X74's
+    when its rule pools seven targets), the cells THAT probe banked (its own chain, walked first) and then ITS
+    target's three (:func:`upstream_cells`; ``upstream`` then names the verdict they were read from, and under its
+    own ``upstream`` the verdict before it). Any mismatch is a refusal that names every problem. ``upstream_verdict`` stands in for the spec's OWN upstream verdict only."""
     sp = _spec(spec)
     if sp.upstream is None:
         return _banked_x71(record)
@@ -375,8 +400,8 @@ def banked(record: Optional[Path] = None, *, spec: Optional[ProbeSpec] = None,
 
 
 def upstream_cells(spec: ProbeSpec, b: Mapping[str, Any], verdict_file: Optional[Path] = None) -> Dict[str, Any]:
-    """An earlier probe's OWN target's three cells (X74: X72's ``plat``; X76: X74's ``end``), from its verdict of
-    record: ``{tag, cells, by_team, source}``. Reused, never re-played, and only as the SAME game as the cells that
+    """An earlier probe's OWN target's three cells (X74: X72's ``plat``; X76: X74's ``end``; X77: X76's ``end2``,
+    or X74's ``end``), from its verdict of record: ``{tag, cells, by_team, source}``. Reused, never re-played, and only as the SAME game as the cells that
     probe banked (``b``, :func:`banked` under the EARLIER probe's spec: X71's twelve, and for X76 X72's three): the
     file at the sha256 the spec names, that probe's schema and registration, a classed verdict over X71's same twelve
     chunks, play commit, transport, regime, seed, counts and team files, which pooled the same earlier cells from the
@@ -417,11 +442,13 @@ def upstream_cells(spec: ProbeSpec, b: Mapping[str, Any], verdict_file: Optional
          {c: [(cells.get(c) or {}).get("wins"), (cells.get(c) or {}).get("finished")] for c in CELLS}),
     ]
     probs = [f"{what}: {got!r}, not {want_!r}" for what, got, want_ in checks if got != want_]
+    names = [what for what, got, want_ in checks if got != want_]
     if (doc.get("cls") or {}).get(tag) in (None, "INCONCLUSIVE"):
         probs.append(f"its class of {tag!r} is {(doc.get('cls') or {}).get(tag)!r}: not a read target")
+        names.append(UNCLASSED)
     if probs:
         raise ProbeRefused(EXIT_REFUSED, f"{up.name}'s banked cells of '{tag}' ({f}) do not verify:\n  "
-                           + "\n  ".join(probs))
+                           + "\n  ".join(probs), names)
     return {"tag": tag, "cells": {c: dict(cells[c]) for c in CELLS},
             "by_team": {c: {k: list(v) for k, v in by_team[c].items()} for c in CELLS},
             "source": {"verdict": rel, "sha256": sha, "target": tag, "round": doc.get("round"),
@@ -594,11 +621,13 @@ def classify(cells: Mapping[str, Mapping[str, Any]], targets: Sequence[str] = TA
     return out
 
 
-def reported(doc: Mapping[str, Any], *, spec: Optional[ProbeSpec] = None) -> Optional[Dict[str, Any]]:
+def reported(doc: Mapping[str, Any], *, spec: Optional[ProbeSpec] = None,
+             against: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """``L(plat) - L(swap)`` (X74: ``L(end) - L(plat)``) with the same SE and multiplier: REPORTED, never classed.
-    ``None`` when a target is unreadable."""
+    ``None`` when a target is unreadable. ``against`` names another banked target than the spec's ``reported`` (one
+    of its ``also_reported``)."""
     sp = _spec(spec)
-    tag, rep = sp.target_tag, sp.reported
+    tag, rep = sp.target_tag, (sp.reported if against is None else against)
     st = doc["targets"]
     if "s2r" not in doc or any(st[t]["bad"] for t in (tag, rep)):
         return None
@@ -654,9 +683,12 @@ def plan(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Pa
                               "games_per_team": per[f"r{s}"]}
     if probs:
         raise ProbeRefused(EXIT_REFUSED, "the read's files are not the registered ones:\n  " + "\n  ".join(probs))
-    return {"schema": sp.schema("plan"), "round": int(k), "tag": sp.target_tag, "target_run": t.run, "target": t.path,
-            "target_step": t.step, "target_sha256": t.sha256, "team_paths": b["team_paths"], "teams": b["teams"],
-            "play_commit": b["play_commit"], "rehearsal": rehearsal_games is not None, "cells": cells}
+    out = {"schema": sp.schema("plan"), "round": int(k), "tag": sp.target_tag, "target_run": t.run, "target": t.path,
+           "target_step": t.step, "target_sha256": t.sha256, "team_paths": b["team_paths"], "teams": b["teams"],
+           "play_commit": b["play_commit"], "rehearsal": rehearsal_games is not None, "cells": cells}
+    if sp.pooling is not None:
+        out["pooling"] = json.loads(json.dumps(sp.pooling))
+    return out
 
 
 def want(p: Mapping[str, Any], cell: str, *, spec: Optional[ProbeSpec] = None) -> Dict[str, Any]:
@@ -734,6 +766,10 @@ def verdict(p: Mapping[str, Any], ledger: Path, *, record: Optional[Path] = None
     doc.update(schema=sp.schema("verdict"), prereg=sp.prereg, round=p["round"], cells=cells,
                reported=reported(doc, spec=sp), by_team=dict(b["by_team"], **{tag: got["by_team"]}),
                transport=b["transport"], regime=REGIME, plan=dict(p), banked=bank)
+    if sp.also_reported is not None:
+        doc["reported_also"] = {t: reported(doc, spec=sp, against=t) for t in sp.also_reported}
+    if sp.pooling is not None:
+        doc["pooling"] = json.loads(json.dumps(sp.pooling))
     return doc
 
 
@@ -754,7 +790,7 @@ def _venue_problems(play_dir: Path, commit: str, run: Callable[..., Any], n_targ
     return []
 
 
-_COUNT = {5: "five", 6: "six", 7: "seven"}
+_COUNT = {5: "five", 6: "six", 7: "seven", 8: "eight"}
 
 
 def _inside(path: Path, root: Path) -> bool:
@@ -827,6 +863,8 @@ def drive(k: int, play_dir: Path, work: Path, *, archive_root: Optional[Path] = 
                 cpus = agent_cpus()
             say(f"{me} round {k}{' REHEARSAL' if p['rehearsal'] else ''}: target {p['target']} at "
                 f"{p['target_step']:,}; play commit {p['play_commit'][:8]} at {play_dir}; ledger {ledger}")
+            if sp.pooling is not None:
+                say(f"{me} pooling: {sp.pooling.get('targets')} targets ({sp.pooling.get('reason')})")
             for cell in CELLS:
                 w = want(p, cell, spec=sp)
                 if banked_chunk(ledger, w) is not None:
@@ -875,16 +913,17 @@ def _summary(doc: Mapping[str, Any], *, spec: Optional[ProbeSpec] = None) -> str
     sp = _spec(spec)
     tag = sp.target_tag
     a = (doc.get("arms") or {}).get(tag)
-    r = doc.get("reported")
+    diffs = [(sp.reported, doc.get("reported")), *(doc.get("reported_also") or {}).items()]
     lines = [f"[{sp.tag} probe] round {doc['round']}: {doc['cls'].get(tag)}"
              + (f" ({doc['why']})" if doc["why"] else "")]
     if a:
         lines.append(f"  D = L({tag}) - L({CONTROL}) = {100 * a['D']:+.2f} pp [{100 * a['lo']:+.2f}, "
                      f"{100 * a['hi']:+.2f}] (t(0.975, {len(sp.targets)}) = {doc['mult']:.3f}; L({tag}) "
                      f"{100 * a['L']:+.2f} pp, L({CONTROL}) {100 * doc['control_L']:+.2f} pp)")
-    if r:
-        lines.append(f"  reported, no class: L({tag}) - L({sp.reported}) = {100 * r['D']:+.2f} pp "
-                     f"[{100 * r['lo']:+.2f}, {100 * r['hi']:+.2f}]")
+    for rep, r in diffs:
+        if r:
+            lines.append(f"  reported, no class: L({tag}) - L({rep}) = {100 * r['D']:+.2f} pp "
+                         f"[{100 * r['lo']:+.2f}, {100 * r['hi']:+.2f}]")
     return "\n".join(lines + [f"  - near a boundary: {n}" for n in doc.get("near_boundary") or []])
 
 
@@ -921,7 +960,10 @@ def card(k: int, *, archive_root: Optional[Path] = None, models_dir: Optional[Pa
     return rc
 
 
-def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[ProbeSpec] = None) -> int:
+def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[ProbeSpec] = None,
+         resolve: Optional[Callable[[argparse.Namespace, Mapping[str, Optional[Path]]], ProbeSpec]] = None) -> int:
+    """The CLI under ``spec``. ``resolve`` (X77's) is called with the parsed arguments and their absolute paths and
+    returns the spec the command runs under; its refusal is the command's."""
     sp = _spec(spec)
     ap = argparse.ArgumentParser(prog=f"python -m {sp.module}", description=(__doc__ or "").split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -954,6 +996,8 @@ def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[ProbeSpec] = No
     paths = {k: (None if v is None else Path(os.path.abspath(v))) for k, v in vars(a).items()
              if k in ("archive_root", "models_dir", "x71_record", "play_dir", "work_dir")}
     try:
+        if resolve is not None:
+            sp = resolve(a, paths)
         if a.cmd == "argv":
             t = target_final(a.round, archive_root=paths["archive_root"], models_dir=paths["models_dir"], spec=sp)
             with _cwd(repo_path()):      # the committed teamsets file is repo-relative
