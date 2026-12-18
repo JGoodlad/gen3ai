@@ -14,8 +14,9 @@ third parameter set, `main.x72.lineage_spec.LineageSpec` built from `main.x76.sp
 `main.x72.probe.ProbeSpec`, built from `main.x76.probe`'s); X74's ([`x74_tools.md`](x74_tools.md)) is the second,
 and that page is the pattern this one follows: the modules, the commands, the exit codes and the caller's rules are
 X74's with `x76` for `x74`, except what this page says. Each module in `src/main/x76/` is a thin entry point, so
-`python -m main.x76.<tool>` is ALWAYS X76's; `main.x76.slots` is X76's own code (X72's, X74's and X75's slots were
-filled by hand under their amendments). **Nothing here changes a number, a class or a rule of the registration**;
+`python -m main.x76.<tool>` is ALWAYS X76's; `main.x76.slots` holds the slots step's code (X72's, X74's and X75's
+slots were filled by hand under their amendments), since 2026-12-18 parameterised by registration: X76's parameter
+set is its default and `main.x77.slots` runs the same code under X77's ([`x77_tools.md`](x77_tools.md)). **Nothing here changes a number, a class or a rule of the registration**;
 the frozen `x76_rule.py` is never imported, and `spec_test.py`, `probe_test.py` and `slots_test.py` pin every
 restated value to the registration's tables, the recorded round-1 argvs and dry runs, the rule file (RUN), the
 registered read spec and the PREREG's literal strings.
