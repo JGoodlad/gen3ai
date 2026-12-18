@@ -97,6 +97,21 @@ copies), every name starting ``x76_``. An odd round is refused before anything i
 plays no cross after round K: a look is every 2 rounds"). Its end crosses are ``x74`` (the read finals x X74's
 round-4 finals; at K = 2 it IS round 2's cross), ``swap`` and ``c0``, nothing beside the last; they are planned at
 any archived read round, odd ones too.
+
+**X77** (``python -m main.x77.cross``, :func:`main.x77.spec.x77_spec`) is X76's shape one registration on: rounds
+1..8 from 620M, a look after rounds 2, 4, 6 and 8, round 0 = X76's round-8 archive copies, every name starting
+``x77_``. Its end crosses are ``x76``, ``swap`` and ``c0``. ``swap`` and ``c0`` are played at the read round K.
+``x76`` is its §9's CUMULATIVE cross, a round's finals x X77's round 0, and is played at MORE rounds than the read
+round: every archived even round from 4 to K, and K itself when K is odd (``--end x76 --round 2`` IS round 2's
+cross and plays nothing). Each is its own request ``x77_end_x76_r<round>`` of the one family ``x77_end_x76_h2h``.
+
+**What ``--round`` is with ``--end``, and the report's two keys for it.** The round whose finals are the ROWS. It
+is the stop rule's read round only when the caller passes K: the tool cannot see the stop decision and checks only
+that the round is one of the registration's and is archived. An end cross's ``report.json`` carries that round twice:
+``rows_round``, which says what it is, and ``read_round``, the key X72's, X74's and X76's banked reports carry,
+kept with the same value. For X77's cumulative crosses at rounds below K, ``read_round`` is therefore NOT the read
+round: read ``rows_round``, and take K from the stop record. The same holds for the words "read round" and "the read
+finals" in this tool's log lines, its ``--help`` and the rule text an end cross's family is registered with.
 """
 from __future__ import annotations
 
@@ -144,6 +159,12 @@ C0_PAIRS = 1000
 _END_RULE = ("{prereg} §9: REPORTED, decides nothing, no class: the read finals x {what}, {pairs} mirrored "
              "pairs a cell, once after the STOP; X70's rect_stat interval")
 END_RULE = _END_RULE.format(prereg=F.PREREG, what="{what}", pairs="{pairs}")
+#: the rule text of a CUMULATIVE end cross's family (a spec whose ``cumulative_end`` is set: X77's ``x76``): one family,
+#: one request a round, and the rows are a round's finals, the read round's or an earlier look round's
+_CUMULATIVE_RULE = ("{prereg} §9: REPORTED, decides nothing, no class: the CUMULATIVE cross, a round's finals x {what} "
+                    "(the registration's round 0), {pairs} mirrored pairs a cell, played once a round after the STOP "
+                    "(every archived even round from 4 to the read round, and the read round itself when it is odd; "
+                    "one request a round); X70's rect_stat interval")
 _M = "designs/research_state/measurements"
 #: X70's frozen rule file (the owner of ``rect_stat``) and the banked deciding cross it must reproduce
 X70_RULE = f"{_M}/x70_ent0_control_2026-11-13/screen_rule.py"
@@ -162,7 +183,7 @@ class CrossRefused(Exception):
 
 def no_look(k: int, spec: Optional[LineageSpec] = None) -> Optional[str]:
     """Why round ``k`` has NO round cross for the registration, or None when it has one: a registration whose
-    spec's ``cross_back`` is B plays a cross only after every B-th round (X76: 2, 4, 6, 8). X72's and X74's B is 1:
+    spec's ``cross_back`` is B plays a cross only after every B-th round (X76, X77: 2, 4, 6, 8). X72's and X74's B is 1:
     every round has one."""
     sp = F._spec(spec)
     if sp.cross_back > 1 and isinstance(k, int) and k % sp.cross_back:
@@ -236,7 +257,7 @@ def ends(spec: Optional[LineageSpec] = None) -> Dict[str, Tuple[int, str, str]]:
     """A registration's REPORTED end crosses [its PREREG §9]: kind -> (pairs a cell, family, what the columns are);
     ``{}`` when none is built. ``swap`` and ``c0`` are every registration's; one whose round 0 is another's archive
     copies (X74: X72's round 4) also crosses its read finals with THOSE files, under that registration's tag
-    (``x72``). X72's answer is :data:`ENDS`."""
+    (``x72``; X76: ``x74``; X77: ``x76``, its cumulative cross). X72's answer is :data:`ENDS`."""
     sp = F._spec(spec)
     if not sp.end_crosses:
         return {}
@@ -251,7 +272,8 @@ def ends(spec: Optional[LineageSpec] = None) -> Dict[str, Tuple[int, str, str]]:
 
 
 def round0_end(spec: Optional[LineageSpec] = None) -> str:
-    """The end cross whose columns are the registration's OWN round 0 (X72: ``swap``; X74: ``x72``)."""
+    """The end cross whose columns are the registration's OWN round 0 (X72: ``swap``; X74: ``x72``; X76: ``x74``;
+    X77: ``x76``)."""
     sp = F._spec(spec)
     return "swap" if sp.round0_from is None else sp.round0_from[0]().tag
 
@@ -259,7 +281,8 @@ def round0_end(spec: Optional[LineageSpec] = None) -> str:
 def reuses(end: Optional[str], k: int, *, spec: Optional[LineageSpec] = None) -> bool:
     """The end cross against the registration's own round 0, at read round 1, IS round 1's cross [PREREG §9]: the
     same six files, nothing to play (X72: ``swap``; X74: ``x72``). In general the read round is the spec's
-    ``cross_back``, the FIRST round cross, whose columns are round 0 (X76: ``x74`` at read round 2 IS round 2's)."""
+    ``cross_back``, the FIRST round cross, whose columns are round 0 (X76: ``x74`` at read round 2 IS round 2's;
+    X77: ``x76`` at round 2)."""
     return end == round0_end(spec) and k == F._spec(spec).cross_back
 
 
@@ -308,7 +331,9 @@ def plan_end(end: str, k: int, *, root: Optional[Path] = None, models_dir: Optio
              rehearsal_pairs: Optional[int] = None,
              spec: Optional[LineageSpec] = None) -> Tuple[List[List[str]], Dict[str, Any]]:
     """``(cells, shas)`` of §9's end cross ``end`` at READ round ``k``: the round-k finals against the banked swap
-    finals (``swap``) or the eight banked C0 finals (``c0``). ``shas`` is :func:`plan`'s plus ``end``, ``reuses``
+    finals (``swap``), the eight banked C0 finals (``c0``) or the registration's own round 0 (its upstream's tag).
+    ``k`` is any archived round 1..``max_rounds``, the read round or not: X77's cumulative crosses (``x76``) are
+    planned at rounds below it. ``shas`` is :func:`plan`'s plus ``end``, ``reuses``
     and ``beside``. Refused before any game unless the statistic's file reproduces its banked intervals. The kinds
     are the registration's (:func:`ends`); one whose spec builds none is refused."""
     sp = F._spec(spec)
@@ -346,7 +371,8 @@ def family_rule(shas: Mapping[str, Any], *, spec: Optional[LineageSpec] = None) 
         return _REHEARSAL_RULE.format(module=sp.module("cross"))
     if shas.get("end") and not shas.get("reuses"):
         pairs, _family, what = ends(sp)[shas["end"]]
-        return _END_RULE.format(prereg=sp.prereg, what=what, pairs=f"{pairs:,}")
+        text = _CUMULATIVE_RULE if sp.cumulative_end and shas["end"] == round0_end(sp) else _END_RULE
+        return text.format(prereg=sp.prereg, what=what, pairs=f"{pairs:,}")
     return family_rule_of(sp)
 
 
@@ -508,11 +534,14 @@ def read(work: Path, root: Path, *, now: Optional[_dt.datetime] = None,
 
 def _read_end(work: Path, shas: Mapping[str, Any], where: Mapping[Tuple[str, str], int], n_cells: int,
               cells: List[Dict[str, Any]], matrix: List[List[float]], reasons: List[str], when: str) -> Dict[str, Any]:
-    """An end cross's REPORT (§9): the matrix and X70's ``rect_stat`` on it, no class, no reading, no ``h.json``."""
+    """An end cross's REPORT (§9): the matrix and X70's ``rect_stat`` on it, no class, no reading, no ``h.json``.
+    ``rows_round`` and ``read_round`` are both the plan's ``--round``, the round whose finals are the ROWS: the stop
+    rule's read round only when the caller passed it (module docstring; X77's cumulative crosses pass others)."""
     reh, pairs = bool(shas["rehearsal"]), int(shas["pairs"])
     rep: Dict[str, Any] = {
         "decides": "nothing", "cross": shas["cross"], "end": shas["end"], "read_round": shas["round"],
-        "reuses": shas["reuses"], "read": bool(matrix) and not reh, "inconclusive": reasons, "pairs": pairs,
+        "rows_round": shas["round"], "reuses": shas["reuses"], "read": bool(matrix) and not reh,
+        "inconclusive": reasons, "pairs": pairs,
         "rows": shas["row_runs"], "cols": shas["col_runs"], "row_seeds": shas["row_seeds"],
         "col_seeds": shas["col_seeds"], "row_sha256": shas["rows"], "col_sha256": shas["cols"],
         "row_steps": shas["row_steps"], "col_steps": shas["col_steps"], "family": shas["family"],
@@ -674,7 +703,9 @@ def main(argv: Optional[Sequence[str]] = None, *, spec: Optional[LineageSpec] = 
         p.add_argument("--work-dir", required=True, help="this ONE cross's directory (plan, log, read)")
         p.add_argument("--ledger-root", default=None, help="default: the run archive's _ledger")
         if planned:
-            p.add_argument("--round", type=int, required=True, help="the round; with --end, the READ round")
+            p.add_argument("--round", type=int, required=True,
+                           help="the round; with --end, the round whose finals are the ROWS (the READ round, or a "
+                                "round of a cumulative cross)")
             if ends(sp):
                 p.add_argument("--end", choices=sorted(ends(sp)), default=None,
                                help="§9's REPORTED end cross: the read finals against "

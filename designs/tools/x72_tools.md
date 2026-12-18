@@ -23,7 +23,10 @@ for X74), how many rounds back the round cross's columns are (`cross_back`; 1 he
 round) and an optional `trunk_precision` the record check reads (none here or for X74). Since 2026-12-15 the
 probe's spec carries X76's seventh target: `ProbeSpec.upstream` is a CHAIN that `banked` walks (X76 reuses X74's
 `end` cells beside the fifteen X74 pooled) and `min_round` is the lowest read round with a probe (1 here and for
-X74; 4 for X76).
+X74; 4 for X76). Since 2026-12-18 X77 ([`x77_tools.md`](x77_tools.md)) is a fourth parameter set of `finals`,
+`cross` and `floor`; it adds no field, and an end cross's `report.json` now carries `rows_round` beside
+`read_round` (the same value, the round whose finals are the rows: X77 plays its cross against round 0 at rounds
+below the read round, where the older key's name is wrong).
 
 | module | job (PREREG §) | what it hands on |
 |---|---|---|

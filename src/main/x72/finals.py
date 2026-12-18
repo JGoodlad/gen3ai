@@ -30,9 +30,10 @@ next round overwrites the run dir's final, so nothing of X72 ever plays a run di
 main.x74.finals``) is the same code under :func:`main.x74.spec.x74_spec`: its round 0 is X72's round-4 ARCHIVE COPIES
 (re-verified by X72's own record and ``finals.json``) at the sha256 X74's PREREG §2 names, its parents are those
 files, and its ``finals.json`` is X72's schema. X76 (``python -m main.x76.finals``, :func:`main.x76.spec.x76_spec`)
-is X74's round-4 archive copies carried the same way. The rounds a registration has are its spec's (``max_rounds``:
-4 for X72 and X74, 8 for X76), and a spec that names a ``trunk_precision`` (X76: ``fp32``) adds that to
-:func:`record_problems`.
+is X74's round-4 archive copies carried the same way, and X77 (``python -m main.x77.finals``,
+:func:`main.x77.spec.x77_spec`) X76's round-8 ones. The rounds a registration has are its spec's (``max_rounds``:
+4 for X72 and X74, 8 for X76 and X77), and a spec that names a ``trunk_precision`` (X76, X77: ``fp32``) adds that
+to :func:`record_problems`.
 
 STDLIB ONLY (it sits under the cross's plan, which must not open a CUDA context).
 """
@@ -140,7 +141,7 @@ def check_round(k: int, *, lo: int = 0, spec: Optional[LineageSpec] = None) -> i
 
 def target(k: int, *, spec: Optional[LineageSpec] = None) -> int:
     """The registered target step of round ``k`` (round 0: X72's banked swap forks' own target; X74's: X72's
-    round 4's; X76's: X74's round 4's)."""
+    round 4's; X76's: X74's round 4's; X77's: X76's round 8's)."""
     sp = _spec(spec)
     return sp.round0_target + check_round(k, spec=sp) * ROUND_STEPS
 
@@ -248,7 +249,7 @@ def _banked(seed: int, run: str, want: str, models_dir: Optional[Path]) -> Final
 def _round0(seed: int, sp: LineageSpec, models_dir: Optional[Path]) -> Final:
     """Round 0 of lineage ``seed``: the parent's final at its REGISTERED sha256, from the run archive (X72) or as
     another registration's verified archive copy (X74: X72's round 4, through X72's own ``finals.json`` and record;
-    X76: X74's round 4, through X74's)."""
+    X76: X74's round 4, through X74's; X77: X76's round 8, through X76's)."""
     prun, psha = sp.parents[seed]
     if sp.round0_from is None:
         return _banked(seed, prun, psha, models_dir)

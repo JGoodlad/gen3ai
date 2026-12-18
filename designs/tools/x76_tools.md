@@ -8,7 +8,8 @@ target" (§10) and "the slots step" (§8.2) (**both built 2026-12-15**). NOT bui
 step 7 (the end crosses, the responders and the slots step are run from the commands below); the window chain is not
 this package's.
 
-**One code, three registrations.** The tools are X72's (`src/main/x72/`, [`x72_tools.md`](x72_tools.md)) under a
+**One code, a parameter set a registration** (X77's is the fourth: [`x77_tools.md`](x77_tools.md)). The tools are
+X72's (`src/main/x72/`, [`x72_tools.md`](x72_tools.md)) under a
 third parameter set, `main.x72.lineage_spec.LineageSpec` built from `main.x76.spec`'s tables (the probe:
 `main.x72.probe.ProbeSpec`, built from `main.x76.probe`'s); X74's ([`x74_tools.md`](x74_tools.md)) is the second,
 and that page is the pattern this one follows: the modules, the commands, the exit codes and the caller's rules are

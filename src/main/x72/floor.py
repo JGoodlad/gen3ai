@@ -46,7 +46,8 @@ still mid-write, can never become readable by waiting). No reader here opens a `
 **X74** runs this reader under its own parameter set (``python -m main.x74.floor``; :mod:`main.x72.lineage_spec`):
 its seeds 7371..7373, its marks from its own targets (round start = 380,000,170 in round 1), ``x74_rule.py floor``'s
 command in the output. The floor and the statistic are X72's, unchanged (X74 PREREG §7). **X76** is the same under
-its own (``python -m main.x76.floor``): seeds 7381..7383, rounds 1..8, round start = 460,000,170 in round 1.
+its own (``python -m main.x76.floor``): seeds 7381..7383, rounds 1..8, round start = 460,000,170 in round 1; and
+**X77** (``python -m main.x77.floor``): seeds 7391..7393, rounds 1..8, round start = 620,000,170 in round 1.
 
 Exit codes: 0 every requested lineage read, none below the floor · 10 FIRED · 5 NOT-READY (and none fired; also a
 run dir with no lineage record yet or an events file mid-write, while no row has passed the mark) · 3 refused (fewer
