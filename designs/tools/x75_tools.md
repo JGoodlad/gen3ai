@@ -1,14 +1,16 @@
-# `main.x75` — X75's tools: the VOID-guard reader
+# `main.x75` — X75's tools: the VOID-guard reader and the three end crosses
 
 X75 (B1-DOSE: BOUNDARY-1's three from-scratch candidates carried past 300M as forks, and their dose read against
 Kakuna) is registered in
 [`../research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md`](../research_state/measurements/x75_b1_dose_2026-12-07/PREREG.md).
-Its §15 lists the tools it owes as "NOT built". This page is the map of the one that now exists in the repo,
-`src/main/x75/guards.py`: the guard reader of §16.11, which GO condition G6 waits on and §16.9 step 2 calls after
-every leg. The module's docstring is the detail of record. **It changes no number, class or rule of the
-registration**: `guards_test.py` pins every restated value, line form and the CLI to the PREREG's text. Still NOT
-built as repo tools: the archive step (§16.12), the slots step and the three end crosses; the window chain is the
-Training session's, outside the repo.
+Its §15 lists the tools it owes as "NOT built". This page is the map of the two that now exist in the repo:
+`src/main/x75/guards.py`, the guard reader of §16.11, which GO condition G6 waits on and §16.9 step 2 calls after
+every leg; and `src/main/x75/cross.py` with its tables `src/main/x75/spec.py`, §9's three REPORTED end crosses,
+owed once after the stop ([below](#the-three-end-crosses-9-reported)). Each module's docstring is the detail of
+record. **Neither changes a number, class or rule of the registration**: `guards_test.py`, `spec_test.py` and
+`cross_test.py` pin every restated value, line form and the CLI to the PREREG's text. Still NOT built as repo
+tools: the archive step (§16.12) and the slots step (both were done under the chain and Amendment 1); the window
+chain is the Training session's, outside the repo.
 
 ## What it is
 
@@ -150,7 +152,54 @@ Each adds a VOID or narrows a pass; none removes a check of §16.11.
   file: a VOID (a HOLD), never a wrong pass. A leg writes about 10 MB (X73's forks: 3.9 MB for 20M steps), far
   under the 64 MiB cap.
 
+## The three end crosses (§9, REPORTED)
+
+They decide nothing and carry no class. Three 3 × 3 matrices, **9 cells × 4,000 mirrored pairs** each, X70's
+protocol at X75's pin `15136b61` (both sides greedy, batches of 500 pairs, schedule seed 0, `--oracle-reveal-mode
+off`, purpose `ab`, label `x75_b1_dose`), read with X70's `rect_stat` run from X70's frozen rule file:
+
+| `--cross` | rows × columns | family (§15) / request (this tool's name) |
+|---|---|---|
+| `end_vs_l300` | the end files × the three archive parents' 300M finals | `x75_end_vs_l300_h2h` / `x75_end_vs_l300` |
+| `end_vs_nom` | the end files × the three `nom` files | `x75_end_vs_nom_h2h` / `x75_end_vs_nom` |
+| `l300_vs_nom` | the parents' 300M finals × the `nom` files | `x75_l300_vs_nom_h2h` / `x75_l300_vs_nom` |
+
+```bash
+python -m main.x75.cross drive --cross <kind> --pin-dir <checkout at 15136b61> --work-dir W --device cuda
+python -m main.x75.cross load-check --pin-dir <checkout at 15136b61> [--cross <kind> ...]
+python -m main.x75.cross plan --cross <kind> --work-dir W        # the two plan files only
+python -m main.x75.cross read --work-dir W                       # re-derive the report from the ledger, no game
+```
+
+**The nine files** are constants of `main.x75.spec`, each read only at its registered path under the archive and
+only at its registered sha256, with the record beside it re-checked (`finals.json`, or the parent copy's
+`SHA256SUMS`). A file that is gone or moved refuses the crosses that name it (exit 3); nothing is substituted.
+
+| group | files | pinned by |
+|---|---|---|
+| `end` | each fork's LAST archived leg-end final: `finals/L400` for lineages 5101 and 5110 (two legs), `finals/L350` for 5102 (`PRECISION-STOP` after one) | 350M: Amendment 1 item 3 and `slots_L1.json`. 400M: the chain's `finals.json`; Amendment 1 item 4 names the steps and the research ledger's entry of 2026-12-12 the first eight hex digits |
+| `l300` | `x75_b1_dose/parents/<parent>/final_model.zip` | §2.1's table |
+| `nom` | X72's round-4 archive copies | the read specs' `pinned` refs (§8.1) |
+
+**The load step** runs before a family is registered: the play tool's own loader at the pin, on the CPU, on the
+cross's six files (`main.x73.cross`'s step). A refusal is a HOLD (exit 5). §9's UNVERIFIED ("the play tool at this
+pin loads the `nom` files for an in-house cross") is answered there: each cross loads only its own files, so a
+`nom` refusal drops `end_vs_nom` and `l300_vs_nom` and `end_vs_l300` still plays.
+
+**The read** writes `report.json` (`"decides": "nothing"`: the matrix, `delta_hat_pp` = the rows' mean lead over the
+columns, `interval90_pp`, no class), `cells.json` and `read.json`; never an `h.json`. A cell that is missing, not
+`OK`, off 4,000 completed pairs, or whose rows carry a voided pair or an aborted game makes the cross
+`INCONCLUSIVE` (exit 6) with no statistic: the play tool at the pin writes no voided pair, so such a row is not
+read on its completed pairs (the conservative reading; §9 names no such row). A planned batch with no row is a HOLD
+(exit 5, the look not spent) that a re-run of `drive` plays; one look a work dir. The exit codes, the venue / pin /
+seed refusal (exit 7), `--accept-incomplete` and `--rehearsal-pairs` are [`x73_tools.md`](x73_tools.md)'s.
+
+The rows land in the eval ledger of record (the run archive's `_ledger`; `--ledger-root` moves it), as every
+registered cross's do. `drive` on `cuda` needs the caller's GPU lease.
+
 ## Verified by execution, and not
+
+The guard reader:
 
 - **Executed on CPU, read-only, on the box's real files (2026-12-08):** `standin` on the three banked X73
   unchanged forks with their chain records (`~/.claude/jobs/x35/x73/<seed>.launcher.log` and `.dryrun.txt`) and a
@@ -162,3 +211,18 @@ Each adds a VOID or narrows a pass; none removes a check of §16.11.
   step 2's command line, token for token.
 - **UNVERIFIED:** any guard on a REAL X75 leg (none exists: a false VOID is a HOLD, never a wrong read); a real
   interval or crash restart's rows as the chain writes them (the three stand-ins have no restart).
+
+The end crosses:
+
+- **Executed on the box's real files (2026-12-18):** `plan` and `load-check` on all three crosses at the pin
+  checkout (the nine files hash to their pins and load, the `nom` files too: §9's UNVERIFIED is answered, no cross
+  dropped); a 2-pairs-a-cell rehearsal of `end_vs_nom` on the card into a scratch ledger (two architectures in one
+  cross, 36 games, exit 0); then the three registered crosses on the card, `drive` exit 0 each, 72 rows and 72,000
+  games a cross, every cell at 4,000 completed pairs with no voided pair, under
+  `<archive>/x75_b1_dose_end_crosses/<kind>/`. A cross took 40 to 46 minutes of card, about 16 of them the cold
+  compile of the eval graphs with the CPU side at nice 19 on the agent cores.
+- **Tested on a synthetic archive and ledger** (`spec_test.py`, `cross_test.py`): every table against the PREREG's
+  text, `slots_L1.json`, the read specs and the research ledger; a file gone, moved or off its record; the three
+  plans; the report against X70's own `rect_stat`; each `INCONCLUSIVE` reason, hold and refusal; the driver's call
+  order and exit codes; a `nom` file the pin cannot load dropping the two `nom` crosses only.
+- **UNVERIFIED:** the `cpu` venue and `--accept-incomplete` on real files (neither was needed).
