@@ -1,4 +1,4 @@
-# `main.x77` — X77's tools: the round tools, the end crosses, the slots step, the probe
+# `main.x77` — X77's tools: the round tools, the end crosses, the slots step, the probe; and where the window chain is
 
 X77 (X76's three swap lineages carried up to EIGHT more rounds of +20M, 620M → 780M, as new fork runs, launched only
 under its §0's launch condition) is registered in
@@ -6,7 +6,8 @@ under its §0's launch condition) is registered in
 This page maps §15's row "the archive step, the look's cross, the floor's reader, the end crosses" (GO condition G6;
 **built 2026-12-18**) and, in its own section at the end, §15's row "the slots step" (§8.2; **built 2026-12-18**,
 needed only after the STOP) and "the probe at an eighth target" (§10; **built 2026-12-18**, needed only after the
-STOP). NOT on this page, each a separate build unit of §15: the window chain (§16) and the post-STOP driver. The launch condition
+STOP). The window chain (§16) is not this package's and not in the repository; its section, the last, says where
+it is and what its GO marker holds. NOT built: the post-STOP driver. The launch condition
 has no tool: it is the frozen rule file's own command.
 
 **One code, four registrations.** The tools are X72's (`src/main/x72/`, [`x72_tools.md`](x72_tools.md)) under a
@@ -345,3 +346,67 @@ target counts a message spells.
 - **UNVERIFIED:** the rule on a REAL committed X76 probe verdict (none exists; its real path and layout under the
   measurement directory are unknown, which is why the tool searches the whole directory); `card --dry-run` on a
   real X77 target; the read on real `end3` responders; anything on `cuda`.
+
+## The window chain (outside the repository)
+
+§15's row "the window chain" and §16's build spec (**built 2026-12-18**, staged before §0 allows a launch; G6). It is
+not this package's and is not committed, as X76's was not: three files in the box's archive dir, beside X76's banked
+chain, `~/gen3ai_archive/x77_window_chain.sh` (the chain), `x77_window_helper.py` (its classifiers: every one reads
+files and prints one verdict line) and `x77_window_fixtures.py` (the chain itself run end to end in sandboxes). It
+is X76's chain as it ran (24 launches, eight archives, four crosses, no HOLD) under X77's names, plus §16 step 1.
+Journal `~/.claude/jobs/x35/x77/`; lines `X77W: …` appended to `~/.claude/jobs/x35/status.txt`.
+
+```bash
+CUDA_VISIBLE_DEVICES="" bash ~/gen3ai_archive/x77_window_chain.sh --check   # CPU only, any time: PASS / FAIL / NOT-YET; writes only a scratch dir
+bash ~/gen3ai_archive/x77_window_chain.sh arm                               # the ONE verb: the Training session, nice 0, the card visible, the lease held
+```
+
+- **The GO marker `GO_X77` has five required keys** (X76's had two), one `key=value` a line; `note=` is optional:
+  `commit=<40 hex>`, `go_by=<who, YYYY-MM-DD>`, `x76_record=<repo path of X76's record of record>`,
+  `x76_record_sha256=<64 hex>`, `x76_probe_verdict=<repo path of X76's committed probe verdict file | NOT-READ>`.
+  Both paths are `.json` files under X76's measurement directory; a typed probe class, a path elsewhere, a short
+  sha256 or X76's two-key form is refused and nothing is run.
+- **G0 is the first thing every arm does** (`ARM 0`): the marker is read, the rule file is hashed equal to the
+  registration commit's own file (from git objects), the record (and the probe verdict file, when one is named)
+  must be a committed file of `main`'s HEAD unchanged in the working tree, and then
+  `x77_rule.py launch-condition <x76_record> <x76_probe_verdict> <x76_record_sha256>` must exit 0 AND print
+  `"launch": "LAUNCH-ALLOWED"`. Anything else is ONE `X77W: HOLD: launch condition <output>` line and exit 3, with no
+  other check run and nothing launched: `RETIRE` for exit 4, `WAIT` for exit 5, `REFUSED` for exit 3, `NOT-ALLOWED`
+  for an exit 0 whose output is not `LAUNCH-ALLOWED`, `UNREADABLE` for an output that is not one JSON object, `NOT
+  RUN` when the marker is missing or unusable (a FIRST arm waits up to seven days for the marker; a re-arm does
+  not). The line prints X76's label, its probe class and the standing candidate, never a number of X76's read. The
+  rule's output is kept as `g0.c<chain pid>.json` in the journal.
+- **§0's dated line is checked at ARM 2** (G0's second half, with G7): the PREREG at the GO's commit must be the
+  registered text with text APPENDED to §18 that carries a date, the marker's record path VERBATIM (the full
+  repo-relative path, not a relative link), its sha256 (all 64 lower-case hex digits) and X76's label `DOSE-PAYS`
+  (free text otherwise: backticks, several lines); dated `### Amendment n (YYYY-MM-DD …)` headings may follow. The
+  registered text unchanged, a changed body, a changed registered §18 text, a dated line of another record or
+  sha256, or any appended line that begins `RETIRED <date>` (a retired registration is never launched) is a HOLD.
+  So the order is: commit X76's record, run the launch condition by hand, append the dated line, land it, then
+  write the marker naming that commit.
+- **The launch condition is run once an arm, as registered, not before each launch**: one arm can run for days, so a
+  marker or a record that changes mid-window is seen at the next arm. **A re-arm whose launch condition no longer
+  holds launches nothing and signals nothing**: a launch or a cross driver of this chain that is still alive goes
+  on unwatched (no banner check, no floor mark; the marks are read late, disclosed, at the next successful arm), and
+  the HOLD line names it. Treat a launch-condition HOLD beside a live launch as urgent.
+- Everything else is X76's chain: ARM 1 (X76's end line, nothing live, an empty card), ARM 3 to 8 (the frozen rule,
+  the parents, the play checkout and pin tag, the tools, the lease, the core split), then per launch the argv gate,
+  the dry run with the card, G4, the child starts and the banner, the load gates, the floor's marks, §11's VOID list,
+  the archive after every round, the cross and `decide-round` after every second round, `BANKED KAKUNA CELLS MAY
+  START` once, the end line at the stop decision. One change of X76's code beside G0: the check that a new launch's
+  pid is its launcher reads the pid's argv once, where X76's read it twice and could call a launcher that had just
+  exited "not this launch's launcher".
+
+**Verified by execution, and not.** `--check` on `main` (2026-12-18, the files at sha256 `86b31c20857c8be0…` / `00a6eecd9da8ea91…` / `e2e2b72f277a5879…`): 209 PASS, 0 FAIL, 7 NOT-YET; the fixtures alone 323 PASS. An independent review of the three files against §16 found no path to a launch, a card dry run, a cross or a signal that does not pass a `LAUNCH-ALLOWED` of the same arm; its seven minor findings are folded in (fourteen mutations of the launch condition's handling each fail the fixtures). It covers the
+static guards (one launch site, one signal site, G0 first, no write outside the journal), the helper's self-tests
+under X77's, X76's and X74's names, every constant against the frozen rule and the PREREG's text, the real rule's
+`launch-condition` command line on a record that does not exist (exit 3) and without a sha256 (exit 2), ARM 0's
+file checks and ARM 2 on a scratch git repository with a stand-in record, the three round-1 dry runs from an agent
+shell (exit 3 at the hidden card and nice 19 only), the gates on X76's and X74's real launch records, and the
+fixtures (the launch condition at each of its outputs, a record whose sha256 is not the marker's, an exit 0 that is
+not `LAUNCH-ALLOWED`, a missing marker, a re-arm beside a live launch or cross driver, a dry run with another role, the clean path to the cap, `FLAT` at rounds 4 and 2, `LOSS` at 6, the floor in
+rounds 3 and 5, every VOID, G4, the pause marker, a gate FATAL, every crash point), on sandbox status files built
+from the real interleaved lines of the earlier window chains. **UNVERIFIED:** the launch condition on X76's real
+record and probe verdict file (they did not exist; `--check` never looks for them); ARM 0 and ARM 2 on a real GO
+marker; anything on the card (the dry run from a nice-0 shell, a launch, the banner, the floor on live rows, a
+cross); a real crash resume.
