@@ -1577,17 +1577,15 @@ def plan_thin_run(run_dir: str, protected: "set[str]", *, step: int = THIN_NODE_
                     .get("fork_step") or 0)
     nodes, missing = thin_nodes(steps, fork_step, step=step, basis=basis)
     node_of = {s: m for m, s in nodes.items()}
-    pin = None
-    try:
-        with open(os.path.join(run_dir, "latest.txt")) as fh:
-            pin = checkpoint_step(os.path.basename(fh.read().strip()))
-    except OSError:
-        pass
+    pin_name = per_run.latest_pin_name(run_dir)
+    pin = checkpoint_step(pin_name) if pin_name else None
     keep: dict[str, str] = {}
     delete: list[str] = []
     for n in names:
         s = checkpoint_step(n)
-        if n not in zips:                       # sidecars, unrecognised names: never candidates
+        if per_run.weight_sidecar_zip(n):       # magnet sidecars: planned below, with their zips
+            continue
+        if n not in zips:                       # .json sidecars, unrecognised names: never candidates
             keep[n] = THIN_KEEP_SIDECAR if _is_checkpoint_sidecar(n) else "unrecognised name — kept"
             continue
         why = []
@@ -1605,11 +1603,13 @@ def plan_thin_run(run_dir: str, protected: "set[str]", *, step: int = THIN_NODE_
             keep[n] = ", ".join(why)
         else:
             delete.append(n)
+    side_keep, side_delete = per_run.plan_weight_sidecars(names, delete, pin_name)
+    keep.update(side_keep)
     return {"run": os.path.basename(run_dir.rstrip(os.sep)), "run_dir": run_dir,
             "fork_step": fork_step, "basis": basis, "node_step": step,
-            "keep": keep, "delete": delete, "missing_nodes": missing,
+            "keep": keep, "delete": delete, "delete_sidecars": side_delete, "missing_nodes": missing,
             "named_scan_ok": named is not None, "named_protected": named or {},
-            "bytes_delete": sum(os.path.getsize(os.path.join(ck_dir, n)) for n in delete)}
+            "bytes_delete": sum(os.path.getsize(os.path.join(ck_dir, n)) for n in delete + side_delete)}
 
 
 def _kept_hashes(run_dir: str, plan: dict) -> "dict[str, str]":
@@ -1637,7 +1637,7 @@ def _assert_named_kept(plan: dict) -> None:
 
 
 def apply_thin_run(plan: dict, log_dir: str) -> dict:
-    """Delete the plan's zips (and, with ``--drop-snapshots``, its pool), sha-checking every kept file before and after;
+    """Delete the plan's zips with their magnet sidecars (and, with ``--drop-snapshots``, its pool), sha-checking every kept file before and after;
     log to ``log_dir``. ``bytes_freed`` is by allocation (``per_run.allocated_freed``), measured before the delete."""
     run_dir = plan["run_dir"]
     _assert_not_held(run_dir)
@@ -1649,7 +1649,15 @@ def apply_thin_run(plan: dict, log_dir: str) -> dict:
             raise UnsafeDeletion(f"{p} is a symlink — refused")
         if not p.endswith(".zip"):
             raise UnsafeDeletion(f"{p} is not a checkpoint zip")
-    _assert_safe(run_dir, paths)
+    side_names = list(plan.get("delete_sidecars") or ())
+    side_paths = [os.path.join(ck_dir, n) for n in side_names]
+    for n, p in zip(side_names, side_paths):
+        if os.path.islink(p):
+            raise UnsafeDeletion(f"{p} is a symlink — refused")
+        why = per_run.weight_sidecar_refusal(run_dir, n, plan["delete"])
+        if why:
+            raise UnsafeDeletion(f"{plan['run']}: {why} — refused")
+    _assert_safe(run_dir, paths + side_paths)
     snap = plan.get("snapshots") or {}
     drop_pool = snap.get("action") == "delete"
     pool_dir = os.path.join(run_dir, tiers.SNAPSHOT_DIR)
@@ -1659,20 +1667,23 @@ def apply_thin_run(plan: dict, log_dir: str) -> dict:
         keep_rel = [os.path.join("checkpoints", n) for n in plan["keep"]]
         tiers.assert_safe_tiered(run_dir, [tiers.SNAPSHOT_DIR], keep_rel)
     pool_files = [os.path.join(d, f) for d, _s, fs in os.walk(pool_dir) for f in fs] if drop_pool else []
-    acct = per_run.allocated_freed(paths + pool_files)
+    acct = per_run.allocated_freed(paths + side_paths + pool_files)
     before = _kept_hashes(run_dir, plan)
     removed = []
     for p in paths:
         os.remove(p)
         removed.append(os.path.basename(p))
+    for p in side_paths:
+        os.remove(p)
     if drop_pool:
         shutil.rmtree(pool_dir)
     after = _kept_hashes(run_dir, plan)
     bad = sorted(k for k in before if after.get(k) != before[k])
-    leftovers = [n for n in plan["delete"] if os.path.exists(os.path.join(ck_dir, n))]
+    leftovers = [n for n in plan["delete"] + side_names if os.path.exists(os.path.join(ck_dir, n))]
     if drop_pool and os.path.exists(pool_dir):
         leftovers.append(tiers.SNAPSHOT_DIR)
-    result = {"run": plan["run"], "removed": removed, "snapshots_dropped": len(pool_files),
+    result = {"run": plan["run"], "removed": removed, "removed_sidecars": side_names,
+              "snapshots_dropped": len(pool_files),
               "bytes_freed": acct["freed"], "bytes_apparent": acct["apparent"],
               "n_kept_hashed": len(before), "sha_mismatch": bad, "leftovers": leftovers,
               "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "sha256_kept": before,
@@ -1703,8 +1714,10 @@ def build_thin_plan(run_dir: str, models_dir: str, repo_root: str, protected: "s
     if drop_snapshots:
         plan["snapshots"] = per_run.plan_run_snapshots(run_dir, graph, scan)
     files = [os.path.join(run_dir, "checkpoints", n) for n in plan["delete"]]
-    plan["alloc"] = per_run.allocated_freed(files + (plan.get("snapshots") or {}).get("files", []))
+    sides = [os.path.join(run_dir, "checkpoints", n) for n in plan["delete_sidecars"]]
+    plan["alloc"] = per_run.allocated_freed(files + sides + (plan.get("snapshots") or {}).get("files", []))
     plan["alloc_zips"] = per_run.allocated_freed(files)
+    plan["alloc_sidecars"] = per_run.allocated_freed(sides)
     return plan
 
 
@@ -1732,6 +1745,10 @@ def _print_thin_plan(plan: dict, ref_files: "list[str]", n_protected: int) -> No
     z = plan["alloc_zips"]
     print(f"zips to DELETE          {len(plan['delete'])}   ({z['apparent'] / gib:.2f} GiB by name, "
           f"{z['freed'] / gib:.2f} GiB freed by allocation)")
+    sd, sz = plan["delete_sidecars"], plan["alloc_sidecars"]
+    orphans = [n for n in sd if per_run.weight_sidecar_zip(n) not in plan["delete"]]
+    print(f"magnet sidecars DELETE  {len(sd)}   ({len(sd) - len(orphans)} with their zip, {len(orphans)} orphans of "
+          f"an earlier pass; {sz['apparent'] / gib:.2f} GiB by name, {sz['freed'] / gib:.2f} GiB freed by allocation)")
     snap = plan.get("snapshots")
     if snap is None:
         print("snapshots/              untouched (--drop-snapshots to apply the pool rule)")
@@ -1777,7 +1794,8 @@ def thin_main(args: "argparse.Namespace", models_dir: str) -> int:
         print("NOTHING WAS DELETED — dry run. Add --apply to delete.")
         return 0
     res = apply_thin_run(plan, args.log_dir)
-    print(f"APPLIED: {len(res['removed'])} zips removed, {res['snapshots_dropped']} snapshot-pool files removed, "
+    print(f"APPLIED: {len(res['removed'])} zips removed, {len(res['removed_sidecars'])} magnet sidecars removed, "
+          f"{res['snapshots_dropped']} snapshot-pool files removed, "
           f"{res['bytes_freed'] / 2**30:.2f} GiB freed by allocation; "
           f"{res['n_kept_hashed']} kept files sha-checked before and after; log {res['log']}")
     if res["sha_mismatch"] or res["leftovers"]:

@@ -134,7 +134,8 @@ the slot iff the learner holds a magnet):
 
 A sidecar is also refused when it was set after the checkpoint's own step, when its keys are not this policy's, or
 when it cannot be read. **Snapshots and `best_model` files carry no sidecar** (they are not written by the commit
-protocol), so a fork from one seeds a new magnet.
+protocol), so a fork from one seeds a new magnet. The per-run thinning deletes a checkpoint's sidecar with its zip
+(`python -m main.ops.archive_grooming.dryrun --thin-run`, `designs/research_state/models_retention_policy.md`).
 
 Both flags are recorded in `model_config.json` (config v170: `magnet_kl_coef`, `magnet_refresh_steps`) and inherited
 on a flagless resume or fork; a typed value wins.

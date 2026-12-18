@@ -1,5 +1,6 @@
 """The per-run thin's pieces that are not the F22 checkpoint rule: the model graph it protects, the snapshot-pool drop
-(``--thin-run RUN --drop-snapshots``) and the hardlink-aware byte accounting.
+(``--thin-run RUN --drop-snapshots``), the hardlink-aware byte accounting, and the per-checkpoint magnet sidecars
+(``checkpoint_N_steps.magnet.pt``: weights, so they go with their zip — :func:`plan_weight_sidecars`).
 
 **The snapshot drop is the tiered planner's rule, per run** (``tiers.snapshots_verdict`` + ``tiers.plan_snapshots``,
 ``models_retention_policy.md`` §5): the pool goes WHOLE unless some run forks this one (a fork auto-seeds its parent's
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Iterable
 
 from main.ops.archive_grooming import named_refs, tiers
@@ -96,3 +98,63 @@ def allocated_freed(paths: Iterable[str]) -> dict:
             still += st.st_blocks * 512
     return {"apparent": apparent, "freed": freed, "n_files": n, "n_inodes_still_linked": n_still,
             "bytes_still_linked": still}
+
+
+# ------------------------------------------------- per-checkpoint weight sidecars ----
+
+#: ``agents.training.magnet.SIDECAR_SUFFIX``, spelled here because importing it loads torch (a test holds them equal).
+MAGNET_SIDECAR_SUFFIX = ".magnet.pt"
+_WEIGHT_SIDECAR_RE = re.compile(r"^(checkpoint_\d+_steps)" + re.escape(MAGNET_SIDECAR_SUFFIX) + "$")
+KEEP_WITH_ZIP = "magnet sidecar of a kept checkpoint"
+KEEP_LATEST_SIDECAR = "magnet sidecar of the latest.txt pin"
+
+
+def weight_sidecar_zip(name: str) -> "str | None":
+    """The checkpoint zip a ``checkpoint_N_steps.magnet.pt`` belongs to (a resume of that zip, and nothing else, reads
+    it: ``agents.training.magnet.sidecar_path``), or ``None`` for any other name."""
+    m = _WEIGHT_SIDECAR_RE.match(name)
+    return f"{m.group(1)}.zip" if m else None
+
+
+def latest_pin_name(run_dir: str) -> "str | None":
+    """The bare filename ``latest.txt`` names (``None`` when there is no ``latest.txt``)."""
+    try:
+        with open(os.path.join(run_dir, "latest.txt")) as fh:
+            return os.path.basename(fh.read().strip()) or None
+    except OSError:
+        return None
+
+
+def plan_weight_sidecars(names: Iterable[str], zip_delete: Iterable[str],
+                         pin: "str | None") -> "tuple[dict[str, str], list[str]]":
+    """``(keep: name -> reason, delete)`` for the magnet sidecars among ``names`` (the ``checkpoints/`` listing).
+
+    A sidecar goes exactly when its zip goes: with a zip this plan deletes, or as an ORPHAN whose zip an earlier pass
+    removed. It stays while its zip stays, and the sidecar of the checkpoint ``latest.txt`` names always stays."""
+    present, doomed = set(names), set(zip_delete)
+    keep: "dict[str, str]" = {}
+    delete: "list[str]" = []
+    for n in sorted(present):
+        z = weight_sidecar_zip(n)
+        if z is None:
+            continue
+        if z == pin:
+            keep[n] = KEEP_LATEST_SIDECAR
+        elif z in present and z not in doomed:
+            keep[n] = KEEP_WITH_ZIP
+        else:
+            delete.append(n)
+    return keep, delete
+
+
+def weight_sidecar_refusal(run_dir: str, name: str, zip_delete: Iterable[str]) -> "str | None":
+    """The EXECUTION-TIME re-check, on the disk as it is now: why ``checkpoints/<name>`` may not be deleted as a
+    sidecar, or ``None``."""
+    z = weight_sidecar_zip(name)
+    if z is None:
+        return f"{name} is not a per-checkpoint magnet sidecar"
+    if z == latest_pin_name(run_dir):
+        return f"{name} is the sidecar of the checkpoint latest.txt names"
+    if z not in set(zip_delete) and os.path.lexists(os.path.join(run_dir, "checkpoints", z)):
+        return f"{name}: its checkpoint {z} exists and is kept"
+    return None

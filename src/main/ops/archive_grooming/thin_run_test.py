@@ -318,3 +318,125 @@ def test_a_replan_after_a_thinning_deletes_nothing_more(tmp_path):
     again = plan(run)
     assert again["delete"] == [] and again["missing_nodes"] == []
     assert [s // 1_000_000 for s in zips(run)] == [390, 400, 410]
+
+
+# ------------------------------------------- magnet sidecars (weights) ----
+
+
+def add_magnets(run: str, steps: "list[int] | None" = None) -> "list[str]":
+    """A ``checkpoint_N_steps.magnet.pt`` per step (default: per zip on disk) and the run-root final's."""
+    names = [f"checkpoint_{s}_steps.magnet.pt" for s in (steps if steps is not None else zips(run))]
+    for n in names:
+        _w(os.path.join(run, "checkpoints", n), f"m{n}".encode())
+    _w(os.path.join(run, "final_model.magnet.pt"), b"final magnet")
+    return names
+
+
+def magnets(run: str) -> "list[str]":
+    return sorted(n for n in os.listdir(os.path.join(run, "checkpoints")) if n.endswith(".magnet.pt"))
+
+
+def _sidecar_of(zip_name: str) -> str:
+    return zip_name[:-len(".zip")] + ".magnet.pt"
+
+
+def test_the_sidecar_suffix_is_the_trainers():
+    from agents.training import magnet
+    from main.ops.archive_grooming import per_run
+    assert per_run.MAGNET_SIDECAR_SUFFIX == magnet.SIDECAR_SUFFIX
+    assert magnet.sidecar_path("checkpoints/checkpoint_7_steps.zip") == "checkpoints/checkpoint_7_steps.magnet.pt"
+    assert per_run.weight_sidecar_zip("checkpoint_7_steps.magnet.pt") == "checkpoint_7_steps.zip"
+    assert per_run.weight_sidecar_zip("checkpoint_7_steps.json") is None
+    assert per_run.weight_sidecar_zip("final_model.magnet.pt") is None
+
+
+def test_a_magnet_sidecar_goes_with_its_zip_and_stays_with_a_kept_zip(tmp_path):
+    run = make_fork(str(tmp_path))
+    add_magnets(run)
+    before = tree(run)
+    p = plan(run)
+    assert sorted(p["delete_sidecars"]) == sorted(_sidecar_of(z) for z in p["delete"]) and len(p["delete"]) == 27
+    kept_zips = [n for n in p["keep"] if n.endswith(".zip")]
+    assert len(kept_zips) == 3 and all(p["keep"][_sidecar_of(z)] for z in kept_zips)
+    res = ag.apply_thin_run(p, str(tmp_path / "log"))
+    assert sorted(res["removed_sidecars"]) == sorted(p["delete_sidecars"])
+    assert res["sha_mismatch"] == [] and res["leftovers"] == []
+    after = tree(run)
+    assert set(before) - set(after) == {os.path.join("checkpoints", n) for n in p["delete"] + p["delete_sidecars"]}
+    assert all(after[k] == before[k] for k in after)          # the final's sidecar and every .json included
+    assert magnets(run) == sorted(_sidecar_of(z) for z in kept_zips)
+
+
+def test_an_orphan_sidecar_left_by_an_earlier_pass_is_removed(tmp_path):
+    run = make_fork(str(tmp_path))
+    all_steps = zips(run)
+    ag.apply_thin_run(plan(run), str(tmp_path / "log"))        # the earlier pass: 27 zips gone
+    add_magnets(run, all_steps)                                # ...and their sidecars left behind
+    before = tree(run)
+    p = plan(run)
+    assert p["delete"] == []
+    assert sorted(p["delete_sidecars"]) == [f"checkpoint_{s}_steps.magnet.pt"
+                                            for s in all_steps if s not in zips(run)]
+    assert len(p["delete_sidecars"]) == 27
+    ag.apply_thin_run(p, str(tmp_path / "log"))
+    after = tree(run)
+    assert set(before) - set(after) == {os.path.join("checkpoints", n) for n in p["delete_sidecars"]}
+    assert all(after[k] == before[k] for k in after)
+    assert magnets(run) == [f"checkpoint_{s}_steps.magnet.pt" for s in zips(run)]
+    again = plan(run)
+    assert again["delete"] == [] and again["delete_sidecars"] == []
+
+
+def test_the_sidecar_of_the_latest_txt_checkpoint_is_kept_even_without_its_zip(tmp_path):
+    run = make_fork(str(tmp_path))
+    names = add_magnets(run)
+    pin = sorted(n for n in os.listdir(os.path.join(run, "checkpoints")) if n.endswith(".zip"))[4]
+    _w(os.path.join(run, "latest.txt"), f"checkpoints/{pin}\n".encode())
+    p = plan(run)
+    assert "latest.txt pin" in p["keep"][pin] and "latest.txt" in p["keep"][_sidecar_of(pin)]
+    os.remove(os.path.join(run, "checkpoints", pin))           # the pin's zip is gone: its sidecar still stays
+    p = plan(run)
+    assert _sidecar_of(pin) not in p["delete_sidecars"] and "latest.txt" in p["keep"][_sidecar_of(pin)]
+    ag.apply_thin_run(p, str(tmp_path / "log"))
+    assert _sidecar_of(pin) in magnets(run) and len(magnets(run)) < len(names)
+
+
+def test_apply_refuses_a_sidecar_whose_zip_is_kept_the_pins_and_any_other_name(tmp_path):
+    run = make_fork(str(tmp_path))
+    add_magnets(run)
+    _w(os.path.join(run, "latest.txt"), b"checkpoints/gone.zip")
+    base = plan(run)
+    kept_zip = next(n for n in base["keep"] if n.endswith(".zip"))
+    before = tree(run)
+    for bad, msg in (([_sidecar_of(kept_zip)], "exists and is kept"),
+                     ([kept_zip.replace(".zip", ".json")], "not a per-checkpoint magnet sidecar"),
+                     ([kept_zip], "not a per-checkpoint magnet sidecar")):
+        with pytest.raises(ag.UnsafeDeletion, match=msg):
+            ag.apply_thin_run(dict(base, delete_sidecars=bad), str(tmp_path / "log"))
+    orphan_pin = base["delete"][0]
+    _w(os.path.join(run, "latest.txt"), f"checkpoints/{orphan_pin}".encode())
+    before = tree(run)
+    with pytest.raises(ag.UnsafeDeletion, match="latest.txt names"):  # a stale plan: the pin moved after planning
+        ag.apply_thin_run(base, str(tmp_path / "log"))
+    assert tree(run) == before
+    victim = os.path.join(run, "checkpoints", base["delete_sidecars"][1])
+    os.remove(victim)
+    os.symlink(os.path.join(run, "final_model.zip"), victim)
+    _w(os.path.join(run, "latest.txt"), b"final_model.zip")
+    with pytest.raises(ag.UnsafeDeletion, match="symlink"):
+        ag.apply_thin_run(base, str(tmp_path / "log"))
+
+
+def test_the_cli_reports_and_removes_orphan_sidecars(tmp_path, capsys):
+    run = make_fork(str(tmp_path))
+    all_steps = zips(run)
+    assert _cli(tmp_path, "--apply") == 0
+    add_magnets(run, all_steps)
+    capsys.readouterr()
+    assert _cli(tmp_path) == 0
+    out = capsys.readouterr().out
+    assert "magnet sidecars DELETE  27   (0 with their zip, 27 orphans" in out and "zips to DELETE          0 " in out
+    assert len(magnets(run)) == 30
+    assert _cli(tmp_path, "--apply") == 0
+    assert "0 zips removed, 27 magnet sidecars removed" in capsys.readouterr().out
+    assert len(magnets(run)) == 3
