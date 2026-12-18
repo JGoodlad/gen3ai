@@ -891,4 +891,32 @@ within-arm spreads as measured (0.62 to 1.42 pp) and no longer calls 0 to 0.5 pp
 and `selection_bias.log` disclose that the in-house looks select the read's files; and the smaller ones (the
 bar's arithmetic, the fp32 wording, §12's sentence, the responders' disk, undefined codes). The review re-derived
 `per_80m`, walked every (round, outcome, floor) of §6.3, re-hashed the nine files and checked every table against
-its log. No amendment yet.
+its log. One amendment, below.
+
+### Amendment 1 (2026-12-18): the read round and the slots (§8.2's one planned amendment)
+
+**Written after the window chain's end line** (`X76W: X76 WINDOW COMPLETE`, 2026-12-18 02:38 PST; the chain, pid
+1392088, has exited), so no chain checks this directory any more. **What was known when it was written:** the four
+in-house looks (rounds 2, 4, 6, 8: all `GAIN`, D +2.141, +2.099, +2.062, +1.828 pp; ledger) and so the stop record
+below. **What was NOT read:** no win field of the Kakuna state `/home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state`
+(the six `lo` files are played and counted, 1,080 of 1,080 units, none exhausted, known from `status` alone; no
+`assemble`, `record` or `decide` has run), and neither the end crosses of §9 nor the probe of §10 had been read.
+The spec `read_spec_kakuna.json` is not edited. **This amendment changes nothing else.**
+
+After the chain's end the three run dirs `models/rb_x76_swapdose_s738{1,2,3}` were thinned by the 10M-bucket rule
+(§13 (1); `~/gen3ai_archive/retention_thin/thin_rb_x76_swapdose_s738*_20261218T02*.json`); the slots are copied from
+the archive copies, never from the run dirs. The stop record `decide_r8.json` has sha256
+`c1b6a92a5c79fe8b59705e34de4064be4573cd7d0a975c688dd69fd533c785fa`.
+
+**Arm label `NOT-AT-PLATEAU-AT-CAP`; read round K = 8.** The chain's stop record `/home/goodlad/.claude/jobs/x35/x76/decide_r8.json` (round 8): `next.action` `STOP`, `next.arm_label` `NOT-AT-PLATEAU-AT-CAP`, `next.read_round` 8. The six archive copies of rounds 7 and 8 verify (every file against its `finals.json`, then the record check: what `python -m main.x76.finals verify --round 7` and `--round 8` run). The `final_model.zip` column is committed beside this file as [`slots_K8.json`](slots_K8.json):
+
+| slot | round | archive copy | recorded step | `final_model.zip` sha256 | its `finals.json` sha256 |
+|---|---|---|---|---|---|
+| `prev_s7381` | 7 | `/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7381/final_model.zip` | 600,028,623 | `5ade52028f19acc7e7f9a53580edcf577fdb586aafaafcfd23c4d1c09fa2b3de` | `345bef7d3efe60b98c15d4ed5ab3318cc65da7aaf85ccc97104b90d39d6c611d` |
+| `prev_s7382` | 7 | `/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7382/final_model.zip` | 600,000,312 | `59e5d78473f2939edde4ea2962b98b7af04819e42abd38fcd8976293bf5c3cca` | `7c5e55a281a749793e113a43b27c3089e63fb8b0a3bfc03c6441ca921fa8a015` |
+| `prev_s7383` | 7 | `/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7383/final_model.zip` | 600,000,916 | `83738be794ad4157b3f81bf8d7133bd11cea36d8e9727a3259241f8c99727423` | `66973ced640f0a6caa703d043f610f2903822698e74f47c394f867d09100ef8c` |
+| `end_s7381` | 8 | `/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7381/final_model.zip` | 620,089,588 | `4b4d724b3468d7e6c0b5f38a68edab7f3be5163579c9d93841918a6d247026e2` | `6e4ea71ea55326d9a80d37093cdf10020035ee879c7ffe1aadabd4030ab9fa75` |
+| `end_s7382` | 8 | `/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7382/final_model.zip` | 620,061,733 | `606011f5af386b60251e1c98ce3243456885ecedc3ef6aafcebfa6ee871aef61` | `17384e54d4b3499df6f9e56976e3d5ea8f9f8879d756117a308d2f0ef09c33d4` |
+| `end_s7383` | 8 | `/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7383/final_model.zip` | 620,062,342 | `8b27c5ba2a9aa46539e48d526d389263e4694ed686196612bbc95c48eba57261` | `49d4136d73f63dbaa510d26db1bf150d48229ad529d96c48fe27a0cb20732bd8` |
+
+**The slots.** Each `/home/goodlad/gen3ai_archive/x76_swap_dose/kakuna_slots/<slot>/` received `final_model.zip`, `model_config.json`, `metadata.json` from its archive copy; every one of the 18 files hashes equal to its entry in that copy's `finals.json`. The marker line `X76 KAKUNA SLOTS VERIFIED round=8 amendment=<this commit>` is written to `/home/goodlad/gen3ai_archive/x76_swap_dose/kakuna_slots/SLOTS_VERIFIED` by `python -m main.x76.slots mark --decision /home/goodlad/.claude/jobs/x35/x76/decide_r8.json --amendment <this commit>`, only after this commit is on main.
