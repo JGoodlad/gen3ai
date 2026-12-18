@@ -1,0 +1,406 @@
+{
+ "self_check": "OK",
+ "problems": [],
+ "x76_frozen_rule_matrices_compared": 20,
+ "x76_frozen_rule_sha256": "5870b3cc494178813c2f6be5ccd19071fbe1661c31aee3400c81dd6d03bff009",
+ "x76_banked_looks": {
+  "round 2": [
+   "GAIN",
+   2.141,
+   1.834,
+   2.447
+  ],
+  "round 4": [
+   "GAIN",
+   2.099,
+   1.793,
+   2.406
+  ],
+  "round 6": [
+   "GAIN",
+   2.062,
+   1.755,
+   2.368
+  ],
+  "round 8": [
+   "GAIN",
+   1.828,
+   1.522,
+   2.135
+  ]
+ },
+ "x76_stop_record": {
+  "action": "STOP",
+  "arm_label": "NOT-AT-PLATEAU-AT-CAP",
+  "read_round": 8,
+  "kakuna_read": true,
+  "kakuna_cells_may_start": true
+ },
+ "deciding_half_width_pp": 0.306500376908381,
+ "floor_nats": 0.24188438802957535,
+ "targets": {
+  "round 0": 620000170,
+  "round 1": 640000170,
+  "round 2": 660000170,
+  "round 3": 680000170,
+  "round 4": 700000170,
+  "round 5": 720000170,
+  "round 6": 740000170,
+  "round 7": 760000170,
+  "round 8": 780000170
+ },
+ "dose_steps": {
+  "read round 4": 80000000,
+  "read round 5": 100000000,
+  "read round 6": 120000000,
+  "read round 7": 140000000,
+  "read round 8": 160000000
+ },
+ "late_U": {
+  "arms": {
+   "lo1": -1,
+   "lo2": -1,
+   "hi1": 1,
+   "hi2": 1
+  },
+  "pp_per_80M_per_rule_unit": {
+   "read round 4": 0.5,
+   "read round 5": 0.4,
+   "read round 6": 0.3333333333333333,
+   "read round 7": 0.2857142857142857,
+   "read round 8": 0.25
+  }
+ },
+ "bar_pp_per_80M": 1.25,
+ "verdict_cases": {
+  "POSITIVE at K 8, step spans, probe passes": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE at K 5, step positive, probe LESS": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE at K 4, probe UNRESOLVED": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE whose upper end is under the bar": [
+   "DOSE-PAYS",
+   "SUPERSEDE",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, step NEGATIVE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe MORE-EXPLOITABLE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe not read": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "POSITIVE, probe INCONCLUSIVE": [
+   "DOSE-PAYS",
+   "KEEP",
+   "MAY-REGISTER"
+  ],
+  "SPANS at K 8, upper end 1.0 pp per 80M": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "SPANS at K 8, upper end 1.5 pp per 80M": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "SPANS at K 4, upper end 1.2 pp per 80M": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "SPANS at K 4, upper end 1.3 pp per 80M": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "rule 8, upper end exactly the bar": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "rule 8, upper end 0.004 pp per 80M under the bar": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "upper end 0.006 pp per 80M under the bar": [
+   "DOSE-BELOW-BAR",
+   "KEEP",
+   "CLOSED"
+  ],
+  "AT-BOUNDARY lower end (SPANS at +0.004)": [
+   "DOSE-UNRESOLVED",
+   "KEEP",
+   "NOT-WITHOUT-A-SHARPER-METER"
+  ],
+  "NEGATIVE": [
+   "DOSE-HURTS",
+   "KEEP",
+   "CLOSED"
+  ]
+ },
+ "record_verdict_cases": {
+  "K 8, +1.5 pp per 80M [0.5, 2.5]: PAYS, SUPERSEDE": [
+   "DOSE-PAYS",
+   "SUPERSEDE"
+  ],
+  "K 8, PAYS, the probe MORE-EXPLOITABLE: KEEP": [
+   "DOSE-PAYS",
+   "KEEP"
+  ],
+  "K 8, PAYS, the probe INCONCLUSIVE: KEEP": [
+   "DOSE-PAYS",
+   "KEEP"
+  ],
+  "K 8, PAYS, the probe not read: KEEP": [
+   "DOSE-PAYS",
+   "KEEP"
+  ],
+  "K 8, upper end 1.5 pp per 80M (6 rule units): UNRESOLVED": [
+   "DOSE-UNRESOLVED",
+   "KEEP"
+  ],
+  "K 8, upper end 1.0 pp per 80M (4 rule units): BELOW-BAR": [
+   "DOSE-BELOW-BAR",
+   "KEEP"
+  ],
+  "the same numbers at K 4 (4 rule units = 2 pp per 80M): UNRESOLVED": [
+   "DOSE-UNRESOLVED",
+   "KEEP"
+  ],
+  "K 6, PAYS but step_U NEGATIVE": [
+   "DOSE-PAYS",
+   "KEEP"
+  ],
+  "K 5 (an ENT-FLOOR stop in round 6), PAYS": [
+   "DOSE-PAYS",
+   "SUPERSEDE"
+  ]
+ },
+ "refused_records": [
+  "X74's banked probe verdict",
+  "X74's banked record",
+  "X76's probe verdict",
+  "X76's read",
+  "X76's slots file",
+  "X76's spec",
+  "a CLASSIFIED record whose late_U has no interval end",
+  "a VOID record",
+  "a probe class typed instead of the verdict file",
+  "a probe verdict of another final (lineage 7392's)",
+  "a probe verdict of another round",
+  "a probe verdict of the round before (the prev file)",
+  "a probe verdict whose class is NOT-READ",
+  "a probe verdict with no class of end3",
+  "a read round that is not an integer",
+  "a record of a reduced read",
+  "a record that is not an object",
+  "a record with an inconclusive cell",
+  "a record with no completeness block",
+  "a rehearsal's probe verdict",
+  "a slot file the amendment does not pin",
+  "a slot file with no recorded step",
+  "a slots file missing a label",
+  "a slots file that names read round 4 for round-7 and round-8 files",
+  "a slots file that names read round 8 for round-3 and round-4 files",
+  "a slots file with another sha256",
+  "another rule",
+  "coefficients that are not the registered ones",
+  "no slots file",
+  "read round 3 in the slots file",
+  "read round 9 in the slots file",
+  "slot files at X76's steps (600M, 620M)",
+  "the prev and end files swapped"
+ ],
+ "launch_condition_cases": {
+  "DOSE-PAYS, probe NOT-MORE-BY-BAR": [
+   "LAUNCH-ALLOWED",
+   "DOSE-PAYS",
+   "X76's round-8 finals (620M)"
+  ],
+  "DOSE-PAYS, probe LESS-EXPLOITABLE": [
+   "LAUNCH-ALLOWED",
+   "DOSE-PAYS",
+   "X76's round-8 finals (620M)"
+  ],
+  "DOSE-PAYS, probe UNRESOLVED": [
+   "LAUNCH-ALLOWED",
+   "DOSE-PAYS",
+   "X76's round-8 finals (620M)"
+  ],
+  "DOSE-PAYS, probe MORE-EXPLOITABLE": [
+   "LAUNCH-ALLOWED",
+   "DOSE-PAYS",
+   "X74's round-4 finals (460M)"
+  ],
+  "DOSE-PAYS, probe INCONCLUSIVE": [
+   "LAUNCH-ALLOWED",
+   "DOSE-PAYS",
+   "X74's round-4 finals (460M)"
+  ],
+  "DOSE-PAYS, probe NOT-READ": [
+   "LAUNCH-ALLOWED",
+   "DOSE-PAYS",
+   "X74's round-4 finals (460M)"
+  ],
+  "DOSE-PAYS, step_U NEGATIVE": [
+   "LAUNCH-ALLOWED",
+   "DOSE-PAYS",
+   "X74's round-4 finals (460M)"
+  ],
+  "DOSE-PAYS with an upper end under the bar": [
+   "LAUNCH-ALLOWED",
+   "DOSE-PAYS",
+   "X76's round-8 finals (620M)"
+  ],
+  "DOSE-BELOW-BAR (upper end 1.0 pp per 80M)": [
+   "NOT-LAUNCHED-RETIRE",
+   "DOSE-BELOW-BAR",
+   "X74's round-4 finals (460M)"
+  ],
+  "DOSE-UNRESOLVED (upper end 1.5 pp per 80M)": [
+   "NOT-LAUNCHED-RETIRE",
+   "DOSE-UNRESOLVED",
+   "X74's round-4 finals (460M)"
+  ],
+  "DOSE-UNRESOLVED at the bar's boundary (rule 8)": [
+   "NOT-LAUNCHED-RETIRE",
+   "DOSE-UNRESOLVED",
+   "X74's round-4 finals (460M)"
+  ],
+  "DOSE-HURTS": [
+   "NOT-LAUNCHED-RETIRE",
+   "DOSE-HURTS",
+   "X74's round-4 finals (460M)"
+  ],
+  "X76's read INCONCLUSIVE (no label)": [
+   "WAIT",
+   null,
+   "X74's round-4 finals (460M)"
+  ],
+  "REFUSED: X77's own record": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: X74's banked record": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a slot file X76's amendment does not pin": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a VOID record": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a record with no completeness block": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a record with an inconclusive cell": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a record of a reduced read": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a record that is not an object": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a POSITIVE whose lower end is not above 0": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a probe class typed instead of the verdict file": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: a probe class that is not one": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: X77's own probe verdict": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: X74's banked probe verdict": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: X76's probe verdict of another round": [
+   "REFUSED",
+   null,
+   null
+  ],
+  "REFUSED: X76's probe verdict of another final": [
+   "REFUSED",
+   null,
+   null
+  ]
+ },
+ "launch_guard_problems": {
+  "the pinned inputs": 0,
+  "the files on disk": 0,
+  "X76's rule file changed": 1,
+  "X76's slots file changed": 1,
+  "X76's read spec changed": 1,
+  "a stop record that reads PLATEAU-AT-REACH": 1,
+  "a stop record with read round 6": 1,
+  "a record that CONTINUEs": 1,
+  "no stop record": 1,
+  "a slots file of read round 6": 1,
+  "no slots file": 1,
+  "everything moved": 5
+ },
+ "launch_condition_on_each_guard_case": {
+  "the pinned inputs": "LAUNCH-ALLOWED",
+  "the files on disk": "LAUNCH-ALLOWED",
+  "X76's rule file changed": "REFUSED",
+  "X76's slots file changed": "REFUSED",
+  "X76's read spec changed": "REFUSED",
+  "a stop record that reads PLATEAU-AT-REACH": "REFUSED",
+  "a stop record with read round 6": "REFUSED",
+  "a record that CONTINUEs": "REFUSED",
+  "no stop record": "REFUSED",
+  "a slots file of read round 6": "REFUSED",
+  "no slots file": "REFUSED",
+  "everything moved": "REFUSED"
+ },
+ "spec_sha256": "2f76f98f874fc0d460aa43fd281c4978ba009f1a89b0d4a6775d03f7cf1ec8c0"
+}

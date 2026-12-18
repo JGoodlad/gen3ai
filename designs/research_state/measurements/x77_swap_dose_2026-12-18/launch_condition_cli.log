@@ -1,0 +1,18 @@
+OK  exit 0 (want 0)  LAUNCH-ALLOWED       X76 label DOSE-PAYS        probe NOT-MORE-BY-BAR   bar ruled out False standing candidate: X76's round-8 finals (620M)  <- late_U POSITIVE [+0.5, +2.5] pp per 80M, probe verdict NOT-MORE-BY-BAR
+OK  exit 3 (want 3)  REFUSED              X76 label None             probe None              bar ruled out None  standing candidate: None  <- the same, with another sha256 named
+OK  exit 2 (want 2)  None                 X76 label None             probe None              bar ruled out None  standing candidate: None  <- the same, with NO sha256 named (a usage error, never a launch)
+OK  exit 0 (want 0)  LAUNCH-ALLOWED       X76 label DOSE-PAYS        probe MORE-EXPLOITABLE  bar ruled out False standing candidate: X74's round-4 finals (460M)  <- late_U POSITIVE, probe verdict MORE-EXPLOITABLE
+OK  exit 0 (want 0)  LAUNCH-ALLOWED       X76 label DOSE-PAYS        probe NOT-READ          bar ruled out False standing candidate: X74's round-4 finals (460M)  <- late_U POSITIVE, the probe NOT-READ
+OK  exit 3 (want 3)  REFUSED              X76 label None             probe None              bar ruled out None  standing candidate: None  <- late_U POSITIVE, a probe class typed by hand
+OK  exit 0 (want 0)  LAUNCH-ALLOWED       X76 label DOSE-PAYS        probe NOT-MORE-BY-BAR   bar ruled out True  standing candidate: X76's round-8 finals (620M)  <- late_U POSITIVE [+0.1, +1.0] pp per 80M (under the bar)
+OK  exit 4 (want 4)  NOT-LAUNCHED-RETIRE  X76 label DOSE-BELOW-BAR   probe NOT-MORE-BY-BAR   bar ruled out True  standing candidate: X74's round-4 finals (460M)  <- late_U SPANS-ZERO, upper end +1.0 pp per 80M
+OK  exit 4 (want 4)  NOT-LAUNCHED-RETIRE  X76 label DOSE-UNRESOLVED  probe NOT-MORE-BY-BAR   bar ruled out False standing candidate: X74's round-4 finals (460M)  <- late_U SPANS-ZERO, upper end +1.5 pp per 80M
+OK  exit 4 (want 4)  NOT-LAUNCHED-RETIRE  X76 label DOSE-HURTS       probe NOT-MORE-BY-BAR   bar ruled out True  standing candidate: X74's round-4 finals (460M)  <- late_U NEGATIVE
+OK  exit 5 (want 5)  WAIT                 X76 label None             probe NOT-READ          bar ruled out None  standing candidate: X74's round-4 finals (460M)  <- the read INCONCLUSIVE
+OK  exit 3 (want 3)  REFUSED              X76 label None             probe NOT-READ          bar ruled out None  standing candidate: None  <- a record of another read
+OK  exit 3 (want 3)  REFUSED              X76 label None             probe None              bar ruled out None  standing candidate: None  <- a record with no completeness block
+OK  exit 3 (want 3)  REFUSED              X76 label None             probe None              bar ruled out None  standing candidate: None  <- a record with an inconclusive cell
+OK  exit 3 (want 3)  REFUSED              X76 label None             probe None              bar ruled out None  standing candidate: None  <- a record file that holds a JSON list
+OK  exit 3 (want 3)  REFUSED              X76 label None             probe None              bar ruled out None  standing candidate: None  <- no such record file
+
+16 of 16 command-line cases as registered

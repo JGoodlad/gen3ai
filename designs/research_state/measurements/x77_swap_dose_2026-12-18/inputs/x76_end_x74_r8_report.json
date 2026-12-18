@@ -1,0 +1,109 @@
+{
+ "decides": "nothing",
+ "cross": "x76_end_x74_r8",
+ "end": "x74",
+ "read_round": 8,
+ "reuses": null,
+ "read": true,
+ "inconclusive": [],
+ "pairs": 4000,
+ "rows": [
+  "rb_x76_swapdose_s7381",
+  "rb_x76_swapdose_s7382",
+  "rb_x76_swapdose_s7383"
+ ],
+ "cols": [
+  "rb_x74_swapdose_s7371",
+  "rb_x74_swapdose_s7372",
+  "rb_x74_swapdose_s7373"
+ ],
+ "row_seeds": [
+  7381,
+  7382,
+  7383
+ ],
+ "col_seeds": [
+  7381,
+  7382,
+  7383
+ ],
+ "row_sha256": [
+  "4b4d724b3468d7e6c0b5f38a68edab7f3be5163579c9d93841918a6d247026e2",
+  "606011f5af386b60251e1c98ce3243456885ecedc3ef6aafcebfa6ee871aef61",
+  "8b27c5ba2a9aa46539e48d526d389263e4694ed686196612bbc95c48eba57261"
+ ],
+ "col_sha256": [
+  "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18",
+  "f9ca2dd0cb37d55b70d23c4c361dff36106e30b813794d76d64a126d13742a9c",
+  "e1f7ba5c61a133ea235966d97266abeb8a6b624ef867f48158a7d3c78e77735c"
+ ],
+ "row_steps": [
+  620089588,
+  620061733,
+  620062342
+ ],
+ "col_steps": [
+  460088622,
+  460062308,
+  460062946
+ ],
+ "family": "x76_end_x74_h2h",
+ "request": "x76_end_x74_r8",
+ "play_pin": "333a73ddda7829b9ccdf9e17ef04624eb40edeba",
+ "rehearsal": false,
+ "played_on": [
+  {
+   "device": "cuda",
+   "backend": "graph",
+   "rows": 72
+  }
+ ],
+ "statistic": "designs/research_state/measurements/x70_ent0_control_2026-11-13/screen_rule.py rect_stat, cell variance 2500 / (2 x 4000) pp^2",
+ "beside": null,
+ "matrix_pp": [
+  [
+   52.7625,
+   52.93125,
+   52.081250000000004
+  ],
+  [
+   55.018750000000004,
+   54.85,
+   54.43750000000001
+  ],
+  [
+   54.35,
+   54.693749999999994,
+   55.412499999999994
+  ]
+ ],
+ "delta_hat_pp": 4.059722222222227,
+ "se_pp": 0.7574479085091839,
+ "df": 2.256611493799499,
+ "t_0.95": 2.7056764232951167,
+ "interval90_pp": [
+  2.010313274294732,
+  6.109131170149722
+ ],
+ "s2_rows_raw": 1.617015335648144,
+ "s2_cols_raw": 0.008404224537036731,
+ "s2_rows": 1.617015335648144,
+ "s2_cols": 0.10416666666666667,
+ "floor_rows_bound": false,
+ "floor_cols_bound": true,
+ "row_means_pp": [
+  52.59166666666667,
+  54.768750000000004,
+  54.818749999999994
+ ],
+ "col_means_pp": [
+  54.04375000000001,
+  54.15833333333333,
+  53.97708333333333
+ ],
+ "shape": [
+  3,
+  3
+ ],
+ "cell_var_pp2": 0.3125
+}

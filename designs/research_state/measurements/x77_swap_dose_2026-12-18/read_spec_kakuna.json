@@ -1,0 +1,276 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "x77_kakuna_2026-12-18",
+ "prereg": "designs/research_state/measurements/x77_swap_dose_2026-12-18/PREREG.md",
+ "pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "note": "X77's Kakuna read (PREREG section 8): does swap dose PAST 620M, under an fp32 trunk, raise the Kakuna win rate on unfamiliar teams? X76's read, one registration later. Four arms of three finals each: lo1 / lo2 = X76's round-7 and round-8 archive copies (600M, 620M; X76's read finals), pinned at the sha256 of X76's slots_K8.json; hi1 / hi2 = the finals of X77's round K - 1 and round K, K the read round the stop rule names (4..8), as `final` refs on six read SLOTS (prev_*, end_*) that stay empty until the arm has stopped. Panels forum72, heldout72_hpfix, p72; unit seeds 240-299 (FRESH deals at this pin on these panels: 0-59 X67 and X72, 60-119 X74, 120-179 X75, 180-239 X76, on which the six lo files were read), 1,200 games a final a panel, 43,200 games, one state, one pin (15136b61, the read pin of X72, X74, X75 and X76), engine E6. DECIDING contrast: late_U = (hi1 + hi2) - (lo1 + lo2): twice the mean difference between two blocks of finals whose dose centroids are 20M x K apart, so pp per 80M = psi x 2 / K (x77_rule.per_80m). REPORTED: step_U (hi2 - lo2; it gates the nomination), hi_U (hi2 - hi1, X77's last round alone), lo_U (lo2 - lo1, X76's round 8 alone on fresh deals), late_F, late_H, late_P. A read round below 4 plays no Kakuna game. X77 is launched only if X76's own Kakuna label is DOSE-PAYS (PREREG section 0).",
+ "models": {
+  "lo1_s7381": {
+   "arm": "lo1",
+   "seed": 7381,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "5ade52028f19acc7e7f9a53580edcf577fdb586aafaafcfd23c4d1c09fa2b3de",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7381/final_model.zip"
+   }
+  },
+  "lo2_s7381": {
+   "arm": "lo2",
+   "seed": 7381,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "4b4d724b3468d7e6c0b5f38a68edab7f3be5163579c9d93841918a6d247026e2",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7381/final_model.zip"
+   }
+  },
+  "lo1_s7382": {
+   "arm": "lo1",
+   "seed": 7382,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "59e5d78473f2939edde4ea2962b98b7af04819e42abd38fcd8976293bf5c3cca",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7382/final_model.zip"
+   }
+  },
+  "lo2_s7382": {
+   "arm": "lo2",
+   "seed": 7382,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "606011f5af386b60251e1c98ce3243456885ecedc3ef6aafcebfa6ee871aef61",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7382/final_model.zip"
+   }
+  },
+  "lo1_s7383": {
+   "arm": "lo1",
+   "seed": 7383,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "83738be794ad4157b3f81bf8d7133bd11cea36d8e9727a3259241f8c99727423",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7383/final_model.zip"
+   }
+  },
+  "lo2_s7383": {
+   "arm": "lo2",
+   "seed": 7383,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "8b27c5ba2a9aa46539e48d526d389263e4694ed686196612bbc95c48eba57261",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7383/final_model.zip"
+   }
+  },
+  "prev_s7391": {
+   "arm": "hi1",
+   "seed": 7391,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/prev_s7391",
+    "min_step": 680000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X77 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "prev_s7392": {
+   "arm": "hi1",
+   "seed": 7392,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/prev_s7392",
+    "min_step": 680000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X77 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "prev_s7393": {
+   "arm": "hi1",
+   "seed": 7393,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/prev_s7393",
+    "min_step": 680000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X77 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "end_s7391": {
+   "arm": "hi2",
+   "seed": 7391,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/end_s7391",
+    "min_step": 700000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X77 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "end_s7392": {
+   "arm": "hi2",
+   "seed": 7392,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/end_s7392",
+    "min_step": 700000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X77 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "end_s7393": {
+   "arm": "hi2",
+   "seed": 7393,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/end_s7393",
+    "min_step": 700000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/x77_swap_dose/kakuna_slots/SLOTS_VERIFIED",
+     "X77 KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ],
+   "unit_seeds": "240-299",
+   "models": [
+    "lo1_s7381",
+    "lo2_s7381",
+    "lo1_s7382",
+    "lo2_s7382",
+    "lo1_s7383",
+    "lo2_s7383",
+    "prev_s7391",
+    "prev_s7392",
+    "prev_s7393",
+    "end_s7391",
+    "end_s7392",
+    "end_s7393"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "late_U": {
+     "arms": {
+      "lo1": -1,
+      "lo2": -1,
+      "hi1": 1,
+      "hi2": 1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "step_U": {
+     "arms": {
+      "hi2": 1,
+      "lo2": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "hi_U": {
+     "arms": {
+      "hi2": 1,
+      "hi1": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "lo_U": {
+     "arms": {
+      "lo2": 1,
+      "lo1": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "late_F": {
+     "arms": {
+      "lo1": -1,
+      "lo2": -1,
+      "hi1": 1,
+      "hi2": 1
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "late_H": {
+     "arms": {
+      "lo1": -1,
+      "lo2": -1,
+      "hi1": 1,
+      "hi2": 1
+     },
+     "panels": [
+      "heldout72_hpfix"
+     ]
+    },
+    "late_P": {
+     "arms": {
+      "lo1": -1,
+      "lo2": -1,
+      "hi1": 1,
+      "hi2": 1
+     },
+     "panels": [
+      "p72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "step_U",
+    "hi_U",
+    "lo_U",
+    "late_F",
+    "late_H",
+    "late_P"
+   ],
+   "nets": {},
+   "level": 0.9,
+   "games_per_panel": 1200,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261218
+   }
+  }
+ }
+}

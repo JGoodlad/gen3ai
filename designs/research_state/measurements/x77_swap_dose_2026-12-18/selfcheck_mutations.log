@@ -1,0 +1,29 @@
+the rule as registered                               OK
+the bar at +1.0 pp per 80M                           MISMATCH  a constant of the rounds, the cross, the floor, the bar or the contrasts is not X76's
+round 0 at 600M (X76's round 7)                      MISMATCH  the targets: [600000170, 620000170, 640000170, 660000170, 680000170, 700000170, 720000170, 740000170, 760000170]
+a cap of six rounds                                  EXCEPTION ValueError: round 8 is not 1..6
+a look after every round                             MISMATCH  a constant of the rounds, the cross, the floor, the bar or the contrasts is not X76's
+a Kakuna read from round 2                           EXCEPTION ValueError: read round 2 is not 4..8 (a read round below 4 plays no Kakuna game)
+the floor at 0.6 of the lowest swap end entropy      MISMATCH  a constant of the rounds, the cross, the floor, the bar or the contrasts is not X76's
+the read named as X76's                              MISMATCH  read_spec_kakuna.json: the read name, the rule, the unit seeds, the pin or the game counts
+another spec sha256 pinned                           MISMATCH  read_spec_kakuna.json hashes to 2f76f98f874fc0d460aa43fd281c4978ba009f1a89b0d4a6775d03f7cf1ec8c0, not the registered 000000000000000000000000000000000
+X76's seeds for X77's slots                          EXCEPTION KeyError: 'end_s7391'
+X76's slots file pinned at another sha256            MISMATCH  slots_K8.json hashes to d5a9958e010fee07bace16f0f49e582509d048da6051f3b2213cd167660be0d7, not the pinned 000000000000000000000000000000000000000000000
+X76's frozen rule pinned at another sha256           MISMATCH  x76_rule.py hashes to 5870b3cc494178813c2f6be5ccd19071fbe1661c31aee3400c81dd6d03bff009, not the pinned 00000000000000000000000000000000000000000000000
+X76's stop record pinned at another sha256           MISMATCH  X76's look 8: x76_decide_r8.json is not the record X76's chain wrote (sha256 c1b6a92a5c79fe8b...)
+LAUNCH on DOSE-UNRESOLVED                            MISMATCH  launch condition DOSE-UNRESOLVED (upper end 1.5 pp per 80M): {'launch': 'LAUNCH-ALLOWED', 'x76_label': 'DOSE-UNRESOLVED', 'x76_nomination': 'KEEP', 's
+LAUNCH on DOSE-BELOW-BAR                             MISMATCH  launch condition DOSE-BELOW-BAR (upper end 1.0 pp per 80M): {'launch': 'LAUNCH-ALLOWED', 'x76_label': 'DOSE-BELOW-BAR', 'x76_nomination': 'KEEP', 'sta
+LAUNCH on DOSE-HURTS                                 MISMATCH  launch condition DOSE-HURTS: {'launch': 'LAUNCH-ALLOWED', 'x76_label': 'DOSE-HURTS', 'x76_nomination': 'KEEP', 'standing_candidate': "X74's round-4 fi
+LAUNCH on a record X76's rule refuses                MISMATCH  launch condition REFUSED: X77's own record: {'launch': 'LAUNCH-ALLOWED', 'problems': ["X76's rule refuses the record: the record's read is 'x77_kakuna
+the pinned guards switched off                       EXCEPTION TypeError: 'NoneType' object is not subscriptable
+the launch condition does not consult its guards     MISMATCH  launch condition on X76's rule file changed: LAUNCH-ALLOWED with None
+an inconclusive cell in the record accepted          MISMATCH  record verdict labelled a record with an inconclusive cell: {'label': 'DOSE-PAYS', 'deciding_contrast': 'late_U', 'read_round': 8, 'at_boundary_of_the
+a record of an incomplete read accepted              MISMATCH  record verdict labelled a record of a reduced read: {'label': 'DOSE-PAYS', 'deciding_contrast': 'late_U', 'read_round': 8, 'at_boundary_of_the_bar': F
+a probe class typed by hand accepted                 MISMATCH  record verdict labelled a probe class typed instead of the verdict file: {'label': 'DOSE-PAYS', 'deciding_contrast': 'late_U', 'read_round': 8, 'at_bo
+any probe verdict accepted, whatever its target      MISMATCH  record verdict labelled a probe verdict of another round: {'label': 'DOSE-PAYS', 'deciding_contrast': 'late_U', 'read_round': 8, 'at_boundary_of_the_b
+X76's probe class gates the launch                   MISMATCH  launch condition DOSE-PAYS, probe MORE-EXPLOITABLE: {'launch': 'NOT-LAUNCHED-RETIRE', 'x76_label': 'DOSE-PAYS', 'x76_nomination': 'KEEP', 'standing_ca
+RETIRE where X76 has no label (WAIT)                 MISMATCH  launch condition X76's read INCONCLUSIVE (no label): {'launch': 'NOT-LAUNCHED-RETIRE', 'x76_label': None, 'standing_candidate': "X74's round-4 finals 
+SUPERSEDE with X77's probe unread                    MISMATCH  verdict POSITIVE, probe not read: {'label': 'DOSE-PAYS', 'deciding_contrast': 'late_U', 'read_round': 8, 'at_boundary_of_the_bar': False, 'bar_pp_per_
+DOSE-PAYS on a SPANS-ZERO late_U                     MISMATCH  verdict SPANS at K 8, upper end 1.5 pp per 80M: {'label': 'DOSE-PAYS', 'deciding_contrast': 'late_U', 'read_round': 8, 'at_boundary_of_the_bar': False
+
+26 of 26 mutations caught; the unmutated rule reads OK: ALL CAUGHT

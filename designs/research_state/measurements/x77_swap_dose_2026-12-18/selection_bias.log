@@ -1,0 +1,121 @@
+selection of X77's read round by its in-house looks: 400,000 chains a row, seed 20261218; a look after every 2 rounds, deciding half-width 0.3065 pp; IN-HOUSE units throughout
+
+true gain a round: no gain | sigma_F 0.3 pp | luck FRESH (the chain model)
+   K = 4: read 0.104 of the time; mean luck in late_U +0.21 pp = +0.11 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 6: read 0.005 of the time; mean luck in late_U +0.28 pp = +0.09 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 8: read 0.000 of the time (too rare to average)
+
+true gain a round: no gain | sigma_F 0.3 pp | luck WALK (accumulates)
+   K = 4: read 0.111 of the time; mean luck in late_U +0.63 pp = +0.31 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 6: read 0.017 of the time; mean luck in late_U +1.25 pp = +0.42 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 8: read 0.003 of the time; mean luck in late_U +1.92 pp = +0.48 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+
+true gain a round: no gain | sigma_F 0.5 pp | luck FRESH (the chain model)
+   K = 4: read 0.129 of the time; mean luck in late_U +0.41 pp = +0.21 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 6: read 0.010 of the time; mean luck in late_U +0.57 pp = +0.19 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 8: read 0.000 of the time (too rare to average)
+
+true gain a round: no gain | sigma_F 0.5 pp | luck WALK (accumulates)
+   K = 4: read 0.140 of the time; mean luck in late_U +1.04 pp = +0.52 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 6: read 0.034 of the time; mean luck in late_U +2.01 pp = +0.67 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 8: read 0.011 of the time; mean luck in late_U +3.15 pp = +0.79 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+
+true gain a round: no gain | sigma_F 1.0 pp | luck FRESH (the chain model)
+   K = 4: read 0.139 of the time; mean luck in late_U +0.91 pp = +0.46 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 6: read 0.018 of the time; mean luck in late_U +1.23 pp = +0.41 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 8: read 0.001 of the time; mean luck in late_U +1.46 pp = +0.36 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+
+true gain a round: no gain | sigma_F 1.0 pp | luck WALK (accumulates)
+   K = 4: read 0.147 of the time; mean luck in late_U +2.06 pp = +1.03 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 6: read 0.053 of the time; mean luck in late_U +3.72 pp = +1.24 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+   K = 8: read 0.029 of the time; mean luck in late_U +5.70 pp = +1.43 pp per 80M (in-house units), beside a true in-house late_U of +0.00 pp per 80M
+
+true gain a round: 0.9, 0.9, then nothing | sigma_F 0.3 pp | luck FRESH (the chain model)
+   K = 4: read 0.738 of the time; mean luck in late_U +0.01 pp = +0.01 pp per 80M (in-house units), beside a true in-house late_U of +1.80 pp per 80M
+   K = 6: read 0.103 of the time; mean luck in late_U +0.05 pp = +0.02 pp per 80M (in-house units), beside a true in-house late_U of +1.20 pp per 80M
+   K = 8: read 0.005 of the time; mean luck in late_U +0.06 pp = +0.02 pp per 80M (in-house units), beside a true in-house late_U of +0.90 pp per 80M
+
+true gain a round: 0.9, 0.9, then nothing | sigma_F 0.3 pp | luck WALK (accumulates)
+   K = 4: read 0.715 of the time; mean luck in late_U +0.02 pp = +0.01 pp per 80M (in-house units), beside a true in-house late_U of +1.80 pp per 80M
+   K = 6: read 0.111 of the time; mean luck in late_U +0.63 pp = +0.21 pp per 80M (in-house units), beside a true in-house late_U of +1.20 pp per 80M
+   K = 8: read 0.021 of the time; mean luck in late_U +1.31 pp = +0.33 pp per 80M (in-house units), beside a true in-house late_U of +0.90 pp per 80M
+
+true gain a round: 0.9, 0.9, then nothing | sigma_F 0.5 pp | luck FRESH (the chain model)
+   K = 4: read 0.615 of the time; mean luck in late_U +0.06 pp = +0.03 pp per 80M (in-house units), beside a true in-house late_U of +1.80 pp per 80M
+   K = 6: read 0.128 of the time; mean luck in late_U +0.13 pp = +0.04 pp per 80M (in-house units), beside a true in-house late_U of +1.20 pp per 80M
+   K = 8: read 0.010 of the time; mean luck in late_U +0.19 pp = +0.05 pp per 80M (in-house units), beside a true in-house late_U of +0.90 pp per 80M
+
+true gain a round: 0.9, 0.9, then nothing | sigma_F 0.5 pp | luck WALK (accumulates)
+   K = 4: read 0.569 of the time; mean luck in late_U +0.07 pp = +0.04 pp per 80M (in-house units), beside a true in-house late_U of +1.80 pp per 80M
+   K = 6: read 0.140 of the time; mean luck in late_U +1.04 pp = +0.35 pp per 80M (in-house units), beside a true in-house late_U of +1.20 pp per 80M
+   K = 8: read 0.045 of the time; mean luck in late_U +2.17 pp = +0.54 pp per 80M (in-house units), beside a true in-house late_U of +0.90 pp per 80M
+
+true gain a round: 0.9, 0.9, then nothing | sigma_F 1.0 pp | luck FRESH (the chain model)
+   K = 4: read 0.465 of the time; mean luck in late_U +0.29 pp = +0.15 pp per 80M (in-house units), beside a true in-house late_U of +1.80 pp per 80M
+   K = 6: read 0.125 of the time; mean luck in late_U +0.48 pp = +0.16 pp per 80M (in-house units), beside a true in-house late_U of +1.20 pp per 80M
+   K = 8: read 0.017 of the time; mean luck in late_U +0.64 pp = +0.16 pp per 80M (in-house units), beside a true in-house late_U of +0.90 pp per 80M
+
+true gain a round: 0.9, 0.9, then nothing | sigma_F 1.0 pp | luck WALK (accumulates)
+   K = 4: read 0.397 of the time; mean luck in late_U +0.52 pp = +0.26 pp per 80M (in-house units), beside a true in-house late_U of +1.80 pp per 80M
+   K = 6: read 0.143 of the time; mean luck in late_U +2.20 pp = +0.73 pp per 80M (in-house units), beside a true in-house late_U of +1.20 pp per 80M
+   K = 8: read 0.079 of the time; mean luck in late_U +4.16 pp = +1.04 pp per 80M (in-house units), beside a true in-house late_U of +0.90 pp per 80M
+
+true gain a round: 0.25 every round | sigma_F 0.3 pp | luck FRESH (the chain model)
+   K = 4: read 0.225 of the time; mean luck in late_U -0.08 pp = -0.04 pp per 80M (in-house units), beside a true in-house late_U of +0.88 pp per 80M
+   K = 6: read 0.160 of the time; mean luck in late_U -0.06 pp = -0.02 pp per 80M (in-house units), beside a true in-house late_U of +0.92 pp per 80M
+   K = 8: read 0.352 of the time; mean luck in late_U +0.06 pp = +0.01 pp per 80M (in-house units), beside a true in-house late_U of +0.94 pp per 80M
+
+true gain a round: 0.25 every round | sigma_F 0.3 pp | luck WALK (accumulates)
+   K = 4: read 0.191 of the time; mean luck in late_U -0.18 pp = -0.09 pp per 80M (in-house units), beside a true in-house late_U of +0.88 pp per 80M
+   K = 6: read 0.142 of the time; mean luck in late_U -0.01 pp = -0.00 pp per 80M (in-house units), beside a true in-house late_U of +0.92 pp per 80M
+   K = 8: read 0.404 of the time; mean luck in late_U +0.53 pp = +0.13 pp per 80M (in-house units), beside a true in-house late_U of +0.94 pp per 80M
+
+true gain a round: 0.25 every round | sigma_F 0.5 pp | luck FRESH (the chain model)
+   K = 4: read 0.265 of the time; mean luck in late_U -0.04 pp = -0.02 pp per 80M (in-house units), beside a true in-house late_U of +0.88 pp per 80M
+   K = 6: read 0.164 of the time; mean luck in late_U +0.02 pp = +0.01 pp per 80M (in-house units), beside a true in-house late_U of +0.92 pp per 80M
+   K = 8: read 0.208 of the time; mean luck in late_U +0.16 pp = +0.04 pp per 80M (in-house units), beside a true in-house late_U of +0.94 pp per 80M
+
+true gain a round: 0.25 every round | sigma_F 0.5 pp | luck WALK (accumulates)
+   K = 4: read 0.213 of the time; mean luck in late_U -0.08 pp = -0.04 pp per 80M (in-house units), beside a true in-house late_U of +0.88 pp per 80M
+   K = 6: read 0.143 of the time; mean luck in late_U +0.34 pp = +0.11 pp per 80M (in-house units), beside a true in-house late_U of +0.92 pp per 80M
+   K = 8: read 0.288 of the time; mean luck in late_U +1.26 pp = +0.32 pp per 80M (in-house units), beside a true in-house late_U of +0.94 pp per 80M
+
+true gain a round: 0.25 every round | sigma_F 1.0 pp | luck FRESH (the chain model)
+   K = 4: read 0.250 of the time; mean luck in late_U +0.37 pp = +0.18 pp per 80M (in-house units), beside a true in-house late_U of +0.88 pp per 80M
+   K = 6: read 0.119 of the time; mean luck in late_U +0.52 pp = +0.17 pp per 80M (in-house units), beside a true in-house late_U of +0.92 pp per 80M
+   K = 8: read 0.080 of the time; mean luck in late_U +0.66 pp = +0.16 pp per 80M (in-house units), beside a true in-house late_U of +0.94 pp per 80M
+
+true gain a round: 0.25 every round | sigma_F 1.0 pp | luck WALK (accumulates)
+   K = 4: read 0.201 of the time; mean luck in late_U +0.80 pp = +0.40 pp per 80M (in-house units), beside a true in-house late_U of +0.88 pp per 80M
+   K = 6: read 0.119 of the time; mean luck in late_U +1.83 pp = +0.61 pp per 80M (in-house units), beside a true in-house late_U of +0.92 pp per 80M
+   K = 8: read 0.172 of the time; mean luck in late_U +3.51 pp = +0.88 pp per 80M (in-house units), beside a true in-house late_U of +0.94 pp per 80M
+
+true gain a round: 0.9 every round (X76's last look, held) | sigma_F 0.3 pp | luck FRESH (the chain model)
+   K = 4: read 0.000 of the time (too rare to average)
+   K = 6: read 0.000 of the time (too rare to average)
+   K = 8: read 1.000 of the time; mean luck in late_U +0.00 pp = +0.00 pp per 80M (in-house units), beside a true in-house late_U of +3.38 pp per 80M
+
+true gain a round: 0.9 every round (X76's last look, held) | sigma_F 0.3 pp | luck WALK (accumulates)
+   K = 4: read 0.000 of the time (too rare to average)
+   K = 6: read 0.000 of the time (too rare to average)
+   K = 8: read 1.000 of the time; mean luck in late_U -0.00 pp = -0.00 pp per 80M (in-house units), beside a true in-house late_U of +3.38 pp per 80M
+
+true gain a round: 0.9 every round (X76's last look, held) | sigma_F 0.5 pp | luck FRESH (the chain model)
+   K = 4: read 0.000 of the time (too rare to average)
+   K = 6: read 0.000 of the time (too rare to average)
+   K = 8: read 0.999 of the time; mean luck in late_U +0.00 pp = +0.00 pp per 80M (in-house units), beside a true in-house late_U of +3.38 pp per 80M
+
+true gain a round: 0.9 every round (X76's last look, held) | sigma_F 0.5 pp | luck WALK (accumulates)
+   K = 4: read 0.000 of the time (too rare to average)
+   K = 6: read 0.000 of the time (too rare to average)
+   K = 8: read 0.999 of the time; mean luck in late_U +0.00 pp = +0.00 pp per 80M (in-house units), beside a true in-house late_U of +3.38 pp per 80M
+
+true gain a round: 0.9 every round (X76's last look, held) | sigma_F 1.0 pp | luck FRESH (the chain model)
+   K = 4: read 0.037 of the time; mean luck in late_U -0.52 pp = -0.26 pp per 80M (in-house units), beside a true in-house late_U of +3.15 pp per 80M
+   K = 6: read 0.035 of the time; mean luck in late_U -0.50 pp = -0.17 pp per 80M (in-house units), beside a true in-house late_U of +3.30 pp per 80M
+   K = 8: read 0.885 of the time; mean luck in late_U +0.04 pp = +0.01 pp per 80M (in-house units), beside a true in-house late_U of +3.38 pp per 80M
+
+true gain a round: 0.9 every round (X76's last look, held) | sigma_F 1.0 pp | luck WALK (accumulates)
+   K = 4: read 0.036 of the time; mean luck in late_U -1.91 pp = -0.96 pp per 80M (in-house units), beside a true in-house late_U of +3.15 pp per 80M
+   K = 6: read 0.034 of the time; mean luck in late_U -1.82 pp = -0.61 pp per 80M (in-house units), beside a true in-house late_U of +3.30 pp per 80M
+   K = 8: read 0.887 of the time; mean luck in late_U +0.42 pp = +0.10 pp per 80M (in-house units), beside a true in-house late_U of +3.38 pp per 80M
