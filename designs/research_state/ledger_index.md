@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-35,424-line file. **The ledger itself is append-only and is never edited by this**;
+35,483-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1069 headings · 1014 dated · 2026-08-01 → 2026-12-18 · ledger 35,424 lines.**
+**1070 headings · 1015 dated · 2026-08-01 → 2026-12-18 · ledger 35,483 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1089,3 +1089,4 @@ rename.
   - `L35223` · `2026-12-15` · READ · **X76 round 4's stop-rule cross, its second look: `GAIN`, so the chain CONTINUES to round 5 — the three swap lineages at 540M against their round-2 finals at 500M, D +2.10 pp, 90 % interval [+1.79, +2.41] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.55, +3.64]; rounds 3 and 4 trained under an fp32 trunk; the banked Kakuna cells may start; a stop-rule step about six files, never a strength claim or X76's verdict**
   - `L35298` · `2026-12-16` · READ · **X76 round 6's stop-rule cross, its third look: `GAIN`, so the chain CONTINUES to round 7 — the three swap lineages at 580M against their round-4 finals at 540M, D +2.06 pp, 90 % interval [+1.76, +2.37] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.87, +3.25]; rounds 5 and 6 trained under an fp32 trunk; three looks, three `GAIN`s (+2.14, +2.10, +2.06 pp); the cap is round 8, so the next look is the last; a stop-rule step about six files, never a strength claim or X76's verdict**
   - `L35373` · `2026-12-18` · MEASUREMENT · **Two throughput levers read on the card at `fb4650f0f`: the grouped opponent forward (X45 (b)) holds parity and is 11 % SLOWER in the collector at production's buckets; overlap collection (X14) reads ×1.116 wall fps, over its ×1.10 bar; finer T2 buckets, found on the way, read +26 % collection**
+  - `L35425` · `2026-12-18` · MEASUREMENT · **Finer T2 buckets on the full training cycle at X77's pin and recipe: `8,16,32,64,256` reads ×1.073 wall fps and passes the startup fit check by 42 to 76 MiB; a bucket set changes the served log-probs of nearly every row, so it is not only padding; X77 is not amended; `8,16,64,256` reads ×1.095 with a fit headroom of 1,462 MiB**

@@ -92,7 +92,10 @@ step is unchanged (20.3 ms); the collector was not run there with the finer buck
   at EVERY process start (the CUDA-graph captures and the parity gates of each slot × bucket are per process).
 - **Memory.** +78 MiB of peak reserved in the collect cell (no learner in it). The trainer's startup fit check at
   production's shape was not run with these buckets.
-- **Not measured:** the full training cycle. An ESTIMATE from X14's OFF arms (cycle 70 s, of which about 17 s is GPU
+- **Read on, the same day:** the full cycle, the fit check and the behaviour question at X77's pin are in
+  [`../t2_buckets_x77_2026-12-18/README.md`](../t2_buckets_x77_2026-12-18/README.md) (×1.073 wall fps; fit headroom 42 to 76 MiB
+  over the floor; a bucket set changes the served numerics of every row, so it is not only padding).
+- **Not measured here:** the full training cycle. An ESTIMATE from X14's OFF arms (cycle 70 s, of which about 17 s is GPU
   wait): about 7 s less per cycle, roughly +10 % fps. `(8, 16, 64, 256)` might do as well with fewer captures.
 - The 2026-10-02 sizing study's registered rule already read `(8, 16, 32, 256)`; production declared
   `(8, 64, 256)` with the opponent cap for the memory of one capture per lane per bucket

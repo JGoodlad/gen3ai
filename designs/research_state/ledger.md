@@ -35421,3 +35421,62 @@ View: `EXPERIMENT_BACKLOG.md` (rows TP-2 and X14), `endstate/design_compute_effi
 `endstate/program_rust_core.md` (GROUPED SLOTS, Decision record), `training/rust_collector.md`. Entered 2026-12-18.
 
 Tag: **MEASUREMENT · X45 (b) grouped forward: parity HOLDS, 3,099–3,118 vs 3,493–3,514 env steps/s at pool 20 (−11 %), ON / OFF > 1 in every benchmark block · X14 overlap: ×1.116 wall fps [1.104, 1.125], 4 X26 forks at 380M, over the ×1.10 bar, learning read NOT RUN · finer T2 buckets 8/16/32/64/256: 4,407–4,437 env steps/s (+26 %), full cycle UNMEASURED · `fb4650f0f`, 7.6 GPU-h · no default changed**
+
+### 2026-12-18 · MEASUREMENT · **Finer T2 buckets on the full training cycle at X77's pin and recipe: `8,16,32,64,256` reads ×1.073 wall fps and passes the startup fit check by 42 to 76 MiB; a bucket set changes the served log-probs of nearly every row, so it is not only padding; X77 is not amended; `8,16,64,256` reads ×1.095 with a fit headroom of 1,462 MiB**
+
+**What ran.** One GPU lease (owner `buckets`, 17:23:51–22:05:55 PST, 4.7 GPU-h), RTX 3080 Ti, torch 2.8.0+cu126.
+Six real launcher runs from main `0b7a272d5` with `--pin-commit 9e97cad5`, each a fork of X76's round-8 final of
+lineage 7382 (step 620,061,733, sha256 `606011f5…`) with X77's round-1 argv, a scratch run name and seed, 16 updates,
+the first 3 dumps dropped (13 kept cycles an arm): OFF, ON (cold), ON, OFF, then B3 (cold), B3. ON =
+`--t2-buckets 8,16,32,64,256`; B3 = `8,16,64,256`, added during the read at the orchestrator's word. Every process on
+the trainer cores; X76's Kakuna lane on the agent cores beside every kept cycle. Then five behaviour cells in a
+checkout at the pin. Record: `designs/research_state/measurements/t2_buckets_x77_2026-12-18/` (README, scripts,
+`result/`); outputs `~/gen3ai_archive/buckets_2026-12-18/`.
+
+**Throughput.** Wall fps, median of the kept cycles: OFF 1,114 and 1,095; ON 1,169 and 1,196; B3 1,184 and 1,214.
+ON / OFF ×1.073 pooled (26 cycles a side; resampled 95 % [1.057, 1.088]; per pair 1.050 and 1.092). B3 / OFF ×1.095
+[1.065, 1.105], against the same OFF cycles (run after them, not interleaved). Collection 31.57 and 31.59 s OFF,
+25.69 and 25.57 s ON, 26.13 and 25.25 s B3; GPU wait per host step 40.2 and 40.4 ms against 24.9 to 25.8. The update
+is 55.4 to 58.4 s across the six arms whatever the set, so ON and B3 are not told apart.
+
+**Startup and memory.** T2 up: 127.5 and 144.0 s OFF (warm, X77's own cache entry `bd385bef`); 1,830.5 s cold and
+313.5 s warm ON; 1,396.6 s cold and 217.6 s warm B3. Launch to first dump: 368 and 409 s; 2,289 and 588 s; 1,853 and
+480 s. Card (`nvidia-smi` max): 10,078 MiB; 10,844 and 10,810; 10,448 and 10,418. **Startup fit check headroom
+(floor 1,024 MiB, a hard refusal): 1,832 MiB OFF; 1,066 (cold) and 1,100 (warm) ON; 1,462 and 1,492 B3.** Host peak
+13.6–13.7 GiB warm OFF, 15.2 warm finer, 24.0 and 21.1 cold. 0 T2 reserved-growth warnings.
+
+**K9(b).** Arm-end read PASS on all six (ceilings 1e-3, 1e-4): judged max 1.83e-4 and 1.31e-4 OFF; 4.18e-4 and
+1.47e-4 ON; 1.51e-4 and 2.92e-4 B3; p99 3.7e-5 OFF against 3.9e-5 to 4.5e-5. Updates with a judged max ≥ 1e-4, of
+16: 3 and 4; 9 and 6; 9 and 6.
+
+**Behaviour.** The real trainer in process on the arms' child argv, the update stubbed, every opponent and trainee
+decision of two seeded rollouts recorded with its keyed-draw key and an observation hash. OFF twice and ON twice are
+bit-identical (194,248 opponent and 205,009 trainee decisions, every log-prob bit, all 32 buffer arrays). OFF
+against ON: the log-prob rows differ in at least one bit on 98 % of same-state pairs, the trainee's rows (served at
+the 256-row bucket under every set) included; on actions of probability ≥ 1e-3 the largest |Δ log-prob| has median
+6.7e-6, p99 6.7e-5 (opponents) and 7.7e-5 (trainee), max 3.8e-4 and 5.2e-4; total variation p99 1e-5, max 1.1e-4;
+|ΔV| max 4.4e-6. One opponent action in 194,238 same-state decisions flipped, no trainee action in 204,997. OFF
+against B3 reads the same to two digits, with the same one flip. In the arms, the first rollout has 99,948 opponent
+decisions in both OFF and both B3 arms and 99,950 in both ON arms.
+
+**What it decides.** Nothing by itself: no default changed and X77's registration is untouched. The record
+recommends NOT amending X77 (a 42 MiB fit margin against a hard refusal at every start, K9(b) as its VOID guard, a
+second lever on lineages recorded at the default set, for about 5 % of its GPU-hours); the orchestrator, told of the
+first pair, leaned the same way, and the decision is the orchestrator's. `8,16,64,256` is named as the candidate for
+the next fresh run.
+
+**Limits.**
+- One checkpoint of one lineage, fp32, pin `9e97cad5`; 13 kept cycles an arm; the interval resamples cycles, not
+  runs. bf16 and main are not read.
+- K9(b) is read over 16 updates an arm. X77's guard reads a round of about 200; the tail there is not measured.
+- Why a different set changes the trainee's 256-row artifact is UNVERIFIED (each set has its own compile-cache key
+  and its own artifacts; the place the difference enters was not isolated).
+- The behaviour cells skip the startup fit check's dry update, so their first rollout is not the arms' (105,684
+  against 105,804 env steps); both cells of each comparison skip it alike.
+- The flip count is 1; the rate it implies is an order of magnitude.
+
+View: `EXPERIMENT_BACKLOG.md` (row TP-2), `endstate/design_compute_efficiency.md` (§1.6, Decision record),
+`endstate/program_rust_core.md` (Decision record), `endstate/design_alphastar_league_path.md` (§4),
+`training/rust_collector.md`. Entered 2026-12-18.
+
+Tag: **MEASUREMENT · finer T2 buckets, full cycle, pin `9e97cad5` fp32, six forks of X76 s7382's round-8 final · `8,16,32,64,256` ×1.073 wall fps [1.057, 1.088], fit headroom 1,066 / 1,100 MiB of a 1,024 floor · `8,16,64,256` ×1.095 [1.065, 1.105], headroom 1,462 / 1,492 · same set bit-identical, different set changes 98 % of served log-prob rows (≤ 5.2e-4 on likely actions), 1 flip in 399,235 · K9(b) PASS ×6 · X77 NOT amended · 4.7 GPU-h · no default changed**

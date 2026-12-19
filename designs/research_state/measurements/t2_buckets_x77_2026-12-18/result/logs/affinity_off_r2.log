@@ -1,0 +1,5 @@
+pid 34420 ni 0 comm python3 aff 0-4,8-12
+pid 34429 ni 0 comm python3 aff 0-4,8-12
+pid 34436 ni 0 comm python3 aff 0-4,8-12
+pid 34437 ni 10 comm python3 aff 0-4,8-12
+pid 34635 ni 10 comm python3 aff 0-4,8-12

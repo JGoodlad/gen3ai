@@ -1,0 +1,372 @@
+== before off_r1 2026-12-18 17:25:59
+ 17:25:59 up 7 days,  1:07,  3 users,  load average: 4.21, 4.08, 3.81
+gen3ai-heavy.slice: active · current 12248903680 · cap 68719476736
+  gen3ai-capped-x35kakuna-4019863.scope: active/success current 2142863360 peak 2393075712 cap 12884901888
+  gen3ai-capped-x35kakuna-4020109.scope: active/success current 2137001984 peak 2391732224 cap 12884901888
+  gen3ai-capped-x35kakuna-4020394.scope: active/success current 2135642112 peak 2392641536 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 4020394 held 0m50s SHORT<=600s cap 12G [the GPU is LEASED (lease owner 'buckets', holder pid 4019164, since 2026-12-18T17:23:51-0800 expires 2026-12-19T01:17:51-0800 note 'X77 finer T2 buckets paired fork read at pin 9e97cad5'; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1797034801137-pfrmxz.sh 2>/dev/null || true && \\'): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 4020109 held 1m02s SHORT<=600s cap 12G [the GPU is LEASED (lease owner 'buckets', holder pid 4019164, since 2026-12-18T17:23:51-0800 expires 2026-12-19T01:17:51-0800 note 'X77 finer T2 buckets paired fork read at pin 9e97cad5'; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1797034801137-pfrmxz.sh 2>/dev/null || true && \\'): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 4019863 held 1m21s SHORT<=600s cap 12G [the GPU is LEASED (lease owner 'buckets', holder pid 4019164, since 2026-12-18T17:23:51-0800 expires 2026-12-19T01:17:51-0800 note 'X77 finer T2 buckets paired fork read at pin 9e97cad5'; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1797034801137-pfrmxz.sh 2>/dev/null || true && \\'): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 49
+    PID  NI PSR %CPU   RSS COMMAND
+4020493  19   6 52.7 1808372 python
+4019929  19   6 50.8 1809072 python
+4020229  19   7 49.1 1808704 python
+4019872  19  13 42.1 867328 python3
+4020118  19   5 40.0 861964 python3
+4020405  19  14 36.7 862688 python3
+4015576  10  10 15.2 660004 python3
+1261302  19  13  2.0 68000 python3
+4021190  19  15  1.2 12956 sim_bridge
+4021178  19   7  0.8 13004 sim_bridge
+4021175  19  15  0.8 13040 sim_bridge
+/dev/nvme0n1p6 1003G  894G   59G  94% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-17 21:15:23
+== after off_r1 2026-12-18 17:55:32
+ 17:55:32 up 7 days,  1:36,  3 users,  load average: 5.80, 5.79, 5.37
+gen3ai-heavy.slice: active · current 12753858560 · cap 68719476736
+  gen3ai-capped-x35kakuna-4042988.scope: active/success current 2227941376 peak 2479628288 cap 12884901888
+  gen3ai-capped-x35kakuna-4043434.scope: active/success current 666828800 peak 2472353792 cap 12884901888
+  gen3ai-capped-x35kakuna-4044788.scope: active/success current 2134523904 peak 2393038848 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 4043434 held 2m34s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 4042988 held 3m02s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 4044788 held 0m49s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 62
+    PID  NI PSR %CPU   RSS COMMAND
+4044636  19  15 83.7 1808928 python
+4044883  19  14 53.2 1808240 python
+4042997  19   5 52.9 947124 python3
+4043445  19  13 51.6 927288 python3
+4044797  19   6 36.7 862488 python3
+4015576  10   8 32.0 761652 python3
+1261302  19   6  2.0 68004 python3
+4045233  19   7  0.9 13036 sim_bridge
+   9358   0   0  0.7 532240 claude
+4045242  19   5  0.6 12956 sim_bridge
+   7539   0  15  0.5 58224 cloudflared
+/dev/nvme0n1p6 1003G  897G   56G  95% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 17:26:17
+== before on_r1 2026-12-18 17:55:46
+ 17:55:46 up 7 days,  1:37,  3 users,  load average: 5.47, 5.72, 5.35
+gen3ai-heavy.slice: active · current 11252883456 · cap 68719476736
+  gen3ai-capped-x35kakuna-4044788.scope: active/success current 2135355392 peak 2393038848 cap 12884901888
+  gen3ai-capped-x35kakuna-4045437.scope: active/success current 1358061568 peak 1358061568 cap 12884901888
+  gen3ai-capped-x35kakuna-4045756.scope: active/success current 27860992 peak 27860992 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 4045437 held 0m12s SHORT<=600s cap 12G [the GPU is LEASED (lease owner 'buckets', holder pid 4019164, since 2026-12-18T17:23:51-0800 expires 2026-12-19T01:17:51-0800 note 'X77 finer T2 buckets paired fork read at pin 9e97cad5'; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1797034801137-pfrmxz.sh 2>/dev/null || true && \\'): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 4045756 held 0m00s SHORT<=600s cap 12G [the GPU is LEASED (lease owner 'buckets', holder pid 4019164, since 2026-12-18T17:23:51-0800 expires 2026-12-19T01:17:51-0800 note 'X77 finer T2 buckets paired fork read at pin 9e97cad5'; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1797034801137-pfrmxz.sh 2>/dev/null || true && \\'): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 4044788 held 1m03s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 53
+    PID  NI PSR %CPU   RSS COMMAND
+4045701  19   5  109 167752 node
+4045765  19   6 92.3 47104 python3
+4045607  19  13 90.4 935108 python
+4045447  19  15 55.3 858560 python3
+4044883  19  13 50.7 1808776 python
+4044797  19  14 38.3 862496 python3
+4015576  10   3 31.8 761652 python3
+4045756  19  13 24.0 21992 python3
+4045764  19  15  6.2 12620 python3
+1261302  19   7  2.0 68004 python3
+   9358   0  10  0.7 531912 claude
+/dev/nvme0n1p6 1003G  897G   56G  95% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 17:26:17
+== after on_r1 2026-12-18 18:56:35
+ 18:56:35 up 7 days,  2:37,  3 users,  load average: 5.60, 6.05, 5.79
+gen3ai-heavy.slice: active · current 19011829760 · cap 68719476736
+  gen3ai-capped-x35kakuna-5180.scope: active/success current 2389102592 peak 2392915968 cap 12884901888
+  gen3ai-capped-x35kakuna-5384.scope: active/success current 1753071616 peak 2392690688 cap 12884901888
+  gen3ai-capped-x35kakuna-5598.scope: active/success current 1191337984 peak 2391998464 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 5180 held 1m51s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 5384 held 1m37s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 5598 held 1m27s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 61
+    PID  NI PSR %CPU   RSS COMMAND
+   6780  19  13  100 814280 python
+   6756  19   6 80.9 2056756 python
+   5502  19   7 49.2 1442468 python
+   5393  19   7 43.2 862808 python3
+   5189  19  14 41.2 944804 python3
+   5608  19   7 38.2 937600 python3
+4015576  10  10 27.8 777604 python3
+1261302  19  14  2.0 68024 python3
+   9358   0   3  0.7 517608 claude
+   7539   0  15  0.5 56424 cloudflared
+   7393   0   3  0.1 382968 server
+/dev/nvme0n1p6 1003G  903G   50G  95% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 17:56:05
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 17:26:17
+== before on_r2 2026-12-18 18:56:47
+ 18:56:47 up 7 days,  2:38,  3 users,  load average: 5.41, 5.98, 5.77
+gen3ai-heavy.slice: active · current 20283084800 · cap 68719476736
+  gen3ai-capped-x35kakuna-5180.scope: active/success current 2222186496 peak 2481115136 cap 12884901888
+  gen3ai-capped-x35kakuna-5384.scope: active/success current 2147090432 peak 2474119168 cap 12884901888
+  gen3ai-capped-x35kakuna-5598.scope: active/success current 2212847616 peak 2472804352 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 5180 held 2m03s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 5384 held 1m49s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 5598 held 1m39s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 53
+    PID  NI PSR %CPU   RSS COMMAND
+   6756  19  15 81.2 1807676 python
+   6780  19   6 79.8 1807296 python
+   6955  19  14 78.0 1769420 python
+   5189  19   6 43.4 944820 python3
+   5393  19  14 39.6 938848 python3
+   5608  19   5 37.5 937608 python3
+4015576  10  12 27.8 777604 python3
+   7200  19   7 12.5 12920 sim_bridge
+1261302  19  14  2.0 68024 python3
+   7182  19  14  1.1 13024 sim_bridge
+   9358   0   2  0.7 520776 claude
+/dev/nvme0n1p6 1003G  903G   50G  95% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 17:56:05
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 17:26:17
+== after on_r2 2026-12-18 19:28:32
+ 19:28:32 up 7 days,  3:09,  3 users,  load average: 6.01, 5.79, 5.62
+gen3ai-heavy.slice: active · current 20813508608 · cap 68719476736
+  gen3ai-capped-x35kakuna-31339.scope: active/success current 2223812608 peak 2478149632 cap 12884901888
+  gen3ai-capped-x35kakuna-31556.scope: active/success current 2220097536 peak 2473918464 cap 12884901888
+  gen3ai-capped-x35kakuna-33822.scope: active/success current 760487936 peak 760487936 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 33822 held 0m08s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 31339 held 3m09s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 31556 held 2m54s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 63
+    PID  NI PSR %CPU   RSS COMMAND
+  33892  19   5  135 212328 node
+  33831  19   5 90.4 858472 python3
+  32937  19  14 82.8 1809436 python
+  33013  19  13 82.5 1809508 python
+  31566  19  15 59.2 938600 python3
+  31348  19   7 57.7 941880 python3
+4015576  10  10 26.3 833008 python3
+1261302  19  15  2.1 68032 python3
+  33873  19   6  0.8 12968 sim_bridge
+  33822  19   6  0.8 22372 python3
+   9358   0   9  0.7 508376 claude
+/dev/nvme0n1p6 1003G  905G   48G  95% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 18:57:10
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 17:26:17
+== before off_r2 2026-12-18 19:28:44
+ 19:28:44 up 7 days,  3:10,  3 users,  load average: 5.62, 5.71, 5.60
+gen3ai-heavy.slice: active · current 18234429440 · cap 68719476736
+  gen3ai-capped-x35kakuna-33822.scope: active/success current 2025979904 peak 2392104960 cap 12884901888
+  gen3ai-capped-x35kakuna-34192.scope: active/success current 523157504 peak 523157504 cap 12884901888
+  gen3ai-capped-x35kakuna-34330.scope: active/success current 69017600 peak 69804032 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 33822 held 0m20s SHORT<=600s cap 12G [a training run is live (rb_buckets_on_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 34192 held 0m02s SHORT<=600s cap 12G [the GPU is LEASED (lease owner 'buckets', holder pid 4019164, since 2026-12-18T17:23:51-0800 expires 2026-12-19T01:17:51-0800 note 'X77 finer T2 buckets paired fork read at pin 9e97cad5'; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1797034801137-pfrmxz.sh 2>/dev/null || true && \\'): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 34330 held 0m00s SHORT<=600s cap 12G [the GPU is LEASED (lease owner 'buckets', holder pid 4019164, since 2026-12-18T17:23:51-0800 expires 2026-12-19T01:17:51-0800 note 'X77 finer T2 buckets paired fork read at pin 9e97cad5'; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1797034801137-pfrmxz.sh 2>/dev/null || true && \\'): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 54
+    PID  NI PSR %CPU   RSS COMMAND
+  34204  19   7 99.6 782688 python3
+  34344  19   6 96.8 83500 python3
+  34369  19  13 87.5 66992 node
+  33977  19  14 60.6 1689888 python
+  33831  19  14 37.8 859772 python3
+4015576  10   2 26.3 833008 python3
+  34330  19   7  5.6 21772 python3
+1261302  19   5  2.1 68032 python3
+  34192  19   7  1.8 21900 python3
+   9358   0  10  0.7 541400 claude
+   7539   0  15  0.5 56232 cloudflared
+/dev/nvme0n1p6 1003G  905G   48G  95% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 18:57:10
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 17:26:17
+== after off_r2 2026-12-18 19:59:34
+ 19:59:34 up 7 days,  3:40,  3 users,  load average: 5.32, 5.45, 5.52
+gen3ai-heavy.slice: active · current 24101052416 · cap 68719476736
+  gen3ai-capped-x35kakuna-56831.scope: active/success current 2225922048 peak 2482794496 cap 12884901888
+  gen3ai-capped-x35kakuna-57198.scope: active/success current 2217820160 peak 2476044288 cap 12884901888
+  gen3ai-capped-x35kakuna-58143.scope: active/success current 2137161728 peak 2392649728 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 58143 held 1m19s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 57198 held 2m37s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 56831 held 3m00s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 62
+    PID  NI PSR %CPU   RSS COMMAND
+  58595  19   6 82.3 1808080 python
+  58794  19  13 81.5 1807940 python
+  56841  19   7 50.7 946180 python3
+  59240  15  11 50.0  4084 ss
+  58240  19   6 48.9 1808772 python
+  57225  19  15 46.9 939320 python3
+  58152  19  14 43.4 862544 python3
+4015576  10  11 27.1 855548 python3
+  59221  19  13  3.5 12984 sim_bridge
+1261302  19  14  2.1 68040 python3
+  59211  19  13  0.9 12972 sim_bridge
+/dev/nvme0n1p6 1003G  906G   47G  96% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 18:57:10
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 19:29:03
+== before b3_r1 2026-12-18 19:59:56
+ 19:59:56 up 7 days,  3:41,  3 users,  load average: 5.46, 5.47, 5.53
+gen3ai-heavy.slice: active · current 24105992192 · cap 68719476736
+  gen3ai-capped-x35kakuna-56831.scope: active/success current 2228121600 peak 2482794496 cap 12884901888
+  gen3ai-capped-x35kakuna-57198.scope: active/success current 2219843584 peak 2476044288 cap 12884901888
+  gen3ai-capped-x35kakuna-58143.scope: active/success current 2137972736 peak 2392649728 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 58143 held 1m40s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 57198 held 2m58s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 56831 held 3m22s SHORT<=600s cap 12G [a training run is live (rb_buckets_off_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 52
+    PID  NI PSR %CPU   RSS COMMAND
+  58595  19   5 82.0 1808720 python
+  58794  19   6 79.9 1808852 python
+  56841  19  14 54.8 946408 python3
+  57225  19   7 51.9 939332 python3
+  58240  19  15 48.3 1809120 python
+  58152  19  13 44.3 862712 python3
+4015576  10   4 27.1 855548 python3
+1261302  19  14  2.1 68040 python3
+   9358   0   1  0.7 515884 claude
+  59458  19   5  0.6 12968 sim_bridge
+  59464  19  13  0.6 12976 sim_bridge
+/dev/nvme0n1p6 1003G  906G   47G  96% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 18:57:10
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 19:29:03
+== after b3_r1 2026-12-18 20:53:04
+ 20:53:04 up 7 days,  4:34,  3 users,  load average: 5.68, 5.64, 5.47
+gen3ai-heavy.slice: active · current 22537019392 · cap 68719476736
+  gen3ai-capped-x35kakuna-191026.scope: active/success current 2220220416 peak 2477232128 cap 12884901888
+  gen3ai-capped-x35kakuna-191220.scope: active/success current 2216071168 peak 2473091072 cap 12884901888
+  gen3ai-capped-x35kakuna-191997.scope: active/success current 2136649728 peak 2392539136 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 191026 held 2m17s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 191997 held 1m17s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 191220 held 2m10s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 60
+    PID  NI PSR %CPU   RSS COMMAND
+ 192422  19   5 82.8 1808192 python
+ 192421  19   7 82.3 1808172 python
+ 192107  19   5 49.6 1808792 python
+ 191036  19  13 48.4 941596 python3
+ 191232  19   6 47.2 937648 python3
+ 192015  19   6 42.3 862612 python3
+4015576  10   8 26.8 857004 python3
+1261302  19   7  2.1 68064 python3
+ 192888  19   7  0.9 12964 sim_bridge
+ 192883  19  14  0.7 13008 sim_bridge
+   9358   0   1  0.7 502032 claude
+/dev/nvme0n1p6 1003G  912G   41G  96% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 4c8822724e6c07c33a0e1c7b55dc1eab 3752 MiB last_used 2026-12-18 20:00:16
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 18:57:10
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 19:29:03
+== before b3_r2 2026-12-18 20:53:18
+ 20:53:18 up 7 days,  4:34,  3 users,  load average: 5.75, 5.65, 5.48
+gen3ai-heavy.slice: active · current 22111907840 · cap 68719476736
+  gen3ai-capped-x35kakuna-191026.scope: active/success current 1792880640 peak 2477232128 cap 12884901888
+  gen3ai-capped-x35kakuna-191220.scope: active/success current 2217246720 peak 2473091072 cap 12884901888
+  gen3ai-capped-x35kakuna-191997.scope: active/success current 2137829376 peak 2392539136 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 191026 held 2m31s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 191997 held 1m30s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 191220 held 2m24s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r1_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 51
+    PID  NI PSR %CPU   RSS COMMAND
+ 192421  19  15 82.4 1399348 python
+ 192422  19  13 82.3 1808688 python
+ 191232  19   5 51.4 937692 python3
+ 191036  19  14 50.8 941660 python3
+ 192107  19   6 48.6 1809124 python
+ 192015  19  14 42.8 862740 python3
+4015576  10   4 26.8 874560 python3
+1261302  19   7  2.1 68064 python3
+ 193184  19   7  0.9 13016 sim_bridge
+   9358   0   9  0.7 516008 claude
+ 193095  19  13  0.7 13012 sim_bridge
+/dev/nvme0n1p6 1003G  912G   41G  96% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 4c8822724e6c07c33a0e1c7b55dc1eab 3752 MiB last_used 2026-12-18 20:00:16
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 18:57:10
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 19:29:03
+== after b3_r2 2026-12-18 21:23:11
+ 21:23:11 up 7 days,  5:04,  3 users,  load average: 5.97, 5.76, 5.58
+gen3ai-heavy.slice: active · current 24239288320 · cap 68719476736
+  gen3ai-capped-x35kakuna-215945.scope: active/success current 1342836736 peak 2391986176 cap 12884901888
+  gen3ai-capped-x35kakuna-216625.scope: active/success current 2217484288 peak 2473377792 cap 12884901888
+  gen3ai-capped-x35kakuna-217993.scope: active/success current 2132529152 peak 2392092672 cap 12884901888
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 36.0 GiB
+  slot 0: free
+  slot 1: pid 215945 held 2m56s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 2: pid 217993 held 0m19s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  slot 3: pid 216625 held 2m09s SHORT<=600s cap 12G [a training run is live (rb_buckets_b3_r2_s9182): rule 5b] /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.anchors --model /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/ck  (cwd /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61)
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 61
+    PID  NI PSR %CPU   RSS COMMAND
+ 217666  19  14 80.8 1809008 python
+ 218128  19  15 76.3 939900 python
+ 218066  19   5 72.8 1807312 python
+ 216634  19   6 49.4 938508 python3
+ 215954  19  13 44.6 943980 python3
+4015576  10   3 26.9 892624 python3
+ 218004  19  13 25.9 861700 python3
+1261302  19   5  2.1 68064 python3
+   9358   0  11  0.7 497876 claude
+ 218174  19  14  0.5 12956 sim_bridge
+   7539   0  10  0.5 57448 cloudflared
+/dev/nvme0n1p6 1003G  914G   39G  96% /
+cache 19e0b63573ba267e4d290752eba20a35 3137 MiB last_used 2026-12-18 05:36:49
+cache 4c8822724e6c07c33a0e1c7b55dc1eab 3752 MiB last_used 2026-12-18 20:53:38
+cache 920421b781d7408df300529c92263652 4419 MiB last_used 2026-12-18 18:57:10
+cache bd385bef1f40ddb146ec3767ec33fffa 3137 MiB last_used 2026-12-18 19:29:03

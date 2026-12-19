@@ -324,7 +324,12 @@ per-slot path at fp32-reassociation tolerance, gated at startup and on every loa
 buckets (3,099–3,118 against 3,493–3,514 env steps/s at pool 20), since a round computes the declared 24-slot window
 at its fullest slot's bucket. The same read found the bucket set to be the lever: `--t2-buckets 8,16,32,64,256` on
 the per-slot path runs 4,407–4,437 env steps/s (+26 %), for a T2 startup of 1,608 s against 889 s cold and 335 s
-against 171 s warm; not adopted, the training cycle UNMEASURED.
+against 171 s warm. READ on the full cycle the same day at pin `9e97cad5`, fp32
+(`designs/research_state/measurements/t2_buckets_x77_2026-12-18/README.md`): ×1.073 wall fps with that set and ×1.095
+with `8,16,64,256`; the five-bucket set leaves the startup fit check 42 to 76 MiB of headroom, the four-bucket set
+about 450. A bucket set is a compile input: a different set returns different bits for nearly every row, the
+trainee's included (at most 5.2e-4 on a likely action's log-prob), so a set is chosen at a fresh run's start and a
+lineage keeps the one it has. Not adopted.
 EVAL's slots (M5 Lane H) are appended after the trainee's (`build_collector(extra_slots=)`: the trainee's
 eval slot, the sentinel slots, fixed opponents the plan does not already serve) — in the trainee's group
 when the architecture matches, so they reuse its compiled buckets; `col.extra_slots` names them and

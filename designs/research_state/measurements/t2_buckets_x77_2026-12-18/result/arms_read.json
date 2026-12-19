@@ -1,0 +1,2474 @@
+{
+ "burn_in": 3,
+ "arms": {
+  "b3_r1": {
+   "run_dir": "/home/goodlad/gen3ai_archive/buckets_2026-12-18/runs/rb_buckets_b3_r1_s9182",
+   "fork_step": 620061733,
+   "n_segments": 1,
+   "n_dumps": 16,
+   "n_cycles": 13,
+   "fps_wall": {
+    "n": 13,
+    "median": 1183.584102454112,
+    "q25": 1157.1011745873186,
+    "q75": 1208.5217317161168,
+    "min": 1088.2545566936658,
+    "max": 1220.9170489678638
+   },
+   "cycle_s": {
+    "n": 13,
+    "median": 82.81794238090515,
+    "q25": 81.9981997013092,
+    "q75": 84.29298543930054,
+    "min": 81.30985379219055,
+    "max": 90.89233708381653
+   },
+   "fps_wall_per_cycle": [
+    1088.3,
+    1137.1,
+    1208.5,
+    1183.6,
+    1177.7,
+    1220.9,
+    1157.1,
+    1186.0,
+    1205.7,
+    1212.8,
+    1097.9,
+    1157.9,
+    1209.7
+   ],
+   "tags": {
+    "rollout/collect_ms": {
+     "n": 13,
+     "median": 26132.166015625,
+     "q25": 25637.51953125,
+     "q75": 26533.052734375,
+     "min": 25384.896484375,
+     "max": 26804.4296875
+    },
+    "train/train_ms": {
+     "n": 13,
+     "median": 56063.66015625,
+     "q25": 55940.6953125,
+     "q75": 58412.86328125,
+     "min": 55411.859375,
+     "max": 64549.3203125
+    },
+    "time/fps": {
+     "n": 13,
+     "median": 1251.0,
+     "q25": 1239.0,
+     "q75": 1281.0,
+     "min": 1222.0,
+     "max": 1373.0
+    },
+    "lifecycle/cuda_update_peak_reserved_mib": {
+     "n": 13,
+     "median": 8942.0,
+     "q25": 8942.0,
+     "q75": 8942.0,
+     "min": 8942.0,
+     "max": 8942.0
+    },
+    "rust_env/gpu_wait_ms_per_host_step": {
+     "n": 13,
+     "median": 25.789554595947266,
+     "q25": 25.580774307250977,
+     "q75": 25.86036491394043,
+     "min": 25.517742156982422,
+     "max": 25.95235252380371
+    },
+    "rust_env/core_ms_per_host_step": {
+     "n": 13,
+     "median": 16.047971725463867,
+     "q25": 15.893311500549316,
+     "q75": 16.746065139770508,
+     "min": 15.47573184967041,
+     "max": 17.797199249267578
+    },
+    "rust_env/host_steps": {
+     "n": 13,
+     "median": 415.0,
+     "q25": 413.0,
+     "q75": 417.0,
+     "min": 411.0,
+     "max": 423.0
+    },
+    "rust_env/p2_policy_decisions": {
+     "n": 13,
+     "median": 92672.0,
+     "q25": 91824.0,
+     "q75": 93269.0,
+     "min": 91684.0,
+     "max": 94448.0
+    },
+    "rust_env/games_ended": {
+     "n": 13,
+     "median": 2259.0,
+     "q25": 2252.0,
+     "q75": 2279.0,
+     "min": 2211.0,
+     "max": 2314.0
+    },
+    "rust_env/games_cut": {
+     "n": 13,
+     "median": 0.0,
+     "q25": 0.0,
+     "q75": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "rust_env/near_boundary": {
+     "n": 13,
+     "median": 12.0,
+     "q25": 10.0,
+     "q75": 19.0,
+     "min": 9.0,
+     "max": 24.0
+    },
+    "rust_env/p2_near_boundary_total": {
+     "n": 13,
+     "median": 146.0,
+     "q25": 90.0,
+     "q75": 190.0,
+     "min": 56.0,
+     "max": 238.0
+    },
+    "rust_env/trainee_rows_per_host_step": {
+     "n": 13,
+     "median": 236.49758911132812,
+     "q25": 236.4213104248047,
+     "q75": 236.7681121826172,
+     "min": 236.08633422851562,
+     "max": 236.85679626464844
+    },
+    "rust_env/fill_ms": {
+     "n": 13,
+     "median": 353.839111328125,
+     "q25": 317.98431396484375,
+     "q75": 360.0244140625,
+     "min": 293.926025390625,
+     "max": 507.4869384765625
+    },
+    "train/selfplay_fraction": null,
+    "rollout/ep_len_mean": {
+     "n": 13,
+     "median": 42.68000030517578,
+     "q25": 40.970001220703125,
+     "q75": 43.970001220703125,
+     "min": 39.54999923706055,
+     "max": 48.310001373291016
+    },
+    "rollout/ep_rew_mean": {
+     "n": 13,
+     "median": 0.6000000238418579,
+     "q25": 0.5600000023841858,
+     "q75": 0.6200000047683716,
+     "min": 0.46000000834465027,
+     "max": 0.6499999761581421
+    }
+   },
+   "signature": [
+    {
+     "k": 1,
+     "step": 620167537,
+     "env_steps": 105804,
+     "host_steps": 448,
+     "p2_policy_decisions": 99948,
+     "games_ended": 2380,
+     "games_cut": 0
+    },
+    {
+     "k": 2,
+     "step": 620266217,
+     "env_steps": 98680,
+     "host_steps": 418,
+     "p2_policy_decisions": 94020,
+     "games_ended": 2277,
+     "games_cut": 0
+    },
+    {
+     "k": 3,
+     "step": 620363967,
+     "env_steps": 97750,
+     "host_steps": 413,
+     "p2_policy_decisions": 91573,
+     "games_ended": 2272,
+     "games_cut": 0
+    },
+    {
+     "k": 4,
+     "step": 620462881,
+     "env_steps": 98914,
+     "host_steps": 418,
+     "p2_policy_decisions": 93760,
+     "games_ended": 2259,
+     "games_cut": 0
+    },
+    {
+     "k": 5,
+     "step": 620560271,
+     "env_steps": 97390,
+     "host_steps": 412,
+     "p2_policy_decisions": 91765,
+     "games_ended": 2252,
+     "games_cut": 0
+    },
+    {
+     "k": 6,
+     "step": 620659514,
+     "env_steps": 99243,
+     "host_steps": 419,
+     "p2_policy_decisions": 93054,
+     "games_ended": 2297,
+     "games_cut": 0
+    },
+    {
+     "k": 7,
+     "step": 620757536,
+     "env_steps": 98022,
+     "host_steps": 414,
+     "p2_policy_decisions": 91824,
+     "games_ended": 2260,
+     "games_cut": 0
+    },
+    {
+     "k": 8,
+     "step": 620855178,
+     "env_steps": 97642,
+     "host_steps": 413,
+     "p2_policy_decisions": 92672,
+     "games_ended": 2248,
+     "games_cut": 0
+    },
+    {
+     "k": 9,
+     "step": 620955291,
+     "env_steps": 100113,
+     "host_steps": 423,
+     "p2_policy_decisions": 94448,
+     "games_ended": 2284,
+     "games_cut": 0
+    },
+    {
+     "k": 10,
+     "step": 621052619,
+     "env_steps": 97328,
+     "host_steps": 411,
+     "p2_policy_decisions": 91684,
+     "games_ended": 2211,
+     "games_cut": 0
+    },
+    {
+     "k": 11,
+     "step": 621150735,
+     "env_steps": 98116,
+     "host_steps": 415,
+     "p2_policy_decisions": 92579,
+     "games_ended": 2272,
+     "games_cut": 0
+    },
+    {
+     "k": 12,
+     "step": 621249183,
+     "env_steps": 98448,
+     "host_steps": 417,
+     "p2_policy_decisions": 93269,
+     "games_ended": 2314,
+     "games_cut": 0
+    },
+    {
+     "k": 13,
+     "step": 621347923,
+     "env_steps": 98740,
+     "host_steps": 417,
+     "p2_policy_decisions": 93180,
+     "games_ended": 2239,
+     "games_cut": 0
+    },
+    {
+     "k": 14,
+     "step": 621445833,
+     "env_steps": 97910,
+     "host_steps": 414,
+     "p2_policy_decisions": 92306,
+     "games_ended": 2253,
+     "games_cut": 0
+    },
+    {
+     "k": 15,
+     "step": 621543436,
+     "env_steps": 97603,
+     "host_steps": 413,
+     "p2_policy_decisions": 91789,
+     "games_ended": 2279,
+     "games_cut": 0
+    },
+    {
+     "k": 16,
+     "step": 621641796,
+     "env_steps": 98360,
+     "host_steps": 416,
+     "p2_policy_decisions": 93357,
+     "games_ended": 2257,
+     "games_cut": 0
+    }
+   ],
+   "first_dump_wall": 1797654649.2012563,
+   "startup": {
+    "t2_up_s": 1396.6,
+    "t2_line": "1 slot group(s) [('pool0', 32)], trainee slot(s) [24], buckets (8, 16, 64, 256) (non-trainee slots <= 64), lanes 8, backend graph on cuda",
+    "compile_cache": {
+     "verdict": "SHARED-NEW",
+     "entry": "4c8822724e6c07c33a0e1c7b55dc1eab",
+     "state": "cold"
+    },
+    "launcher_first_event": "19:59:57",
+    "mem_cap": {
+     "exit": 0,
+     "peak_gb": 21.05,
+     "cap_gb_at_launch": 36.0
+    },
+    "update_fit": {
+     "demand_mib": 8942.0,
+     "peak_alloc_mib": 6938.44580078125,
+     "device_free_mib": 1462.5,
+     "card_mib": 10404.5,
+     "headroom_mib": 1462.5,
+     "headroom_required_mib": 1024.0,
+     "oom": null,
+     "rows": 98304
+    },
+    "cuda_ledger": [
+     {
+      "step": "weights on the card (policy + ride-along heads)",
+      "reserved_mib": 116.0,
+      "d_reserved_mib": 116.0,
+      "allocated_mib": 77.5,
+      "device_free_mib": 11460.5
+     },
+     {
+      "step": "rust env core (T2 slots, staging, arena)",
+      "reserved_mib": 2738.0,
+      "d_reserved_mib": 2622.0,
+      "allocated_mib": 756.3,
+      "device_free_mib": 7734.5
+     },
+     {
+      "step": "compiled regions: gate + prewarm + lock",
+      "reserved_mib": 3300.0,
+      "d_reserved_mib": 562.0,
+      "allocated_mib": 1241.7,
+      "device_free_mib": 7142.5
+     },
+     {
+      "step": "optimizer state declared (Adam m, v) + lifecycle",
+      "reserved_mib": 3300.0,
+      "d_reserved_mib": 0.0,
+      "allocated_mib": 1241.7,
+      "device_free_mib": 7142.5
+     }
+    ],
+    "card_used_mib_nvidia_smi": {
+     "max": 10448,
+     "median": 5416.0,
+     "samples": 634
+    },
+    "t2_growth_warnings": 0,
+    "fatal_lines": 11,
+    "k9b_mismatch_warnings": 9
+   },
+   "pin_history": [
+    "9e97cad5709da21a1f9d4d8846096c87eb17b1d0"
+   ],
+   "cli_args": {
+    "t2_buckets": "8,16,64,256",
+    "trunk_precision": "fp32",
+    "seed": 9182,
+    "magnet_kl_coef": 0.05,
+    "n_envs": 256,
+    "rollout_target_samples": 98304,
+    "n_epochs": 10
+   },
+   "k9b": {
+    "verdict": "PASS",
+    "max_after_fork": {
+     "judged_max": 0.00015115737915039062,
+     "p99": 3.8982630940154195e-05
+    },
+    "fires": [],
+    "reasons": []
+   }
+  },
+  "b3_r2": {
+   "run_dir": "/home/goodlad/gen3ai_archive/buckets_2026-12-18/runs/rb_buckets_b3_r2_s9182",
+   "fork_step": 620061733,
+   "n_segments": 1,
+   "n_dumps": 16,
+   "n_cycles": 13,
+   "fps_wall": {
+    "n": 13,
+    "median": 1213.655544507612,
+    "q25": 1175.2345486914805,
+    "q75": 1219.2250290462944,
+    "min": 1085.1960278518438,
+    "max": 1231.6104449027061
+   },
+   "cycle_s": {
+    "n": 13,
+    "median": 80.99546480178833,
+    "q25": 80.59691309928894,
+    "q75": 83.22329902648926,
+    "min": 80.15420699119568,
+    "max": 90.55539321899414
+   },
+   "fps_wall_per_cycle": [
+    1088.2,
+    1226.8,
+    1219.1,
+    1205.7,
+    1172.8,
+    1219.2,
+    1197.8,
+    1175.2,
+    1215.2,
+    1231.6,
+    1085.2,
+    1225.2,
+    1213.7
+   ],
+   "tags": {
+    "rollout/collect_ms": {
+     "n": 13,
+     "median": 25248.955078125,
+     "q25": 25060.82421875,
+     "q75": 25608.990234375,
+     "min": 24847.31640625,
+     "max": 26767.82421875
+    },
+    "train/train_ms": {
+     "n": 13,
+     "median": 55415.1875,
+     "q25": 55310.5,
+     "q75": 57378.43359375,
+     "min": 55233.5859375,
+     "max": 65619.7265625
+    },
+    "time/fps": {
+     "n": 13,
+     "median": 1278.0,
+     "q25": 1261.0,
+     "q75": 1316.0,
+     "min": 1243.0,
+     "max": 1400.0
+    },
+    "lifecycle/cuda_update_peak_reserved_mib": {
+     "n": 13,
+     "median": 8942.0,
+     "q25": 8942.0,
+     "q75": 8942.0,
+     "min": 8942.0,
+     "max": 8942.0
+    },
+    "rust_env/gpu_wait_ms_per_host_step": {
+     "n": 13,
+     "median": 25.78407859802246,
+     "q25": 25.704635620117188,
+     "q75": 25.885601043701172,
+     "min": 25.53560447692871,
+     "max": 26.065290451049805
+    },
+    "rust_env/core_ms_per_host_step": {
+     "n": 13,
+     "median": 15.485408782958984,
+     "q25": 15.218546867370605,
+     "q75": 16.22525978088379,
+     "min": 15.097233772277832,
+     "max": 17.511056900024414
+    },
+    "rust_env/host_steps": {
+     "n": 13,
+     "median": 416.0,
+     "q25": 414.0,
+     "q75": 419.0,
+     "min": 410.0,
+     "max": 421.0
+    },
+    "rust_env/p2_policy_decisions": {
+     "n": 13,
+     "median": 92793.0,
+     "q25": 92690.0,
+     "q75": 93154.0,
+     "min": 91735.0,
+     "max": 93911.0
+    },
+    "rust_env/games_ended": {
+     "n": 13,
+     "median": 2264.0,
+     "q25": 2238.0,
+     "q75": 2284.0,
+     "min": 2222.0,
+     "max": 2367.0
+    },
+    "rust_env/games_cut": {
+     "n": 13,
+     "median": 0.0,
+     "q25": 0.0,
+     "q75": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "rust_env/near_boundary": {
+     "n": 13,
+     "median": 15.0,
+     "q25": 13.0,
+     "q75": 17.0,
+     "min": 11.0,
+     "max": 25.0
+    },
+    "rust_env/p2_near_boundary_total": {
+     "n": 13,
+     "median": 152.0,
+     "q25": 94.0,
+     "q75": 194.0,
+     "min": 55.0,
+     "max": 240.0
+    },
+    "rust_env/trainee_rows_per_host_step": {
+     "n": 13,
+     "median": 236.58273315429688,
+     "q25": 236.21852111816406,
+     "q75": 236.76329040527344,
+     "min": 236.02664184570312,
+     "max": 236.90692138671875
+    },
+    "rust_env/fill_ms": {
+     "n": 13,
+     "median": 317.499267578125,
+     "q25": 308.7203369140625,
+     "q75": 343.30169677734375,
+     "min": 290.4013671875,
+     "max": 374.7218933105469
+    },
+    "train/selfplay_fraction": null,
+    "rollout/ep_len_mean": {
+     "n": 13,
+     "median": 43.709999084472656,
+     "q25": 42.939998626708984,
+     "q75": 44.54999923706055,
+     "min": 39.189998626708984,
+     "max": 46.810001373291016
+    },
+    "rollout/ep_rew_mean": {
+     "n": 13,
+     "median": 0.5899999737739563,
+     "q25": 0.5600000023841858,
+     "q75": 0.6299999952316284,
+     "min": 0.49000000953674316,
+     "max": 0.6600000262260437
+    }
+   },
+   "signature": [
+    {
+     "k": 1,
+     "step": 620167537,
+     "env_steps": 105804,
+     "host_steps": 448,
+     "p2_policy_decisions": 99948,
+     "games_ended": 2380,
+     "games_cut": 0
+    },
+    {
+     "k": 2,
+     "step": 620266764,
+     "env_steps": 99227,
+     "host_steps": 420,
+     "p2_policy_decisions": 94708,
+     "games_ended": 2271,
+     "games_cut": 0
+    },
+    {
+     "k": 3,
+     "step": 620363834,
+     "env_steps": 97070,
+     "host_steps": 410,
+     "p2_policy_decisions": 90947,
+     "games_ended": 2243,
+     "games_cut": 0
+    },
+    {
+     "k": 4,
+     "step": 620462378,
+     "env_steps": 98544,
+     "host_steps": 416,
+     "p2_policy_decisions": 92882,
+     "games_ended": 2236,
+     "games_cut": 0
+    },
+    {
+     "k": 5,
+     "step": 620560708,
+     "env_steps": 98330,
+     "host_steps": 416,
+     "p2_policy_decisions": 92690,
+     "games_ended": 2264,
+     "games_cut": 0
+    },
+    {
+     "k": 6,
+     "step": 620658728,
+     "env_steps": 98020,
+     "host_steps": 414,
+     "p2_policy_decisions": 91735,
+     "games_ended": 2284,
+     "games_cut": 0
+    },
+    {
+     "k": 7,
+     "step": 620758176,
+     "env_steps": 99448,
+     "host_steps": 421,
+     "p2_policy_decisions": 93734,
+     "games_ended": 2319,
+     "games_cut": 0
+    },
+    {
+     "k": 8,
+     "step": 620855778,
+     "env_steps": 97602,
+     "host_steps": 412,
+     "p2_policy_decisions": 92286,
+     "games_ended": 2222,
+     "games_cut": 0
+    },
+    {
+     "k": 9,
+     "step": 620954866,
+     "env_steps": 99088,
+     "host_steps": 419,
+     "p2_policy_decisions": 93911,
+     "games_ended": 2267,
+     "games_cut": 0
+    },
+    {
+     "k": 10,
+     "step": 621051880,
+     "env_steps": 97014,
+     "host_steps": 410,
+     "p2_policy_decisions": 91844,
+     "games_ended": 2230,
+     "games_cut": 0
+    },
+    {
+     "k": 11,
+     "step": 621150798,
+     "env_steps": 98918,
+     "host_steps": 419,
+     "p2_policy_decisions": 92710,
+     "games_ended": 2367,
+     "games_cut": 0
+    },
+    {
+     "k": 12,
+     "step": 621248753,
+     "env_steps": 97955,
+     "host_steps": 415,
+     "p2_policy_decisions": 92793,
+     "games_ended": 2312,
+     "games_cut": 0
+    },
+    {
+     "k": 13,
+     "step": 621348017,
+     "env_steps": 99264,
+     "host_steps": 419,
+     "p2_policy_decisions": 93571,
+     "games_ended": 2238,
+     "games_cut": 0
+    },
+    {
+     "k": 14,
+     "step": 621445496,
+     "env_steps": 97479,
+     "host_steps": 413,
+     "p2_policy_decisions": 92891,
+     "games_ended": 2252,
+     "games_cut": 0
+    },
+    {
+     "k": 15,
+     "step": 621544151,
+     "env_steps": 98655,
+     "host_steps": 417,
+     "p2_policy_decisions": 92708,
+     "games_ended": 2272,
+     "games_cut": 0
+    },
+    {
+     "k": 16,
+     "step": 621642125,
+     "env_steps": 97974,
+     "host_steps": 414,
+     "p2_policy_decisions": 93154,
+     "games_ended": 2239,
+     "games_cut": 0
+    }
+   ],
+   "first_dump_wall": 1797656478.9980204,
+   "startup": {
+    "t2_up_s": 217.6,
+    "t2_line": "1 slot group(s) [('pool0', 32)], trainee slot(s) [24], buckets (8, 16, 64, 256) (non-trainee slots <= 64), lanes 8, backend graph on cuda",
+    "compile_cache": {
+     "verdict": "SHARED-HIT",
+     "entry": "4c8822724e6c07c33a0e1c7b55dc1eab",
+     "state": "warm"
+    },
+    "launcher_first_event": "20:53:19",
+    "mem_cap": {
+     "exit": 0,
+     "peak_gb": 15.22,
+     "cap_gb_at_launch": 24.0
+    },
+    "update_fit": {
+     "demand_mib": 8942.0,
+     "peak_alloc_mib": 6938.44580078125,
+     "device_free_mib": 1492.5,
+     "card_mib": 10434.5,
+     "headroom_mib": 1492.5,
+     "headroom_required_mib": 1024.0,
+     "oom": null,
+     "rows": 98304
+    },
+    "cuda_ledger": [
+     {
+      "step": "weights on the card (policy + ride-along heads)",
+      "reserved_mib": 116.0,
+      "d_reserved_mib": 116.0,
+      "allocated_mib": 77.5,
+      "device_free_mib": 11460.5
+     },
+     {
+      "step": "rust env core (T2 slots, staging, arena)",
+      "reserved_mib": 2738.0,
+      "d_reserved_mib": 2622.0,
+      "allocated_mib": 756.3,
+      "device_free_mib": 7764.5
+     },
+     {
+      "step": "compiled regions: gate + prewarm + lock",
+      "reserved_mib": 3300.0,
+      "d_reserved_mib": 562.0,
+      "allocated_mib": 1241.7,
+      "device_free_mib": 7172.5
+     },
+     {
+      "step": "optimizer state declared (Adam m, v) + lifecycle",
+      "reserved_mib": 3300.0,
+      "d_reserved_mib": 0.0,
+      "allocated_mib": 1241.7,
+      "device_free_mib": 7172.5
+     }
+    ],
+    "card_used_mib_nvidia_smi": {
+     "max": 10418,
+     "median": 10418.0,
+     "samples": 356
+    },
+    "t2_growth_warnings": 0,
+    "fatal_lines": 8,
+    "k9b_mismatch_warnings": 6
+   },
+   "pin_history": [
+    "9e97cad5709da21a1f9d4d8846096c87eb17b1d0"
+   ],
+   "cli_args": {
+    "t2_buckets": "8,16,64,256",
+    "trunk_precision": "fp32",
+    "seed": 9182,
+    "magnet_kl_coef": 0.05,
+    "n_envs": 256,
+    "rollout_target_samples": 98304,
+    "n_epochs": 10
+   },
+   "k9b": {
+    "verdict": "PASS",
+    "max_after_fork": {
+     "judged_max": 0.0002918243408203125,
+     "p99": 4.5447348384186625e-05
+    },
+    "fires": [],
+    "reasons": []
+   }
+  },
+  "off_r1": {
+   "run_dir": "/home/goodlad/gen3ai_archive/buckets_2026-12-18/runs/rb_buckets_off_r1_s9182",
+   "fork_step": 620061733,
+   "n_segments": 1,
+   "n_dumps": 16,
+   "n_cycles": 13,
+   "fps_wall": {
+    "n": 13,
+    "median": 1114.0458475202224,
+    "q25": 1105.446699982253,
+    "q75": 1130.249622948806,
+    "min": 1026.6545994526336,
+    "max": 1140.5258002409666
+   },
+   "cycle_s": {
+    "n": 13,
+    "median": 88.16978693008423,
+    "q25": 87.35747027397156,
+    "q75": 88.92347264289856,
+    "min": 86.50514364242554,
+    "max": 95.40404343605042
+   },
+   "fps_wall_per_cycle": [
+    1036.9,
+    1137.8,
+    1106.5,
+    1130.2,
+    1112.0,
+    1140.5,
+    1114.0,
+    1105.4,
+    1127.0,
+    1122.3,
+    1026.7,
+    1130.3,
+    1095.4
+   ],
+   "tags": {
+    "rollout/collect_ms": {
+     "n": 13,
+     "median": 31570.6953125,
+     "q25": 31218.77734375,
+     "q75": 31883.03125,
+     "min": 30988.28125,
+     "max": 32913.453125
+    },
+    "train/train_ms": {
+     "n": 13,
+     "median": 56096.4296875,
+     "q25": 55349.14453125,
+     "q75": 56505.95703125,
+     "min": 55310.0078125,
+     "max": 63791.69921875
+    },
+    "time/fps": {
+     "n": 13,
+     "median": 1185.0,
+     "q25": 1169.0,
+     "q75": 1214.0,
+     "min": 1152.0,
+     "max": 1290.0
+    },
+    "lifecycle/cuda_update_peak_reserved_mib": {
+     "n": 13,
+     "median": 8940.0,
+     "q25": 8940.0,
+     "q75": 8940.0,
+     "min": 8940.0,
+     "max": 8940.0
+    },
+    "rust_env/gpu_wait_ms_per_host_step": {
+     "n": 13,
+     "median": 40.17525100708008,
+     "q25": 40.13810348510742,
+     "q75": 40.243221282958984,
+     "min": 39.68091583251953,
+     "max": 40.30375671386719
+    },
+    "rust_env/core_ms_per_host_step": {
+     "n": 13,
+     "median": 16.679744720458984,
+     "q25": 16.005691528320312,
+     "q75": 16.92882537841797,
+     "min": 15.724720001220703,
+     "max": 17.385051727294922
+    },
+    "rust_env/host_steps": {
+     "n": 13,
+     "median": 416.0,
+     "q25": 414.0,
+     "q75": 417.0,
+     "min": 412.0,
+     "max": 420.0
+    },
+    "rust_env/p2_policy_decisions": {
+     "n": 13,
+     "median": 92668.0,
+     "q25": 92059.0,
+     "q75": 93097.0,
+     "min": 91024.0,
+     "max": 93978.0
+    },
+    "rust_env/games_ended": {
+     "n": 13,
+     "median": 2264.0,
+     "q25": 2247.0,
+     "q75": 2281.0,
+     "min": 2214.0,
+     "max": 2314.0
+    },
+    "rust_env/games_cut": {
+     "n": 13,
+     "median": 0.0,
+     "q25": 0.0,
+     "q75": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "rust_env/near_boundary": {
+     "n": 13,
+     "median": 14.0,
+     "q25": 13.0,
+     "q75": 18.0,
+     "min": 11.0,
+     "max": 22.0
+    },
+    "rust_env/p2_near_boundary_total": {
+     "n": 13,
+     "median": 143.0,
+     "q25": 94.0,
+     "q75": 183.0,
+     "min": 52.0,
+     "max": 232.0
+    },
+    "rust_env/trainee_rows_per_host_step": {
+     "n": 13,
+     "median": 236.5869598388672,
+     "q25": 236.43446350097656,
+     "q75": 236.7860565185547,
+     "min": 236.09832763671875,
+     "max": 236.8619842529297
+    },
+    "rust_env/fill_ms": {
+     "n": 13,
+     "median": 352.08673095703125,
+     "q25": 315.01312255859375,
+     "q75": 363.830078125,
+     "min": 304.5688171386719,
+     "max": 431.0536193847656
+    },
+    "train/selfplay_fraction": null,
+    "rollout/ep_len_mean": {
+     "n": 13,
+     "median": 43.20000076293945,
+     "q25": 40.880001068115234,
+     "q75": 44.720001220703125,
+     "min": 38.38999938964844,
+     "max": 49.97999954223633
+    },
+    "rollout/ep_rew_mean": {
+     "n": 13,
+     "median": 0.5899999737739563,
+     "q25": 0.5600000023841858,
+     "q75": 0.6200000047683716,
+     "min": 0.5099999904632568,
+     "max": 0.6600000262260437
+    }
+   },
+   "signature": [
+    {
+     "k": 1,
+     "step": 620167537,
+     "env_steps": 105804,
+     "host_steps": 448,
+     "p2_policy_decisions": 99948,
+     "games_ended": 2380,
+     "games_cut": 0
+    },
+    {
+     "k": 2,
+     "step": 620266479,
+     "env_steps": 98942,
+     "host_steps": 419,
+     "p2_policy_decisions": 94056,
+     "games_ended": 2289,
+     "games_cut": 0
+    },
+    {
+     "k": 3,
+     "step": 620364242,
+     "env_steps": 97763,
+     "host_steps": 413,
+     "p2_policy_decisions": 91753,
+     "games_ended": 2252,
+     "games_cut": 0
+    },
+    {
+     "k": 4,
+     "step": 620462525,
+     "env_steps": 98283,
+     "host_steps": 415,
+     "p2_policy_decisions": 93146,
+     "games_ended": 2214,
+     "games_cut": 0
+    },
+    {
+     "k": 5,
+     "step": 620560954,
+     "env_steps": 98429,
+     "host_steps": 416,
+     "p2_policy_decisions": 92706,
+     "games_ended": 2264,
+     "games_cut": 0
+    },
+    {
+     "k": 6,
+     "step": 620659496,
+     "env_steps": 98542,
+     "host_steps": 417,
+     "p2_policy_decisions": 93051,
+     "games_ended": 2281,
+     "games_cut": 0
+    },
+    {
+     "k": 7,
+     "step": 620757320,
+     "env_steps": 97824,
+     "host_steps": 413,
+     "p2_policy_decisions": 91188,
+     "games_ended": 2246,
+     "games_cut": 0
+    },
+    {
+     "k": 8,
+     "step": 620855475,
+     "env_steps": 98155,
+     "host_steps": 415,
+     "p2_policy_decisions": 92371,
+     "games_ended": 2279,
+     "games_cut": 0
+    },
+    {
+     "k": 9,
+     "step": 620954608,
+     "env_steps": 99133,
+     "host_steps": 419,
+     "p2_policy_decisions": 93965,
+     "games_ended": 2245,
+     "games_cut": 0
+    },
+    {
+     "k": 10,
+     "step": 621053123,
+     "env_steps": 98515,
+     "host_steps": 416,
+     "p2_policy_decisions": 92668,
+     "games_ended": 2247,
+     "games_cut": 0
+    },
+    {
+     "k": 11,
+     "step": 621150590,
+     "env_steps": 97467,
+     "host_steps": 412,
+     "p2_policy_decisions": 91024,
+     "games_ended": 2314,
+     "games_cut": 0
+    },
+    {
+     "k": 12,
+     "step": 621249043,
+     "env_steps": 98453,
+     "host_steps": 417,
+     "p2_policy_decisions": 93097,
+     "games_ended": 2310,
+     "games_cut": 0
+    },
+    {
+     "k": 13,
+     "step": 621347546,
+     "env_steps": 98503,
+     "host_steps": 416,
+     "p2_policy_decisions": 92616,
+     "games_ended": 2263,
+     "games_cut": 0
+    },
+    {
+     "k": 14,
+     "step": 621445493,
+     "env_steps": 97947,
+     "host_steps": 414,
+     "p2_policy_decisions": 92059,
+     "games_ended": 2266,
+     "games_cut": 0
+    },
+    {
+     "k": 15,
+     "step": 621544718,
+     "env_steps": 99225,
+     "host_steps": 420,
+     "p2_policy_decisions": 93978,
+     "games_ended": 2314,
+     "games_cut": 0
+    },
+    {
+     "k": 16,
+     "step": 621642129,
+     "env_steps": 97411,
+     "host_steps": 412,
+     "p2_policy_decisions": 91925,
+     "games_ended": 2254,
+     "games_cut": 0
+    }
+   ],
+   "first_dump_wall": 1797643927.103089,
+   "startup": {
+    "t2_up_s": 127.5,
+    "t2_line": "1 slot group(s) [('pool0', 32)], trainee slot(s) [24], buckets (8, 64, 256) (non-trainee slots <= 64), lanes 8, backend graph on cuda",
+    "compile_cache": {
+     "verdict": "SHARED-HIT",
+     "entry": "bd385bef1f40ddb146ec3767ec33fffa",
+     "state": "warm"
+    },
+    "launcher_first_event": "17:26:00",
+    "mem_cap": {
+     "exit": 0,
+     "peak_gb": 13.61,
+     "cap_gb_at_launch": 40.0
+    },
+    "update_fit": {
+     "demand_mib": 8940.0,
+     "peak_alloc_mib": 6936.98779296875,
+     "device_free_mib": 1832.5,
+     "card_mib": 10772.5,
+     "headroom_mib": 1832.5,
+     "headroom_required_mib": 1024.0,
+     "oom": null,
+     "rows": 98304
+    },
+    "cuda_ledger": [
+     {
+      "step": "weights on the card (policy + ride-along heads)",
+      "reserved_mib": 116.0,
+      "d_reserved_mib": 116.0,
+      "allocated_mib": 77.5,
+      "device_free_mib": 11460.5
+     },
+     {
+      "step": "rust env core (T2 slots, staging, arena)",
+      "reserved_mib": 2738.0,
+      "d_reserved_mib": 2622.0,
+      "allocated_mib": 754.8,
+      "device_free_mib": 8102.5
+     },
+     {
+      "step": "compiled regions: gate + prewarm + lock",
+      "reserved_mib": 3300.0,
+      "d_reserved_mib": 562.0,
+      "allocated_mib": 1240.3,
+      "device_free_mib": 7510.5
+     },
+     {
+      "step": "optimizer state declared (Adam m, v) + lifecycle",
+      "reserved_mib": 3300.0,
+      "d_reserved_mib": 0.0,
+      "allocated_mib": 1240.3,
+      "device_free_mib": 7510.5
+     }
+    ],
+    "card_used_mib_nvidia_smi": {
+     "max": 10078,
+     "median": 10078.0,
+     "samples": 352
+    },
+    "t2_growth_warnings": 0,
+    "fatal_lines": 5,
+    "k9b_mismatch_warnings": 3
+   },
+   "pin_history": [
+    "9e97cad5709da21a1f9d4d8846096c87eb17b1d0"
+   ],
+   "cli_args": {
+    "t2_buckets": null,
+    "trunk_precision": "fp32",
+    "seed": 9182,
+    "magnet_kl_coef": 0.05,
+    "n_envs": 256,
+    "rollout_target_samples": 98304,
+    "n_epochs": 10
+   },
+   "k9b": {
+    "verdict": "PASS",
+    "max_after_fork": {
+     "judged_max": 0.00018286705017089844,
+     "p99": 3.6808251024922356e-05
+    },
+    "fires": [],
+    "reasons": []
+   }
+  },
+  "off_r2": {
+   "run_dir": "/home/goodlad/gen3ai_archive/buckets_2026-12-18/runs/rb_buckets_off_r2_s9182",
+   "fork_step": 620061733,
+   "n_segments": 1,
+   "n_dumps": 16,
+   "n_cycles": 13,
+   "fps_wall": {
+    "n": 13,
+    "median": 1095.0646016830885,
+    "q25": 1075.321930634523,
+    "q75": 1097.0233783021663,
+    "min": 998.1940750671153,
+    "max": 1113.1318876701541
+   },
+   "cycle_s": {
+    "n": 13,
+    "median": 89.9542829990387,
+    "q25": 89.67356753349304,
+    "q75": 90.56303000450134,
+    "min": 88.73072552680969,
+    "max": 98.75033569335938
+   },
+   "fps_wall_per_cycle": [
+    1013.6,
+    1113.1,
+    1095.1,
+    1095.2,
+    1075.3,
+    1100.4,
+    1074.0,
+    1096.4,
+    1094.8,
+    1098.6,
+    998.2,
+    1089.5,
+    1097.0
+   ],
+   "tags": {
+    "rollout/collect_ms": {
+     "n": 13,
+     "median": 31594.048828125,
+     "q25": 31434.439453125,
+     "q75": 31797.599609375,
+     "min": 31203.6171875,
+     "max": 33703.9453125
+    },
+    "train/train_ms": {
+     "n": 13,
+     "median": 58387.75390625,
+     "q25": 57650.9609375,
+     "q75": 58642.3359375,
+     "min": 56886.5625,
+     "max": 67503.953125
+    },
+    "time/fps": {
+     "n": 13,
+     "median": 1152.0,
+     "q25": 1139.0,
+     "q75": 1184.0,
+     "min": 1123.0,
+     "max": 1255.0
+    },
+    "lifecycle/cuda_update_peak_reserved_mib": {
+     "n": 13,
+     "median": 8940.0,
+     "q25": 8940.0,
+     "q75": 8940.0,
+     "min": 8940.0,
+     "max": 8940.0
+    },
+    "rust_env/gpu_wait_ms_per_host_step": {
+     "n": 13,
+     "median": 40.411376953125,
+     "q25": 40.33879470825195,
+     "q75": 40.4784049987793,
+     "min": 40.30158615112305,
+     "max": 40.831031799316406
+    },
+    "rust_env/core_ms_per_host_step": {
+     "n": 13,
+     "median": 16.294944763183594,
+     "q25": 15.775261878967285,
+     "q75": 16.39710807800293,
+     "min": 15.104512214660645,
+     "max": 17.732807159423828
+    },
+    "rust_env/host_steps": {
+     "n": 13,
+     "median": 417.0,
+     "q25": 415.0,
+     "q75": 418.0,
+     "min": 408.0,
+     "max": 421.0
+    },
+    "rust_env/p2_policy_decisions": {
+     "n": 13,
+     "median": 92940.0,
+     "q25": 92065.0,
+     "q75": 93160.0,
+     "min": 90614.0,
+     "max": 94609.0
+    },
+    "rust_env/games_ended": {
+     "n": 13,
+     "median": 2275.0,
+     "q25": 2261.0,
+     "q75": 2300.0,
+     "min": 2240.0,
+     "max": 2332.0
+    },
+    "rust_env/games_cut": {
+     "n": 13,
+     "median": 0.0,
+     "q25": 0.0,
+     "q75": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "rust_env/near_boundary": {
+     "n": 13,
+     "median": 13.0,
+     "q25": 12.0,
+     "q75": 17.0,
+     "min": 9.0,
+     "max": 27.0
+    },
+    "rust_env/p2_near_boundary_total": {
+     "n": 13,
+     "median": 154.0,
+     "q25": 98.0,
+     "q75": 193.0,
+     "min": 53.0,
+     "max": 238.0
+    },
+    "rust_env/trainee_rows_per_host_step": {
+     "n": 13,
+     "median": 236.39183044433594,
+     "q25": 236.2894744873047,
+     "q75": 236.78794860839844,
+     "min": 235.43301391601562,
+     "max": 237.0457763671875
+    },
+    "rust_env/fill_ms": {
+     "n": 13,
+     "median": 340.0698547363281,
+     "q25": 302.1947021484375,
+     "q75": 357.18328857421875,
+     "min": 291.8269958496094,
+     "max": 390.3453674316406
+    },
+    "train/selfplay_fraction": null,
+    "rollout/ep_len_mean": {
+     "n": 13,
+     "median": 43.939998626708984,
+     "q25": 42.029998779296875,
+     "q75": 45.81999969482422,
+     "min": 40.18000030517578,
+     "max": 49.08000183105469
+    },
+    "rollout/ep_rew_mean": {
+     "n": 13,
+     "median": 0.6000000238418579,
+     "q25": 0.5799999833106995,
+     "q75": 0.6499999761581421,
+     "min": 0.5600000023841858,
+     "max": 0.6899999976158142
+    }
+   },
+   "signature": [
+    {
+     "k": 1,
+     "step": 620167537,
+     "env_steps": 105804,
+     "host_steps": 448,
+     "p2_policy_decisions": 99948,
+     "games_ended": 2380,
+     "games_cut": 0
+    },
+    {
+     "k": 2,
+     "step": 620266550,
+     "env_steps": 99013,
+     "host_steps": 419,
+     "p2_policy_decisions": 94217,
+     "games_ended": 2275,
+     "games_cut": 0
+    },
+    {
+     "k": 3,
+     "step": 620363947,
+     "env_steps": 97397,
+     "host_steps": 411,
+     "p2_policy_decisions": 91349,
+     "games_ended": 2236,
+     "games_cut": 0
+    },
+    {
+     "k": 4,
+     "step": 620462286,
+     "env_steps": 98339,
+     "host_steps": 416,
+     "p2_policy_decisions": 92986,
+     "games_ended": 2275,
+     "games_cut": 0
+    },
+    {
+     "k": 5,
+     "step": 620561055,
+     "env_steps": 98769,
+     "host_steps": 418,
+     "p2_policy_decisions": 93025,
+     "games_ended": 2268,
+     "games_cut": 0
+    },
+    {
+     "k": 6,
+     "step": 620658716,
+     "env_steps": 97661,
+     "host_steps": 413,
+     "p2_policy_decisions": 91650,
+     "games_ended": 2300,
+     "games_cut": 0
+    },
+    {
+     "k": 7,
+     "step": 620756983,
+     "env_steps": 98267,
+     "host_steps": 415,
+     "p2_policy_decisions": 92642,
+     "games_ended": 2247,
+     "games_cut": 0
+    },
+    {
+     "k": 8,
+     "step": 620855467,
+     "env_steps": 98484,
+     "host_steps": 417,
+     "p2_policy_decisions": 92842,
+     "games_ended": 2287,
+     "games_cut": 0
+    },
+    {
+     "k": 9,
+     "step": 620955119,
+     "env_steps": 99652,
+     "host_steps": 421,
+     "p2_policy_decisions": 94609,
+     "games_ended": 2271,
+     "games_cut": 0
+    },
+    {
+     "k": 10,
+     "step": 621051730,
+     "env_steps": 96611,
+     "host_steps": 408,
+     "p2_policy_decisions": 90614,
+     "games_ended": 2240,
+     "games_cut": 0
+    },
+    {
+     "k": 11,
+     "step": 621150776,
+     "env_steps": 99046,
+     "host_steps": 419,
+     "p2_policy_decisions": 93453,
+     "games_ended": 2315,
+     "games_cut": 0
+    },
+    {
+     "k": 12,
+     "step": 621249212,
+     "env_steps": 98436,
+     "host_steps": 417,
+     "p2_policy_decisions": 93160,
+     "games_ended": 2327,
+     "games_cut": 0
+    },
+    {
+     "k": 13,
+     "step": 621347010,
+     "env_steps": 97798,
+     "host_steps": 413,
+     "p2_policy_decisions": 91578,
+     "games_ended": 2261,
+     "games_cut": 0
+    },
+    {
+     "k": 14,
+     "step": 621445582,
+     "env_steps": 98572,
+     "host_steps": 417,
+     "p2_policy_decisions": 92940,
+     "games_ended": 2292,
+     "games_cut": 0
+    },
+    {
+     "k": 15,
+     "step": 621543993,
+     "env_steps": 98411,
+     "host_steps": 418,
+     "p2_policy_decisions": 93638,
+     "games_ended": 2332,
+     "games_cut": 0
+    },
+    {
+     "k": 16,
+     "step": 621642367,
+     "env_steps": 98374,
+     "host_steps": 415,
+     "p2_policy_decisions": 92065,
+     "games_ended": 2253,
+     "games_cut": 0
+    }
+   ],
+   "first_dump_wall": 1797651332.5564942,
+   "startup": {
+    "t2_up_s": 144.0,
+    "t2_line": "1 slot group(s) [('pool0', 32)], trainee slot(s) [24], buckets (8, 64, 256) (non-trainee slots <= 64), lanes 8, backend graph on cuda",
+    "compile_cache": {
+     "verdict": "SHARED-HIT",
+     "entry": "bd385bef1f40ddb146ec3767ec33fffa",
+     "state": "warm"
+    },
+    "launcher_first_event": "19:28:45",
+    "mem_cap": {
+     "exit": 0,
+     "peak_gb": 13.7,
+     "cap_gb_at_launch": 24.0
+    },
+    "update_fit": {
+     "demand_mib": 8940.0,
+     "peak_alloc_mib": 6936.98779296875,
+     "device_free_mib": 1832.5,
+     "card_mib": 10772.5,
+     "headroom_mib": 1832.5,
+     "headroom_required_mib": 1024.0,
+     "oom": null,
+     "rows": 98304
+    },
+    "cuda_ledger": [
+     {
+      "step": "weights on the card (policy + ride-along heads)",
+      "reserved_mib": 116.0,
+      "d_reserved_mib": 116.0,
+      "allocated_mib": 77.5,
+      "device_free_mib": 11460.5
+     },
+     {
+      "step": "rust env core (T2 slots, staging, arena)",
+      "reserved_mib": 2738.0,
+      "d_reserved_mib": 2622.0,
+      "allocated_mib": 754.8,
+      "device_free_mib": 8102.5
+     },
+     {
+      "step": "compiled regions: gate + prewarm + lock",
+      "reserved_mib": 3302.0,
+      "d_reserved_mib": 564.0,
+      "allocated_mib": 1240.3,
+      "device_free_mib": 7508.5
+     },
+     {
+      "step": "optimizer state declared (Adam m, v) + lifecycle",
+      "reserved_mib": 3302.0,
+      "d_reserved_mib": 0.0,
+      "allocated_mib": 1240.3,
+      "device_free_mib": 7508.5
+     }
+    ],
+    "card_used_mib_nvidia_smi": {
+     "max": 10078,
+     "median": 10078.0,
+     "samples": 368
+    },
+    "t2_growth_warnings": 0,
+    "fatal_lines": 6,
+    "k9b_mismatch_warnings": 4
+   },
+   "pin_history": [
+    "9e97cad5709da21a1f9d4d8846096c87eb17b1d0"
+   ],
+   "cli_args": {
+    "t2_buckets": null,
+    "trunk_precision": "fp32",
+    "seed": 9182,
+    "magnet_kl_coef": 0.05,
+    "n_envs": 256,
+    "rollout_target_samples": 98304,
+    "n_epochs": 10
+   },
+   "k9b": {
+    "verdict": "PASS",
+    "max_after_fork": {
+     "judged_max": 0.00013065338134765625,
+     "p99": 3.701210152939893e-05
+    },
+    "fires": [],
+    "reasons": []
+   }
+  },
+  "on_r1": {
+   "run_dir": "/home/goodlad/gen3ai_archive/buckets_2026-12-18/runs/rb_buckets_on_r1_s9182",
+   "fork_step": 620061733,
+   "n_segments": 1,
+   "n_dumps": 16,
+   "n_cycles": 13,
+   "fps_wall": {
+    "n": 13,
+    "median": 1169.4315372810674,
+    "q25": 1158.9451411809143,
+    "q75": 1175.6066838661084,
+    "min": 1047.7623312000255,
+    "max": 1194.8390447815134
+   },
+   "cycle_s": {
+    "n": 13,
+    "median": 83.99833154678345,
+    "q25": 83.45897102355957,
+    "q75": 85.2054054737091,
+    "min": 82.64094018936157,
+    "max": 93.6634168624878
+   },
+   "fps_wall_per_cycle": [
+    1079.0,
+    1167.8,
+    1168.2,
+    1175.6,
+    1169.4,
+    1173.2,
+    1187.4,
+    1109.9,
+    1194.8,
+    1179.8,
+    1047.8,
+    1170.0,
+    1158.9
+   ],
+   "tags": {
+    "rollout/collect_ms": {
+     "n": 13,
+     "median": 25687.728515625,
+     "q25": 25577.5859375,
+     "q75": 25998.11328125,
+     "min": 24800.912109375,
+     "max": 27402.052734375
+    },
+    "train/train_ms": {
+     "n": 13,
+     "median": 57892.1640625,
+     "q25": 57583.95703125,
+     "q75": 60509.9296875,
+     "min": 57008.84375,
+     "max": 68010.21875
+    },
+    "time/fps": {
+     "n": 13,
+     "median": 1248.0,
+     "q25": 1227.0,
+     "q75": 1281.0,
+     "min": 1206.0,
+     "max": 1377.0
+    },
+    "lifecycle/cuda_update_peak_reserved_mib": {
+     "n": 13,
+     "median": 8992.0,
+     "q25": 8992.0,
+     "q75": 8992.0,
+     "min": 8992.0,
+     "max": 8992.0
+    },
+    "rust_env/gpu_wait_ms_per_host_step": {
+     "n": 13,
+     "median": 25.31734848022461,
+     "q25": 25.21499252319336,
+     "q75": 25.379894256591797,
+     "min": 25.134078979492188,
+     "max": 25.498825073242188
+    },
+    "rust_env/core_ms_per_host_step": {
+     "n": 13,
+     "median": 15.205105781555176,
+     "q25": 15.11657428741455,
+     "q75": 15.78980827331543,
+     "min": 14.654946327209473,
+     "max": 16.266111373901367
+    },
+    "rust_env/host_steps": {
+     "n": 13,
+     "median": 416.0,
+     "q25": 415.0,
+     "q75": 419.0,
+     "min": 408.0,
+     "max": 421.0
+    },
+    "rust_env/p2_policy_decisions": {
+     "n": 13,
+     "median": 92852.0,
+     "q25": 92220.0,
+     "q75": 93498.0,
+     "min": 91018.0,
+     "max": 94293.0
+    },
+    "rust_env/games_ended": {
+     "n": 13,
+     "median": 2284.0,
+     "q25": 2253.0,
+     "q75": 2307.0,
+     "min": 2244.0,
+     "max": 2317.0
+    },
+    "rust_env/games_cut": {
+     "n": 13,
+     "median": 0.0,
+     "q25": 0.0,
+     "q75": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "rust_env/near_boundary": {
+     "n": 13,
+     "median": 16.0,
+     "q25": 15.0,
+     "q75": 16.0,
+     "min": 11.0,
+     "max": 17.0
+    },
+    "rust_env/p2_near_boundary_total": {
+     "n": 13,
+     "median": 140.0,
+     "q25": 90.0,
+     "q75": 187.0,
+     "min": 56.0,
+     "max": 230.0
+    },
+    "rust_env/trainee_rows_per_host_step": {
+     "n": 13,
+     "median": 236.47470092773438,
+     "q25": 236.26034545898438,
+     "q75": 236.6127471923828,
+     "min": 236.11083984375,
+     "max": 236.8353271484375
+    },
+    "rust_env/fill_ms": {
+     "n": 13,
+     "median": 343.71343994140625,
+     "q25": 312.5857238769531,
+     "q75": 366.0516052246094,
+     "min": 288.1423034667969,
+     "max": 421.6162109375
+    },
+    "train/selfplay_fraction": null,
+    "rollout/ep_len_mean": {
+     "n": 13,
+     "median": 42.70000076293945,
+     "q25": 40.5099983215332,
+     "q75": 43.349998474121094,
+     "min": 38.849998474121094,
+     "max": 45.83000183105469
+    },
+    "rollout/ep_rew_mean": {
+     "n": 13,
+     "median": 0.5699999928474426,
+     "q25": 0.5600000023841858,
+     "q75": 0.6000000238418579,
+     "min": 0.5,
+     "max": 0.6399999856948853
+    }
+   },
+   "signature": [
+    {
+     "k": 1,
+     "step": 620167537,
+     "env_steps": 105804,
+     "host_steps": 448,
+     "p2_policy_decisions": 99950,
+     "games_ended": 2380,
+     "games_cut": 0
+    },
+    {
+     "k": 2,
+     "step": 620266493,
+     "env_steps": 98956,
+     "host_steps": 419,
+     "p2_policy_decisions": 94439,
+     "games_ended": 2275,
+     "games_cut": 0
+    },
+    {
+     "k": 3,
+     "step": 620363059,
+     "env_steps": 96566,
+     "host_steps": 408,
+     "p2_policy_decisions": 90474,
+     "games_ended": 2254,
+     "games_cut": 0
+    },
+    {
+     "k": 4,
+     "step": 620462216,
+     "env_steps": 99157,
+     "host_steps": 419,
+     "p2_policy_decisions": 93498,
+     "games_ended": 2281,
+     "games_cut": 0
+    },
+    {
+     "k": 5,
+     "step": 620561718,
+     "env_steps": 99502,
+     "host_steps": 421,
+     "p2_policy_decisions": 93566,
+     "games_ended": 2312,
+     "games_cut": 0
+    },
+    {
+     "k": 6,
+     "step": 620658256,
+     "env_steps": 96538,
+     "host_steps": 408,
+     "p2_policy_decisions": 91018,
+     "games_ended": 2247,
+     "games_cut": 0
+    },
+    {
+     "k": 7,
+     "step": 620757005,
+     "env_steps": 98749,
+     "host_steps": 418,
+     "p2_policy_decisions": 92351,
+     "games_ended": 2309,
+     "games_cut": 0
+    },
+    {
+     "k": 8,
+     "step": 620856434,
+     "env_steps": 99429,
+     "host_steps": 421,
+     "p2_policy_decisions": 94293,
+     "games_ended": 2307,
+     "games_cut": 0
+    },
+    {
+     "k": 9,
+     "step": 620953650,
+     "env_steps": 97216,
+     "host_steps": 411,
+     "p2_policy_decisions": 91713,
+     "games_ended": 2251,
+     "games_cut": 0
+    },
+    {
+     "k": 10,
+     "step": 621052884,
+     "env_steps": 99234,
+     "host_steps": 419,
+     "p2_policy_decisions": 93379,
+     "games_ended": 2244,
+     "games_cut": 0
+    },
+    {
+     "k": 11,
+     "step": 621149987,
+     "env_steps": 97103,
+     "host_steps": 411,
+     "p2_policy_decisions": 91469,
+     "games_ended": 2317,
+     "games_cut": 0
+    },
+    {
+     "k": 12,
+     "step": 621249301,
+     "env_steps": 99314,
+     "host_steps": 420,
+     "p2_policy_decisions": 94221,
+     "games_ended": 2282,
+     "games_cut": 0
+    },
+    {
+     "k": 13,
+     "step": 621347767,
+     "env_steps": 98466,
+     "host_steps": 416,
+     "p2_policy_decisions": 92220,
+     "games_ended": 2284,
+     "games_cut": 0
+    },
+    {
+     "k": 14,
+     "step": 621445904,
+     "env_steps": 98137,
+     "host_steps": 415,
+     "p2_policy_decisions": 92505,
+     "games_ended": 2296,
+     "games_cut": 0
+    },
+    {
+     "k": 15,
+     "step": 621543890,
+     "env_steps": 97986,
+     "host_steps": 415,
+     "p2_policy_decisions": 93029,
+     "games_ended": 2289,
+     "games_cut": 0
+    },
+    {
+     "k": 16,
+     "step": 621642082,
+     "env_steps": 98192,
+     "host_steps": 415,
+     "p2_policy_decisions": 92852,
+     "games_ended": 2253,
+     "games_cut": 0
+    }
+   ],
+   "first_dump_wall": 1797647635.362473,
+   "startup": {
+    "t2_up_s": 1830.5,
+    "t2_line": "1 slot group(s) [('pool0', 32)], trainee slot(s) [24], buckets (8, 16, 32, 64, 256) (non-trainee slots <= 64), lanes 8, backend graph on cuda",
+    "compile_cache": {
+     "verdict": "SHARED-NEW",
+     "entry": "920421b781d7408df300529c92263652",
+     "state": "cold"
+    },
+    "launcher_first_event": "17:55:47",
+    "mem_cap": {
+     "exit": 0,
+     "peak_gb": 24.0,
+     "cap_gb_at_launch": 36.0
+    },
+    "update_fit": {
+     "demand_mib": 8992.0,
+     "peak_alloc_mib": 6941.31005859375,
+     "device_free_mib": 1066.5,
+     "card_mib": 10058.5,
+     "headroom_mib": 1066.5,
+     "headroom_required_mib": 1024.0,
+     "oom": null,
+     "rows": 98304
+    },
+    "cuda_ledger": [
+     {
+      "step": "weights on the card (policy + ride-along heads)",
+      "reserved_mib": 116.0,
+      "d_reserved_mib": 116.0,
+      "allocated_mib": 77.5,
+      "device_free_mib": 11460.5
+     },
+     {
+      "step": "rust env core (T2 slots, staging, arena)",
+      "reserved_mib": 2786.0,
+      "d_reserved_mib": 2670.0,
+      "allocated_mib": 759.2,
+      "device_free_mib": 7342.5
+     },
+     {
+      "step": "compiled regions: gate + prewarm + lock",
+      "reserved_mib": 3348.0,
+      "d_reserved_mib": 562.0,
+      "allocated_mib": 1244.6,
+      "device_free_mib": 6748.5
+     },
+     {
+      "step": "optimizer state declared (Adam m, v) + lifecycle",
+      "reserved_mib": 3348.0,
+      "d_reserved_mib": 0.0,
+      "allocated_mib": 1244.6,
+      "device_free_mib": 6748.5
+     }
+    ],
+    "card_used_mib_nvidia_smi": {
+     "max": 10844,
+     "median": 4428,
+     "samples": 725
+    },
+    "t2_growth_warnings": 0,
+    "fatal_lines": 11,
+    "k9b_mismatch_warnings": 9
+   },
+   "pin_history": [
+    "9e97cad5709da21a1f9d4d8846096c87eb17b1d0"
+   ],
+   "cli_args": {
+    "t2_buckets": "8,16,32,64,256",
+    "trunk_precision": "fp32",
+    "seed": 9182,
+    "magnet_kl_coef": 0.05,
+    "n_envs": 256,
+    "rollout_target_samples": 98304,
+    "n_epochs": 10
+   },
+   "k9b": {
+    "verdict": "PASS",
+    "max_after_fork": {
+     "judged_max": 0.0004177093505859375,
+     "p99": 4.172325134277344e-05
+    },
+    "fires": [],
+    "reasons": []
+   }
+  },
+  "on_r2": {
+   "run_dir": "/home/goodlad/gen3ai_archive/buckets_2026-12-18/runs/rb_buckets_on_r2_s9182",
+   "fork_step": 620061733,
+   "n_segments": 1,
+   "n_dumps": 16,
+   "n_cycles": 13,
+   "fps_wall": {
+    "n": 13,
+    "median": 1195.655670434353,
+    "q25": 1183.750333003106,
+    "q75": 1221.8329245458035,
+    "min": 1083.129667816628,
+    "max": 1224.1031361568905
+   },
+   "cycle_s": {
+    "n": 13,
+    "median": 82.11395978927612,
+    "q25": 80.94361329078674,
+    "q75": 82.65171909332275,
+    "min": 80.17953848838806,
+    "max": 90.72228646278381
+   },
+   "fps_wall_per_cycle": [
+    1083.1,
+    1183.8,
+    1204.5,
+    1224.1,
+    1170.5,
+    1222.8,
+    1195.7,
+    1193.1,
+    1190.9,
+    1221.8,
+    1096.2,
+    1202.2,
+    1223.6
+   ],
+   "tags": {
+    "rollout/collect_ms": {
+     "n": 13,
+     "median": 25574.927734375,
+     "q25": 24886.8359375,
+     "q75": 26021.87109375,
+     "min": 24750.228515625,
+     "max": 27335.16015625
+    },
+    "train/train_ms": {
+     "n": 13,
+     "median": 56199.0,
+     "q25": 56052.1875,
+     "q75": 56855.76171875,
+     "min": 55294.1640625,
+     "max": 63811.7421875
+    },
+    "time/fps": {
+     "n": 13,
+     "median": 1273.0,
+     "q25": 1256.0,
+     "q75": 1309.0,
+     "min": 1239.0,
+     "max": 1400.0
+    },
+    "lifecycle/cuda_update_peak_reserved_mib": {
+     "n": 13,
+     "median": 8994.0,
+     "q25": 8994.0,
+     "q75": 8994.0,
+     "min": 8994.0,
+     "max": 8994.0
+    },
+    "rust_env/gpu_wait_ms_per_host_step": {
+     "n": 13,
+     "median": 24.908044815063477,
+     "q25": 24.85820770263672,
+     "q75": 24.925065994262695,
+     "min": 24.780019760131836,
+     "max": 24.959915161132812
+    },
+    "rust_env/core_ms_per_host_step": {
+     "n": 13,
+     "median": 16.03680992126465,
+     "q25": 15.328031539916992,
+     "q75": 16.50572395324707,
+     "min": 14.849896430969238,
+     "max": 18.673473358154297
+    },
+    "rust_env/host_steps": {
+     "n": 13,
+     "median": 416.0,
+     "q25": 415.0,
+     "q75": 416.0,
+     "min": 412.0,
+     "max": 418.0
+    },
+    "rust_env/p2_policy_decisions": {
+     "n": 13,
+     "median": 92671.0,
+     "q25": 92192.0,
+     "q75": 92950.0,
+     "min": 91958.0,
+     "max": 93924.0
+    },
+    "rust_env/games_ended": {
+     "n": 13,
+     "median": 2257.0,
+     "q25": 2245.0,
+     "q75": 2272.0,
+     "min": 2174.0,
+     "max": 2328.0
+    },
+    "rust_env/games_cut": {
+     "n": 13,
+     "median": 0.0,
+     "q25": 0.0,
+     "q75": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "rust_env/near_boundary": {
+     "n": 13,
+     "median": 12.0,
+     "q25": 11.0,
+     "q75": 15.0,
+     "min": 9.0,
+     "max": 18.0
+    },
+    "rust_env/p2_near_boundary_total": {
+     "n": 13,
+     "median": 144.0,
+     "q25": 96.0,
+     "q75": 186.0,
+     "min": 53.0,
+     "max": 230.0
+    },
+    "rust_env/trainee_rows_per_host_step": {
+     "n": 13,
+     "median": 236.61483764648438,
+     "q25": 236.39183044433594,
+     "q75": 236.7764434814453,
+     "min": 235.9423065185547,
+     "max": 237.0631103515625
+    },
+    "rust_env/fill_ms": {
+     "n": 13,
+     "median": 329.969482421875,
+     "q25": 309.6834411621094,
+     "q75": 342.3135681152344,
+     "min": 290.0637512207031,
+     "max": 376.8145751953125
+    },
+    "train/selfplay_fraction": null,
+    "rollout/ep_len_mean": {
+     "n": 13,
+     "median": 43.68000030517578,
+     "q25": 42.06999969482422,
+     "q75": 44.630001068115234,
+     "min": 40.7599983215332,
+     "max": 53.540000915527344
+    },
+    "rollout/ep_rew_mean": {
+     "n": 13,
+     "median": 0.6000000238418579,
+     "q25": 0.5699999928474426,
+     "q75": 0.6299999952316284,
+     "min": 0.5099999904632568,
+     "max": 0.6499999761581421
+    }
+   },
+   "signature": [
+    {
+     "k": 1,
+     "step": 620167537,
+     "env_steps": 105804,
+     "host_steps": 448,
+     "p2_policy_decisions": 99950,
+     "games_ended": 2380,
+     "games_cut": 0
+    },
+    {
+     "k": 2,
+     "step": 620265755,
+     "env_steps": 98218,
+     "host_steps": 416,
+     "p2_policy_decisions": 93553,
+     "games_ended": 2278,
+     "games_cut": 0
+    },
+    {
+     "k": 3,
+     "step": 620364018,
+     "env_steps": 98263,
+     "host_steps": 415,
+     "p2_policy_decisions": 92029,
+     "games_ended": 2278,
+     "games_cut": 0
+    },
+    {
+     "k": 4,
+     "step": 620462282,
+     "env_steps": 98264,
+     "host_steps": 415,
+     "p2_policy_decisions": 92671,
+     "games_ended": 2255,
+     "games_cut": 0
+    },
+    {
+     "k": 5,
+     "step": 620560121,
+     "env_steps": 97839,
+     "host_steps": 414,
+     "p2_policy_decisions": 92224,
+     "games_ended": 2256,
+     "games_cut": 0
+    },
+    {
+     "k": 6,
+     "step": 620659026,
+     "env_steps": 98905,
+     "host_steps": 418,
+     "p2_policy_decisions": 92192,
+     "games_ended": 2305,
+     "games_cut": 0
+    },
+    {
+     "k": 7,
+     "step": 620757525,
+     "env_steps": 98499,
+     "host_steps": 416,
+     "p2_policy_decisions": 92909,
+     "games_ended": 2257,
+     "games_cut": 0
+    },
+    {
+     "k": 8,
+     "step": 620855864,
+     "env_steps": 98339,
+     "host_steps": 416,
+     "p2_policy_decisions": 92950,
+     "games_ended": 2257,
+     "games_cut": 0
+    },
+    {
+     "k": 9,
+     "step": 620954839,
+     "env_steps": 98975,
+     "host_steps": 418,
+     "p2_policy_decisions": 93699,
+     "games_ended": 2239,
+     "games_cut": 0
+    },
+    {
+     "k": 10,
+     "step": 621052509,
+     "env_steps": 97670,
+     "host_steps": 412,
+     "p2_policy_decisions": 92148,
+     "games_ended": 2174,
+     "games_cut": 0
+    },
+    {
+     "k": 11,
+     "step": 621150589,
+     "env_steps": 98080,
+     "host_steps": 415,
+     "p2_policy_decisions": 92157,
+     "games_ended": 2301,
+     "games_cut": 0
+    },
+    {
+     "k": 12,
+     "step": 621249009,
+     "env_steps": 98420,
+     "host_steps": 416,
+     "p2_policy_decisions": 92973,
+     "games_ended": 2259,
+     "games_cut": 0
+    },
+    {
+     "k": 13,
+     "step": 621346975,
+     "env_steps": 97966,
+     "host_steps": 414,
+     "p2_policy_decisions": 91958,
+     "games_ended": 2272,
+     "games_cut": 0
+    },
+    {
+     "k": 14,
+     "step": 621445567,
+     "env_steps": 98592,
+     "host_steps": 417,
+     "p2_policy_decisions": 93924,
+     "games_ended": 2235,
+     "games_cut": 0
+    },
+    {
+     "k": 15,
+     "step": 621543719,
+     "env_steps": 98152,
+     "host_steps": 416,
+     "p2_policy_decisions": 92392,
+     "games_ended": 2328,
+     "games_cut": 0
+    },
+    {
+     "k": 16,
+     "step": 621641922,
+     "env_steps": 98203,
+     "host_steps": 415,
+     "p2_policy_decisions": 92922,
+     "games_ended": 2245,
+     "games_cut": 0
+    }
+   ],
+   "first_dump_wall": 1797649596.179379,
+   "startup": {
+    "t2_up_s": 313.5,
+    "t2_line": "1 slot group(s) [('pool0', 32)], trainee slot(s) [24], buckets (8, 16, 32, 64, 256) (non-trainee slots <= 64), lanes 8, backend graph on cuda",
+    "compile_cache": {
+     "verdict": "SHARED-HIT",
+     "entry": "920421b781d7408df300529c92263652",
+     "state": "warm"
+    },
+    "launcher_first_event": "18:56:48",
+    "mem_cap": {
+     "exit": 0,
+     "peak_gb": 15.18,
+     "cap_gb_at_launch": 24.0
+    },
+    "update_fit": {
+     "demand_mib": 8994.0,
+     "peak_alloc_mib": 6941.31005859375,
+     "device_free_mib": 1100.5,
+     "card_mib": 10094.5,
+     "headroom_mib": 1100.5,
+     "headroom_required_mib": 1024.0,
+     "oom": null,
+     "rows": 98304
+    },
+    "cuda_ledger": [
+     {
+      "step": "weights on the card (policy + ride-along heads)",
+      "reserved_mib": 116.0,
+      "d_reserved_mib": 116.0,
+      "allocated_mib": 77.5,
+      "device_free_mib": 11460.5
+     },
+     {
+      "step": "rust env core (T2 slots, staging, arena)",
+      "reserved_mib": 2786.0,
+      "d_reserved_mib": 2670.0,
+      "allocated_mib": 759.2,
+      "device_free_mib": 7376.5
+     },
+     {
+      "step": "compiled regions: gate + prewarm + lock",
+      "reserved_mib": 3350.0,
+      "d_reserved_mib": 564.0,
+      "allocated_mib": 1244.6,
+      "device_free_mib": 6782.5
+     },
+     {
+      "step": "optimizer state declared (Adam m, v) + lifecycle",
+      "reserved_mib": 3350.0,
+      "d_reserved_mib": 0.0,
+      "allocated_mib": 1244.6,
+      "device_free_mib": 6782.5
+     }
+    ],
+    "card_used_mib_nvidia_smi": {
+     "max": 10810,
+     "median": 10810.0,
+     "samples": 378
+    },
+    "t2_growth_warnings": 0,
+    "fatal_lines": 8,
+    "k9b_mismatch_warnings": 6
+   },
+   "pin_history": [
+    "9e97cad5709da21a1f9d4d8846096c87eb17b1d0"
+   ],
+   "cli_args": {
+    "t2_buckets": "8,16,32,64,256",
+    "trunk_precision": "fp32",
+    "seed": 9182,
+    "magnet_kl_coef": 0.05,
+    "n_envs": 256,
+    "rollout_target_samples": 98304,
+    "n_epochs": 10
+   },
+   "k9b": {
+    "verdict": "PASS",
+    "max_after_fork": {
+     "judged_max": 0.00014734268188476562,
+     "p99": 4.401683690957725e-05
+    },
+    "fires": [],
+    "reasons": []
+   }
+  }
+ },
+ "pairs": {
+  "r1": 1.0497158082713824,
+  "r2": 1.0918585703497843
+ },
+ "pooled": {
+  "on": {
+   "off": {
+    "n": 26,
+    "median": 1097.8,
+    "q25": 1090.825,
+    "q75": 1113.775,
+    "min": 998.2,
+    "max": 1140.5
+   },
+   "arm": {
+    "n": 26,
+    "median": 1177.6999999999998,
+    "q25": 1167.9,
+    "q75": 1195.475,
+    "min": 1047.8,
+    "max": 1224.1
+   },
+   "ratio": 1.0727819274913462,
+   "ratio_resampled_95": [
+    1.056958600162352,
+    1.0875842594279468
+   ]
+  },
+  "b3": {
+   "off": {
+    "n": 26,
+    "median": 1097.8,
+    "q25": 1090.825,
+    "q75": 1113.775,
+    "min": 998.2,
+    "max": 1140.5
+   },
+   "arm": {
+    "n": 26,
+    "median": 1201.75,
+    "q25": 1161.625,
+    "q75": 1214.825,
+    "min": 1085.2,
+    "max": 1231.6
+   },
+   "ratio": 1.0946893787575152,
+   "ratio_resampled_95": [
+    1.0646319569120288,
+    1.1053136127088468
+   ]
+  }
+ },
+ "same_games_prefix": {
+  "b3_r1|b3_r2": 1,
+  "b3_r1|off_r1": 1,
+  "b3_r1|off_r2": 1,
+  "b3_r1|on_r1": 0,
+  "b3_r1|on_r2": 0,
+  "b3_r2|off_r1": 1,
+  "b3_r2|off_r2": 1,
+  "b3_r2|on_r1": 0,
+  "b3_r2|on_r2": 0,
+  "off_r1|off_r2": 1,
+  "off_r1|on_r1": 0,
+  "off_r1|on_r2": 0,
+  "off_r2|on_r1": 0,
+  "off_r2|on_r2": 0,
+  "on_r1|on_r2": 1
+ }
+}

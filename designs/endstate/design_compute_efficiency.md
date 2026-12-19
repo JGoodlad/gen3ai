@@ -58,7 +58,8 @@ meaningful difference there. **This doc therefore makes NO "replace or slim prod
   epochs against their ≈ 1–2, low GPU utilisation of a many-small-op network, and opponent inference fanned over ~21
   small replays per host step. It is NOT model size and NOT the env core (7.6 % of the cycle). The levers are ranked
   there: fewer epochs (X44), the fan-out cut (X45), overlap (X14). READ on the card 2026-12-18: overlap ×1.116 wall
-  fps; the grouped forward is 11 % SLOWER at production's buckets; finer T2 buckets +26 % collection (§1.6).
+  fps; the grouped forward is 11 % SLOWER at production's buckets; finer T2 buckets +26 % collection, ×1.07 to ×1.09
+  on an fp32 fork's full cycle (§1.6).
 - **One owner question (§6.4):** run X34 on a rented cloud GPU in parallel with X26, or after X26 on ours.
 
 ## 1. The COST ledger
@@ -284,14 +285,32 @@ In short:
   - **At the finer buckets** 8 / 16 / 32 / 64 / 256 the grouped forward is 4–5 % ahead in the collector (4,596 and
     4,643 against 4,407 and 4,437) and 27 % behind in the benchmark, whose multinomial row split pushes a round to
     the 32-row bucket. It also costs +1.0 GiB of reserved memory and a 2,420 s cold T2 startup against 1,608 s.
-- **The T2 BUCKET SET is the fan-out lever — FOUND 2026-12-18, not adopted, full cycle UNMEASURED.** With
+- **The T2 BUCKET SET is the fan-out lever — FOUND and READ on the full cycle 2026-12-18, not adopted.** With
   `--t2-buckets 8,16,32,64,256` and the per-slot path, collection at pool 20 runs **4,407 and 4,437 env steps/s
   against 3,493 and 3,514** (+26 %; GPU wait 25.5 against 43.2 ms per host step); at pool 5 the benchmark's step is unchanged (20.3 ms). Costs: T2
   startup 1,608 s against 889 s on a cold shared compile cache, paid once per cache key (commit × buckets), and
-  335 s against 171 s warm, paid at every process start; +78 MiB peak reserved in the collect cell. ESTIMATE for
-  the training cycle: about 7 s of X26's 70 s, roughly +10 % fps. The startup fit check at production's shape and
-  the cycle are not measured. The 2026-10-02 sizing rule had read `(8, 16, 32, 256)`; production kept
-  `(8, 64, 256)` for capture memory (the program doc's Decision record, 2026-10-02).
+  335 s against 171 s warm, paid at every process start; +78 MiB peak reserved in the collect cell. The 2026-10-02
+  sizing rule had read `(8, 16, 32, 256)`; production kept `(8, 64, 256)` for capture memory (the program doc's
+  Decision record, 2026-10-02).
+  - **The full cycle, READ at X77's pin `9e97cad5` and recipe (fp32, magnet slot, pool 20), six paired forks of an
+    X76 final, 13 kept cycles each** ([`t2_buckets_x77_2026-12-18`](../research_state/measurements/t2_buckets_x77_2026-12-18/README.md)):
+    `8,16,32,64,256` reads **×1.073 wall fps** (1,178 against 1,098; resampled 95 % [1.057, 1.088]) and
+    `8,16,64,256` **×1.095** ([1.065, 1.105]). Collection falls 31.6 → 25.6 s of an 89 s cycle under either set; the
+    update does not move, and its arm-to-arm spread (55.4 to 58.4 s) is why the two sets are not told apart.
+  - **The capture memory is the cost production declined in October, measured**: the two extra buckets take about
+    740 MiB of the card outside torch's reserved pool, so the startup fit check's headroom falls from 1,832 MiB to
+    1,066 (cold) and 1,100 (warm) against the declared 1,024, a hard refusal. One extra bucket (`8,16,64,256`)
+    takes about 350 MiB: headroom 1,462 and 1,492.
+  - **A bucket set is not only padding.** The same set twice is bit-identical over two seeded rollouts (194,248
+    opponent and 205,009 trainee decisions); a different set changes the served log-probs of 98 % of rows, the
+    trainee's 256-row bucket included (each set compiles its own artifacts), by a median 7e-6, a p99 of 7e-5 and at
+    most 5.2e-4 on actions of probability ≥ 1e-3. One keyed draw in 399,235 flipped. K9(b) passes at arm end in all
+    six arms and reads closer to its ceilings under the finer sets (judged max up to 4.2e-4 against 1.8e-4; 30 of
+    64 updates over 1e-4 against 7 of 32).
+  - **Not adopted, and the read recommends against amending X77 with it** (a 42 MiB fit margin, K9(b) as X77's
+    VOID guard, a second lever on lineages recorded at the default set, for about 5 % of its GPU-hours; the
+    decision is the orchestrator's). **`8,16,64,256` is the candidate for the next fresh run**; open before it:
+    K9(b) over a full-length run at that set, and the read under bf16.
 
 ## 2. The VALUE ledger
 
@@ -1158,3 +1177,4 @@ The T55 build (2026-10-17) adds:
 | 2026-11-13 | **CE-3d's follow-up is REGISTERED (X70)** (registration worker, the orchestrator's unit) | §5.6.2's A4 row and the build table name it. X70 is REGISTERED (full tier), not launched: kit arm `x70` = C0 + `--ent-coef 0` (the swap's argv minus the magnet), seeds 7331–7334, at the swap's training pin (tag `ce3d-pin-9e97cad5`); the deciding cross is the three banked swap forks against the four new forks at 4,000 pairs a cell, classes `ANCHOR-ADDS` / `ANCHOR-COSTS` / `NOT-SEPARATED` / `INCONCLUSIVE`; it sees a +1.5 pp anchor effect with probability 0.87–0.99 and +1 pp with 0.58–0.83; ≈ 17 GPU-h, proposed after BOUNDARY-1's phase 2; every class licenses registering a next step only; it moves no recipe | "none is registered yet" | `../research_state/measurements/x70_ent0_control_2026-11-13/PREREG.md`; `src/main/x35/x70_test.py` |
 | 2026-11-22 | **CE-3d's follow-up X70 is READ: `ANCHOR-ADDS`** (read worker, the orchestrator's unit) | §5.6.2's A4 row and the build table say it. Four P\* + 20M forks at `--ent-coef 0` with no magnet (seeds 7331–7334, the swap's training pin) against the three banked swap forks, head to head on the card: the swap ahead by **+0.73 pp [+0.22, +1.23]** (90 %, Welch df 5.00; 96,000 games, one look; the fresh-run-floor reading [−2.06, +3.51] holds 0); no VOID. Labels `ENT-BELOW-SWAP` (0.463–0.477 nats against the swap's 0.484–0.496, so the reading is "the anchor OR its entropy level") and `LR-MOVED` on all four forks (median rate 8.372e-05 against 0.0001005). REPORTED, deciding nothing: the ent-0 forks against the eight C0 finals +3.00 pp [+2.48, +3.51], against X67's three finals +0.29 pp [−0.85, +1.43]. The class licenses REGISTERING the matched-realised-entropy arm first (a small entropy bonus tuned to end near 0.49 nats, against the swap); that arm is proposed, not registered; it moves no recipe | "REGISTERED 2026-11-13 as X70 … NOT LAUNCHED" | `../research_state/measurements/x70_ent0_control_2026-11-13/PREREG.md` §15; ledger 2026-11-22 · *X70 the ent-0 control of the trailing-magnet screen: `ANCHOR-ADDS`* |
 | 2026-12-18 | **X45 (b) and X14 READ on the card; the bucket set found as the fan-out lever (throughput worker `tput`)** | MEASURED, no default changed (adoption is the orchestrator's): the grouped forward holds parity and FAILS the build's speed rule — 11 % slower in the collector at production's buckets (3,099–3,118 against 3,493–3,514 env steps/s), above 1 in every benchmark block; X14's overlap reads ×1.116 wall fps [1.104, 1.125] over four X26 forks, over the ×1.10 bar that licenses its registered learning read; finer T2 buckets (`8,16,32,64,256`) read +26 % collection on the per-slot path, a NEW candidate (§1.6) | reading the grouped forward's +4–5 % at the finer buckets as a win (it holds only while no slot exceeds 16 rows; +1.0 GiB, +13.5 min cold startup); deciding a T2 lever on `grouped_benchmark.py` alone (it disagrees with the collector at the finer buckets); reading overlap's throughput as its adoption test (the learning read is) | [`tput_2026-12-18`](../research_state/measurements/tput_2026-12-18/README.md); `~/gen3ai_archive/tput_2026-12-18/` |
+| 2026-12-18 | **The finer T2 buckets READ on the full cycle at X77's pin and recipe** (read worker `buckets`, the orchestrator's unit) | MEASURED, no default changed; the read recommends against amending X77 (the decision is the orchestrator's): `8,16,32,64,256` ×1.073 wall fps [1.057, 1.088], `8,16,64,256` ×1.095 [1.065, 1.105], collection 31.6 → 25.6 s of an 89 s fp32 cycle; fit-check headroom 1,066 / 1,100 MiB with five buckets and 1,462 / 1,492 with four, against 1,832 at the default and a floor of 1,024; a different set changes the served log-probs of 98 % of rows (median 7e-6, at most 5.2e-4 on actions of probability ≥ 1e-3; 1 flip in 399,235 same-state decisions); K9(b) PASS in all six arms, closer to its ceilings under the finer sets | §1.6's ESTIMATE of +10 % fps (measured: +7 to +9 % on a longer fp32 cycle); "the cycle and the fit check are not measured"; bucketing as pure padding | [`t2_buckets_x77_2026-12-18`](../research_state/measurements/t2_buckets_x77_2026-12-18/README.md); OPEN: K9(b) over a full-length run and the bf16 read at `8,16,64,256` |

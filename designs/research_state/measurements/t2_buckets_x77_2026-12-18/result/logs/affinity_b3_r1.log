@@ -1,0 +1,6 @@
+pid 59614 ni 0 comm python3 aff 0-4,8-12
+pid 59625 ni 0 comm python3 aff 0-4,8-12
+pid 59632 ni 0 comm python3 aff 0-4,8-12
+pid 59633 ni 10 comm python3 aff 0-4,8-12
+pid 59727 ni 10 comm python3 aff 0-4,8-12
+pid 60808 ni 0 comm bash aff 0-15

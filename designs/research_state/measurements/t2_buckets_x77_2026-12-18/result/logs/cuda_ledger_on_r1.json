@@ -1,0 +1,45 @@
+{
+ "schema": "gen3_cuda_ledger_v1",
+ "rows": [
+  {
+   "step": "weights on the card (policy + ride-along heads)",
+   "allocated_mib": 77.47900390625,
+   "reserved_mib": 116.0,
+   "d_allocated_mib": 77.47900390625,
+   "d_reserved_mib": 116.0,
+   "peak_allocated_mib": 108.26171875,
+   "device_free_mib": 11460.5,
+   "device_total_mib": 11909.625
+  },
+  {
+   "step": "rust env core (T2 slots, staging, arena)",
+   "allocated_mib": 759.16015625,
+   "reserved_mib": 2786.0,
+   "d_allocated_mib": 681.68115234375,
+   "d_reserved_mib": 2670.0,
+   "peak_allocated_mib": 1536.5771484375,
+   "device_free_mib": 7342.5,
+   "device_total_mib": 11909.625
+  },
+  {
+   "step": "compiled regions: gate + prewarm + lock",
+   "allocated_mib": 1244.59130859375,
+   "reserved_mib": 3348.0,
+   "d_allocated_mib": 485.43115234375,
+   "d_reserved_mib": 562.0,
+   "peak_allocated_mib": 5470.59130859375,
+   "device_free_mib": 6748.5,
+   "device_total_mib": 11909.625
+  },
+  {
+   "step": "optimizer state declared (Adam m, v) + lifecycle",
+   "allocated_mib": 1244.59130859375,
+   "reserved_mib": 3348.0,
+   "d_allocated_mib": 0.0,
+   "d_reserved_mib": 0.0,
+   "peak_allocated_mib": 1244.59130859375,
+   "device_free_mib": 6748.5,
+   "device_total_mib": 11909.625
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+[buckets] main 0b7a272d5ad3203b174c6ce96b8aaadbcc9e11b0 pin 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 trainer cpus 0-4,8-12 start 2026-12-18 17:25:48 cells: off_r1 on_r1 on_r2 off_r2
+[buckets] off_r1 START 2026-12-18 17:25:59 argv: --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/final_model.zip --steps 621634597 --device cuda --trunk-precision fp32 --seed 9182 --run-name rb_buckets_off_r1_s9182
+[buckets] off_r1 rc=0 wall_min=29 end 2026-12-18 17:55:32
+[buckets] on_r1 HOLD: rb_buckets_on_r1_s9182 already exists
+[chain] v1 ended after off_r1; v2 takes on_r1 on_r2 off_r2 2026-12-18 17:55:35
+[buckets] main 0b7a272d5ad3203b174c6ce96b8aaadbcc9e11b0 pin 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 trainer cpus 0-4,8-12 start 2026-12-18 17:55:35 cells: on_r1 on_r2 off_r2
+[buckets] on_r1 START 2026-12-18 17:55:46 argv: --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/final_model.zip --steps 621634597 --device cuda --trunk-precision fp32 --seed 9182 --run-name rb_buckets_on_r1_s9182 --t2-buckets 8,16,32,64,256
+[buckets] on_r1 rc=0 wall_min=60 end 2026-12-18 18:56:36
+[buckets] on_r2 START 2026-12-18 18:56:48 argv: --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/final_model.zip --steps 621634597 --device cuda --trunk-precision fp32 --seed 9182 --run-name rb_buckets_on_r2_s9182 --t2-buckets 8,16,32,64,256
+[buckets] on_r2 rc=0 wall_min=31 end 2026-12-18 19:28:33
+[buckets] off_r2 START 2026-12-18 19:28:44 argv: --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/final_model.zip --steps 621634597 --device cuda --trunk-precision fp32 --seed 9182 --run-name rb_buckets_off_r2_s9182
+[buckets] off_r2 rc=0 wall_min=30 end 2026-12-18 19:59:35
+[buckets] QUEUE DONE 2026-12-18 19:59:35
+[buckets] main 0b7a272d5ad3203b174c6ce96b8aaadbcc9e11b0 pin 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 trainer cpus 0-4,8-12 start 2026-12-18 19:59:42 cells: b3_r1 b3_r2
+[buckets] b3_r1 START 2026-12-18 19:59:56 argv: --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/final_model.zip --steps 621634597 --device cuda --trunk-precision fp32 --seed 9182 --run-name rb_buckets_b3_r1_s9182 --t2-buckets 8,16,64,256
+[buckets] b3_r1 rc=0 wall_min=53 end 2026-12-18 20:53:05
+[buckets] b3_r2 START 2026-12-18 20:53:19 argv: --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/final_model.zip --steps 621634597 --device cuda --trunk-precision fp32 --seed 9182 --run-name rb_buckets_b3_r2_s9182 --t2-buckets 8,16,64,256
+[buckets] b3_r2 rc=0 wall_min=29 end 2026-12-18 21:23:12
+[buckets] QUEUE DONE 2026-12-18 21:23:12

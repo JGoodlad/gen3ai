@@ -1,0 +1,330 @@
+{
+ "a": "neutrality/off_a",
+ "b": "neutrality/b3_a",
+ "rollouts": [
+  {
+   "index": 0,
+   "env_steps": [
+    105684,
+    105684
+   ],
+   "counters": [
+    {
+     "host_steps": 447.0,
+     "trainee_decisions": 105684.0,
+     "p2_policy_decisions": 100089.0,
+     "p2_external_decisions": 0.0,
+     "games_ended": 2339.0,
+     "games_cut": 0.0,
+     "quarantines": 0.0,
+     "near_boundary": 13.0
+    },
+    {
+     "host_steps": 447.0,
+     "trainee_decisions": 105684.0,
+     "p2_policy_decisions": 100089.0,
+     "p2_external_decisions": 0.0,
+     "games_ended": 2339.0,
+     "games_cut": 0.0,
+     "quarantines": 0.0,
+     "near_boundary": 14.0
+    }
+   ],
+   "counters_equal": false,
+   "server_near_boundary_total": [
+    12,
+    12
+   ],
+   "opponent": {
+    "rows": [
+     100089,
+     100089
+    ],
+    "duplicate_keys": [
+     0,
+     0
+    ],
+    "matched_keys": 100087,
+    "keys_only_in_one": [
+     2,
+     2
+    ],
+    "same_state_pairs": 100081,
+    "downstream_pairs": 6,
+    "legality_mismatch_entries": 0,
+    "logp_entries_legal_both": 688874,
+    "logp_entries_bits_differ": 625691,
+    "logp_rows_bits_differ": 98211,
+    "logp_max_abs_delta": 0.0005359649658203125,
+    "logp_rows_delta_gt": {
+     "1e-6": 97975,
+     "1e-5": 72826,
+     "1e-4": 795,
+     "1e-3": 0
+    },
+    "argmax_differ": 0,
+    "greedy_differ": 0,
+    "flips": 1,
+    "flip_list": [
+     {
+      "env": 168,
+      "episode": 1,
+      "dec_n": 113,
+      "action": [
+       8,
+       7
+      ],
+      "row_max_abs_dlogp": 3.230571746826172e-05,
+      "logp_of_the_two_actions_a": [
+       -0.7720742225646973,
+       -4.475429058074951
+      ],
+      "logp_of_the_two_actions_b": [
+       -0.7721065282821655,
+       -4.475409030914307
+      ]
+     }
+    ],
+    "slot_differ": 0
+   },
+   "trainee": {
+    "rows": [
+     105684,
+     105684
+    ],
+    "duplicate_keys": [
+     0,
+     0
+    ],
+    "matched_keys": 105682,
+    "keys_only_in_one": [
+     2,
+     2
+    ],
+    "same_state_pairs": 105674,
+    "downstream_pairs": 8,
+    "legality_mismatch_entries": 0,
+    "logp_entries_legal_both": 743329,
+    "logp_entries_bits_differ": 675299,
+    "logp_rows_bits_differ": 104027,
+    "logp_max_abs_delta": 0.0006847381591796875,
+    "logp_rows_delta_gt": {
+     "1e-6": 103842,
+     "1e-5": 79930,
+     "1e-4": 1470,
+     "1e-3": 0
+    },
+    "argmax_differ": 0,
+    "flips": 0,
+    "flip_list": [],
+    "value_max_abs_delta": 2.9802322387695312e-06,
+    "value_bits_differ": 77248,
+    "keyed_uniform_differ": 0
+   },
+   "trainee_buffer": {
+    "arrays": 32,
+    "arrays_sha256_equal": 1,
+    "differing": [
+     "buf.action_masks",
+     "buf.actions",
+     "buf.advantages",
+     "buf.episode_starts",
+     "buf.log_probs",
+     "buf.magnet_logp",
+     "buf.observations.action_mask",
+     "buf.observations.belief_ev",
+     "buf.observations.belief_ev_mask",
+     "buf.observations.belief_moves",
+     "buf.observations.belief_nature",
+     "buf.observations.belief_nature_mask",
+     "buf.observations.belief_species",
+     "buf.observations.belief_spread",
+     "buf.observations.belief_spread_mask",
+     "buf.observations.hp_type_label",
+     "buf.observations.hp_type_mask",
+     "buf.observations.item_label",
+     "buf.observations.item_mask",
+     "buf.observations.known_moves",
+     "buf.observations.observation",
+     "buf.observations.opp_action_kind",
+     "buf.observations.opp_action_num",
+     "buf.observations.opp_class",
+     "buf.observations.opp_switch_slot",
+     "buf.observations.opp_switch_species",
+     "buf.observations.win_margin",
+     "buf.observations.win_target",
+     "buf.returns",
+     "buf.rewards",
+     "buf.values"
+    ]
+   }
+  },
+  {
+   "index": 1,
+   "env_steps": [
+    99325,
+    99325
+   ],
+   "counters": [
+    {
+     "host_steps": 421.0,
+     "trainee_decisions": 99325.0,
+     "p2_policy_decisions": 94159.0,
+     "p2_external_decisions": 0.0,
+     "games_ended": 2322.0,
+     "games_cut": 0.0,
+     "quarantines": 0.0,
+     "near_boundary": 15.0
+    },
+    {
+     "host_steps": 421.0,
+     "trainee_decisions": 99325.0,
+     "p2_policy_decisions": 94159.0,
+     "p2_external_decisions": 0.0,
+     "games_ended": 2322.0,
+     "games_cut": 0.0,
+     "quarantines": 0.0,
+     "near_boundary": 15.0
+    }
+   ],
+   "counters_equal": true,
+   "server_near_boundary_total": [
+    29,
+    29
+   ],
+   "opponent": {
+    "rows": [
+     94159,
+     94159
+    ],
+    "duplicate_keys": [
+     0,
+     0
+    ],
+    "matched_keys": 94157,
+    "keys_only_in_one": [
+     2,
+     2
+    ],
+    "same_state_pairs": 94157,
+    "downstream_pairs": 0,
+    "legality_mismatch_entries": 0,
+    "logp_entries_legal_both": 641175,
+    "logp_entries_bits_differ": 581419,
+    "logp_rows_bits_differ": 92184,
+    "logp_max_abs_delta": 0.010611534118652344,
+    "logp_rows_delta_gt": {
+     "1e-6": 91946,
+     "1e-5": 68767,
+     "1e-4": 811,
+     "1e-3": 1
+    },
+    "argmax_differ": 1,
+    "greedy_differ": 1,
+    "flips": 0,
+    "flip_list": [],
+    "slot_differ": 0
+   },
+   "trainee": {
+    "rows": [
+     99325,
+     99325
+    ],
+    "duplicate_keys": [
+     0,
+     0
+    ],
+    "matched_keys": 99323,
+    "keys_only_in_one": [
+     2,
+     2
+    ],
+    "same_state_pairs": 99323,
+    "downstream_pairs": 0,
+    "legality_mismatch_entries": 0,
+    "logp_entries_legal_both": 696231,
+    "logp_entries_bits_differ": 632790,
+    "logp_rows_bits_differ": 97640,
+    "logp_max_abs_delta": 0.0005922317504882812,
+    "logp_rows_delta_gt": {
+     "1e-6": 97456,
+     "1e-5": 75003,
+     "1e-4": 1479,
+     "1e-3": 0
+    },
+    "argmax_differ": 0,
+    "flips": 0,
+    "flip_list": [],
+    "value_max_abs_delta": 4.231929779052734e-06,
+    "value_bits_differ": 71913,
+    "keyed_uniform_differ": 0
+   },
+   "trainee_buffer": {
+    "arrays": 32,
+    "arrays_sha256_equal": 1,
+    "differing": [
+     "buf.action_masks",
+     "buf.actions",
+     "buf.advantages",
+     "buf.episode_starts",
+     "buf.log_probs",
+     "buf.magnet_logp",
+     "buf.observations.action_mask",
+     "buf.observations.belief_ev",
+     "buf.observations.belief_ev_mask",
+     "buf.observations.belief_moves",
+     "buf.observations.belief_nature",
+     "buf.observations.belief_nature_mask",
+     "buf.observations.belief_species",
+     "buf.observations.belief_spread",
+     "buf.observations.belief_spread_mask",
+     "buf.observations.hp_type_label",
+     "buf.observations.hp_type_mask",
+     "buf.observations.item_label",
+     "buf.observations.item_mask",
+     "buf.observations.known_moves",
+     "buf.observations.observation",
+     "buf.observations.opp_action_kind",
+     "buf.observations.opp_action_num",
+     "buf.observations.opp_class",
+     "buf.observations.opp_switch_slot",
+     "buf.observations.opp_switch_species",
+     "buf.observations.win_margin",
+     "buf.observations.win_target",
+     "buf.returns",
+     "buf.rewards",
+     "buf.values"
+    ]
+   }
+  }
+ ],
+ "totals": {
+  "opponent": {
+   "matched_keys": 194244,
+   "same_state_pairs": 194238,
+   "downstream_pairs": 6,
+   "flips": 1,
+   "argmax_differ": 1,
+   "legality_mismatch_entries": 0,
+   "logp_rows_bits_differ": 190395,
+   "rows_a": 194248,
+   "rows_b": 194248
+  },
+  "trainee": {
+   "matched_keys": 205005,
+   "same_state_pairs": 204997,
+   "downstream_pairs": 8,
+   "flips": 0,
+   "argmax_differ": 0,
+   "legality_mismatch_entries": 0,
+   "logp_rows_bits_differ": 201667,
+   "rows_a": 205009,
+   "rows_b": 205009
+  }
+ },
+ "logp_max_abs_delta": {
+  "opponent": 0.010611534118652344,
+  "trainee": 0.0006847381591796875
+ },
+ "bit_identical": false
+}
