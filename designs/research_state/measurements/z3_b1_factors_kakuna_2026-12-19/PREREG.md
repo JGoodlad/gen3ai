@@ -200,3 +200,5 @@ python designs/research_state/measurements/z3_b1_factors_kakuna_2026-12-19/z3_ru
 
 Registered 2026-12-19 by agent `zreads` on the orchestrator's delegation, before any game of either read. Gate:
 the static tier. Amendments: none.
+
+**Start condition (2026-12-19, written before any game; no term of the read moves).** No game of this registration is played while a run of the X14 pilot is live: the pilot's page (`../x14_pilot_2026-12-19/SCREEN.md` §3) registers "no read game while a run is live", and the orchestrator ruled that it covers every read game. The lane starts on the orchestrator's go after the pilot's last run. Ledger 2026-12-19, CORRECTION.

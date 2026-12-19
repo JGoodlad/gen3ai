@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-36,087-line file. **The ledger itself is append-only and is never edited by this**;
+36,132-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1080 headings · 1025 dated · 2026-08-01 → 2026-12-19 · ledger 36,087 lines.**
+**1081 headings · 1026 dated · 2026-08-01 → 2026-12-19 · ledger 36,132 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1100,3 +1100,4 @@ rename.
   - `L35902` · `2026-12-18` · READ · **X75's three end crosses (PREREG §9), REPORTED, deciding nothing, played four days after its Kakuna question ended: the forks' end files beat the three parents' 300M finals by +2.78 pp, 90 % interval [−0.67, +6.22]; against X72's round-4 swap finals the end files read −0.80 pp [−5.27, +3.68] and the 300M finals −2.87 pp [−4.08, −1.66] (`rect_stat`, on the card, 9 cells × 4,000 pairs each); lineage 5102's end file is its 350M final where the other two are 400M finals; the transfer ratio is described under two dose conventions (about 0.01, no interval, no class), because its two terms do not cover the same dose**
   - `L35965` · `2026-12-19` · REGISTRATION · **Z1 / Z2, the nominated finals' LEVEL against Kakuna on unfamiliar teams and on home72 (full tier; blind: before any game of the read): X74's three round-4 finals (460M) and P\* as the same-deal control play F, H, P72 and home72 at unit seeds 400–459, 960 units, 19,200 games, rule `b1_kakuna`, pin `15136b61`; DECIDING (Z1): the three finals' mean win rate on U against 50 %, a 95 % interval with the files held fixed and the games clustered on teams, `GOAL-B-MET-IN-REGIME` / `GOAL-B-NOT-ESTABLISHED` / `BELOW-KAKUNA-ON-U`; REPORTED (Z2): their home72 level, their familiarity premium, and both against P\* on the same deals. The same files' two banked cells read above 50 % under that interval and are descriptions, not the verdict. The X74 goal-(b) level read licensed on 2026-12-08, registered**
   - `L36040` · `2026-12-19` · REGISTRATION · **Z3, BOUNDARY-1's banked breadth and width cells against Kakuna (full tier; blind: before any game of either read): Z3a plays the twelve 50M files of the from-scratch 2 × 2 on forum72 (unit seeds 460–519, 14,400 games), deciding `breadth_F`; Z3b plays the control and wide cells' 100M files on F, H and P72 (520–579, 21,600 games), deciding `width_U`; rule `b1_kakuna` at 0.90, pin `15136b61`, both BOUNDARY-1's own registered confirming contrasts on the files that exist; labels `AHEAD` / `LEVEL-POINT-UP` / `LEVEL-POINT-DOWN` / `BEHIND`, and a factor is `ELIGIBLE` for the review's G4 iff `AHEAD` or `LEVEL-POINT-UP`; it changes no BOUNDARY-1 verdict. NOT STARTED: behind Z1 / Z2 on the lanes**
+  - `L36088` · `2026-12-19` · CORRECTION · **Z1 / Z2 and Z3 are REGISTERED and NOT PLAYING: no game of either registration has been played, and none is played while a run of the X14 pilot is live (the pilot's registered condition "no read game while a run is live"; the orchestrator's ruling: it covers every read game). The two REGISTRATION entries above and the views landed with them (`97678b4a3`) said the Z1 / Z2 read was playing beside the pilot; it was planned and never started. For the pilot's record: 280 smoke games of this unit were played beside `rb_x14p_off_s1401` between 01:40:27 and 02:15:46 PST**

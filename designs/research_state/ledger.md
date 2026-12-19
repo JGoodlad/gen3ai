@@ -36084,3 +36084,48 @@ admitted at a time the two reads are about 58 h of lanes, about 36 h at three.
 View: `STATUS.md` (§2, §3), `EXPERIMENT_BACKLOG.md` (§1).
 
 Tag: **REGISTRATION · Z3 (full tier, blind) · BOUNDARY-1's twelve 50M files on forum72 (`breadth_F`, unit seeds 460–519, 14,400 games) and its C and W 100M files on U (`width_U`, 520–579, 21,600 games) against Kakuna, rule `b1_kakuna` 0.90, pin `15136b61` · labels `AHEAD` / `LEVEL-POINT-UP` / `LEVEL-POINT-DOWN` / `BEHIND`; G4 `ELIGIBLE` iff the first two · half-width 2.1 to 3.2 pp · no BOUNDARY-1 verdict moves · not started**
+
+### 2026-12-19 · CORRECTION · **Z1 / Z2 and Z3 are REGISTERED and NOT PLAYING: no game of either registration has been played, and none is played while a run of the X14 pilot is live (the pilot's registered condition "no read game while a run is live"; the orchestrator's ruling: it covers every read game). The two REGISTRATION entries above and the views landed with them (`97678b4a3`) said the Z1 / Z2 read was playing beside the pilot; it was planned and never started. For the pilot's record: 280 smoke games of this unit were played beside `rb_x14p_off_s1401` between 01:40:27 and 02:15:46 PST**
+
+**What was wrong.** The Z1 / Z2 REGISTRATION entry's FINDING 3 says "this read plays beside the pilot on the
+orchestrator's brief", and `STATUS.md` §1 and §2 and `EXPERIMENT_BACKLOG.md` §1, as landed with it, said
+"PLAYING". Neither was true when it landed: the state was planned at 02:18:57 PST (960 units, 0 counted) and no
+supervisor was started. The registering agent (`zreads`) had read its brief's "three lanes beside the pilot" as
+a ruling on X14-P's clause; the brief does not mention the clause, so it stopped before the first registered
+game and asked.
+
+**The ruling (the orchestrator, 2026-12-19).** X14-P's page
+(`measurements/x14_pilot_2026-12-19/SCREEN.md` §3: "the lease held, nothing else on the card, no read game while
+a run is live") covers EVERY read game: the pilot's meter is matched on GPU wall, and a registered launch
+condition outranks a brief. Z1 / Z2 and Z3 stay planned and unplayed until the pilot's last run ends; the go is
+the orchestrator's, three units at once in all. No term of either registration moves: the specs, seeds, rules,
+classes and the one look are as registered; each PREREG carries the start condition as a dated line.
+
+**For the pilot's record: this unit's games beside its first run.** `rb_x14p_off_s1401` (OFF, seed 1401; its
+launcher, pid 361330, started at 01:16:29 PST) was live throughout.
+
+| what | when (PST, from the heavy slots' `events.jsonl`) | games |
+|---|---|---:|
+| the Z1 / Z2 pipeline smoke, unit seed 9990: two nominated finals and P\* on `forum72`, `heldout72_hpfix`, `p72`, `home72`, 12 units | ten units back to back 01:40:27 to 02:01:15; two more 02:08:02 to 02:12:14 | 240 |
+| the Z3 pipeline smoke, unit seed 9991: two breadth files on `forum72`, 2 units | 02:05:36 to 02:08:02 and 02:13:05 to 02:15:46 | 40 |
+| **total: 14 units, never two at once** | **first slot taken 01:40:27, last released 02:15:46**; 1,805 s of slot time in that 2,119 s window (idle 02:01:15 to 02:05:36 and 02:12:14 to 02:13:05) | **280** |
+
+- Each unit was one `main.anchors` job of 20 games (our network on the CPU, the Kakuna peer, the local front
+  end) under a 12 GiB cap at nice 19 on the agent cores of `utils.core_split`, 114 to 162 s a unit; none ran on
+  the trainer cores or touched the card.
+- Beside them, on the same agent cores at nice 19: three static-tier runs of about 29 s at two workers (ended
+  01:51:01, 02:05:41 and 02:18:21), the smoke's `record` (02:15:39) and short analysis scripts.
+- **Stopped:** the Z3 smoke's lane was held at 02:19:17 (`main.reads hold`); its third unit (pid 477267, a wide
+  file) had waited for a slot since 02:15:47, was never admitted, and was cancelled by its process group at about
+  02:20:30 before any game; the supervisor exited `held_stopped` with two units unplayed. From then nothing of
+  this unit is queued or playing.
+- Seeds 9990 and 9991 are in no read, and these games enter nothing. Whether they bear on the pilot's wall
+  figures (its §5 wall, and "box load before and after each run" among its reported items) is the pilot's
+  reader's to judge; they fell wholly inside its first run.
+
+**Record:** the scratch smoke states (session scratchpad, not kept as a record); the slot log
+`~/.claude/jobs/heavy_slots/events.jsonl`; `/home/goodlad/gen3ai_archive/z12_kakuna_2026-12-19/state` (planned,
+unplayed). Entered 2026-12-19.
+View: `STATUS.md` (§1 goal 2b, §2, §3), `EXPERIMENT_BACKLOG.md` (§1).
+
+Tag: **CORRECTION · Z1 / Z2 and Z3 registered, planned, NOT STARTED · they wait for the X14 pilot's last run (its "no read game while a run is live", ruled to cover every read game) · the registration entries' "plays beside the pilot" and the views' "PLAYING" were wrong · for the pilot's record: 14 smoke units, 280 games, one at a time, 01:40:27 to 02:15:46 PST beside `rb_x14p_off_s1401`, at nice 19 on the agent cores; one more unit cancelled in the queue · no term of either registration moves**
