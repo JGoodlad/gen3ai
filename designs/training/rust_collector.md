@@ -98,7 +98,15 @@ loop's two call sites are `instrumented_ppo/loop.py` (begin before the update, a
 `rollout_probes._collect_rust` (join before `after_update`). Pins: `overlap_test.py`, `overlap_integration_test.py`
 (slow; its two flag-OFF goldens train through the model's forward, so they are registered in `numerics_goldens.py`
 and re-recorded with every intended change to the model's numerics).
-Measurement folder: [`../research_state/measurements/x14_overlap_2026-10-19/`](../research_state/measurements/x14_overlap_2026-10-19/README.md).
+Measurement folders: the build's, [`../research_state/measurements/x14_overlap_2026-10-19/`](../research_state/measurements/x14_overlap_2026-10-19/README.md);
+the throughput A/B, [`../research_state/measurements/tput_2026-12-18/`](../research_state/measurements/tput_2026-12-18/README.md) §3.
+
+**Measured on the card (2026-12-18, four forks of X26 at 380M, OFF / ON / ON / OFF at `fb4650f0f`): ×1.116 wall fps**
+(1,569 against 1,406; resampled 95 % [1.104, 1.125]), over the ×1.10 bar for the registered learning read, which is
+NOT RUN. The update grows 27 % (43.6 → 55.3 s); the worker's play takes 57.7 s against a 26.3 s serial collect
+(GPU wait 101 against 41 ms per host step), 2.1–2.3 s of it exposed (`overlap/join_wait_ms`); the π_prox pass
+costs 3.6 s (`overlap/prox_forward_ms`); `overlap/is_ess` 0.972. A launch pins the launcher to the trainer cores
+itself (`taskset -c "$(python -m utils.core_split trainer-cpus)"`); the launcher does not.
 
 **What it does.** With the flag ON, from the process's SECOND update on, the collector plays the NEXT rollout on a
 worker thread while the main thread runs `train()` on the current one. T2 is not reloaded under it, so every row of
@@ -155,7 +163,8 @@ warn` under AM-6's ceilings like every production arm.
 
 **CUDA.** T2's `execute` orders its copies on the CALLING thread's current stream; on the main thread that is the
 default stream the learner fills during `train()`. The worker runs under its OWN stream (acquired at startup) with
-explicit joins at `begin` and `join`. ⚠️ UNVERIFIED on the card (no GPU lease when it was built). T2's frozen guard
+explicit joins at `begin` and `join`. On the card it ran beside the update for about 14 updates in each of three ON arms
+(one on 2026-10-21, two on 2026-12-18) with no fault and no T2 reserved-growth warning; that is use, not a proof. T2's frozen guard
 reads process-wide counters and ATTRIBUTES them: allocator growth per stream (`gen3_t2_stream_attribution_v1`,
 `reserved_growth.StreamAttribution`) — a learner allocation on the default stream inside a worker-stream flush is
 counted FOREIGN (`cuda_reserved_bytes_foreign_in_window`, `cuda_segments_foreign_in_window`), never T2's; before it, a
@@ -310,9 +319,12 @@ slot stays per-slot) are T2 GROUPED slots, served by ONE vmapped forward over th
 of one forward per snapshot (`RustEnvDecl.grouped_opponents` → `ServiceSpec.grouped_slots`; the startup line says
 "opponents GROUPED"; `metadata.json`'s `env_core.t2.grouped_opponents` is present only when ON; the shared
 compile-cache key carries it only when ON). The pool size and the opponent mix are unchanged; decisions equal the
-per-slot path at fp32-reassociation tolerance, gated at startup and on every load. Its GPU effect is UNMEASURED: the
-paired read is `src/agents/inference/service/grouped_benchmark.py` (`designs/endstate/design_compute_efficiency.md`
-§1.6; the program doc's T2 DESIGN "GROUPED SLOTS").
+per-slot path at fp32-reassociation tolerance, gated at startup and on every load. READ on the card 2026-12-18
+(`designs/endstate/design_compute_efficiency.md` §1.6): parity holds and collection is 11 % SLOWER at the default
+buckets (3,099–3,118 against 3,493–3,514 env steps/s at pool 20), since a round computes the declared 24-slot window
+at its fullest slot's bucket. The same read found the bucket set to be the lever: `--t2-buckets 8,16,32,64,256` on
+the per-slot path runs 4,407–4,437 env steps/s (+26 %), for a T2 startup of 1,608 s against 889 s cold and 335 s
+against 171 s warm; not adopted, the training cycle UNMEASURED.
 EVAL's slots (M5 Lane H) are appended after the trainee's (`build_collector(extra_slots=)`: the trainee's
 eval slot, the sentinel slots, fixed opponents the plan does not already serve) — in the trainee's group
 when the architecture matches, so they reuse its compiled buckets; `col.extra_slots` names them and

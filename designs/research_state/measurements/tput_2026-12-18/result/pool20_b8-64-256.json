@@ -1,0 +1,99 @@
+{
+  "lever": "gen3_t2_grouped_forward_v1 (X45)",
+  "torch": "2.8.0+cu126",
+  "backend": "graph",
+  "device": "cuda",
+  "threads": 1,
+  "ckpt": "fresh-perturbed (distinct per slot)",
+  "buckets": [
+    8,
+    64,
+    256
+  ],
+  "opponent_cap": 64,
+  "active_pool_slots": 20,
+  "spare_slots": 4,
+  "slots": 25,
+  "trainee_slot": 24,
+  "lanes": 8,
+  "opp_rows": 212,
+  "trainee_rows": 245,
+  "blocks": 12,
+  "reps": 50,
+  "load": "gated",
+  "startup_s": {
+    "off": 965.5,
+    "on": 727.0
+  },
+  "on_vs_off_first_step": {
+    "max_abs_dlogp_legal": 1.430511474609375e-06,
+    "max_abs_dv": 4.172325134277344e-07,
+    "greedy_rows_differing": 0,
+    "illegal_pattern_identical": true
+  },
+  "per_arm_ms": {
+    "off": {
+      "flush_median": 2.382,
+      "wait_median": 40.744,
+      "step_median": 43.161,
+      "block_step_medians": [
+        43.1,
+        43.073,
+        43.185,
+        43.124,
+        43.073,
+        43.009,
+        43.136,
+        43.085,
+        42.903,
+        43.136,
+        43.349,
+        43.492
+      ]
+    },
+    "on": {
+      "flush_median": 1.335,
+      "wait_median": 53.174,
+      "step_median": 54.567,
+      "block_step_medians": [
+        54.358,
+        54.428,
+        54.473,
+        54.444,
+        54.462,
+        54.559,
+        54.638,
+        54.615,
+        54.681,
+        54.691,
+        54.659,
+        54.613
+      ]
+    }
+  },
+  "on_over_off_block_ratios": [
+    1.2612,
+    1.2636,
+    1.2614,
+    1.2625,
+    1.2644,
+    1.2685,
+    1.2666,
+    1.2676,
+    1.2745,
+    1.2679,
+    1.2609,
+    1.2557
+  ],
+  "on_over_off_ratio_median": 1.264,
+  "grouped_rounds": 793,
+  "after_freeze": {
+    "compiles_after_freeze": 0,
+    "captures_after_freeze": 0,
+    "cuda_segments_after_freeze": 0
+  },
+  "busy_box_warnings": [
+    "load average 9.8 on 16 cores"
+  ],
+  "max_memory_allocated_mib": 2347
+}

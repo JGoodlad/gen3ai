@@ -298,8 +298,8 @@
 | `--t2-opponent-bucket-cap` | — | 0 / 0 | the T2 graph-pool memory cap (`gen3_slot_bucket_caps_v1`) | **KEEP** |
 | `--t2-lanes` | — | 0 / 0 | `--arch production`: `recipe.sizing.t2_lanes` = `null`; `recipe.sizing.t2_lanes` | **KEEP** |
 | `--t2-lead-trainee` | — | 0 / 0 | a registered T25 perf lever (`designs/research_state/measurements/perf_phase_2026-10-10/PLAN.md` §1 row 6, `gen3_t2_lead_lanes_v1`): default OFF, adopted or deleted on its paired GPU read | **KEEP** |
-| `--t2-grouped-opponents` | — | 0 / 0 | a registered throughput lever (X45, `designs/research_state/EXPERIMENT_BACKLOG.md`; `gen3_t2_grouped_forward_v1`): default OFF, adopted or deleted on its paired GPU read (`grouped_benchmark.py`) | **KEEP** |
-| `--overlap-collect` | — | 0 / 0 | a registered experiment, **X14** (`EXPERIMENT_BACKLOG.md`; `gen3_overlap_collect_v1`, `rust_collector.md` "Overlap (X14)"): default OFF, adopted or deleted on its GPU A/B | **KEEP** |
+| `--t2-grouped-opponents` | — | 0 / 0 | a registered throughput lever (X45, `designs/research_state/EXPERIMENT_BACKLOG.md`; `gen3_t2_grouped_forward_v1`): default OFF; its paired GPU read (2026-12-18) holds parity and is 11 % SLOWER at production's buckets, so keep-or-delete is the orchestrator's next decision | **KEEP** |
+| `--overlap-collect` | — | 0 / 0 | a registered experiment, **X14** (`EXPERIMENT_BACKLOG.md`; `gen3_overlap_collect_v1`, `rust_collector.md` "Overlap (X14)"): default OFF, adopted or deleted on its registered LEARNING read (the throughput A/B read ×1.116 on 2026-12-18) | **KEEP** |
 | `--t2-backend` | — | 0 / 0 | `graph` / `eager` / `aot` inference backends (`inference/service`) | **KEEP** |
 | `--rust-eval-envs` | — | 0 / 0 | the Rust eval core's env count (`rust_eval.build`) | **KEEP** |
 | `--behaviour-check` | — | 0 / 0 | K9(b), default `fatal` (`rust_rollout/consistency.py`) | **KEEP** |

@@ -1,4 +1,9 @@
-# FP32_ALT + X14 GPU-window battery (staged 2026-10-20, NOT RUN)
+# FP32_ALT + X14 GPU-window battery (staged 2026-10-20, RUN 2026-10-21)
+
+**It ran on 2026-10-21, 06:41–08:42, every cell `ok`** (`~/gen3ai_archive/gpu_battery_2026-10-20/battery.log`). The X14
+pair at pin `f4b0a74f` read OFF 1,368 and ON 1,542 wall fps over 12 kept cycles each, ×1.127; neither arm was pinned to
+the trainer cores (no `taskset` in `x14_cell.py`). The pinned, repeated read is
+[`../tput_2026-12-18/README.md`](../tput_2026-12-18/README.md) §3 (×1.116). The rest of this page is the staging record.
 
 The 2026-10-19 battery's T62 gate read **FP32_ALT**: T62's float64 τ solve cost 82-127 % of a training cycle on this
 card ([`../gpu_window_battery_2026-10-19/README.md`](../gpu_window_battery_2026-10-19/README.md), "T62 VERDICT").

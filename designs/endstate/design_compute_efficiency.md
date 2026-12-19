@@ -57,7 +57,8 @@ meaningful difference there. **This doc therefore makes NO "replace or slim prod
 - **Against the published bots (§1.6, 2026-10-18):** the ~75× steps/s gap to mikumiku37 is the card (×1.75), 10 PPO
   epochs against their ≈ 1–2, low GPU utilisation of a many-small-op network, and opponent inference fanned over ~21
   small replays per host step. It is NOT model size and NOT the env core (7.6 % of the cycle). The levers are ranked
-  there: fewer epochs (X44), the fan-out cut (X45), overlap (X14).
+  there: fewer epochs (X44), the fan-out cut (X45), overlap (X14). READ on the card 2026-12-18: overlap ×1.116 wall
+  fps; the grouped forward is 11 % SLOWER at production's buckets; finer T2 buckets +26 % collection (§1.6).
 - **One owner question (§6.4):** run X34 on a rented cloud GPU in parallel with X26, or after X26 on ours.
 
 ## 1. The COST ledger
@@ -241,18 +242,20 @@ In short:
   per-decision gap is ≈ 15–75×.
 - **Levers, ranked by expected gain × risk:**
   1. fewer epochs at a held optimizer-step count: ×1.39 (E5) to ×1.81 (E2); risk = sample efficiency (**X44**);
-  2. cut the opponent fan-out: est. ×1.08–1.20, low risk (**X45**, sized by tomorrow's `c_pool*` cells);
-  3. overlap collection with the update: est. ×1.15–1.3, more after 1 (**X14**). **BUILT 2026-10-19, default OFF,
-     not yet measured on the GPU** (`--overlap-collect`; `designs/training/rust_collector.md` "Overlap (X14)"): the
-     next rollout plays on a worker thread during the update; the update runs DECOUPLED PPO, because X26's own
-     one-version-old rows start an update at KL 0.016 vs μ and 22.5 % outside the clip band, and plain PPO would let
-     the KL→LR controller cut the rate for the lag. Added GPU memory ≈ 3 policy copies (134 MiB at X26's policy with
-     its ride-along heads, 36 MiB for the toy), against peaks of 8,304 / 1,880 MiB. The throughput A/B command is
-     written (≈ 1 GPU-h): [`../research_state/measurements/x14_overlap_2026-10-19/`](../research_state/measurements/x14_overlap_2026-10-19/README.md).
-     The toy (X34) is the more exposed: its update (9.2 s) and collection (10.5 s) are near-equal, so overlap could
-     hide up to ≈ 47 % of its cycle, against ≤ 41 % of production's (ESTIMATED; GPU contention takes some of it,
-     and the decoupled update's π_prox pass — one T2 forward over the buffer, ESTIMATED 2–5 s on X26 — adds to
-     the exposed half).
+  2. cut the opponent fan-out: est. ×1.08–1.20, low risk (**X45**). READ 2026-12-18: the grouped forward does not
+     do it; the T2 bucket set does (the two bullets below);
+  3. overlap collection with the update: est. ×1.15–1.3, more after 1 (**X14**). **READ 2026-12-18: ×1.116 wall fps**
+     (`--overlap-collect`, default OFF; `designs/training/rust_collector.md` "Overlap (X14)"; [`tput_2026-12-18`](../research_state/measurements/tput_2026-12-18/README.md) §3).
+     Four forks of X26 at 380M, OFF / ON / ON / OFF at `fb4650f0f`, 12 kept cycles each: 1,404 and 1,409 fps serial
+     against 1,569 and 1,569 overlapped; resampled 95 % [1.104, 1.125]; it clears the ×1.10 bar for the registered
+     LEARNING read, which is what decides adoption. The next rollout plays on a worker thread during the update, and
+     the update runs DECOUPLED PPO (X26's one-version-old rows start an update at KL 0.016 vs μ with 22.5 % outside
+     the clip band, so plain PPO would let the KL→LR controller cut the rate for the lag). On the card the update
+     grows 27 % (43.6 → 55.3 s), the worker's play takes 57.7 s against a 26.3 s serial collect (GPU wait 101 against
+     41 ms per host step), 2.1–2.3 s of it exposed, and the π_prox pass costs 3.6 s. IS ESS 0.972; K9(b) arm-end
+     PASS on all four arms; update peak reserved 7,270 MiB ON against 7,362 OFF. The 2026-10-21 battery's unpinned
+     pair read ×1.127. The toy (X34) is the more exposed: its update (9.2 s) and collection (10.5 s) are near-equal
+     (≤ 47 % of its cycle hideable against ≤ 41 % of production's); UNMEASURED on the toy.
 
   Together on our card ≈ ×2.4–3. These are RECIPE and PERF levers. Nothing here slims production (the owner's
   2026-10-16 framing, §6); the residual ≈ 15× is the architecture's per-row GPU cost, which X36 would attribute if
@@ -260,47 +263,35 @@ In short:
 - **The fan-out's ceiling, MEASURED (the 2026-10-19 GPU gap, `~/gen3ai_archive/gpu_gap_2026-10-19/`):** collection at
   256 envs ran **5,453 env steps/s with a 5-snapshot pool against 3,507 with 20** (GPU wait 18.1 vs 41.4 ms per host
   step; `cells/phases/c_pool5.json`, `suite_3080ti/phases/collect.json`). A 1-snapshot pool was SLOWER than 5 (4,719;
-  24.5 ms): all opponent rows on one slot replay as serial 64-row chunks on one lane. So the lever is "one forward for
-  many slots", not "fewer slots".
-- **X45 (b), the GROUPED FORWARD — BUILT 2026-10-19 behind `--t2-grouped-opponents` (default OFF), GPU effect
-  UNMEASURED.** Every opponent slot of the trainee's slot group is served by ONE `torch.func.vmap` forward over the
-  group's stacked weights per host step (`src/agents/inference/service/grouped.py`; the program doc's T2 DESIGN
-  "GROUPED SLOTS"); the pool size and the opponent mix are unchanged. The 2026-09-29 blocker (the extractor's in-place
-  writes into fresh tensors; 34 sites in 15 files today) is handled inside the vmapped body, the model untouched.
-  **Parity:** fp32 reassociation, not bit-identity — CPU max|Δlogp| ≤ 9.6e-7, max|ΔV| ≤ 6.3e-7, greedy identical on
-  every decisive row; every grouped slot is gated against its own eager reference at startup and on every load
-  (`grouped_test.py` pins it at 1e-5 and fails on a weight mix-up or a revert). **CPU read** (eager, busy box: load
-  ≈ 23 on 16 threads, so WARN-only; buckets 4 / 16, opponents only, 212 rows a step, `grouped_benchmark.py`):
-  pool 5 — per-slot 6,118 ms vs grouped 5,625 ms per host step (block ratios 0.65–2.19, median 1.10);
-  pool 20 — per-slot 5,241 ms vs grouped 3,179 ms (every block below 1: 0.55–0.84, median 0.61). Startup is slower
-  grouped (237 s vs 56 s on CPU): every per-slot parity gate of a grouped slot runs the whole range (on the GPU, one
-  replay each). The CPU eager path is dominated by Python dispatch (the factory mode intercepts every op), so it says
-  nothing about the GPU, where the grouped forward is compiled and captured. **Costs to watch on the GPU:**
-  an idle declared slot computes `b` pad rows per round (production: 24 declared × b, against the per-slot path's
-  Σ bucket(rows) = ~20 × 64 at the default buckets 8 / 64 / 256 — so finer buckets 16 / 32 matter); three ops have no
-  vmap batching rule and fall back to a per-slot loop (`scatter_`, `index_copy_`, CPU flash SDPA — whether CUDA's
-  SDPA does is UNVERIFIED); the range's graph pool holds `S × b` rows of activations (24 × 64 = 1,536 rows, ≈ 6× the
-  trainee's 256-row pool — memory UNVERIFIED on the 12 GB card); Inductor's lowering of the vmapped forward is
-  UNVERIFIED (CPU `aot_eager` traces it `fullgraph`; CPU Inductor did not finish in 15 / 45 min at nice 19).
-  **The GPU read (next window; needs the lease, root CLAUDE.md rule 5; ≈ 0.5 GPU-h):**
-
-  ```bash
-  # in a worktree at the X45 commit or later; OUT a new dir under ~/gen3ai_archive/
-  export PYTHONPATH=$PWD/src OUT=~/gen3ai_archive/x45_grouped_$(date +%F) && mkdir -p "$OUT"
-  scripts/ops/gpu_lease.sh acquire --owner <agent> --token-file "$OUT/.lease"
-  GEN3AI_GPU_LEASE_TOKEN_FILE="$OUT/.lease" GEN3AI_TEST_ALLOW_GPU=1 scripts/ops/gpu_lock.sh \
-      python3 -m pytest src/agents/inference/service/grouped_cuda_test.py -q 2>&1 | tee "$OUT/cuda_test.log"
-  for P in 20 5; do for B in 8,64,256 8,16,32,64,256; do
-    GEN3AI_GPU_LEASE_TOKEN_FILE="$OUT/.lease" scripts/ops/gpu_lock.sh scripts/ops/mem_cap.sh 24 \
-      python3 src/agents/inference/service/grouped_benchmark.py --opp-slots $P --buckets $B \
-      --json "$OUT/pool${P}_b${B//,/-}.json" 2>&1 | tee "$OUT/pool${P}_b${B//,/-}.log"
-  done; done
-  GEN3AI_GPU_LEASE_TOKEN_FILE="$OUT/.lease" scripts/ops/gpu_lease.sh release
-  ```
-
-  ADOPT (the flag's default ON, a separate unit) if pool 20's ON / OFF step-median ratio is below 1 in every block at
-  the chosen buckets, the CUDA test passes, and the trainer's startup fit check still passes at production's shape;
-  then the 10-19 `collect` cell re-run with `--t2-grouped-opponents` in its trainer argv confirms the env steps/s.
+  24.5 ms): all opponent rows on one slot replay as serial 64-row chunks on one lane. Re-read 2026-12-18 at
+  `fb4650f0f`: 5,612 with 5 (19.1 ms) against 3,493–3,514 with 20 (43.2 ms). The cost is PADDING: about 12 rows a slot
+  padded to the 64-row bucket, twenty times a host step.
+- **X45 (b), the GROUPED FORWARD (`--t2-grouped-opponents`, default OFF, BUILT 2026-10-19) — READ 2026-12-18:
+  parity HOLDS, it is SLOWER at production's buckets, and the build's adoption rule FAILS** ([`tput_2026-12-18`](../research_state/measurements/tput_2026-12-18/README.md) §2).
+  Every opponent slot of the trainee's slot group is served by ONE `torch.func.vmap` forward over the group's stacked
+  weights per round (`src/agents/inference/service/grouped.py`; the program doc's T2 DESIGN "GROUPED SLOTS"); the
+  pool size and the opponent mix are unchanged, the model untouched.
+  - **Parity** (fp32 reassociation, not bit-identity): `grouped_cuda_test.py` passes on the card; the benchmark's
+    max |Δlogp| is 1.2e-6 to 1.7e-6 and max |ΔV| at most 6.6e-7 with 0 greedy rows differing in four cells; the
+    collector played the same games with the flag on and off (701,650 env steps over 7 rollouts in all eight
+    pool-20 cells). CPU: max |Δlogp| ≤ 9.6e-7 (`grouped_test.py` pins 1e-5).
+  - **Speed, the real collector at 256 envs** (`gpu_bench_suite _phase collect`, 6 timed rollouts a cell): pool 20
+    at buckets 8 / 64 / 256, **3,099 and 3,118 env steps/s grouped against 3,493 and 3,514 per-slot** (GPU wait 52.9
+    against 43.2 ms per host step); pool 5, 3,141 against 5,612. A round computes `S × b` rows for the DECLARED
+    window (24 slots) at the bucket of its fullest slot, so idle and thin slots pay full pad rows.
+    `grouped_benchmark.py` reads ON / OFF 1.26–1.27 in every block of all four cells (pool 20 and 5, both bucket
+    sets), so the rule written with the build (below 1 in every block) FAILS.
+  - **At the finer buckets** 8 / 16 / 32 / 64 / 256 the grouped forward is 4–5 % ahead in the collector (4,596 and
+    4,643 against 4,407 and 4,437) and 27 % behind in the benchmark, whose multinomial row split pushes a round to
+    the 32-row bucket. It also costs +1.0 GiB of reserved memory and a 2,420 s cold T2 startup against 1,608 s.
+- **The T2 BUCKET SET is the fan-out lever — FOUND 2026-12-18, not adopted, full cycle UNMEASURED.** With
+  `--t2-buckets 8,16,32,64,256` and the per-slot path, collection at pool 20 runs **4,407 and 4,437 env steps/s
+  against 3,493 and 3,514** (+26 %; GPU wait 25.5 against 43.2 ms per host step); at pool 5 the benchmark's step is unchanged (20.3 ms). Costs: T2
+  startup 1,608 s against 889 s on a cold shared compile cache, paid once per cache key (commit × buckets), and
+  335 s against 171 s warm, paid at every process start; +78 MiB peak reserved in the collect cell. ESTIMATE for
+  the training cycle: about 7 s of X26's 70 s, roughly +10 % fps. The startup fit check at production's shape and
+  the cycle are not measured. The 2026-10-02 sizing rule had read `(8, 16, 32, 256)`; production kept
+  `(8, 64, 256)` for capture memory (the program doc's Decision record, 2026-10-02).
 
 ## 2. The VALUE ledger
 
@@ -1166,3 +1157,4 @@ The T55 build (2026-10-17) adds:
 | 2026-11-13 | **CE-3d (A4) is READ** (docs-freshness worker) | §5.6.2's A4 row, the build table and §5.6.7 item 3 say READ 2026-11-12: **PASS**, D +3.97 pp [+3.31, +4.63] against the eight banked C0 finals; ENT-LOW; against X67's finals +1.01 pp [−0.12, +2.13], read "plausibly the lower uniform push alone"; it licenses registering a follow-up (`--ent-coef 0` with no magnet, at the same pin, on new seeds) and nothing else, and none is registered yet; it moves no recipe | "no fork has trained" | `../research_state/measurements/ce3d_magnet_screen_2026-11-11/PREREG.md` §16 |
 | 2026-11-13 | **CE-3d's follow-up is REGISTERED (X70)** (registration worker, the orchestrator's unit) | §5.6.2's A4 row and the build table name it. X70 is REGISTERED (full tier), not launched: kit arm `x70` = C0 + `--ent-coef 0` (the swap's argv minus the magnet), seeds 7331–7334, at the swap's training pin (tag `ce3d-pin-9e97cad5`); the deciding cross is the three banked swap forks against the four new forks at 4,000 pairs a cell, classes `ANCHOR-ADDS` / `ANCHOR-COSTS` / `NOT-SEPARATED` / `INCONCLUSIVE`; it sees a +1.5 pp anchor effect with probability 0.87–0.99 and +1 pp with 0.58–0.83; ≈ 17 GPU-h, proposed after BOUNDARY-1's phase 2; every class licenses registering a next step only; it moves no recipe | "none is registered yet" | `../research_state/measurements/x70_ent0_control_2026-11-13/PREREG.md`; `src/main/x35/x70_test.py` |
 | 2026-11-22 | **CE-3d's follow-up X70 is READ: `ANCHOR-ADDS`** (read worker, the orchestrator's unit) | §5.6.2's A4 row and the build table say it. Four P\* + 20M forks at `--ent-coef 0` with no magnet (seeds 7331–7334, the swap's training pin) against the three banked swap forks, head to head on the card: the swap ahead by **+0.73 pp [+0.22, +1.23]** (90 %, Welch df 5.00; 96,000 games, one look; the fresh-run-floor reading [−2.06, +3.51] holds 0); no VOID. Labels `ENT-BELOW-SWAP` (0.463–0.477 nats against the swap's 0.484–0.496, so the reading is "the anchor OR its entropy level") and `LR-MOVED` on all four forks (median rate 8.372e-05 against 0.0001005). REPORTED, deciding nothing: the ent-0 forks against the eight C0 finals +3.00 pp [+2.48, +3.51], against X67's three finals +0.29 pp [−0.85, +1.43]. The class licenses REGISTERING the matched-realised-entropy arm first (a small entropy bonus tuned to end near 0.49 nats, against the swap); that arm is proposed, not registered; it moves no recipe | "REGISTERED 2026-11-13 as X70 … NOT LAUNCHED" | `../research_state/measurements/x70_ent0_control_2026-11-13/PREREG.md` §15; ledger 2026-11-22 · *X70 the ent-0 control of the trailing-magnet screen: `ANCHOR-ADDS`* |
+| 2026-12-18 | **X45 (b) and X14 READ on the card; the bucket set found as the fan-out lever (throughput worker `tput`)** | MEASURED, no default changed (adoption is the orchestrator's): the grouped forward holds parity and FAILS the build's speed rule — 11 % slower in the collector at production's buckets (3,099–3,118 against 3,493–3,514 env steps/s), above 1 in every benchmark block; X14's overlap reads ×1.116 wall fps [1.104, 1.125] over four X26 forks, over the ×1.10 bar that licenses its registered learning read; finer T2 buckets (`8,16,32,64,256`) read +26 % collection on the per-slot path, a NEW candidate (§1.6) | reading the grouped forward's +4–5 % at the finer buckets as a win (it holds only while no slot exceeds 16 rows; +1.0 GiB, +13.5 min cold startup); deciding a T2 lever on `grouped_benchmark.py` alone (it disagrees with the collector at the finer buckets); reading overlap's throughput as its adoption test (the learning read is) | [`tput_2026-12-18`](../research_state/measurements/tput_2026-12-18/README.md); `~/gen3ai_archive/tput_2026-12-18/` |

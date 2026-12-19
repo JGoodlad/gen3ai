@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-35,372-line file. **The ledger itself is append-only and is never edited by this**;
+35,424-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1068 headings · 1013 dated · 2026-08-01 → 2026-12-16 · ledger 35,372 lines.**
+**1069 headings · 1014 dated · 2026-08-01 → 2026-12-18 · ledger 35,424 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1088,3 +1088,4 @@ rename.
   - `L35062` · `2026-12-14` · READ · **X75's decisive Kakuna read, RECORDED (54,000 games, COMPLETE), and X75's Kakuna question ENDS: `trend_L1 SPANS-ZERO`, label `DOSE-BELOW-BAR`, `NO-CONTINUATION-LICENCE` — on the three from-scratch lineages, the straight-line trend of the Kakuna win rate on U over dose from 200M to 350M is +0.04 pp per 100M, 90 % interval [−1.11, +1.18], its upper end 0.024 below the +1.2 bar; the late contrast `step350_U` (350M − 300M, X75's own leg) −0.53 pp [−2.62, +1.57] SPANS-ZERO; the from-scratch dose line CLOSES on Kakuna grounds; REPORTED, never deciding: against X72's nominated swap finals `lead350_U` −3.47 pp [−5.51, −1.43] and `lead300_U` −2.94 pp [−5.02, −0.87], both NEGATIVE; `banked_U` (300M − 200M) +0.14 pp [−2.00, +2.28]; both reported bootstraps' upper ends reach the bar**
   - `L35223` · `2026-12-15` · READ · **X76 round 4's stop-rule cross, its second look: `GAIN`, so the chain CONTINUES to round 5 — the three swap lineages at 540M against their round-2 finals at 500M, D +2.10 pp, 90 % interval [+1.79, +2.41] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.55, +3.64]; rounds 3 and 4 trained under an fp32 trunk; the banked Kakuna cells may start; a stop-rule step about six files, never a strength claim or X76's verdict**
   - `L35298` · `2026-12-16` · READ · **X76 round 6's stop-rule cross, its third look: `GAIN`, so the chain CONTINUES to round 7 — the three swap lineages at 580M against their round-4 finals at 540M, D +2.06 pp, 90 % interval [+1.76, +2.37] (9 cells × 4,000 mirrored pairs, 72,000 games, fixed-finals interval, one look); REPORTED, never deciding: the lineages as a sample [+0.87, +3.25]; rounds 5 and 6 trained under an fp32 trunk; three looks, three `GAIN`s (+2.14, +2.10, +2.06 pp); the cap is round 8, so the next look is the last; a stop-rule step about six files, never a strength claim or X76's verdict**
+  - `L35373` · `2026-12-18` · MEASUREMENT · **Two throughput levers read on the card at `fb4650f0f`: the grouped opponent forward (X45 (b)) holds parity and is 11 % SLOWER in the collector at production's buckets; overlap collection (X14) reads ×1.116 wall fps, over its ×1.10 bar; finer T2 buckets, found on the way, read +26 % collection**

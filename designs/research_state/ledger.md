@@ -35369,3 +35369,55 @@ under `/home/goodlad/gen3ai_archive/x76_swap_dose/cross_r6/`. Entered 2026-12-16
 View: `STATUS.md` (§2, §3 item 6), `EXPERIMENT_BACKLOG.md` (§1), `UNDERSTANDING.md` (§6, In flight).
 
 Tag: **READ · X76 round 6 cross (PREREG §5, §6), the third look · 3 lineages at 580M vs their 540M round-4 finals · request `x76_r6`, family `x76_round_h2h`, 9 cells × 4,000 pairs at `333a73dd`, 72,000 games, fixed-finals 90 % · D +2.06 pp [+1.76, +2.37] `GAIN` ⇒ CONTINUE to round 7 · lineages as a sample [+0.87, +3.25], reported, never decides · 6 lineage-rounds COMPLETE, K9(b) PASS, floor not reached, fp32 trunk · the next look (round 8, the cap) is the last · a stop-rule step, not a verdict**
+
+### 2026-12-18 · MEASUREMENT · **Two throughput levers read on the card at `fb4650f0f`: the grouped opponent forward (X45 (b)) holds parity and is 11 % SLOWER in the collector at production's buckets; overlap collection (X14) reads ×1.116 wall fps, over its ×1.10 bar; finer T2 buckets, found on the way, read +26 % collection**
+
+**What ran.** One GPU lease (owner `tput`, 09:31:53–17:09:59 PST, 7.6 GPU-h), RTX 3080 Ti, torch 2.8.0+cu126, every
+measured process at nice 0 on the trainer cores `0-4,8-12`. No training run was live; X76's Kakuna lane ran on the
+agent cores throughout (load 7–10 during the first three benchmark cells, 2.6–4.1 during every collect cell and X14
+arm). Record: `designs/research_state/measurements/tput_2026-12-18/` (README, scripts, `result/`); outputs
+`~/gen3ai_archive/tput_2026-12-18/`.
+
+**X45 (b), `--t2-grouped-opponents`.**
+- Parity HOLDS: `grouped_cuda_test.py` 1 passed; `grouped_benchmark.py` max |Δ log π| 1.2e-6 to 1.7e-6, max |ΔV|
+  ≤ 6.6e-7, 0 greedy rows differing, in four cells; the collector played the same games ON and OFF (701,650 env
+  steps over 7 rollouts in all eight pool-20 cells).
+- The T2 step (12 interleaved blocks × 50 steps a cell): pool 20, buckets 8/64/256, 43.2 ms per-slot against 54.6
+  grouped; pool 5, 20.3 against 25.6; pool 20, buckets 8/16/32/64/256, 27.7 against 35.1; pool 5, 20.3 against 25.8.
+  ON / OFF is 1.256–1.277 in every block.
+- Env steps/s in the real collector at 256 envs (`gpu_bench_suite _phase collect`, 6 timed rollouts a cell, one
+  process a cell; GPU wait per host step in brackets): pool 20 per-slot 3,493 and 3,514 (43.2 ms) against grouped
+  3,099 and 3,118 (52.9 ms); pool 5 per-slot 5,612 (19.1 ms) against grouped 3,141 (52.7 ms). The 2026-10-19
+  baselines were 3,507 (41.4 ms) and 5,453 (18.1 ms).
+- With the finer buckets: per-slot 4,407 and 4,437 (25.5 ms); grouped 4,596 and 4,643 (24.2 ms).
+
+**X14, `--overlap-collect`.** Four forks of `rb_x26_s2601` at 380,000,195, 15 updates each, OFF / ON / ON / OFF,
+`--behaviour-check warn`, the first 3 dumps of each process dropped, fps = the cycle's wall fps: OFF 1,404 and 1,409,
+ON 1,569 and 1,569; pooled ×1.116 (24 cycles a side), per pair 1.118 and 1.114, cycles resampled 95 %
+[1.104, 1.125]. Update 43.6 → 55.3 s; worker play 57.7 s against a 26.3 s serial collect; join wait 2.1–2.3 s;
+π_prox pass 3.6 s; IS ESS 0.972, truncated share 0.32 %. K9(b) arm-end read PASS on all four (judged max ≤ 1.44e-4
+against 1e-3, p99 ≤ 3.7e-5 against 1e-4); 0 T2 reserved-growth warnings; update peak reserved 7,270 MiB ON, 7,362 OFF.
+
+**What it licenses.** X14's registered learning read (its README §3.2), by its own ×1.10 bar. A paired full-cycle
+read of the finer buckets. Nothing is adopted by this entry: no default changed.
+
+**Limits.**
+- The collect cells use a fixture pool of perturbed fresh policies, not a trained run's pool; a pool whose draws
+  are unequal puts more rows on some slots. The grouped forward's 4–5 % at the finer buckets holds only while no slot exceeds 16
+  rows: `grouped_benchmark.py`, whose rows are a multinomial split, reads it 27 % slower there. The per-slot row
+  counts in the collector were not logged, so that explanation is arithmetic, UNVERIFIED.
+- The finer buckets' gain is a COLLECTION figure. The training cycle, the startup fit check at production's shape
+  and T2 parity at those buckets in a real run are not measured. Their T2 startup was 1,608 s against 889 s on a
+  cold shared compile cache and 335 s against 171 s on a warm one.
+- X14's four arms are one checkpoint of one run, 12 kept cycles each; the interval resamples cycles, not runs. It
+  says nothing about learning under overlap.
+- The Kakuna lane shared the box in every cell.
+
+**Earlier reads that never reached a doc.** The 2026-10-19 battery read the grouped forward 1.376× slower at pool 20
+(load 17); the 2026-10-21 battery read X14 at ×1.127 with neither arm pinned to the trainer cores. Both are now
+recorded in their folders' READMEs.
+
+View: `EXPERIMENT_BACKLOG.md` (rows TP-2 and X14), `endstate/design_compute_efficiency.md` (§1.6, Decision record),
+`endstate/program_rust_core.md` (GROUPED SLOTS, Decision record), `training/rust_collector.md`. Entered 2026-12-18.
+
+Tag: **MEASUREMENT · X45 (b) grouped forward: parity HOLDS, 3,099–3,118 vs 3,493–3,514 env steps/s at pool 20 (−11 %), ON / OFF > 1 in every benchmark block · X14 overlap: ×1.116 wall fps [1.104, 1.125], 4 X26 forks at 380M, over the ×1.10 bar, learning read NOT RUN · finer T2 buckets 8/16/32/64/256: 4,407–4,437 env steps/s (+26 %), full cycle UNMEASURED · `fb4650f0f`, 7.6 GPU-h · no default changed**

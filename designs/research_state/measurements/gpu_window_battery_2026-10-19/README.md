@@ -126,6 +126,10 @@ The reader works out the cost in four steps:
 `RESERVED_GROWTH_POISONS` to be armed (gen3_t2_reserved_after_freeze_v1, warn-first until then).
 
 **X45 / X14:** this battery reports them and does not decide them. Their own units hold the decision rules.
+**X45 as it ran** (2026-10-19/20, load 17 on 16 threads; `~/gen3ai_archive/gpu_battery_2026-10-19/cells/x45_*`): the CUDA test
+passed; `x45_p20_b3` read per-slot 107.0 ms against grouped 147.3 ms a step (ratio 1.376); `x45_p20_b5` hit its
+30-minute wall cap and HELD the battery, so the pool-5 cells and X14 did not run. The full read is
+[`../tput_2026-12-18/README.md`](../tput_2026-12-18/README.md) §2.
 
 ## Hazards known when staging
 
