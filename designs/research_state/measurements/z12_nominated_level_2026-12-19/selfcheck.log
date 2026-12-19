@@ -1,0 +1,5 @@
+selfcheck 1: 7 contrasts of X76's committed record reproduced (psi, the two-way interval, and the files-fixed variance = the record's v_t_pp2, both schemes) to 1e-9
+selfcheck 2: BOUNDARY-1's committed files_fixed.json reproduced (2 contrasts, a three-file arm against the ONE file P*, both schemes' standard errors, the wider scheme) to 1e-9
+selfcheck 3: a single file's level is its wins / games with no two-way interval; the classes at, inside and outside EPS_PP of a bar
+selfcheck 4: a record of another rule, spec or completeness is VOID
+selfcheck 5: read_spec_kakuna.json hashes to the registered f878e5d4f4a1429607618ec532de3b131093bdec8be32df18c4e4b9ae0ff8ff8

@@ -1,0 +1,4 @@
+selfcheck 1: the four labels and G4's gate, a point estimate within EPS_PP of 0 counting as not above it
+selfcheck 2: both spec files hash to the registered sha256 and carry their deciding contrast unreported
+selfcheck 3: a record of another rule, read, spec or completeness is VOID
+selfcheck 4: X75's committed trend_L1 (+0.18 pp, SPANS-ZERO) reads LEVEL-POINT-UP

@@ -1,0 +1,26 @@
+{
+ "allow_partial_at_stop": false,
+ "anchor": [
+  "kakuna"
+ ],
+ "choices_guard": "require",
+ "models": [
+  "nom_s7371",
+  "nom_s7372",
+  "nom_s7373",
+  "pstar"
+ ],
+ "pin": {
+  "commit": "15136b61634b667bb9da5ccc6647ff9265238829",
+  "files": [],
+  "head": "15136b61634b667bb9da5ccc6647ff9265238829",
+  "is_head": true,
+  "play_path_differs_at_head": 0
+ },
+ "read": "z12_kakuna_2026-12-19",
+ "rederived_guards": "count",
+ "rule": "b1_kakuna",
+ "s": [],
+ "sha256": "f878e5d4f4a1429607618ec532de3b131093bdec8be32df18c4e4b9ae0ff8ff8",
+ "sha256_final": true
+}

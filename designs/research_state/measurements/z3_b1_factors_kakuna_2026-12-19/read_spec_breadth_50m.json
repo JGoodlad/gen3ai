@@ -1,0 +1,214 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "z3a_b1_breadth_50m_2026-12-19",
+ "prereg": "designs/research_state/measurements/z3_b1_factors_kakuna_2026-12-19/PREREG.md",
+ "pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "note": "Z3a of the next-card review: BOUNDARY-1's twelve from-scratch runs at 50M (the files its 50M look played, periodic checkpoints pinned by sha256) against Kakuna on forum72, the one panel unfamiliar to both breadth arms; unit seeds 460-519 (played by no registered read), 1,200 games a file, 14,400 games. DECIDING: breadth_F, the breadth main effect (Br + WB minus C + W, halved), BOUNDARY-1's own registered confirming contrast, never played because the breadth cells were stopped in-house at 50M. REPORTED: width_F, interaction_F and the two simple effects of breadth (narrow: Br - C; wide: WB - W).",
+ "models": {
+  "b1c_s5101": {
+   "arm": "C",
+   "seed": 5101,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "f706243d811a3767ff7cc107eb09ced8d71e2e646c8a0c8902fee7fd4fdbbf8f",
+    "path": "models/rb_b1c_s5101/checkpoints/checkpoint_50000412_steps.zip"
+   }
+  },
+  "b1c_s5102": {
+   "arm": "C",
+   "seed": 5102,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "c46ddab83c0b6473ea2e0a040bc321717cd89177271fd47977a7f771bfcacb45",
+    "path": "models/rb_b1c_s5102/checkpoints/checkpoint_50000041_steps.zip"
+   }
+  },
+  "b1c_s5110": {
+   "arm": "C",
+   "seed": 5110,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "cbcccec7e4822a034f36586e11b47d2154b26b8d2fc046e0845753efb9bc171f",
+    "path": "models/rb_b1c_s5110/checkpoints/checkpoint_50000220_steps.zip"
+   }
+  },
+  "b1w_s5103": {
+   "arm": "W",
+   "seed": 5103,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "84227794ad05919476d90ec9d65068ac10fb57a9d09b0d4b9fe1425d66aefa84",
+    "path": "models/rb_b1w_s5103/checkpoints/checkpoint_50000086_steps.zip"
+   }
+  },
+  "b1w_s5104": {
+   "arm": "W",
+   "seed": 5104,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "e4f5d19199f11b8064877891d1cba4b442da3f329a5c91e65a64c9480abd6356",
+    "path": "models/rb_b1w_s5104/checkpoints/checkpoint_50000080_steps.zip"
+   }
+  },
+  "b1w_s5111": {
+   "arm": "W",
+   "seed": 5111,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "5d11bcb7a42285069d9141e077c220eea89214e911fa359f13f343a3fc56016c",
+    "path": "models/rb_b1w_s5111/checkpoints/checkpoint_50000117_steps.zip"
+   }
+  },
+  "b1br_s5105": {
+   "arm": "Br",
+   "seed": 5105,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "09774228297dde6c4038c0ad980d797d7364cebb6077e38a95de4746d052b513",
+    "path": "models/rb_b1br_s5105/checkpoints/checkpoint_50000082_steps.zip"
+   }
+  },
+  "b1br_s5106": {
+   "arm": "Br",
+   "seed": 5106,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "756bddc0ce398c980fb78960b3aa12e5206a750aebc26ac746c895bc04909fc5",
+    "path": "models/rb_b1br_s5106/checkpoints/checkpoint_50000139_steps.zip"
+   }
+  },
+  "b1br_s5112": {
+   "arm": "Br",
+   "seed": 5112,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "426e44334e00d3826097a99838dd36978f327c7a003cc4046f8b5b167510a340",
+    "path": "models/rb_b1br_s5112/checkpoints/checkpoint_50000126_steps.zip"
+   }
+  },
+  "b1wb_s5107": {
+   "arm": "WB",
+   "seed": 5107,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "af79a96b281b8a26f585d293997c71e46aec84e155965fa5c869b687e2787e34",
+    "path": "models/rb_b1wb_s5107/checkpoints/checkpoint_50000127_steps.zip"
+   }
+  },
+  "b1wb_s5108": {
+   "arm": "WB",
+   "seed": 5108,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "4d8685165595fd1a0ed7c5e83de6fc934278f760fc119f79deab041119d66412",
+    "path": "models/rb_b1wb_s5108/checkpoints/checkpoint_50000005_steps.zip"
+   }
+  },
+  "b1wb_s5113": {
+   "arm": "WB",
+   "seed": 5113,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "d459e408dcede04afb78fcd5bcc9bca9ead7e8eb74e98d1a09dbe853b0b253da",
+    "path": "models/rb_b1wb_s5113/checkpoints/checkpoint_50000201_steps.zip"
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "forum72"
+   ],
+   "unit_seeds": "460-519",
+   "models": [
+    "b1c_s5101",
+    "b1c_s5102",
+    "b1c_s5110",
+    "b1w_s5103",
+    "b1w_s5104",
+    "b1w_s5111",
+    "b1br_s5105",
+    "b1br_s5106",
+    "b1br_s5112",
+    "b1wb_s5107",
+    "b1wb_s5108",
+    "b1wb_s5113"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "breadth_F": {
+     "arms": {
+      "Br": 0.5,
+      "WB": 0.5,
+      "C": -0.5,
+      "W": -0.5
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "width_F": {
+     "arms": {
+      "W": 0.5,
+      "WB": 0.5,
+      "C": -0.5,
+      "Br": -0.5
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "interaction_F": {
+     "arms": {
+      "WB": 1,
+      "W": -1,
+      "Br": -1,
+      "C": 1
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "breadth_narrow_F": {
+     "arms": {
+      "Br": 1,
+      "C": -1
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "breadth_wide_F": {
+     "arms": {
+      "WB": 1,
+      "W": -1
+     },
+     "panels": [
+      "forum72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "width_F",
+    "interaction_F",
+    "breadth_narrow_F",
+    "breadth_wide_F"
+   ],
+   "nets": {},
+   "level": 0.9,
+   "games_per_panel": 1200,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261220
+   }
+  }
+ }
+}

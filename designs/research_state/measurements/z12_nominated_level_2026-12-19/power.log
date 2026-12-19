@@ -1,0 +1,39 @@
+The read's reach, BEFORE any game: each statistic's files-fixed standard error measured on banked cells of the same shape (X76's committed record: 1,200 games a file a panel, the same pin, other deals), then P(class) under a normal approximation at that standard error. home72 has no banked cell of these files: a single U panel stands in for it, each of the three in turn (a PROXY).
+
+Z1, L_U (three files, three panels): SE 0.99 pp, 95 % half-width 1.95 pp
+  true L_U (%)       :  50.0   51.0   52.0   52.5   53.0   53.5   54.0   55.0
+  P(ABOVE-HALF)      :  0.02   0.17   0.52   0.71   0.86   0.94   0.98   1.00
+  P(BELOW-HALF)      :  0.02   0.00   0.00   0.00   0.00   0.00   0.00   0.00
+
+Z2, L_home (three files, one panel); proxy panel forum72: SE 1.67 pp, 95 % half-width 3.33 pp
+  true value         :  50.0   52.0   54.0   56.0   58.0   60.0
+  P(above the bar)   :  0.02   0.21   0.66   0.94   1.00   1.00
+
+Z2, L_home (three files, one panel); proxy panel heldout72_hpfix: SE 1.52 pp, 95 % half-width 3.03 pp
+  true value         :  50.0   52.0   54.0   56.0   58.0   60.0
+  P(above the bar)   :  0.02   0.25   0.74   0.98   1.00   1.00
+
+Z2, L_home (three files, one panel); proxy panel p72: SE 1.96 pp, 95 % half-width 3.91 pp
+  true value         :  50.0   52.0   54.0   56.0   58.0   60.0
+  P(above the bar)   :  0.02   0.17   0.52   0.86   0.98   1.00
+
+Z2, cand on one panel, as cand_home (three files minus one file); proxy panel forum72: SE 1.76 pp, 95 % half-width 3.51 pp
+  true value         :   0.0    2.0    4.0    6.0    8.0
+  P(above the bar)   :  0.02   0.20   0.61   0.92   0.99
+
+Z2, cand on one panel, as cand_home (three files minus one file); proxy panel heldout72_hpfix: SE 1.38 pp, 95 % half-width 2.74 pp
+  true value         :   0.0    2.0    4.0    6.0    8.0
+  P(above the bar)   :  0.02   0.29   0.82   0.99   1.00
+
+Z2, cand on one panel, as cand_home (three files minus one file); proxy panel p72: SE 1.39 pp, 95 % half-width 2.77 pp
+  true value         :   0.0    2.0    4.0    6.0    8.0
+  P(above the bar)   :  0.02   0.29   0.81   0.99   1.00
+
+cand_U (three files minus one file, three panels, the same deals): SE 0.86 pp, 95 % half-width 1.69 pp
+  true value (pp)    :   0.0    1.0    2.0    3.0    4.0    5.0
+  P(POSITIVE)        :  0.02   0.21   0.64   0.94   1.00   1.00
+  the rule's own two-way interval of that contrast at 0.90 (the record's verdict line): half-width 3.54 pp on 2.0 df: WEAK
+
+premium, PROXY (forum72 as home72 against the other two panels): premium_nom SE 2.04 pp, 95 % half-width 4.02; premium_diff SE 2.00 pp, half-width 3.94
+
+premium, PROXY (p72 as home72 against the other two panels): premium_nom SE 2.25 pp, 95 % half-width 4.44; premium_diff SE 1.73 pp, half-width 3.40

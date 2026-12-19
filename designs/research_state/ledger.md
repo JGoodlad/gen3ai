@@ -35961,3 +35961,126 @@ their cells, plans, `shas.json` and logs beside them; not copied. Entered 2026-1
 View: `STATUS.md` (§3 item 5), `UNDERSTANDING.md` (§4.17), `EXPERIMENT_BACKLOG.md` (§1).
 
 Tag: **READ · X75 §9 end crosses, REPORTED, no class · end files (400M / 350M / 400M) vs the 300M parents +2.78 pp [−0.67, +6.22] · end files vs X72's round-4 swap finals −0.80 pp [−5.27, +3.68] · 300M parents vs the same swap finals −2.87 pp [−4.08, −1.66] · 72,000 games each, on the card at `15136b61`, tool `fb4650f0f` · FINDING: lineage 5102's end file is 350M · transfer ratio described at about 0.01 under two dose conventions, no interval, no class, its terms not on one dose · decides nothing; X75 owes nothing**
+
+### 2026-12-19 · REGISTRATION · **Z1 / Z2, the nominated finals' LEVEL against Kakuna on unfamiliar teams and on home72 (full tier; blind: before any game of the read): X74's three round-4 finals (460M) and P\* as the same-deal control play F, H, P72 and home72 at unit seeds 400–459, 960 units, 19,200 games, rule `b1_kakuna`, pin `15136b61`; DECIDING (Z1): the three finals' mean win rate on U against 50 %, a 95 % interval with the files held fixed and the games clustered on teams, `GOAL-B-MET-IN-REGIME` / `GOAL-B-NOT-ESTABLISHED` / `BELOW-KAKUNA-ON-U`; REPORTED (Z2): their home72 level, their familiarity premium, and both against P\* on the same deals. The same files' two banked cells read above 50 % under that interval and are descriptions, not the verdict. The X74 goal-(b) level read licensed on 2026-12-08, registered**
+
+**Why.** The next-card review ([`reviews/next_card_2026-12-19.md`](reviews/next_card_2026-12-19.md) §1.3, §2) put
+three zero-GPU reads ahead of the card, and the orchestrator fixed the frame for that card as X74's nominated
+round-4 finals (not adopted; P\* stays the named baseline). Z1 is the level read X74's verdict licensed (ledger
+2026-12-08, *X74 ENDS*): every Kakuna number of the swap line so far is a contrast or a trend, and no interval on
+an arm's own rate against 0.50 was ever registered. Z2 is the one cell of the review's §1.5 table that no swap
+file has played: Kakuna on familiar teams.
+
+**What the banked games say, and why they do not decide** (`measurements/z12_nominated_level_2026-12-19/PREREG.md`
+§1, `banked.log`). The three files already played 21,580 games on U at this pin and regime, in X74's read (unit
+seeds 60–119) and X76's (180–239). Under the interval registered here: 52.97 % [51.07, 54.87] and 52.81 %
+[50.87, 54.76] (files fixed, 95 %); pooled 52.89 % [51.23, 54.55]. Both arm means were published before this rule
+was written, so a rule fitted afterwards could choose its interval to suit them: DESCRIPTIVE, NOT BLIND, never
+the verdict. They set the power. The files were not chosen on those games (X74's Amendment 2 fixed the read round
+blind to every `end` Kakuna game).
+
+**What is registered.**
+
+- **The read:** `nom` = the three archive copies of X74's Amendment 2 (sha256 `86382132…`, `f9ca2dd0…`,
+  `e1f7ba5c…`, X76's `lo2` arm byte for byte), `pstar` = P\* (`814823c5…`), re-hashed. Panels `forum72`,
+  `heldout72_hpfix`, `p72`, `home72`; opponent `metamon:Kakuna`; unit seeds 400–459 (no registered spec names a
+  seed from 400 to 599 and no archived unit carries one: `unit_seeds_check.log`); 1,200 games a file a panel.
+  Spec `read_spec_kakuna.json`, sha256 `f878e5d4f4a1429607618ec532de3b131093bdec8be32df18c4e4b9ae0ff8ff8`,
+  `check-spec` exit 0 at the pinned checkout, `allow_partial_at_stop` false, one look.
+- **Z1's statistic and class** (`z12_rule.py`, from the record's per-deal rows through the rule's own functions;
+  its self-check reproduces X76's committed record and BOUNDARY-1's committed files-fixed figures to 1e-9).
+  `L_U` = the mean over the three files and the three U panels of wins / games, a tie a non-win. The interval is
+  the rule's team-cluster variance with clusters across the files (they play the same deals), a panel a stratum,
+  under both clusterings of record (`our_team`, `dyadic`), the wider deciding, Student-t on the clusters' degrees
+  of freedom, 95 % two-sided. `GOAL-B-MET-IN-REGIME` iff the lower end is above 50 % by more than 0.005 pp
+  (exact fractions). Files fixed, because goal (b) asks for a network and these are given files whose mean is the
+  rate of an agent fielding one of them at random; the two-way interval (2 seed df, "a lineage like these") is
+  reported beside the class.
+- **Z2's statistics** (the same interval, each with a class, none deciding): `L_home`; `premium_nom` =
+  `L_home` − `L_U`; `cand_U`, `cand_home` and their sum `cand_net` (the three files' mean minus P\* on the same
+  deals); `premium_diff` (their premium minus P\*'s). Reported: each file's own levels, the panels one by one,
+  P\*'s levels, the rule's own verdict line, and the level pooled over all three deal sets.
+- **Power** (`power.log`; standard errors MEASURED on banked cells of the same shape, a normal approximation):
+  `L_U` standard error 0.99 pp, half-width 1.95 pp; P(`GOAL-B-MET-IN-REGIME`) 0.02 at a true 50 %, 0.52 at 52 %,
+  0.86 at 53 %, 0.98 at 54 %. The review's guess (a clustered half-width near ±2 pp, a lower bound near 51 % at a
+  true 53 %) holds. More games on these panels would buy little: about 0.23 of 0.97 pp² is binomial noise, the
+  rest is the 216 teams. `cand_U` half-width 1.69 pp. home72 has no banked cell of these files; by proxy (one U
+  panel) `L_home` ± 3.0 to 3.9 pp and the two premium statistics ± 3.4 to 4.4 pp.
+- **What each outcome licenses** (its §9). `GOAL-B-MET-IN-REGIME`: goal 2b becomes "MET by a network alone, in
+  this regime", quoted with its interval and regime; it adopts nothing. `GOAL-B-NOT-ESTABLISHED`: the row says so
+  with the margin. Never: adoption, "the swap recipe meets goal (b)", "each file clears 50 %", another opponent,
+  "goal (b) is finished".
+
+**FINDINGS of the registration.**
+
+1. **The rule of record cannot register a single arm, so P\* plays.** `b1_kakuna` classifies contrasts whose
+   coefficients sum to zero; a read of the three finals alone has no valid spec at this pin, and a level rule
+   would be a code build and a new pin. P\* (one file, 4,800 of the 19,200 games) makes the spec valid and gives
+   the first registered same-deal contrast of the candidate against the named baseline. The rule's own verdict
+   line (two-way, 2 df, half-width about 3.5 pp on U) is registered WEAK and REPORTED; the registered statistics
+   are computed from the record by the registration's own frozen script.
+2. **With a 40 GiB capped training scope live, the heavy slots admit ONE Kakuna unit at a time** (40 + 12 = 52
+   of 61.7 GiB; a second 12 GiB unit would make 64). Measured in the smoke: 115 s a 20-game unit alone, about 625
+   games an hour against X76's 1,012 at three at once. The lane asks for three and the slots admit what fits.
+3. **X14-P's page says "no read game while a run is live"** (its §3). This read plays beside the pilot on the
+   orchestrator's brief, at nice 19 on the agent cores; whether that clause meant the pilot's own read games or
+   every read game is the orchestrator's ruling, and `python -m main.reads hold` stops the lane between units.
+4. **Not played, and cheap to add later:** the review's Z2 also named C0's finals and X76's 620M finals on
+   home72. A later read of those files at unit seeds 400–459 plays this read's deals.
+5. **A pipeline smoke** of 240 games at unit seed 9990 (in no read) proved home72 plays, assembles and records
+   under the rule at this pin; those games enter nothing.
+
+**Record:** `measurements/z12_nominated_level_2026-12-19/` (`PREREG.md`, `read_spec_kakuna.json`, `make_spec.py`,
+`z12_rule.py`, `selfcheck.log`, `banked.log`, `power.log`, `unit_seeds_check.log`, `check_spec_at_pin.txt`). The
+state will live at `~/gen3ai_archive/z12_kakuna_2026-12-19/`. Entered 2026-12-19.
+View: `STATUS.md` (§1 goal 2b, §2, §3), `EXPERIMENT_BACKLOG.md` (§1).
+
+Tag: **REGISTRATION · Z1 / Z2 (full tier, blind) · X74's three nominated round-4 finals and P\* against Kakuna on F, H, P72 and home72, unit seeds 400–459, 19,200 games, rule `b1_kakuna`, pin `15136b61` · Z1 DECIDING: `L_U` against 50 %, files-fixed team-clustered 95 % interval, `GOAL-B-MET-IN-REGIME` iff the lower end clears · Z2 REPORTED: home72 level, premium, the candidate against P\* on the same deals · reach: a true 53 % reads MET 0.86 · banked cells 52.97 % [51.07, 54.87] and 52.81 % [50.87, 54.76], descriptive, not blind · FINDINGS: P\* plays because the rule needs a contrast; one unit at a time under a 40 GiB training scope; X14-P's "no read game" clause**
+
+### 2026-12-19 · REGISTRATION · **Z3, BOUNDARY-1's banked breadth and width cells against Kakuna (full tier; blind: before any game of either read): Z3a plays the twelve 50M files of the from-scratch 2 × 2 on forum72 (unit seeds 460–519, 14,400 games), deciding `breadth_F`; Z3b plays the control and wide cells' 100M files on F, H and P72 (520–579, 21,600 games), deciding `width_U`; rule `b1_kakuna` at 0.90, pin `15136b61`, both BOUNDARY-1's own registered confirming contrasts on the files that exist; labels `AHEAD` / `LEVEL-POINT-UP` / `LEVEL-POINT-DOWN` / `BEHIND`, and a factor is `ELIGIBLE` for the review's G4 iff `AHEAD` or `LEVEL-POINT-UP`; it changes no BOUNDARY-1 verdict. NOT STARTED: behind Z1 / Z2 on the lanes**
+
+**Why.** BOUNDARY-1's 2 × 2 was decided in-house: breadth stopped for harm at 50M, 0.0138 pp past its bar, on a
+view that is half the pool arms' own training teams; width `NO-CLASS` at 100M. Its registered Kakuna meter needed
+twelve 100M finals and "no Kakuna read is registered for that case" (its PREREG §6). Since then an in-house `GAIN`
+has twice sat beside a flat Kakuna rate (X75, X76). The review's G4 would fork one factor one more leg only if the
+goal meter does not put it behind; these files are banked and the read costs no GPU. No Kakuna game of any
+BOUNDARY-1 file at 50M or 100M exists (the committed specs), so nothing banked answers it.
+
+**What is registered** (`measurements/z3_b1_factors_kakuna_2026-12-19/PREREG.md`).
+
+- **The files** are the periodic checkpoints BOUNDARY-1's own 50M and 100M looks played, pinned at the sha256
+  those looks' committed `verdict.json` record; all eighteen were re-hashed in the protected run dirs and match
+  (the review's UNVERIFIED item 9, settled but for the load, which `plan` and each unit's preflight prove). The
+  run dirs are read, never written.
+- **Z3a** (`read_spec_breadth_50m.json`, sha256 `4953196f…fd336832`): C, W, Br, WB × 3 at 50M on `forum72`, the
+  one panel unfamiliar to both breadth arms; deciding `breadth_F` = ½(Br + WB) − ½(C + W); reported `width_F`,
+  `interaction_F`, Br − C, WB − W. **Z3b** (`read_spec_width_100m.json`, sha256 `67b09ed3…2ac4f714`): C and W × 3
+  at 100M on U; deciding `width_U` = W − C; reported by panel. Both `check-spec` exit 0 at the pinned checkout;
+  1,200 games a file a panel; the rule's two-way analytic interval, as BOUNDARY-1 registered it.
+- **The labels** (`z3_rule.py`): POSITIVE `AHEAD`; SPANS-ZERO with the point above zero `LEVEL-POINT-UP`;
+  SPANS-ZERO otherwise `LEVEL-POINT-DOWN`; NEGATIVE `BEHIND`. `ELIGIBLE` = the first two. The review's gate was
+  "not behind"; at this reach that passes a factor truly 2 pp behind 57 to 74 times in 100, the point-estimate
+  gate 3 to 13.
+- **Power** (`power.log`; the team terms MEASURED on X75's committed record, the seed SD at 50M and 100M NOT
+  measured, so assumed row by row): half-width 2.34 pp for `breadth_F` and 2.10 to 3.19 pp for `width_U` at a
+  seed SD of 1 to 2 pp; a true ±4 pp is classed 0.63 to 0.96, ±3 pp 0.44 to 0.78; a false class at zero 0.01 to
+  0.06. The review's "about 3 pp, it sees 3 pp and more" holds, a little generously: ±4 pp is what it sees
+  reliably.
+- **Licences** (its §5): `AHEAD` licenses registering G4 for the factor and one sentence about that dose and
+  those panels; `LEVEL-POINT-UP` licenses the registration and no sentence; the other two license nothing for the
+  factor. Never: a change to BOUNDARY-1's `STOP-HARM`, `NO-CLASS` or its default; adopting a factor; "width"
+  without its halved learning rate.
+
+**FINDINGS of the registration.** (1) **Not a light screen:** the brief allowed one; at the measured rate the
+36,000 games are about 107 lane-hours against a screen's 50, and the result can reopen a direction, so the tier
+is full. (2) Three departures from BOUNDARY-1's §6, each forced by what exists: the looks' checkpoints instead of
+100M finals, 1,200 games a file a panel instead of 720 (the rule floors the seed term at the per-file team term,
+which only games shrink), and width as the simple effect at the pool. (3) A smoke at unit seed 9991 (in no read) played two breadth files; the wide files were still queued when this landed. (4) The 50M look's record carries
+"classification: NOTCLEAN 12 checkpoints"; what that flag covers was not traced (UNVERIFIED). (5) At one unit
+admitted at a time the two reads are about 58 h of lanes, about 36 h at three.
+
+**Record:** `measurements/z3_b1_factors_kakuna_2026-12-19/` (`PREREG.md`, the two specs, `make_spec.py`,
+`z3_rule.py`, `selfcheck.log`, `power.log`, `check_spec_at_pin_*.txt`). Entered 2026-12-19.
+View: `STATUS.md` (§2, §3), `EXPERIMENT_BACKLOG.md` (§1).
+
+Tag: **REGISTRATION · Z3 (full tier, blind) · BOUNDARY-1's twelve 50M files on forum72 (`breadth_F`, unit seeds 460–519, 14,400 games) and its C and W 100M files on U (`width_U`, 520–579, 21,600 games) against Kakuna, rule `b1_kakuna` 0.90, pin `15136b61` · labels `AHEAD` / `LEVEL-POINT-UP` / `LEVEL-POINT-DOWN` / `BEHIND`; G4 `ELIGIBLE` iff the first two · half-width 2.1 to 3.2 pp · no BOUNDARY-1 verdict moves · not started**

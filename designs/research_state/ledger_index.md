@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-35,964-line file. **The ledger itself is append-only and is never edited by this**;
+36,087-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1078 headings · 1023 dated · 2026-08-01 → 2026-12-19 · ledger 35,964 lines.**
+**1080 headings · 1025 dated · 2026-08-01 → 2026-12-19 · ledger 36,087 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1098,3 +1098,5 @@ rename.
   - `L35819` · `2026-12-19` · DECISION · **X77 is RETIRED, never launched: its launch condition (PREREG §0) on X76's committed record of record prints `NOT-LAUNCHED-RETIRE` (exit 4) — X76's Kakuna label is `DOSE-BELOW-BAR`; the dated line is in its PREREG §18; no run, no chain, no game and no read exists under it, its seeds 7391–7393 and unit seeds 240–299 are free, and the tools built for it stay in the repository unused; this entry is also the ledger's first of X77, whose registration (`38593745a`, 2026-12-18) was never entered**
   - `L35863` · `2026-12-19` · DESCRIPTIVE · **For goal 3, on the swap line past 460M: the in-house crosses keep reading `GAIN` while the Kakuna slope is under the bar — the same six files, X76's round-8 finals against X74's round-4 finals, read +4.06 pp [+2.01, +6.11] head to head on the card and +0.45 pp [−1.48, +2.38] against Kakuna on U (both 90 %), and the registered Kakuna rate over that dose is +0.34 pp per 80M [−0.27, +0.94]; an observation inside X76's §12, with no registered contrast between the two meters: NOT "the in-house cross does not track Kakuna" (that sentence was reserved for `DOSE-HURTS`), NOT "dose does nothing"**
   - `L35902` · `2026-12-18` · READ · **X75's three end crosses (PREREG §9), REPORTED, deciding nothing, played four days after its Kakuna question ended: the forks' end files beat the three parents' 300M finals by +2.78 pp, 90 % interval [−0.67, +6.22]; against X72's round-4 swap finals the end files read −0.80 pp [−5.27, +3.68] and the 300M finals −2.87 pp [−4.08, −1.66] (`rect_stat`, on the card, 9 cells × 4,000 pairs each); lineage 5102's end file is its 350M final where the other two are 400M finals; the transfer ratio is described under two dose conventions (about 0.01, no interval, no class), because its two terms do not cover the same dose**
+  - `L35965` · `2026-12-19` · REGISTRATION · **Z1 / Z2, the nominated finals' LEVEL against Kakuna on unfamiliar teams and on home72 (full tier; blind: before any game of the read): X74's three round-4 finals (460M) and P\* as the same-deal control play F, H, P72 and home72 at unit seeds 400–459, 960 units, 19,200 games, rule `b1_kakuna`, pin `15136b61`; DECIDING (Z1): the three finals' mean win rate on U against 50 %, a 95 % interval with the files held fixed and the games clustered on teams, `GOAL-B-MET-IN-REGIME` / `GOAL-B-NOT-ESTABLISHED` / `BELOW-KAKUNA-ON-U`; REPORTED (Z2): their home72 level, their familiarity premium, and both against P\* on the same deals. The same files' two banked cells read above 50 % under that interval and are descriptions, not the verdict. The X74 goal-(b) level read licensed on 2026-12-08, registered**
+  - `L36040` · `2026-12-19` · REGISTRATION · **Z3, BOUNDARY-1's banked breadth and width cells against Kakuna (full tier; blind: before any game of either read): Z3a plays the twelve 50M files of the from-scratch 2 × 2 on forum72 (unit seeds 460–519, 14,400 games), deciding `breadth_F`; Z3b plays the control and wide cells' 100M files on F, H and P72 (520–579, 21,600 games), deciding `width_U`; rule `b1_kakuna` at 0.90, pin `15136b61`, both BOUNDARY-1's own registered confirming contrasts on the files that exist; labels `AHEAD` / `LEVEL-POINT-UP` / `LEVEL-POINT-DOWN` / `BEHIND`, and a factor is `ELIGIBLE` for the review's G4 iff `AHEAD` or `LEVEL-POINT-UP`; it changes no BOUNDARY-1 verdict. NOT STARTED: behind Z1 / Z2 on the lanes**

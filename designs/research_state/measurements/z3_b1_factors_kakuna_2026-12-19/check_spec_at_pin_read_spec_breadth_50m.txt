@@ -1,0 +1,34 @@
+{
+ "allow_partial_at_stop": false,
+ "anchor": [
+  "kakuna"
+ ],
+ "choices_guard": "require",
+ "models": [
+  "b1br_s5105",
+  "b1br_s5106",
+  "b1br_s5112",
+  "b1c_s5101",
+  "b1c_s5102",
+  "b1c_s5110",
+  "b1w_s5103",
+  "b1w_s5104",
+  "b1w_s5111",
+  "b1wb_s5107",
+  "b1wb_s5108",
+  "b1wb_s5113"
+ ],
+ "pin": {
+  "commit": "15136b61634b667bb9da5ccc6647ff9265238829",
+  "files": [],
+  "head": "15136b61634b667bb9da5ccc6647ff9265238829",
+  "is_head": true,
+  "play_path_differs_at_head": 0
+ },
+ "read": "z3a_b1_breadth_50m_2026-12-19",
+ "rederived_guards": "count",
+ "rule": "b1_kakuna",
+ "s": [],
+ "sha256": "4953196f02f6590e0f7ab4455a80ea878ddc4ae1a21a3e589ecebd3ffd336832",
+ "sha256_final": true
+}

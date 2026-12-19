@@ -1,0 +1,142 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "z3b_b1_width_100m_2026-12-19",
+ "prereg": "designs/research_state/measurements/z3_b1_factors_kakuna_2026-12-19/PREREG.md",
+ "pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "note": "Z3b of the next-card review: BOUNDARY-1's control cell (width 128) and wide cell (width 256) at 100M (the files its 100M survivor look played, periodic checkpoints pinned by sha256) against Kakuna on forum72, heldout72_hpfix and p72; unit seeds 520-579 (played by no registered read), 1,200 games a file a panel, 21,600 games. DECIDING: width_U (W minus C on the three panels), BOUNDARY-1's own registered confirming contrast on the two cells that reached 100M. REPORTED: width_F, width_H, width_P.",
+ "models": {
+  "b1c_s5101": {
+   "arm": "C",
+   "seed": 5101,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "d833aab47f49a726753b60a35bb7d085fb70909e855b2bf9b46cef54c26db098",
+    "path": "models/rb_b1c_s5101/checkpoints/checkpoint_100000127_steps.zip"
+   }
+  },
+  "b1c_s5102": {
+   "arm": "C",
+   "seed": 5102,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "32e1a8d0587f2463600a41107a1b431990de53b085c320312ae28e2642a43148",
+    "path": "models/rb_b1c_s5102/checkpoints/checkpoint_100000172_steps.zip"
+   }
+  },
+  "b1c_s5110": {
+   "arm": "C",
+   "seed": 5110,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "21868790990e0ded79e710a2d747fa2f303a9047b8d3c41a1557a14848fa159b",
+    "path": "models/rb_b1c_s5110/checkpoints/checkpoint_100000025_steps.zip"
+   }
+  },
+  "b1w_s5103": {
+   "arm": "W",
+   "seed": 5103,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "c3cbd21c90a962af8b2ae18c3846118086e4f242e5e44a7eca0774ea227c0911",
+    "path": "models/rb_b1w_s5103/checkpoints/checkpoint_100000162_steps.zip"
+   }
+  },
+  "b1w_s5104": {
+   "arm": "W",
+   "seed": 5104,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "eb7f4c0d9897a4a8b07f4701ccd2de56b9c17e2beb7042c9f86ce64a9344d71c",
+    "path": "models/rb_b1w_s5104/checkpoints/checkpoint_100000089_steps.zip"
+   }
+  },
+  "b1w_s5111": {
+   "arm": "W",
+   "seed": 5111,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "6ed315c72db1f9145efa8956c70f126801a4fbd7ea34fa04ea8a52716c03469c",
+    "path": "models/rb_b1w_s5111/checkpoints/checkpoint_100000185_steps.zip"
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ],
+   "unit_seeds": "520-579",
+   "models": [
+    "b1c_s5101",
+    "b1c_s5102",
+    "b1c_s5110",
+    "b1w_s5103",
+    "b1w_s5104",
+    "b1w_s5111"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "width_U": {
+     "arms": {
+      "W": 1,
+      "C": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "width_F": {
+     "arms": {
+      "W": 1,
+      "C": -1
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "width_H": {
+     "arms": {
+      "W": 1,
+      "C": -1
+     },
+     "panels": [
+      "heldout72_hpfix"
+     ]
+    },
+    "width_P": {
+     "arms": {
+      "W": 1,
+      "C": -1
+     },
+     "panels": [
+      "p72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "width_F",
+    "width_H",
+    "width_P"
+   ],
+   "nets": {},
+   "level": 0.9,
+   "games_per_panel": 1200,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261221
+   }
+  }
+ }
+}

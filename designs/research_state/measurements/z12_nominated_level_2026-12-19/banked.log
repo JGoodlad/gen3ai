@@ -1,0 +1,9 @@
+DESCRIPTIVE, NOT BLIND: the three nominated finals on U in the two banked reads (other deals, the same pin and regime). Written before this read's first game; these games' rates were known when the rule was written.
+ x74: x74_kakuna_2026-12-04, regime {'kakuna': '5840e458780b1586'}, 10780 games
+  L_U                       +52.97 pp  files-fixed 95 % [+51.07, +54.87] (our_team) ABOVE-HALF | two-way [50.25, 55.69] (3.9 df)
+  L_U at 0.90               +52.97 pp  files-fixed 90 % [+51.37, +54.56] (our_team) | two-way [50.87, 55.06] (5.9 df)
+ x76: x76_kakuna_2026-12-12, regime {'kakuna': '5840e458780b1586'}, 10800 games
+  L_U                       +52.81 pp  files-fixed 95 % [+50.87, +54.76] (our_team) ABOVE-HALF | two-way [50.61, 55.02] (9.8 df)
+  L_U at 0.90               +52.81 pp  files-fixed 90 % [+51.18, +54.44] (our_team) | two-way [51.02, 54.61] (9.8 df)
+ both banked reads pooled: 21580 games
+  L_U                       +52.89 pp  files-fixed 95 % [+51.23, +54.55] (our_team) ABOVE-HALF | two-way [51.04, 54.74] (11.2 df)
