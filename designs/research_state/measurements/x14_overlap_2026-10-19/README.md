@@ -115,6 +115,9 @@ update in the process runs alone by design):
 
 ### 3.2 The learning read (the X14 row's registered read; 3.1 CLEARED its bar; NOT RUN)
 
+**The two-seed pilot is REGISTERED as a light screen, 2026-12-19:** [`../x14_pilot_2026-12-19/SCREEN.md`](../x14_pilot_2026-12-19/SCREEN.md)
+(the frozen reference, the matched-wall rule, the seeds and what "a clear loss" means). The eight-seed stage is not registered.
+
 Fresh `--arch production` with and without `--overlap-collect`, read at MATCHED GPU WALL, like X44 (OFF to 15M ≈
 2.6 h; ON gets the same wall), 2 seeds per arm as a pilot (≈ 10 GPU-h), then 8 per arm if it is not a clear loss.
 Readout: strength per GPU-hour against a frozen reference; `overlap/is_ess` and the `staleness/*` lag histogram as

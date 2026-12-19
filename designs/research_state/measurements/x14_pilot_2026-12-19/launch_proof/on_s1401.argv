@@ -1,0 +1,1 @@
+--arch production --behaviour-check warn --checkpoint-every-steps 500000 --restart-interval-hours 6 --device cuda --log-level periodic --pin-commit 136f01e7136dd23ef1b671898f1c8c6bc4f294a2 --seed 1401 --run-name rb_x14p_on_s1401 --steps 18000000 --overlap-collect

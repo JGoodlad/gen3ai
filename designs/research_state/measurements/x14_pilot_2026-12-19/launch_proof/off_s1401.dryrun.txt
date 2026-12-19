@@ -1,0 +1,61 @@
+
+── launcher --dry-run — resolving only, nothing will be created ────────────
+  role        : FRESH
+  run dir     : /home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401   [would be created]
+  on restart  : RESUME role — drops FRESH-only --arch (inherited from model_config.json); --model → the run's latest checkpoint
+  pin         : 136f01e7136dd23ef1b671898f1c8c6bc4f294a2  (source: pin_commit)
+                ↳ docs(throughput): finer T2 buckets READ on the full cycle at X77's pin -- x1.073 wall fps and a startup fit check that passes by 42 to 76 MiB; a bucket set changes the served log-probs of nearly every row; the read recommends against amending X77; 8,16,64,256 reads x1.095 with 1,462 MiB of headroom
+                (a real launch would create an isolated worktree at this commit — the dry run does not)
+  steps       : --steps 15,000,000 (fresh run, from 0)
+  interpreter : /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3  (torch 2.8.0+cu126) — FRESH launch; this torch is recorded at the run's first save
+  transport   : in-process bridge [rust] (no Showdown server)
+  restarts    : every 6.0h, grace 20.0 min, max 3 crash restart(s), nice 10
+  gpu window  : off (--gpu-window enables; designs/launcher/gpu_window.md)
+  effective   : the argv IS the config (no --model, nothing to inherit)
+      --grad-accum-steps     32           (default - neither typed nor inherited)
+      --fork-lr              None         (default - neither typed nor inherited)
+      --fork-lr-freeze       False        (default - neither typed nor inherited)
+      --checkpoint-every-steps 500000       (TYPED - from the argv)
+      --eval-freq            None         (default - neither typed nor inherited)
+      --eval-games           None         (default - neither typed nor inherited)
+      --seed                 1401         (TYPED - from the argv)
+  env core    : rust  [the only core]
+  K9(b) check : warn  (typed)  ⚠️  NOT fatal: a behaviour-policy mismatch is logged, not fatal
+  human data                     : off (no human data)
+        [HUMAN-DATA] lever=off rowset=- rows_sha=- clause=off hash=afdf239a6c365adc
+  (child-only: a declared growth's fork-time gate (--grow: the grown network's logits + values bit-identical to the parent's on real rows) and the seeded pool's growth)
+  (child-only: the ModelVersion round-trip smoke test)
+  (child-only: the resolved --compile-trainer / --compile-opponents decisions (they read the device))
+  (child-only: self-play pool SEEDING from a fork parent (agents.training.pool_seed runs in the child))
+  (child-only: the observation dimension and arch signature)
+  arch        : --arch production — 42 ARCH-surface key(s) applied from designs/production_config.json for every flag this argv leaves unset
+  ARCH SURFACE vs designs/production_config.json  [production_config@8a9be0753ba9]
+    --arch production applied the production surface (explicit flags still win)
+    ⚠️  NOT applied — by neither the ARCH surface nor the RECIPE surface (the RECIPE block below applies the critic mode and the supervision doses). These critic READOUTS are implied by the win-prob critic or sit at their defaults; type them yourself if you want them pinned:
+        --win-prob-mode 'shaping'  --belief-grad-mode 'shaping'  --ridealong-ensemble 0  --ridealong-rnd False  --ridealong-adv 0  --ridealong-opp 0  --ridealong-rnd-variants 'off'
+    ✓ every ARCH-surface key matches the production mirror (42 of 51 registry toggles are the ARCH surface; 6 critic readouts + 3 non-structural rows are excluded by their own declaration)
+  RECIPE SURFACE vs designs/production_config.json recipe.fresh  [production_config@8a9be0753ba9]
+    --arch production applied recipe.fresh + recipe.sizing (every knob this argv did not type; explicit flags still win)
+    sizing      : N 256, n_steps max 384 — verdict SIZING 2026-10-02 (program_rust_core.md Decision record): N* = 256, Part L guard NO LOSS DETECTED (n = 1 flagged), fits at steady state on 07eebe13; recipe.fresh n_epochs stays 10
+    trunk       : bf16 — the learner's trunk rounds run under bf16 autocast in R1 (T2 / eval / the K9(b) probe stay fp32); `--trunk-precision fp32` is the explicit opt-out
+    ✓ every RECIPE knob matches recipe.fresh (32 knobs)
+  desktop GPU : ✓ no display process (gnome-shell / Xorg / Xwayland / …) holds the GPU
+  disk space  : ✓ 55.02 GiB free on /home/goodlad/dev/gen3ai/models vs 28.29 GiB REQUIRED (checkpoint archive run rb_x35_x71_end2_s7112 (same ARCH_SIGNATURE, width d_model 128 / ffn 256) checkpoint_625000154_steps.zip)
+                the arithmetic:
+          periodic checkpoints      1.60 GiB   = 30 x 54.7 MiB  (steps 15,000,000 // 500,000 - resume 0 // 500,000)
+          final/best/aborted       164.2 MiB   = 3 x 54.7 MiB
+          eval traces              576.0 MiB   = 8 cycles x 72.0 MiB  (ceil(15,000,000 / 2,000,000))
+          pool snapshots           437.8 MiB   = 8 x 54.7 MiB  (cap 20)
+          compile cache             2.39 GiB   = 2.39 GiB - 0.0 MiB already on disk
+          shared compile cache     14.18 GiB   = cap 20.00 GiB - 5.82 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+          sidecar + tb + logs       90.0 MiB   = 15.0M steps x 6.0 MiB/M
+          fixed                     16.0 MiB   = metadata, ledgers, sidecar json
+          subtotal                 19.43 GiB
+          + margin 25%              4.86 GiB
+          + reserve left free       4.00 GiB   (the 2026-10-09 near-miss had 2.2 GB free at 100 %)
+          = REQUIRED               28.29 GiB
+  showdown deps : ✓ /home/goodlad/dev/gen3ai/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+  cuda devices : ✓ CUDA_VISIBLE_DEVICES unset
+  gpu health   : ✓ gpu_health: OK — nvidia-smi: clean | kernel: clean
+  inherited nice : ✓ 0 (<= 10)
+  ✓ DRY RUN — this command would launch. Nothing was created or modified.
