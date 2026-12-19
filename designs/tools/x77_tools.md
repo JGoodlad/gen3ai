@@ -1,5 +1,12 @@
 # `main.x77` — X77's tools: the round tools, the end crosses, the slots step, the probe; and where the window chain is
 
+**X77 is RETIRED and was never launched (2026-12-19): everything on this page is built, tested and UNUSED.** X76's
+Kakuna label is `DOSE-BELOW-BAR`, so X77's launch condition printed `NOT-LAUNCHED-RETIRE` (exit 4) on X76's record
+of record (its PREREG §0 and §18's dated line; ledger 2026-12-19). No X77 run, archive, slot, GO marker or game
+exists, and none may: a retired registration is not revived. The code stays because it is the shared code's fourth
+parameter set and its tests pin that code; **do not run a command below against a real run, and do not arm the
+window chain.** What the page says about a "real X77 run" is about a run that will not exist.
+
 X77 (X76's three swap lineages carried up to EIGHT more rounds of +20M, 620M → 780M, as new fork runs, launched only
 under its §0's launch condition) is registered in
 [`../research_state/measurements/x77_swap_dose_2026-12-18/PREREG.md`](../research_state/measurements/x77_swap_dose_2026-12-18/PREREG.md).

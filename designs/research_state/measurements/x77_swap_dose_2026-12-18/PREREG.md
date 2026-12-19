@@ -1,6 +1,14 @@
 # X77 — the swap lineages carried past 620M under an fp32 trunk, IF X76's Kakuna label is `DOSE-PAYS`, and that newer dose read against Kakuna: PRE-REGISTRATION (2026-12-18)
 
-**Status: REGISTERED 2026-12-18, blind twice. (1) Before any X77 training step, any X77 game and any read.
+**Status: RETIRED 2026-12-19, NEVER LAUNCHED.** X76's Kakuna label is `DOSE-BELOW-BAR`, so §0's launch condition
+printed `NOT-LAUNCHED-RETIRE` (exit 4) on X76's record of record; the dated line is in §18. No launch, no chain, no
+tool build, no game and no read happens under this file, ever. Its seeds (7391–7393), run names, unit seeds (240–299
+at the read pin), slot and state paths were never used and are free for any later registration. A retired
+registration is not revived by an amendment. Everything below this paragraph is the registration as it was written
+on 2026-12-18, unchanged but for §18's dated line, kept as the record of a registration that did not run (its
+present tense is that day's).
+
+**Status as registered: REGISTERED 2026-12-18, blind twice. (1) Before any X77 training step, any X77 game and any read.
 (2) Before X76's Kakuna read was counted: that read was still playing its six slot files when this file landed, by
 the orchestrator's brief no win field of it had been read, and the registering agent did not open its state or any
 record of it. NOTHING HAS TRAINED. No launch is authorised by this file, and none MAY be authorised while §0's
@@ -1159,3 +1167,30 @@ here refuse no file of the shape that code writes.
 **Amendments** follow the rule of the status paragraph: before X76's Kakuna record exists, a dated amendment may
 change this file; after it, only §0's line, §8.2's amendment and operational amendments, each stating whether
 X76's label was known when it was written.
+
+### §0's dated line (2026-12-19)
+
+RETIRED 2026-12-19: X76's Kakuna label is `DOSE-BELOW-BAR` (ledger 2026-12-19, VERDICT *X76 ENDS*); X77 was never launched.
+
+**What the line rests on** (written knowing X76's label: the line is its consequence). X76's record of record is
+[`../x76_swap_dose_2026-12-12/record/kakuna_read.json`](../x76_swap_dose_2026-12-12/record/kakuna_read.json),
+sha256 `9370d38a9e6854945d5d7f0c97c2c4d3ee1f78c22480fe17fb24cc32edb38a45`, the file `python -m main.reads record`
+wrote for the read `x76_kakuna_2026-12-12` from the clean checkout at pin `15136b61` once every unit was counted
+(2,160 of 2,160, `COMPLETE`), and the one X76's verdict entry cites. X76's probe verdict is
+[`../x76_swap_dose_2026-12-12/record/probe_verdict.json`](../x76_swap_dose_2026-12-12/record/probe_verdict.json),
+sha256 `51d7a538fa3ba9fb62a815f15a9540e935af9f4041467a693a08377908c5a53d`. Run from this directory on those two
+committed files with the record's sha256 as the third argument, `python x77_rule.py launch-condition` exits **4**
+and prints `"launch": "NOT-LAUNCHED-RETIRE"`: X76's label `DOSE-BELOW-BAR` (`late_U` +0.338 pp per 80M, 90 %
+[−0.265, +0.941], bar +1.25, not at its boundary), X76's nomination `KEEP`, the standing candidate "X74's round-4
+finals (460M)", X76's arm label `NOT-AT-PLATEAU-AT-CAP`, read round 8, probe class `NOT-MORE-BY-BAR`,
+`x76_interval_excludes_the_bar` true (reported; it decides nothing). The input is X76's record of record, so by §0
+the exit 4 retires this registration. §0's UNVERIFIED item is closed by the same run: a real `main.reads record`
+output and a real `x76_probe_verdict.json` are accepted by the function.
+
+**What exists under X77, and what does not.** No GO was issued and no GO marker was written; no `rb_x77_*` run, no
+archive directory, no slot, no Kakuna state and no game exists. §15's table is the registration's and is not
+edited: after it, and before X76's record existed, the orchestrator staged the tools §15 lists as not built
+(`main.x77.finals` / `cross` / `floor`, `main.x77.slots`, `main.x77.probe`, and the window chain
+`~/gen3ai_archive/x77_window_chain.sh` with its helper and fixtures;
+[`../../../tools/x77_tools.md`](../../../tools/x77_tools.md)). They were never run on an X77 run and are UNUSED;
+they stay in the repository as tested code, and nothing more is built for this file.
