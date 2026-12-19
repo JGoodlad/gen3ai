@@ -1,0 +1,690 @@
+"""G1 REF-CAL's cross (``main.refcal.cross``): the restated protocol against X73's cross at the same pin, with the
+panel on a panel leg and none on the pool; the plan over stand-in files at the registered 47 x 7 and the refusal of
+a file that is gone or edited; the read against a real ledger (the whole matrix, its pair counts and row means;
+every INCONCLUSIVE, hold and refusal; a second regime in a leg's request); the driver with a recorded runner. No
+game is played and nothing touches ``models/`` or the box's archive."""
+from __future__ import annotations
+
+import dataclasses
+import json
+import math
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from agents.training import eval_ledger as L
+from agents.training.eval_ledger import schema as S
+from agents.training.eval_ledger import testkit as T
+from main.refcal import cross as C
+from main.refcal import spec as SP
+from main.refcal.spec_test import small, world  # noqa: F401  (fixtures)
+from main.x72 import cross as XC
+from main.x73 import cross as X73
+from utils.paths import repo_path
+
+REPORT_KEYS = {"schema", "decides", "cross", "leg", "panel", "read", "rehearsal", "inconclusive", "pairs", "family",
+               "request", "play_pin", "played_on", "regime_ids", "games", "row_ids", "row_sha256", "col_ids",
+               "col_sha256"}
+MATRIX_KEYS = {"matrix_pp", "pair_counts", "row_means_pp"}
+
+
+def pc_of(n: int, pairs: int) -> list:
+    """Cell ``n``'s pentanomial (rows outer) at ``pairs`` pairs: distinct a cell, every bucket used at 500."""
+    if pairs < 100:
+        return [0, 0, pairs - 1, 0, 1]
+    a, b, d, e = n % 7, (3 * n) % 11, (5 * n) % 13, 200 + n % 17
+    return [a, b, pairs - a - b - d - e, d, e]
+
+
+def score_pp(pc) -> float:
+    """Wins plus half the draws over the games, in pp, of a pentanomial (4 = WW, 3 = WD, 2 = WL, 1 = LD, 0 = LL)."""
+    w, d = 2 * pc[4] + pc[3] + pc[2], pc[3] + pc[1]
+    return 100.0 * (w + d / 2) / (2 * sum(pc))
+
+
+def regime_of(panel):
+    """The regime a leg's rows carry: the pool's, or one whose team set is the panel's."""
+    if panel is None:
+        return T.regime()
+    return T.regime(team_set=S.team_set_id({"kind": "registered_panel", "panel": panel}),
+                    team_source=f"registered panel {panel} (stand-in): both sides draw from the panel")
+
+
+def plan_in(w, leg: str = "forum72", **kw):
+    work = w.tmp / f"work_{leg}{'_reh' if kw else ''}"
+    cells, shas = C.plan(leg, **kw)
+    XC.write_plan(work, cells, shas)
+    return SimpleNamespace(work=work, ledger=w.tmp / "ledger", shas=shas, cells=cells, tmp=w.tmp)
+
+
+@pytest.fixture()
+def planned(small):  # noqa: F811
+    """The first panel leg planned in the small world (5 x 2): ``.work``, ``.ledger``, ``.shas``, ``.cells``."""
+    return plan_in(small)
+
+
+def register(ledger: Path, shas) -> L.LedgerWriter:
+    w = L.LedgerWriter(ledger, producer="h2h")
+    w.register_family(shas["family"], decision_kind="ab_verdict", protocol=C.PROTOCOL, commit=C.PLAY_PIN,
+                      rule=C.family_rule(shas))
+    return w
+
+
+def play(ledger: Path, shas, *, cells=None, skip=(), edit=None, voided=None, panel="plan", extra=()) -> None:
+    """Record the leg's rows: one row a cell, cell ``n`` (rows outer) with pentanomial ``cells[n]`` (default
+    :func:`pc_of`). ``skip`` leaves cells out; ``voided[n]`` pairs of cell ``n`` are voided (two aborted games
+    each); ``edit(n, row)`` changes a row before it is appended; ``panel`` is the panel whose regime the rows carry
+    (default: the plan's); ``extra`` is (player sha256, opponent sha256) cells outside the plan."""
+    w = register(ledger, shas)
+    req = w.open_request(shas["request"], kind="adhoc", purpose="ab", family=shas["family"])
+    reg = regime_of(shas["panel"] if panel == "plan" else panel)
+    todo = [(n, r, c) for n, (r, c) in enumerate((r, c) for r in shas["rows"] for c in shas["cols"])
+            if n not in skip]
+    todo += [(-1 - k, r, c) for k, (r, c) in enumerate(extra)]
+    for n, r, c in todo:
+        pc = (cells or {}).get(n) or pc_of(max(n, 0), shas["pairs"])
+        v = (voided or {}).get(n, 0)
+        row = T.make_row(w.next_row_id(), request=req, batch=0, pc=pc, p=r, o=c, purpose="ab", voided=v,
+                         aborted=2 * v, reg=dict(reg), schedule_key=f"h2h:{r}:{c}", ts=S.utc_now())
+        row["commit"] = C.PLAY_PIN
+        row["compute"].update(device="cuda", backend="graph")
+        if edit is not None:
+            edit(n, row)
+        assert L.validate_row(row) == []
+        claim = w.claim(req["request_id"], batch=0, player=r, opponent=c, regime_id=row["regime"]["regime_id"],
+                        expected_wall_s=10)
+        w.append_row(row, claim)
+    w.close()
+
+
+# -------------------------------------------------------------------------------------- the restated protocol
+def test_the_protocol_is_x73s_cross_at_the_same_pin():
+    assert C.PLAY_PIN == SP.PLAY_PIN == X73.PLAY_PIN != XC.PLAY_PIN and C.PLAY_PIN.startswith("15136b61")
+    assert (C.PAIRS, C.BATCH_PAIRS, C.SCHEDULE_SEED, C.PROTOCOL, C.LABEL) == (
+        500, X73.BATCH_PAIRS, X73.SCHEDULE_SEED, X73.PROTOCOL, "g1_refcal")
+    assert (C.BATCH_PAIRS, C.SCHEDULE_SEED) == (500, 0) == (XC.BATCH_PAIRS, XC.SCHEDULE_SEED)
+    assert C.VENUES is X73.VENUES and C.CrossRefused is XC.CrossRefused and C.HOLD_FILE == X73.HOLD_FILE
+    assert (C.EXIT_OK, C.EXIT_USAGE, C.EXIT_REFUSED, C.EXIT_PLAY, C.EXIT_HOLD, C.EXIT_INCONCLUSIVE, C.EXIT_ROWS) == (
+        X73.EXIT_OK, X73.EXIT_USAGE, X73.EXIT_REFUSED, X73.EXIT_PLAY, X73.EXIT_HOLD, X73.EXIT_INCONCLUSIVE,
+        X73.EXIT_ROWS) == (0, 2, 3, 4, 5, 6, 7)
+    families = [SP.leg_names(leg)[0] for leg in SP.LEGS]
+    assert len({*families, SP.REHEARSAL_FAMILY, X73.FAMILY, X73.REPORTED_FAMILY, X73.REHEARSAL_FAMILY}) == 8
+    assert "designs/tools/refcal_tools.md" in C.VOID_CITE and repo_path("designs/tools/refcal_tools.md").is_file()
+    assert C.REPORT_SCHEMA == "g1_refcal_leg_v1"
+
+
+def test_the_rows_are_read_under_the_terms_the_cells_are_read_under():
+    import main.h2h.cross as HX
+
+    assert dataclasses.replace(C.ROWS_READ, name=HX.FAMILY_READ_OFF.name) == HX.FAMILY_READ_OFF
+    assert C.ROWS_READ.name == "main.refcal.cross.rows" != HX.FAMILY_READ_OFF.name
+    assert C.ROWS_READ.regime.protocol == C.PROTOCOL
+
+
+@pytest.mark.parametrize("leg", SP.LEGS)
+def test_the_play_argv_is_x73s_plus_the_panel_on_a_panel_leg_and_none_on_the_pool(small, leg):  # noqa: F811
+    p = plan_in(small, leg)
+    mine = C.play_argv("PY", p.work, p.shas, "cuda", p.ledger)
+    theirs = X73.play_argv("PY", p.work, p.shas, "cuda", p.ledger)
+    assert mine[mine.index("--label") + 1] == "g1_refcal" and theirs[theirs.index("--label") + 1] == X73.LABEL
+    mine[mine.index("--label") + 1] = X73.LABEL
+    if leg == "pool":
+        assert mine == theirs and "--panel" not in mine and p.shas["panel"] is None
+    else:
+        assert mine == theirs + ["--panel", leg] and mine.count("--panel") == 1 and p.shas["panel"] == leg
+    assert mine[:4] == ["PY", "-m", "main.h2h", "play-many"]
+    assert mine[mine.index("--cells") + 1] == str(p.work / "cells_plan.json")
+    assert mine[mine.index("--pairs") + 1] == "500" and mine[mine.index("--batch-pairs") + 1] == "500"
+    assert mine[mine.index("--seed") + 1] == "0" and mine[mine.index("--purpose") + 1] == "ab"
+    assert mine[mine.index("--family") + 1] == f"refcal_{leg}_h2h"
+    assert mine[mine.index("--request") + 1] == f"refcal_{leg}"
+    assert mine[mine.index("--oracle-reveal-mode") + 1] == "off" and mine[mine.index("--out") + 1] == str(p.ledger)
+    reh = plan_in(small, leg, rehearsal_pairs=2)
+    argv = C.play_argv("PY", reh.work, reh.shas, "cpu", reh.ledger)
+    assert argv[argv.index("--label") + 1] == "refcal_rehearsal" and argv[argv.index("--pairs") + 1] == "2"
+    assert argv[argv.index("--batch-pairs") + 1] == "2" and ("--panel" in argv) == (leg != "pool")
+
+
+# ------------------------------------------------------------------------------------------------------ the plan
+def test_the_plan_is_329_cells_rows_outer_on_the_manifests_files(world):  # noqa: F811
+    cal, ref = world.doc["calibrated"], world.doc["references"]
+    for leg in SP.LEGS:
+        p = plan_in(world, leg)
+        assert p.cells == [[r["path"], c["path"]] for r in cal for c in ref] and len(p.cells) == 329
+        assert json.loads((p.work / "cells_plan.json").read_text()) == p.cells
+        s = p.shas
+        assert set(s) == {"cross", "leg", "panel", "pairs", "batch_pairs", "family", "request", "rehearsal",
+                          "play_pin", "rows", "cols", "row_ids", "col_ids", "row_files", "col_files", "row_steps"}
+        assert (s["cross"], s["leg"], s["panel"], s["pairs"], s["batch_pairs"], s["family"], s["request"],
+                s["rehearsal"], s["play_pin"]) == (
+            f"refcal_{leg}", leg, None if leg == "pool" else leg, 500, 500, f"refcal_{leg}_h2h", f"refcal_{leg}",
+            False, C.PLAY_PIN)
+        assert (s["rows"], s["row_ids"], s["row_files"], s["row_steps"]) == (
+            [e["sha256"] for e in cal], [e["id"] for e in cal], [e["path"] for e in cal], [e["step"] for e in cal])
+        assert (s["cols"], s["col_ids"], s["col_files"]) == (
+            [e["sha256"] for e in ref], [e["id"] for e in ref], [e["path"] for e in ref])
+        assert (len(s["rows"]), len(s["cols"])) == (47, 7) and C.plan_problem(s) is None
+        assert C.family_rule(s) == SP.family_rule(leg)
+
+
+def test_a_rehearsal_plans_the_first_file_of_each_family_under_its_own_names(world):  # noqa: F811
+    for n in (0, 500, 501, -1):
+        with pytest.raises(SP.SpecError, match="--rehearsal-pairs"):
+            C.plan("p72", rehearsal_pairs=n)
+    cells, s = C.plan("p72", rehearsal_pairs=2)
+    rows = [e for e in world.doc["calibrated"] if e["id"] in ("b200_s5101", "c0_s3501", "s300_s7321")]
+    assert s["row_ids"] == ["b200_s5101", "c0_s3501", "s300_s7321"] == [e["id"] for e in rows]
+    assert cells == [[r["path"], c["path"]] for r in rows for c in world.doc["references"]] and len(cells) == 21
+    assert len({f for c in cells for f in c}) == 10
+    assert (s["pairs"], s["batch_pairs"], s["family"], s["request"], s["rehearsal"], s["cross"], s["panel"]) == (
+        2, 2, "refcal_rehearsal_h2h", "refcal_rehearsal_p72", True, "refcal_p72", "p72")
+    assert C.family_rule(s) == SP.REHEARSAL_RULE and C.plan_problem(s) is None
+    with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
+        C.plan("home72")
+
+
+def test_a_moved_or_edited_file_refuses_the_plan(world, capsys):  # noqa: F811
+    row, col = world.doc["calibrated"][21], world.doc["references"][6]
+    Path(col["path"]).write_bytes(b"another final")
+    with pytest.raises(SP.SpecError, match=rf"{col['id']}: .*the file moved"):
+        C.plan("forum72")
+    work = world.tmp / "refused"
+    assert C.main(["plan", "--leg", "pool", "--work-dir", str(work)]) == C.EXIT_REFUSED
+    assert "the file moved" in capsys.readouterr().err and not work.exists()
+    Path(col["path"]).write_bytes(f"refcal stand-in {col['id']}".encode())
+    C.plan("forum72")
+    Path(row["path"]).rename(Path(row["path"]).with_name("moved.zip"))
+    with pytest.raises(SP.SpecError, match=rf"{row['id']}: .*is GONE .*nothing is substituted"):
+        C.plan("forum72")
+    C.plan("forum72", rehearsal_pairs=2)                              # a rehearsal does not name that row
+    # a manifest that is not the registered one refuses every plan
+    world.path.write_text(json.dumps(dict(world.doc, pairs=4000)))
+    with pytest.raises(SP.SpecError, match="names {'pairs': 4000}"):
+        C.plan("forum72", rehearsal_pairs=2)
+
+
+def test_a_work_dir_belongs_to_one_leg(planned, small):  # noqa: F811
+    XC.write_plan(planned.work, planned.cells, planned.shas)          # the same plan: fine
+    for other in (C.plan("p72"), C.plan("pool"), C.plan("forum72", rehearsal_pairs=2)):
+        with pytest.raises(C.CrossRefused) as exc:
+            XC.write_plan(planned.work, *other)
+        assert exc.value.code == C.EXIT_HOLD
+    assert json.loads((planned.work / "shas.json").read_text()) == planned.shas
+
+
+# ------------------------------------------------------------------------------------------------------ the read
+def check_whole(p, rec, n_rows: int, n_cols: int) -> None:
+    rep = json.loads((p.work / "report.json").read_text())
+    pcs = [[pc_of(n_cols * i + j, 500) for j in range(n_cols)] for i in range(n_rows)]
+    assert set(rep) == REPORT_KEYS | MATRIX_KEYS
+    assert rep["pair_counts"] == pcs and all(sum(pc) == 500 for line in pcs for pc in line)
+    assert [len(line) for line in rep["matrix_pp"]] == [n_cols] * n_rows
+    for i in range(n_rows):
+        for j in range(n_cols):
+            assert rep["matrix_pp"][i][j] == pytest.approx(score_pp(pcs[i][j]), abs=1e-9)
+    assert len({x for line in rep["matrix_pp"] for x in line}) > 1
+    assert rep["row_means_pp"] == [math.fsum(line) / n_cols for line in rep["matrix_pp"]]
+    assert (rep["schema"], rep["decides"], rep["read"], rep["rehearsal"], rep["inconclusive"]) == (
+        "g1_refcal_leg_v1", "nothing", True, False, [])
+    assert (rep["cross"], rep["leg"], rep["panel"], rep["pairs"], rep["family"], rep["request"], rep["play_pin"]) == (
+        "refcal_forum72", "forum72", "forum72", 500, "refcal_forum72_h2h", "refcal_forum72", C.PLAY_PIN)
+    assert rep["games"] == 1000 * n_rows * n_cols
+    assert rep["played_on"] == [{"device": "cuda", "backend": "graph", "rows": n_rows * n_cols}]
+    assert rep["regime_ids"] == [regime_of("forum72")["regime_id"]] != [regime_of(None)["regime_id"]]
+    assert (rep["row_ids"], rep["row_sha256"], rep["col_ids"], rep["col_sha256"]) == (
+        p.shas["row_ids"], p.shas["rows"], p.shas["col_ids"], p.shas["cols"])
+    assert (rec["outcome"], rec["n_cells_read"]) == ("READ", n_rows * n_cols)
+    assert rec["team_sources"] == [regime_of("forum72")["team_source"]] and rec["read_at"]
+    assert {k: rec[k] for k in rep} == rep
+    # no statistic, no class, and nothing a rule of another registration can take
+    assert not {"class", "label", "outcome", "verdict", "h_pp", "delta_hat_pp", "interval90_pp"} & set(rep)
+    assert not any((p.work / f).exists() for f in ("h.json", "d.json", "gf.json"))
+    banked = json.loads((p.work / "cells.json").read_text())
+    assert [c["n_pairs"] for c in banked] == [500] * (n_rows * n_cols) and banked == rec["cells"]
+
+
+def test_the_read_reports_the_matrix_the_pair_counts_and_the_row_means_and_no_class(planned):
+    import main.h2h.cross as HX
+
+    play(planned.ledger, planned.shas)
+    rec = C.read(planned.work, planned.ledger)
+    check_whole(planned, rec, 5, 2)
+    rep = json.loads((planned.work / "report.json").read_text())
+    assert rep["matrix_pp"][0][0] == pytest.approx(100.0 * (2 * 200 + 300) / 1000, abs=1e-9)     # [0, 0, 300, 0, 200]
+    # the cells are look_cells' (the same declared terms), read under the request's one regime
+    assert C.request_cells(planned.ledger, "refcal_forum72_h2h", "refcal_forum72", rep["regime_ids"][0]) == (
+        HX.look_cells(planned.ledger, "refcal_forum72_h2h", "refcal_forum72", C.PROTOCOL))
+    said = []
+    assert C._report(rec, said.append) == C.EXIT_OK
+    assert (f"refcal_forum72 (decides nothing): READ; 10 cell(s) read, 10000 games; regime "
+            f"{rep['regime_ids'][0]}") in said[0]
+    grand = math.fsum(x for line in rep["matrix_pp"] for x in line) / 10
+    assert f"grand mean {grand:.2f} pp over the 5 x 2 matrix at 500 pairs a cell" in said[1] and "no class" in said[1]
+    # a spent look is re-derived from the ledger, the same report
+    assert C.read(planned.work, planned.ledger)["matrix_pp"] == rep["matrix_pp"]
+
+
+def test_the_read_at_the_registered_shape_is_47_by_7(world):  # noqa: F811
+    p = plan_in(world)
+    play(p.ledger, p.shas)
+    rec = C.read(p.work, p.ledger)
+    check_whole(p, rec, 47, 7)
+    assert (len(rec["matrix_pp"]), len(rec["pair_counts"]), len(rec["pair_counts"][46]), len(rec["pair_counts"][46][6]),
+            len(rec["row_means_pp"]), rec["games"]) == (47, 47, 7, 5, 47, 329_000)
+
+
+def test_the_pool_leg_reads_under_the_pools_regime_with_no_panel(small):  # noqa: F811
+    p = plan_in(small, "pool")
+    play(p.ledger, p.shas)
+    rec = C.read(p.work, p.ledger)
+    assert (rec["outcome"], rec["read"], rec["panel"], rec["leg"]) == ("READ", True, None, "pool")
+    assert rec["regime_ids"] == [regime_of(None)["regime_id"]] and rec["team_sources"] == ["pool"]
+
+
+@pytest.mark.parametrize("leg, played, why", [
+    ("forum72", "p72", "do not all draw from the registered panel forum72"),      # another panel's teams
+    ("forum72", None, "do not all draw from the registered panel forum72"),       # --panel did not take effect
+    ("pool", "forum72", "the pool leg's rows name a registered panel"),           # a panel played as the pool leg
+])
+def test_rows_whose_team_source_is_not_the_legs_are_never_read_as_the_leg(small, leg, played, why):  # noqa: F811
+    """``--panel`` is a leg's one lever: a whole matrix under the wrong team source is INCONCLUSIVE, never a read."""
+    p = plan_in(small, leg)
+    play(p.ledger, p.shas, panel=played)
+    rec = C.read(p.work, p.ledger)
+    rep = json.loads((p.work / "report.json").read_text())
+    assert (rec["outcome"], rep["read"], len(rec["regime_ids"])) == ("INCONCLUSIVE", False, 1)
+    assert len(rep["inconclusive"]) == 1 and why in rep["inconclusive"][0]
+    assert "matrix_pp" not in rep and "pair_counts" not in rep
+    assert C.team_source_problem(p.shas["panel"], [{"regime": regime_of(p.shas["panel"])}]) is None
+
+
+def _short(n: int, by: int) -> list:
+    """Cell ``n``'s pentanomial with ``by`` pairs taken out of its fullest bucket."""
+    pc = pc_of(n, 500)
+    pc[pc.index(max(pc))] -= by
+    return pc
+
+
+#: (the rows played, a reason the read gives, does a planned batch lack a row)
+NOT_READ = [
+    ({"skip": (4,)}, "missing cell", True),
+    ({"skip": tuple(range(1, 10))}, "missing cell", True),
+    ({"cells": {4: _short(4, 1)}}, "499 completed pairs < 500", True),
+    ({"cells": {4: _short(4, -1)}}, "501 completed pairs > the registered 500", False),
+    ({"voided": {7: 1}}, "1 voided pair(s) and 2 aborted game(s) on record", False),
+    ({"cells": {7: _short(7, 10)}, "voided": {7: 10}}, "10 voided pair(s) and 20 aborted game(s) on record", False),
+    ({"cells": {7: _short(7, 10)}, "voided": {7: 10}}, "490 completed pairs < 500", False),
+    ({"cells": {3: _short(3, 200)}, "voided": {3: 200}}, "aborted 400 of 1000 attempted games > 25 %", False),
+    ({"extra": [("f" * 64, "e" * 64)]}, "1 cell(s) outside the declared rows", False)]
+
+
+@pytest.mark.parametrize("kw, why, resumable", NOT_READ)
+def test_a_cell_missing_voided_extra_or_not_exactly_500_pairs_is_inconclusive_with_no_matrix(planned, kw, why,
+                                                                                          resumable):
+    play(planned.ledger, planned.shas, **kw)
+    if resumable:                       # a batch a re-run can still play: a HOLD first, and nothing is read
+        with pytest.raises(C.CrossRefused) as exc:
+            C.read(planned.work, planned.ledger)
+        assert exc.value.code == C.EXIT_HOLD and "the look is not spent" in str(exc.value)
+        assert not any((planned.work / f).exists() for f in ("report.json", "cells.json", "read.json"))
+    rec = C.read(planned.work, planned.ledger, accept_incomplete=resumable)
+    assert (planned.work / C.HOLD_FILE).is_file() == resumable
+    rep = json.loads((planned.work / "report.json").read_text())
+    assert rec["outcome"] == "INCONCLUSIVE" and rep["read"] is False and set(rep) == REPORT_KEYS
+    assert not any(k.endswith(("matrix_pp", "pair_counts", "row_means_pp")) for k in rep)
+    assert any(why in r for r in rep["inconclusive"]), rep["inconclusive"]
+    assert C._report(rec, lambda _m: None) == C.EXIT_INCONCLUSIVE
+
+
+def test_a_second_regime_in_the_legs_request_is_inconclusive_and_no_cell_is_pooled(planned, capsys, monkeypatch):
+    other = planned.tmp / "another_ledger"
+    play(other, planned.shas, skip=(8, 9))
+    with pytest.raises(L.RequestSpecError, match="one regime per request"):      # the ledger's own writer refuses it
+        play(other, planned.shas, skip=tuple(range(8)), panel="p72")
+    play(planned.ledger, planned.shas, skip=(8, 9))
+    # ... so the reader's guard is for rows no such writer checked: two cells on another panel, written unchecked
+    with monkeypatch.context() as unchecked:
+        unchecked.setattr(L.LedgerWriter, "_check_against_request", staticmethod(lambda _st, _row: None))
+        play(planned.ledger, planned.shas, skip=tuple(range(8)), panel="p72")
+    ids = sorted(regime_of(p)["regime_id"] for p in ("forum72", "p72"))
+    assert len(set(ids)) == 2
+    rows = C.request_rows(planned.ledger, planned.shas["family"], planned.shas["request"])
+    assert len(rows) == 10 and C.regime_ids(rows) == ids and C.unplayed(planned.shas, rows) == []
+    C.venue_check(planned.shas, "cuda", planned.ledger)               # the rows are named, the check does not fail
+    rec = C.read(planned.work, planned.ledger)
+    rep = json.loads((planned.work / "report.json").read_text())
+    assert (rec["outcome"], rep["read"], rep["regime_ids"], rec["n_cells_read"], rep["games"]) == (
+        "INCONCLUSIVE", False, ids, 0, 0)
+    assert len(rep["inconclusive"]) == 2 and f"holds rows under 2 regimes {ids}" in rep["inconclusive"][0]
+    assert "do not all draw from the registered panel forum72" in rep["inconclusive"][1]   # p72's rows, named too
+    assert "never pooled" in rep["inconclusive"][0] and set(rep) == REPORT_KEYS
+    assert json.loads((planned.work / "cells.json").read_text()) == [] and len(rec["team_sources"]) == 2
+    assert C.main(["read", "--work-dir", str(planned.work), "--ledger-root", str(planned.ledger)]) == (
+        C.EXIT_INCONCLUSIVE)
+    assert "INCONCLUSIVE; 0 cell(s) read, 0 games; regime " + ", ".join(ids) in capsys.readouterr().out
+
+
+def test_the_rehearsal_family_holds_a_regime_a_leg_and_each_leg_reads_its_own(small):  # noqa: F811
+    legs = [plan_in(small, leg, rehearsal_pairs=2) for leg in ("forum72", "pool")]
+    for p in legs:
+        play(p.ledger, p.shas)
+    for p, panel in zip(legs, ("forum72", None)):
+        rec = C.read(p.work, p.ledger)
+        assert (rec["outcome"], rec["regime_ids"], rec["n_cells_read"]) == (
+            "REHEARSAL", [regime_of(panel)["regime_id"]], 6)
+        C.venue_check(p.shas, "cuda", p.ledger)
+    with pytest.raises(L.MixedRegimeError):                          # the family as ONE read is two regimes
+        L.read(C.ROWS_READ, root=legs[0].ledger, family="refcal_rehearsal_h2h")
+
+
+def test_a_cell_with_a_batch_still_to_play_is_a_hold_and_accepting_it_needs_an_earlier_hold(planned, capsys):
+    play(planned.ledger, planned.shas, skip=(4, 9))
+    rows = C.request_rows(planned.ledger, planned.shas["family"], planned.shas["request"])
+    assert C.unplayed(planned.shas, rows) == [
+        "c0_s3501 vs x67_s6701: 0 of 500 planned pairs hold a row",
+        "s620_s7383 vs x67_s6702: 0 of 500 planned pairs hold a row"]
+    with pytest.raises(C.CrossRefused) as exc:                        # accepting before any hold: usage
+        C.read(planned.work, planned.ledger, accept_incomplete=True)
+    assert exc.value.code == C.EXIT_USAGE and "--accept-incomplete is taken only after" in str(exc.value)
+    assert not any((planned.work / f).exists() for f in ("report.json", "read.json", C.HOLD_FILE))
+    args = ["read", "--work-dir", str(planned.work), "--ledger-root", str(planned.ledger)]
+    assert C.main(args) == C.EXIT_HOLD and "2 planned cell(s) have a batch with no row" in capsys.readouterr().err
+    held = json.loads((planned.work / C.HOLD_FILE).read_text())
+    assert len(held) == 1 and len(held[0]["unplayed"]) == 2 and not (planned.work / "read.json").exists()
+    play(planned.ledger, planned.shas, skip=tuple(n for n in range(10) if n not in (4, 9)))  # the re-run's batches
+    assert C.unplayed(planned.shas, C.request_rows(planned.ledger, planned.shas["family"],
+                                                   planned.shas["request"])) == []
+    assert C.main(args) == C.EXIT_OK and "READ; 10 cell(s) read" in capsys.readouterr().out
+
+
+def _other_venue(n, row):
+    if n == 1:
+        row["compute"].update(device="cpu", backend="eager")
+
+
+@pytest.mark.parametrize("edit, why", [
+    (_other_venue, "more than one device/backend"),
+    (lambda n, row: row.update(commit=XC.PLAY_PIN) if n == 0 else None, "not the play pin 15136b61"),
+    (lambda n, row: row["seed"].update(schedule_seed=1) if n == 2 else None, "schedule seed"),
+])
+def test_rows_of_another_venue_pin_or_seed_are_refused_before_any_cell_is_read(planned, edit, why):
+    play(planned.ledger, planned.shas, edit=edit)
+    with pytest.raises(C.CrossRefused) as exc:
+        C.read(planned.work, planned.ledger)
+    assert exc.value.code == C.EXIT_ROWS and why in str(exc.value)
+    assert not (planned.work / "report.json").exists() and not (planned.work / "read.json").exists()
+
+
+def test_no_row_is_a_refusal_and_the_venue_check_holds_a_leg_to_its_first_device(planned):
+    with pytest.raises(C.CrossRefused) as exc:                        # the family was never registered here
+        C.read(planned.work, planned.ledger)
+    assert exc.value.code == C.EXIT_ROWS and "the look is not spent" in str(exc.value)
+    register(planned.ledger, planned.shas).close()
+    with pytest.raises(C.CrossRefused) as exc:
+        C.read(planned.work, planned.ledger)
+    assert exc.value.code == C.EXIT_ROWS and "holds no row" in str(exc.value)
+    assert not (planned.work / "read.json").exists() and not (planned.work / C.HOLD_FILE).exists()
+    play(planned.ledger, planned.shas, skip=(2,), edit=lambda n, row: row["compute"].update(device="cuda:0"))
+    C.venue_check(planned.shas, "cuda", planned.ledger)
+    with pytest.raises(C.CrossRefused) as exc:
+        C.venue_check(planned.shas, "cpu", planned.ledger)
+    assert exc.value.code == C.EXIT_ROWS and "never on 'cpu'" in str(exc.value)
+
+
+@pytest.mark.parametrize("change", [
+    {"pairs": 2000}, {"batch_pairs": 250}, {"family": "refcal_p72_h2h"}, {"request": "refcal_forum72_again"},
+    {"leg": "p72"}, {"leg": "home72"}, {"panel": None}, {"panel": "p72"}, {"cross": "refcal_p72"},
+    {"play_pin": XC.PLAY_PIN}, {"rows": ["a" * 64]}, {"cols": ["a" * 64, "b" * 64]}, {"row_ids": ["b200_s5101"]},
+    {"rehearsal": True, "pairs": 2},                                 # a rehearsal under a registered family
+    {"rehearsal": True, "pairs": 2, "batch_pairs": 2, "family": "refcal_rehearsal_h2h",
+     "request": "refcal_rehearsal_forum72"}])                        # a rehearsal on the registered rows
+def test_the_read_refuses_a_plan_that_is_not_the_registered_leg(planned, change):
+    (planned.work / "shas.json").write_text(json.dumps(dict(planned.shas, **change)))
+    play(planned.ledger, planned.shas)
+    with pytest.raises(C.CrossRefused) as exc:
+        C.read(planned.work, planned.ledger)
+    assert exc.value.code == C.EXIT_REFUSED and not (planned.work / "read.json").exists()
+
+
+def test_a_rehearsal_plan_of_the_registered_count_or_more_is_not_a_rehearsal(small):  # noqa: F811
+    p = plan_in(small, "forum72", rehearsal_pairs=2)
+    assert C.plan_problem(p.shas) is None
+    for pairs in (500, 0, 501, "2"):
+        assert "is not in 1..499" in str(C.plan_problem(dict(p.shas, pairs=pairs, batch_pairs=pairs)))
+    assert "row_ids, rows differ" in str(C.plan_problem(dict(p.shas, rows=p.shas["rows"][:2],
+                                                              row_ids=p.shas["row_ids"][:2])))
+
+
+# ---------------------------------------------------------------------------------------------------- the driver
+class Runner:
+    """``subprocess.run`` recorded: git answers as told, the load step answers ``LOAD-OK`` for every file not in
+    ``unloadable``, ``family-register`` registers in the test's ledger, the play records ``self.rows`` (keyword
+    arguments of :func:`play`) under the regime of the argv's ``--panel`` and exits ``self.play_rc``."""
+
+    def __init__(self, ledger: Path, *, head=C.PLAY_PIN, dirty="", register_rc=0, play_rc=0, rows=None,
+                 unloadable=()):
+        self.ledger, self.head, self.dirty = ledger, head, dirty
+        self.register_rc, self.play_rc, self.rows, self.unloadable, self.calls = register_rc, play_rc, rows, unloadable, []
+
+    def __call__(self, argv, **kw):
+        self.calls.append((list(argv), kw))
+        if argv[0] == "git":
+            return SimpleNamespace(returncode=0, stdout=self.head + "\n" if "rev-parse" in argv else self.dirty)
+        if X73.LOAD_SNIPPET in argv:
+            files = argv[argv.index(X73.LOAD_SNIPPET) + 1:]
+            ok = [f for f in files if not any(u in f for u in self.unloadable)]
+            return SimpleNamespace(returncode=0 if ok == files else 1, stderr="" if ok == files else
+                                   "RuntimeError: [ModelVersion] FATAL: cannot load", stdout="".join(
+                                       f"LOAD-OK {'0' * 64} {f}\n" for f in ok))
+        if "family-register" in argv:
+            if self.register_rc == 0:
+                w = L.LedgerWriter(self.ledger, producer="ledger_cli")
+                w.register_family(argv[argv.index("--id") + 1], decision_kind="ab_verdict",
+                                  rule=argv[argv.index("--rule") + 1], protocol=argv[argv.index("--protocol") + 1],
+                                  commit=argv[argv.index("--commit") + 1])
+                w.close()
+            return SimpleNamespace(returncode=self.register_rc)
+        if self.play_rc == 0 and self.rows is not None:
+            shas = json.loads((Path(argv[argv.index("--cells") + 1]).parent / "shas.json").read_text())
+            panel = argv[argv.index("--panel") + 1] if "--panel" in argv else None
+            play(self.ledger, shas, **{"panel": panel, **self.rows})
+        return SimpleNamespace(returncode=self.play_rc)
+
+
+def driven_in(w, monkeypatch):
+    monkeypatch.delenv("TORCHINDUCTOR_CACHE_DIR", raising=False)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")                # the caller's shell sees the card
+    return SimpleNamespace(world=w, tmp=w.tmp, ledger=w.tmp / "ledger",
+                           kw=dict(ledger_root=w.tmp / "ledger", py="PY", cpus="5-7"))
+
+
+@pytest.fixture()
+def driven(small, monkeypatch):  # noqa: F811
+    return driven_in(small, monkeypatch)
+
+
+def test_drive_plans_loads_all_54_at_the_pin_registers_plays_and_reads_once(world, monkeypatch):  # noqa: F811
+    driven = driven_in(world, monkeypatch)                          # noqa: F811
+    work, pin = driven.tmp / "work", driven.tmp / "pin"
+    run = Runner(driven.ledger, rows={})
+    assert C.drive("heldout72_hpfix", pin, work, "cuda", run=run, **driven.kw) == C.EXIT_OK
+    argvs = [c[0] for c in run.calls]
+    assert [a[:4] for a in argvs[:2]] == [["git", "-C", str(pin), "rev-parse"], ["git", "-C", str(pin), "status"]]
+    assert argvs[1][4:] == ["--porcelain", "--untracked-files=no", "--", "src", "data"]
+    shas = json.loads((work / "shas.json").read_text())
+    files = sorted(shas["row_files"] + shas["col_files"])
+    load, lkw = run.calls[2]
+    ops = repo_path("scripts", "ops")
+    assert load == ["nice", "-n", "19", "taskset", "-c", "5-7", str(ops / "mem_cap.sh"), "--max-s", "600", "12", "PY",
+                    "-c", X73.LOAD_SNIPPET, *files] and len(files) == 54
+    assert lkw["env"]["CUDA_VISIBLE_DEVICES"] == "" and lkw["cwd"] == str(pin)       # the load is on the CPU
+    reg, kw = run.calls[3]
+    assert reg == ["PY", "-m", "main.eval_ledger", "family-register", "--root", str(driven.ledger), "--id",
+                   "refcal_heldout72_hpfix_h2h", "--decision-kind", "ab_verdict", "--rule",
+                   SP.family_rule("heldout72_hpfix"), "--protocol", "gen3_eval_protocol_v1_h2h", "--commit",
+                   C.PLAY_PIN]
+    played, pkw = run.calls[4]
+    assert played == X73.venue_argv(C.play_argv("PY", work, shas, "cuda", driven.ledger), "cuda", "5-7")
+    assert played[:3] == [str(ops / "gpu_lock.sh"), str(ops / "mem_cap.sh"), "32"]   # the card, with no run bound
+    assert played[-2:] == ["--panel", "heldout72_hpfix"]
+    for k in (lkw, kw, pkw):                             # the pin's code loads, registers and plays
+        assert k["cwd"] == str(pin) and k["env"]["PYTHONPATH"] == str(pin / "src")
+        assert k["env"]["GEN3AI_SHARED_COMPILE_CACHE"] == "0"
+    assert pkw["env"]["TORCHINDUCTOR_CACHE_DIR"] == str(work / "inductor_cache")
+    assert pkw["env"]["CUDA_VISIBLE_DEVICES"] == "0"               # the play keeps the caller's card
+    rep = json.loads((work / "report.json").read_text())
+    assert len(run.calls) == 5 and rep["read"] and len(rep["matrix_pp"]) == 47 and rep["games"] == 329_000
+    assert rep["regime_ids"] == [regime_of("heldout72_hpfix")["regime_id"]]
+    log = (work / "run.log").read_text()
+    assert "play: " in log and "(decides nothing): READ; 329 cell(s) read" in log and "no class" in log
+    assert "329 cells x 500 pairs on cuda; panel heldout72_hpfix" in log and "54 files load at the pin" in log
+    # ONE look: a second drive plays nothing and holds
+    again = Runner(driven.ledger, rows={})
+    assert C.drive("heldout72_hpfix", pin, work, "cuda", run=again, **driven.kw) == C.EXIT_HOLD and again.calls == []
+    assert "ONE look is spent" in (work / "run.log").read_text()
+
+
+def test_drive_on_cpu_is_niced_on_the_agent_cores_and_hides_the_card_and_the_pool_has_no_panel(driven, monkeypatch):
+    monkeypatch.setenv("TORCHINDUCTOR_CACHE_DIR", "/fresh/cache")
+    run = Runner(driven.ledger, rows={"edit": lambda n, row: row["compute"].update(device="cpu", backend="eager")})
+    assert C.drive("pool", driven.tmp / "pin", driven.tmp / "work", "cpu", run=run, **driven.kw) == C.EXIT_OK
+    played, kw = run.calls[4]
+    assert played[:6] == ["nice", "-n", "19", "taskset", "-c", "5-7"] and played[-4:] == ["--threads", "3",
+                                                                                         "--torch-threads", "3"]
+    assert kw["env"]["CUDA_VISIBLE_DEVICES"] == "" and played[played.index("--device") + 1] == "cpu"
+    assert kw["env"]["TORCHINDUCTOR_CACHE_DIR"] == "/fresh/cache" and "--panel" not in played
+    assert "panel none (the pool)" in (driven.tmp / "work" / "run.log").read_text()
+
+
+@pytest.mark.parametrize("runner, code, n_calls", [
+    (dict(head="0" * 40), C.EXIT_HOLD, 1),
+    (dict(head=XC.PLAY_PIN), C.EXIT_HOLD, 1),                        # X72's play pin is not this cross's
+    (dict(dirty=" M src/main/h2h/play.py\n"), C.EXIT_HOLD, 2),
+    (dict(unloadable=("c0_s3501",)), C.EXIT_HOLD, 3),
+    (dict(register_rc=2), C.EXIT_REFUSED, 4),
+    (dict(play_rc=1, rows={}), C.EXIT_PLAY, 5),
+    (dict(rows={"skip": (0,)}), C.EXIT_HOLD, 5),
+    (dict(rows={"voided": {0: 1}}), C.EXIT_INCONCLUSIVE, 5),
+    (dict(rows={"edit": _other_venue}), C.EXIT_ROWS, 5),
+])
+def test_drives_exit_codes(driven, runner, code, n_calls):
+    work = driven.tmp / "work"
+    run = Runner(driven.ledger, **runner)
+    assert C.drive("forum72", driven.tmp / "pin", work, "cuda", run=run, **driven.kw) == code
+    assert len(run.calls) == n_calls
+    assert (work / "read.json").exists() == (code in (C.EXIT_OK, C.EXIT_INCONCLUSIVE))    # else the look is not spent
+    assert (work / C.HOLD_FILE).exists() == bool(runner.get("play_rc") or "skip" in (runner.get("rows") or {}))
+    if code == C.EXIT_PLAY:                               # an interrupted play is RESUMED by the next drive
+        ok = Runner(driven.ledger, rows={})
+        assert C.drive("forum72", driven.tmp / "pin", work, "cuda", run=ok, **driven.kw) == C.EXIT_OK
+    if runner.get("unloadable"):                          # a file the pin cannot load: named, nothing registered
+        text = (work / "run.log").read_text()
+        assert "HOLD (exit 5)" in text and "c0_s3501" in text and "[ModelVersion] FATAL" in text
+        assert not driven.ledger.exists()
+
+
+def test_drive_refuses_before_the_pin_loads_when_a_file_is_gone(driven):
+    Path(driven.world.doc["references"][1]["path"]).unlink()
+    work = driven.tmp / "work"
+    run = Runner(driven.ledger, rows={})
+    assert C.drive("p72", driven.tmp / "pin", work, "cuda", run=run, **driven.kw) == C.EXIT_REFUSED
+    assert len(run.calls) == 2 and not (work / "shas.json").exists()                 # the two git calls only
+    assert "x67_s6702" in (work / "run.log").read_text() and "is GONE" in (work / "run.log").read_text()
+
+
+def test_drive_holds_on_a_dropped_batch_and_the_re_run_plays_it_and_reads(driven):
+    work, pin = driven.tmp / "work", driven.tmp / "pin"
+    first = Runner(driven.ledger, rows={"skip": (1,)})
+    assert C.drive("forum72", pin, work, "cuda", run=first, **driven.kw) == C.EXIT_HOLD
+    assert not (work / "read.json").exists() and (work / C.HOLD_FILE).is_file()
+    again = Runner(driven.ledger, rows={"skip": tuple(n for n in range(10) if n != 1)})
+    assert C.drive("forum72", pin, work, "cuda", run=again, **driven.kw) == C.EXIT_OK
+    assert json.loads((work / "report.json").read_text())["read"] is True
+    # --accept-incomplete is never taken in a work dir that did not hold first
+    assert C.drive("p72", pin, driven.tmp / "fresh", "cuda", run=Runner(driven.ledger, rows={}),
+                   accept_incomplete=True, **driven.kw) == C.EXIT_USAGE
+    # after a hold, it reads the leg as it stands: INCONCLUSIVE, the look spent
+    held = driven.tmp / "held"
+    assert C.drive("p72", pin, held, "cuda", run=Runner(driven.ledger, rows={"skip": (3,)}), **driven.kw) == (
+        C.EXIT_HOLD)
+    assert C.drive("p72", pin, held, "cuda", run=Runner(driven.ledger, play_rc=1), accept_incomplete=True,
+                   **driven.kw) == C.EXIT_INCONCLUSIVE
+    assert json.loads((held / "read.json").read_text())["outcome"] == "INCONCLUSIVE"
+
+
+def test_drive_refuses_to_start_on_the_other_venue_and_an_unknown_device(driven):
+    work, pin = driven.tmp / "work", driven.tmp / "pin"
+    shas = C.plan("forum72")[1]
+    play(driven.ledger, shas, skip=tuple(range(1, 10)),
+         edit=lambda n, row: row["compute"].update(device="cpu", backend="eager"))
+    run = Runner(driven.ledger, rows={})
+    assert C.drive("forum72", pin, work, "cuda", run=run, **driven.kw) == C.EXIT_ROWS and len(run.calls) == 4
+    assert C.drive("forum72", pin, work, "mps", run=run, **driven.kw) == C.EXIT_USAGE
+
+
+def test_a_rehearsal_has_its_own_names_and_never_yields_a_report_that_reads(driven):
+    work = driven.tmp / "reh"
+    run = Runner(driven.ledger, rows={})
+    assert C.drive("forum72", driven.tmp / "pin", work, "cuda", run=run, rehearsal_pairs=2, **driven.kw) == C.EXIT_OK
+    load, reg, played = run.calls[2][0], run.calls[3][0], run.calls[4][0]
+    assert len(load[load.index(X73.LOAD_SNIPPET) + 1:]) == 3 + 2      # the rehearsal's files only
+    assert reg[reg.index("--id") + 1] == "refcal_rehearsal_h2h" and reg[reg.index("--rule") + 1] == SP.REHEARSAL_RULE
+    assert played[played.index("--request") + 1] == "refcal_rehearsal_forum72"
+    assert played[played.index("--label") + 1] == "refcal_rehearsal" and played[played.index("--pairs") + 1] == "2"
+    assert played[-2:] == ["--panel", "forum72"]
+    rep = json.loads((work / "report.json").read_text())
+    assert rep["rehearsal"] and rep["read"] is False and not MATRIX_KEYS & set(rep)
+    assert rep["rehearsal_matrix_pp"] == [[75.0] * 2] * 3 and rep["rehearsal_row_means_pp"] == [75.0] * 3
+    assert rep["rehearsal_pair_counts"] == [[[0, 0, 1, 0, 1]] * 2] * 3 and rep["row_ids"] == list(SP.REHEARSAL_ROWS)
+    assert json.loads((work / "read.json").read_text())["outcome"] == "REHEARSAL"
+    assert "REHEARSAL (decides nothing): 6 cells x 2 pairs" in (work / "run.log").read_text()
+    with pytest.raises(L.ReaderDeclError):                           # nothing was registered under the real family
+        C.request_rows(driven.ledger, "refcal_forum72_h2h", "refcal_forum72")
+
+
+def test_the_load_step_alone_loads_all_54_files(world, capsys):  # noqa: F811
+    pin, ledger = world.tmp / "pin", world.tmp / "ledger"
+    run = Runner(ledger)
+    assert C.load_check_cli(pin, run=run) == C.EXIT_OK
+    files = sorted(e["path"] for e in (*world.doc["calibrated"], *world.doc["references"]))
+    assert run.calls[2][0][-54:] == files and len(run.calls) == 3 and run.calls[2][1]["env"]["CUDA_VISIBLE_DEVICES"] == ""
+    out = capsys.readouterr().out.splitlines()
+    assert out[0] == "LOAD-OK refcal: 54 file(s) load in the play tool at the pin 15136b61:"
+    assert [ln.strip() for ln in out[1:]] == files
+    assert C.load_check_cli(pin, run=Runner(ledger, unloadable=("x70_s7333",))) == C.EXIT_HOLD
+    out = capsys.readouterr().out
+    assert out.startswith("LOAD-HOLD refcal: ") and "x70_s7333" in out and "[ModelVersion] FATAL" in out
+    with pytest.raises(C.CrossRefused) as exc:
+        C.load_check_cli(pin, run=Runner(ledger, head="0" * 40))
+    assert exc.value.code == C.EXIT_HOLD
+    Path(files[0]).unlink()
+    with pytest.raises(C.CrossRefused) as exc:
+        C.load_check_cli(pin, run=Runner(ledger))
+    assert exc.value.code == C.EXIT_REFUSED and not ledger.exists()
+
+
+def test_the_cli_plans_reads_and_reports_refusals(planned, capsys):
+    assert C.main(["plan", "--leg", "forum72", "--work-dir", str(planned.work)]) == C.EXIT_OK
+    assert "10 cells planned" in capsys.readouterr().out
+    play(planned.ledger, planned.shas)
+    assert C.main(["venue-check", "--work-dir", str(planned.work), "--ledger-root", str(planned.ledger), "--device",
+                   "cuda"]) == C.EXIT_OK
+    assert C.main(["venue-check", "--work-dir", str(planned.work), "--ledger-root", str(planned.ledger), "--device",
+                   "cpu"]) == C.EXIT_ROWS
+    capsys.readouterr()
+    assert C.main(["read", "--work-dir", str(planned.work), "--ledger-root", str(planned.ledger)]) == C.EXIT_OK
+    out = capsys.readouterr().out
+    assert "refcal_forum72 (decides nothing): READ; 10 cell(s) read, 10000 games" in out and "grand mean" in out
+    assert C.main(["read", "--work-dir", str(planned.tmp / "empty"), "--ledger-root",
+                   str(planned.ledger)]) == C.EXIT_USAGE
+    assert "no plan in this work dir" in capsys.readouterr().err
+    assert C.main(["plan", "--leg", "p72", "--work-dir", str(planned.work)]) == C.EXIT_HOLD     # another leg's dir
+    assert C.main(["load-check", "--pin-dir", str(planned.tmp / "no_pin")]) == C.EXIT_HOLD
+    capsys.readouterr()
+    for bad in (["plan", "--leg", "home72", "--work-dir", str(planned.work)],
+                ["drive", "--leg", "pool", "--work-dir", str(planned.work), "--pin-dir", "P", "--device", "mps"],
+                ["drive", "--leg", "pool", "--work-dir", str(planned.work), "--device", "cpu"]):
+        with pytest.raises(SystemExit) as exc:
+            C.main(bad)
+        assert exc.value.code == 2

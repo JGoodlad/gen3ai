@@ -1,0 +1,869 @@
+{
+ "schema": "g1_refcal_files_v1",
+ "play_pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "panels": [
+  "forum72",
+  "heldout72_hpfix",
+  "p72"
+ ],
+ "pairs": 500,
+ "kakuna_records": {
+  "x72": "designs/research_state/measurements/x72_swap_plateau_2026-11-25/record/kakuna_read.json",
+  "x74": "designs/research_state/measurements/x74_swap_dose_2026-12-04/record/kakuna_read.json",
+  "x75": "designs/research_state/measurements/x75_b1_dose_2026-12-07/record/kakuna_read.json",
+  "x76": "designs/research_state/measurements/x76_swap_dose_2026-12-12/record/kakuna_read.json"
+ },
+ "calibrated": [
+  {
+   "id": "b200_s5101",
+   "family": "b1",
+   "lineage": "b1_s5101",
+   "seed": 5101,
+   "step": 200000105,
+   "sha256": "cb59b5311e9ddc2d8d0ce53975354bb8a3698cd019b81126b5dcf47f0e75dd65",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5101/checkpoints/checkpoint_200000105_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d200_s5101",
+     "arm": "d200"
+    }
+   }
+  },
+  {
+   "id": "b200_s5102",
+   "family": "b1",
+   "lineage": "b1_s5102",
+   "seed": 5102,
+   "step": 200000041,
+   "sha256": "654f68566e77f69cb3976be375ac522c6e3b813fa2783f5b62107a540b10c8df",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5102/checkpoints/checkpoint_200000041_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d200_s5102",
+     "arm": "d200"
+    }
+   }
+  },
+  {
+   "id": "b200_s5110",
+   "family": "b1",
+   "lineage": "b1_s5110",
+   "seed": 5110,
+   "step": 200000204,
+   "sha256": "b778c5fab9cfa4e92ca9d3eeb365f5732d52f3f4c0d4fc9a3096ff4f1f45c8eb",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5110/checkpoints/checkpoint_200000204_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d200_s5110",
+     "arm": "d200"
+    }
+   }
+  },
+  {
+   "id": "b250_s5101",
+   "family": "b1",
+   "lineage": "b1_s5101",
+   "seed": 5101,
+   "step": 250000144,
+   "sha256": "7be4f926e11efbfbae67f7b1ca5f925465da83c25c6f25bd260887ea8cdcf626",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5101/checkpoints/checkpoint_250000144_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d250_s5101",
+     "arm": "d250"
+    }
+   }
+  },
+  {
+   "id": "b250_s5102",
+   "family": "b1",
+   "lineage": "b1_s5102",
+   "seed": 5102,
+   "step": 250000029,
+   "sha256": "da803e155ec0e8b24175c802c8df621acdce042c150f716a80674727d722904a",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5102/checkpoints/checkpoint_250000029_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d250_s5102",
+     "arm": "d250"
+    }
+   }
+  },
+  {
+   "id": "b250_s5110",
+   "family": "b1",
+   "lineage": "b1_s5110",
+   "seed": 5110,
+   "step": 250000178,
+   "sha256": "a7c4811e366d3be1224fcee878d4bad8dfc9fba039156ced1426e4491626c9c2",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5110/checkpoints/checkpoint_250000178_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d250_s5110",
+     "arm": "d250"
+    }
+   }
+  },
+  {
+   "id": "b300_s5101",
+   "family": "b1",
+   "lineage": "b1_s5101",
+   "seed": 5101,
+   "step": 300000050,
+   "sha256": "506002871bf86263ee666e7811d515d5cdeaf09189cd7826b7bb4710a0616167",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5101/checkpoints/checkpoint_300000050_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d300_s5101",
+     "arm": "d300"
+    }
+   }
+  },
+  {
+   "id": "b300_s5102",
+   "family": "b1",
+   "lineage": "b1_s5102",
+   "seed": 5102,
+   "step": 300000143,
+   "sha256": "4ca42918d430cd86b32eda93711b1b15b78cec6b27f2a090494c6bdcc119acf7",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5102/checkpoints/checkpoint_300000143_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d300_s5102",
+     "arm": "d300"
+    }
+   }
+  },
+  {
+   "id": "b300_s5110",
+   "family": "b1",
+   "lineage": "b1_s5110",
+   "seed": 5110,
+   "step": 300000162,
+   "sha256": "33ce95dfc70dabe7d759beeccd3b5ade768004f9faf38a9c86d3aaf35df27a0d",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5110/checkpoints/checkpoint_300000162_steps.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x75": {
+     "key": "d300_s5110",
+     "arm": "d300"
+    }
+   }
+  },
+  {
+   "id": "b350_s5101",
+   "family": "b1",
+   "lineage": "b1_s5101",
+   "seed": 5101,
+   "step": 350084527,
+   "sha256": "d16f482396ec7638dd052cdad5ed2a79f6240ce000c8c0dc8c270b0ab79178ec",
+   "path": "/home/goodlad/gen3ai_archive/x75_b1_dose/finals/L350/rb_x75_b1c_s5101/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x75_b1_dose/finals/L350/rb_x75_b1c_s5101/finals.json",
+   "kakuna": {
+    "x75": {
+     "key": "d350_s5101",
+     "arm": "d350"
+    }
+   }
+  },
+  {
+   "id": "b350_s5102",
+   "family": "b1",
+   "lineage": "b1_s5102",
+   "seed": 5102,
+   "step": 350082194,
+   "sha256": "31122e266e80baec96c13e9d1ff8e4f23f75f11f0bbdcc07f2aa708bd686706b",
+   "path": "/home/goodlad/gen3ai_archive/x75_b1_dose/finals/L350/rb_x75_b1c_s5102/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x75_b1_dose/finals/L350/rb_x75_b1c_s5102/finals.json",
+   "kakuna": {
+    "x75": {
+     "key": "d350_s5102",
+     "arm": "d350"
+    }
+   }
+  },
+  {
+   "id": "b350_s5110",
+   "family": "b1",
+   "lineage": "b1_s5110",
+   "seed": 5110,
+   "step": 350087262,
+   "sha256": "f9db2de04f0b468c7458fc4328951aee3673f2d8fd9e9d52f51baac13ede5f29",
+   "path": "/home/goodlad/gen3ai_archive/x75_b1_dose/finals/L350/rb_x75_b1c_s5110/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x75_b1_dose/finals/L350/rb_x75_b1c_s5110/finals.json",
+   "kakuna": {
+    "x75": {
+     "key": "d350_s5110",
+     "arm": "d350"
+    }
+   }
+  },
+  {
+   "id": "c0_s3501",
+   "family": "c0",
+   "lineage": "c0_s3501",
+   "seed": 3501,
+   "step": 300061940,
+   "sha256": "09a6a2df48509a59fd9aefe6d20d9722aad6717f1730c6dfd75274446b283303",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3501/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "c0_s3501",
+     "arm": "c0"
+    }
+   }
+  },
+  {
+   "id": "c0_s3502",
+   "family": "c0",
+   "lineage": "c0_s3502",
+   "seed": 3502,
+   "step": 300061805,
+   "sha256": "7e9a9890e2b397de6d8b87588c597d7f53e39b84efd3d1080305f77dbf22feec",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3502/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "c0_s3502",
+     "arm": "c0"
+    }
+   }
+  },
+  {
+   "id": "c0_s3503",
+   "family": "c0",
+   "lineage": "c0_s3503",
+   "seed": 3503,
+   "step": 300061491,
+   "sha256": "99096be8eccfc1cef4268ab4d6de15063a386cda475e72340212fdbf3a1b7e26",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3503/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "c0_s3503",
+     "arm": "c0"
+    }
+   }
+  },
+  {
+   "id": "c0_s3504",
+   "family": "c0",
+   "lineage": "c0_s3504",
+   "seed": 3504,
+   "step": 300062191,
+   "sha256": "26835480f06840020880b3dd0e4de0558d9677ff1529360b99994dcf1dfa5fae",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3504/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "c0_s3504",
+     "arm": "c0"
+    }
+   }
+  },
+  {
+   "id": "c0_s3505",
+   "family": "c0",
+   "lineage": "c0_s3505",
+   "seed": 3505,
+   "step": 300062098,
+   "sha256": "bb10cd96b4c5f7e79fcc8256884685053c2ac3c142f6a14c996f809e0b2626a0",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3505/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "c0_s3505",
+     "arm": "c0"
+    }
+   }
+  },
+  {
+   "id": "c0_s3506",
+   "family": "c0",
+   "lineage": "c0_s3506",
+   "seed": 3506,
+   "step": 300061133,
+   "sha256": "21409eee22839b3c6040c43b7b58d7886c49569d6dd288353beb36ec7976b560",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3506/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "c0_s3506",
+     "arm": "c0"
+    }
+   }
+  },
+  {
+   "id": "c0_s3507",
+   "family": "c0",
+   "lineage": "c0_s3507",
+   "seed": 3507,
+   "step": 300061396,
+   "sha256": "455f73c8d2bd570bf3eca176e3e3953a9b9ac5c059ec35a9a40169a4da1687af",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3507/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "c0_s3507",
+     "arm": "c0"
+    }
+   }
+  },
+  {
+   "id": "c0_s3508",
+   "family": "c0",
+   "lineage": "c0_s3508",
+   "seed": 3508,
+   "step": 300061502,
+   "sha256": "8db0a96e55b751fdfac18bc7fe2cbabf5dd5ce7eddd7560f04bea3fa41fb262e",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3508/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "c0_s3508",
+     "arm": "c0"
+    }
+   }
+  },
+  {
+   "id": "s300_s7321",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7321,
+   "step": 300061272,
+   "sha256": "c068bb1a0df29afe3ebdaba4e15452c42df76020f02e1d48871ba68216100cb7",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_ce3dswap_s7321/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "s0_s7321",
+     "arm": "s0"
+    },
+    "x74": {
+     "key": "d0_s7321",
+     "arm": "d0"
+    }
+   }
+  },
+  {
+   "id": "s300_s7322",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7322,
+   "step": 300060944,
+   "sha256": "f1306f8dc3c62a4660db1fccc1e2ab9c96a08bc7895304160cb989329fc8aaff",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_ce3dswap_s7322/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "s0_s7322",
+     "arm": "s0"
+    },
+    "x74": {
+     "key": "d0_s7322",
+     "arm": "d0"
+    }
+   }
+  },
+  {
+   "id": "s300_s7323",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7323,
+   "step": 300061282,
+   "sha256": "7eee05c7cc06502284f8373001d47975c0f2c2cd0430e224a2b590ecf7c647dd",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_ce3dswap_s7323/final_model.zip",
+   "finals_json": null,
+   "kakuna": {
+    "x72": {
+     "key": "s0_s7323",
+     "arm": "s0"
+    },
+    "x74": {
+     "key": "d0_s7323",
+     "arm": "d0"
+    }
+   }
+  },
+  {
+   "id": "s320_s7341",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7341,
+   "step": 320024346,
+   "sha256": "a0aca7e11da9f6bdd24075bb25a401a3a7ef409f42bccbcac7e27e4bec8fa2ac",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7341/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7341/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d1_s7341",
+     "arm": "d1"
+    }
+   }
+  },
+  {
+   "id": "s320_s7342",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7342,
+   "step": 320024376,
+   "sha256": "d5d7e3f965120659821dfcead6e8d2fcaf33944a64f09b4bc384aff6ac5644c4",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7342/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7342/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d1_s7342",
+     "arm": "d1"
+    }
+   }
+  },
+  {
+   "id": "s320_s7343",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7343,
+   "step": 320024122,
+   "sha256": "c8c2040294448debe43a659279c86f998badfa2c599db710d8505542c5a4657f",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7343/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r1/rb_x72_swapplat_s7343/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d1_s7343",
+     "arm": "d1"
+    }
+   }
+  },
+  {
+   "id": "s340_s7341",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7341,
+   "step": 340086785,
+   "sha256": "c456f6e1b4bf37a62b601e24dea354f01a058fc55b025b891603761ec9c7cc8c",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7341/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7341/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d2_s7341",
+     "arm": "d2"
+    }
+   }
+  },
+  {
+   "id": "s340_s7342",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7342,
+   "step": 340086055,
+   "sha256": "4c9f48a8c35220b1adf90a57819b287ab79e924022aca0af43f600bda1abc74e",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7342/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7342/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d2_s7342",
+     "arm": "d2"
+    }
+   }
+  },
+  {
+   "id": "s340_s7343",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7343,
+   "step": 340086210,
+   "sha256": "e8d05f31cc36f4605260b42b1bbd067a7f54cc81d4e6e0a8ce6f40cdf72ca63e",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7343/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r2/rb_x72_swapplat_s7343/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d2_s7343",
+     "arm": "d2"
+    }
+   }
+  },
+  {
+   "id": "s360_s7341",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7341,
+   "step": 360050851,
+   "sha256": "49499913ce3d14e21e910d0cbb2384bb255a6c950f8c32f65b03faeacfda625a",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7341/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7341/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d3_s7341",
+     "arm": "d3"
+    }
+   }
+  },
+  {
+   "id": "s360_s7342",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7342,
+   "step": 360048834,
+   "sha256": "279ed74847a3b82db9d8e04f7736a49b203d550473d13324e218fe93b2f587cd",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7342/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7342/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d3_s7342",
+     "arm": "d3"
+    }
+   }
+  },
+  {
+   "id": "s360_s7343",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7343,
+   "step": 360049203,
+   "sha256": "fb8392703615b307026cb6e543018d5d8b286ed1adeb22f0980c5547003de9cf",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7343/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r3/rb_x72_swapplat_s7343/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "d3_s7343",
+     "arm": "d3"
+    }
+   }
+  },
+  {
+   "id": "s380_s7341",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7341,
+   "step": 380014439,
+   "sha256": "8512d06afed234f62f8fd5817fcbb67c4a3ce1743e607d38b5b2a20563e9ce8f",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7341/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7341/finals.json",
+   "kakuna": {
+    "x72": {
+     "key": "plat_s7341",
+     "arm": "plat"
+    },
+    "x74": {
+     "key": "d4_s7341",
+     "arm": "d4"
+    },
+    "x75": {
+     "key": "nom_s7341",
+     "arm": "nom"
+    }
+   }
+  },
+  {
+   "id": "s380_s7342",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7342,
+   "step": 380011239,
+   "sha256": "27ab1eeaf830359061d4875a791fe8bb4f1a0653fce6446600afcfc96ac7bff0",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7342/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7342/finals.json",
+   "kakuna": {
+    "x72": {
+     "key": "plat_s7342",
+     "arm": "plat"
+    },
+    "x74": {
+     "key": "d4_s7342",
+     "arm": "d4"
+    },
+    "x75": {
+     "key": "nom_s7342",
+     "arm": "nom"
+    }
+   }
+  },
+  {
+   "id": "s380_s7343",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7343,
+   "step": 380012738,
+   "sha256": "2cee2edb8a7d21a4b13fcfd74442c060646fc12b5ef0504070a4155c809feaf4",
+   "path": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7343/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x72_swap_plateau/finals/r4/rb_x72_swapplat_s7343/finals.json",
+   "kakuna": {
+    "x72": {
+     "key": "plat_s7343",
+     "arm": "plat"
+    },
+    "x74": {
+     "key": "d4_s7343",
+     "arm": "d4"
+    },
+    "x75": {
+     "key": "nom_s7343",
+     "arm": "nom"
+    }
+   }
+  },
+  {
+   "id": "s440_s7371",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7371,
+   "step": 440026906,
+   "sha256": "d28c5eb7ed068e9257bc9c4e3079a2de2cbc02fe7794014f05cf764369fced7e",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r3/rb_x74_swapdose_s7371/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r3/rb_x74_swapdose_s7371/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "lo1_s7371",
+     "arm": "lo1"
+    }
+   }
+  },
+  {
+   "id": "s440_s7372",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7372,
+   "step": 440000901,
+   "sha256": "62f4a72f7d53ccf6d4fe9a04d52f19f8c2e557c49c885fa55f0d55dd33a7941e",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r3/rb_x74_swapdose_s7372/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r3/rb_x74_swapdose_s7372/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "lo1_s7372",
+     "arm": "lo1"
+    }
+   }
+  },
+  {
+   "id": "s440_s7373",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7373,
+   "step": 440001276,
+   "sha256": "cfb32dc088ae16c1bb8e6bfd1c47b0c4bd9d69231307a558ede5aba29e02d123",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r3/rb_x74_swapdose_s7373/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r3/rb_x74_swapdose_s7373/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "lo1_s7373",
+     "arm": "lo1"
+    }
+   }
+  },
+  {
+   "id": "s460_s7371",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7371,
+   "step": 460088622,
+   "sha256": "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "end_s7371",
+     "arm": "end"
+    },
+    "x76": {
+     "key": "lo2_s7371",
+     "arm": "lo2"
+    }
+   }
+  },
+  {
+   "id": "s460_s7372",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7372,
+   "step": 460062308,
+   "sha256": "f9ca2dd0cb37d55b70d23c4c361dff36106e30b813794d76d64a126d13742a9c",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "end_s7372",
+     "arm": "end"
+    },
+    "x76": {
+     "key": "lo2_s7372",
+     "arm": "lo2"
+    }
+   }
+  },
+  {
+   "id": "s460_s7373",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7373,
+   "step": 460062946,
+   "sha256": "e1f7ba5c61a133ea235966d97266abeb8a6b624ef867f48158a7d3c78e77735c",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/finals.json",
+   "kakuna": {
+    "x74": {
+     "key": "end_s7373",
+     "arm": "end"
+    },
+    "x76": {
+     "key": "lo2_s7373",
+     "arm": "lo2"
+    }
+   }
+  },
+  {
+   "id": "s600_s7381",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7381,
+   "step": 600028623,
+   "sha256": "5ade52028f19acc7e7f9a53580edcf577fdb586aafaafcfd23c4d1c09fa2b3de",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7381/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7381/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "prev_s7381",
+     "arm": "hi1"
+    }
+   }
+  },
+  {
+   "id": "s600_s7382",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7382,
+   "step": 600000312,
+   "sha256": "59e5d78473f2939edde4ea2962b98b7af04819e42abd38fcd8976293bf5c3cca",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7382/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7382/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "prev_s7382",
+     "arm": "hi1"
+    }
+   }
+  },
+  {
+   "id": "s600_s7383",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7383,
+   "step": 600000916,
+   "sha256": "83738be794ad4157b3f81bf8d7133bd11cea36d8e9727a3259241f8c99727423",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7383/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r7/rb_x76_swapdose_s7383/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "prev_s7383",
+     "arm": "hi1"
+    }
+   }
+  },
+  {
+   "id": "s620_s7381",
+   "family": "swap",
+   "lineage": "swap1",
+   "seed": 7381,
+   "step": 620089588,
+   "sha256": "4b4d724b3468d7e6c0b5f38a68edab7f3be5163579c9d93841918a6d247026e2",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7381/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7381/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "end_s7381",
+     "arm": "hi2"
+    }
+   }
+  },
+  {
+   "id": "s620_s7382",
+   "family": "swap",
+   "lineage": "swap2",
+   "seed": 7382,
+   "step": 620061733,
+   "sha256": "606011f5af386b60251e1c98ce3243456885ecedc3ef6aafcebfa6ee871aef61",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7382/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7382/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "end_s7382",
+     "arm": "hi2"
+    }
+   }
+  },
+  {
+   "id": "s620_s7383",
+   "family": "swap",
+   "lineage": "swap3",
+   "seed": 7383,
+   "step": 620062342,
+   "sha256": "8b27c5ba2a9aa46539e48d526d389263e4694ed686196612bbc95c48eba57261",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7383/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r8/rb_x76_swapdose_s7383/finals.json",
+   "kakuna": {
+    "x76": {
+     "key": "end_s7383",
+     "arm": "hi2"
+    }
+   }
+  }
+ ],
+ "references": [
+  {
+   "id": "x67_s6701",
+   "run": "rb_x35_x67ent_s6701",
+   "sha256": "94f173f943d4a930ea5a523f6874d6cec7cb90d88c7646b923c7829c2d79f128",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6701/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][0]"
+  },
+  {
+   "id": "x67_s6702",
+   "run": "rb_x35_x67ent_s6702",
+   "sha256": "0b6bd3ffb3f6fe0198887466c432bba3480bb06b3129711581cf3d5aed257a4d",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6702/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][1]"
+  },
+  {
+   "id": "x67_s6703",
+   "run": "rb_x35_x67ent_s6703",
+   "sha256": "510182547f4e530a9f78d5201ffc7b623e5063776c423159e94b892895cdbbb3",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6703/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][2]"
+  },
+  {
+   "id": "x70_s7331",
+   "run": "rb_x35_x70ent0_s7331",
+   "sha256": "60b3a78a056c4ec4636d3b3158d1028abc65227f929280af771a4acaac9b9407",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7331/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][0]"
+  },
+  {
+   "id": "x70_s7332",
+   "run": "rb_x35_x70ent0_s7332",
+   "sha256": "55834bdbe14635ab8232da64e20022004ede8e6dc7540d91f199d32dd649d0b7",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7332/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][1]"
+  },
+  {
+   "id": "x70_s7333",
+   "run": "rb_x35_x70ent0_s7333",
+   "sha256": "701d371fb318d30771bd9ddcfe34049671c5a75c5cc40d6fdee4e66d2a948d34",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7333/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][2]"
+  },
+  {
+   "id": "x70_s7334",
+   "run": "rb_x35_x70ent0_s7334",
+   "sha256": "5bd2fe6d37c0d31da3701e19447c26b46499fe15c3efe5f405243529d279d844",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7334/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][3]"
+  }
+ ]
+}

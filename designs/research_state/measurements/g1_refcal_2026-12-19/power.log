@@ -1,0 +1,27 @@
+REF-CAL power: 2000 simulated data sets a scenario, 2000 bootstrap draws each, seed 20261219; 500 pairs a cell: in-house noise 0.322 pp a file; Kakuna noise = the banked reads' own team bootstrap
+  perfect proxy, beta 0.5                                        TRACKS 0.968  UNRESOLVED 0.007  DOES-NOT-TRACK 0.025
+  perfect proxy, beta 1.0                                        TRACKS 0.972  UNRESOLVED 0.006  DOES-NOT-TRACK 0.021
+  perfect proxy, beta 0.25                                       TRACKS 0.974  UNRESOLVED 0.004  DOES-NOT-TRACK 0.022
+  perfect proxy, beta 2.0 (the in-house scale compressed)        TRACKS 0.962  UNRESOLVED 0.014  DOES-NOT-TRACK 0.024
+  perfect proxy, beta 4.0                                        TRACKS 0.740  UNRESOLVED 0.220  DOES-NOT-TRACK 0.041
+  perfect proxy, beta 0.5, late +0.34 pp per 80M                 TRACKS 0.978  UNRESOLVED 0.003  DOES-NOT-TRACK 0.019
+  proxy + treadmill 1 pp per 40M                                 TRACKS 0.448  UNRESOLVED 0.036  DOES-NOT-TRACK 0.516
+  proxy + treadmill 2 pp per 40M                                 TRACKS 0.130  UNRESOLVED 0.094  DOES-NOT-TRACK 0.776
+  proxy + treadmill 4 pp per 40M (the predecessor cross's size)  TRACKS 0.020  UNRESOLVED 0.091  DOES-NOT-TRACK 0.889
+  pure treadmill 2 pp per 40M, no skill                          TRACKS 0.091  UNRESOLVED 0.146  DOES-NOT-TRACK 0.763
+  unrelated to Kakuna (family offsets only)                      TRACKS 0.054  UNRESOLVED 0.553  DOES-NOT-TRACK 0.392
+  perfect on the swap line, B1 treadmill 2 pp per 50M            TRACKS 0.000  UNRESOLVED 0.155  DOES-NOT-TRACK 0.845
+
+REF-CAL power: 2000 simulated data sets a scenario, 2000 bootstrap draws each, seed 20261219; 250 pairs a cell: in-house noise 0.455 pp a file; Kakuna noise = the banked reads' own team bootstrap
+  perfect proxy, beta 0.5                                        TRACKS 0.968  UNRESOLVED 0.007  DOES-NOT-TRACK 0.025
+  perfect proxy, beta 1.0                                        TRACKS 0.969  UNRESOLVED 0.006  DOES-NOT-TRACK 0.025
+  perfect proxy, beta 0.25                                       TRACKS 0.973  UNRESOLVED 0.004  DOES-NOT-TRACK 0.023
+  perfect proxy, beta 2.0 (the in-house scale compressed)        TRACKS 0.914  UNRESOLVED 0.058  DOES-NOT-TRACK 0.029
+  perfect proxy, beta 4.0                                        TRACKS 0.453  UNRESOLVED 0.496  DOES-NOT-TRACK 0.051
+  perfect proxy, beta 0.5, late +0.34 pp per 80M                 TRACKS 0.977  UNRESOLVED 0.004  DOES-NOT-TRACK 0.019
+  proxy + treadmill 1 pp per 40M                                 TRACKS 0.468  UNRESOLVED 0.040  DOES-NOT-TRACK 0.492
+  proxy + treadmill 2 pp per 40M                                 TRACKS 0.136  UNRESOLVED 0.097  DOES-NOT-TRACK 0.767
+  proxy + treadmill 4 pp per 40M (the predecessor cross's size)  TRACKS 0.021  UNRESOLVED 0.094  DOES-NOT-TRACK 0.884
+  pure treadmill 2 pp per 40M, no skill                          TRACKS 0.099  UNRESOLVED 0.162  DOES-NOT-TRACK 0.740
+  unrelated to Kakuna (family offsets only)                      TRACKS 0.052  UNRESOLVED 0.613  DOES-NOT-TRACK 0.335
+  perfect on the swap line, B1 treadmill 2 pp per 50M            TRACKS 0.000  UNRESOLVED 0.195  DOES-NOT-TRACK 0.805

@@ -36129,3 +36129,64 @@ unplayed). Entered 2026-12-19.
 View: `STATUS.md` (§1 goal 2b, §2, §3), `EXPERIMENT_BACKLOG.md` (§1).
 
 Tag: **CORRECTION · Z1 / Z2 and Z3 registered, planned, NOT STARTED · they wait for the X14 pilot's last run (its "no read game while a run is live", ruled to cover every read game) · the registration entries' "plays beside the pilot" and the views' "PLAYING" were wrong · for the pilot's record: 14 smoke units, 280 games, one at a time, 01:40:27 to 02:15:46 PST beside `rb_x14p_off_s1401`, at nice 19 on the agent cores; one more unit cancelled in the queue · no term of either registration moves**
+### 2026-12-19 · REGISTRATION · **G1 REF-CAL, the two-tier plateau test on the swap line's last dose and the calibration of a fixed-reference in-house cross on unfamiliar teams against the banked Kakuna reads (full tier; blind: before any game of either step): 47 files with a banked Kakuna rate on U against seven frozen reference files (X67's three finals and X70's four), both sides on `forum72`, `heldout72_hpfix` and `p72`, 329 cells × 500 mirrored pairs a panel at the read pin `15136b61`; class `TRACKS` / `DOES-NOT-TRACK` / `UNRESOLVED` by a frozen rule; `TRACKS` alone opens the gate of a fork lever read in-house first**
+
+**Registration:** [`measurements/g1_refcal_2026-12-19/PREREG.md`](measurements/g1_refcal_2026-12-19/PREREG.md),
+with `files.json` (every sha256, built by `make_files.py` from the four committed Kakuna records and re-hashed on
+disk), the frozen rule `refcal_rule.py`, `selfcheck.log`, `power.log`, `kakuna_side.log` and
+`load_check_15136b61.log`. It registers the first item (G1) of the research-programme review of 2026-12-19
+(`reviews/next_card_2026-12-19.md`, `7610d92c9`). It launches nothing: the GPU part is the orchestrator's GO.
+
+**Why.** X75 and X76 read flat against Kakuna on unfamiliar teams (+0.04 pp per 100M [−1.11, +1.18]; +0.34 pp per
+80M [−0.27, +0.94]) while every in-house look read `GAIN`. The look was a predecessor cross (a lineage's newest
+files against its own files of 20M to 40M earlier) on pool teams. Two things were never measured: the two-tier
+plateau test of record on these lineages, and any swap file in-house on unfamiliar teams.
+
+**Step (a), Tier 2 as built.** `python -m main.plateau tick`, then `python -m main.cycle_monitor tick`, on the
+three lineages' own 10M checkpoints in X74's and X76's run dirs (390M to 620M, 24 nodes each, so that every check
+from 550M has its 16-back edge; not the calibrated finals), every bar the tool's own. The outside panel
+`outside_v2` is played only for a lineage whose status reads `PLATEAU_BUT_PANEL`, the one case in which it can
+change the signature. Reported per lineage: the signature at 620M and every check's two tiers. `LINE` is the
+signature two of the three lineages share. `LINE = TRANSITIVE_IMPROVEMENT` leaves the review's G2 without a case;
+any other `LINE` lets G2 be registered.
+
+**Step (b), the calibration.** K is a file's banked Kakuna rate on U in a read (59 file-reads of 47 files: C0's
+eight, the swap line's 27 from 300M to 620M, BOUNDARY-1's control lineages' 12 from 200M to 350M); H is its mean
+score over 21 in-house cells. Deciding quantities, each with a bootstrap interval (10,000 draws; Kakuna teams
+resampled within read and panel, in-house pairs redrawn; the 47 files fixed):
+
+- `b_S`, the slope of K on H over the 39 swap file-reads, centred within their read; `b_pre`, the same without
+  X76's; each swap lineage's own slope (its point);
+- `c1`, `c2`: the in-house contrasts of X72's `plat_U` (380M swap minus C0) and X74's `dose_U` (460M minus 300M),
+  both `POSITIVE` on Kakuna;
+- `p3`, `p4`: the Kakuna dose effect the cross PREDICTS (slope × in-house contrast) for X76's `late_U` and X75's
+  `trend_L1`, both `DOSE-BELOW-BAR` on Kakuna; `d3`, `d4`: the banked Kakuna effect minus the prediction.
+
+`TRACKS` iff the 90 % lower ends of `b_S`, `b_pre`, `c1` and `c2` are above 0, the 90 % upper ends of `p3` and
+`p4` are under the bars X76 and X75 registered (1.25 pp per 80M, 1.2 pp per 100M), all three lineage slopes are
+positive, and nothing is contradicted. `DOES-NOT-TRACK` iff a contradiction at 99 % (a negative slope or
+contrast, or `d3` or `d4` excluding 0). `UNRESOLVED` otherwise, and it gates as `DOES-NOT-TRACK`.
+
+**Power** (`power.log`, 2,000 simulated data sets a scenario): a perfect proxy reads `TRACKS` 0.96 to 0.98 for a
+true slope from 0.25 to 2 and `DOES-NOT-TRACK` 0.02; skill plus an in-house-only gain of 4 pp per 40M (the
+predecessor cross's size) reads `TRACKS` 0.02; a cross unrelated to Kakuna within a family 0.05; skill plus 1 pp
+per 40M 0.45 (its converted prediction stays under the bars).
+
+**Price.** Step (b): ≈ 5.1–6.2 GPU-h for the three U legs and ≈ 1.7–2.1 for a pool leg REPORTED beside (droppable).
+Step (a): ≈ 4–9 GPU-h, its rate on the card UNVERIFIED, hard stop 9. About 11–17 GPU-h in all, against the
+review's ≈ 5–8: three panels are three sets of cells, and Tier 2 is 0.55 to 1.2 million games.
+
+**FINDINGS at the registration.** (1) The play pin is `15136b61`, not the swap line's `333a73dd`: it is the only
+pin shown to load all 54 files (BOUNDARY-1's are a later config version) and the one that produced every banked
+Kakuna rate; the load step passed on all 54. (2) Step (a) plays the run dirs' periodic nodes, whose sha256 are not
+the calibrated finals'. (3) The registered-panel path and the cycle monitor have never run on a GPU. (4) The
+references are P\*'s family and BOUNDARY-1 is not, so a between-family difference carries a relatedness term; the
+deciding slope is inside the swap family. (5) `TRACKS` would be an in-sample fit on three lineages; G2's and G3's
+own two-meter reads are its out-of-sample test. (6) Tier 2 on BOUNDARY-1's lineages is not registered. (7) The
+cross tool (`python -m main.refcal.cross`) is unit-tested and its load step ran, but it has not run end to end: its
+CPU rehearsal is the first step after the GO. (8) Two CPU rehearsals of the monitor's tool path (one check of
+X72's nodes, 1,000 games; a stopped attempt on X74's) overlapped the live X14 pilot run `rb_x14p_off_s1401` between
+about 01:55 and 02:22 PST, against its screen's "no read game while a run is live"; reported to the orchestrator.
+Every game of either step now waits for the GO after the pilot's runs end.
+
+Tag: **REGISTRATION · G1 REF-CAL · full tier, blind · step (a) Tier 2 on the three swap lineages' 10M nodes, 390M–620M · step (b) 47 files × 7 fixed references × three U panels × 500 pairs at `15136b61`, a pool leg beside · `TRACKS` / `DOES-NOT-TRACK` / `UNRESOLVED` by `refcal_rule.py` · only `TRACKS` opens an in-house gate before a Kakuna read · ≈ 11–17 GPU-h, U legs alone ≈ 5–6 · nothing launched**
