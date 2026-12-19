@@ -1,0 +1,23 @@
+rb_x14p_off_s1401: other agents' CPU read games on the agent cores during the run (against SCREEN §3), read 2026-12-19 02:32
+from the run's own TensorBoard rows (medians per window; cycles whose update took > 50 s, the checkpoint / eval cycles, dropped).
+Reported by the orchestrator: "zreads" ~280 Kakuna smoke games 01:40-02:17 (a 12 GiB slot); "refcal" cycle-monitor rehearsals
+01:55-02:05 and 02:13-02:22 (a 24 GiB slot), load checks 01:25-01:30 and 02:05-02:13.
+
+window                                   n  cycle s  wall fps  collect s  update s  core ms/host step  gpu wait ms/host step  host steps
+A clean 01:37-01:40 (bots only)          2   52.5     1868      10.37      42.09     10.28              8.65                   383
+B zreads only 01:40-01:55               15   52.8     1858      10.50      42.19     11.62              8.80                   384
+C zreads + refcal 01:55-02:05            9   52.9     1856      10.76      42.10     12.19              9.14                   384
+D zreads + load checks 02:05-02:13       9   53.2     1839      10.91      42.15     12.01              9.04                   384
+E refcal (+ zreads to 02:17) 02:14-02:22 8   61.8     1595      19.43      42.10     13.22              25.84                  418
+F after 02:22:30 (self-play on)          8   60.0     1634      17.60      42.04     10.09              25.88                  418
+  (F's cycles from 02:27 on: collect 17.4-17.6 s, core 9.84-10.11 ms; 02:22-02:27: collect 18.1-18.4 s, core 10.6-11.5 ms)
+
+The step from D to E (collect 10.9 -> 19.4 s, gpu wait 9 -> 25.8 ms) is self-play starting at the 4M eval, not contention:
+gpu wait stays 25.9 ms in F. The contention is the Rust core's CPU time per host step: 10.0-10.3 ms clean, 11.6-13.2 ms
+while the reads played (+13 % to +31 %). The update (GPU) is unchanged at 42.1 s in every window.
+Wall added to the run, upper estimate from the per-host-step CPU deltas (core + post + submit + flush + write):
+B 0.65 s x 16 cycles, C 0.9 s x 11, D 0.8 s x 9, E 1.9 s x 8 (observed collect delta), 02:22-02:27 0.8 s x 5  =  about 46 s;
+from the observed collect medians alone about 30 s. Against an OFF wall of about 9,400 s: 0.3 % to 0.5 %.
+Effect on the screen: W* (the mean of the two OFF walls) is longer by 15 to 23 s, which favours ON; ON plays about 40,000
+steps in that time, against a 500,000-step checkpoint grid. The read reports whether the ON picks change at W* - 46 s.
+No row of the run is changed by wall time (the collector is deterministic).

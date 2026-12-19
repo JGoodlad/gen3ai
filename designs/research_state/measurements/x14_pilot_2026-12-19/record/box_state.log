@@ -1,0 +1,204 @@
+== before off_s1401 2026-12-19 01:16:29
+ 01:16:29 up 7 days,  8:57,  3 users,  load average: 0.47, 0.61, 0.70
+gen3ai-heavy.slice: active · current 7050362880 · cap 68719476736
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 0.0 GiB
+  slot 0: free
+  slot 1: free
+  slot 2: free
+  slot 3: free
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 44
+    PID  NI PSR %CPU   RSS COMMAND
+ 256764  10   1 23.6 819720 python3
+   9358   0   4  0.7 573000 claude
+   7539   0   2  0.5 56304 cloudflared
+ 361031   0   1  0.1 20044 python3
+   7393   0   3  0.1 382968 server
+   7015  15   6  0.1 26484 python3
+   9654   0   0  0.0 235628 claude
+    122   0   1  0.0     0 kcompactd0
+   6974   0   1  0.0 15356 systemd
+     15   0  12  0.0     0 rcu_preempt
+   7011   0  14  0.0 79560 tensorboard
+/dev/nvme0n1p6 1003G  899G   54G  95% /
+== after off_s1401 2026-12-19 04:08:51
+ 04:08:51 up 7 days, 11:50,  3 users,  load average: 1.85, 2.61, 2.45
+gen3ai-heavy.slice: active · current 5520568320 · cap 68719476736
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 0.0 GiB
+  slot 0: free
+  slot 1: free
+  slot 2: free
+  slot 3: free
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 62
+    PID  NI PSR %CPU   RSS COMMAND
+ 487947  10   3 18.1 855892 python3
+   9358   0   7  0.7 480848 claude
+   7539   0  10  0.5 48756 cloudflared
+   7393   0   3  0.1 380640 server
+   7015  15  12  0.1 26472 python3
+   9654   0   5  0.0 236332 claude
+ 361031   0   3  0.0 20260 python3
+    122   0   5  0.0     0 kcompactd0
+   6974   0   1  0.0 15356 systemd
+     15   0   0  0.0     0 rcu_preempt
+   7011   0   1  0.0 70672 tensorboard
+/dev/nvme0n1p6 1003G  903G   50G  95% /
+== before on_s1401 2026-12-19 04:08:58
+ 04:08:58 up 7 days, 11:50,  3 users,  load average: 1.80, 2.58, 2.44
+gen3ai-heavy.slice: active · current 5520515072 · cap 68719476736
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 0.0 GiB
+  slot 0: free
+  slot 1: free
+  slot 2: free
+  slot 3: free
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 56
+    PID  NI PSR %CPU   RSS COMMAND
+ 487947  10   3 18.1 855892 python3
+   9358   0   0  0.7 480456 claude
+   7539   0  10  0.5 48756 cloudflared
+   7393   0   3  0.1 380640 server
+   7015  15   5  0.1 26472 python3
+   9654   0   5  0.0 236328 claude
+ 361031   0   4  0.0 20260 python3
+    122   0   5  0.0     0 kcompactd0
+   6974   0   1  0.0 15356 systemd
+     15   0   0  0.0     0 rcu_preempt
+   7011   0   1  0.0 70672 tensorboard
+/dev/nvme0n1p6 1003G  903G   50G  95% /
+== after on_s1401 2026-12-19 07:03:18
+ 07:03:18 up 7 days, 14:44,  3 users,  load average: 2.33, 2.93, 3.42
+gen3ai-heavy.slice: active · current 8546914304 · cap 68719476736
+  gen3ai-capped-main.launcher-507822.scope: active/success current 3701882880 peak 16926625792 cap 42949672960
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 40.0 GiB (40.0 of it by capped jobs holding no slot)
+  slot 0: free
+  slot 1: free
+  slot 2: free
+  slot 3: free
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 62
+    PID  NI PSR %CPU   RSS COMMAND
+ 546119  10   4  112 979068 python3
+ 487947  10   5 25.6 2173160 python3
+ 546164  10   0  4.0 32984 rust_env_proc
+   9358   0  13  0.7 463720 claude
+   7539   0   3  0.5 48784 cloudflared
+   7393   0   3  0.1 380640 server
+   7015  15   5  0.1 26472 python3
+   9654   0   2  0.0 232980 claude
+ 361031   0   2  0.0 20208 python3
+    122   0   0  0.0     0 kcompactd0
+   6974   0   2  0.0 15396 systemd
+/dev/nvme0n1p6 1003G  905G   48G  96% /
+== before on_s1402 2026-12-19 07:03:26
+ 07:03:26 up 7 days, 14:44,  3 users,  load average: 2.35, 2.91, 3.41
+gen3ai-heavy.slice: active · current 7801851904 · cap 68719476736
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 0.0 GiB
+  slot 0: free
+  slot 1: free
+  slot 2: free
+  slot 3: free
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 55
+    PID  NI PSR %CPU   RSS COMMAND
+ 487947  10   2 25.6 2173160 python3
+   9358   0  15  0.7 463736 claude
+   7539   0   3  0.5 48784 cloudflared
+   7393   0   3  0.1 380640 server
+   7015  15   6  0.1 26472 python3
+   9654   0   0  0.0 232972 claude
+ 361031   0   1  0.0 20208 python3
+    122   0   0  0.0     0 kcompactd0
+   6974   0   2  0.0 15396 systemd
+     15   0   5  0.0     0 rcu_preempt
+   7011   0  13  0.0 70672 tensorboard
+/dev/nvme0n1p6 1003G  905G   48G  96% /
+== after on_s1402 2026-12-19 09:55:23
+ 09:55:23 up 7 days, 17:36,  3 users,  load average: 2.87, 2.99, 3.22
+gen3ai-heavy.slice: active · current 9836261376 · cap 68719476736
+  gen3ai-capped-main.launcher-546500.scope: active/success current 2677682176 peak 15237832704 cap 42949672960
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 40.0 GiB (40.0 of it by capped jobs holding no slot)
+  slot 0: free
+  slot 1: free
+  slot 2: free
+  slot 3: free
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 62
+    PID  NI PSR %CPU   RSS COMMAND
+ 586053  10  11  114 978716 python3
+ 487947  10   1 25.2 2405848 python3
+ 586115  10   8  3.7 32472 rust_env_proc
+   9358   0   9  0.7 466536 claude
+   7539   0  13  0.5 48164 cloudflared
+   7393   0   3  0.1 380640 server
+   7015  15  14  0.1 26472 python3
+   9654   0   8  0.0 236228 claude
+ 361031   0   1  0.0 20616 python3
+    122   0   7  0.0     0 kcompactd0
+   6974   0   2  0.0 15396 systemd
+/dev/nvme0n1p6 1003G  907G   46G  96% /
+== before off_s1402 2026-12-19 09:55:30
+ 09:55:30 up 7 days, 17:36,  3 users,  load average: 2.80, 2.97, 3.22
+gen3ai-heavy.slice: active · current 9901617152 · cap 68719476736
+  gen3ai-capped-main.launcher-546500.scope: active/success current 2743201792 peak 15237832704 cap 42949672960
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 40.0 GiB (40.0 of it by capped jobs holding no slot)
+  slot 0: free
+  slot 1: free
+  slot 2: free
+  slot 3: free
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 54
+    PID  NI PSR %CPU   RSS COMMAND
+ 586053  10  12  113 1042548 python3
+ 487947  10   1 25.2 2405848 python3
+ 586115  10   8  3.9 32472 rust_env_proc
+   9358   0   9  0.7 466568 claude
+   7539   0   6  0.5 48164 cloudflared
+   7393   0   3  0.1 380640 server
+   7015  15   1  0.1 26472 python3
+   9654   0   9  0.0 236224 claude
+ 361031   0   5  0.0 20616 python3
+    122   0   7  0.0     0 kcompactd0
+   6974   0   2  0.0 15396 systemd
+/dev/nvme0n1p6 1003G  907G   46G  96% /
+== after off_s1402 2026-12-19 12:30:04
+ 12:30:04 up 7 days, 20:11,  3 users,  load average: 3.42, 3.34, 2.91
+gen3ai-heavy.slice: active · current 10376380416 · cap 68719476736
+  gen3ai-capped-main.launcher-586445.scope: active/success current 3191320576 peak 16154370048 cap 42949672960
+heavy slots (4, /home/goodlad/.claude/jobs/heavy_slots):
+  admission: memory - a job that declares its cap runs while the caps sum to <= 61.7 GiB (MemTotal 89.7 - reserve 28.0, slice cap 64.0) and at most 4 run; committed 40.0 GiB (40.0 of it by capped jobs holding no slot)
+  slot 0: free
+  slot 1: free
+  slot 2: free
+  slot 3: free
+  queue (0, grant order: the head gets the next free slot; a SHORT job may jump a queued long one up to 3 times):
+  BLOCKING bypassers (0):
+33 MiB, 0 %, 62
+    PID  NI PSR %CPU   RSS COMMAND
+ 620728  10   3  114 1185084 python3
+ 487947  10   6 27.3 2461420 python3
+ 620791  10   8  4.3 35204 rust_env_proc
+   9358   0   6  0.7 475748 claude
+   7539   0  15  0.5 48840 cloudflared
+   7393   0   3  0.1 380640 server
+   7015  15   2  0.1 26472 python3
+   9654   0   5  0.0 235708 claude
+ 361031   0   9  0.0 20616 python3
+    122   0  10  0.0     0 kcompactd0
+   6974   0   1  0.0 15396 systemd
+/dev/nvme0n1p6 1003G  908G   45G  96% /

@@ -1,0 +1,10 @@
+[x14p] pin 136f01e7136dd23ef1b671898f1c8c6bc4f294a2 trainer cpus 0-4,8-12 start 2026-12-19 01:16:22 cells: off_s1401 on_s1401 on_s1402 off_s1402
+[x14p] off_s1401 START 2026-12-19 01:16:29 argv: --arch production --behaviour-check warn --checkpoint-every-steps 500000 --restart-interval-hours 6 --device cuda --log-level periodic --pin-commit 136f01e7136dd23ef1b671898f1c8c6bc4f294a2 --seed 1401 --run-name rb_x14p_off_s1401 --steps 15000000
+[x14p] off_s1401 rc=0 wall_min=172 end 2026-12-19 04:08:51
+[x14p] on_s1401 START 2026-12-19 04:08:58 argv: --arch production --behaviour-check warn --checkpoint-every-steps 500000 --restart-interval-hours 6 --device cuda --log-level periodic --pin-commit 136f01e7136dd23ef1b671898f1c8c6bc4f294a2 --seed 1401 --run-name rb_x14p_on_s1401 --steps 18000000 --overlap-collect
+[x14p] on_s1401 rc=0 wall_min=174 end 2026-12-19 07:03:18
+[x14p] on_s1402 START 2026-12-19 07:03:26 argv: --arch production --behaviour-check warn --checkpoint-every-steps 500000 --restart-interval-hours 6 --device cuda --log-level periodic --pin-commit 136f01e7136dd23ef1b671898f1c8c6bc4f294a2 --seed 1402 --run-name rb_x14p_on_s1402 --steps 18000000 --overlap-collect
+[x14p] on_s1402 rc=0 wall_min=171 end 2026-12-19 09:55:23
+[x14p] off_s1402 START 2026-12-19 09:55:31 argv: --arch production --behaviour-check warn --checkpoint-every-steps 500000 --restart-interval-hours 6 --device cuda --log-level periodic --pin-commit 136f01e7136dd23ef1b671898f1c8c6bc4f294a2 --seed 1402 --run-name rb_x14p_off_s1402 --steps 15000000
+[x14p] off_s1402 rc=0 wall_min=154 end 2026-12-19 12:30:04
+[x14p] QUEUE DONE 2026-12-19 12:30:04
