@@ -36190,3 +36190,51 @@ about 01:55 and 02:22 PST, against its screen's "no read game while a run is liv
 Every game of either step now waits for the GO after the pilot's runs end.
 
 Tag: **REGISTRATION · G1 REF-CAL · full tier, blind · step (a) Tier 2 on the three swap lineages' 10M nodes, 390M–620M · step (b) 47 files × 7 fixed references × three U panels × 500 pairs at `15136b61`, a pool leg beside · `TRACKS` / `DOES-NOT-TRACK` / `UNRESOLVED` by `refcal_rule.py` · only `TRACKS` opens an in-house gate before a Kakuna read · ≈ 11–17 GPU-h, U legs alone ≈ 5–6 · nothing launched**
+
+### 2026-12-19 · SCREEN · **X14-P reads PROMOTE (not a clear loss): fresh production with `--overlap-collect`, read at matched GPU wall against the named baseline `production`, is +3.35 pp [−3.37, +10.07] (90 %, t on 2 df) against the same two seeds without it; two seeds a side, a light screen, never a verdict, adopts nothing; the eight-per-arm stage is not registered and is the orchestrator's call**
+
+**Registration:** `measurements/x14_pilot_2026-12-19/SCREEN.md` (light screen, registered at `720430192`; ONE look; no
+amendment). It fills in what X14's README §3.2 left open: the reference, the wall rule, the seeds and "a clear loss".
+**What ran:** four fresh `--arch production --behaviour-check warn --checkpoint-every-steps 500000` runs at pin
+`136f01e71`, seeds 1401 and 1402 in both arms, one at a time in the order OFF, ON, ON, OFF, each launcher on the
+trainer CPUs, under one lease (`x14-pilot`, 01:16:18–12:30:35 PST, 11.2 GPU-h, under the 17 GPU-h stop):
+`rb_x14p_off_s1401` and `rb_x14p_off_s1402` to 15M (15,047,965 and 15,047,737 steps; training walls 9,125 s and
+8,990 s), `rb_x14p_on_s1401` and `rb_x14p_on_s1402` to 18M (10,064 s and 10,047 s). Each run is one process with 0
+restarts and every recorded hash the pin; K9(b) reads PASS under AM-6's ceilings on all four (judged max 2.4e-5 and
+7.2e-5 OFF; snapshot judged max 4.1e-5 and 3.7e-5 ON); the ON runs carry `overlap/*` rows from each process's third
+dump on and the OFF runs none; 0 T2 reserved-growth warnings. No run is VOID.
+
+**The read checkpoints were fixed and committed before any game** (`5450f5ab7`, `PICKS.md`): W\* = the mean OFF wall
+= 9,057.6 s; each ON run is read at its last 500,000-step checkpoint inside W\*, 16,000,085 (8,795 s) and 16,000,185
+(8,782 s). The next checkpoints sit 37 s and 22 s outside W\*, so ON is read with 3 % less wall than the OFF mean.
+
+**The meter** (the score in pp, a draw ½, against R = the named baseline `production`, `rb_es_end2_s2005`'s final;
+1,000 mirrored pairs a run on `home72`, `main.h2h play-many`, CPU eager, one regime `d4de0fd7c16a2658`): OFF 51.35
+and 47.48; ON 53.63 and 51.90. **D = +3.35 pp, SE 2.30 pp (s_ON 1.22 floored at 1.76, s_OFF 2.74), 90 %
+[−3.37, +10.07]; U > 0, so PROMOTE**; DROP needed U < 0. Reported only: matched samples (ON at 15.0M) minus OFF
++3.18 pp; the 2 × 2 direct cross's mean, ON − 50, +1.64 pp (500 pairs a cell: 51.75, 53.35, 48.30, 53.15). The two
+OFF seeds differ by 3.9 pp, more than the arms.
+
+**Reported mechanism rows** (`RESULT.md` §3): wall fps ×1.10 in a fresh run (cycle 52.9–53.0 s against 58.4–58.7 s;
+the 380M forks read ×1.116); the update grows 14 % (42.0 → 47.9 s) and the worker's play (40.4 s) ends inside it, so
+the join wait is 0.03 ms and the exposed collection is 4.7 s, 3.6 s of it the π_prox pass; `overlap/is_ess` 0.97
+(minimum 0.95), 0.24–0.27 % of weights truncated, KL(μ → π_prox) 0.016–0.017; 93.5 % of an overlapped rollout's rows
+are one version old and 6.5 % two (KL 0.029, 37 % outside the clip band); the learning rate sits at 3.6e-4 to
+4.3e-4 in both arms. X14 README §3.2's condition (`RESULT.md` §4): the blocking in-loop eval costs 1.9 % of an OFF
+run's wall (ESTIMATE from the eval cycles' excess), the most a filler eval could return to training, against about
+10 % for overlap; a filler's own yield is UNMEASURED.
+
+**What it decides.** Nothing is adopted and `--overlap-collect` stays OFF. The candidate is promoted: whether the
+eight-per-arm stage is written as a full PREREG, on seeds this screen did not use, is the orchestrator's call; its
+cost is about 44 GPU-h and 32,000 primary read games (`RESULT.md` §5).
+
+**FINDINGS** (`RESULT.md` §6). Other agents played CPU read games during `rb_x14p_off_s1401` (01:40–02:22), against
+the page's §3: the Rust core's CPU time per host step rose 13–31 % and the run's wall grew an estimated 30–46 s,
+which favours ON through W\*; the picks do not move when W\* is shortened by 23 s or 46 s; not a registered VOID
+condition. The prober web service ran unconfined from 02:39 at about a quarter of one CPU. The two OFF walls differ
+by 135 s. `main.reads` has no rule for this shape; the read is `main.h2h` cells and the folder's frozen reader.
+
+View: `EXPERIMENT_BACKLOG.md` (row X14), `measurements/x14_overlap_2026-10-19/README.md` §3.2,
+`training/rust_collector.md` "Overlap (X14)", `endstate/design_evaluation.md` §11.1. Entered 2026-12-19.
+
+Tag: **X14-P · SCREEN · PROMOTE · ON − OFF at matched GPU wall against `production` on `home72`: +3.35 pp [−3.37, +10.07] (90 %, 2 df; bar: upper end > 0) · two seeds a side at pin `136f01e71` · wall fps ×1.10, `is_ess` 0.97 · adopts nothing; the eight-seed stage is unregistered**

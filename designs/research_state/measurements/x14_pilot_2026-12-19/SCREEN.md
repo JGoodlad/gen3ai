@@ -93,4 +93,19 @@ reported with the result.
 
 ## 9. Result
 
-(filled after the look)
+**PROMOTE (not a clear loss): D = +3.35 pp, 90 % [−3.37, +10.07] (t on 2 df); U = +10.07 > 0.** One look,
+2026-12-19 14:55, every cell complete on one regime (`d4de0fd7c16a2658`, CPU eager, `home72`). Ledger:
+2026-12-19 · SCREEN · *X14-P reads PROMOTE*.
+
+| run | read checkpoint (fixed in [`PICKS.md`](PICKS.md) before any game) | its wall | S against R (1,000 pairs) |
+|---|---|---|---|
+| `rb_x14p_off_s1401` | final, 15,047,965 | 9,125 s | 51.35 |
+| `rb_x14p_off_s1402` | final, 15,047,737 | 8,990 s | 47.48 |
+| `rb_x14p_on_s1401` | 16,000,085 | 8,795 s | 53.63 |
+| `rb_x14p_on_s1402` | 16,000,185 | 8,782 s | 51.90 |
+
+W\* = 9,057.6 s; s_ON 1.22 pp (floored at 1.76), s_OFF 2.74 pp, SE 2.30 pp. No run VOID. Reported only: the direct
+cross's mean, ON − 50 = +1.64 pp (51.75, 53.35, 48.30, 53.15 at 500 pairs); matched samples (ON at 15.0M) minus OFF
++3.18 pp; wall fps ×1.10 by median cycle, ×1.096 by steps over wall to the read point. The mechanism rows, the idle budget, the cost
+of the eight-seed stage and the findings: [`RESULT.md`](RESULT.md); the numbers: [`record/`](record/).
+This screen starts nothing: whether §3.2's eight-per-arm stage is registered is the orchestrator's call.

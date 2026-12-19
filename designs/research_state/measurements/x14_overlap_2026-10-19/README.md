@@ -5,7 +5,7 @@
 could be measured WITHOUT the GPU (no lease when it was built; X34 held the card) and the A/B command for a GPU
 window. **The throughput A/B of §3.1 has since RUN: ×1.116 wall fps on 2026-12-18
 ([`../tput_2026-12-18/README.md`](../tput_2026-12-18/README.md) §3; ×1.127 in the 2026-10-21 battery, unpinned). The
-learning read of §3.2 is NOT RUN.** Nothing in THIS folder was run on the GPU, nothing was written under `models/`
+learning read of §3.2 has had its two-seed PILOT (2026-12-19, a light screen: PROMOTE); its eight-seed stage is NOT RUN.** Nothing in THIS folder was run on the GPU, nothing was written under `models/`
 or `data/`. CPU work ran under rule 5b
 (`nice -n 19 taskset -c 5-7,13-15 scripts/ops/mem_cap.sh`, `CUDA_VISIBLE_DEVICES=""`).
 
@@ -113,10 +113,12 @@ update in the process runs alone by design):
 - Both: `lifecycle/cuda_update_peak_reserved_mib` (the fit), and the child log for `[T2] WARN … grew the CUDA
   reservation` (the learner's allocations seen inside a worker flush — counted, not fatal).
 
-### 3.2 The learning read (the X14 row's registered read; 3.1 CLEARED its bar; NOT RUN)
+### 3.2 The learning read (the X14 row's registered read; 3.1 CLEARED its bar; the PILOT ran, the eight-seed stage has NOT)
 
-**The two-seed pilot is REGISTERED as a light screen, 2026-12-19:** [`../x14_pilot_2026-12-19/SCREEN.md`](../x14_pilot_2026-12-19/SCREEN.md)
-(the frozen reference, the matched-wall rule, the seeds and what "a clear loss" means). The eight-seed stage is not registered.
+**The two-seed pilot RAN as a light screen on 2026-12-19 and read PROMOTE (not a clear loss):**
+[`../x14_pilot_2026-12-19/SCREEN.md`](../x14_pilot_2026-12-19/SCREEN.md) §9 (the frozen reference, the matched-wall rule, the seeds and what
+"a clear loss" means), detail and findings in its [`RESULT.md`](../x14_pilot_2026-12-19/RESULT.md). A screen's number is never a
+verdict. The eight-seed stage is NOT registered and NOT run; it needs its own full PREREG on new seeds.
 
 Fresh `--arch production` with and without `--overlap-collect`, read at MATCHED GPU WALL, like X44 (OFF to 15M ≈
 2.6 h; ON gets the same wall), 2 seeds per arm as a pilot (≈ 10 GPU-h), then 8 per arm if it is not a clear loss.

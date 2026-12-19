@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-36,193-line file. **The ledger itself is append-only and is never edited by this**;
+36,241-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1082 headings · 1027 dated · 2026-08-01 → 2026-12-19 · ledger 36,193 lines.**
+**1083 headings · 1028 dated · 2026-08-01 → 2026-12-19 · ledger 36,241 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1102,3 +1102,4 @@ rename.
   - `L36040` · `2026-12-19` · REGISTRATION · **Z3, BOUNDARY-1's banked breadth and width cells against Kakuna (full tier; blind: before any game of either read): Z3a plays the twelve 50M files of the from-scratch 2 × 2 on forum72 (unit seeds 460–519, 14,400 games), deciding `breadth_F`; Z3b plays the control and wide cells' 100M files on F, H and P72 (520–579, 21,600 games), deciding `width_U`; rule `b1_kakuna` at 0.90, pin `15136b61`, both BOUNDARY-1's own registered confirming contrasts on the files that exist; labels `AHEAD` / `LEVEL-POINT-UP` / `LEVEL-POINT-DOWN` / `BEHIND`, and a factor is `ELIGIBLE` for the review's G4 iff `AHEAD` or `LEVEL-POINT-UP`; it changes no BOUNDARY-1 verdict. NOT STARTED: behind Z1 / Z2 on the lanes**
   - `L36088` · `2026-12-19` · CORRECTION · **Z1 / Z2 and Z3 are REGISTERED and NOT PLAYING: no game of either registration has been played, and none is played while a run of the X14 pilot is live (the pilot's registered condition "no read game while a run is live"; the orchestrator's ruling: it covers every read game). The two REGISTRATION entries above and the views landed with them (`97678b4a3`) said the Z1 / Z2 read was playing beside the pilot; it was planned and never started. For the pilot's record: 280 smoke games of this unit were played beside `rb_x14p_off_s1401` between 01:40:27 and 02:15:46 PST**
   - `L36132` · `2026-12-19` · REGISTRATION · **G1 REF-CAL, the two-tier plateau test on the swap line's last dose and the calibration of a fixed-reference in-house cross on unfamiliar teams against the banked Kakuna reads (full tier; blind: before any game of either step): 47 files with a banked Kakuna rate on U against seven frozen reference files (X67's three finals and X70's four), both sides on `forum72`, `heldout72_hpfix` and `p72`, 329 cells × 500 mirrored pairs a panel at the read pin `15136b61`; class `TRACKS` / `DOES-NOT-TRACK` / `UNRESOLVED` by a frozen rule; `TRACKS` alone opens the gate of a fork lever read in-house first**
+  - `L36194` · `2026-12-19` · SCREEN · **X14-P reads PROMOTE (not a clear loss): fresh production with `--overlap-collect`, read at matched GPU wall against the named baseline `production`, is +3.35 pp [−3.37, +10.07] (90 %, t on 2 df) against the same two seeds without it; two seeds a side, a light screen, never a verdict, adopts nothing; the eight-per-arm stage is not registered and is the orchestrator's call**

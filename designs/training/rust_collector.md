@@ -102,8 +102,11 @@ Measurement folders: the build's, [`../research_state/measurements/x14_overlap_2
 the throughput A/B, [`../research_state/measurements/tput_2026-12-18/`](../research_state/measurements/tput_2026-12-18/README.md) §3.
 
 **Measured on the card (2026-12-18, four forks of X26 at 380M, OFF / ON / ON / OFF at `fb4650f0f`): ×1.116 wall fps**
-(1,569 against 1,406; resampled 95 % [1.104, 1.125]), over the ×1.10 bar for the registered learning read, which is
-NOT RUN. The update grows 27 % (43.6 → 55.3 s); the worker's play takes 57.7 s against a 26.3 s serial collect
+(1,569 against 1,406; resampled 95 % [1.104, 1.125]), over the ×1.10 bar for the registered learning read. That read's two-seed pilot ran
+on 2026-12-19 as a light screen and read PROMOTE (not a clear loss; never a verdict:
+[`x14_pilot_2026-12-19`](../research_state/measurements/x14_pilot_2026-12-19/SCREEN.md)); its eight-seed stage is NOT RUN. In those fresh
+15M runs the flag reads ×1.10 wall fps, the update grows 14 % and the worker's play (40 s) ends inside it (join wait
+0.03 ms), and 6.5 % of an overlapped rollout's rows are two versions old (the pilot's `RESULT.md` §3). The update grows 27 % (43.6 → 55.3 s); the worker's play takes 57.7 s against a 26.3 s serial collect
 (GPU wait 101 against 41 ms per host step), 2.1–2.3 s of it exposed (`overlap/join_wait_ms`); the π_prox pass
 costs 3.6 s (`overlap/prox_forward_ms`); `overlap/is_ess` 0.972. A launch pins the launcher to the trainer cores
 itself (`taskset -c "$(python -m utils.core_split trainer-cpus)"`); the launcher does not.

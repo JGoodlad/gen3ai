@@ -1,4 +1,4 @@
-# X14-P — the read checkpoints, fixed before any game (2026-12-19 12:45)
+# X14-P — the read checkpoints, fixed before any game (2026-12-19 12:33)
 
 Computed by `read_pilot.py points` from the four run dirs (file times and TensorBoard rows only) after the last run
 ended at 12:29:57 and before any read game. Full output: [`record/points.json`](record/points.json). SCREEN §5's rule

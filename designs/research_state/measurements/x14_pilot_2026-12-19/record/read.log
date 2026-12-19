@@ -1,0 +1,10 @@
+[read] A cells_primary pairs 1000 try 1 start 2026-12-19 12:33:38
+[read] A cells_primary try 1 rc=89 end 2026-12-19 14:29:48
+[read] A cells_primary pairs 1000 try 2 start 2026-12-19 14:29:48
+[read] A cells_primary try 2 rc=0 end 2026-12-19 14:54:39
+[read] A DONE 2026-12-19 14:54:39
+[read] B cells_matched_steps pairs 1000 try 1 start 2026-12-19 12:34:35
+[read] B cells_matched_steps try 1 rc=0 end 2026-12-19 13:43:41
+[read] B cells_cross pairs 500 try 1 start 2026-12-19 13:43:41
+[read] B cells_cross try 1 rc=0 end 2026-12-19 14:50:26
+[read] B DONE 2026-12-19 14:50:26

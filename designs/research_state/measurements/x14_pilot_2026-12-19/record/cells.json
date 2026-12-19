@@ -1,0 +1,382 @@
+[
+ {
+  "batches": 10,
+  "d": 32,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 2000,
+  "games_per_s": 0.9132315841143367,
+  "l": 957,
+  "near_tie_decisions": 5,
+  "near_tie_games": 5,
+  "opponent": "rb_es_end2_s2005@15047521",
+  "opponent_sha256": "4047f43806619825bb4054590662c7e47b16e67f69e59c3156a5da561c367c0b",
+  "pair_counts": [
+   209,
+   12,
+   530,
+   14,
+   235
+  ],
+  "pair_sd": 0.3354926307764528,
+  "pairs": 1000,
+  "player": "rb_x14p_off_s1401@15047965",
+  "player_sha256": "662fc35b37806d5891432b32d1fc055288ef478bb9b58f77107c3973e3d6c3a2",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.5135,
+  "score_ci95": [
+   0.49271635093637306,
+   0.5342836490636269
+  ],
+  "se_pp": 1.060920851455495,
+  "w": 1011,
+  "wall_s": 2190.0249999999996,
+  "win_rate": 0.5055
+ },
+ {
+  "batches": 10,
+  "d": 11,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 2000,
+  "games_per_s": 1.0283178160174897,
+  "l": 1045,
+  "near_tie_decisions": 1,
+  "near_tie_games": 1,
+  "opponent": "rb_es_end2_s2005@15047521",
+  "opponent_sha256": "4047f43806619825bb4054590662c7e47b16e67f69e59c3156a5da561c367c0b",
+  "pair_counts": [
+   240,
+   6,
+   560,
+   3,
+   191
+  ],
+  "pair_sd": 0.3283027874085449,
+  "pairs": 1000,
+  "player": "rb_x14p_off_s1402@15047737",
+  "player_sha256": "2ed2b11f6129b11e4e39610cf3dcc028816a08762fae4d9a44bd2f560c6b9ffa",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.47475,
+  "score_ci95": [
+   0.45441175917391086,
+   0.49508824082608915
+  ],
+  "se_pp": 1.0381845703930501,
+  "w": 944,
+  "wall_s": 1944.924,
+  "win_rate": 0.472
+ },
+ {
+  "batches": 10,
+  "d": 15,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 2000,
+  "games_per_s": 1.1207018283129626,
+  "l": 920,
+  "near_tie_decisions": 2,
+  "near_tie_games": 2,
+  "opponent": "rb_es_end2_s2005@15047521",
+  "opponent_sha256": "4047f43806619825bb4054590662c7e47b16e67f69e59c3156a5da561c367c0b",
+  "pair_counts": [
+   202,
+   2,
+   516,
+   9,
+   271
+  ],
+  "pair_sd": 0.343134344941859,
+  "pairs": 1000,
+  "player": "rb_x14p_on_s1401@16000085",
+  "player_sha256": "7a17c442d45e2c72784287db44333b133670770e13c9757678fe433ac85f8ef6",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.53625,
+  "score_ci95": [
+   0.5149929494637662,
+   0.5575070505362338
+  ],
+  "se_pp": 1.0850860734461514,
+  "w": 1065,
+  "wall_s": 1784.5960000000002,
+  "win_rate": 0.5325
+ },
+ {
+  "batches": 10,
+  "d": 20,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 2000,
+  "games_per_s": 1.0234979783356184,
+  "l": 952,
+  "near_tie_decisions": 2,
+  "near_tie_games": 2,
+  "opponent": "rb_es_end2_s2005@15047521",
+  "opponent_sha256": "4047f43806619825bb4054590662c7e47b16e67f69e59c3156a5da561c367c0b",
+  "pair_counts": [
+   208,
+   7,
+   532,
+   7,
+   246
+  ],
+  "pair_sd": 0.33782854842083454,
+  "pairs": 1000,
+  "player": "rb_x14p_on_s1402@16000185",
+  "player_sha256": "d2d9859dbb29e782507b8c6bcd3a9cd3d92e2263310e647691c95e7255f94513",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.519,
+  "score_ci95": [
+   0.49807164166973433,
+   0.5399283583302656
+  ],
+  "se_pp": 1.0683076716383166,
+  "w": 1028,
+  "wall_s": 1954.0829999999999,
+  "win_rate": 0.514
+ },
+ {
+  "batches": 10,
+  "d": 17,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 2000,
+  "games_per_s": 0.9428771992021372,
+  "l": 917,
+  "near_tie_decisions": 3,
+  "near_tie_games": 3,
+  "opponent": "rb_es_end2_s2005@15047521",
+  "opponent_sha256": "4047f43806619825bb4054590662c7e47b16e67f69e59c3156a5da561c367c0b",
+  "pair_counts": [
+   182,
+   7,
+   547,
+   8,
+   256
+  ],
+  "pair_sd": 0.3303923373757276,
+  "pairs": 1000,
+  "player": "rb_x14p_on_s1401@15000232",
+  "player_sha256": "1107e8c487291217aef9af86be8599ef2ee4e4176c72e10513b84d1669003e5f",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.53725,
+  "score_ci95": [
+   0.5167823122971842,
+   0.5577176877028158
+  ],
+  "se_pp": 1.0447923075740777,
+  "w": 1066,
+  "wall_s": 2121.1670000000004,
+  "win_rate": 0.533
+ },
+ {
+  "batches": 10,
+  "d": 14,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 2000,
+  "games_per_s": 1.0610484856716014,
+  "l": 964,
+  "near_tie_decisions": 4,
+  "near_tie_games": 4,
+  "opponent": "rb_es_end2_s2005@15047521",
+  "opponent_sha256": "4047f43806619825bb4054590662c7e47b16e67f69e59c3156a5da561c367c0b",
+  "pair_counts": [
+   194,
+   3,
+   575,
+   7,
+   221
+  ],
+  "pair_sd": 0.3229071368350644,
+  "pairs": 1000,
+  "player": "rb_x14p_on_s1402@15000229",
+  "player_sha256": "a634ca7ecca344e2067b1a3b90636bc7b5f8e56f766bc061a9d234a13d035939",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.5145,
+  "score_ci95": [
+   0.4944960178064466,
+   0.5345039821935533
+  ],
+  "se_pp": 1.0211220251224582,
+  "w": 1022,
+  "wall_s": 1884.9279999999999,
+  "win_rate": 0.511
+ },
+ {
+  "batches": 5,
+  "d": 11,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 1000,
+  "games_per_s": 0.9789285626881379,
+  "l": 477,
+  "near_tie_decisions": 2,
+  "near_tie_games": 2,
+  "opponent": "rb_x14p_off_s1401@15047965",
+  "opponent_sha256": "662fc35b37806d5891432b32d1fc055288ef478bb9b58f77107c3973e3d6c3a2",
+  "pair_counts": [
+   112,
+   4,
+   250,
+   5,
+   129
+  ],
+  "pair_sd": 0.34865724393377373,
+  "pairs": 500,
+  "player": "rb_x14p_on_s1401@16000085",
+  "player_sha256": "7a17c442d45e2c72784287db44333b133670770e13c9757678fe433ac85f8ef6",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.5175,
+  "score_ci95": [
+   0.486969421558051,
+   0.5480305784419489
+  ],
+  "se_pp": 1.5592425965672885,
+  "w": 512,
+  "wall_s": 1021.525,
+  "win_rate": 0.512
+ },
+ {
+  "batches": 5,
+  "d": 1,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 1000,
+  "games_per_s": 1.1471126028673229,
+  "l": 466,
+  "near_tie_decisions": 1,
+  "near_tie_games": 1,
+  "opponent": "rb_x14p_off_s1402@15047737",
+  "opponent_sha256": "2ed2b11f6129b11e4e39610cf3dcc028816a08762fae4d9a44bd2f560c6b9ffa",
+  "pair_counts": [
+   100,
+   0,
+   266,
+   1,
+   133
+  ],
+  "pair_sd": 0.3401973227949828,
+  "pairs": 500,
+  "player": "rb_x14p_on_s1401@16000085",
+  "player_sha256": "7a17c442d45e2c72784287db44333b133670770e13c9757678fe433ac85f8ef6",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.5335,
+  "score_ci95": [
+   0.5037102244251488,
+   0.5632897755748512
+  ],
+  "se_pp": 1.5214086790660406,
+  "w": 533,
+  "wall_s": 871.7539999999999,
+  "win_rate": 0.533
+ },
+ {
+  "batches": 5,
+  "d": 8,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 1000,
+  "games_per_s": 1.238893321373883,
+  "l": 513,
+  "near_tie_decisions": 1,
+  "near_tie_games": 1,
+  "opponent": "rb_x14p_off_s1401@15047965",
+  "opponent_sha256": "662fc35b37806d5891432b32d1fc055288ef478bb9b58f77107c3973e3d6c3a2",
+  "pair_counts": [
+   114,
+   6,
+   279,
+   2,
+   99
+  ],
+  "pair_sd": 0.3277588316177107,
+  "pairs": 500,
+  "player": "rb_x14p_on_s1402@16000185",
+  "player_sha256": "d2d9859dbb29e782507b8c6bcd3a9cd3d92e2263310e647691c95e7255f94513",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.483,
+  "score_ci95": [
+   0.45429941542058766,
+   0.5117005845794123
+  ],
+  "se_pp": 1.4657820554462169,
+  "w": 479,
+  "wall_s": 807.172,
+  "win_rate": 0.479
+ },
+ {
+  "batches": 5,
+  "d": 9,
+  "devices": [
+   "cpu/eager"
+  ],
+  "games": 1000,
+  "games_per_s": 1.0985027407643384,
+  "l": 464,
+  "near_tie_decisions": 1,
+  "near_tie_games": 1,
+  "opponent": "rb_x14p_off_s1402@15047737",
+  "opponent_sha256": "2ed2b11f6129b11e4e39610cf3dcc028816a08762fae4d9a44bd2f560c6b9ffa",
+  "pair_counts": [
+   101,
+   2,
+   262,
+   3,
+   132
+  ],
+  "pair_sd": 0.3411238498872863,
+  "pairs": 500,
+  "player": "rb_x14p_on_s1402@16000185",
+  "player_sha256": "d2d9859dbb29e782507b8c6bcd3a9cd3d92e2263310e647691c95e7255f94513",
+  "purpose": [
+   "ab"
+  ],
+  "regime_id": "d4de0fd7c16a2658",
+  "score": 0.5315,
+  "score_ci95": [
+   0.5016290919990704,
+   0.5613709080009296
+  ],
+  "se_pp": 1.5255522341888121,
+  "w": 527,
+  "wall_s": 910.3299999999999,
+  "win_rate": 0.527
+ }
+]

@@ -67,152 +67,122 @@
    "checkpoints": [
     {
      "step": 500224,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_500224_steps.zip",
      "wall_s": 265.35569620132446
     },
     {
      "step": 1000192,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_1000192_steps.zip",
      "wall_s": 551.1916215419769
     },
     {
      "step": 1500160,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_1500160_steps.zip",
      "wall_s": 816.4764084815979
     },
     {
      "step": 2000128,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_2000128_steps.zip",
      "wall_s": 1096.3832938671112
     },
     {
      "step": 2500096,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_2500096_steps.zip",
      "wall_s": 1379.8610908985138
     },
     {
      "step": 3000064,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_3000064_steps.zip",
      "wall_s": 1658.006817817688
     },
     {
      "step": 3500032,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_3500032_steps.zip",
      "wall_s": 1926.9444875717163
     },
     {
      "step": 4000000,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_4000000_steps.zip",
      "wall_s": 2205.3332176208496
     },
     {
      "step": 4500443,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_4500443_steps.zip",
      "wall_s": 2534.7514085769653
     },
     {
      "step": 5000015,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_5000015_steps.zip",
      "wall_s": 2853.9055314064026
     },
     {
      "step": 5500200,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_5500200_steps.zip",
      "wall_s": 3156.806545972824
     },
     {
      "step": 6000087,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_6000087_steps.zip",
      "wall_s": 3470.498702287674
     },
     {
      "step": 6500067,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_6500067_steps.zip",
      "wall_s": 3833.5362293720245
     },
     {
      "step": 7000118,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_7000118_steps.zip",
      "wall_s": 4147.460414648056
     },
     {
      "step": 7500260,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_7500260_steps.zip",
      "wall_s": 4449.143696546555
     },
     {
      "step": 8000034,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_8000034_steps.zip",
      "wall_s": 4762.470194578171
     },
     {
      "step": 8500045,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_8500045_steps.zip",
      "wall_s": 5076.20769572258
     },
     {
      "step": 9000087,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_9000087_steps.zip",
      "wall_s": 5381.435111761093
     },
     {
      "step": 9500391,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_9500391_steps.zip",
      "wall_s": 5673.113369226456
     },
     {
      "step": 10000145,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_10000145_steps.zip",
      "wall_s": 5983.3607704639435
     },
     {
      "step": 10500028,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_10500028_steps.zip",
      "wall_s": 6301.369231462479
     },
     {
      "step": 11000206,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_11000206_steps.zip",
      "wall_s": 6603.618570804596
     },
     {
      "step": 11500038,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_11500038_steps.zip",
      "wall_s": 6893.3908133506775
     },
     {
      "step": 12000120,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_12000120_steps.zip",
      "wall_s": 7195.3771505355835
     },
     {
      "step": 12500160,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_12500160_steps.zip",
      "wall_s": 7558.592899084091
     },
     {
      "step": 13000044,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_13000044_steps.zip",
      "wall_s": 7859.73112654686
     },
     {
      "step": 13500108,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_13500108_steps.zip",
      "wall_s": 8146.435247182846
     },
     {
      "step": 14000054,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_14000054_steps.zip",
      "wall_s": 8444.634451389313
     },
     {
      "step": 14500148,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_14500148_steps.zip",
      "wall_s": 8767.277826547623
     },
     {
      "step": 15000299,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1401/checkpoints/checkpoint_15000299_steps.zip",
      "wall_s": 9075.891098499298
     }
    ],
@@ -475,152 +445,122 @@
    "checkpoints": [
     {
      "step": 500224,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_500224_steps.zip",
      "wall_s": 258.6782081127167
     },
     {
      "step": 1000192,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_1000192_steps.zip",
      "wall_s": 532.1391739845276
     },
     {
      "step": 1500160,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_1500160_steps.zip",
      "wall_s": 788.828019618988
     },
     {
      "step": 2000128,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_2000128_steps.zip",
      "wall_s": 1057.566951751709
     },
     {
      "step": 2500096,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_2500096_steps.zip",
      "wall_s": 1325.8028810024261
     },
     {
      "step": 3000064,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_3000064_steps.zip",
      "wall_s": 1596.412827014923
     },
     {
      "step": 3500032,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_3500032_steps.zip",
      "wall_s": 1854.7666850090027
     },
     {
      "step": 4000000,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_4000000_steps.zip",
      "wall_s": 2125.537632226944
     },
     {
      "step": 4500037,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_4500037_steps.zip",
      "wall_s": 2438.6738843917847
     },
     {
      "step": 5000121,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_5000121_steps.zip",
      "wall_s": 2751.0641310214996
     },
     {
      "step": 5500207,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_5500207_steps.zip",
      "wall_s": 3050.048280954361
     },
     {
      "step": 6000053,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_6000053_steps.zip",
      "wall_s": 3361.241511106491
     },
     {
      "step": 6500001,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_6500001_steps.zip",
      "wall_s": 3719.366077899933
     },
     {
      "step": 7000206,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_7000206_steps.zip",
      "wall_s": 4025.4652717113495
     },
     {
      "step": 7500078,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_7500078_steps.zip",
      "wall_s": 4320.464382886887
     },
     {
      "step": 8000210,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_8000210_steps.zip",
      "wall_s": 4627.950582742691
     },
     {
      "step": 8500453,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_8500453_steps.zip",
      "wall_s": 4944.9738509655
     },
     {
      "step": 9000016,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_9000016_steps.zip",
      "wall_s": 5246.720009803772
     },
     {
      "step": 9500062,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_9500062_steps.zip",
      "wall_s": 5536.129080533981
     },
     {
      "step": 10000135,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_10000135_steps.zip",
      "wall_s": 5839.838253498077
     },
     {
      "step": 10500040,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_10500040_steps.zip",
      "wall_s": 6154.4705057144165
     },
     {
      "step": 11000156,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_11000156_steps.zip",
      "wall_s": 6455.300673007965
     },
     {
      "step": 11500148,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_11500148_steps.zip",
      "wall_s": 6742.709743738174
     },
     {
      "step": 12000154,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_12000154_steps.zip",
      "wall_s": 7040.673890352249
     },
     {
      "step": 12500156,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_12500156_steps.zip",
      "wall_s": 7406.792523145676
     },
     {
      "step": 13000045,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_13000045_steps.zip",
      "wall_s": 7714.320732593536
     },
     {
      "step": 13500078,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_13500078_steps.zip",
      "wall_s": 8002.33780169487
     },
     {
      "step": 14000180,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_14000180_steps.zip",
      "wall_s": 8300.811945915222
     },
     {
      "step": 14500102,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_14500102_steps.zip",
      "wall_s": 8628.382299423218
     },
     {
      "step": 15000157,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_off_s1402/checkpoints/checkpoint_15000157_steps.zip",
      "wall_s": 8938.673528432846
     }
    ],
@@ -883,182 +823,146 @@
    "checkpoints": [
     {
      "step": 500224,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_500224_steps.zip",
      "wall_s": 260.0965166091919
     },
     {
      "step": 1000192,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_1000192_steps.zip",
      "wall_s": 523.9304549694061
     },
     {
      "step": 1500160,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_1500160_steps.zip",
      "wall_s": 771.2932722568512
     },
     {
      "step": 2000128,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_2000128_steps.zip",
      "wall_s": 1030.4811611175537
     },
     {
      "step": 2500096,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_2500096_steps.zip",
      "wall_s": 1290.4080221652985
     },
     {
      "step": 3000064,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_3000064_steps.zip",
      "wall_s": 1549.5738778114319
     },
     {
      "step": 3500032,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_3500032_steps.zip",
      "wall_s": 1796.9646492004395
     },
     {
      "step": 4000000,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_4000000_steps.zip",
      "wall_s": 2057.687515735626
     },
     {
      "step": 4500456,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_4500456_steps.zip",
      "wall_s": 2340.2435388565063
     },
     {
      "step": 5000165,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_5000165_steps.zip",
      "wall_s": 2620.809547662735
     },
     {
      "step": 5500099,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_5500099_steps.zip",
      "wall_s": 2891.992489337921
     },
     {
      "step": 6000209,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_6000209_steps.zip",
      "wall_s": 3172.8794960975647
     },
     {
      "step": 6500114,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_6500114_steps.zip",
      "wall_s": 3499.3538241386414
     },
     {
      "step": 7000191,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_7000191_steps.zip",
      "wall_s": 3771.590765476227
     },
     {
      "step": 7500069,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_7500069_steps.zip",
      "wall_s": 4031.6616201400757
     },
     {
      "step": 8000031,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_8000031_steps.zip",
      "wall_s": 4303.079555511475
     },
     {
      "step": 8500432,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_8500432_steps.zip",
      "wall_s": 4587.993587255478
     },
     {
      "step": 9000032,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_9000032_steps.zip",
      "wall_s": 4863.126549243927
     },
     {
      "step": 9500036,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_9500036_steps.zip",
      "wall_s": 5126.274426937103
     },
     {
      "step": 10000064,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_10000064_steps.zip",
      "wall_s": 5406.038434267044
     },
     {
      "step": 10500184,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_10500184_steps.zip",
      "wall_s": 5693.101493835449
     },
     {
      "step": 11000176,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_11000176_steps.zip",
      "wall_s": 5969.670478343964
     },
     {
      "step": 11500150,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_11500150_steps.zip",
      "wall_s": 6231.0213503837585
     },
     {
      "step": 12000043,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_12000043_steps.zip",
      "wall_s": 6505.5513117313385
     },
     {
      "step": 12500003,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_12500003_steps.zip",
      "wall_s": 6852.281788825989
     },
     {
      "step": 13000413,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_13000413_steps.zip",
      "wall_s": 7129.128766536713
     },
     {
      "step": 13500383,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_13500383_steps.zip",
      "wall_s": 7393.036652088165
     },
     {
      "step": 14000053,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_14000053_steps.zip",
      "wall_s": 7668.660621166229
     },
     {
      "step": 14500052,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_14500052_steps.zip",
      "wall_s": 7965.4627413749695
     },
     {
      "step": 15000232,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_15000232_steps.zip",
      "wall_s": 8246.066747903824
     },
     {
      "step": 15500160,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_15500160_steps.zip",
      "wall_s": 8515.106678962708
     },
     {
      "step": 16000085,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_16000085_steps.zip",
      "wall_s": 8794.613685131073
     },
     {
      "step": 16500122,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_16500122_steps.zip",
      "wall_s": 9094.979840993881
     },
     {
      "step": 17000209,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_17000209_steps.zip",
      "wall_s": 9378.814877986908
     },
     {
      "step": 17500019,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_17500019_steps.zip",
      "wall_s": 9651.035831928253
     },
     {
      "step": 18000173,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1401/checkpoints/checkpoint_18000173_steps.zip",
      "wall_s": 9989.985264778137
     }
    ],
@@ -1407,182 +1311,146 @@
    "checkpoints": [
     {
      "step": 500224,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_500224_steps.zip",
      "wall_s": 259.2118704319
     },
     {
      "step": 1000192,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_1000192_steps.zip",
      "wall_s": 523.0897650718689
     },
     {
      "step": 1500160,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_1500160_steps.zip",
      "wall_s": 770.6445426940918
     },
     {
      "step": 2000128,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_2000128_steps.zip",
      "wall_s": 1029.1223974227905
     },
     {
      "step": 2500096,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_2500096_steps.zip",
      "wall_s": 1288.7162578105927
     },
     {
      "step": 3000064,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_3000064_steps.zip",
      "wall_s": 1547.0491092205048
     },
     {
      "step": 3500032,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_3500032_steps.zip",
      "wall_s": 1794.4518821239471
     },
     {
      "step": 4000000,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_4000000_steps.zip",
      "wall_s": 2052.6277322769165
     },
     {
      "step": 4500095,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_4500095_steps.zip",
      "wall_s": 2330.786725759506
     },
     {
      "step": 5000042,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_5000042_steps.zip",
      "wall_s": 2605.9326977729797
     },
     {
      "step": 5500180,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_5500180_steps.zip",
      "wall_s": 2872.734609603882
     },
     {
      "step": 6000214,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_6000214_steps.zip",
      "wall_s": 3149.767598390579
     },
     {
      "step": 6500004,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_6500004_steps.zip",
      "wall_s": 3481.786985874176
     },
     {
      "step": 7000210,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_7000210_steps.zip",
      "wall_s": 3755.9429574012756
     },
     {
      "step": 7500143,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_7500143_steps.zip",
      "wall_s": 4018.9668488502502
     },
     {
      "step": 8000139,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_8000139_steps.zip",
      "wall_s": 4293.007819414139
     },
     {
      "step": 8500179,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_8500179_steps.zip",
      "wall_s": 4578.434871912003
     },
     {
      "step": 9000123,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_9000123_steps.zip",
      "wall_s": 4855.260862588882
     },
     {
      "step": 9500071,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_9500071_steps.zip",
      "wall_s": 5121.222774982452
     },
     {
      "step": 10000092,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_10000092_steps.zip",
      "wall_s": 5403.334801435471
     },
     {
      "step": 10500178,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_10500178_steps.zip",
      "wall_s": 5687.608843564987
     },
     {
      "step": 11000122,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_11000122_steps.zip",
      "wall_s": 5962.316816806793
     },
     {
      "step": 11500084,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_11500084_steps.zip",
      "wall_s": 6223.786694288254
     },
     {
      "step": 12000048,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_12000048_steps.zip",
      "wall_s": 6498.146662950516
     },
     {
      "step": 12500086,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_12500086_steps.zip",
      "wall_s": 6840.586119890213
     },
     {
      "step": 13000060,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_13000060_steps.zip",
      "wall_s": 7118.155111789703
     },
     {
      "step": 13500058,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_13500058_steps.zip",
      "wall_s": 7382.886011123657
     },
     {
      "step": 14000098,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_14000098_steps.zip",
      "wall_s": 7659.312994718552
     },
     {
      "step": 14500028,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_14500028_steps.zip",
      "wall_s": 7953.935108661652
     },
     {
      "step": 15000229,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_15000229_steps.zip",
      "wall_s": 8233.521115779877
     },
     {
      "step": 15500124,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_15500124_steps.zip",
      "wall_s": 8502.512051582336
     },
     {
      "step": 16000185,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_16000185_steps.zip",
      "wall_s": 8782.187064170837
     },
     {
      "step": 16500075,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_16500075_steps.zip",
      "wall_s": 9080.040207624435
     },
     {
      "step": 17000061,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_17000061_steps.zip",
      "wall_s": 9363.911249637604
     },
     {
      "step": 17500220,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_17500220_steps.zip",
      "wall_s": 9635.069199085236
     },
     {
      "step": 18000072,
-     "path": "/home/goodlad/dev/gen3ai/models/rb_x14p_on_s1402/checkpoints/checkpoint_18000072_steps.zip",
      "wall_s": 9972.002621650696
     }
    ],
@@ -1910,5 +1778,6 @@
     "max": 0.0003600000054575503
    }
   }
- }
+ },
+ "note": "The per-run checkpoint lists keep step and wall_s and drop the file paths (they were written with paths at 5450f5ab7): a path here makes the archive thinning's named-checkpoint scan protect every periodic checkpoint. The read checkpoints, under 'read', keep their paths and sha256."
 }
