@@ -106,10 +106,12 @@ references (21 cells, 10 files) under family `refcal_rehearsal_h2h`, request `re
   the play argv against X73's, with the panel on a panel leg and none on the pool; the plan at 47 × 7 and the
   rehearsal's subset; the report at 47 × 7; each `INCONCLUSIVE` reason, the second regime, the hold, each refusal;
   the driver's call order and exit codes with a recorded runner.
-- **UNVERIFIED: no leg and no rehearsal has been played.** `drive` has run only against a recorded runner: the
-  family registration and `play-many --panel` from the pin checkout, two architectures in one engine with a panel,
-  the `cpu` and `cuda` venues, the resume and `--accept-incomplete` on real rows, and a `--ledger-root` outside
-  `models/` under this driver (read in the pin's code, not executed here: its `check_write_root` leaves a root
-  outside every `models/` to the caller, and X75's rehearsal wrote one at this pin). A CPU rehearsal of
-  `forum72` at 2 pairs was started on 2026-12-19 and stopped in its load step, before any registration or game,
-  because a live registration forbade read games.
+- **Executed on the box (2026-12-19):** the CPU rehearsal of `forum72` at 2 pairs (21 cells, 84 games, outcome
+  `REHEARSAL`, one regime); `drive` on `forum72` with a scratch `--ledger-root` and its subprocess calls recorded
+  (the pin's `family-register` ran into that root; `play-many --out`, the venue check and the read all name it).
+- **A rehearsal and its leg must not share a ledger root.** A rehearsal cell derives the same seed blocks as the
+  leg's cell (the request is not in a seed block's key) and a root refuses a seed block twice, so a leg played into
+  the root its rehearsal wrote refuses at the first rehearsed cell (`DuplicateBatchError`, `drive` exit 4, no row).
+  G1's legs therefore play into their own root (PREREG Amendment 1).
+- **UNVERIFIED: no leg has been read.** `drive` has not yet run a leg to its read: two architectures in one
+  engine with a panel on `cuda`, the resume and `--accept-incomplete` on real rows.

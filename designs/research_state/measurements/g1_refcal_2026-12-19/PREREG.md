@@ -477,3 +477,56 @@ gate rule for G3 and no opponent mix for G2.
 
 Registered by this file's landing commit. Beside it: `files.json`, `make_files.py`, `refcal_rule.py`,
 `selfcheck.log`, `power.log`, `kakuna_side.log`, `load_check_15136b61.log`. No amendment.
+
+### Amendment 1 (2026-12-19): step (b)'s legs get their own ledger root; step (a) may run first
+
+Written on the orchestrator's ruling of 2026-12-19 (session gen3ai-42), **before any step-(b) game is recorded
+and before any step-(a) result is read** (step (a)'s first tick was playing; none of its rows had been read).
+"No amendment" above was true at registration. **It moves no file, reference, panel, pair count, protocol, pin,
+statistic, bar, class or seed, and not the frozen `refcal_rule.py`.** §0 to §14 are untouched; §12's step-(b)
+commands are superseded only where item 2 says so.
+
+1. **The defect.** §12's CPU rehearsal (`drive --leg forum72 --rehearsal-pairs 2`) and the legs write into the
+   same default ledger root (`models/_ledger`), and the rehearsal's rows share the leg's regime
+   (`0c972bc06eab468f` on `forum72`) and its seed derivation: the request is not part of a seed block's key, and
+   the eval ledger refuses a seed block a second time anywhere in one root. The rehearsal (2026-12-19, 12:35 to
+   13:02 PST; 21 cells, 84 games) therefore holds batch 0's seed block of 21 of the 329 cells (each family's first
+   file against the seven references). The first `forum72` leg on the card refused at its first cell
+   (`DuplicateBatchError`, the seed block "already recorded as" the rehearsal's batch; `play-many` exit 1, `drive`
+   exit 4) after a 900 s cold engine and before any row: no leg row, no `read.json`, no look spent. A re-run
+   fails the same way, so §9's resume does not apply.
+2. **The fix.** All four step-(b) legs play in FRESH work dirs into their OWN ledger root under the archive, with
+   nothing under `models/`:
+
+       LR=/home/goodlad/gen3ai_archive/g1_refcal/_ledger
+       for leg in forum72 heldout72_hpfix p72; do   # then decide, then pool, then decide: as §12
+         "$PY" -m main.refcal.cross drive --leg $leg --pin-dir $P --work-dir $W/amd1/leg_$leg --ledger-root $LR \
+             --device cuda || break
+       done
+       # decide / the pool leg / decide as §12, with $W/amd1/leg_<leg>/report.json and --ledger-root $LR
+
+   Family, request, label, regime and the read are as registered; only the root and the work dirs change. **Verified
+   by execution at `c947ad41f`, no game:** `plan --leg forum72` into a scratch work dir (329 cells, exit 0); the
+   real `drive` code on `forum72` with a scratch `--ledger-root`, its subprocess calls recorded (the git pin checks
+   executed, the pin's own `main.eval_ledger family-register` executed and wrote the family into the scratch root,
+   `play-many` recorded and not run): `family-register --root` and `play-many --out` both name the scratch root,
+   the venue check and the read ran against it (exit 7, "request refcal_forum72 holds no row under <scratch
+   root>", nothing written). The pin's `check_write_root` accepts `$LR` and refuses a directory under
+   `models/`. `$LR` is not inside `models/` (real paths checked).
+3. **The order.** Step (a) may run before step (b): §0 already makes the order the orchestrator's, and §12's
+   order is procedural, not part of either frozen rule. Step (a) runs as §4 and §12 register it (one checkout at
+   `c947ad41f`, recorded before the first tick; the 9 GPU-h hard stop; the panel tick only on `PLATEAU_BUT_PANEL`).
+   One GPU job at a time; step (b) follows in the same lease.
+4. **The exposure.** The rehearsal's 84 games (21 cells × 2 pairs) were printed per cell, with a grand mean, while
+   the failed leg was diagnosed. The collision shows the legs derive the same batch-0 seed block for those 21 cells,
+   so those games are probably the first 2 of 500 pairs in 21 of `forum72`'s 329 cells (**UNVERIFIED** game for
+   game): 84 of the leg's 329,000 games (0.026 %), 0.006 % of step (b)'s 1,316,000. The rule is frozen and the
+   cross is not re-planned. The rehearsal's numbers are never handed to the rule, and no per-cell result or mean of
+   any run is read again before every step-(b) leg is complete.
+5. **Left in the shared root.** The failed attempt opened request `refcal_forum72` in `models/_ledger` with one
+   claim (cell 1, batch 0, expired) and no row; the rehearsal's rows stay there under `refcal_rehearsal_forum72`.
+   G1 does not use, read or delete either.
+6. **The rehearsal's pass** rests on its `read.json` (outcome `REHEARSAL`, 21 cells, 84 games, one regime,
+   nothing inconclusive) and a clean log: its `drive` exit code was not captured.
+7. **Cost.** The failed attempt held the card about 0.35 GPU-h of wall time; it is no leg's look and does not count
+   against a leg's 4 GPU-h.
