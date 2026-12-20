@@ -1,0 +1,172 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "g3_sixes_kakuna_2026-12-20",
+ "prereg": "designs/research_state/measurements/g3_sixes_2026-12-20/PREREG.md",
+ "pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "note": "G3 SIXES of the next-card review (reviews/next_card_2026-12-19.md): does +20M with half of both sides' teams from the recombined-sixes corpus x62_recomb_v1 lift the nominated finals against Kakuna on unfamiliar teams, at what price on home72? Arm six = the three G3 forks at 480M (read slots, empty until Amendment 1 records their sha256); arm ctl = X76's three round-1 finals at 480M (the same parents carried +20M at the unchanged recipe; archive copies, pinned). Panels forum72, heldout72_hpfix, p72 and home72; unit seeds 800-839 (named by no registered read), 800 games a file a panel, 19,200 games, one state, one pin (15136b61, the read pin of X72, X74, X75, X76 and Z1/Z2). PLAYED ONLY IF the gate cross (g3_rule.py gate) reads AHEAD. Contrasts: six_U and six_home (six minus ctl on the three unfamiliar panels and on home72); the net six_net = six_home + six_U is the owner's exchange rate r = 1 (STATUS section 6 item 4); six_F / six_H / six_P are REPORTED.",
+ "models": {
+  "ctl_s7381": {
+   "arm": "ctl",
+   "seed": 7381,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "57373ac7f74553e7eba15bf43a2ba64c2eeb28fab14f29e2b0b7fde3ecd05fca",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7381/final_model.zip"
+   }
+  },
+  "ctl_s7382": {
+   "arm": "ctl",
+   "seed": 7382,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "121acf2b4d041768468ab95e77eb6e2f793528d3c136681488b16bba079fd098",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7382/final_model.zip"
+   }
+  },
+  "ctl_s7383": {
+   "arm": "ctl",
+   "seed": 7383,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "b8c2e696af86bc404eefbc3f365c466e08b5a275ce8249931447156fc2571a74",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7383/final_model.zip"
+   }
+  },
+  "six_s7381": {
+   "arm": "six",
+   "seed": 7381,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/g3_sixes/kakuna_slots/six_s7381",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/g3_sixes/kakuna_slots/SLOTS_VERIFIED",
+     "G3 SIXES KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "six_s7382": {
+   "arm": "six",
+   "seed": 7382,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/g3_sixes/kakuna_slots/six_s7382",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/g3_sixes/kakuna_slots/SLOTS_VERIFIED",
+     "G3 SIXES KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "six_s7383": {
+   "arm": "six",
+   "seed": 7383,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/g3_sixes/kakuna_slots/six_s7383",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/g3_sixes/kakuna_slots/SLOTS_VERIFIED",
+     "G3 SIXES KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72",
+    "home72"
+   ],
+   "unit_seeds": "800-839",
+   "models": [
+    "ctl_s7381",
+    "ctl_s7382",
+    "ctl_s7383",
+    "six_s7381",
+    "six_s7382",
+    "six_s7383"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "six_U": {
+     "arms": {
+      "six": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "six_home": {
+     "arms": {
+      "six": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "home72"
+     ]
+    },
+    "six_F": {
+     "arms": {
+      "six": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "six_H": {
+     "arms": {
+      "six": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "heldout72_hpfix"
+     ]
+    },
+    "six_P": {
+     "arms": {
+      "six": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "p72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "six_F",
+    "six_H",
+    "six_P"
+   ],
+   "nets": {
+    "six_net": [
+     "six_home",
+     "six_U"
+    ]
+   },
+   "level": 0.9,
+   "games_per_panel": 800,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261220
+   }
+  }
+ }
+}

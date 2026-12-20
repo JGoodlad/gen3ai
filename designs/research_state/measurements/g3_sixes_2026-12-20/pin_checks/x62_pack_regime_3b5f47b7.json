@@ -1,0 +1,624 @@
+{
+ "by_component": {
+  "x62_recomb_v1": {
+   "legacy_pack_raised": 0,
+   "mons_by_class": {
+    "frustration_bp": 15,
+    "happiness_inert": 48
+   },
+   "share_material": 0.00125,
+   "showdown_invalid": 0,
+   "teams": 12000,
+   "teams_by_class": {
+    "frustration_bp": 15,
+    "happiness_inert": 48
+   },
+   "teams_differing": 63,
+   "teams_material": 15
+  }
+ },
+ "differing": {
+  "x62r_00129": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 2 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_00231": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_00685": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_00742": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_01031": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_01356": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_01798": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 2 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_01857": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_01908": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 3 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_02233": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_02508": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_02670": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_02718": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_02768": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_03132": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_03512": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_03517": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_04326": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_04446": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 3 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_04560": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_04631": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 2 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_04701": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_04789": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_05143": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_05256": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_05301": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_05317": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 3 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_05443": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_05670": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 2 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_05791": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 3 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_06028": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_06565": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_06972": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_07057": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 3 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_07104": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_07595": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_07681": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_07714": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 2 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_07735": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 2 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_08102": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_08407": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_08426": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_08675": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_08692": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_08764": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_08997": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_09404": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_09499": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_09642": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_09827": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_09982": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_10203": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_10233": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 2 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_10235": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_10358": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_10497": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_10674": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 5 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_10981": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_11283": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_11307": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 6 (gyarados) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_11484": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 1 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_11963": {
+   "classes": [
+    "frustration_bp"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (snorlax) happiness: legacy 255, now 0"
+   ]
+  },
+  "x62r_12142": {
+   "classes": [
+    "happiness_inert"
+   ],
+   "curator": "x62_recomb_v1",
+   "diffs": [
+    "mon 4 (gyarados) happiness: legacy 255, now 0"
+   ]
+  }
+ },
+ "material_ids": [
+  "x62r_00685",
+  "x62r_02718",
+  "x62r_04446",
+  "x62r_04701",
+  "x62r_04789",
+  "x62r_05443",
+  "x62r_05791",
+  "x62r_06028",
+  "x62r_06972",
+  "x62r_08675",
+  "x62r_09404",
+  "x62r_09642",
+  "x62r_10358",
+  "x62r_11484",
+  "x62r_11963"
+ ],
+ "method": "x35_pack_regime_2026-10-27/pack_regime_audit.py (pack under the old pin's src, judge with showdown_pack.js, its _classify); MATERIAL = frustration_bp, ivs_hp_type_changed, return_bp",
+ "old_src": "/home/goodlad/.cache/gen3ai/g3_sixes/pin_build/src",
+ "total": {
+  "above_threshold": false,
+  "legacy_pack_raised": 0,
+  "share_differing": 0.00525,
+  "share_material": 0.00125,
+  "showdown_invalid": 0,
+  "teams": 12000,
+  "teams_differing": 63,
+  "teams_material": 15,
+  "threshold_share": 0.02
+ },
+ "union": {
+  "data_sha256": "60a4d2e02b68a11da0c284aa4d8ae156b32e199bf6ea0e64000b919016fc5ea6",
+  "name": "x62_recomb_v1",
+  "tier_sha256": "f20326386208905b3e819ea77c8922fdc54bda276b0a97cbf32ce179f7674d69"
+ }
+}

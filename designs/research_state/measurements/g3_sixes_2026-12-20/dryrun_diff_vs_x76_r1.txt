@@ -1,0 +1,149 @@
+# diff of the launcher's dry run and of checkargs: X76 round 1 (<, banked in x76_swap_dose_2026-12-12/) against G3 (>), per lineage.
+# Only the parser-timing bracket is normalised. Every line that differs is below: the run dir, the pin, the pin's parser,
+# the checkout the dry run ran from, and the disk guard's figures (free space and the shared compile cache's size on the
+# day). No recipe, role, step, seed or model line differs. The team mix is not a line of either output: config_diff.py
+# compares it key by key.
+
+=== dryrun, lineage 1 (s7381)
+6c6
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7381   [would be created]
+---
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_g3_sixes_s7381   [would be created]
+9,10c9,10
+<   pin         : 9e97cad5709da21a1f9d4d8846096c87eb17b1d0  (source: pin_commit)
+<                 ↳ ce3d pin 2: the CE-3d pin 333a73dd + the startup fit check's dry update trains with the magnet (gen3_update_fit_fill_inputs_v1)
+---
+>   pin         : 3b5f47b7976f497ecd55688acf415cae66570c78  (source: pin_commit)
+>                 ↳ g3 sixes pin: the CE-3d pin 9e97cad5 + the x62_recomb_v1 corpus files and its registry entry, only
+12c12
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, N options, T s]
+---
+>   ✅ argv validated against PINNED parser @3b5f47b7 via the pinned build_parser() [mode=build_parser, N options, T s]
+55c55
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   disk space  : ✓ 38.75 GiB free on /home/goodlad/dev/gen3ai/models vs 24.77 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c62
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache     11.04 GiB   = cap 20.00 GiB - 8.96 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c65,66
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 16.62 GiB
+>           + margin 25%              4.15 GiB
+68,69c68,69
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               24.77 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-g3/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+
+=== checkargs, lineage 1 (s7381)
+1,4c1,4
+< checked 8 flags from --argv
+<   parser                         : the PINNED commit 9e97cad5's — --pin
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, N options, T s]
+<   accepted by the PINNED parser  : 6
+---
+> checked 10 flags from --argv
+>   parser                         : the PINNED commit 3b5f47b7's — --pin
+>   ✅ argv validated against PINNED parser @3b5f47b7 via the pinned build_parser() [mode=build_parser, N options, T s]
+>   accepted by the PINNED parser  : 8
+
+=== dryrun, lineage 2 (s7382)
+6c6
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382   [would be created]
+---
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_g3_sixes_s7382   [would be created]
+9,10c9,10
+<   pin         : 9e97cad5709da21a1f9d4d8846096c87eb17b1d0  (source: pin_commit)
+<                 ↳ ce3d pin 2: the CE-3d pin 333a73dd + the startup fit check's dry update trains with the magnet (gen3_update_fit_fill_inputs_v1)
+---
+>   pin         : 3b5f47b7976f497ecd55688acf415cae66570c78  (source: pin_commit)
+>                 ↳ g3 sixes pin: the CE-3d pin 9e97cad5 + the x62_recomb_v1 corpus files and its registry entry, only
+12c12
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, N options, T s]
+---
+>   ✅ argv validated against PINNED parser @3b5f47b7 via the pinned build_parser() [mode=build_parser, N options, T s]
+55c55
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   disk space  : ✓ 38.75 GiB free on /home/goodlad/dev/gen3ai/models vs 24.77 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c62
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache     11.04 GiB   = cap 20.00 GiB - 8.96 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c65,66
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 16.62 GiB
+>           + margin 25%              4.15 GiB
+68,69c68,69
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               24.77 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-g3/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+
+=== checkargs, lineage 2 (s7382)
+1,4c1,4
+< checked 8 flags from --argv
+<   parser                         : the PINNED commit 9e97cad5's — --pin
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, N options, T s]
+<   accepted by the PINNED parser  : 6
+---
+> checked 10 flags from --argv
+>   parser                         : the PINNED commit 3b5f47b7's — --pin
+>   ✅ argv validated against PINNED parser @3b5f47b7 via the pinned build_parser() [mode=build_parser, N options, T s]
+>   accepted by the PINNED parser  : 8
+
+=== dryrun, lineage 3 (s7383)
+6c6
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7383   [would be created]
+---
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_g3_sixes_s7383   [would be created]
+9,10c9,10
+<   pin         : 9e97cad5709da21a1f9d4d8846096c87eb17b1d0  (source: pin_commit)
+<                 ↳ ce3d pin 2: the CE-3d pin 333a73dd + the startup fit check's dry update trains with the magnet (gen3_update_fit_fill_inputs_v1)
+---
+>   pin         : 3b5f47b7976f497ecd55688acf415cae66570c78  (source: pin_commit)
+>                 ↳ g3 sixes pin: the CE-3d pin 9e97cad5 + the x62_recomb_v1 corpus files and its registry entry, only
+12c12
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, N options, T s]
+---
+>   ✅ argv validated against PINNED parser @3b5f47b7 via the pinned build_parser() [mode=build_parser, N options, T s]
+55c55
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   disk space  : ✓ 38.75 GiB free on /home/goodlad/dev/gen3ai/models vs 24.77 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c62
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache     11.04 GiB   = cap 20.00 GiB - 8.96 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c65,66
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 16.62 GiB
+>           + margin 25%              4.15 GiB
+68,69c68,69
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               24.77 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-g3/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+
+=== checkargs, lineage 3 (s7383)
+1,4c1,4
+< checked 8 flags from --argv
+<   parser                         : the PINNED commit 9e97cad5's — --pin
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, N options, T s]
+<   accepted by the PINNED parser  : 6
+---
+> checked 10 flags from --argv
+>   parser                         : the PINNED commit 3b5f47b7's — --pin
+>   ✅ argv validated against PINNED parser @3b5f47b7 via the pinned build_parser() [mode=build_parser, N options, T s]
+>   accepted by the PINNED parser  : 8

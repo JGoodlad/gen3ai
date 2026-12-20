@@ -36345,3 +36345,65 @@ View: STATUS §2–§4, `EXPERIMENT_BACKLOG.md` (row G1), `UNDERSTANDING.md` §4
 Tag: **G1 REF-CAL · VERDICT · step (b) `TRACKS` (b_S +0.545 [+0.293, +0.724], 90 %; the same with the pool leg) · step (a) `LINE = TRANSITIVE_IMPROVEMENT` (7382, 7383; 7381 `CONTINUE`, its 620M size 0.0036 pp over the bar) · G3's gate opens on this cross; G2 has no case · ≈ 16.1 GPU-h · adopts nothing**
 
 ---
+
+### 2026-12-20 · REGISTRATION · **G3 SIXES, the nominated finals + 20M with half of both sides' teams from the recombined-sixes corpus, gated by G1's fixed-reference cross before its Kakuna read (full tier; blind: before any training step and any game)**
+
+**What is registered** ([`measurements/g3_sixes_2026-12-20/PREREG.md`](measurements/g3_sixes_2026-12-20/PREREG.md)).
+The third item of the next-card review, licensed by G1's `TRACKS` (the entry above). On the three nominated finals
+(X74's round-4 finals at 460M), one fork each to 480,000,170 steps with the single lever
+`--team-mix x62_recomb_v1@ALL:0.5 --team-mix-sides both` (`rb_g3_sixes_s7381` / `s7382` / `s7383`), against X76's
+banked round-1 finals: the same parents carried to the same target with the same seeds and no team mix. Nothing is
+launched by the registration's commit; the leased agent `g3-sixes` launches after it lands.
+
+**The side pin.** `3b5f47b7976f497ecd55688acf415cae66570c78` (tag `g3-sixes-pin-3b5f47b7`, off main) = the swap
+lineages' pin `9e97cad5` + one commit holding the corpus's two files, byte for byte main's, and its registry
+line. Executed on the CPU, no game: `checkargs` exit 0 on the three argvs; the launcher's dry run stops only at
+the registering shell's two refusals; diffed against X76's banked round-1 outputs, only the run dir, the pin and
+the disk guard's figures differ; through the pin's own trainer parser the two argvs differ in `run_name`,
+`team_mix` and `team_mix_sides` and in nothing else (190 keys); the pinned trainer's startup team phase loads the
+12,000 teams with 0 held-out hits and 0 pool-identical packs.
+
+**The pack oracle.** The pin family launches without it (`STATUS.md` §7 risk 4). By the X35 pack audit's method
+under the pin's own source, 15 of the corpus's 12,000 teams (0.125 %) are material, every one a Frustration at
+base power 1: under the 2 % rule, so no packer backport and the free control stands.
+
+**The control exists.** X76's three round-1 archive copies hash to the sha256 their `finals.json` records
+(`57373ac7…05fca`, `121acf2b…fd098`, `b8c2e696…71a74`); the registration pins them in its manifest and spec and
+never modifies them.
+
+**Meter 1, the gate** (`g3_rule.py gate`). G1's cross for six rows: the three control files and the three forks
+against the seven references on `forum72`, `heldout72_hpfix` and `p72`, 500 mirrored pairs a cell, 126,000 games
+on the card at pin `15136b61`, the control played fresh beside the forks. D = the mean of the three paired leads
+(a pair shares its parent and its seed); its 90 % interval uses the larger of the pairs' sample variance and a
+floor of 0.5 pp of fork luck a fork plus the read's own game noise (X73's interval). `AHEAD` iff the lower end is
+above 0, `BEHIND` iff the upper end is below 0, else `NOT-SEPARATED`. Measured on G1's banked cross: a file's
+game-noise SD is 0.31 to 0.32 pp, C0's eight forks of one parent show no spread beyond it, and the half-width is
+0.79 pp with the floor (0.42 pp from game noise alone). P(`AHEAD`) at a true in-house lead of +1.5 pp is 0.87 at
+the floor's fork spread; a false `AHEAD` there is 0.039.
+
+**Meter 2, only on `AHEAD`.** Kakuna on the three U panels and home72: six files, unit seeds 800–839 (named by
+no committed read spec and by no archived cell), 800 games a file a panel, 19,200 games, rule `b1_kakuna`, pin
+`15136b61`, `check-spec` exit 0. `six_U` and `six_home` are the arms' differences on the same deals; `six_net` is
+their sum at the owner's r = 1. Its reach, measured on X76's record thinned to this size: ±2.18 pp on U, and a
+standard error of about 2.2 pp on the net (a proxy for home72), so the candidate call is a weak sign call and is
+registered as one.
+
+**The labels.** `NOT-AHEAD` (no Kakuna game: team breadth in fork form closes on the swap line); `CANDIDATE (U
+POSITIVE)`; `CANDIDATE (U NOT RESOLVED)`; `PRICE-TOO-HIGH` (the net below 0); `NOT-A-CANDIDATE (U NEGATIVE)`. On
+`AHEAD` the Kakuna interval is also set beside the gate's converted prediction: the first out-of-sample test of
+G1's proxy, one-sided because Kakuna plays only when the proxy is ahead. Nothing is adopted under any label.
+
+**Built with it.** `python -m main.refcal.cross` takes `--registration` (`g1`, the default and unchanged, or
+`g3_sixes`: six rows, the same references, legs, pin and protocol); the registration's manifest holds only the
+control rows until Amendment 1 adds the forks, and the tool refuses it until then.
+
+**Price.** ≈ 15.8 GPU-h for the three forks (hard stop 19.0), ≈ 1.7 for the cross with its REPORTED pool leg
+(hard stop 1.0 a leg); the Kakuna read is CPU lanes, about 19 h at three units at once.
+
+**Hazards recorded.** Free disk (38.6 GiB against a launch guard of 24.77 GiB before the first fork); the launch
+driver and the cross driver's six-row path run for the first time under this registration; the proxy's slope
+was fitted on dose and recipe contrasts, never on a team lever.
+
+Tag: **REGISTRATION · G3 SIXES · full tier, blind · three forks of the nominated finals + 20M at `--team-mix x62_recomb_v1@ALL:0.5 --team-mix-sides both`, side pin `3b5f47b7` = `9e97cad5` + the corpus · control X76's round-1 finals, paired by parent · gate: G1's cross on U, D with a 90 % interval, half-width 0.79 pp · Kakuna on U and home72 only on `AHEAD`, 19,200 games at unit seeds 800–839, candidate iff the net at r = 1 is ≥ 0 and U is not NEGATIVE · Frustration share 0.125 % · ≈ 17.5 GPU-h · adopts nothing**
+
+---

@@ -1,0 +1,1 @@
+--restart-interval-hours 24 --pin-commit 3b5f47b7976f497ecd55688acf415cae66570c78 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7382 --run-name rb_g3_sixes_s7382 --team-mix x62_recomb_v1@ALL:0.5 --team-mix-sides both

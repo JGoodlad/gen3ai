@@ -1,0 +1,94 @@
+{
+ "schema": "g3_sixes_files_v1",
+ "play_pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "panels": [
+  "forum72",
+  "heldout72_hpfix",
+  "p72"
+ ],
+ "pairs": 500,
+ "references_from": "designs/research_state/measurements/g1_refcal_2026-12-19/files.json",
+ "calibrated": [
+  {
+   "id": "ctl_s7381",
+   "family": "ctl",
+   "parent": "rb_x74_swapdose_s7371",
+   "seed": 7381,
+   "step": 480052004,
+   "sha256": "57373ac7f74553e7eba15bf43a2ba64c2eeb28fab14f29e2b0b7fde3ecd05fca",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7381/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7381/finals.json"
+  },
+  {
+   "id": "ctl_s7382",
+   "family": "ctl",
+   "parent": "rb_x74_swapdose_s7372",
+   "seed": 7382,
+   "step": 480025390,
+   "sha256": "121acf2b4d041768468ab95e77eb6e2f793528d3c136681488b16bba079fd098",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7382/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7382/finals.json"
+  },
+  {
+   "id": "ctl_s7383",
+   "family": "ctl",
+   "parent": "rb_x74_swapdose_s7373",
+   "seed": 7383,
+   "step": 480026231,
+   "sha256": "b8c2e696af86bc404eefbc3f365c466e08b5a275ce8249931447156fc2571a74",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7383/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7383/finals.json"
+  }
+ ],
+ "references": [
+  {
+   "id": "x67_s6701",
+   "run": "rb_x35_x67ent_s6701",
+   "sha256": "94f173f943d4a930ea5a523f6874d6cec7cb90d88c7646b923c7829c2d79f128",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6701/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][0]"
+  },
+  {
+   "id": "x67_s6702",
+   "run": "rb_x35_x67ent_s6702",
+   "sha256": "0b6bd3ffb3f6fe0198887466c432bba3480bb06b3129711581cf3d5aed257a4d",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6702/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][1]"
+  },
+  {
+   "id": "x67_s6703",
+   "run": "rb_x35_x67ent_s6703",
+   "sha256": "510182547f4e530a9f78d5201ffc7b623e5063776c423159e94b892895cdbbb3",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6703/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][2]"
+  },
+  {
+   "id": "x70_s7331",
+   "run": "rb_x35_x70ent0_s7331",
+   "sha256": "60b3a78a056c4ec4636d3b3158d1028abc65227f929280af771a4acaac9b9407",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7331/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][0]"
+  },
+  {
+   "id": "x70_s7332",
+   "run": "rb_x35_x70ent0_s7332",
+   "sha256": "55834bdbe14635ab8232da64e20022004ede8e6dc7540d91f199d32dd649d0b7",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7332/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][1]"
+  },
+  {
+   "id": "x70_s7333",
+   "run": "rb_x35_x70ent0_s7333",
+   "sha256": "701d371fb318d30771bd9ddcfe34049671c5a75c5cc40d6fdee4e66d2a948d34",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7333/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][2]"
+  },
+  {
+   "id": "x70_s7334",
+   "run": "rb_x35_x70ent0_s7334",
+   "sha256": "5bd2fe6d37c0d31da3701e19447c26b46499fe15c3efe5f405243529d279d844",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7334/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][3]"
+  }
+ ]
+}

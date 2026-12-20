@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import collections
 import copy
+import dataclasses
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -27,18 +28,21 @@ SMALL_COLS = 2
 
 # ------------------------------------------------------------------------------------------- the stand-in world
 def make_world(tmp: Path, monkeypatch: pytest.MonkeyPatch, rows: Optional[Sequence[str]] = None,
-               n_cols: Optional[int] = None) -> SimpleNamespace:
+               n_cols: Optional[int] = None, registration: str = "g1",
+               doc: Optional[Dict[str, Any]] = None) -> SimpleNamespace:
     """A manifest at ``tmp/files.json`` naming small stand-in files under ``tmp/files`` (the committed manifest's
-    entries, their path and sha256 replaced; an archived final keeps a ``finals.json`` beside it), and
-    ``SP.MANIFEST`` pointed at it. ``rows`` / ``n_cols`` cut it down (the registered counts are patched to
-    match). Returns ``.tmp``, ``.path``, ``.doc``."""
-    doc = copy.deepcopy(REAL)
+    entries, or ``doc``'s, their path and sha256 replaced; an archived final keeps a ``finals.json`` beside it),
+    and the registration's manifest pointed at it (its entry in ``SP.REGISTRATIONS`` replaced for the test).
+    ``rows`` / ``n_cols`` cut it down (the registered counts are replaced to match). Returns ``.tmp``, ``.path``,
+    ``.doc``."""
+    doc = copy.deepcopy(REAL if doc is None else doc)
+    reg = SP.REGISTRATIONS[registration]
     if rows is not None:
         doc["calibrated"] = [e for e in doc["calibrated"] if e["id"] in rows]
-        monkeypatch.setattr(SP, "N_CALIBRATED", len(doc["calibrated"]))
+        reg = dataclasses.replace(reg, n_rows=len(doc["calibrated"]))
     if n_cols is not None:
         doc["references"] = doc["references"][:n_cols]
-        monkeypatch.setattr(SP, "N_REFERENCES", n_cols)
+        reg = dataclasses.replace(reg, n_refs=n_cols)
     for e in (*doc["calibrated"], *doc["references"]):
         d = tmp / "files" / e["id"]
         d.mkdir(parents=True)
@@ -50,8 +54,28 @@ def make_world(tmp: Path, monkeypatch: pytest.MonkeyPatch, rows: Optional[Sequen
             e["finals_json"] = str(d / "finals.json")
     path = tmp / "files.json"
     path.write_text(json.dumps(doc, indent=1))
-    monkeypatch.setattr(SP, "MANIFEST", str(path))
+    monkeypatch.setitem(SP.REGISTRATIONS, registration, dataclasses.replace(reg, manifest=str(path)))
     return SimpleNamespace(tmp=tmp, path=path, doc=doc)
+
+
+#: G3 SIXES' rows: three control files, then three lever forks (the manifest's order)
+G3_ROWS = ("ctl_s7381", "ctl_s7382", "ctl_s7383", "six_s7381", "six_s7382", "six_s7383")
+
+
+def g3_doc(rows: Sequence[str] = G3_ROWS) -> Dict[str, Any]:
+    """A stand-in for G3 SIXES' manifest (the committed one is never read by a test): ``rows`` under ``calibrated``
+    (one of them carries an archive record) and G1's seven references."""
+    cal = [{"id": i, "family": i.split("_")[0], "step": 620_000_000 + n, "seed": int(i[-4:]), "sha256": "0" * 64,
+            "path": f"/stand-in/{i}/final_model.zip", "finals_json": "/stand-in/finals.json" if n == 1 else None}
+           for n, i in enumerate(rows)]
+    return {"schema": "g3_sixes_files_v1", "play_pin": SP.PLAY_PIN, "panels": list(SP.LEGS[:3]), "pairs": SP.PAIRS,
+            "calibrated": cal, "references": copy.deepcopy(REAL["references"])}
+
+
+@pytest.fixture()
+def g3_world(tmp_path, monkeypatch):
+    """G3 SIXES' registered shape on stand-in files: 6 rows x 7 columns."""
+    return make_world(tmp_path, monkeypatch, registration="g3_sixes", doc=g3_doc())
 
 
 @pytest.fixture()
@@ -251,3 +275,103 @@ def test_the_four_legs_and_their_names():
     for fn in (SP.panel_of, SP.leg_names, SP.family_rule):
         with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
             fn("home72")
+
+
+# ------------------------------------------------------------------------------------------ the registrations
+def test_the_two_registrations_and_an_unknown_one():
+    assert sorted(SP.REGISTRATIONS) == ["g1", "g3_sixes"] and SP.DEFAULT_REGISTRATION == "g1"
+    g1, g3 = SP.registration("g1"), SP.registration("g3_sixes")
+    assert SP.registration() is g1 and all(r.name == k for k, r in SP.REGISTRATIONS.items())
+    assert dataclasses.asdict(g1) == {
+        "name": "g1", "prereg": "designs/research_state/measurements/g1_refcal_2026-12-19/PREREG.md",
+        "manifest": "designs/research_state/measurements/g1_refcal_2026-12-19/files.json",
+        "schema": "g1_refcal_files_v1", "n_rows": 47, "n_refs": 7, "families": ("c0", "swap", "b1"),
+        "rehearsal_rows": ("b200_s5101", "c0_s3501", "s300_s7321"), "label": "g1_refcal",
+        "rehearsal_label": "refcal_rehearsal", "prefix": "refcal", "report_schema": "g1_refcal_leg_v1",
+        "what": "REF-CAL", "rule_file": "refcal_rule.py", "section": "§5"}
+    assert (g1.prereg, g1.manifest, g1.schema, g1.label, g1.n_rows, g1.n_refs, g1.families, g1.rehearsal_rows,
+            g1.rehearsal_family) == (SP.PREREG, SP.MANIFEST, SP.SCHEMA, SP.LABEL, SP.N_CALIBRATED, SP.N_REFERENCES,
+                                     SP.FAMILIES, SP.REHEARSAL_ROWS, SP.REHEARSAL_FAMILY)
+    assert dataclasses.asdict(g3) == {
+        "name": "g3_sixes", "prereg": "designs/research_state/measurements/g3_sixes_2026-12-20/PREREG.md",
+        "manifest": "designs/research_state/measurements/g3_sixes_2026-12-20/files.json",
+        "schema": "g3_sixes_files_v1", "n_rows": 6, "n_refs": 7, "families": ("ctl", "six"),
+        "rehearsal_rows": ("ctl_s7381",), "label": "g3_sixes", "rehearsal_label": "g3sixes_rehearsal",
+        "prefix": "g3sixes", "report_schema": "g3_sixes_leg_v1", "what": "G3 SIXES gate cross",
+        "rule_file": "g3_rule.py", "section": "§6"}
+    assert (g1.n_cells, g3.n_cells, g3.rehearsal_family) == (329, 42, "g3sixes_rehearsal_h2h")
+    assert Path(g3.prereg).parent == Path(g3.manifest).parent
+    for bad in ("g2", "G1", "", None):
+        with pytest.raises(SP.SpecError, match="is not one of \\['g1', 'g3_sixes'\\]"):
+            SP.registration(bad)
+    with pytest.raises(SP.SpecError, match="registration 'g2'"):
+        SP.manifest("g2")
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        g3.n_rows = 47  # type: ignore[misc]
+
+
+def test_a_g3_manifest_of_six_rows_validates_and_its_rehearsal_is_the_first_control_file(g3_world):
+    doc = SP.manifest("g3_sixes")
+    assert doc == g3_world.doc and [e["id"] for e in doc["calibrated"]] == list(G3_ROWS)
+    assert [e["family"] for e in doc["calibrated"]] == ["ctl"] * 3 + ["six"] * 3 and len(doc["references"]) == 7
+    assert [e["id"] for e in SP.rehearsal_entries(doc, "g3_sixes")] == ["ctl_s7381"]
+    assert SP.rehearsal_entries(doc) == []                            # G1's rehearsal rows are not G3's
+    rows = SP.load(doc["calibrated"], registration_name="g3_sixes")
+    assert [f.id for f in rows] == list(G3_ROWS) and [f.seed for f in rows] == [7381, 7382, 7383] * 2
+    Path(doc["calibrated"][3]["path"]).unlink()
+    with pytest.raises(SP.SpecError, match=r"six_s7381: .* is GONE \(designs/research_state/measurements/"
+                                           r"g3_sixes_2026-12-20/PREREG.md names this file"):
+        SP.load(doc["calibrated"], registration_name="g3_sixes")
+
+
+def _ctl_only(doc):
+    del doc["calibrated"][3:]
+
+
+def _six_first(doc):
+    doc["calibrated"].reverse()
+
+
+def _no_six(doc):
+    for n, e in enumerate(doc["calibrated"][3:]):
+        e.update(family="ctl", id=f"ctl_s739{n}")
+
+
+@pytest.mark.parametrize("edit, why", [
+    (_ctl_only, "3 calibrated files and 7 references, not 6 and 7"),
+    (lambda d: d["references"].pop(), "6 calibrated files and 6 references, not 6 and 7"),
+    (lambda d: d["calibrated"][4].update(family="swap"), "family 'swap' is not one of ('ctl', 'six')"),
+    (lambda d: d.update(schema="g1_refcal_files_v1"), "not {'schema': 'g3_sixes_files_v1'}"),
+    (lambda d: d["calibrated"][0].update(id="ctl_s7399"), "which does not hold the rehearsal's rows ('ctl_s7381',)"),
+    (_six_first, "is ('six_s7383', 'ctl_s7383'), which does not hold the rehearsal's rows ('ctl_s7381',)"),
+    (_no_six, "no calibrated file of the families ('six',)"),
+    (lambda d: d["calibrated"][5].update(id="ctl_s7381"), "id named twice among the 13 files: ['ctl_s7381']"),
+])
+def test_a_g3_manifest_that_is_not_the_registered_shape_is_refused(g3_world, edit, why):
+    SP.manifest("g3_sixes")
+    rewrite(g3_world, edit)
+    with pytest.raises(SP.SpecError) as exc:
+        SP.manifest("g3_sixes")
+    assert why in str(exc.value) and str(g3_world.path) in str(exc.value)
+    assert "47" not in str(exc.value).replace(str(g3_world.path), "")
+
+
+def test_g3s_legs_are_played_under_g3s_names_and_its_rule_names_nothing_of_g1s():
+    g3 = SP.registration("g3_sixes")
+    for leg in SP.LEGS:
+        assert SP.leg_names(leg, False, "g3_sixes") == (f"g3sixes_{leg}_h2h", f"g3sixes_{leg}")
+        assert SP.leg_names(leg, True, "g3_sixes") == ("g3sixes_rehearsal_h2h", f"g3sixes_rehearsal_{leg}")
+        assert (SP.cross_name(leg, "g3_sixes"), SP.cross_name(leg)) == (f"g3sixes_{leg}", f"refcal_{leg}")
+        rule = SP.family_rule(leg, "g3_sixes")
+        assert rule.startswith(f"{g3.prereg} §6: G3 SIXES gate cross leg {leg}: 6 calibrated files x 7 fixed "
+                               f"references, 42 cells x 500 mirrored pairs, ")
+        assert rule.endswith("; ONE look; the class is g3_rule.py's over the three U legs") and "\n" not in rule
+        assert not any(x in rule for x in ("47", "329", "refcal", "REF-CAL", "g1_", "§5"))
+        assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
+    names = [n for reg in SP.REGISTRATIONS for leg in SP.LEGS for reh in (False, True)
+             for n in SP.leg_names(leg, reh, reg)]
+    assert len(set(names)) == 2 * (4 + 4 + 4 + 1)                    # no name of one registration is the other's
+    with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
+        SP.cross_name("home72", "g3_sixes")
+    with pytest.raises(SP.SpecError, match="registration 'g3'"):
+        SP.family_rule("forum72", "g3")

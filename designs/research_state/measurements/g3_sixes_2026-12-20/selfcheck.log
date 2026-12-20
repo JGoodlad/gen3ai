@@ -1,0 +1,21 @@
+  PASS  a cell's mean is wins plus half the draws over the games
+  PASS  a cell's variance is its pair scores' sample variance over n
+  PASS  V_FLOOR = 2 SIGMA_F^2 / 3 + the six files' game variance / 9
+  PASS  equal pairs: s2 = 0, the floor runs, no SAMPLE-WIDER
+  PASS  D = +1.5 pp at the floor is AHEAD (half-width about 0.79)
+  PASS  D = +0.5 pp at the floor is NOT-SEPARATED
+  PASS  D = -1.5 pp at the floor is BEHIND
+  PASS  spread pairs: the sample variance runs and is labelled
+  PASS  D = +1.0 with pairs (4, 0, -1) is NOT-SEPARATED
+  PASS  an end within 0.005 pp of 0 is AT-BOUNDARY and NOT-SEPARATED
+  PASS  an end 0.006 pp above 0 is AHEAD
+  PASS  the pair-redraw bootstrap of identical files is centred on 0
+  PASS  a gate that is not AHEAD plays no Kakuna game and is no candidate
+  PASS  AHEAD with no record is pending
+  PASS  net >= 0 and U POSITIVE: CANDIDATE (U POSITIVE)
+  PASS  net >= 0 and U SPANS-ZERO: CANDIDATE (U NOT RESOLVED)
+  PASS  net < 0: PRICE-TOO-HIGH, no candidate
+  PASS  U NEGATIVE is never a candidate, whatever the net
+  PASS  the proxy's prediction is [lo(b_S) lo(D), hi(b_S) hi(D)] and overlap is NOT-CONTRADICTED
+  PASS  a Kakuna interval wholly below the prediction is PROXY-CONTRADICTED
+SELFCHECK PASS

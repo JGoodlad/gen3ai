@@ -10,4 +10,7 @@ the frozen rule file beside the PREREG (``refcal_rule.py``) reads the three pane
 * :mod:`main.refcal.cross`: ONE rectangular cross, 47 x 7 cells x 500 mirrored pairs, played once a LEG at the
   files' play pin: plan, load step, driver and reader. A ``report.json`` with the matrix and each cell's pair
   counts; no statistic, no class.
+
+The same cross plays for each registration in :data:`main.refcal.spec.REGISTRATIONS` (``--registration``; G1 is the
+default, ``g3_sixes`` is G3 SIXES' six rows against the same count of references under its own names).
 """

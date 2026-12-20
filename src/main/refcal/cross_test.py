@@ -18,7 +18,12 @@ from agents.training.eval_ledger import schema as S
 from agents.training.eval_ledger import testkit as T
 from main.refcal import cross as C
 from main.refcal import spec as SP
-from main.refcal.spec_test import small, world  # noqa: F401  (fixtures)
+from main.refcal.spec_test import (  # noqa: F401  (fixtures)
+    G3_ROWS,
+    g3_world,
+    small,
+    world,
+)
 from main.x72 import cross as XC
 from main.x73 import cross as X73
 from utils.paths import repo_path
@@ -52,7 +57,7 @@ def regime_of(panel):
 
 
 def plan_in(w, leg: str = "forum72", **kw):
-    work = w.tmp / f"work_{leg}{'_reh' if kw else ''}"
+    work = w.tmp / f"work_{leg}{'_reh' if 'rehearsal_pairs' in kw else ''}{kw.get('registration', '')}"
     cells, shas = C.plan(leg, **kw)
     XC.write_plan(work, cells, shas)
     return SimpleNamespace(work=work, ledger=w.tmp / "ledger", shas=shas, cells=cells, tmp=w.tmp)
@@ -688,3 +693,206 @@ def test_the_cli_plans_reads_and_reports_refusals(planned, capsys):
         with pytest.raises(SystemExit) as exc:
             C.main(bad)
         assert exc.value.code == 2
+
+
+# ------------------------------------------------------------------------------------- the second registration
+G3 = "g3_sixes"
+
+
+def test_g3s_plan_is_42_cells_rows_outer_under_g3s_names(g3_world):  # noqa: F811
+    cal, ref = g3_world.doc["calibrated"], g3_world.doc["references"]
+    for leg in SP.LEGS:
+        p = plan_in(g3_world, leg, registration=G3)
+        assert p.cells == [[r["path"], c["path"]] for r in cal for c in ref] and len(p.cells) == 42
+        s = json.loads((p.work / "shas.json").read_text())
+        assert s == p.shas and set(s) == {
+            "registration", "cross", "leg", "panel", "pairs", "batch_pairs", "family", "request", "rehearsal",
+            "play_pin", "rows", "cols", "row_ids", "col_ids", "row_files", "col_files", "row_steps"}
+        assert (s["registration"], s["cross"], s["leg"], s["panel"], s["pairs"], s["batch_pairs"], s["family"],
+                s["request"], s["rehearsal"], s["play_pin"]) == (
+            "g3_sixes", f"g3sixes_{leg}", leg, None if leg == "pool" else leg, 500, 500, f"g3sixes_{leg}_h2h",
+            f"g3sixes_{leg}", False, C.PLAY_PIN)
+        assert s["row_ids"] == list(G3_ROWS) and len(s["cols"]) == 7 and C.plan_problem(s) is None
+        assert C.registration_of(s) == "g3_sixes"
+        rule = C.family_rule(s)
+        assert rule == SP.family_rule(leg, G3) != SP.family_rule(leg)
+        assert all(x in rule for x in (SP.registration(G3).prereg, " 6 calibrated files x 7 fixed references, ",
+                                       "42 cells x 500 mirrored pairs", "g3_rule.py"))
+        assert not any(x in rule for x in ("47", "329", "refcal_rule.py"))
+        argv = C.play_argv("PY", p.work, s, "cuda", p.ledger)
+        assert argv[argv.index("--label") + 1] == "g3_sixes" and ("--panel" in argv) == (leg != "pool")
+        assert [argv[argv.index(k) + 1] for k in ("--pairs", "--batch-pairs", "--seed", "--family", "--request")] == [
+            "500", "500", "0", f"g3sixes_{leg}_h2h", f"g3sixes_{leg}"]
+        theirs = X73.play_argv("PY", p.work, s, "cuda", p.ledger)        # the same argv shape as G1's and X73's
+        argv[argv.index("--label") + 1] = X73.LABEL
+        assert argv == theirs + ([] if leg == "pool" else ["--panel", leg])
+        # the plan without its registration is no registered leg: G1's names and rows are not these
+        g1_shaped = {k: v for k, v in s.items() if k != "registration"}
+        assert "differ from the registration's" in str(C.plan_problem(g1_shaped))
+
+
+def test_g3s_rehearsal_plays_the_first_control_file_alone_and_never_a_lever_fork(g3_world):  # noqa: F811
+    for leg in ("forum72", "pool"):
+        p = plan_in(g3_world, leg, rehearsal_pairs=2, registration=G3)
+        s = p.shas
+        assert s["row_ids"] == ["ctl_s7381"] and len(p.cells) == 7 and not any("six_" in f for c in p.cells for f in c)
+        assert (s["registration"], s["pairs"], s["batch_pairs"], s["family"], s["request"], s["rehearsal"],
+                s["cross"]) == ("g3_sixes", 2, 2, "g3sixes_rehearsal_h2h", f"g3sixes_rehearsal_{leg}", True,
+                                f"g3sixes_{leg}")
+        assert C.family_rule(s) == SP.REHEARSAL_RULE and C.plan_problem(s) is None
+        argv = C.play_argv("PY", p.work, s, "cpu", p.ledger)
+        assert argv[argv.index("--label") + 1] == "g3sixes_rehearsal" and argv[argv.index("--pairs") + 1] == "2"
+        assert argv[argv.index("--family") + 1] == "g3sixes_rehearsal_h2h"
+        assert argv[argv.index("--request") + 1] == f"g3sixes_rehearsal_{leg}"
+    with pytest.raises(SP.SpecError, match="registration 'g3' is not one of"):
+        C.plan("forum72", registration="g3")
+
+
+def test_g3s_read_is_6_by_7_under_its_own_schema(g3_world):  # noqa: F811
+    p = plan_in(g3_world, registration=G3)
+    play(p.ledger, p.shas)
+    rec = C.read(p.work, p.ledger)
+    rep = json.loads((p.work / "report.json").read_text())
+    assert set(rep) == REPORT_KEYS | MATRIX_KEYS and rep["schema"] == "g3_sixes_leg_v1" != C.REPORT_SCHEMA
+    assert (rep["read"], rep["decides"], rep["inconclusive"], rep["games"]) == (True, "nothing", [], 42_000)
+    assert [len(line) for line in rep["matrix_pp"]] == [7] * 6 and len(rep["row_means_pp"]) == 6
+    assert rep["matrix_pp"][5][6] == pytest.approx(score_pp(pc_of(41, 500)), abs=1e-9)
+    assert (rep["cross"], rep["family"], rep["request"], rep["row_ids"]) == (
+        "g3sixes_forum72", "g3sixes_forum72_h2h", "g3sixes_forum72", list(G3_ROWS))
+    assert (rec["outcome"], rec["n_cells_read"], rec["registration"]) == ("READ", 42, "g3_sixes")
+    assert {k: rec[k] for k in rep} == rep and "registration" not in rep
+    said = []
+    assert C._report(rec, said.append) == C.EXIT_OK
+    assert "g3sixes_forum72 (decides nothing): READ; 42 cell(s) read, 42000 games" in said[0]
+    assert "over the 6 x 7 matrix" in said[1] and said[1].endswith("no class here: g3_rule.py reads the three "
+                                                                  "panel legs")
+    assert "refcal_rule.py" not in said[1] and "refcal" not in said[0].replace("[refcal cross]", "")
+    # a voided pair is cited in G3's words, and the rehearsal's matrix never reads
+    assert C.void_cite(G3) == "designs/tools/refcal_tools.md: the conservative reading; PREREG §6 names no such row"
+    assert C.void_cite() == C.VOID_CITE and "§5" in C.VOID_CITE
+    reh = plan_in(g3_world, rehearsal_pairs=2, registration=G3)
+    other = reh.tmp / "rehearsal_ledger"                             # a rehearsal and its leg never share a root
+    play(other, reh.shas)
+    rec = C.read(reh.work, other)
+    assert (rec["outcome"], rec["read"], rec["schema"], len(rec["rehearsal_matrix_pp"])) == (
+        "REHEARSAL", False, "g3_sixes_leg_v1", 1)
+    assert not MATRIX_KEYS & set(rec)
+
+
+def test_a_g1_work_dir_carries_no_registration_and_still_reads_as_g1(planned, capsys):
+    text = (planned.work / "shas.json").read_text()
+    assert "registration" not in text and "registration" not in planned.shas
+    assert C.registration_of(planned.shas) == "g1" == C.DEFAULT_REGISTRATION
+    play(planned.ledger, planned.shas)
+    args = ["--work-dir", str(planned.work), "--ledger-root", str(planned.ledger)]
+    # a typed registration that is not the work dir's: usage, nothing read or written
+    for cmd in (["read"], ["venue-check", "--device", "cuda"]):
+        assert C.main([*cmd, "--registration", "g3_sixes", *args]) == C.EXIT_USAGE
+        err = capsys.readouterr().err
+        assert "--registration g3_sixes is not this work dir's" in err and "the registration g1" in err
+    assert not any((planned.work / f).exists() for f in ("report.json", "cells.json", "read.json"))
+    assert C.main(["venue-check", "--registration", "g1", "--device", "cuda", *args]) == C.EXIT_OK
+    assert C.main(["read", "--registration", "g1", *args]) == C.EXIT_OK
+    rep = json.loads((planned.work / "report.json").read_text())
+    assert rep["schema"] == "g1_refcal_leg_v1" and rep["read"] is True
+    assert "registration" not in json.loads((planned.work / "read.json").read_text())
+    assert (planned.work / "shas.json").read_text() == text
+    assert "refcal_rule.py reads the three panel legs" in capsys.readouterr().out
+    # a shas.json that claims another registration is not the registered leg it names
+    (planned.work / "shas.json").write_text(json.dumps(dict(planned.shas, registration="g2")))
+    assert "registration 'g2' is not one of" in str(C.plan_problem(json.loads((planned.work / "shas.json").read_text())))
+    assert C.main(["read", *args]) == C.EXIT_REFUSED
+
+
+def test_the_cli_plans_and_reads_g3_and_a_work_dir_belongs_to_one_registration(g3_world, capsys):  # noqa: F811
+    work, ledger = g3_world.tmp / "w", g3_world.tmp / "ledger"
+    assert C.main(["plan", "--registration", "g3_sixes", "--leg", "forum72", "--work-dir", str(work)]) == C.EXIT_OK
+    assert f"42 cells planned in {work} x 500 pairs: g3sixes_forum72" in capsys.readouterr().out
+    shas = json.loads((work / "shas.json").read_text())
+    assert shas["registration"] == "g3_sixes"
+    play(ledger, shas)
+    args = ["--work-dir", str(work), "--ledger-root", str(ledger)]
+    assert C.main(["read", "--registration", "g1", *args]) == C.EXIT_USAGE
+    err = capsys.readouterr().err
+    assert "--registration g1 is not this work dir's" in err and "the registration g3_sixes" in err
+    assert not (work / "read.json").exists()
+    assert C.main(["venue-check", "--device", "cuda", *args]) == C.EXIT_OK      # the work dir decides
+    assert C.main(["read", *args]) == C.EXIT_OK
+    assert "g3sixes_forum72 (decides nothing): READ; 42 cell(s) read" in capsys.readouterr().out
+    assert json.loads((work / "report.json").read_text())["schema"] == "g3_sixes_leg_v1"
+    with pytest.raises(SystemExit) as exc:
+        C.main(["plan", "--registration", "g2", "--leg", "forum72", "--work-dir", str(work)])
+    assert exc.value.code == 2
+
+
+def test_a_g3_work_dir_refuses_g1s_plan_and_drive(g3_world, tmp_path_factory, monkeypatch, capsys):  # noqa: F811
+    """One world a registration: G1's stand-in manifest beside G3's, the same work dir asked for both."""
+    from main.refcal.spec_test import SMALL_COLS, SMALL_ROWS, make_world
+
+    make_world(tmp_path_factory.mktemp("g1"), monkeypatch, SMALL_ROWS, SMALL_COLS)
+    work = g3_world.tmp / "w"
+    assert C.main(["plan", "--registration", "g3_sixes", "--leg", "forum72", "--work-dir", str(work)]) == C.EXIT_OK
+    text = (work / "shas.json").read_text()
+    assert C.main(["plan", "--leg", "forum72", "--work-dir", str(work)]) == C.EXIT_HOLD        # G1 is the default
+    assert "is another cross's plan" in capsys.readouterr().err
+    d = driven_in(g3_world, monkeypatch)
+    run = Runner(d.ledger, rows={})
+    assert C.drive("forum72", d.tmp / "pin", work, "cuda", run=run, **d.kw) == C.EXIT_HOLD
+    assert len(run.calls) == 2 and (work / "shas.json").read_text() == text and not d.ledger.exists()
+    g1_work = g3_world.tmp / "g1w"
+    assert C.main(["plan", "--leg", "forum72", "--work-dir", str(g1_work)]) == C.EXIT_OK
+    assert C.main(["plan", "--registration", "g3_sixes", "--leg", "forum72", "--work-dir", str(g1_work)]) == C.EXIT_HOLD
+    assert "registration" not in (g1_work / "shas.json").read_text()
+
+
+@pytest.mark.parametrize("leg", ["heldout72_hpfix", "pool"])
+def test_drive_registers_g3s_family_with_g3s_rule_and_plays_under_g3s_names(g3_world, monkeypatch, leg):  # noqa: F811
+    d = driven_in(g3_world, monkeypatch)
+    work, pin = d.tmp / "work", d.tmp / "pin"
+    run = Runner(d.ledger, rows={})
+    assert C.drive(leg, pin, work, "cuda", run=run, registration=G3, **d.kw) == C.EXIT_OK
+    shas = json.loads((work / "shas.json").read_text())
+    assert shas["registration"] == "g3_sixes" and len(run.calls) == 5
+    load, reg, played = run.calls[2][0], run.calls[3][0], run.calls[4][0]
+    assert load[load.index(X73.LOAD_SNIPPET) + 1:] == sorted(shas["row_files"] + shas["col_files"])
+    assert len(shas["row_files"] + shas["col_files"]) == 13
+    assert reg == ["PY", "-m", "main.eval_ledger", "family-register", "--root", str(d.ledger), "--id",
+                   f"g3sixes_{leg}_h2h", "--decision-kind", "ab_verdict", "--rule", SP.family_rule(leg, G3),
+                   "--protocol", "gen3_eval_protocol_v1_h2h", "--commit", C.PLAY_PIN]
+    assert "g3_rule.py" in reg[reg.index("--rule") + 1] and "refcal_rule.py" not in reg[reg.index("--rule") + 1]
+    assert played == X73.venue_argv(C.play_argv("PY", work, shas, "cuda", d.ledger), "cuda", "5-7")
+    assert played[played.index("--label") + 1] == "g3_sixes"
+    assert played[played.index("--request") + 1] == f"g3sixes_{leg}"
+    assert (played[-2:] == ["--panel", leg]) == (leg != "pool")
+    rep = json.loads((work / "report.json").read_text())
+    assert (rep["schema"], rep["read"], len(rep["matrix_pp"]), rep["games"]) == ("g3_sixes_leg_v1", True, 6, 42_000)
+    log = (work / "run.log").read_text()
+    assert f"g3sixes_{leg} (decides nothing): 42 cells x 500 pairs on cuda" in log and "13 files load at the pin" in log
+    assert "READ; 42 cell(s) read" in log and "g3_rule.py reads" in log and "refcal_rule.py" not in log
+    with pytest.raises(L.ReaderDeclError):                           # nothing was registered under G1's family
+        C.request_rows(d.ledger, f"refcal_{leg}_h2h", f"refcal_{leg}")
+    # ONE look
+    again = Runner(d.ledger, rows={})
+    assert C.drive(leg, pin, work, "cuda", run=again, registration=G3, **d.kw) == C.EXIT_HOLD and again.calls == []
+
+
+def test_g3s_load_step_alone_loads_its_13_files_and_a_rehearsal_drive_its_8(g3_world, monkeypatch, capsys):  # noqa: F811
+    pin = g3_world.tmp / "pin"
+    run = Runner(g3_world.tmp / "ledger")
+    assert C.load_check_cli(pin, run=run, registration=G3) == C.EXIT_OK
+    files = sorted(e["path"] for e in (*g3_world.doc["calibrated"], *g3_world.doc["references"]))
+    assert run.calls[2][0][-13:] == files and X73.LOAD_SNIPPET == run.calls[2][0][-14]
+    assert capsys.readouterr().out.splitlines()[0] == (
+        "LOAD-OK g3sixes: 13 file(s) load in the play tool at the pin 15136b61:")
+    d = driven_in(g3_world, monkeypatch)
+    run = Runner(d.ledger, rows={})
+    work = d.tmp / "reh"
+    assert C.drive("p72", pin, work, "cuda", run=run, rehearsal_pairs=2, registration=G3, **d.kw) == C.EXIT_OK
+    load, reg, played = run.calls[2][0], run.calls[3][0], run.calls[4][0]
+    assert len(load[load.index(X73.LOAD_SNIPPET) + 1:]) == 1 + 7 and not any("six_" in f for f in load)
+    assert reg[reg.index("--id") + 1] == "g3sixes_rehearsal_h2h" and reg[reg.index("--rule") + 1] == SP.REHEARSAL_RULE
+    assert played[played.index("--request") + 1] == "g3sixes_rehearsal_p72"
+    assert played[played.index("--label") + 1] == "g3sixes_rehearsal"
+    rep = json.loads((work / "report.json").read_text())
+    assert rep["rehearsal"] and rep["read"] is False and rep["row_ids"] == ["ctl_s7381"]
+    assert "REHEARSAL (decides nothing): 7 cells x 2 pairs" in (work / "run.log").read_text()

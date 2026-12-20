@@ -1,0 +1,15 @@
+  run_name: control 'rb_x76_swapdose_s7381' -> G3 'rb_g3_sixes_s7381'
+  team_mix: control None -> G3 'x62_recomb_v1@ALL:0.5'
+  team_mix_sides: control None -> G3 'both'
+CONFIG-DIFF OK: 190 keys compared; the only differences are run_name and the lever (team_mix, team_mix_sides)
+exit 0
+  run_name: control 'rb_x76_swapdose_s7382' -> G3 'rb_g3_sixes_s7382'
+  team_mix: control None -> G3 'x62_recomb_v1@ALL:0.5'
+  team_mix_sides: control None -> G3 'both'
+CONFIG-DIFF OK: 190 keys compared; the only differences are run_name and the lever (team_mix, team_mix_sides)
+exit 0
+  run_name: control 'rb_x76_swapdose_s7383' -> G3 'rb_g3_sixes_s7383'
+  team_mix: control None -> G3 'x62_recomb_v1@ALL:0.5'
+  team_mix_sides: control None -> G3 'both'
+CONFIG-DIFF OK: 190 keys compared; the only differences are run_name and the lever (team_mix, team_mix_sides)
+exit 0

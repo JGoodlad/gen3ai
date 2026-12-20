@@ -1,0 +1,35 @@
+the Kakuna read's reach BEFORE any game: X76's record (hi2 against lo2, the same deals), thinned to about 800 games a file a panel, 40 thinnings at seed 20261220; the rule's own two-way interval at 0.90
+
+six_U (three unfamiliar panels): SE 1.02 pp, 90 % half-width 2.18 pp (at the record's full 1,200 games: 1.93 pp)
+  true value (pp)        :   0.0    1.0    2.0    3.0    4.0    5.0
+  P(POSITIVE)            :  0.02   0.12   0.43   0.79   0.96   1.00
+
+one panel as home72's PROXY (forum72): SE 1.84 pp, 90 % half-width 3.91 pp (at the record's full 1,200 games: 3.24 pp)
+  true value (pp)        :   0.0    1.0    2.0    3.0    4.0    5.0
+  P(POSITIVE)            :  0.02   0.06   0.15   0.31   0.52   0.72
+
+one panel as home72's PROXY (heldout72_hpfix): SE 1.74 pp, 90 % half-width 3.70 pp (at the record's full 1,200 games: 3.24 pp)
+  true value (pp)        :   0.0    1.0    2.0    3.0    4.0    5.0
+  P(POSITIVE)            :  0.02   0.06   0.16   0.34   0.57   0.77
+
+one panel as home72's PROXY (p72): SE 1.90 pp, 90 % half-width 4.04 pp (at the record's full 1,200 games: 3.61 pp)
+  true value (pp)        :   0.0    1.0    2.0    3.0    4.0    5.0
+  P(POSITIVE)            :  0.02   0.05   0.14   0.29   0.49   0.69
+
+the net's PROXY (forum72 as home72 + the other two as U): SE 2.18 pp, 90 % half-width 4.64 pp (at the record's full 1,200 games: 3.98 pp)
+  true value (pp)        :   0.0    1.0    2.0    3.0    4.0    5.0
+  P(POSITIVE)            :  0.02   0.05   0.11   0.23   0.38   0.57
+  true net (pp)          :  -4.0   -3.0   -2.0   -1.0    0.0    1.0    2.0    3.0    4.0
+  P(net sign >= 0)       :  0.03   0.08   0.18   0.32   0.50   0.68   0.82   0.92   0.97
+
+the net's PROXY (heldout72_hpfix as home72 + the other two as U): SE 2.15 pp, 90 % half-width 4.57 pp (at the record's full 1,200 games: 4.03 pp)
+  true value (pp)        :   0.0    1.0    2.0    3.0    4.0    5.0
+  P(POSITIVE)            :  0.02   0.05   0.12   0.23   0.39   0.58
+  true net (pp)          :  -4.0   -3.0   -2.0   -1.0    0.0    1.0    2.0    3.0    4.0
+  P(net sign >= 0)       :  0.03   0.08   0.18   0.32   0.50   0.68   0.82   0.92   0.97
+
+the net's PROXY (p72 as home72 + the other two as U): SE 2.25 pp, 90 % half-width 4.79 pp (at the record's full 1,200 games: 4.26 pp)
+  true value (pp)        :   0.0    1.0    2.0    3.0    4.0    5.0
+  P(POSITIVE)            :  0.02   0.05   0.11   0.21   0.36   0.54
+  true net (pp)          :  -4.0   -3.0   -2.0   -1.0    0.0    1.0    2.0    3.0    4.0
+  P(net sign >= 0)       :  0.04   0.09   0.19   0.33   0.50   0.67   0.81   0.91   0.96

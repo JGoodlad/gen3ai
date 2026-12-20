@@ -1,0 +1,24 @@
+x62_recomb_v1 data sha256 60a4d2e02b68a11da0c284aa4d8ae156b32e199bf6ea0e64000b919016fc5ea6: 12000 teams; x63_union_v1 data sha256 f5cdc121ab6d8ec9b13dff60570183add14f30379ddaa68863d36529007128a7: 17876 teams
+x62 teams whose text is NOT a union row: 0
+union soak on main's label path: {"schema": "gen3_team_corpus_soak_v2", "verdict": "PASS", "battles_finished": 178760, "battles_planned": 178760}; core_errors 0
+union crash soak at the f4b25238-family pin 39eaa326: battles 17876 of 17876, core_errors 0, corpus data sha256 f5cdc121ab6d8ec9b13dff60570183add14f30379ddaa68863d36529007128a7 (the union's: True)
+git diff f4b25238..9e97cad5 over src/rust_sim, src/utils, src/agents/observation, src/agents/gen3_data, data: ''
+git diff 39eaa326..3b5f47b7 over src/rust_sim, src/agents/observation, src/agents/gen3_data, data: ''
+git diff --stat 9e97cad5..3b5f47b7 (the whole pin commit):
+ src/utils/team_corpora/__init__.py                 |    2 +-
+ src/utils/team_corpora/x62_recomb_v1/manifest.json | 1175 ++++++++++++++++++++
+ .../team_corpora/x62_recomb_v1/teams.jsonl.gz      |  Bin 0 -> 2374694 bytes
+ 3 files changed, 1176 insertions(+), 1 deletion(-)
+
+corpus blobs at the pin vs main HEAD:
+  manifest.json: pin cf9f2559fc6df0d2fa7957bf6efe2f03371ce2b6 main cf9f2559fc6df0d2fa7957bf6efe2f03371ce2b6 equal True
+  teams.jsonl.gz: pin e9c11c51a3908a67bdf4abec02cd0d12ea70ab2d main e9c11c51a3908a67bdf4abec02cd0d12ea70ab2d equal True
+git diff 9e97cad5 3b5f47b7 -- src/utils/team_corpora/__init__.py:
+diff --git a/src/utils/team_corpora/__init__.py b/src/utils/team_corpora/__init__.py
+index 996ac33f6..6f1211954 100644
+--- a/src/utils/team_corpora/__init__.py
++++ b/src/utils/team_corpora/__init__.py
+@@ -35 +35 @@ MANIFEST_NAME = "manifest.json"
+-CORPORA: Dict[str, Path] = {"w_forum_v1": HERE / "w_forum_v1"}
++CORPORA: Dict[str, Path] = {"w_forum_v1": HERE / "w_forum_v1", "x62_recomb_v1": HERE / "x62_recomb_v1"}
+
