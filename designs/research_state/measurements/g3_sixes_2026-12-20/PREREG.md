@@ -606,3 +606,32 @@ matching clause of §5.3's VOID list; the forks are NOT void.
 6. **Limits.** The amended rule was written after the registered one fired, by the agent whose run it fired
    on; it was the orchestrator's ruling, not the agent's, and it reads no game and no training result. The
    `argv` mode and its registered log are unchanged.
+
+### Amendment T3 (2026-12-20): the boundary step also drops an ended fork's pool snapshots; the launch driver v3
+
+Written on the orchestrator's second disk ruling of 2026-12-20 (session gen3ai-42; the owner's 12-07 grant covers
+pool snapshots), **while fork 1 trains, before any fork has ended and before any game**. It changes Amendment T1
+in two places and nothing else: no lever, argv, pin, seed, target, file of either meter, statistic, bar or class.
+
+1. **Why.** The agent reported at 10:06 PST that free disk was falling about 2 GiB an hour (41.6 GiB at 06:13,
+   29.8 at 10:06), that a fork's own `compile_cache/` is 12 KB (the cache lives in the shared directory), so that
+   Amendment T1's step frees only about 1.4 GiB a fork, and that fork 3 would land at about the launcher's guard.
+   The orchestrator freed 11 GiB itself (a recorded, closed read's game traces, not this unit's) and pre-authorised
+   `--drop-snapshots` on this unit's OWN forks once each has ended. Recorded for the drift: the public prober's
+   request stream grew the syslog by about 2.2 GB since midnight; it is not this unit's and is not touched.
+2. **What changes in the boundary step** ([`launch_driver_v3.sh`](launch_driver_v3.sh), = v2 with this one
+   change): the grooming tool's plan and its `--apply` both carry `--drop-snapshots`, so the ended fork's
+   `snapshots/` pool (20 snapshots and the pool's four metadata files, about 1.1 GiB) is dropped whole, unless
+   the tool's own rule keeps it (a run forks it, a record names it). Amendment T1 item 1's "not a fork's
+   snapshots" is superseded for the snapshots; **traces, `tb/`, `best_model/`, the K9(b) evidence and every
+   other file stay untouched, and nothing else is deleted.** The newest-checkpoint guard, the four hashes
+   before and after, the HOLD on any difference and the HOLD when the launcher's guard still refuses are
+   Amendment T1's, unchanged. A dropped pool means that fork can no longer be resumed as a self-play run; no
+   part of this registration resumes an ended fork, and no meter reads a snapshot.
+3. **The hand-over.** v2 was still waiting for v1 and had launched nothing; it is stopped by its own process
+   group (the agent started it) and v3 is armed in its place with the same arguments. v1, the marker and fork
+   1's launcher are not touched. Fork 3's `boundary 3`, if run by hand (Amendment T1 item 4), is v3's.
+4. **Verified by execution (CPU, a stand-in run dir with a 24-file pool in a scratch models directory).** `boundary`
+   under v3: 18 zips, 18 magnet sidecars and the 24 pool files removed; the 470M and 480M nodes, every `.json`
+   sidecar, the final and its magnet sidecar, `best_model/`, `eval_traces/` and `tb/` kept; the four hashes equal
+   before and after. **UNVERIFIED until fork 1's boundary:** the step on a real fork (as Amendment T1 item 6).
