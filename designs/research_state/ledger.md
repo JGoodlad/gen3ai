@@ -36407,3 +36407,101 @@ was fitted on dose and recipe contrasts, never on a team lever.
 Tag: **REGISTRATION · G3 SIXES · full tier, blind · three forks of the nominated finals + 20M at `--team-mix x62_recomb_v1@ALL:0.5 --team-mix-sides both`, side pin `3b5f47b7` = `9e97cad5` + the corpus · control X76's round-1 finals, paired by parent · gate: G1's cross on U, D with a 90 % interval, half-width 0.79 pp · Kakuna on U and home72 only on `AHEAD`, 19,200 games at unit seeds 800–839, candidate iff the net at r = 1 is ≥ 0 and U is not NEGATIVE · Frustration share 0.125 % · ≈ 17.5 GPU-h · adopts nothing**
 
 ---
+
+### 2026-12-20 · VERDICT · **Z1 reads `GOAL-B-MET-IN-REGIME`: against Kakuna, on teams they never trained on and at deals no earlier read played, X74's three round-4 finals (460M) win more than half their games — `L_U` 52.36 %, 95 % interval [50.54, 54.18] (files fixed, games clustered on teams, the wider scheme), its lower end +0.54 pp over 50; the two-way interval (a fourth lineage like these) [50.12, 54.60] clears 50 too (REPORTED). Z2, REPORTED: on home72 the same files read 63.69 % [60.46, 66.93], a familiarity premium of +11.33 pp [+7.74, +14.92]; against P\* on the same deals +3.64 pp [+1.67, +5.61] on U and +6.86 pp [+3.74, +9.98] on home72 (files fixed); the premium against P\*'s `PREMIUM-NOT-SEPARATED` (+3.22 pp [−0.43, +6.87]). Goal 2b is MET by a network alone, in this regime; nothing is adopted**
+
+**Question** (PREREG `97678b4a3` 2026-12-19, full tier, blind; start condition `b070f085c`;
+`measurements/z12_nominated_level_2026-12-19/PREREG.md` §4–§5). Against Kakuna (checkpoint 34, greedy against
+greedy), on the three unfamiliar panels `forum72` (F), `heldout72_hpfix` (H) and `p72` (P), at fresh deals (unit
+seeds 400–459), do the three nominated finals `rb_x74_swapdose_s7371` / `s7372` / `s7373` (460M, X74's
+Amendment 2 archive copies) win more than half their games? `L_U` is their mean win rate over the three files and
+the three U panels at equal weight (a tie a non-win); the interval holds the files fixed and clusters the games on
+teams (the rule's `V_T`, clusters across the three files, each panel a stratum; `our_team` and `dyadic`, the wider
+decides), 95 %, Student-t on the panels' summed clusters − 1. Z2 adds home72 and P\* (`pstar_plateau`, one file)
+on the same deals. Rule `b1_kakuna`, read pin `15136b61`, engine E6, group regime `eb565bf20ca656ed` (the U panels
+carry X76's ids `51c5c50746cd7a45` / `f0f4f4426fdeaa89` / `b7e87d6ef70d4ba2`), 960 units, 19,200 games.
+
+**Read: `L_U` ABOVE-HALF ⇒ `GOAL-B-MET-IN-REGIME`.** `python z12_rule.py verdict record/record.json --out
+record/verdict.json` (run on the committed copy, exit 0, byte-identical to the run on the archive's record)
+prints `L_U` **52.36 %**, 95 % **[50.54, 54.18]** (the `our_team` scheme was the wider), `at_boundary` false, the
+lower end's margin over 50 +0.544 pp; `two_way_lower_end_clears_half` true (two-way [50.12, 54.60], 7.2 df).
+
+**Z2 and the rest, REPORTED, never deciding** (files-fixed 95 %, the wider scheme; the two-way interval where an
+arm holds three files):
+
+| statistic | what it is | value | files-fixed 95 % | class | two-way 95 % |
+|---|---|---:|---|---|---|
+| `L_home` | the three finals on home72 | 63.69 % | [60.46, 66.93] | ABOVE-HALF | [60.06, 67.33] |
+| `premium_nom` | `L_home` − `L_U` | +11.33 pp | [+7.74, +14.92] | POSITIVE | [+7.24, +15.43] |
+| `cand_U` | finals − P\* on U, same deals | +3.64 pp | [+1.67, +5.61] | POSITIVE | [−2.31, +9.59] |
+| `cand_home` | the same on home72 | +6.86 pp | [+3.74, +9.98] | POSITIVE | [−2.34, +16.06] |
+| `cand_net` | `cand_home` + `cand_U` (r = 1) | +10.50 pp | [+6.85, +14.15] | POSITIVE | [−0.16, +21.16] |
+| `premium_diff` | `premium_nom` − P\*'s premium | +3.22 pp | [−0.43, +6.87] | SPANS-ZERO ⇒ `PREMIUM-NOT-SEPARATED` | [−7.44, +13.88] |
+| P\* on U / on home72 / premium | one file | 48.72 % / 56.83 % / +8.11 pp | [46.50, 50.95] / [53.15, 60.51] / [+3.85, +12.37] | SPANS-HALF / ABOVE-HALF / POSITIVE | — |
+| `L_F` / `L_H` / `L_P` | the finals by panel | 54.03 / 53.67 / 49.39 % | [50.71, 57.35] / [50.93, 56.40] / [45.87, 52.91] | ABOVE / ABOVE / SPANS-HALF | — |
+| `cand_F` / `cand_H` / `cand_P` | finals − P\* by panel | +2.19 / +5.67 / +3.06 pp | [−1.44, +5.83] / [+2.25, +9.08] / [−0.36, +6.47] | SPANS / POSITIVE / SPANS | — |
+
+- **Each file alone** (§6; never a ranking, never "each clears 50"): on U `s7371` 51.47 % [49.36, 53.58], `s7372`
+  51.89 % [49.68, 54.10], `s7373` 53.72 % [51.42, 56.03]; on home72 65.08 / 62.25 / 63.75 %, each ABOVE-HALF.
+- **The rule's own verdict line** (two-way, 0.90, one P\* file so 2 seed df): `cand_U SPANS-ZERO; cand_home
+  POSITIVE; cand_net >= 0` (`cand_U` +3.64 [−0.40, +7.67], `cand_home` +6.86 [+0.62, +13.10], 90 %), WEAK by
+  registration (§3).
+- **The pool of three deal sets** (§6, `python z12_rule.py pooled` with the three states' `cells.json`: one engine
+  and the same regime id on each U panel, so it pools): 32,380 games of the finals on U, 52.71 % [51.19, 54.24]
+  files-fixed, two-way [51.02, 54.40]. A pool of one blind read and two non-blind ones (X74's unit seeds 60–119,
+  X76's 180–239): a description, never the verdict.
+- **Levels are not compared across deal sets** (§12.3): this read's P\* on U (0.487) is not set beside X51's 0.487
+  as a difference; `cand_U` is the same-deal difference.
+- **Turn caps and ties:** 86 capped games (0.45 %) and 24 ties in 19,200; every file-panel holds 1,200 games, none
+  INCONCLUSIVE (the 95 % floor and the quarter-at-cap ceiling far off).
+
+**The units.** 960 planned, 960 counted, none exhausted (`main.reads status`; the record's `completeness.class`
+`COMPLETE`, `cells_inconclusive` empty, `repins` empty, `void` null; `z12_rule.py` VOID list empty). One
+supervisor life on the anchor lane at `--concurrency 3`, from the clean checkout
+`/home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61` at the pin (HEAD verified, porcelain empty, the three Z
+specs' `check-spec` exit 0 with `play_path_differs_at_head: 0`, and 0 counted or started units in the state
+before it): 12:32:23 PST on 2026-12-19 to its `done` at 08:24:41 on 2026-12-20 with nothing uncounted, about
+20 h of wall (slower in its first four hours, while neighbours' capped jobs held heavy slots). No resume, no hold.
+**The re-derived guards** (`count`): no hit; the forced-end check reads `unavailable` on exactly the 240 home72
+units (no capture at this pin, as §8 registered), which the in-tree guards judged; the peer-fault check ran on
+all 960.
+
+**Blinding.** Only `main.reads status`, the slot status and the lane log through `grep -v -i won` (event counts)
+were read until every unit was counted. The state's `cells.json`, `inputs.json`, `decision.json` and
+`record.json` were written at 08:25:26–27 on 2026-12-20, after the supervisor's `done`; `record` ran once, then
+`z12_rule.py verdict` on that record, then `pooled`. The agent's attestation.
+
+**What it licenses (§9).** The sentence "against Kakuna, on teams they never trained on and at deals no earlier
+read played, X74's three round-4 finals win more than half their games: `L_U` = 52.36 % [50.54, 54.18] (95 %,
+files fixed, clustered on teams)", always with its regime: Kakuna checkpoint 34, greedy against greedy, pin
+`15136b61` and engine E6, the three panels' 216 teams as the sample of unfamiliar teams. STATUS §1 goal 2b becomes
+"MET by a network alone, in this regime". It is the strongest argument for the owner's item 9 (STATUS §6) and
+adopts nothing: `baselines.json` does not move, P\* stays the named baseline. **Not licensed:** adoption; "the
+swap recipe meets goal (b)"; "each of the three files clears 50 %" (two of the three single-file intervals hold
+50); anything about another opponent, checkpoint or temperature; a ranking of the files; "goal (b) is finished"
+(the margin is +0.54 pp at the lower end, on 216 teams; P72 alone reads SPANS-HALF). Z2: the candidate is above
+half on home72 as P\* is (goal 2a's question holds for it); its premium is about 11 pp and is not told from P\*'s
+(a change under about 4 pp cannot be seen here); `cand_U` POSITIVE is about these four files, not "the swap beats
+the entropy bonus at matched dose" (P\* at 280M, the finals at 460M).
+
+**Limits (§12).** Three files of one parent (the two-way interval beside the class carries their seed term, 7.2 df by
+the rule's count); one opponent, one regime, 216 teams; assumption A-K open; P\* one file and 180M younger; the
+deals of a unit seed are not independent draws (the `dyadic` scheme was computed, `our_team` was wider for `L_U`).
+
+**Not re-derived by this entry.** Every figure is `z12_rule.py verdict`'s and `pooled`'s output as printed
+(`record/verdict.log`, `record/pooled.log`); the cap and tie totals are summed from `verdict.json`'s `cells`. No
+unit log and no cell file of the state was opened.
+
+**Record:** `measurements/z12_nominated_level_2026-12-19/record/record.json` (sha256
+`5ac299b4e77f5a5e5f7fa6d0345fde8119e6347751f2c844a088a9b64ec69f04`, written by `python -m main.reads record --state
+/home/goodlad/gen3ai_archive/z12_kakuna_2026-12-19/state --out …/record.json` from the pinned checkout, exit 0; a
+byte copy of `/home/goodlad/gen3ai_archive/z12_kakuna_2026-12-19/record.json`), with `record/verdict.json` (sha256
+`65366f4c8b483c3849d70d4cf2d209974ba6c08041d2ace435c6283b19d1061b`), `record/verdict.log` and `record/pooled.log`.
+The state stays in that archive directory and is not deleted. Summary line: `z12_kakuna_2026-12-19: cand_U
+SPANS-ZERO; cand_home POSITIVE; cand_net >= 0 (rule b1_kakuna; regimes anchor.kakuna=eb565bf20ca656ed; models
+nom_s7371=86382132, nom_s7372=f9ca2dd0, nom_s7373=e1f7ba5c, pstar=814823c5)`. Entered 2026-12-20 by agent
+zreads-run on the orchestrator's delegation.
+View: `STATUS.md` (§1 goal 2b, §2, §3, §4, §5, §6 item 9, §7 risk 1), `UNDERSTANDING.md` (§1, §3.1, §4.16, §6),
+`EXPERIMENT_BACKLOG.md` (§1 rows X74 and Z1 / Z2).
+
+Tag: **VERDICT · Z1 (DECIDING) / Z2 (REPORTED) · X74's three round-4 finals (460M) + P\* on F, H, P72 and home72 at unit seeds 400–459, 960 units, 19,200 games, COMPLETE · rule `b1_kakuna` at pin `15136b61`, regime `eb565bf20ca656ed` · `L_U` 52.36 % [50.54, 54.18] (95 %, files fixed, team-clustered) ⇒ `GOAL-B-MET-IN-REGIME`; two-way [50.12, 54.60] · Z2: `L_home` 63.69 % [60.46, 66.93], premium +11.33 pp, `cand_U` +3.64 [+1.67, +5.61], `cand_home` +6.86 [+3.74, +9.98], `PREMIUM-NOT-SEPARATED` · pooled with X74's and X76's deals 52.71 % [51.19, 54.24] (described) · blinding held · adopts nothing**

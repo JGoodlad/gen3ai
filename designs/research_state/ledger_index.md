@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-36,410-line file. **The ledger itself is append-only and is never edited by this**;
+36,508-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1085 headings · 1030 dated · 2026-08-01 → 2026-12-20 · ledger 36,410 lines.**
+**1086 headings · 1031 dated · 2026-08-01 → 2026-12-20 · ledger 36,508 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1105,3 +1105,4 @@ rename.
   - `L36194` · `2026-12-19` · SCREEN · **X14-P reads PROMOTE (not a clear loss): fresh production with `--overlap-collect`, read at matched GPU wall against the named baseline `production`, is +3.35 pp [−3.37, +10.07] (90 %, t on 2 df) against the same two seeds without it; two seeds a side, a light screen, never a verdict, adopts nothing; the eight-per-arm stage is not registered and is the orchestrator's call**
   - `L36242` · `2026-12-20` · VERDICT · **G1 REF-CAL ENDS: step (b) reads `TRACKS`. Across the 47 files with a banked Kakuna rate on U, a file's score against the seven frozen references, both sides on the U panels, moves with its Kakuna rate: slope b_S +0.545 Kakuna pp per in-house pp [+0.293, +0.724] (90 %), every registered condition met far from its threshold, no contradiction at 99 %, the same class with the pool leg beside. Step (a) reads `LINE = TRANSITIVE_IMPROVEMENT` (lineages 7382 and 7383; 7381 `CONTINUE`): the review's G2 has no case under PREREG §4. Under these fixed references X76's late dose reads flat in-house too (+0.22 in-house pp per 80M), where its predecessor crosses read `GAIN`**
   - `L36349` · `2026-12-20` · REGISTRATION · **G3 SIXES, the nominated finals + 20M with half of both sides' teams from the recombined-sixes corpus, gated by G1's fixed-reference cross before its Kakuna read (full tier; blind: before any training step and any game)**
+  - `L36411` · `2026-12-20` · VERDICT · **Z1 reads `GOAL-B-MET-IN-REGIME`: against Kakuna, on teams they never trained on and at deals no earlier read played, X74's three round-4 finals (460M) win more than half their games — `L_U` 52.36 %, 95 % interval [50.54, 54.18] (files fixed, games clustered on teams, the wider scheme), its lower end +0.54 pp over 50; the two-way interval (a fourth lineage like these) [50.12, 54.60] clears 50 too (REPORTED). Z2, REPORTED: on home72 the same files read 63.69 % [60.46, 66.93], a familiarity premium of +11.33 pp [+7.74, +14.92]; against P\* on the same deals +3.64 pp [+1.67, +5.61] on U and +6.86 pp [+3.74, +9.98] on home72 (files fixed); the premium against P\*'s `PREMIUM-NOT-SEPARATED` (+3.22 pp [−0.43, +6.87]). Goal 2b is MET by a network alone, in this regime; nothing is adopted**

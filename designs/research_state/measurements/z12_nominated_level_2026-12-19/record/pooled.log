@@ -1,0 +1,6 @@
+REPORTED, never deciding: the nominated finals' U level over three deal sets (one blind read, two not).
+  /home/goodlad/gen3ai_archive/z12_kakuna_2026-12-19/state/cells.json: engine port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130; U regime ids {'forum72': '51c5c50746cd7a45', 'heldout72_hpfix': 'f0f4f4426fdeaa89', 'p72': 'b7e87d6ef70d4ba2'}
+  /home/goodlad/gen3ai_archive/x74_kakuna_2026-12-04/state/cells.json: engine port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130; U regime ids {'forum72': '51c5c50746cd7a45', 'heldout72_hpfix': 'f0f4f4426fdeaa89', 'p72': 'b7e87d6ef70d4ba2'}
+  /home/goodlad/gen3ai_archive/x76_kakuna_2026-12-12/state/cells.json: engine port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130; U regime ids {'forum72': '51c5c50746cd7a45', 'heldout72_hpfix': 'f0f4f4426fdeaa89', 'p72': 'b7e87d6ef70d4ba2'}
+  32380 games
+  L_U pooled                +52.71 pp  files-fixed 95 % [+51.19, +54.24] (our_team) ABOVE-HALF | two-way [51.02, 54.40] (11.9 df)
