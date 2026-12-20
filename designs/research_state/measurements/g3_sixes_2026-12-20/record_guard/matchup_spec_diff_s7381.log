@@ -1,0 +1,5 @@
+type of the recorded value: dict
+  /opponent_teams/mix: control "<absent>" -> G3 {"schema": "gen3_team_mix_v1", "corpus": "x62_recomb_v1", "tier": "ALL", "share": 0.5, "n": 12000, "tier_sha256": "f20326386208905b3e819ea77c8922fdc54bda276b0a97cbf32ce179f7674d69", "data_sha256": "60a4d2e02b68a11da0c284aa4d8ae156b32e199bf6ea0e64000b919016fc5ea6", "manifest_sha256": "4204418607edb1e9b4b2032af4b2e7da7bcd17a2eb11ed3331bbb6b6682f6b6c"}
+  /trainee_teams/mix: control "<absent>" -> G3 {"schema": "gen3_team_mix_v1", "corpus": "x62_recomb_v1", "tier": "ALL", "share": 0.5, "n": 12000, "tier_sha256": "f20326386208905b3e819ea77c8922fdc54bda276b0a97cbf32ce179f7674d69", "data_sha256": "60a4d2e02b68a11da0c284aa4d8ae156b32e199bf6ea0e64000b919016fc5ea6", "manifest_sha256": "4204418607edb1e9b4b2032af4b2e7da7bcd17a2eb11ed3331bbb6b6682f6b6c"}
+the resolved matchup spec differs ONLY by the registered mix block on both sides: True
+hash keys: fb823b7177 -> f7942f2136 | the startup banner's [MATCHUP f7942f2136]

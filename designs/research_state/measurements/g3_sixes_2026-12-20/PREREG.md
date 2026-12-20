@@ -554,3 +554,55 @@ statistic, bar or class.** §5.2's G4 is superseded where item 1 says so; nothin
    name the tool refused ("a launcher / trainer process names it") and the step thinned nothing.
    **UNVERIFIED until fork 1's boundary:** the step on a real fork; v2's wait-and-adopt path and its launch path
    (the launch code is v1's, which launched fork 1).
+
+### Amendment T2 (2026-12-20): the registered config guard fired on fork 1's first save; the cause is the guard's key list, and its rule is made exact
+
+Written on the orchestrator's ruling of 2026-12-20 (session gen3ai-42), **made and landed while fork 1 trains:
+before any fork has ended and before any game of either meter.** **No lever, argv, pin, seed, target, file of
+either meter, statistic, bar or class changes.** It replaces one sentence of §4.2 (its last bullet) and the
+matching clause of §5.3's VOID list; the forks are NOT void.
+
+1. **What happened.** §4.2 registered that after each fork's first save `config_diff.py metadata` compares the
+   run's recorded `cli_args` with the control's archived round-1 record, and that "a difference outside
+   `run_name`, `run_dir`, `team_mix`, `team_mix_sides` (and the lever's two names in the typed-flag set) is a
+   VOID". Run at 06:23 PST on fork 1's first save (`rb_g3_sixes_s7381`, 24 minutes of cold compile after its
+   05:56 launch), **the registered guard read `CONFIG-DIFF FAIL`**
+   ([`record_guard/registered_guard_FAIL_s7381.log`](record_guard/registered_guard_FAIL_s7381.log)): "the
+   differing keys are ['_explicit_flags', '_matchup_spec', '_matchup_spec_hash', 'run_dir', 'run_name',
+   'team_mix', 'team_mix_sides'], not exactly ['_explicit_flags', 'run_dir', 'run_name', 'team_mix',
+   'team_mix_sides']".
+2. **The cause: the trainer records derived keys the expected set did not list.** The expected set was written
+   from the parser's keys (the `argv` mode's 190). The trainer's record holds 210, among them `_matchup_spec`,
+   the RESOLVED matchup the run plays, and `_matchup_spec_hash`, its hash: with a team mix typed, both must
+   differ from a control that typed none. The structural comparison
+   ([`record_guard/matchup_spec_diff_s7381.log`](record_guard/matchup_spec_diff_s7381.log)) found that the two
+   recorded specs differ at `/opponent_teams/mix` and `/trainee_teams/mix` and nowhere else, each absent in the
+   control and, in the fork, the registered block (corpus `x62_recomb_v1`, tier `ALL`, share 0.5, n 12,000 and
+   §4.1's three sha256); "the resolved matchup spec differs ONLY by the registered mix block on both sides:
+   True"; the hashes `fb823b7177` → `f7942f2136`, the second the one the fork's startup banner printed. A defect
+   of the guard, not of the fork's configuration. Every other §5.3 check on that start read as registered (the
+   recorded pin, the fork parent, the banner on both sides, `ent_coef` 0.0, `magnet_kl_coef` 0.05, no void
+   string).
+3. **The ruling, and who made it.** The agent reported the FAIL at once, did not stop the fork and did not
+   change the guard. The orchestrator ruled: the forks are not void; the check becomes EXACT, not a wider
+   allow-list.
+4. **The amended rule** ([`config_diff.py`](config_diff.py) `metadata`, as code; pinned by
+   [`config_diff_test.py`](config_diff_test.py), which fails on a third differing path, on a block that is not
+   the registered one or sits on one side only, on a `mix` block in the control's record, and on a hash
+   mismatch). The fork's recorded `cli_args` may differ from the control's in `run_name`, `run_dir`, `team_mix`
+   (None → `x62_recomb_v1@ALL:0.5`), `team_mix_sides` (None → `both`), the typed-flag set by those two names, and:
+   - **`_matchup_spec`** ONLY at `/trainee_teams/mix` and `/opponent_teams/mix`; each absent in the control
+     and, in the fork, equal key for key to the registered block. Any other differing path is a VOID;
+   - **`_matchup_spec_hash`** equal to the hash the pin's own code computes from the fork's recorded
+     `_matchup_spec` (`MatchupSpec.spec_hash` of the blob `3b5f47b7:src/agents/training/matchup_spec.py`, read
+     with `git show` and executed; the recorded value is never trusted), and different from the control's. The
+     control's recorded hash is checked against the same function.
+   **A FAIL under this rule is a VOID with no further ruling.**
+5. **Re-run on fork 1** (its record at step 460,088,622): **`CONFIG-DIFF OK`**, exit 0, 210 keys compared
+   ([`config_diff_metadata_s7381.log`](config_diff_metadata_s7381.log)); the pin's own function gives
+   `fb823b7177` for the control's recorded spec and `f7942f2136` for the fork's. The control's record against
+   itself FAILs, as it must. The check is run on each later fork's first save too, and its log filed beside
+   this one.
+6. **Limits.** The amended rule was written after the registered one fired, by the agent whose run it fired
+   on; it was the orchestrator's ruling, not the agent's, and it reads no game and no training result. The
+   `argv` mode and its registered log are unchanged.

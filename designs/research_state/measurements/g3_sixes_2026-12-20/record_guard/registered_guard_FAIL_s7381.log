@@ -1,0 +1,8 @@
+  _explicit_flags: control "['_recipe_typed', 'adaptive_batch', 'adaptive_batch_band', 'adaptive_batch_every', 'adaptive_batch_max_accum', 'adaptive_batch_min_accum', 'adaptive_batch_target', 'allow_belief_grad_mode_change', 'allow_desktop_gpu', 'allow_empty_pool', 'allow_inherited_fork_lr', 'allow_low_disk', 'allow_nonproduct" 
+  _matchup_spec: control "{'trainee_teams': {'kind': 'default_biased', 'pin_file': None, 'bias_prob': 0.1, 'pin_sha': None}, 'opponent_teams': {'kind': 'pool', 'pin_file': None, 'bias_prob': 0.0, 'pin_sha': None}, 'mix_kind': 'self_play', 'bot_weights': None, 'exploiter_target': None, 'exploiter_keep_bots': False, 'exploiter" ->
+  _matchup_spec_hash: control 'fb823b7177' -> G3 'f7942f2136'
+  run_dir: control '/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7381' -> G3 '/home/goodlad/dev/gen3ai/models/rb_g3_sixes_s7381'
+  run_name: control 'rb_x76_swapdose_s7381' -> G3 'rb_g3_sixes_s7381'
+  team_mix: control 'None' -> G3 'x62_recomb_v1@ALL:0.5'
+  team_mix_sides: control 'None' -> G3 'both'
+CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_matchup_spec', '_matchup_spec_hash', 'run_dir', 'run_name', 'team_mix', 'team_mix_sides'], not exactly ['_explicit_flags', 'run_dir', 'run_name', 'team_mix', 'team_mix_sides']
