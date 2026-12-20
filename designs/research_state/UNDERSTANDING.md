@@ -1003,7 +1003,8 @@ all 24 cells above 50). Under the fresh-run seed floor the interval is [+1.35, +
     head beside +0.45 pp [−1.48, +2.38] against Kakuna. No contrast between the two meters is registered, and the
     Kakuna interval does not exclude a gain a fraction that size, so this is not "the in-house cross does not
     track Kakuna" (X76 reserved that sentence for a negative read). The from-scratch line shows the same pattern
-    at its late dose (X75, §4.17).
+    at its late dose (X75, §4.17). G1 (below) measured both meters on these files: against fixed references the
+    late dose is flat in-house too.
   - **It is not "dose does nothing", not harm, and not a reading of X74.** The interval admits up to +0.94 pp per
     80M; the read was registered to see a true +1.25 pp per 80M 89 to 97 % of the time at the spread it ran at and
     not to resolve +0.5. X74's `DOSE-PAYS` is about 300M to 460M and stands; the two rates' intervals overlap
@@ -1017,6 +1018,24 @@ all 24 cells above 50). Under the fresh-run seed floor the interval is [+1.35, +
     these lineages is registered for strength against Kakuna; X77, registered blind on 2026-12-18 to continue
     them only on a `DOSE-PAYS`, is RETIRED and never launched. The goal-(b) level read of the 460M finals stays
     licensed and not registered.
+- **Calibrated against Kakuna (G1 REF-CAL, 2026-12-20): a cross against FIXED references on unfamiliar teams
+  tracks Kakuna on these files, `TRACKS`; the two-tier plateau test reads the line `TRANSITIVE_IMPROVEMENT`.**
+  The 47 files with a banked Kakuna rate on U (C0, the swap line from 300M to 620M, BOUNDARY-1's control lineages)
+  each played seven frozen references (X67's and X70's finals) with both sides on the U panels, 329 cells × 500
+  pairs a panel ([`measurements/g1_refcal_2026-12-19/PREREG.md`](measurements/g1_refcal_2026-12-19/PREREG.md)).
+  A file's Kakuna rate rises with its in-house score: **+0.545 Kakuna pp per in-house pp [+0.293, +0.724]** over
+  the swap file-reads (90 %); its point is positive on each lineage, each panel and with any one read left out. The cross
+  predicts X76's late dose at +0.12 pp per 80M and BOUNDARY-1's at +0.77 per 100M, both under the bars Kakuna read
+  them against, and no contradiction fires at 99 %. Against these fixed references X76's late dose is flat in-house
+  too (+0.22 in-house pp per 80M on U, −0.01 on pool teams), where its predecessor crosses read `GAIN`: on these
+  files the predecessor cross, not in-house play as such, parted from Kakuna (described; no registered contrast).
+  On pool teams the same cross ranks the files almost as U does (correlation 0.96, slope 0.26). Limits: an in-sample fit on three lineages of one parent (the next card's G2 /
+  G3 reads are its out-of-sample test), and BOUNDARY-1's in-house trend converts above its Kakuna rate
+  (+0.77 against +0.04, not a contradiction). Step (a): Tier 1 read `GAIN` at nearly every check from 440M to
+  620M, and the cycle monitor's counted verdict left two lineages `TRANSITIVE_IMPROVEMENT` and one `CONTINUE` (its
+  620M cycling size 0.0036 pp over the 1.7 pp bar's edge). Both tiers compare a lineage with its own past, so
+  "transitive" here is not "better against outsiders". [MEASURED · in-house against Kakuna · 47 files ·
+  ledger 2026-12-20 · *G1 REF-CAL ENDS*]
 - **On from-scratch lineages (X73): NOT-SEPARATED.** One +20M swap fork and one unchanged fork of each of Segment B's
   three candidates (BOUNDARY-1's control runs at 300M, `ent_coef` 0.0125, still climbing), at their own pin; each
   swap fork played its own unchanged fork, 3 × 16,000 mirrored pairs on the card

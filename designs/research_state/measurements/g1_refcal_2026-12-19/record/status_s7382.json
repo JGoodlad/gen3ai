@@ -1,0 +1,2717 @@
+{
+ "caveat": "Tier 1 ALONE is a candidate: a PLATEAU (design_evaluation.md \u00a78.3) also needs the cycle monitor NONE and the panel FLAT at the same two checks \u2014 read the TWO-TIER STATUS line (Tier 2: python -m main.cycle_monitor)",
+ "checks": [
+  {
+   "decision_id": null,
+   "grid": 50000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 50,000,000 and 0",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:50000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 60000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 60,000,000 and 10,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:60000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 70000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 70,000,000 and 20,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:70000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 80000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 80,000,000 and 30,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:80000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 90000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 90,000,000 and 40,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:90000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 100000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 100,000,000 and 50,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:100000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 110000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 110,000,000 and 60,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:110000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 120000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 120,000,000 and 70,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:120000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 130000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 130,000,000 and 80,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:130000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 140000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 140,000,000 and 90,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:140000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 150000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 150,000,000 and 100,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:150000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 160000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 160,000,000 and 110,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:160000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 170000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 170,000,000 and 120,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:170000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 180000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 180,000,000 and 130,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:180000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 190000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 190,000,000 and 140,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:190000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 200000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 200,000,000 and 150,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:200000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 210000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 210,000,000 and 160,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:210000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 220000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 220,000,000 and 170,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:220000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 230000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 230,000,000 and 180,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:230000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 240000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 240,000,000 and 190,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:240000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 250000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 250,000,000 and 200,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:250000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 260000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 260,000,000 and 210,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:260000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 270000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 270,000,000 and 220,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:270000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 280000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 280,000,000 and 230,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:280000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 290000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 290,000,000 and 240,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:290000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 300000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 300,000,000 and 250,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:300000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 310000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 310,000,000 and 260,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:310000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 320000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 320,000,000 and 270,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:320000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 330000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 330,000,000 and 280,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:330000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 340000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 340,000,000 and 290,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:340000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 350000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 350,000,000 and 300,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:350000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 360000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 360,000,000 and 310,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:360000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 370000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 370,000,000 and 320,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:370000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 380000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": null,
+   "newest_step": null,
+   "note": "no node at 380,000,000 and 330,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:380000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 390000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": "rb_x74_swapdose_s7372@390000017",
+   "newest_step": 390000017,
+   "note": "no node at 340,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:390000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 400000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": "rb_x74_swapdose_s7372@400000078",
+   "newest_step": 400000078,
+   "note": "no node at 350,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:400000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 410000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": "rb_x74_swapdose_s7372@410000010",
+   "newest_step": 410000010,
+   "note": "no node at 360,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:410000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 420000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": "rb_x74_swapdose_s7372@420000086",
+   "newest_step": 420000086,
+   "note": "no node at 370,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:420000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": null,
+   "grid": 430000000,
+   "llr": null,
+   "n_pairs": 0,
+   "newest": "rb_x74_swapdose_s7372@430000064",
+   "newest_step": 430000064,
+   "note": "no node at 380,000,000",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:430000000:w50000000",
+   "state": "MISSING_NODE",
+   "wback": null,
+   "wback_step": null
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d0",
+   "grid": 440000000,
+   "llr": 2.957995,
+   "n_pairs": 440,
+   "newest": "rb_x74_swapdose_s7372@440000181",
+   "newest_step": 440000181,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:440000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x74_swapdose_s7372@390000017",
+   "wback_step": 390000017
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d1",
+   "grid": 450000000,
+   "llr": 3.627643,
+   "n_pairs": 800,
+   "newest": "rb_x74_swapdose_s7372@450000136",
+   "newest_step": 450000136,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:450000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x74_swapdose_s7372@400000078",
+   "wback_step": 400000078
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d2",
+   "grid": 460000000,
+   "llr": 3.122098,
+   "n_pairs": 400,
+   "newest": "rb_x74_swapdose_s7372@460000212",
+   "newest_step": 460000212,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:460000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x74_swapdose_s7372@410000010",
+   "wback_step": 410000010
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d3",
+   "grid": 470000000,
+   "llr": 3.011746,
+   "n_pairs": 1000,
+   "newest": "rb_x76_swapdose_s7382@470000238",
+   "newest_step": 470000238,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:470000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x74_swapdose_s7372@420000086",
+   "wback_step": 420000086
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d4",
+   "grid": 480000000,
+   "llr": 3.532871,
+   "n_pairs": 2240,
+   "newest": "rb_x76_swapdose_s7382@480000154",
+   "newest_step": 480000154,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:480000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x74_swapdose_s7372@430000064",
+   "wback_step": 430000064
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d5",
+   "grid": 490000000,
+   "llr": 2.957659,
+   "n_pairs": 400,
+   "newest": "rb_x76_swapdose_s7382@490000041",
+   "newest_step": 490000041,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:490000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x74_swapdose_s7372@440000181",
+   "wback_step": 440000181
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d6",
+   "grid": 500000000,
+   "llr": 3.007518,
+   "n_pairs": 640,
+   "newest": "rb_x76_swapdose_s7382@500000101",
+   "newest_step": 500000101,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:500000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x74_swapdose_s7372@450000136",
+   "wback_step": 450000136
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d7",
+   "grid": 510000000,
+   "llr": 2.960312,
+   "n_pairs": 640,
+   "newest": "rb_x76_swapdose_s7382@510000018",
+   "newest_step": 510000018,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:510000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x74_swapdose_s7372@460000212",
+   "wback_step": 460000212
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d8",
+   "grid": 520000000,
+   "llr": 3.186877,
+   "n_pairs": 2120,
+   "newest": "rb_x76_swapdose_s7382@520000287",
+   "newest_step": 520000287,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:520000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@470000238",
+   "wback_step": 470000238
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d9",
+   "grid": 530000000,
+   "llr": 2.977395,
+   "n_pairs": 1760,
+   "newest": "rb_x76_swapdose_s7382@530000017",
+   "newest_step": 530000017,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:530000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@480000154",
+   "wback_step": 480000154
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d10",
+   "grid": 540000000,
+   "llr": 3.044965,
+   "n_pairs": 2320,
+   "newest": "rb_x76_swapdose_s7382@540000223",
+   "newest_step": 540000223,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:540000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@490000041",
+   "wback_step": 490000041
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d11",
+   "grid": 550000000,
+   "llr": 3.223573,
+   "n_pairs": 1720,
+   "newest": "rb_x76_swapdose_s7382@550000093",
+   "newest_step": 550000093,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:550000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@500000101",
+   "wback_step": 500000101
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d12",
+   "grid": 560000000,
+   "llr": 3.263111,
+   "n_pairs": 720,
+   "newest": "rb_x76_swapdose_s7382@560000145",
+   "newest_step": 560000145,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:560000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@510000018",
+   "wback_step": 510000018
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d13",
+   "grid": 570000000,
+   "llr": 3.029427,
+   "n_pairs": 680,
+   "newest": "rb_x76_swapdose_s7382@570000092",
+   "newest_step": 570000092,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:570000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@520000287",
+   "wback_step": 520000287
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d14",
+   "grid": 580000000,
+   "llr": 3.006788,
+   "n_pairs": 680,
+   "newest": "rb_x76_swapdose_s7382@580000036",
+   "newest_step": 580000036,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:580000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@530000017",
+   "wback_step": 530000017
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d15",
+   "grid": 590000000,
+   "llr": 3.28401,
+   "n_pairs": 320,
+   "newest": "rb_x76_swapdose_s7382@590000090",
+   "newest_step": 590000090,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:590000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@540000223",
+   "wback_step": 540000223
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d16",
+   "grid": 600000000,
+   "llr": 3.236756,
+   "n_pairs": 800,
+   "newest": "rb_x76_swapdose_s7382@600000079",
+   "newest_step": 600000079,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:600000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@550000093",
+   "wback_step": 550000093
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d17",
+   "grid": 610000000,
+   "llr": 2.974751,
+   "n_pairs": 920,
+   "newest": "rb_x76_swapdose_s7382@610000195",
+   "newest_step": 610000195,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:610000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@560000145",
+   "wback_step": 560000145
+  },
+  {
+   "decision_id": "20261219T234659Z.0-goodlad_desktop-830338-h2h:d18",
+   "grid": 620000000,
+   "llr": 3.328393,
+   "n_pairs": 400,
+   "newest": "rb_x76_swapdose_s7382@620000150",
+   "newest_step": 620000150,
+   "note": "",
+   "request_id": "plateau_t1:rb_x76_swapdose_s7382:620000000:w50000000",
+   "state": "GAIN",
+   "wback": "rb_x76_swapdose_s7382@570000092",
+   "wback_step": 570000092
+  }
+ ],
+ "conflicts": [],
+ "ledger": "/home/goodlad/dev/gen3ai/models/_ledger",
+ "plan": {
+  "delta_steps": 10000000,
+  "lag": 5,
+  "node_rule": "the first periodic checkpoint at or above each multiple of delta_steps, below it + slack_steps",
+  "slack_steps": 500000,
+  "w_steps": 50000000
+ },
+ "rule": {
+  "abort_limit": 0.25,
+  "alpha": 0.05,
+  "batch_pairs": 40,
+  "beta": 0.05,
+  "bounds_mode": "wald",
+  "likelihood": "pentanomial GSPRT over mirrored pairs (sprt.llr)",
+  "llr_bounds": [
+   -2.944438979,
+   2.944438979
+  ],
+  "max_pairs": 6000,
+  "min_pairs": 40,
+  "p0": 0.5,
+  "p1": 0.52,
+  "registered": true,
+  "rounding_band": 1e-09,
+  "rule": "plateau_t1_gsprt",
+  "rule_version": "gen3_plateau_t1_v1",
+  "score_space": "the newest node's mean per-game score, a draw = 1/2"
+ },
+ "run": "rb_x76_swapdose_s7382",
+ "tier1": {
+  "as_of_check": 620000000,
+  "flat_checks": [],
+  "pending_after": [],
+  "status": "CLIMBING",
+  "verdict": "GAIN"
+ },
+ "tier2": {
+  "checks": [
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 20000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:20000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 20000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": null
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 30000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:30000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 30000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": null
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 40000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:40000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 40000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": null
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 50000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:50000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 50000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 60000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:60000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 60000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 70000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:70000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 70000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 80000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:80000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 80000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 90000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:90000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 90000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 100000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:100000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 100000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 110000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:110000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 110000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 120000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:120000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 120000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 130000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:130000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 130000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 140000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:140000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 140000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 150000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:150000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 150000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 160000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:160000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 160000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 170000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:170000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 170000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 180000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:180000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 180000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 190000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:190000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 190000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 200000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:200000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 200000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 210000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:210000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 210000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 220000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:220000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 220000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 230000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:230000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 230000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 240000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:240000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 240000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 250000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:250000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 250000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 260000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:260000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 260000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 270000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:270000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 270000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 280000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:280000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 280000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 290000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:290000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 290000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 300000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:300000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 300000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 310000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:310000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 310000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 320000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:320000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 320000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 330000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:330000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 330000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 340000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:340000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 340000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 350000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:350000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 350000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 360000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:360000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 360000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 370000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:370000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 370000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 380000000,
+     "newest": null,
+     "note": "no node at the check",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:380000000:d10000000",
+     "signals": {},
+     "state": "MISSING_NODE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "MISSING_NODE",
+    "grid": 380000000,
+    "monitor": "MISSING_NODE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 0,
+     "edges_total": 0,
+     "grid": 390000000,
+     "newest": "rb_x74_swapdose_s7372@390000017",
+     "note": "no node at lag(s) [1, 2, 3, 4, 5, 6, 7, 8, 16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:390000000:d10000000",
+     "signals": {},
+     "state": "NOT_APPLICABLE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "NOT_APPLICABLE",
+    "grid": 390000000,
+    "monitor": "NOT_APPLICABLE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": null,
+     "edges_done": 1,
+     "edges_total": 1,
+     "grid": 400000000,
+     "newest": "rb_x74_swapdose_s7372@400000078",
+     "note": "no node at lag(s) [2, 3, 4, 5, 6, 7, 8, 16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:400000000:d10000000",
+     "signals": {},
+     "state": "NOT_APPLICABLE",
+     "summary": {},
+     "verdict": null
+    },
+    "counted": "NOT_APPLICABLE",
+    "grid": 400000000,
+    "monitor": "NOT_APPLICABLE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": null,
+    "size_detail": null,
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d0",
+     "edges_done": 2,
+     "edges_total": 2,
+     "grid": 410000000,
+     "newest": "rb_x74_swapdose_s7372@410000010",
+     "note": "no node at lag(s) [3, 4, 5, 6, 7, 8, 16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:410000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 410000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "INCONCLUSIVE",
+    "size_detail": {
+     "chi2": 0.07400041749301944,
+     "d_eff": 284.4385558272444,
+     "df": 1,
+     "edges": 3,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 330000000,
+     "nodes": 3,
+     "null_mean": 1.0083112341600988,
+     "one_sided": 0.95,
+     "phi": 1.0083112341600988,
+     "size_pp": 0.0,
+     "upper_pp": 2.567419525974925
+    },
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d1",
+     "edges_done": 3,
+     "edges_total": 3,
+     "grid": 420000000,
+     "newest": "rb_x74_swapdose_s7372@420000086",
+     "note": "no node at lag(s) [4, 5, 6, 7, 8, 16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:420000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 420000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "INCONCLUSIVE",
+    "size_detail": {
+     "chi2": 1.1678795960216464,
+     "d_eff": 853.1494883506772,
+     "df": 3,
+     "edges": 6,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 340000000,
+     "nodes": 4,
+     "null_mean": 3.01804342291254,
+     "one_sided": 0.95,
+     "phi": 1.0060144743041801,
+     "size_pp": 0.0,
+     "upper_pp": 1.70053154119674
+    },
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d2",
+     "edges_done": 4,
+     "edges_total": 4,
+     "grid": 430000000,
+     "newest": "rb_x74_swapdose_s7372@430000064",
+     "note": "no node at lag(s) [5, 6, 7, 8, 16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:430000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 430000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 2.796120822866165,
+     "d_eff": 1708.2013828206123,
+     "df": 6,
+     "edges": 10,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 350000000,
+     "nodes": 5,
+     "null_mean": 5.945812250016181,
+     "one_sided": 0.95,
+     "phi": 0.9909687083360302,
+     "size_pp": 0.0,
+     "upper_pp": 1.1316764248173024
+    },
+    "tier1": "MISSING_NODE"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d3",
+     "edges_done": 5,
+     "edges_total": 5,
+     "grid": 440000000,
+     "newest": "rb_x74_swapdose_s7372@440000181",
+     "note": "no node at lag(s) [6, 7, 8, 16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:440000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 440000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 3.964643927100755,
+     "d_eff": 2869.0282752159574,
+     "df": 10,
+     "edges": 15,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 360000000,
+     "nodes": 6,
+     "null_mean": 9.87975261320225,
+     "one_sided": 0.95,
+     "phi": 0.987975261320225,
+     "size_pp": 0.0,
+     "upper_pp": 0.19852623811706274
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d4",
+     "edges_done": 6,
+     "edges_total": 6,
+     "grid": 450000000,
+     "newest": "rb_x74_swapdose_s7372@450000136",
+     "note": "no node at lag(s) [7, 8, 16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:450000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 450000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 6.551037942787966,
+     "d_eff": 4317.490040212388,
+     "df": 15,
+     "edges": 21,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 370000000,
+     "nodes": 7,
+     "null_mean": 14.808048274216913,
+     "one_sided": 0.95,
+     "phi": 0.9872032182811276,
+     "size_pp": 0.0,
+     "upper_pp": 0.0
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d5",
+     "edges_done": 7,
+     "edges_total": 7,
+     "grid": 460000000,
+     "newest": "rb_x74_swapdose_s7372@460000212",
+     "note": "no node at lag(s) [8, 16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:460000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 460000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 13.487801313380299,
+     "d_eff": 6029.124153497697,
+     "df": 21,
+     "edges": 28,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 380000000,
+     "nodes": 8,
+     "null_mean": 20.80684003726048,
+     "one_sided": 0.95,
+     "phi": 0.9908019065362133,
+     "size_pp": 0.0,
+     "upper_pp": 0.6017422513702098
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d6",
+     "edges_done": 8,
+     "edges_total": 8,
+     "grid": 470000000,
+     "newest": "rb_x76_swapdose_s7382@470000238",
+     "note": "no node at lag(s) [16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:470000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 470000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 17.43681416577216,
+     "d_eff": 8061.567573332599,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 390000000,
+     "nodes": 9,
+     "null_mean": 27.582150518684973,
+     "one_sided": 0.95,
+     "phi": 0.985076804238749,
+     "size_pp": 0.0,
+     "upper_pp": 0.3110105773105413
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d7",
+     "edges_done": 8,
+     "edges_total": 8,
+     "grid": 480000000,
+     "newest": "rb_x76_swapdose_s7382@480000154",
+     "note": "no node at lag(s) [16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:480000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 480000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 16.88428709078414,
+     "d_eff": 8122.903512822982,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 400000000,
+     "nodes": 9,
+     "null_mean": 27.472846928046454,
+     "one_sided": 0.95,
+     "phi": 0.9811731045730877,
+     "size_pp": 0.0,
+     "upper_pp": 0.18678548457035646
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d8",
+     "edges_done": 8,
+     "edges_total": 8,
+     "grid": 490000000,
+     "newest": "rb_x76_swapdose_s7382@490000041",
+     "note": "no node at lag(s) [16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:490000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 490000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 23.492538682364422,
+     "d_eff": 8139.538034319493,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 410000000,
+     "nodes": 9,
+     "null_mean": 27.78234934239826,
+     "one_sided": 0.95,
+     "phi": 0.9922267622285093,
+     "size_pp": 0.0,
+     "upper_pp": 0.8921684387966107
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d9",
+     "edges_done": 8,
+     "edges_total": 8,
+     "grid": 500000000,
+     "newest": "rb_x76_swapdose_s7382@500000101",
+     "note": "no node at lag(s) [16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:500000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 500000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 24.32050319514274,
+     "d_eff": 8181.525058309477,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 420000000,
+     "nodes": 9,
+     "null_mean": 27.8486750519897,
+     "one_sided": 0.95,
+     "phi": 0.9945955375710608,
+     "size_pp": 0.0,
+     "upper_pp": 0.9380817708421698
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d10",
+     "edges_done": 8,
+     "edges_total": 8,
+     "grid": 510000000,
+     "newest": "rb_x76_swapdose_s7382@510000018",
+     "note": "no node at lag(s) [16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:510000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 510000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 22.868407185792144,
+     "d_eff": 8135.991869459733,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 430000000,
+     "nodes": 9,
+     "null_mean": 27.637550204224798,
+     "one_sided": 0.95,
+     "phi": 0.9870553644365999,
+     "size_pp": 0.0,
+     "upper_pp": 0.857537165466863
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d11",
+     "edges_done": 8,
+     "edges_total": 8,
+     "grid": 520000000,
+     "newest": "rb_x76_swapdose_s7382@520000287",
+     "note": "no node at lag(s) [16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:520000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 520000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 20.378561541890967,
+     "d_eff": 8158.000883925603,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 440000000,
+     "nodes": 9,
+     "null_mean": 27.653244196023408,
+     "one_sided": 0.95,
+     "phi": 0.9876158641436932,
+     "size_pp": 0.0,
+     "upper_pp": 0.667356763314617
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d12",
+     "edges_done": 8,
+     "edges_total": 8,
+     "grid": 530000000,
+     "newest": "rb_x76_swapdose_s7382@530000017",
+     "note": "no node at lag(s) [16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:530000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 530000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 23.98701286617802,
+     "d_eff": 8103.4280493916385,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 450000000,
+     "nodes": 9,
+     "null_mean": 27.655795675940652,
+     "one_sided": 0.95,
+     "phi": 0.9877069884264519,
+     "size_pp": 0.0,
+     "upper_pp": 0.9293949155157916
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d13",
+     "edges_done": 8,
+     "edges_total": 8,
+     "grid": 540000000,
+     "newest": "rb_x76_swapdose_s7382@540000223",
+     "note": "no node at lag(s) [16, 32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:540000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 540000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 25.43097207240114,
+     "d_eff": 8054.68439272774,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 460000000,
+     "nodes": 9,
+     "null_mean": 27.47448422851831,
+     "one_sided": 0.95,
+     "phi": 0.9812315795899397,
+     "size_pp": 0.0,
+     "upper_pp": 1.0212412788312848
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d14",
+     "edges_done": 9,
+     "edges_total": 9,
+     "grid": 550000000,
+     "newest": "rb_x76_swapdose_s7382@550000093",
+     "note": "no node at lag(s) [32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:550000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 550000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 29.45626133917839,
+     "d_eff": 8066.755534151301,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.31594948740890105,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 470000000,
+     "nodes": 9,
+     "null_mean": 27.79875626821082,
+     "one_sided": 0.95,
+     "phi": 0.9928127238646721,
+     "size_pp": 0.3583587340374981,
+     "upper_pp": 1.2085208668191554
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d15",
+     "edges_done": 9,
+     "edges_total": 9,
+     "grid": 560000000,
+     "newest": "rb_x76_swapdose_s7382@560000145",
+     "note": "no node at lag(s) [32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:560000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 560000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 27.876888747275935,
+     "d_eff": 8078.893237096829,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.07192385754451722,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 480000000,
+     "nodes": 9,
+     "null_mean": 27.790858425405887,
+     "one_sided": 0.95,
+     "phi": 0.9925306580502102,
+     "size_pp": 0.08158115470819635,
+     "upper_pp": 1.134973163374022
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d16",
+     "edges_done": 9,
+     "edges_total": 9,
+     "grid": 570000000,
+     "newest": "rb_x76_swapdose_s7382@570000092",
+     "note": "no node at lag(s) [32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:570000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 570000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 21.85712880658932,
+     "d_eff": 8082.88584133492,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 490000000,
+     "nodes": 9,
+     "null_mean": 27.942162034307227,
+     "one_sided": 0.95,
+     "phi": 0.9979343583681153,
+     "size_pp": 0.0,
+     "upper_pp": 0.7763695839421872
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d17",
+     "edges_done": 9,
+     "edges_total": 9,
+     "grid": 580000000,
+     "newest": "rb_x76_swapdose_s7382@580000036",
+     "note": "no node at lag(s) [32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:580000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 580000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 25.44418218160886,
+     "d_eff": 8175.144639899079,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 500000000,
+     "nodes": 9,
+     "null_mean": 28.04830566218996,
+     "one_sided": 0.95,
+     "phi": 1.00172520222107,
+     "size_pp": 0.0,
+     "upper_pp": 0.9960500637414571
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d18",
+     "edges_done": 9,
+     "edges_total": 9,
+     "grid": 590000000,
+     "newest": "rb_x76_swapdose_s7382@590000090",
+     "note": "no node at lag(s) [32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:590000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 590000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 25.58680452882459,
+     "d_eff": 8200.96553288528,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 510000000,
+     "nodes": 9,
+     "null_mean": 27.753611461913103,
+     "one_sided": 0.95,
+     "phi": 0.9912004093540394,
+     "size_pp": 0.0,
+     "upper_pp": 1.0116964436714517
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d19",
+     "edges_done": 9,
+     "edges_total": 9,
+     "grid": 600000000,
+     "newest": "rb_x76_swapdose_s7382@600000079",
+     "note": "no node at lag(s) [32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:600000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 600000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 20.38775643556493,
+     "d_eff": 8176.592743206582,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 520000000,
+     "nodes": 9,
+     "null_mean": 27.739461911072297,
+     "one_sided": 0.95,
+     "phi": 0.990695068252582,
+     "size_pp": 0.0,
+     "upper_pp": 0.662847874200741
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d20",
+     "edges_done": 9,
+     "edges_total": 9,
+     "grid": 610000000,
+     "newest": "rb_x76_swapdose_s7382@610000195",
+     "note": "no node at lag(s) [32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:610000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 610000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 21.54332368955873,
+     "d_eff": 8137.122045589688,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 530000000,
+     "nodes": 9,
+     "null_mean": 27.707581750271565,
+     "one_sided": 0.95,
+     "phi": 0.9895564910811273,
+     "size_pp": 0.0,
+     "upper_pp": 0.7606855178648704
+    },
+    "tier1": "GAIN"
+   },
+   {
+    "check": {
+     "decision_id": "20261220T001859Z.0-goodlad_desktop-882760-h2h:d21",
+     "edges_done": 9,
+     "edges_total": 9,
+     "grid": 620000000,
+     "newest": "rb_x76_swapdose_s7382@620000150",
+     "note": "no node at lag(s) [32]",
+     "request_id": "monitor_row:rb_x76_swapdose_s7382:620000000:d10000000",
+     "signals": {},
+     "state": "NONE",
+     "summary": {},
+     "verdict": "NONE"
+    },
+    "counted": "NONE",
+    "grid": 620000000,
+    "monitor": "NONE",
+    "panel": "NOT_DECLARED",
+    "panel_detail": {
+     "verdict": "NOT_DECLARED"
+    },
+    "size": "NEGLIGIBLE",
+    "size_detail": {
+     "chi2": 22.651046115171546,
+     "d_eff": 8194.115621870988,
+     "df": 28,
+     "edges": 36,
+     "excess_rms_pp": 0.0,
+     "lower_pp": 0.0,
+     "measured": true,
+     "min_step": 540000000,
+     "nodes": 9,
+     "null_mean": 27.713575501668203,
+     "one_sided": 0.95,
+     "phi": 0.9897705536310072,
+     "size_pp": 0.0,
+     "upper_pp": 0.836961577913959
+    },
+    "tier1": "GAIN"
+   }
+  ],
+  "family": "monitor:rb_x76_swapdose_s7382:d10000000",
+  "panel": null,
+  "panel_rule": {
+   "abort_frac": 0.25,
+   "batch_pairs": 50,
+   "candidate_pairs": 1000,
+   "flat_bar_elo": 14.0,
+   "pairs": 500,
+   "rule": "plateau_t2_panel(pairs=500,candidate=1000,batch=50,flat_bar_elo=14.0,one_sided=0.95,mean_over_panel,logit_delta,band=1e-09)",
+   "rule_version": "gen3_plateau_t2_v2",
+   "z": 1.6448536269514722
+  },
+  "plan": {
+   "delta_steps": 10000000,
+   "dense_lags": 8,
+   "geo_lags": [
+    16,
+    32,
+    64
+   ],
+   "lags": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    16,
+    32,
+    64
+   ],
+   "slack_steps": 500000
+  },
+  "rule": {
+   "abort_frac": 0.25,
+   "alpha": 0.05,
+   "batch_pairs": 50,
+   "n_boot": 2000,
+   "pairs_per_edge": 500,
+   "posterior_draws": 500,
+   "registered": true,
+   "rule": "cycle_monitor(alpha=0.05,n_boot=2000,pairs=500,batch=50,topup=500x3,support_w=0.01,posterior=500,abort=0.25,null=parametric_bootstrap_tilted_pentanomial,lag=bonferroni_one_sided,tri=holm_two_sided,nash=lp_point_support,band=mc_se|1e-09)",
+   "rule_version": "gen3_cycle_monitor_v1",
+   "support_w": 0.01,
+   "topup_max_edges": 3,
+   "topup_pairs": 500
+  },
+  "signature": {
+   "as_of_check": 620000000,
+   "status": "TRANSITIVE_IMPROVEMENT",
+   "why": "Tier 1 GAIN, monitor counted NONE"
+  },
+  "size_rule": {
+   "bar_pp": 1.7,
+   "n_boot": 2000,
+   "one_sided": 0.95,
+   "rule": "cycle_size_bar(bar_pp=1.7,one_sided=0.95,window_checks=8,n_boot=2000,scale=per_edge_cyclic_sd_pp,ci=noncentral_chi2_inversion,band=1e-09)",
+   "window_checks": 8
+  }
+ }
+}

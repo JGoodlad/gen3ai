@@ -36238,3 +36238,110 @@ View: `EXPERIMENT_BACKLOG.md` (row X14), `measurements/x14_overlap_2026-10-19/RE
 `training/rust_collector.md` "Overlap (X14)", `endstate/design_evaluation.md` §11.1. Entered 2026-12-19.
 
 Tag: **X14-P · SCREEN · PROMOTE · ON − OFF at matched GPU wall against `production` on `home72`: +3.35 pp [−3.37, +10.07] (90 %, 2 df; bar: upper end > 0) · two seeds a side at pin `136f01e71` · wall fps ×1.10, `is_ess` 0.97 · adopts nothing; the eight-seed stage is unregistered**
+
+### 2026-12-20 · VERDICT · **G1 REF-CAL ENDS: step (b) reads `TRACKS`. Across the 47 files with a banked Kakuna rate on U, a file's score against the seven frozen references, both sides on the U panels, moves with its Kakuna rate: slope b_S +0.545 Kakuna pp per in-house pp [+0.293, +0.724] (90 %), every registered condition met far from its threshold, no contradiction at 99 %, the same class with the pool leg beside. Step (a) reads `LINE = TRANSITIVE_IMPROVEMENT` (lineages 7382 and 7383; 7381 `CONTINUE`): the review's G2 has no case under PREREG §4. Under these fixed references X76's late dose reads flat in-house too (+0.22 in-house pp per 80M), where its predecessor crosses read `GAIN`**
+
+**Registration:** [`measurements/g1_refcal_2026-12-19/PREREG.md`](measurements/g1_refcal_2026-12-19/PREREG.md)
+(`c947ad41f`) and its Amendment 1 (`e03bc3e0d`). **Record:**
+[`record/`](measurements/g1_refcal_2026-12-19/record/): the four legs' `report.json` (byte for byte, renamed
+`report_<leg>.json`), `verdict.json`, `verdict_with_pool.json`, the six Tier-2 status files and the two chains'
+status logs (every exit code and timing). Played by one leased agent at `c947ad41f` (step (a)'s one checkout,
+recorded before the first tick) and the play pin `15136b61` (step (b)); the GPU was free at the end.
+
+**How it ran.** The CPU rehearsal passed (21 cells, 84 games; outcome `REHEARSAL`). The first `forum72` leg then
+refused at cell 1 because the rehearsal held the same seed blocks in the shared ledger root (no row, no look spent;
+Amendment 1). On the orchestrator's ruling, step (a) ran first (13:26 to 20:10 PST, 2026-12-19), then the four
+step-(b) legs, each into a fresh work dir and the archive root `g1_refcal/_ledger` (20:11 to 05:11 PST). Every
+leg read: 329 cells × 500 pairs, one regime each (`forum72` `0c972bc06eab468f`, `heldout72_hpfix`
+`04c74bb478c5f351`, `p72` `88f0de6fbb7e15a9`, pool `adfdbee824c9eb0a`), all on the card, nothing inconclusive.
+The class was read once, after the pool leg, from the first `decide`; the second printed the same class.
+
+**Step (b), the calibration: `TRACKS`** (`refcal_rule.py decide`, 10,000 draws at seed 20261219; 90 % ends, 99 % in
+brackets where they decide a contradiction):
+
+| quantity | point | 90 % | threshold | banked Kakuna side |
+|---|---:|---|---|---|
+| b_S (39 swap file-reads) | +0.545 | [+0.293, +0.724] (99 % [+0.183, +0.868]) | lo > 0 | |
+| b_pre (without X76) | +0.535 | [+0.284, +0.732] | lo > 0 | |
+| b_swap1 / 2 / 3 (points) | +0.648 / +0.535 / +0.396 | (third: [−0.060, +0.836]) | point > 0 | |
+| c1, X72 `plat_U` in-house | +5.78 pp | [+5.43, +6.12] | lo > 0 | +3.33 pp, POSITIVE |
+| c2, X74 `dose_U` in-house | +2.77 pp | [+2.35, +3.20] | lo > 0 | +3.41 pp, POSITIVE |
+| p3, predicted X76 `late_U` | +0.118 pp per 80M | [+0.031, +0.208] | hi < 1.25 | +0.34, `DOSE-BELOW-BAR` |
+| d3 = banked − p3 | +0.219 | [−0.154, +0.617] (99 % [−0.375, +0.843]) | 99 % excludes 0 = contradiction | |
+| p4, predicted X75 `trend_L1` | +0.772 pp per 100M | [+0.396, +1.068] | hi < 1.2 | +0.04, `DOSE-BELOW-BAR` |
+| d4 = banked − p4 | −0.737 | [−1.473, +0.098] (99 % [−1.951, +0.528]) | 99 % excludes 0 = contradiction | |
+
+No end within 0.005 of its threshold (`at_boundary` empty). The nearest margins: hi(p4) 0.13 under its bar;
+b_swap3's point is positive and its own interval holds zero (only the point is registered).
+
+**REPORTED, deciding nothing.** b_S on each U panel alone: F +0.42, H +0.52, P72 +0.47. With one Kakuna read left
+out: without X72 +0.68, without X74 +0.38, without X75 +0.54, without X76 +0.53. Over all three families
++0.62. The files' in-house scores H span 46.6 to 54.5 pp. The in-house contrasts in their own units: c3 (X76's
+late dose) **+0.22 in-house pp per 80M**, c4 (BOUNDARY-1 200M to 350M) +1.42 per 100M. **The pool leg** (the same
+cross on the players' evaluation team builder): b_S +0.256, c1 +8.48, c2 +4.63, c3 −0.01, c4 +2.09, and the
+files' pool and U scores correlate 0.96. On pool teams the in-house scale is about twice as wide and ranks the
+files nearly as the U panels do.
+
+**What it licenses (PREREG §7).** G3's gate opens: a fork lever may be registered with THIS cross (these seven
+references, the three U panels, pin `15136b61`, X70's protocol, 500 pairs) as the gate of its Kakuna read, the
+gate's rule fixed by that registration, converted by b_S with the interval above. The cross becomes a column of
+every continuation's stop rule. Never a goal claim and never an adoption: Kakuna decides those.
+
+**What it does not say.** `TRACKS` is an in-sample fit on three swap lineages of one parent and the files whose
+divergence prompted the review; G2's and G3's own two-meter reads are its out-of-sample test. It does not certify
+the cross unbiased: a cross with an in-house-only gain of 1 pp per 40M reads `TRACKS` about 45 % of the time (§8).
+BOUNDARY-1's in-house trend (+1.42 per 100M) converts to +0.77 Kakuna pp where Kakuna read +0.04: under the bar and
+not a contradiction (d4's 99 % interval holds 0), but the point gap is in the direction §3 warns of for a family
+that is not the references' (a relatedness term). The scale is not the predecessor cross's: about 0.55 Kakuna pp
+per in-house pp on U and about 0.26 on pool teams against these references.
+
+**Step (a), Tier 2 as built: `LINE = TRANSITIVE_IMPROVEMENT`** (two of three lineages). Tier 1 (newest node
+against the node 50M back, pool teams) read `GAIN` at every check from 440M to 620M on all three lineages (one
+`FLAT`, lineage 7381 at 470M). Signatures at 620M:
+
+- **7382: `TRANSITIVE_IMPROVEMENT`.** The monitor `NONE` at every check from 400M; size `NEGLIGIBLE` throughout
+  (620M: 0.00 pp, upper end 0.84 against the 1.7 pp bar).
+- **7383: `TRANSITIVE_IMPROVEMENT`.** The monitor raw `CONFIRMED` at 550M and `SUSPECTED` from 560M to 620M; counted
+  `NONE` at 620M (size `NEGLIGIBLE`, 0.20 pp, upper end 1.14); counted `INCONCLUSIVE` at 560M and 570M (sizes 1.22
+  and 1.63 pp, upper ends 1.80 and 2.17).
+- **7381: `CONTINUE`.** The monitor raw `SUSPECTED` or `CONFIRMED` at every check from 540M; at 620M `CONFIRMED`
+  with size `INCONCLUSIVE`, 1.11 pp [0.38, 1.70] (one-sided 95 %): the upper end is **1.7036, 0.0036 above the
+  1.7 pp bar**. NEGLIGIBLE would have read `TRANSITIVE_IMPROVEMENT` and MATERIAL `TREADMILL`; the tool's bar
+  is applied as coded, with no rounding.
+
+No lineage read `PLATEAU_BUT_PANEL`, so the panel `outside_v2` was not played (§4). Tier 1 played 16,040 / 19,000 /
+17,400 pairs a lineage; the monitor 164 edges a lineage at 1,000 games plus its top-ups.
+
+**What it licenses (PREREG §4).** `LINE = TRANSITIVE_IMPROVEMENT`: on the design's own instrument the review's
+reading of its §1.2 does not hold, and the review's G2 (a frozen cross-family opponent mix) is not registered on
+it. From now on a continuation's registration carries Tier 2 in its stop rule. In the two-tier vocabulary, X72's,
+X74's and X76's three `NOT-AT-PLATEAU-AT-CAP` labels were Tier 1 `GAIN` with Tier 2 unread; for X76's lineages
+Tier 2 now reads as above. It moves no baseline and reopens no dose line: X76's `DOSE-BELOW-BAR` stands on Kakuna
+grounds.
+
+**The two steps beside each other (DESCRIPTIVE, no registered contrast).** Past 460M the two-tier test reads these
+lineages as still improving transitively, while the fixed-reference cross reads X76's late dose at +0.22 in-house
+pp per 80M on U and −0.01 on pool teams, and Kakuna at +0.34 pp per 80M. Tier 1 compares a node with its own node
+50M back; the cycle monitor looks for intransitivity within one lineage's own nodes. Neither looks at a fixed
+outside set unless the panel is played, and §4 plays the panel only at a candidate plateau. So "transitive
+improvement" here means against the lineage's own past, not against outside references. Whether the gate rule
+should be changed is a question for the next registration, not a reading of this one.
+
+**Cost.** Step (a) 6.70 GPU-h of tick wall (24,127 s; Tier 1 about 0.5 h a lineage, the monitor 1.5 to 1.8 h),
+under the 9 h stop. Step (b): the three U legs 6.79 GPU-h (8,702 / 7,773 / 7,967 s; 2.2 to 2.4 h a leg, under the
+4 h stop, against the priced 5.1 to 6.2), the pool leg 2.22 GPU-h. The refused first attempt took 0.35 GPU-h. In all
+about 16.1 GPU-h, inside the registered ≈ 11 to 17. A cold engine on the card took 900 s with two architectures
+and a panel.
+
+**FINDINGS.** (1) The rehearsal's seed clash and its fix are Amendment 1's. (2) The rehearsal's 84 games were
+printed per cell while that clash was diagnosed; they are probably the first 2 of 500 pairs in 21 of `forum72`'s
+cells (0.026 % of the leg). The rule never saw them. (3) Lineage 7381's 620M size sits 0.0036 pp above the bar
+(above). (4) The pool leg and step (a)'s monitor share the regime `adfdbee824c9eb0a` (pool teams, greedy, mirrored)
+in different ledger roots. (5) The stale `refcal_forum72` request and claim in `models/_ledger` are not used, read
+or deleted. (6) UNVERIFIED as registered: that no U-panel cell of these pairs exists under another family (§2).
+
+View: STATUS §2–§4, `EXPERIMENT_BACKLOG.md` (row G1), `UNDERSTANDING.md` §4.16. Entered 2026-12-20.
+
+Tag: **G1 REF-CAL · VERDICT · step (b) `TRACKS` (b_S +0.545 [+0.293, +0.724], 90 %; the same with the pool leg) · step (a) `LINE = TRANSITIVE_IMPROVEMENT` (7382, 7383; 7381 `CONTINUE`, its 620M size 0.0036 pp over the bar) · G3's gate opens on this cross; G2 has no case · ≈ 16.1 GPU-h · adopts nothing**
+
+---

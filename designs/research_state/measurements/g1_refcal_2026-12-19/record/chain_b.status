@@ -1,0 +1,20 @@
+2026-12-19 13:02:28 START leg=forum72
+2026-12-19 13:02:28 PID leg=forum72 pid=645029 pgid=645029
+2026-12-19 13:23:43 END leg=forum72 rc=4 secs=1275
+2026-12-19 13:23:43 CHAIN STOP at leg=forum72
+2026-12-19 20:11:05 SEQ: chain_a gone; starting chain_b (amd1)
+2026-12-19 20:11:05 START leg=forum72
+2026-12-19 20:11:05 PID leg=forum72 pid=1124647 pgid=1124647
+2026-12-19 22:36:07 END leg=forum72 rc=0 secs=8702
+2026-12-19 22:36:07 START leg=heldout72_hpfix
+2026-12-19 22:36:07 PID leg=heldout72_hpfix pid=1249139 pgid=1249139
+2026-12-20 00:45:40 END leg=heldout72_hpfix rc=0 secs=7773
+2026-12-20 00:45:40 START leg=p72
+2026-12-20 00:45:40 PID leg=p72 pid=1362764 pgid=1362764
+2026-12-20 02:58:27 END leg=p72 rc=0 secs=7967
+2026-12-20 02:58:30 DECIDE1 rc=0
+2026-12-20 02:58:30 START leg=pool
+2026-12-20 02:58:30 PID leg=pool pid=1480289 pgid=1480289
+2026-12-20 05:11:32 END leg=pool rc=0 secs=7982
+2026-12-20 05:11:35 DECIDE2 rc=0
+2026-12-20 05:11:35 CHAIN DONE
