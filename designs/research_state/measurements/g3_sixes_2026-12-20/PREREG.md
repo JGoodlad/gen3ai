@@ -504,3 +504,53 @@ file: the three argv, `checkargs` and dry-run files, `dryrun_diff_vs_x76_r1.txt`
 `kakuna_power.log`, `read_spec_kakuna.json`, `make_spec.py`, `check_spec_at_pin.txt`, `unit_seeds_check.py` and
 its log, `launch_driver.sh`. Gate: the routine gate (the cross driver changed under `src/`). Amendments: none yet;
 Amendment 1 is planned (§5.4).
+
+### Amendment T1 (2026-12-20): each fork is thinned once it has ended and before the next one launches; the launch driver v2
+
+Written on the orchestrator's ruling of 2026-12-20 (session gen3ai-42, on this file's disk hazard, §10 and §12
+item 9; the owner's cleanup grant of 2026-12-07 and its 10M-bucket rule), **while fork 1 trains, before any fork
+has ended and before any game**. "Amendments: none yet" above was true at registration; the planned amendment of
+§5.4 keeps its name, Amendment 1. **This amendment moves no lever, argv, pin, seed, target, file of either meter,
+statistic, bar or class.** §5.2's G4 is superseded where item 1 says so; nothing else in §0 to §13 changes.
+
+1. **The ruling.** Free disk would likely fall under the launcher's guard before fork 3. The agent may thin each
+   of ITS OWN forks once that fork has ended and before the next one launches, with the grooming tool
+   (`python -m main.ops.archive_grooming.dryrun --thin-run <run> --apply`): the final and the 10M nodes are kept,
+   a thinned checkpoint's magnet sidecar goes with it. Each fork's final sha256 is recorded BEFORE the thin and
+   re-checked after. Also allowed, as registered: the fork's own `compile_cache/` directory. **Nothing else on
+   disk:** not X76's round-1 control files, not any other run, not a Kakuna state, not a fork's snapshots or
+   traces (no `--drop-snapshots`). If the launcher's disk guard still refuses a launch after that, the driver
+   HOLDs and the orchestrator is told; nothing further is deleted.
+2. **The boundary step** ([`launch_driver_v2.sh`](launch_driver_v2.sh) `boundary N`, run by the driver after
+   forks 1 and 2): (i) §5.3's one guard that reads files a thin removes is evaluated first, the newest checkpoint
+   within 98,304 steps of the final, and a failure is a HOLD with nothing thinned; (ii) the sha256 of
+   `final_model.zip`, `final_model.magnet.pt`, `model_config.json` and `metadata.json` are written to
+   `/home/goodlad/gen3ai_archive/g3_sixes/boundary_s738N.sha_before.txt`; (iii) the tool's own plan without
+   `--apply`: a refusal by the tool (it refuses a live run, a run another process holds open, a named
+   checkpoint) thins nothing and is not a HOLD; (iv) `--apply`; (v) the four files are hashed again and ANY
+   difference is a HOLD; (vi) the fork's `compile_cache/` is removed. The tool itself sha-checks every file it
+   keeps before and after, and writes its own log under `~/gen3ai_archive/retention_thin/`.
+3. **What a thin cannot touch that a meter reads.** Both meters read the forks' finals only, from the archive
+   copies Amendment 1 makes (`make_files.py archive` hashes the run dir's four files again, and Amendment 1
+   compares them with the boundary step's record). No registered read names a periodic checkpoint of a G3 fork.
+   The checkpoints' `.json` sidecars, `tb/`, the logs and the K9(b) evidence are not candidates of the tool.
+   **What is given up:** a thinned fork can no longer be crash-resumed from, or read at, a 1M step between its
+   10M nodes; no part of this registration does either.
+4. **Fork 3** is followed by no launch, so the driver does not thin it. The agent may run `boundary 3` by hand
+   after `make_files.py archive` has copied and hashed its finals, if the Kakuna state needs the room.
+5. **The hand-over from the running driver, without a signal.** The v1 driver (`launch_driver.sh`, armed 05:56
+   PST) is waiting on fork 1's launcher and would launch fork 2 by itself. It is not edited and not signalled.
+   An EMPTY directory `models/rb_g3_sixes_s7382` (the agent's own run dir name) is created before fork 1 ends:
+   v1's own registered rule ("the run dir exists without a final at the target") then makes it HOLD at the
+   boundary and exit, launching nothing. v2 (`run <token file> <v1's pid>`) waits for v1's exit, requires v1's
+   END line of fork 1 at launcher exit 0 and a final at the target, removes the marker with `rmdir` (which
+   refuses a non-empty directory), runs fork 1's boundary step, and then launches forks 2 and 3 with v1's launch
+   code unchanged (the same dry-run conditions, the same HOLDs, the same 19.0 GPU-h hard stop, counting fork
+   1's seconds from v1's END line). That v1 HOLD line in `driver.status` is this hand-over, not a fault.
+6. **Verified by execution (CPU, stand-in run dirs in a scratch models directory, 2026-12-20).** `boundary` on a
+   stand-in fork with 20 checkpoints: the plan, `--apply` (18 zips and 18 magnet sidecars removed; the 470M and
+   480M nodes, every `.json` sidecar, the final, its magnet sidecar and the snapshots kept), the four hashes equal
+   before and after, `compile_cache/` removed, and a second call a no-op. On a stand-in carrying the LIVE fork's
+   name the tool refused ("a launcher / trainer process names it") and the step thinned nothing.
+   **UNVERIFIED until fork 1's boundary:** the step on a real fork; v2's wait-and-adopt path and its launch path
+   (the launch code is v1's, which launched fork 1).
