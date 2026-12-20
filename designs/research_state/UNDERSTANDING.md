@@ -1247,8 +1247,10 @@ continuation of X74's lineages past 460M, trained on the card from 2026-12-12 to
 looks each a `GAIN`, stopped at its cap); its probe was read on 2026-12-18 and its Kakuna read recorded on
 2026-12-19, `DOSE-BELOW-BAR` (§4.16). X77, registered blind on 2026-12-18 to carry those lineages past 620M only if
 X76 read `DOSE-PAYS`, is RETIRED and was never launched (ledger 2026-12-19). The 460M finals' level against Kakuna
-was read on the CPU lanes from 2026-12-19 to 2026-12-20, `GOAL-B-MET-IN-REGIME` (Z1, §4.16). Nothing of this line is
-running or queued.
+was read on the CPU lanes from 2026-12-19 to 2026-12-20, `GOAL-B-MET-IN-REGIME` (Z1, §4.16). G3 SIXES
+([PREREG](measurements/g3_sixes_2026-12-20/PREREG.md)), registered blind on 2026-12-20, is training three +20M forks of
+those finals with half of both sides' teams from the recombined-sixes corpus (fork 1 of 3 since 2026-12-20; STATUS §2);
+nothing else of this line is running or queued.
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 
