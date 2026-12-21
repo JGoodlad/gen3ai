@@ -9,7 +9,7 @@
   <h2>no battles captured yet</h2>
   <p>{{ empty }}</p>
   <p class="muted">Forensic traces are written per eval cycle. Until the first one,
-    <a class="rowlink" href="/?run={{ run | urlencode }}">the run summary</a> is the view with
+    <a rel="nofollow" class="rowlink" href="/?run={{ run | urlencode }}">the run summary</a> is the view with
     something to show.</p>
 </section>
 {% elif story %}
@@ -20,11 +20,11 @@
 {# ------------------------------------------------------------------ the battle bar #}
 <section class="battlebar card" aria-label="battle">
   <div class="bb-row bb-top">
-    {% if prev_battle %}<a class="iconbtn" data-nav="prev-battle" href="/game?run={{ rq }}&battle={{ prev_battle | urlencode }}{{ '&view=' ~ view if view != 'model' else '' }}" title="previous battle ([)" aria-label="previous battle">‹</a>{% else %}<span class="iconbtn off" aria-hidden="true">‹</span>{% endif %}
+    {% if prev_battle %}<a rel="nofollow" class="iconbtn" data-nav="prev-battle" href="/game?run={{ rq }}&battle={{ prev_battle | urlencode }}{{ '&view=' ~ view if view != 'model' else '' }}" title="previous battle ([)" aria-label="previous battle">‹</a>{% else %}<span class="iconbtn off" aria-hidden="true">‹</span>{% endif %}
     <h1 class="bb-title"><span class="result {{ story.outcome }}">{{ story.outcome | upper }}</span>
       <span>vs <b>{{ story.opponent }}</b></span>
       <span class="muted bb-meta">step {{ "{:,}".format(story.step) }} · {{ story.n_turns }} turns · {{ story.n_decisions }} decisions</span></h1>
-    {% if next_battle %}<a class="iconbtn" data-nav="next-battle" href="/game?run={{ rq }}&battle={{ next_battle | urlencode }}{{ '&view=' ~ view if view != 'model' else '' }}" title="next battle (])" aria-label="next battle">›</a>{% else %}<span class="iconbtn off" aria-hidden="true">›</span>{% endif %}
+    {% if next_battle %}<a rel="nofollow" class="iconbtn" data-nav="next-battle" href="/game?run={{ rq }}&battle={{ next_battle | urlencode }}{{ '&view=' ~ view if view != 'model' else '' }}" title="next battle (])" aria-label="next battle">›</a>{% else %}<span class="iconbtn off" aria-hidden="true">›</span>{% endif %}
     <form class="bb-pick" method="get" action="/game">
       <input type="hidden" name="run" value="{{ run or '' }}">
       {% if view != "model" %}<input type="hidden" name="view" value="{{ view }}">{% endif %}
@@ -41,7 +41,7 @@
     <span class="persp-label" id="persp-label">Show</span>
     <nav class="persp" aria-labelledby="persp-label">
       {% for p in perspectives %}{% if p != "truth" or story.has_truth %}
-      <a href="/game?run={{ rq }}&battle={{ story.short_id | urlencode }}&inv={{ inv }}{{ '&view=' ~ p if p != 'model' else '' }}#decision"
+      <a rel="nofollow" href="/game?run={{ rq }}&battle={{ story.short_id | urlencode }}&inv={{ inv }}{{ '&view=' ~ p if p != 'model' else '' }}#decision"
          class="persp-opt {{ 'on' if p == view else '' }} p-{{ p }}" {% if p == view %}aria-current="true"{% endif %}
          title="{{ perspective_words[p][1] }}">{{ perspective_words[p][0] }}</a>
       {% endif %}{% endfor %}
@@ -74,9 +74,9 @@
   {% if dec %}
     <section class="card dechead">
       <div class="dh-row">
-        {% if inv > 0 %}<a class="iconbtn" data-nav="prev" href="{{ base }}&inv={{ inv - 1 }}#decision" title="previous decision (←)" aria-label="previous decision">‹</a>{% else %}<span class="iconbtn off" aria-hidden="true">‹</span>{% endif %}
+        {% if inv > 0 %}<a rel="nofollow" class="iconbtn" data-nav="prev" href="{{ base }}&inv={{ inv - 1 }}#decision" title="previous decision (←)" aria-label="previous decision">‹</a>{% else %}<span class="iconbtn off" aria-hidden="true">‹</span>{% endif %}
         <h2>Turn {{ dec.turn }} <span class="muted">· decision {{ inv + 1 }} of {{ story.n_decisions }}{% if dec.phase == "forced_switch" %} · <b class="forcedword">forced replacement</b>{% endif %}</span></h2>
-        {% if inv + 1 < story.n_decisions %}<a class="iconbtn" data-nav="next" href="{{ base }}&inv={{ inv + 1 }}#decision" title="next decision (→)" aria-label="next decision">›</a>{% else %}<span class="iconbtn off" aria-hidden="true">›</span>{% endif %}
+        {% if inv + 1 < story.n_decisions %}<a rel="nofollow" class="iconbtn" data-nav="next" href="{{ base }}&inv={{ inv + 1 }}#decision" title="next decision (→)" aria-label="next decision">›</a>{% else %}<span class="iconbtn off" aria-hidden="true">›</span>{% endif %}
       </div>
       <p class="dh-facts">
         {% if dec.p_win is not none %}
@@ -85,7 +85,7 @@
         {% endif %}
         <span class="metric" title="The policy's probability for the option it chose.">we chose <b>{{ dec.chosen_display or dec.chosen }}</b> at {{ g.pc((dec.actions | selectattr('chosen') | map(attribute='prob') | first) if dec.actions | selectattr('chosen') | list else none) }}</span>
         <a class="whatsthis" href="#glossary" title="What do these numbers mean?">?</a>
-        <span class="small"><a href="/analyze?run={{ rq }}&battle={{ story.short_id | urlencode }}&inv={{ inv }}" title="Faithfulness, saliency, threat tables and the counterfactual probes for this one decision (loads the checkpoint)">deep analysis ›</a></span>
+        <span class="small"><a rel="nofollow" href="/analyze?run={{ rq }}&battle={{ story.short_id | urlencode }}&inv={{ inv }}" title="Faithfulness, saliency, threat tables and the counterfactual probes for this one decision (loads the checkpoint)">deep analysis ›</a></span>
       </p>
     </section>
 
@@ -146,7 +146,7 @@
         {% elif unlocked %}
         <p class="muted small"><span class="spinner"></span> loading the model's expectation…</p>
         {% else %}
-        <p class="locked-inline small"><a class="linky" href="/login?next={{ ('/game?run=' ~ rq ~ '&battle=' ~ (story.short_id | urlencode) ~ '&inv=' ~ inv) | urlencode }}">Unlock</a> to see what the model expected them to do.</p>
+        <p class="locked-inline small"><a rel="nofollow" class="linky" href="/login?next={{ ('/game?run=' ~ rq ~ '&battle=' ~ (story.short_id | urlencode) ~ '&inv=' ~ inv) | urlencode }}">Unlock</a> to see what the model expected them to do.</p>
         {% endif %}
       </div>
     </section>
@@ -203,9 +203,9 @@
 
 {% if dec %}
 <nav class="stepbar" aria-label="step through decisions">
-  {% if inv > 0 %}<a class="stepbtn" href="{{ base }}&inv={{ inv - 1 }}#decision" aria-label="previous decision">‹ prev</a>{% else %}<span class="stepbtn off">‹ prev</span>{% endif %}
+  {% if inv > 0 %}<a rel="nofollow" class="stepbtn" href="{{ base }}&inv={{ inv - 1 }}#decision" aria-label="previous decision">‹ prev</a>{% else %}<span class="stepbtn off">‹ prev</span>{% endif %}
   <a class="stepmid" href="#rail">Turn {{ dec.turn }} · {{ inv + 1 }}/{{ story.n_decisions }}</a>
-  {% if inv + 1 < story.n_decisions %}<a class="stepbtn" href="{{ base }}&inv={{ inv + 1 }}#decision" aria-label="next decision">next ›</a>{% else %}<span class="stepbtn off">next ›</span>{% endif %}
+  {% if inv + 1 < story.n_decisions %}<a rel="nofollow" class="stepbtn" href="{{ base }}&inv={{ inv + 1 }}#decision" aria-label="next decision">next ›</a>{% else %}<span class="stepbtn off">next ›</span>{% endif %}
 </nav>
 {% endif %}
 

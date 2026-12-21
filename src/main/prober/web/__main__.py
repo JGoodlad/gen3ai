@@ -13,9 +13,23 @@ tunnel in front of it rather than binding a public interface — same posture as
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import sys
+
+from main.prober.web.admission import Limits
+from main.prober.web.server import MAX_CONNECTIONS
+
+#: The deployed per-client rate: a person stepping through decisions sends two requests a click
+#: (the page and its model fragment); a crawler sends ten a second.
+DEFAULT_RATE_PER_MIN = 120.0
+
+
+def limits_from_args(a) -> Limits:
+    """The admission bounds a served instance runs under (`create_app`'s own default has no rate)."""
+    return dataclasses.replace(Limits(), max_inflight=a.max_inflight,
+                               rate_per_min=a.rate_per_min or None)
 
 _DEFAULT_SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "openapi.json")
 
@@ -34,7 +48,7 @@ def _canonical(doc: dict) -> str:
     return json.dumps(doc, indent=2, sort_keys=True) + "\n"
 
 
-def main(argv=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m main.prober.web",
                                  description=__doc__.split("\n")[0])
     ap.add_argument("run", nargs="?", default=None, metavar="PATH",
@@ -45,6 +59,16 @@ def main(argv=None) -> int:
     ap.add_argument("--job-workers", type=int, default=2,
                     help="concurrent falsify/calibration jobs (default 2 — each spawns the Rust "
                          "search_driver)")
+    ap.add_argument("--max-inflight", type=int, default=Limits.max_inflight,
+                    help="anonymous page / API requests running at once; one more is answered "
+                         f"503 at once, never queued (default {Limits.max_inflight})")
+    ap.add_argument("--rate-per-min", type=float, default=DEFAULT_RATE_PER_MIN,
+                    help="sustained requests a minute from one client address, keyed on "
+                         "CF-Connecting-IP from the loopback tunnel; over it is a 429 "
+                         f"(default {DEFAULT_RATE_PER_MIN:g}; 0 = no per-client rate)")
+    ap.add_argument("--max-connections", type=int, default=MAX_CONNECTIONS,
+                    help="open connections; one more is closed at accept "
+                         f"(default {MAX_CONNECTIONS})")
     ap.add_argument("--open", dest="open_access", action="store_true",
                     help="no password: anyone may start the expensive probes. For a laptop, "
                          "NOT for anything reachable off this box.")
@@ -53,6 +77,11 @@ def main(argv=None) -> int:
                                          f"(default {os.path.basename(_DEFAULT_SNAPSHOT)})")
     ap.add_argument("--check-openapi", action="store_true",
                     help="exit 1 if the committed openapi.json is stale (drift gate)")
+    return ap
+
+
+def main(argv=None) -> int:
+    ap = build_parser()
     from utils.bridge.sim_bridge_bin import refuse_search_impl_flag
 
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -88,14 +117,12 @@ def main(argv=None) -> int:
     if not os.path.exists(a.run):
         ap.error(f"no such run path: {a.run}")
 
-    import uvicorn
-
     from main.prober.web.app import create_app
     from main.prober.web.auth import ENV_FILE_VAR, ENV_VAR, default_key_path, load_password
 
     password = load_password()
     app = create_app(os.path.abspath(a.run), max_job_workers=a.job_workers,
-                     password=password, open_access=a.open_access,
+                     password=password, open_access=a.open_access, limits=limits_from_args(a),
                      # the signing key outlives a restart (the watchdog restarts this service often)
                      cookie_key_file=default_key_path() if password else None)
     n_runs = len(app.state.runs.list_runs())
@@ -112,7 +139,12 @@ def main(argv=None) -> int:
     else:
         print(f"  probes: DISABLED — no password set. Set {ENV_VAR} or {ENV_FILE_VAR} "
               f"(reading still works).")
-    uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
+    lim = app.state.load.limits
+    print(f"  admission: {lim.max_inflight} anonymous requests in flight (+{lim.unlocked_extra} "
+          f"unlocked), {lim.rate_per_min or 'no'} a minute per client, "
+          f"{a.max_connections} connections", flush=True)
+    from main.prober.web.server import serve
+    serve(app, a.host, a.port, max_connections=a.max_connections, load=app.state.load)
     return 0
 
 

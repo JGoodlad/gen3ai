@@ -159,7 +159,7 @@
       {% endif %}
       {% if b.decision is defined and b.decision is not none %}
         {% if b.decision == cur_inv %}<span class="tag here" title="the decision you are looking at">this decision</span>
-        {% else %}<a class="declink" href="{{ base }}&inv={{ b.decision }}#decision">decision {{ b.decision + 1 }} ›</a>{% endif %}
+        {% else %}<a rel="nofollow" class="declink" href="{{ base }}&inv={{ b.decision }}#decision">decision {{ b.decision + 1 }} ›</a>{% endif %}
       {% endif %}
     </p>
     {% if b.effects %}<ul class="effects">{% for e in b.effects %}{{ effect(e, view) }}{% endfor %}</ul>{% endif %}
@@ -184,7 +184,7 @@
 {%- set cur = cur_turn is not none and t.turn == cur_turn -%}
 <li class="trow {{ 'current' if cur else '' }} {{ 'nodec' if first is none else '' }} {{ 'forced' if t.forced else '' }} {{ 'drop' if t.drop else '' }}"
     data-turn="{{ t.turn }}">
-  {% if first is not none %}<a class="tlink" href="{{ base }}&inv={{ first }}#decision" {% if cur %}aria-current="step"{% endif %}>{% else %}<span class="tlink">{% endif %}
+  {% if first is not none %}<a rel="nofollow" class="tlink" href="{{ base }}&inv={{ first }}#decision" {% if cur %}aria-current="step"{% endif %}>{% else %}<span class="tlink">{% endif %}
     <span class="tn">{{ t.turn if t.turn else 'lead' }}</span>
     <span class="lines">{{ rail_line(t.summary.we if t.summary else none, "we") }}{{ rail_line(t.summary.opp if t.summary else none, "opp") }}</span>
     <span class="tw">{% if t.p_win is not none %}<span title="P(win) at this turn's decision (recorded at play time)">{{ pc(t.p_win) }}</span>{% endif %}{% if t.drop %}<span class="dropmark" title="one of the {{ 3 }} biggest P(win) drops of this battle">▼</span>{% endif %}{% if last %}<span class="result {{ outcome }}">{{ outcome | upper }}</span>{% endif %}</span>

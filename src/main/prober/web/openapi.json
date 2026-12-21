@@ -607,6 +607,12 @@
             "title": "Jobs Unlocked",
             "type": "boolean"
           },
+          "load": {
+            "additionalProperties": true,
+            "description": "Admission counters since start (admission.LoadState.snapshot): costly requests in flight and admitted, refusals by cause (busy 503, per-client 429, 504 timeouts), connections closed at accept, accept() failures.",
+            "title": "Load",
+            "type": "object"
+          },
           "models_root": {
             "anyOf": [
               {
@@ -646,7 +652,8 @@
           "impl",
           "version",
           "revision",
-          "jobs_running"
+          "jobs_running",
+          "load"
         ],
         "title": "Health",
         "type": "object"

@@ -18,7 +18,7 @@
   <ol class="startlist">
     {% for href, label, question, blurb in views %}
     <li>
-      <a href="{{ href }}{% if run %}?run={{ run | urlencode }}{% endif %}">{{ label }}</a>
+      <a rel="nofollow" href="{{ href }}{% if run %}?run={{ run | urlencode }}{% endif %}">{{ label }}</a>
       <span class="q">{{ question }}</span>
       <span class="muted">{{ blurb }}</span>
     </li>

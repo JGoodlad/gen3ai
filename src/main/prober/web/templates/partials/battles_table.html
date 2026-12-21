@@ -30,7 +30,7 @@
       <td class="{{ r.outcome }}">{{ r.outcome }}</td>
       <td class="num">{{ r.index }}</td>
       <td>{% if r.has_npz %}<span class="pos">obs</span>{% else %}<span class="muted">no npz</span>{% endif %}</td>
-      <td class="mono"><a class="rowlink" href="{{ href }}">{{ r.short_id }}</a></td>
+      <td class="mono"><a rel="nofollow" class="rowlink" href="{{ href }}">{{ r.short_id }}</a></td>
       <td class="nowrap">
         <button class="linky copybtn" type="button"
           data-copy="{{ r.id }}" title="Copy the battle id for the CLI">copy id</button></td>

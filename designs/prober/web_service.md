@@ -1,4 +1,4 @@
-# The prober web app as a SERVICE — deployment, staleness, the run picker, access, jobs, the contract
+# The prober web app as a SERVICE — deployment, staleness, the run picker, access, jobs, overload, the contract
 
 Owned by this tree (always current), lifted out of `src/main/prober/web/CLAUDE.md` on 2026-10-10.
 The leaf keeps the rules and the map; this doc keeps the reasons and the measurements. Pages and
@@ -50,14 +50,27 @@ Two mechanisms close it, and both are needed:
    `falsify_scan`) and **verifies the replacement came up on the new revision**, because "restarted
    successfully" into a crash-loop is the same class of lie it exists to catch.
 
+**The same watchdog restarts a process that is up but not answering** (section 10: on 2026-12-20 it
+failed every tick on "health check unreachable" for 80 minutes and restarted nothing, because it
+restarted only on stale code). `/api/health` is exempt from admission, so it answers under any load
+the app sheds; three consecutive failed ticks (unreachable or unparseable, about 6 minutes) mean the
+event loop itself is wedged, and the unit is restarted. Restarts back off: after one, the next is not
+before 10 minutes, doubling to a 2-hour cap, and the count is forgotten only once the service has
+stayed healthy past that wait, so a service that relapses after each restart is restarted a few times
+a day, not every tick. The streak lives in `~/.local/state/gen3ai/prober_watchdog.state`
+(`fails restarts next_ok`); `--dry-run` restarts nothing and records nothing. A health restart does
+not wait for a running job: there is no health response to read the job count from.
+
 `revision` is keyed on the SOURCE directory, not the process CWD: those coincide today and would
 silently diverge the moment anyone served a worktree. Known limit: an **uncommitted** edit does not
 move HEAD, so it does not trigger a restart — hand-edit under the service and you restart it yourself.
 
 Gate: `staleness_test.py` — the pin asserted AND behaviourally proven by editing a template
 mid-process, each verified to fail when `auto_reload` is put back; the watchdog driven end to end
-through the real script with a stubbed `systemctl` (current / stale / no-revision / job-deferred /
-unit-stopped / unreachable).
+through the real script with a stubbed `systemctl` and a fixed clock (current / stale / no-revision /
+job-deferred / unit-stopped / unreachable; three failed ticks restart and two do not / a restart that
+brings health back / the backoff and its doubling to the cap / a healthy tick ends the streak but
+keeps the backoff / dry-run / an unparseable response), and the reference unit's limits.
 
 ## 3. Run picker + path confinement (`runs.py`)
 
@@ -197,6 +210,11 @@ expansion is ~334 KB of Python objects (rb_x26_s2601, 2026-10-19), so an unbound
 let ONE run-wide read of X26's 41,345 traces hold ~14 GB. 512 covers one eval step's whole trace set
 (≤ 250 on X26: 188 steps, measured 2026-10-19), so a per-step read never re-expands; a session now tops out near 170 MB.
 
+**The LRU bounds the sessions the CACHE holds, not the sessions alive.** A request keeps the session it
+is reading after the LRU has evicted it, so the process holds at most `_MAX_CACHED_SESSIONS` plus one per
+request in flight. That second term had no bound until 2026-12-20 (section 10: 40 worker threads walking
+17 runs, 6 GB resident and 14 GB of swap); admission now caps it at six.
+
 ## 6. Background jobs (`jobs.py`)
 
 `falsify_scan` and `calibration` spawn a re-roll child per seed per arm (the Rust `search_driver`
@@ -211,7 +229,8 @@ normally trains.
 
 **Handlers are `def`, not `async def`, on purpose.** FastAPI runs a sync handler on a worker thread and
 an async one *on the event loop*; the read-only session calls do real file IO (every trace's npz), so
-making them async would let a slow `scan` stall a poll.
+making them async would let a slow `scan` stall a poll. The worker pool (40 threads) is never the queue:
+admission (section 10) lets at most six requests reach it, so `/api/health` always finds a free thread.
 
 ## 6b. Run-level reads are BOUNDED (`_MAX_EXPANDED_BATTLES`, `_HEAVY_READ_SLOTS`)
 
@@ -277,7 +296,85 @@ so a page cannot be added, renamed or deleted without the gate noticing. Regener
 Rejected: Streamlit (rerun-per-interaction fights an expensive server-side session), React/Vite (the
 repo's first JS build), Dash/Panel/Gradio.
 
-## 10. Gotchas (detail)
+## 10. Overload: nothing queues (`admission.py`, `server.py`)
+
+**The incident, 2026-12-20.** A crawler walked the link fan-out of `/game` and `/analyze` (every
+decision `inv=N`, three `view=` perspectives, `all_runs=1`, 17 runs of the rb_x35 family, about 1,931
+battles): about 50,000 requests in 80 minutes, roughly 10 a second. One such page is 0.4-3 s of one core
+(a core-trace expansion; measured on rb_x35_a1arch_s3501..3), so the service could finish about two a
+second. Nothing bounded what was in flight. The chain, each link measured:
+
+1. **Every request queued**, behind the 40-thread pool and then behind `session_lock` (a stack dump at
+   16:31 showed 36 of 40 workers waiting on it), each holding its socket until Cloudflare gave up at
+   100 s: 10 a second for 100 s is about 1,000 open sockets, against a soft fd limit of 1,024.
+2. **At the fd limit asyncio's accept loop spun.** CPython 3.11's `_accept_connection` handles `EMFILE` by
+   logging the exception with its traceback, removing the reader and scheduling a retry a second later,
+   and then CARRIES ON round `for _ in range(backlog)`; uvicorn's backlog is 2,048, and each retry timer
+   starts another pass. About 24 million lines reached `/var/log/syslog` in 80 minutes (17 GB; the disk
+   went to 98 %). Reproduced here with 120 idle connections against a 64-fd limit: 28,557 tracebacks in
+   7 s.
+3. **The loop, busy logging, stopped closing sockets whose client had gone**: 725 in `CLOSE-WAIT` beside
+   284 established. That is why it never recovered, and why `/api/health` timed out.
+4. **Memory followed the queue** (section 5): 6 GB resident at the unit's `MemoryMax`, and 14 GB of swap,
+   because the unit did not forbid swap.
+5. **The watchdog did nothing** (section 2), and a manual restart was swamped again within a minute.
+
+**The rule: work is admitted up to a small bound and everything past it is refused at once, on the event
+loop, without touching a worker thread.** There is no queue, so there is nothing to cancel when a client
+leaves. It is `heavy(...)`'s rule (section 6b) applied to every route.
+
+| bound | value | past it | where |
+|---|---|---|---|
+| anonymous costly requests in flight | 4 (`--max-inflight`) | `503` + `Retry-After: 30` | `admission.Limits` |
+| further slots for an unlocked visitor | 2 | `503` | so the owner can read while a crawler holds the anonymous slots |
+| costly requests in flight for one client | 3 | `429` | keyed on `CF-Connecting-IP`, believed only from loopback (section 4) |
+| sustained rate for one client | 120 a minute, burst 40 (`--rate-per-min`; `create_app`'s own default is off) | `429` | an unlocked visitor is exempt |
+| time to the first byte of a response | 90 s (under Cloudflare's 100 s) | `504` | the handler's slot stays held until its thread returns |
+| open connections | 256 (`--max-connections`) | closed at accept | `server.bounded_h11` |
+| an idle connection (fresh or keep-alive) | 15 s | closed | uvicorn arms its idle timer only after a response |
+| the kernel accept queue | 128 | refused by the kernel | `server.serve` |
+| the per-client table | 4,096 rows, LRU | evicted | `admission.LoadState` |
+
+Costly means every route except `/api/health`, `/robots.txt`, `/static/`, `/favicon.ico` and the login
+form, which are never counted and never refused. A refused `/partials/...` target is a 200 fragment
+saying so (HTMX swallows a non-2xx), a refused `/api` route is the usual `{"error": ...}`. Four slots,
+not forty: each request is a Python thread under the GIL, so more slots buy no throughput, only a
+longer wait for the event loop (and so for health). A `def` handler cannot be cancelled, which is why a
+`504` or a departed client does not free the slot: the bound is on work, not on pending responses.
+
+**The accept path** (`server.py`). `QuietAcceptLoop` ends an accept pass at the first out-of-resource
+failure (one report, one retry a second later), and `AcceptErrorThrottle` turns the report into one
+warning line every 30 s with the count, never a traceback. With the connection cap far below the fd
+limit (the unit's `LimitNOFILE=65536`, and `raise_nofile` for an ad hoc start) the failure is not
+reached in the first place; both exist because the cap protects only against connections. The unit also
+sets `MemorySwapMax=0` (so its `MemoryMax=6G` means an OOM restart, as its comment always said) and
+`TimeoutStopSec=30` over the server's own 10 s grace (the 16:29 restart waited out systemd's 90 s and
+was SIGKILLed).
+
+**Crawlers.** `/robots.txt` (served by the middleware) allows exactly the homepage and `/static/`:
+`Allow: /$` beats `Disallow: /` by RFC 9309's longest match, and `/?run=...` is not the homepage. Every
+response but `/static/` carries `X-Robots-Tag` and every page the same `<meta name="robots">`:
+`nofollow` on the bare homepage (it may be indexed), `noindex, nofollow` everywhere else, refusals and
+error pages included. Every internal `<a href>` in a template carries `rel="nofollow"` (a test derives
+the list from the templates). The owner's ruling (2026-12-20): the homepage may be indexed; the rest
+must not leak resources.
+
+**Reading it.** `/api/health` → `load`: `inflight`, `peak_inflight`, `admitted`, `refused_busy` (503),
+`refused_client` and `refused_rate` (429), `timed_out` (504), `refused_connections`, `accept_errors`,
+all since start. A crawl shows as `refused_busy` climbing while health stays 200.
+
+**Measured under load** (2026-12-20, the fixed code on a scratch port beside the live training run, at
+nice 19): 150 closed-loop clients for 60 s over 2,720 `/game` and `/analyze` URLs of the same 17 runs,
+about 600 requests a second, sixty times the incident's rate. 35,665 refused in a median 0.2 s (max
+1.8 s), 101 served, `/api/health` 200 on all 33 probes (median 0.7 s, max 3.2 s), fds 157-161 (the
+clients' own connections) and 7 again 5 s after, 623 MB resident.
+
+Gates: `admission_test.py` (the bound and the refusal at the ASGI level; a twelve-run burst through the
+real app and its worker threads, which also pins the sessions alive; the robots policy and the template
+links) and `server_test.py` (real server processes: the fd limit is one log line and the server
+recovers, the connection cap, the idle close). Each was shown to fail with its fix reverted.
+
+## 11. Gotchas (detail)
 
 - **Register error handlers on `starlette.exceptions.HTTPException`, not FastAPI's.** Starlette
   dispatches by walking `type(exc).__mro__`, and an unmatched route raises the *starlette* class — the

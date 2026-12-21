@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{# The crawler policy (admission.py): only the bare homepage may be indexed, and no link is followed. #}
+<meta name="robots" content="{{ robots_meta | default('noindex, nofollow') }}">
 <title>{% block title %}prober{% endblock %} · gen3ai prober</title>
 <link rel="stylesheet" href="/static/app.css">
 {# Vendored, not CDN-linked. The arch viewer's render test skips itself when the CDN is
@@ -26,7 +28,7 @@
   <div class="navwrap" id="navwrap">
   <nav class="tabs">
     {% for href, label in nav %}
-    <a href="{{ href }}{% if run %}?run={{ run | urlencode }}{% endif %}"
+    <a rel="nofollow" href="{{ href }}{% if run %}?run={{ run | urlencode }}{% endif %}"
        {% if label == page_name %}class="active" aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </nav>
@@ -52,7 +54,7 @@
       {% endfor %}
     </select>
     {% if picker.show_all %}<input type="hidden" name="all_runs" value="1">{% endif %}
-    {% if picker.n_hidden %}<a class="linky small" href="{{ picker.toggle_href }}"
+    {% if picker.n_hidden %}<a rel="nofollow" class="linky small" href="{{ picker.toggle_href }}"
        title="runs with no eval traces have nothing to inspect: the skeleton runs the archive was trimmed to, and runs that have not finished their first eval cycle">{% if picker.show_all %}hide {{ picker.n_hidden }} without traces{% else %}show all {{ picker.n_total }}{% endif %}</a>{% endif %}
     <noscript><button type="submit">go</button></noscript>
   </form>
@@ -66,7 +68,7 @@
       <span class="pill pos">unlocked</span>
       <form method="post" action="/logout" class="inline"><button class="linky">lock</button></form>
     {% elif auth_configured %}
-      <a class="linky" href="/login?next={{ ('/' ~ page_name) if page_name != 'run' else '/' }}">unlock</a>
+      <a rel="nofollow" class="linky" href="/login?next={{ ('/' ~ page_name) if page_name != 'run' else '/' }}">unlock</a>
     {% else %}
       <span class="pill">read-only</span>
     {% endif %}

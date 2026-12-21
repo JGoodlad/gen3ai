@@ -50,6 +50,9 @@ from agents.training.trace_result import OUTCOMES
 from main.prober.engine import BELIEF_NAME_CAVEAT, opponent_rank, sort_opponents
 from main.prober.engine.perspective import shown
 from main.prober.web import charts
+from main.prober.web.admission import FORWARD_HEADER as _FORWARD_HEADER
+from main.prober.web.admission import TRUSTED_PEERS as _TRUSTED_PEERS  # noqa: F401 — the name tests import
+from main.prober.web.admission import Admission, Limits, LoadState, client_key
 from main.prober.web.auth import COOKIE, Auth
 from main.prober.web.gate import UnlockRequired, job_gate, model_gate, route_gate_kind
 from main.prober.web.game import model_http_error
@@ -123,6 +126,10 @@ class Health(BaseModel):
     jobs_running: int = Field(
         ..., description="Jobs currently executing. A restart kills them, so a watchdog defers "
                          "while this is non-zero.")
+    load: dict = Field(
+        ..., description="Admission counters since start (admission.LoadState.snapshot): costly "
+                         "requests in flight and admitted, refusals by cause (busy 503, per-client "
+                         "429, 504 timeouts), connections closed at accept, accept() failures.")
 
 
 class ArchBlock(BaseModel):
@@ -185,18 +192,25 @@ class _NoBattles(HTTPException):
 
 def create_app(root: "str | None" = None, *, max_job_workers: int = 2,
                password: "str | None" = None, open_access: bool = False,
-               cookie_key_file: "str | None" = None) -> FastAPI:
+               cookie_key_file: "str | None" = None,
+               limits: "Limits | None" = None) -> FastAPI:
     """Build the app.
 
     `root` is a models directory (the picker enumerates its runs) or a single run directory (the
     picker then offers exactly that one — pointing at a run must never make its siblings
     reachable). `root=None` builds a fully-formed app with no data, which is what `openapi.json`
     is generated from, so the committed contract cannot depend on a machine's `models/`.
+    `limits` bounds what is in flight (`admission.py`); the default has no per-client rate.
     """
     app = FastAPI(title=TITLE, description=DESCRIPTION, version=VERSION)
     app.state.root = root
     app.state.runs = RunStore(root) if root else None
     app.state.auth = Auth(password, open_access=open_access, key_file=cookie_key_file)
+    # Every route but health / static / login is admitted up to a bound and refused past it, on
+    # the event loop: nothing an anonymous visitor (or a crawler) sends can queue.
+    app.state.load = LoadState(limits)
+    app.add_middleware(Admission, load=app.state.load,
+                       unlocked=lambda scope: app.state.auth.unlocked(Request(scope).cookies.get(COOKIE)))
     # LRU, NOT a plain dict — see _MAX_CACHED_SESSIONS: an anonymous visitor can walk every run
     # in the picker.
     app.state.sessions = OrderedDict()            # resolved run path -> ProbeSession
@@ -311,7 +325,9 @@ def create_app(root: "str | None" = None, *, max_job_workers: int = 2,
     def shell(request: Request, run_name: "str | None") -> dict:
         rows = store().list_runs() if app.state.runs else []
         show_all = request.query_params.get("all_runs") in ("1", "true", "on")
+        home = request.url.path == "/" and not request.url.query
         return {"nav": _NAV, "runs": rows,
+                "robots_meta": "index, nofollow" if home else "noindex, nofollow",
                 "picker": _picker(rows, show_all=show_all, selected=run_name,
                                   toggle_href=_toggle_all_runs_href(request, show_all)),
                 "run": run_name,
@@ -380,7 +396,8 @@ def create_app(root: "str | None" = None, *, max_job_workers: int = 2,
         return Health(ok=True, models_root=app.state.root, n_runs=n,
                       jobs_unlocked=unlocked(request), impl="rust",
                       auth_required=app.state.auth.required, version=VERSION,
-                      revision=SOURCE_REVISION, jobs_running=app.state.jobs.n_running())
+                      revision=SOURCE_REVISION, jobs_running=app.state.jobs.n_running(),
+                      load=app.state.load.snapshot())
 
     @app.get("/api/runs", response_model=list[RunRow], tags=["read-only"],
              summary="Selectable runs, newest first — the picker's contents")
@@ -1167,35 +1184,11 @@ def _is_https(request: Request) -> bool:
     return request.url.scheme == "https" or forwarded.split(",")[0].strip() == "https"
 
 
-# Peers whose forwarding header we believe. Behind the Cloudflare tunnel, `cloudflared` runs on
-# this same box, so every request genuinely arrives from loopback and `CF-Connecting-IP` is set by
-# Cloudflare's edge (which overwrites any client-supplied value). From anywhere else the header is
-# just a string the client typed.
-_TRUSTED_PEERS = frozenset({"127.0.0.1", "::1", "localhost"})
-_FORWARD_HEADER = "cf-connecting-ip"
-
-
 def _client(request: Request) -> str:
-    """A stable-enough identity for login throttling.
-
-    ONLY honours the forwarding header when the immediate peer is trusted. The first version read
-    `CF-Connecting-IP` (falling back to `X-Forwarded-For`) unconditionally, which an adversarial
-    review defeated completely: rotating the header per request gave **500/500 password guesses
-    with the cooldown never firing**, and spoofing someone else's address could lock THEM out.
-
-    `X-Forwarded-For` is gone entirely rather than trust-gated — it is the append-friendly one, so
-    even behind a proxy a client-supplied value can survive in it. One deployment, one header.
-
-    Note the failure mode when this is wrong is now over-throttling (every visitor behind an
-    untrusted proxy shares the peer's identity), not under-throttling — and the global cap in
-    `auth.py` holds regardless of how identity is derived.
-    """
-    peer = request.client.host if request.client else "?"
-    if peer in _TRUSTED_PEERS:
-        value = request.headers.get(_FORWARD_HEADER)
-        if value:
-            return value.split(",")[0].strip()
-    return peer
+    """The throttling identity of a request (`admission.client_key`: the forwarding header only
+    from a trusted peer)."""
+    return client_key(request.client.host if request.client else None,
+                      request.headers.get(_FORWARD_HEADER))
 
 
 def _form_int(value: "str | None", default: "int | None" = None) -> "int | None":

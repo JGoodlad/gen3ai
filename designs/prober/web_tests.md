@@ -156,7 +156,11 @@ derives from `BaseException`, so `pytest.raises(Exception)` does NOT catch it.
   call, the HTMX fragments, the job lifecycle (session method replaced — the re-roll machinery is
   `falsifier_integration_test.py`'s job), and that a failing probe renders as a message.
 - `openapi_snapshot_test.py` — the committed contract, plus a **proof the gate fails on drift**.
-- `staleness_test.py` — the one-revision contract ([`web_service.md`](web_service.md) §2).
+- `staleness_test.py` — the one-revision contract and the watchdog's health restarts
+  ([`web_service.md`](web_service.md) §2).
+- `admission_test.py`, `server_test.py` — overload: the in-flight bound and its refusals, the robots
+  policy, and (real server processes on a claimed port) the fd limit, the connection cap, the idle
+  close ([`web_service.md`](web_service.md) §10).
 - `game_test.py` — `/game`'s degraded paths on the synthetic fixture (see [`tests.md`](tests.md)).
 - `game_viewer_test.py` — the viewer's READING contract on the fixture's story battle: ordered beats with
   their phases, "moved first", forced replacements linked to their decision, "never got to move", the

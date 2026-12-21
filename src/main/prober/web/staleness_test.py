@@ -141,12 +141,18 @@ def _health_file(tmp_path, **fields) -> str:
     return path.as_uri()
 
 
-def _run_watchdog(tmp_path, health_url: str, repo: str, *, dry_run=True, is_active="active"):
+def _run_watchdog(tmp_path, health_url: str, repo: str, *, dry_run=True, is_active="active",
+                  now: int = 1_000_000, verify_tries: int = 1):
     env = dict(os.environ,
                GEN3AI_PROBER_HEALTH=health_url,
                GEN3AI_REPO=repo,
                GEN3AI_SYSTEMCTL=_stub_systemctl(tmp_path, is_active=is_active),
-               GEN3AI_PROBER_UNIT="unit-under-test.service")
+               GEN3AI_PROBER_UNIT="unit-under-test.service",
+               # The health-failure streak lives in a state file: never the real one, a fixed clock,
+               # and one try (a second) for a restarted unit to answer.
+               GEN3AI_PROBER_WATCHDOG_STATE=str(tmp_path / "watchdog.state"),
+               GEN3AI_WATCHDOG_NOW=str(now),
+               GEN3AI_WATCHDOG_VERIFY_TRIES=str(verify_tries))
     cmd = ["bash", _WATCHDOG] + (["--dry-run"] if dry_run else [])
     proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=120)
     calls = tmp_path / "calls.log"
@@ -234,6 +240,147 @@ def test_an_unreachable_service_fails_loudly(tmp_path, repo_at_head):
     proc, _ = _run_watchdog(tmp_path, "http://127.0.0.1:1/api/health", repo)
     assert proc.returncode == 1
     assert "unreachable" in proc.stderr
+
+
+# -- the watchdog half: a service that is up but not answering ------------------------------------
+#
+# 2026-12-20: the process sat at its fd limit for 80 minutes, alive and unreachable, and the
+# watchdog (which then restarted only on stale code) failed every tick and restarted nothing.
+
+_DOWN = "http://127.0.0.1:1/api/health"           # nothing listens on port 1: curl fails at once
+
+
+def _restarts(calls: str) -> int:
+    return calls.count("restart unit-under-test.service")
+
+
+@pytest.mark.integration
+def test_three_failed_ticks_restart_the_unit_and_fewer_do_not(tmp_path, repo_at_head):
+    repo, _ = repo_at_head
+    for tick in (1, 2):
+        proc, calls = _run_watchdog(tmp_path, _DOWN, repo, dry_run=False)
+        assert proc.returncode == 1 and f"failed tick {tick} of 3" in proc.stderr
+        assert _restarts(calls) == 0, "one slow answer must not cost a restart"
+    proc, calls = _run_watchdog(tmp_path, _DOWN, repo, dry_run=False)
+    assert _restarts(calls) == 1 and "UNHEALTHY" in proc.stdout
+    assert proc.returncode == 1 and "health still fails" in proc.stderr, \
+        "a restart that did not bring health back is a failure, not a success"
+
+
+@pytest.mark.integration
+def test_a_restart_that_brings_health_back_is_a_success(tmp_path, repo_at_head):
+    repo, head = repo_at_head
+    for _ in range(2):
+        _run_watchdog(tmp_path, _DOWN, repo, dry_run=False)
+    # The third tick's own check fails; the unit "comes back" when it is restarted.
+    health = tmp_path / "health.json"
+    proc = subprocess.run(
+        ["bash", _WATCHDOG],
+        env=dict(os.environ, GEN3AI_PROBER_HEALTH=health.as_uri(), GEN3AI_REPO=repo,
+                 GEN3AI_SYSTEMCTL=_restart_creates(tmp_path, health, head),
+                 GEN3AI_PROBER_UNIT="unit-under-test.service",
+                 GEN3AI_PROBER_WATCHDOG_STATE=str(tmp_path / "watchdog.state"),
+                 GEN3AI_WATCHDOG_NOW="1000000", GEN3AI_WATCHDOG_VERIFY_TRIES="3"),
+        capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr
+    assert "OK: health answers again" in proc.stdout
+
+
+def _restart_creates(tmp_path, health, head: str) -> str:
+    """A `systemctl` whose `restart` makes the health endpoint exist (the service came back)."""
+    path = tmp_path / "systemctl-recovers"
+    path.write_text(textwrap.dedent(f"""\
+        #!/usr/bin/env bash
+        echo "$@" >> "{tmp_path}/calls.log"
+        for a in "$@"; do
+          if [ "$a" = "is-active" ]; then echo "active"; exit 0; fi
+          if [ "$a" = "restart" ]; then
+            echo '{json.dumps({"revision": head, "jobs_running": 0})}' > "{health}"
+          fi
+        done
+        exit 0
+        """))
+    path.chmod(0o755)
+    return str(path)
+
+
+@pytest.mark.integration
+def test_health_restarts_back_off_and_the_backoff_doubles(tmp_path, repo_at_head):
+    repo, _ = repo_at_head
+    state = tmp_path / "watchdog.state"
+
+    def ticks(n, now):
+        for _ in range(n):
+            # verify_tries=0: this test is about WHEN a restart happens, not whether it worked.
+            proc, calls = _run_watchdog(tmp_path, _DOWN, repo, dry_run=False, now=now, verify_tries=0)
+        return proc, _restarts(calls)
+
+    assert ticks(3, 1_000_000)[1] == 1
+    assert state.read_text().split() == ["0", "1", str(1_000_000 + 600)]
+    # Still down. Inside the backoff a third failed tick restarts nothing, however many follow.
+    proc, n = ticks(6, 1_000_000 + 599)
+    assert n == 1 and "held by the backoff" in proc.stderr
+    # Past it: one more restart, and the next wait is twice as long.
+    proc, n = ticks(1, 1_000_000 + 600)
+    assert n == 2
+    assert state.read_text().split() == ["0", "2", str(1_000_000 + 600 + 1200)]
+    # The doubling stops at the cap: restarts 3..5 wait 2400, 4800, then 7200 (not 9600).
+    now = 1_000_000 + 600 + 1200
+    for want in (2400, 4800, 7200, 7200):
+        ticks(3, now)
+        assert state.read_text().split()[2] == str(now + want)
+        now += want
+
+
+@pytest.mark.integration
+def test_a_healthy_tick_ends_the_streak_but_keeps_the_backoff_until_it_has_passed(
+        tmp_path, repo_at_head):
+    repo, head = repo_at_head
+    ok = _health_file(tmp_path, revision=head, jobs_running=0)
+    state = tmp_path / "watchdog.state"
+    for url in (_DOWN, _DOWN, ok, _DOWN, _DOWN):
+        proc, calls = _run_watchdog(tmp_path, url, repo, dry_run=False)
+    assert _restarts(calls) == 0, "two failures, a success, two failures: never three running"
+    _run_watchdog(tmp_path, _DOWN, repo, dry_run=False)                    # the third: a restart
+    assert state.read_text().split() == ["0", "1", "1000600"]
+    # Healthy again, but only briefly: the spell is not over until the backoff has passed, so a
+    # service that relapses right after each restart cannot be restarted every few ticks.
+    _run_watchdog(tmp_path, ok, repo, dry_run=False, now=1_000_100)
+    assert state.read_text().split() == ["0", "1", "1000600"]
+    _run_watchdog(tmp_path, ok, repo, dry_run=False, now=1_000_600)
+    assert state.read_text().split() == ["0", "0", "0"]
+
+
+@pytest.mark.integration
+def test_a_dry_run_restarts_nothing_and_records_nothing(tmp_path, repo_at_head):
+    repo, _ = repo_at_head
+    for _ in range(5):
+        proc, calls = _run_watchdog(tmp_path, _DOWN, repo, dry_run=True)
+    assert proc.returncode == 1 and _restarts(calls) == 0
+    assert not (tmp_path / "watchdog.state").exists()
+
+
+@pytest.mark.integration
+def test_an_unparseable_health_response_counts_as_a_failed_tick(tmp_path, repo_at_head):
+    repo, _ = repo_at_head
+    bad = tmp_path / "health.json"
+    bad.write_text("<html>502 Bad Gateway</html>")
+    for _ in range(3):
+        proc, calls = _run_watchdog(tmp_path, bad.as_uri(), repo, dry_run=False)
+    assert _restarts(calls) == 1 and "could not be parsed" in proc.stdout
+
+
+def test_the_service_unit_bounds_fds_swap_and_stop_time():
+    """The reference unit is the install source. Each line answers a measured failure of
+    2026-12-20: 1,024 fds exhausted; 14 GB of swap under a 6 GB `MemoryMax`; a 90 s stop."""
+    from main.prober.web.server import NOFILE_TARGET
+    unit = open(os.path.join(os.path.dirname(_WATCHDOG), "gen3ai-prober-web.service")).read()
+    settings = dict(ln.split("=", 1) for ln in unit.splitlines()
+                    if "=" in ln and not ln.startswith("#") and not ln.startswith(" "))
+    assert int(settings["LimitNOFILE"]) == NOFILE_TARGET
+    assert settings["MemoryMax"] == "6G" and settings["MemorySwapMax"] == "0"
+    assert 10 < int(settings["TimeoutStopSec"]) <= 30, "above the server's own 10 s grace"
+    assert settings["Restart"] == "always"
 
 
 @pytest.mark.integration

@@ -453,6 +453,14 @@ running**, because a restart kills a multi-minute `falsify_scan` or `calibration
 retries. A unit that is deliberately STOPPED is left stopped — that is systemd's business, not the
 watchdog's.
 
+**It also restarts a unit that is up but not answering**: three consecutive ticks on which
+`/api/health` fails, then a restart, then a backoff before the next (10 minutes, doubling to 2 hours).
+The service refuses work past a small bound instead of queueing it, so health answers under a crawl;
+the 2026-12-20 incident, the bounds and the unit's limits (`LimitNOFILE`, `MemorySwapMax=0`,
+`TimeoutStopSec`) are `designs/prober/web_service.md` §10. After editing the reference unit:
+`cp scripts/workstation/gen3ai-prober-web.service ~/.config/systemd/user/ && systemctl --user
+daemon-reload && systemctl --user restart gen3ai-prober-web`.
+
 Known limit: an **uncommitted** edit does not move HEAD and so does not trigger a restart. That is
 right for this box (main only advances by commit — all work happens in worktrees), but if you
 hand-edit a file under the service, restart it yourself.

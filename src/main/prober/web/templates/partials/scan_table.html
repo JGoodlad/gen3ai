@@ -53,11 +53,11 @@
       <td class="nowrap">
         {# Straight to the crater: the viewer opens ON the losing decision, so "where it went wrong"
            becomes "here is the game around it". #}
-        <a class="linky" href="/game?run={{ run | urlencode }}&battle={{ r.short_id | urlencode }}&inv={{ w.inv }}#decision"
+        <a rel="nofollow" class="linky" href="/game?run={{ run | urlencode }}&battle={{ r.short_id | urlencode }}&inv={{ w.inv }}#decision"
            title="Open the game at this decision — the turn story, the board, our options against theirs, and the model's read">game</a>
         {# Straight to the decision itself. `/analyze` loads the checkpoint and renders the whole
            forensic read in the browser, so the row no longer dead-ends in a command to copy. #}
-        <a class="linky" href="/analyze?run={{ run | urlencode }}&battle={{ r.short_id | urlencode }}&inv={{ w.inv }}"
+        <a rel="nofollow" class="linky" href="/analyze?run={{ run | urlencode }}&battle={{ r.short_id | urlencode }}&inv={{ w.inv }}"
            title="The full forensic read of decision {{ w.inv }} — faithfulness, beliefs, threat tables, saliency">analyze</a>
         <button class="linky copybtn" type="button"
                 data-copy="python -m main.prober.query analyze {{ r.id }} {{ w.inv }}"

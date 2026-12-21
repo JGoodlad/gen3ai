@@ -1,8 +1,9 @@
 # Reference copy of ~/.config/systemd/user/gen3ai-prober-web-watchdog.service
 #
 # Restarts gen3ai-prober-web.service when the revision it is RUNNING no longer matches the repo's
-# HEAD. See the header of prober_web_watchdog.sh for why Restart=always does not cover this: the
-# failure it exists for kills nothing, so systemd sees a healthy unit serving broken pages.
+# HEAD, or when /api/health has failed three ticks running (with a backoff between such restarts).
+# See the header of prober_web_watchdog.sh for why Restart=always covers neither: both failures
+# kill nothing, so systemd sees a healthy unit serving broken pages, or none.
 #
 # Install (with its .timer):
 #   cp scripts/workstation/gen3ai-prober-web-watchdog.{service,timer} ~/.config/systemd/user/
@@ -13,7 +14,7 @@
 # See its history: journalctl --user -u gen3ai-prober-web-watchdog.service -n 50
 
 [Unit]
-Description=Restart the prober web service when its code is stale
+Description=Restart the prober web service when its code is stale or it stops answering
 # Only meaningful alongside the service, but deliberately NOT Requires=: a watchdog tick that
 # finds the unit stopped exits 0 and leaves it stopped (the operator's choice to make).
 After=gen3ai-prober-web.service
