@@ -36505,3 +36505,58 @@ View: `STATUS.md` (§1 goal 2b, §2, §3, §4, §5, §6 item 9, §7 risk 1), `UN
 `EXPERIMENT_BACKLOG.md` (§1 rows X74 and Z1 / Z2).
 
 Tag: **VERDICT · Z1 (DECIDING) / Z2 (REPORTED) · X74's three round-4 finals (460M) + P\* on F, H, P72 and home72 at unit seeds 400–459, 960 units, 19,200 games, COMPLETE · rule `b1_kakuna` at pin `15136b61`, regime `eb565bf20ca656ed` · `L_U` 52.36 % [50.54, 54.18] (95 %, files fixed, team-clustered) ⇒ `GOAL-B-MET-IN-REGIME`; two-way [50.12, 54.60] · Z2: `L_home` 63.69 % [60.46, 66.93], premium +11.33 pp, `cand_U` +3.64 [+1.67, +5.61], `cand_home` +6.86 [+3.74, +9.98], `PREMIUM-NOT-SEPARATED` · pooled with X74's and X76's deals 52.71 % [51.19, 54.24] (described) · blinding held · adopts nothing**
+
+---
+
+### 2026-12-21 · VERDICT · **G3 SIXES ENDS: the gate reads `NOT-SEPARATED`. On G1's fixed-reference cross on unfamiliar teams, the three forks of the nominated finals trained +20M with half of both sides' teams from the recombined-sixes corpus lead X76's round-1 control by D = +0.14 pp [−0.65, +0.94] (90 %), pairs −0.69 / +0.57 / +0.56; no Kakuna game is played; label `NOT-AHEAD`: team breadth in fork form closes on the swap line**
+
+**The registration** ([`measurements/g3_sixes_2026-12-20/PREREG.md`](measurements/g3_sixes_2026-12-20/PREREG.md),
+full tier, blind; Amendments T1, T2, T3 and 1, each landed before the step or game it governs). The record is
+[`measurements/g3_sixes_2026-12-20/record/`](measurements/g3_sixes_2026-12-20/record/) and the PREREG's §15.
+
+**What ran.** Three forks of X74's round-4 finals (`rb_g3_sixes_s7381` / `s7382` / `s7383`), 460M to 480,000,170
+steps, at the corpus-only side pin `3b5f47b7` (the swap's pin `9e97cad5` + `x62_recomb_v1`), with the one lever
+`--team-mix x62_recomb_v1@ALL:0.5 --team-mix-sides both`. Each ended in one launch with one child start; 16.04
+GPU-h; K9(b) PASS and the record guards as registered on all three; no fork VOID. The control is X76's banked
+round-1 finals: the same parents, seeds and target with no team mix (each pair ends within 322 steps).
+
+**The gate** (`g3_rule.py gate`, run once on the three U legs before the pool leg). Six files against G1's seven
+references on `forum72`, `heldout72_hpfix` and `p72`, 500 mirrored pairs a cell, 126,000 games on the card at pin
+`15136b61`, every cell whole, blind until the third leg was read. A file's score H is the mean of its 21 cells:
+control 53.55 / 53.76 / 53.87, forks 52.86 / 54.33 / 54.43. **D = +0.14 pp [−0.65, +0.94] (90 %)**, the mean
+of the three paired leads −0.69, +0.57 and +0.56; the registered floor ran (the pairs' sample variance over 3 is
+0.175 pp² against 0.233), half-width 0.79 pp. **Class `NOT-SEPARATED`: no Kakuna game.**
+
+**REPORTED, deciding nothing.** The Student-t interval on 2 df [−1.08, +1.37]; the pair-redraw bootstrap with the
+files fixed [−0.28, +0.57]; D by panel: forum −0.30, held-out +0.03, procedural +0.70; D converted at G1's
+slope: about +0.08 Kakuna pp. On pool teams (the REPORTED pool leg, 42,000 games, 7 cells a file) the forks trail
+the control by D = −0.64 pp [−1.64, +0.36], all three pairs negative (−0.22, −0.45, −1.24): the in-house price
+on familiar teams is not separated from zero either.
+
+**What it licenses.** By the registration: team breadth in fork form closes on the swap line as it did on P\*
+(D1 and D3 UNDECIDED, N1-P NULL, X63 NOT PURSUED, X60-T NO-TRANSFER); no further +20M team-mix fork is registered
+on these lineages, and the from-scratch form is the only team-breadth item left. Never "the corpus does nothing":
+the gate saw an in-house lead of +1.5 pp at least 87 times in 100 and mostly cannot see one under about +0.8 pp,
+which at G1's slope is roughly +0.4 pp against Kakuna. One corpus, one share, one dose, both sides, three
+lineages of one ancestor. Nothing is adopted; the nominated finals stay the candidate before the owner.
+
+**What it does not settle.** G1's proxy was not tested out of sample: Kakuna plays only when the gate is ahead,
+so `TRACKS` remains an in-sample fit. The six files' Kakuna cells on U and home72 are unplayed; the read spec is
+checked and its slots are filled, should a later card want them.
+
+**Disclosed.** (i) The registered config guard fired on fork 1's first save: the trainer records two derived
+keys (the resolved matchup and its hash) that the guard's expected set did not list. On the orchestrator's ruling
+the rule was made exact (Amendment T2: the resolved matchup may differ only by the registered mix block on both
+sides, and its hash must be the pin's own hash of the recorded spec) before any fork ended; all three forks pass
+it. (ii) Forks 1 and 2 were thinned to their 10M nodes and final at each fork boundary (Amendments T1, T3), their
+finals hashed before and after. (iii) A 14 GiB burst of the system log (not this unit's) left fork 3's launch
+139 MiB under the launcher's disk guard; the driver held, the two ended forks' pool snapshots were removed by
+hand on the orchestrator's ruling, and fork 3 launched 3.8 minutes later. (iv) Fork 2's boundary step ran twice
+(its own end-of-run processes held the run dir open the first time).
+
+**Cost.** 17.90 GPU-h (training 16.04, the four legs 1.86) against a priced ≈ 17.5; the lease was held from 05:56
+PST on 2026-12-20 to 00:01 on 2026-12-21 and is released. No CPU lane played a game.
+
+Tag: **G3 SIXES · VERDICT · gate `NOT-SEPARATED`, D = +0.14 pp [−0.65, +0.94] (90 %; pairs −0.69 / +0.57 / +0.56; half-width 0.79 pp) on G1's cross on U, 126,000 games · label `NOT-AHEAD`: no Kakuna game; team breadth in fork form closes on the swap line · pool leg REPORTED −0.64 pp [−1.64, +0.36] · G1's proxy not tested out of sample · 17.90 GPU-h · adopts nothing**
+
+---

@@ -121,7 +121,10 @@ references under family `<prefix>_rehearsal_h2h`, request `<prefix>_rehearsal_<l
   the play argv against X73's, with the panel on a panel leg and none on the pool; the plan at 47 × 7 and the
   rehearsal's subset; the report at 47 × 7; each `INCONCLUSIVE` reason, the second regime, the hold, each refusal;
   the driver's call order and exit codes with a recorded runner.
-- **The `g3_sixes` registration is unit-tested on stand-in manifests only and has NOT run a leg**: its shape (6 × 7,
+- **The `g3_sixes` registration ran its four legs on the card (2026-12-20 to 12-21)**: `load-check` at the pin
+  (13 files), then `forum72`, `heldout72_hpfix`, `p72` and `pool`, each 42 cells × 500 pairs, `drive` exit 0, every
+  cell whole, one regime a leg (27 to 29 minutes a leg with its cold engine); no leg was resumed or held, so the
+  resume and `--accept-incomplete` paths are still unexercised on real rows. Its tests run on stand-in manifests: its shape (6 × 7,
   a `ctl`-only manifest refused on its counts), its names, rule text, play argv, rehearsal row, the 6 × 7 report,
   the driver's call order, and that a work dir belongs to one registration. No test reads its committed manifest.
   **Executed (2026-12-20), no game:** the `g1` plan of `forum72` on this code is byte-identical to the one the code

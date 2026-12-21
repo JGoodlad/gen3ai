@@ -697,3 +697,45 @@ produced and completes the two files §5.4 names. It changes no rule, bar, seed,
    - No trainer evaluation line was read for a result.
 7. **Next, as §7 registers:** the three U legs on the card under the lease, `g3_rule.py gate` once, the pool leg,
    the lease released; Kakuna only on `AHEAD`.
+
+## 15. The READ (2026-12-21)
+
+**The gate reads `NOT-SEPARATED`: D = +0.14 pp [−0.65, +0.94] (90 %). No Kakuna game is played. Label
+`NOT-AHEAD (NOT-SEPARATED)`.** The record is [`record/`](record/): the four legs' `report.json`, `gate.json` (the
+registered class, written once from the three U legs before the pool leg was played), `gate_with_pool.json` (the
+same class, D, interval and pairs, with the pool leg's REPORTED block), `verdict.json` and the legs' status lines.
+
+- **What was played.** The three U legs on the card at pin `15136b61`, 42 cells × 500 mirrored pairs each, 126,000
+  games, every cell whole, three distinct regimes (`0c972bc06eab468f`, `04c74bb478c5f351`, `88f0de6fbb7e15a9`), one
+  venue; 22:08 to 23:32 PST on 2026-12-20 (1,721 + 1,604 + 1,717 s). Then the pool leg, 42,000 games, 23:32 to
+  00:00 (1,661 s). One look a leg; no leg was resumed, held or re-played. Blind: no cell, row mean or grand mean was
+  read before the third U leg was read and `g3_rule.py gate` had written its file.
+- **The statistic.** H in pp, 21 cells a file:
+
+  | lineage | `ctl` (X76 round 1) | `six` (the G3 fork) | d_N |
+  |---|---:|---:|---:|
+  | 1 (s7381) | 53.55 | 52.86 | −0.69 |
+  | 2 (s7382) | 53.76 | 54.33 | +0.57 |
+  | 3 (s7383) | 53.87 | 54.43 | +0.56 |
+
+  D = +0.144; s² = 0.525 pp², so s² / 3 = 0.175 is under the floor 0.233 and the floor ran (no `SAMPLE-WIDER`);
+  SE 0.483, half-width 0.79 pp; no end at the boundary.
+- **REPORTED, deciding nothing.** The Student-t interval on 2 df: [−1.08, +1.37]. The pair-redraw bootstrap (files
+  fixed): [−0.28, +0.57]. D by panel: `forum72` −0.30, `heldout72_hpfix` +0.03, `p72` +0.70. Converted by G1's
+  slope: about +0.08 Kakuna pp (the products of the interval ends run −0.47 to +0.68). **The pool leg** (familiar
+  teams, 7 cells a file): D = −0.64 pp [−1.64, +0.36], pairs −0.22 / −0.45 / −1.24: the in-house price on
+  familiar teams is not separated from zero either, with all three pairs negative.
+- **What it licenses (§9).** Team breadth in fork form closes on the swap line as it did on P\*: no further +20M
+  team-mix fork is registered on these lineages, and the from-scratch form is the only team-breadth item left.
+  With the interval, never "the corpus does nothing": the gate saw an in-house lead of +1.5 pp at least 87 times in
+  100 and mostly cannot see one under about +0.8 pp (§6.3); by G1's slope that is roughly a Kakuna effect of
+  +0.4 pp. One corpus, one share, one dose, both sides, three lineages of one ancestor.
+- **The proxy's out-of-sample test did not happen.** Kakuna plays only on `AHEAD` (§1), so G1's `TRACKS` remains
+  an in-sample fit; nothing here confirms or contradicts it. The slots stay filled and the spec stays checked: the
+  Kakuna read of these six files is one registration away if a later card wants the cell.
+- **Cost.** Training 16.04 GPU-h (Amendment 1), the cross 1.86 GPU-h (6,703 s), 17.90 GPU-h in all against a
+  priced ≈ 17.5; no hard stop was reached. The lease was held from 05:56 PST on 2026-12-20 to 00:01 on 2026-12-21
+  and is released; the card is free. No CPU lane was used for a game.
+- **Kept on disk:** the three forks' run dirs (forks 1 and 2 thinned to their 10M nodes and final, their pools
+  removed; fork 3 whole), the archive copies of the finals, the slots, the legs' ledger root and work dirs under
+  `/home/goodlad/gen3ai_archive/g3_sixes/`. Nothing of the control or of any other experiment was touched.

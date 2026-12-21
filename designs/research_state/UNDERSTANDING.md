@@ -414,6 +414,17 @@ replicated on the 1,600 PastaMittens twins · `c758fcb82`; `measurements/pilotin
   It stops this lever for this six-seen, loser-enriched slice at the plateau only: not human teams from step 0, not
   a winners' or higher-rated slice, not human replays as behaviour data. [Kakuna and in-house · ledger 2026-11-11 ·
   *X60-T / H-TEAMS look 2 (FINAL)*; `measurements/x60t_h_teams_2026-11-06/read_look2/`; look 1: `read/`]
+- **New sixes of familiar sets on the swap line (G3 SIXES) at 460M: NOT-AHEAD on the in-house gate; Kakuna not
+  played.** Three forks of X74's round-4 finals, + 20M with half of each side's teams from the 12,000 recombined
+  sixes `x62_recomb_v1`, against X76's round-1 finals (the same parents, seeds and target with no team mix), paired
+  by parent. On G1's fixed-reference cross on U (seven frozen references, F, H and P72, 126,000 games): **+0.14 pp
+  [−0.65, +0.94]** (90 %; pairs −0.69, +0.57, +0.56; the registered floor on the variance ran), `NOT-SEPARATED`,
+  so by registration no Kakuna game. Reported: by panel F −0.30, H +0.03, P72 +0.70; on pool teams −0.64 pp
+  [−1.64, +0.36], all three pairs negative. It closes team breadth in FORK form on this line, as on P\*; it is
+  not "the corpus does nothing" (the gate mostly cannot see an in-house lead under about +0.8 pp, roughly +0.4
+  Kakuna pp at G1's slope), and it leaves G1's proxy untested out of sample. One corpus, one share, one dose,
+  three lineages of one ancestor. [in-house · ledger 2026-12-21 · *G3 SIXES ENDS*;
+  `measurements/g3_sixes_2026-12-20/record/`]
 - **A long union continuation (X63 Stage A) at the plateau: NOT PURSUED.** X26 @380M + 100M with 80 % of each
   side's teams from the 17,876-team union `x63_union_v1` (X62's recombined sixes, N1-P's procedural teams at 3,000, D3's
   set-mutated teams; no forum teams), one seed, against the same +100M on the pool alone (X26c, X63-C), on F against
@@ -1052,8 +1063,8 @@ all 24 cells above 50). Under the fresh-run seed floor the interval is [+1.35, +
   them against, and no contradiction fires at 99 %. Against these fixed references X76's late dose is flat in-house
   too (+0.22 in-house pp per 80M on U, −0.01 on pool teams), where its predecessor crosses read `GAIN`: on these
   files the predecessor cross, not in-house play as such, parted from Kakuna (described; no registered contrast).
-  On pool teams the same cross ranks the files almost as U does (correlation 0.96, slope 0.26). Limits: an in-sample fit on three lineages of one parent (the next card's G2 /
-  G3 reads are its out-of-sample test), and BOUNDARY-1's in-house trend converts above its Kakuna rate
+  On pool teams the same cross ranks the files almost as U does (correlation 0.96, slope 0.26). Limits: an in-sample fit on three lineages of one parent (G2 was not run; G3's gate
+  read `NOT-SEPARATED`, so its Kakuna read was not played and the proxy is still untested out of sample), and BOUNDARY-1's in-house trend converts above its Kakuna rate
   (+0.77 against +0.04, not a contradiction). Step (a): Tier 1 read `GAIN` at nearly every check from 440M to
   620M, and the cycle monitor's counted verdict left two lineages `TRANSITIVE_IMPROVEMENT` and one `CONTINUE` (its
   620M cycling size 0.0036 pp over the 1.7 pp bar's edge). Both tiers compare a lineage with its own past, so
@@ -1248,16 +1259,16 @@ looks each a `GAIN`, stopped at its cap); its probe was read on 2026-12-18 and i
 2026-12-19, `DOSE-BELOW-BAR` (§4.16). X77, registered blind on 2026-12-18 to carry those lineages past 620M only if
 X76 read `DOSE-PAYS`, is RETIRED and was never launched (ledger 2026-12-19). The 460M finals' level against Kakuna
 was read on the CPU lanes from 2026-12-19 to 2026-12-20, `GOAL-B-MET-IN-REGIME` (Z1, §4.16). G3 SIXES
-([PREREG](measurements/g3_sixes_2026-12-20/PREREG.md)), registered blind on 2026-12-20, is training three +20M forks of
-those finals with half of both sides' teams from the recombined-sixes corpus (fork 1 of 3 since 2026-12-20; STATUS §2);
-nothing else of this line is running or queued.
+([PREREG](measurements/g3_sixes_2026-12-20/PREREG.md)), registered blind on 2026-12-20, trained three +20M forks of
+those finals with half of both sides' teams from the recombined-sixes corpus and read `NOT-AHEAD` on 2026-12-21 (its
+gate `NOT-SEPARATED`, no Kakuna game; §3.1); nothing of this line is running or queued.
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 
 | question | the read that answers it |
 |---|---|
 | Do the breadth levers help by +1–2 pp each, below what one read can see? | **PR-1′**, the zero-GPU precision read re-scoped by [`REVIEW_2.md`](measurements/strategy_review_2026-10-26/REVIEW_2.md): D3 and N1-P against C0 on F (D1 reported only: its F is its own population), 30,000–38,000 new Kakuna games at one post-`b0441623e` pin. Information only; X48's read has landed (2026-10-30) and the agent cores are free (X60-T's read ended 2026-11-11), so it can run on them (no rented box: owner, 2026-11-09) |
-| Does training on new sixes of familiar sets close the piloting gap? | **X62** (REVISED DRAFT, `../endstate/design_x62_team_recombination.md`, `58cb02dc6`): its first gate, H-CTX, read SUPPORTED (2026-10-27), so its corpus `x62_recomb_v1` is built (2026-10-29, inside X63's union, which read NOT PURSUED at Stage A); PR-1′ KILL retires the 20M fork; N1-P read NULL, so it is not redundant. Its in-pool cost is a registered price (net = Δ_home72 + r · Δ_U, r = 1) |
+| Does training on new sixes of familiar sets close the piloting gap? | **X62** (REVISED DRAFT, `../endstate/design_x62_team_recombination.md`, `58cb02dc6`): its first gate, H-CTX, read SUPPORTED (2026-10-27), so its corpus `x62_recomb_v1` is built (2026-10-29, inside X63's union, which read NOT PURSUED at Stage A); PR-1′ KILL retires the 20M fork; N1-P read NULL, so it is not redundant. Its in-pool cost is a registered price (net = Δ_home72 + r · Δ_U, r = 1). **The corpus alone was read on the swap line (G3 SIXES, 2026-12-21): `NOT-AHEAD` on the in-house gate, +0.14 pp [−0.65, +0.94], no Kakuna game (§3.1)**; X62 itself (a P\* fork against C0) was never run |
 | Does one-ply search on V have headroom on unfamiliar teams (H-MID's open question)? | **S-U** registered (`ffd9a443a`, `../endstate/design_search_u_headroom.md`), stage 0 HELD. Its review (`7aafa527f`, `measurements/su_headroom_2026-10-27/REVIEW.md`): 2 BLOCKERs; where the registered search rule departs from the policy at P\* it picks the better move 0.513 [0.447, 0.580] of the time (0.580 at 25M), so a 10–15 CPU-h sign-accuracy gate came first. **That gate read GO** (2026-10-28, `measurements/su_gate_2026-10-27/`): 0.635 [0.578, 0.687] on U, home72 0.537, but its review (`52f470c21`) put the excess in the TRUE-SEED-LEAK-exposed states (the leak's value, not its exposure, is higher on U). **The leak-reduced re-gate SUPERSEDES it and also reads GO** (`measurements/su_regate_rolls_2026-10-28/`, `dice="rolls"`): 0.599 [0.543, 0.649] (home72 0.551; exposed 0.632, leak-clean 0.564 [0.478, 0.639]). GO is a licence under S's own referee, not a gain. **The deviation-only live read against the real Kakuna then read STOP** (2026-11-01, `measurements/dlive_read_2026-10-28/`): +0.0120 [−0.0155, +0.0388] a departure on U, with the self-referee's own edge on those fresh states only +0.0099. So S-U is not played on S′. **S′-LIVE then read GO-LEAKY on G_U alone** (2026-11-05, `measurements/sprime_live_play_2026-11-01/`): +4.60 pp [+2.66, +6.48] on 2,698 fresh U deals, leak-inclusive; the home72 interaction stays unplayed. **The leak-honest replication, S′-HONEST, was built, played and read GO-HONEST** (2026-11-09, `e81f80657`; `../endstate/design_sprime_honest.md`; +2.00 pp [+0.34, +3.51] on 5,097 fresh paired U deals; §3); V-RANK (`../endstate/design_v_rank_on_u.md`), re-pointed at MF-4's funding, was REGISTERED 2026-11-18 (`measurements/v_rank_2026-11-18/PREREG.md`); it READ **RANK-HOLDS-ON-U** on 2026-11-20 (the final look, 200 blocks; ledger 2026-11-20): β_U +0.315 [+0.153, +0.449], β_home +0.333 [+0.210, +0.447], Δβ −0.018 [−0.215, +0.167] on 1,124 U / 1,114 home positions, so a within-position deficit of 0.25 or more on U is excluded (LB(Δβ) clears the bar by 0.035; "equal" is not shown), MF-4's leaf-value step is NOT FUNDED on this evidence, and the class licenses nothing about search (the contender slope is near zero on both sets) |
 
 **Dropped.** **X64**, the toy context-count curve: DROPPED by its review (`c0fd72bd8`,

@@ -1,0 +1,12 @@
+{
+ "schema": "g3_sixes_verdict_v1",
+ "gate_class": "NOT-SEPARATED",
+ "gate_D_pp": 0.1436507936507946,
+ "gate_interval_pp": [
+  -0.6509543482208633,
+  0.9382559355224525
+ ],
+ "label": "NOT-AHEAD (NOT-SEPARATED)",
+ "candidate": false,
+ "kakuna": "NOT-PLAYED"
+}
