@@ -446,6 +446,20 @@ def test_the_service_unit_bounds_fds_swap_and_stop_time():
     assert settings["Restart"] == "always"
 
 
+def test_the_service_is_pinned_to_the_agent_cores_read_from_the_split_owner():
+    """With every core allowed, a crawler's CPU could land on a live trainer's cores (2026-12-20).
+    The list comes from `utils.core_split` at each start: a typed list or a static `CPUAffinity=`
+    would be a second owner of the split (`designs/ops/core_split.md`)."""
+    unit = open(os.path.join(os.path.dirname(_WATCHDOG), "gen3ai-prober-web.service")).read()
+    logical = unit.replace("\\\n", " ")                      # join the continuation lines
+    (start,) = [ln for ln in logical.splitlines() if ln.startswith("ExecStart=")]
+    assert " ".join(start.split()).startswith("ExecStart=/bin/sh -c 'exec taskset -c \"$$("), start
+    assert "-m utils.core_split agent-cpus)" in start and "$$(" in start, start
+    assert start.index("taskset") < start.index("-m main.prober.web"), "the pin wraps the server"
+    assert not [ln for ln in unit.splitlines() if ln.startswith(("CPUAffinity", "AllowedCPUs"))]
+    assert "Nice=10" in unit.splitlines()
+
+
 @pytest.mark.integration
 def test_the_units_reference_the_script_that_exists():
     """The committed unit files are the install source of truth; a path typo in them surfaces as a

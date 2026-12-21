@@ -37,8 +37,17 @@ Environment=GEN3AI_PROBER_PASSWORD_FILE=/home/goodlad/.config/gen3ai/prober-pass
 # --job-workers 1: each job spawns search_driver re-rolls beside a live trainer, and the
 # job endpoints are the one thing an authenticated visitor can use to spend real
 # CPU. One at a time is the bound.
-ExecStart=/home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.prober.web \
-    /home/goodlad/dev/gen3ai/models --host 127.0.0.1 --port 6008 --job-workers 1
+#
+# CONFINED TO THE AGENT CORES (root CLAUDE.md rule 5b): with every core allowed, a crawler's share
+# of a core (measured 2026-12-20: 40 %) could land on the trainer's cores during a live run. The
+# list is read from the split's one owner at every start (designs/ops/core_split.md), never typed
+# here; the probes' children inherit it. A start that cannot read the split FAILS (taskset refuses
+# an empty list) and systemd retries: it never falls back to every core. A split change reaches
+# this process at its next restart. (`$$` is systemd's spelling of a literal `$`.)
+ExecStart=/bin/sh -c 'exec taskset -c \
+    "$$(/home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m utils.core_split agent-cpus)" \
+    /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.prober.web \
+    /home/goodlad/dev/gen3ai/models --host 127.0.0.1 --port 6008 --job-workers 1'
 
 # Admission (how much runs at once, the per-client rate, the connection cap) is the code's default:
 # `python -m main.prober.web --help`, src/main/prober/web/admission.py.
@@ -69,7 +78,8 @@ MemoryMax=6G
 MemorySwapMax=0
 
 # The workstation's job is training. A forensic viewer must never compete for it:
-# a `scan` is ~2 s of file IO and a falsify job is minutes of Node.
+# a `scan` is ~2 s of file IO and a falsify job is minutes of Node. Nice 10, not the 19 of agent
+# batch work: on the agent cores a person waiting for a page should win over a queued gate.
 Nice=10
 CPUWeight=20
 

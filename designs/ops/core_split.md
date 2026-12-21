@@ -62,7 +62,9 @@ python -m utils.core_split set 5+3                 # set it now: REFUSED while a
   (`src/main/ops/arm_chain/spec.py`; a chain file's `cpu` block still overrides them), `main.x35.kakuna` (also the
   default behind `$GEN3AI_ANCHOR_CORES`), `main.team_strength.kakuna_lane`, `main.reads.runner`,
   `main.human_data.x59s_ops`, `utils.ship_gate`, `utils.gate_lock`, `utils.gate_lock_status`,
-  `utils.rebuild_main_rust` (and `scripts/ops/rebuild_main_rust.sh`), `utils.history_rewrite`.
+  `utils.rebuild_main_rust` (and `scripts/ops/rebuild_main_rust.sh`), `utils.history_rewrite`, and the prober web
+  unit (`scripts/workstation/gen3ai-prober-web.service`: its `ExecStart` reads `agent-cpus` at each start, so a
+  split change reaches that long-lived process at its next restart).
 - **What does NOT read it yet** is §6.
 
 ## 2. What the trainer uses

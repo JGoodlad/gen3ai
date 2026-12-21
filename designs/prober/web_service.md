@@ -10,7 +10,10 @@ what they render: [`web_pages.md`](web_pages.md). Tests and the browser gate: [`
 `127.0.0.1:6008`, with `cloudflared` forwarding to it, exactly like TensorBoard (`:6006`) and the
 model viewer (`:6007`). The unit is reference-copied at `scripts/workstation/gen3ai-prober-web.service`;
 it is pointed at **`models/`** (not one run) so a new generation needs no restart — the header carries
-the run picker. **No Cloudflare Access**: the owner's decision (2026-08-09) is that this is an
+the run picker. The unit pins the service to the **agent cores**, read at each start from the split's
+owner (`taskset -c "$(python -m utils.core_split agent-cpus)"`, `designs/ops/core_split.md`), at nice
+10: a crawler's CPU (section 10) must not land on a live trainer's cores, and a start that cannot read
+the split fails rather than run on every core. **No Cloudflare Access**: the owner's decision (2026-08-09) is that this is an
 open-source model whose outcomes and traces are meant to be public, same posture as `model.g5d.io`.
 (The leaf once said "LOCAL ONLY — there is no g5d.io hostname"; true when written, false by
 2026-08-18 — deployment facts belong next to the thing deployed.)
