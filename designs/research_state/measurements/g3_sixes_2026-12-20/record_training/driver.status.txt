@@ -1,0 +1,33 @@
+2026-12-20 05:56:10 G3W: ARMED: pin 3b5f47b7, trainer cores 0-4,8-12, registration /home/goodlad/dev/gen3ai/designs/research_state/measurements/g3_sixes_2026-12-20
+2026-12-20 05:56:16 G3W: START s7381: python -m main.launcher --restart-interval-hours 24 --pin-commit 3b5f47b7976f497ecd55688acf415cae66570c78 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7381 --run-name rb_g3_sixes_s7381 --team-mix x62_recomb_v1@ALL:0.5 --team-mix-sides both
+2026-12-20 06:16:12 G3W2: ARMED v2: pin 3b5f47b7, trainer cores 0-4,8-12, registration /home/goodlad/dev/gen3ai/designs/research_state/measurements/g3_sixes_2026-12-20; waiting for the v1 driver (pid 1672004) to exit
+2026-12-20 10:11:40 G3W: NOTE (agent): the v2 driver (pid 1738254) was stopped by its own process group at this time, having launched nothing; v3 (Amendment T3) is armed in its place
+2026-12-20 10:11:40 G3W3: ARMED v3: pin 3b5f47b7, trainer cores 0-4,8-12, registration /home/goodlad/dev/gen3ai/designs/research_state/measurements/g3_sixes_2026-12-20; waiting for the v1 driver (pid 1672004) to exit
+2026-12-20 11:27:46 G3W: END s7381: launcher exit 0 after 19890 s (cumulative 19890 s); recorded step 480052036
+2026-12-20 11:27:46 G3W: HOLD: s7382: /home/goodlad/dev/gen3ai/models/rb_g3_sixes_s7382 exists without a final at the target (a crash resume is the orchestrator's ruling, never this driver's)
+2026-12-20 11:28:00 G3W3: ADOPTED fork 1 from the v1 driver: its END line reads exit 0, 19890 s of launcher wall
+2026-12-20 11:28:00 G3W3: the empty marker /home/goodlad/dev/gen3ai/models/rb_g3_sixes_s7382 is removed
+2026-12-20 11:28:00 G3W3: SKIP s7381: its final is at step 480052036
+2026-12-20 11:28:01 G3W3: BOUNDARY s7381: final at step 480052036, newest checkpoint 480000227; final_model.zip sha256 c3539bc90335ef19d3a766376f464a292912a4e705bffaea328b1a55d7ca940f recorded BEFORE thinning (/home/goodlad/gen3ai_archive/g3_sixes/boundary_s7381.sha_before.txt)
+2026-12-20 11:28:39 G3W3: BOUNDARY s7381: APPLIED: 18 zips removed, 18 magnet sidecars removed, 0 snapshot-pool files removed, 0.99 GiB freed by allocation; 25 kept files sha-checked before and after; log /home/goodlad/gen3ai_archive/retention_thin/thin_rb_g3_sixes_s7381_20261220T112839.json
+2026-12-20 11:28:39 G3W3: BOUNDARY s7381: the four kept files hash as before; compile_cache removed; free disk now 40.1 GiB
+2026-12-20 11:28:46 G3W3: START s7382: python -m main.launcher --restart-interval-hours 24 --pin-commit 3b5f47b7976f497ecd55688acf415cae66570c78 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7382 --run-name rb_g3_sixes_s7382 --team-mix x62_recomb_v1@ALL:0.5 --team-mix-sides both
+2026-12-20 16:46:15 G3W3: END s7382: launcher exit 0 after 19049 s (cumulative 38939 s); recorded step 480025068
+2026-12-20 16:46:16 G3W3: BOUNDARY s7382: final at step 480025068, newest checkpoint 480000049; final_model.zip sha256 e590763acc295571406f600b4fa0536708c25df45932ef2111eb337a7abcdf9a recorded BEFORE thinning (/home/goodlad/gen3ai_archive/g3_sixes/boundary_s7382.sha_before.txt)
+2026-12-20 16:46:16 G3W3: BOUNDARY s7382: THIN-SKIPPED, the grooming tool's plan exited 3 and nothing was thinned (THIN REFUSED: rb_g3_sixes_s7382: pid(s) 2180902, 2197037 have the run dir open: 2180902 [/home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m agents.training.snapshot_ladder /home/goodlad/dev/g)
+2026-12-20 16:46:16 G3W3: BOUNDARY s7382: the four kept files hash as before; compile_cache removed; free disk now 19.8 GiB
+2026-12-20 16:46:23 G3W3: HOLD: s7383: the dry run exited 3 (see /home/goodlad/gen3ai_archive/g3_sixes/launch_s7383.dryrun.txt; a disk refusal is the orchestrator's: nothing further is deleted)
+2026-12-20 16:48:06 G3W: NOTE (agent): fork 2 boundary re-run BY HAND: the first attempt thinned nothing because two end-of-run processes of the fork itself (snapshot_ladder) still held the run dir open; they have exited; attempt 1 files kept as boundary_s7382.attempt1_skipped.*
+2026-12-20 16:48:06 G3W3: BOUNDARY s7382: final at step 480025068, newest checkpoint 480000049; final_model.zip sha256 e590763acc295571406f600b4fa0536708c25df45932ef2111eb337a7abcdf9a recorded BEFORE thinning (/home/goodlad/gen3ai_archive/g3_sixes/boundary_s7382.sha_before.txt)
+2026-12-20 16:48:42 G3W3: BOUNDARY s7382: APPLIED: 18 zips removed, 18 magnet sidecars removed, 0 snapshot-pool files removed, 1.20 GiB freed by allocation; 25 kept files sha-checked before and after; log /home/goodlad/gen3ai_archive/retention_thin/thin_rb_g3_sixes_s7382_20261220T164842.json
+2026-12-20 16:48:42 G3W3: BOUNDARY s7382: the four kept files hash as before; no compile_cache directory; free disk now 21.0 GiB
+2026-12-20 16:49:50 G3W: NOTE (agent): /home/goodlad/dev/gen3ai/models/rb_g3_sixes_s7381/snapshots removed BY HAND on the orchestrator ruling (option 2; the owner grants of 12-07 and 12-20): 24 files, 1147596150 bytes (list: /home/goodlad/gen3ai_archive/g3_sixes/snapshots_removed_s7381.list)
+2026-12-20 16:49:50 G3W: NOTE (agent): /home/goodlad/dev/gen3ai/models/rb_g3_sixes_s7382/snapshots removed BY HAND on the orchestrator ruling (option 2; the owner grants of 12-07 and 12-20): 24 files, 1147596475 bytes (list: /home/goodlad/gen3ai_archive/g3_sixes/snapshots_removed_s7382.list)
+2026-12-20 16:49:56 G3W3: ARMED v3: pin 3b5f47b7, trainer cores 0-4,8-12, registration /home/goodlad/dev/gen3ai/designs/research_state/measurements/g3_sixes_2026-12-20
+2026-12-20 16:49:56 G3W3: SKIP s7381: its final is at step 480052036
+2026-12-20 16:49:56 G3W3: BOUNDARY s7381: already done (2026-12-20 11:28:39)
+2026-12-20 16:49:56 G3W3: SKIP s7382: its final is at step 480025068
+2026-12-20 16:49:56 G3W3: BOUNDARY s7382: already done (2026-12-20 16:48:42)
+2026-12-20 16:50:02 G3W3: START s7383: python -m main.launcher --restart-interval-hours 24 --pin-commit 3b5f47b7976f497ecd55688acf415cae66570c78 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7383 --run-name rb_g3_sixes_s7383 --team-mix x62_recomb_v1@ALL:0.5 --team-mix-sides both
+2026-12-20 22:03:22 G3W3: END s7383: launcher exit 0 after 18800 s (cumulative 18800 s); recorded step 480026199
+2026-12-20 22:03:22 G3W3: G3 LAUNCHES COMPLETE: three forks ended at the target, 18800 s of launcher wall

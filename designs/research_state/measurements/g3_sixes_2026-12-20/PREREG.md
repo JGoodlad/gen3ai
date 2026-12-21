@@ -635,3 +635,65 @@ in two places and nothing else: no lever, argv, pin, seed, target, file of eithe
    under v3: 18 zips, 18 magnet sidecars and the 24 pool files removed; the 470M and 480M nodes, every `.json`
    sidecar, the final and its magnet sidecar, `best_model/`, `eval_traces/` and `tb/` kept; the four hashes equal
    before and after. **UNVERIFIED until fork 1's boundary:** the step on a real fork (as Amendment T1 item 6).
+
+### Amendment 1 (2026-12-20, the planned amendment of §5.4): the three forks ended; their finals are FIXED before any game
+
+Written after the third fork ended (22:03 PST) and **before any game of either meter**. It records what training
+produced and completes the two files §5.4 names. It changes no rule, bar, seed, panel or pair count.
+
+1. **The three forks ended at the target, each in one launch with one child start** (no crash restart, no interval
+   restart; [`record_training/driver.status.txt`](record_training/driver.status.txt)):
+
+   | fork | launched (PST) | launcher wall | final step | `final_model.zip` sha256 (archive copy) |
+   |---|---|---:|---:|---|
+   | `rb_g3_sixes_s7381` | 05:56 | 19,890 s | 480,052,036 | `c3539bc90335ef19d3a766376f464a292912a4e705bffaea328b1a55d7ca940f` |
+   | `rb_g3_sixes_s7382` | 11:28 | 19,049 s | 480,025,068 | `e590763acc295571406f600b4fa0536708c25df45932ef2111eb337a7abcdf9a` |
+   | `rb_g3_sixes_s7383` | 16:50 | 18,800 s | 480,026,199 | `acfae947e74fc8542e8828402cdedf9f352e3fd1e227ad30602fd09eee4b5362` |
+
+   **57,739 s = 16.04 GPU-h of launcher wall** (§10 priced ≈ 15.8; the hard stop was 19.0). Fork 1's first start
+   paid a cold compile cache of about 24 minutes. The control's steps are 480,052,004 / 480,025,390 / 480,026,231:
+   each pair ends within 322 steps of its partner.
+2. **§5.3's guards, per fork** ([`record_training/`](record_training/): `guards_s7381.txt`, `guards_s7382.txt`,
+   `guards_s7383.txt`): launcher exit 0; a final at or past the target; the newest checkpoint 51,809 / 25,019 /
+   25,998 steps before the final; the recorded pin `3b5f47b7`; the fork parent at §3's sha256; the banner on
+   every start (the team-mix line on both sides, the magnet line, no void string); `ent_coef` 0.0;
+   `magnet_kl_coef` 0.05 with its 2M refresh and `final_model.magnet.pt` beside the final; the trunk fp32; the
+   team mix in `cli_args` and, in the one `matchup_history` entry (`f7942f2136`), the registered block on both
+   sides; **K9(b) PASS on all three** (judged max 4.1e-4 / 3.0e-4 / 3.9e-4 against 1e-3; p99 4.6e-5 / 4.8e-5 /
+   4.3e-5 against 1e-4; 203 rows each); **the config check `CONFIG-DIFF OK` under Amendment T2's rule on each
+   fork's first save and at its final** (`config_diff_metadata_s7381.log`, `…s7382.log`, `…s7383.log`). No
+   fork is VOID. Throughput in each first hour was above the 1,000 steps/s page line (about 1,100 to 1,250).
+3. **The archive step** (`make_files.py archive`): each fork's four files copied to
+   `/home/goodlad/gen3ai_archive/g3_sixes/finals/rb_g3_sixes_s738N/` with a `finals.json`, hashed before and
+   after the copy. For forks 1 and 2 the four archive hashes equal the record the boundary step wrote BEFORE
+   thinning (`boundary_s738N.sha_before.txt`), checked file by file.
+4. **The manifest is complete** (`make_files.py arm`; [`files.json`](files.json), sha256
+   `0366395027c2324b7c861aae357192c2e4b35276a1f3a32936281dcc081941d8`): six rows, seven references;
+   `make_files.py check` re-hashed all 13 at their paths; `python -m main.refcal.cross load-check --registration
+   g3_sixes` loaded all 13 in the play tool at pin `15136b61` on the CPU
+   ([`load_check_15136b61.log`](load_check_15136b61.log)); `g3_rule.py selfcheck` PASS.
+5. **The Kakuna slots are filled and verified** (`make_files.py slots`): `six_s7381` / `s7382` / `s7383` under
+   `/home/goodlad/gen3ai_archive/g3_sixes/kakuna_slots/`, each `final_model.zip` at the manifest's sha256, the
+   marker line written. The spec is unchanged (sha256 `d08ad938…800a7f`). No Kakuna game is played unless the
+   gate reads `AHEAD`.
+6. **Disclosures of the training window.**
+   - Amendments T1, T2 and T3 above (the thinning, the config guard, the pool snapshots).
+   - **Fork 2's boundary step ran twice.** The driver's attempt at 16:46 thinned nothing: the grooming tool
+     refused because two end-of-run processes of the fork itself (its snapshot ladder) still held the run dir
+     open. They exited; the agent re-ran the step by hand at 16:48 (18 zips and 18 magnet sidecars, 1.20 GiB; the
+     four kept files hash as before). Fork 1's step ran once at 11:28 (18 and 18, 0.99 GiB).
+   - **The pools were kept by the tool, then removed by hand on a ruling.** With `--drop-snapshots` the tool
+     kept both ended forks' `snapshots/` by its own rule (committed scripts of this registration name the runs).
+     Fork 3's dry run at 16:46 was then REFUSED by the launcher's disk guard (21.00 GiB free against 21.13
+     required, 139.4 MiB short, after a 14 GiB burst of the system log between 15:15 and 16:10 that is not this
+     unit's); the driver held and launched nothing. On the orchestrator's ruling (16:49; the owner's grants of
+     12-07 and 12-20) the agent removed `rb_g3_sixes_s7381/snapshots` (24 files, 1,147,596,150 bytes) and
+     `rb_g3_sixes_s7382/snapshots` (24 files, 1,147,596,475 bytes) by hand, after confirming no process had
+     either run dir open; the four kept files of each fork hash as recorded before the thin. The driver was
+     re-armed and fork 3 launched at 16:50 (23.13 GiB against 21.13). **The card was idle 3.8 minutes** at that
+     boundary and 1 minute at the first. Fork 3 is not thinned.
+   - The relaunched driver counted launcher seconds from zero; the total above is summed from the three END
+     lines.
+   - No trainer evaluation line was read for a result.
+7. **Next, as §7 registers:** the three U legs on the card under the lease, `g3_rule.py gate` once, the pool leg,
+   the lease released; Kakuna only on `AHEAD`.

@@ -1,0 +1,11 @@
+fork 2 rb_g3_sixes_s7382, read 2026-12-20 16:51 PST after its end (16:46:15):
+launcher exit 0 after 19049 s (cumulative 38939 s); final at step 480025068; newest checkpoint 480000049 (25,019 steps before the final); child starts: 1 (no crash or interval restart)
+recorded pin 3b5f47b7; fork_parent rb_x74_swapdose_s7372 sha256 f9ca2dd0cb37d55b70d23c4c361dff36106e30b813794d76d64a126d13742a9c; ent_coef 0.0; magnet_kl_coef 0.05, refresh 2,000,000; final_model.magnet.pt present; trunk_precision fp32; team_mix x62_recomb_v1@ALL:0.5 both; matchup_history: one entry f7942f2136, the registered mix on both sides
+K9(b): PASS, judged max 3.02e-04 (ceiling 1e-3), p99 4.81e-05 (ceiling 1e-4), 203 rows after the fork
+config_diff.py metadata (Amendment T2's rule): CONFIG-DIFF OK at the first save (12:29) and at the final, 210 keys
+boundary: the driver's first attempt thinned nothing (the fork's own end-of-run snapshot_ladder still held the run dir open); re-run by hand at 16:48: 18 zips + 18 magnet sidecars removed, 1.20 GiB; snapshots/ removed by hand at 16:49 on the orchestrator's ruling (24 files, 1147596475 bytes); the four kept files hash as recorded before the thin after each step
+final sha256:
+e590763acc295571406f600b4fa0536708c25df45932ef2111eb337a7abcdf9a  final_model.zip
+23e586e6b9e70e15b736e9fe33f6e60b296f14d095d2eda037212a7c4658083d  final_model.magnet.pt
+20df5c419b84f2783d9c68ca55f4a93957f6a2353130617fd9ae8d533b06e2ab  model_config.json
+bdb723d639ac679e6c7f943e4d24574f6dc9e67595420ba2a8741132acbf2488  metadata.json

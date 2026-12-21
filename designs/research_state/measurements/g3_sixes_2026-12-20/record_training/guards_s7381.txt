@@ -1,0 +1,12 @@
+fork 1 rb_g3_sixes_s7381, read 2026-12-20 11:33 PST after its end (11:27:46) and its boundary step:
+launcher exit 0 after 19890 s (v1 END line); final at step 480052036; newest checkpoint 480000227 (51,809 steps before the final); child starts: 1 (no crash or interval restart)
+recorded pin 3b5f47b7; fork_parent sha256 8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18; ent_coef 0.0; magnet_kl_coef 0.05, refresh 2,000,000; final_model.magnet.pt present; trunk_precision fp32; team_mix x62_recomb_v1@ALL:0.5 both; matchup_history: one entry f7942f2136
+K9(b): PASS, judged max 4.10e-04 (ceiling 1e-3), p99 4.62e-05 (ceiling 1e-4), 203 rows after the fork (/home/goodlad/gen3ai_archive/g3_sixes/k9b/k9b/rb_g3_sixes_s7381.json)
+config_diff.py metadata at the final (Amendment T2's rule): CONFIG-DIFF OK, 210 keys
+boundary: 18 zips + 18 magnet sidecars removed, 0.99 GiB; the four kept files hash as before; the pool was KEPT by the grooming tool's own rule (a committed script names the run)
+final sha256:
+c3539bc90335ef19d3a766376f464a292912a4e705bffaea328b1a55d7ca940f  final_model.zip
+9649aeb6aa78b6b2571940785ed1f55798f80d50357fd1800ffe12b412d2fe42  final_model.magnet.pt
+20df5c419b84f2783d9c68ca55f4a93957f6a2353130617fd9ae8d533b06e2ab  model_config.json
+b111c7a6fab60892dc6a1bffa9cc73ff19eee72f28b90337ee3252411de54e3b  metadata.json
+fork 1: snapshots/ removed by hand at 16:49 on the orchestrator's ruling (24 files, 1147596150 bytes); the four kept files hash as recorded before the thin

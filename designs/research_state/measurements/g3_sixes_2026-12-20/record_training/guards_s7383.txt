@@ -1,0 +1,11 @@
+fork 3 rb_g3_sixes_s7383, read 2026-12-20 22:06 PST after its end (22:03:22):
+launcher exit 0 after 18800 s; final at step 480026199; newest checkpoint 480000201 (25,998 steps before the final); child starts: 1 (no crash or interval restart)
+recorded pin 3b5f47b7; fork_parent rb_x74_swapdose_s7373 sha256 e1f7ba5c61a133ea235966d97266abeb8a6b624ef867f48158a7d3c78e77735c; ent_coef 0.0; magnet_kl_coef 0.05, refresh 2,000,000; final_model.magnet.pt present; trunk_precision fp32; team_mix x62_recomb_v1@ALL:0.5 both; matchup_history: one entry f7942f2136, the registered mix on both sides
+K9(b): PASS, judged max 3.88e-04 (ceiling 1e-3), p99 4.28e-05 (ceiling 1e-4), 203 rows after the fork
+config_diff.py metadata (Amendment T2's rule): CONFIG-DIFF OK at the first save (17:47) and at the final, 210 keys
+not thinned (no launch follows it); its snapshots/ kept
+final sha256 (the archive copy's finals.json):
+acfae947e74fc8542e8828402cdedf9f352e3fd1e227ad30602fd09eee4b5362  final_model.zip
+c8c77af5b85feff0326feec56ee7ac338b5c61ae3e2fa9e946a4fd0a5ae45e5b  final_model.magnet.pt
+20df5c419b84f2783d9c68ca55f4a93957f6a2353130617fd9ae8d533b06e2ab  model_config.json
+fc14176474ae4a3baeebc42fa9d8c292879e50e0d20f9084f00e53a8637449fc  metadata.json
