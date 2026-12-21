@@ -266,7 +266,10 @@ owner's grants of 12-07 and 12-12. X76's Kakuna state and X74's are kept: releas
     Z3b; §2): BOUNDARY-1's twelve 50M files on F (the breadth main effect) and its control and wide cells' 100M
     files on U (width), which were decided in-house and never played Kakuna. It gates only the review's G4 (one
     from-scratch factor carried one more leg): a factor is eligible when its contrast is POSITIVE, or SPANS-ZERO
-    with the point above zero. Half-width 2.1 to 3.2 pp; it changes no BOUNDARY-1 verdict.
+    with the point above zero. Which factor G4 forks was fixed before the read (the PREREG's Amendment 1,
+    2026-12-21): a factor `AHEAD`, or `LEVEL-POINT-UP` with its point above +1.5 pp; breadth first when both
+    qualify (width only when both are `LEVEL-POINT-UP` and its point is larger by 2 pp or more); otherwise nothing
+    is forked. Half-width 2.1 to 3.2 pp; it changes no BOUNDARY-1 verdict.
 - **Search for goal (b)** ([`endstate/search_ledger.md`](endstate/search_ledger.md) Q19): the deployable player is
   designed ([`endstate/design_searched_player.md`](endstate/design_searched_player.md)); its cost read (a budget or
   builder cheaper than S′h's 6.6 CPU-min a searched game) is DRAFTED, not registered. Its stage-0 tooling goes on; its stage-1

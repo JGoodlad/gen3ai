@@ -202,3 +202,96 @@ Registered 2026-12-19 by agent `zreads` on the orchestrator's delegation, before
 the static tier. Amendments: none.
 
 **Start condition (2026-12-19, written before any game; no term of the read moves).** No game of this registration is played while a run of the X14 pilot is live: the pilot's page (`../x14_pilot_2026-12-19/SCREEN.md` §3) registers "no read game while a run is live", and the orchestrator ruled that it covers every read game. The lane starts on the orchestrator's go after the pilot's last run. Ledger 2026-12-19, CORRECTION.
+
+### Amendment 1 (2026-12-21, before Z3 is read): which factor G4 forks is fixed in advance
+
+Written at about 00:05 PST on 2026-12-21 by agent `h2-xcal` on the orchestrator's delegation, **blind**: Z3a's record
+was written and sealed at 22:22 on 2026-12-20 and has not been opened by this agent or by `z3_rule.py`; Z3b is
+playing and its record does not exist. This agent has not opened either read's record, record log, state or unit
+logs; it listed the two archive directories' file names and read this page, `z3_rule.py` and `power.log`.
+"Amendments: none" above was true at registration. **No term of either read moves:** no file, panel, seed, game
+count, rule, class, label or VOID condition changes, and §4's labels and §5's licences stand as written.
+
+**What it fixes.** §5 leaves the choice between two `ELIGIBLE` factors to the orchestrator. The orchestrator now
+binds that choice, and narrows the licence, by the rule the review of 2026-12-21 proposed
+([`../../reviews/next_card_2026-12-21.md`](../../reviews/next_card_2026-12-21.md) §3, H3) **before either label is
+known**. The rule never forks a factor §4 calls `NOT-ELIGIBLE`; it declines some that §4 calls `ELIGIBLE`.
+
+**Inputs.** Only the four fields `breadth.label`, `breadth.psi_pp`, `width.label` and `width.psi_pp` of
+`z3_rule.py verdict`'s output (`psi_pp` is the deciding contrast's point estimate in pp: `breadth_F` for breadth,
+`width_U` for width). The labels are the code's: `AHEAD`, `LEVEL-POINT-UP`, `LEVEL-POINT-DOWN`, `BEHIND`, `VOID`.
+
+**A factor PASSES** iff its label is `AHEAD`, or its label is `LEVEL-POINT-UP` and its `psi_pp` is above +1.5 pp.
+Comparisons are by exact fractions with the rule's own tolerance (`rules_search_headroom.cmp`, `EPS_PP` 0.005): a
+point within 0.005 pp of +1.5 counts as below it, and a difference within 0.005 pp of 2 counts as under 2 (root
+rule 8).
+
+**The rule, applied in this order.** The outcome is one of three codes: `G4-FORK-BREADTH` (G4 is registered for
+breadth), `G4-FORK-WIDTH` (G4 is registered for width), `G4-NO-FORK` (no G4 is registered on this read).
+
+| # | breadth's label | width's label | outcome |
+|---|---|---|---|
+| 0 | `VOID` (either factor) | | `G4-NO-FORK`: nothing is decided on a VOID read; what follows is a new dated amendment, written before that read is re-recorded |
+| 1 | `AHEAD` | `LEVEL-POINT-UP`, `LEVEL-POINT-DOWN` or `BEHIND` | `G4-FORK-BREADTH` |
+| 1 | `LEVEL-POINT-UP`, `LEVEL-POINT-DOWN` or `BEHIND` | `AHEAD` | `G4-FORK-WIDTH` |
+| 2 | `AHEAD` | `AHEAD` | `G4-FORK-BREADTH` (breadth first; width is then the next registration) |
+| 3 | `LEVEL-POINT-UP`, point above +1.5 pp | not `AHEAD`, and not passing | `G4-FORK-BREADTH` |
+| 3 | not `AHEAD`, and not passing | `LEVEL-POINT-UP`, point above +1.5 pp | `G4-FORK-WIDTH` |
+| 4 | `LEVEL-POINT-UP`, point above +1.5 pp | `LEVEL-POINT-UP`, point above +1.5 pp | `G4-FORK-BREADTH`, unless `width.psi_pp − breadth.psi_pp` is 2 pp or more: then `G4-FORK-WIDTH` |
+| 5 | every other pair (`LEVEL-POINT-UP` at or under +1.5 pp, `LEVEL-POINT-DOWN`, `BEHIND`, in any combination) | | `G4-NO-FORK` |
+
+Row 1 holds whatever the other factor's point is: one factor `AHEAD` beats a `LEVEL-POINT-UP` at any size.
+
+**What a fork is** (the review's two legs; each is its own full registration, on forks into new run dirs, read
+against Kakuna only):
+
+| outcome | the leg | GPU-h | read against |
+|---|---|---:|---|
+| `G4-FORK-BREADTH` | the three narrow breadth runs (Br) forked 50M → 100M | about 22 | the control's 100M files (Z3b's three C files), on F |
+| `G4-FORK-WIDTH` | the three wide runs (W) forked 100M → 150M | about 30.6 | the control's 150M checkpoints, on U |
+
+The control's three 150M checkpoints are on disk with their sidecars (hashed for this amendment; this settles the
+review's UNVERIFIED item 8 for their existence, not for their load, and none has played Kakuna):
+
+| run | checkpoint | sha256 |
+|---|---|---|
+| `rb_b1c_s5101` | `checkpoint_150000011_steps.zip` | `3c07ab70b830429f7b4755e0fad1b0e3df7465eb4ae3483a91180898035ae72d` |
+| `rb_b1c_s5102` | `checkpoint_150000010_steps.zip` | `3ea107be2799cd2495df1803c965de7d91a08f1a03a040d6f0929a0c1f93531b` |
+| `rb_b1c_s5110` | `checkpoint_150000046_steps.zip` | `ed40a75e08d6d4b507c04d28cd5fb2dc92d6b87b173d9836e7f15dbacd2845e2` |
+
+**Why +1.5 pp, and what the bar does: ARITHMETIC, not a simulation.**
+
+- **The review's arithmetic** (from §6's half-widths of 2.1 to 3.2 pp): +1.5 pp is 1.0 to 1.5 standard errors of
+  either contrast. A factor with no effect then passes about one time in eight, one in six at worst, where §4's
+  gate passes it one time in two; a factor truly 3 pp ahead still passes at least four times in five.
+- **This amendment's check of it** (closed-form normal tails, the point estimate distributed as §6's power draws
+  it: variance = seed SD² × Σw² + V_T, with `power.log`'s measured V_T of 0.77 pp² for `breadth_F` and 0.43 pp²
+  for `width_U`; no draw was made and `z3_rule.py power` was not re-run). At §6's measured team terms an `AHEAD`
+  always has its point above about +1.6 pp (the interval's half-width cannot be under 1.62 pp), so passing is in
+  effect "the point is above +1.5 pp":
+
+  | assumed seed SD | P(pass) at a true 0: breadth / width | at a true +2 pp | at a true +3 pp | at a true −2 pp |
+  |---:|---|---|---|---|
+  | 1.0 pp | 0.08 / 0.08 | 0.68 / 0.68 | 0.92 / 0.92 | under 0.001 |
+  | 1.5 pp | 0.11 / 0.14 | 0.66 / 0.64 | 0.89 / 0.86 | under 0.01 |
+  | 2.0 pp | 0.15 / 0.20 | 0.64 / 0.61 | 0.85 / 0.80 | 0.01 / 0.02 |
+  | 3.0 pp | 0.22 / 0.28 | 0.60 / 0.58 | 0.78 / 0.72 | 0.04 / 0.08 |
+
+- **Where the review's figures hold and where they do not (a FINDING of this amendment).** They hold for a seed
+  SD of 1 to 2 pp, the range X75's files measured (1.2 pp on U, 1.8 pp on F): a null factor passes 8 to 20 times
+  in 100 and a factor 3 pp ahead 80 to 92 times in 100. "One in six at worst" does not hold for width at a seed
+  SD of 2 pp (one in five), nor for either factor at 3 pp (about one in four), where a factor 3 pp ahead passes
+  72 to 78 times in 100. The seed SD at these doses is not measured (§10 item 3). The bar is fixed at +1.5 pp
+  regardless.
+- **Both factors together.** With no effect in either, at least one factor passes 15 to 32 times in 100 at a seed
+  SD of 1 to 2 pp (44 at 3 pp), where §10 item 4's gate passes at least one three times in four.
+- **The price.** A factor truly 2 pp ahead passes 58 to 68 times in 100 where §4's gate passes it 78 to 97 (§6):
+  the bar buys fewer unresolved 22 to 31 GPU-h legs by declining some real small effects. `G4-NO-FORK` is never
+  "the factor does nothing".
+
+**What does not change.** §5's sentences for each label, and its "never licensed" list. A `LEVEL-POINT-UP` that
+passes the bar is still no evidence for the factor. The owner's standing decisions are untouched. The rule's two
+details the review left open are fixed here in the direction that forks less: the tolerance on the 2 pp tie-break
+(under 2 unless clear of it, so breadth), and row 0 (a VOID read forks nothing).
+
+Gate: the static tier; no file under `src/`.
