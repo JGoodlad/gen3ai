@@ -626,3 +626,138 @@ the three argv, `checkargs` and dry-run files, `dryrun_diff_vs_x76_r1.txt`, `con
 log, `premise_k1.py` with its log and data, `launch_driver.sh` and `driver_rehearsal.log`, `h1_rule.py`,
 `selfcheck.log`, `noise.log`, `power.log`. Gate: the static tier and this directory's tests (no file under `src/`
 changes with this commit). Amendments: none yet; Amendments 0 and 1 are planned (§5.4).
+
+### Amendment 0 (2026-12-21, the planned amendment of §5.4): the read's tools, before any game, while fork 1 trains
+
+Written while fork 1 (`rb_h1_oppt_s7381`) trains, with no fork ended and **before any game of either meter**. It
+adds the four pieces §5.4 names and nothing else. **No statistic, floor, class, bar, pair count, panel,
+reference, game count or row of §9's table is changed.** `h1_rule.py` and the driver's frozen files (§5.5) are
+byte for byte what the registration landed. Everything below ran on the CPU (central processor) beside the
+training run; nothing was created under `models/` or under `/home/goodlad/gen3ai_archive/h1_opp_t/`, where the
+live driver keeps its status files. For §14's record: Amendment 0 landed 2026-12-21; Amendment 1 is still planned.
+
+1. **The gate cross's registration entry** (§5.4 (i); `src/main/refcal/spec.py`, `designs/tools/refcal_tools.md`).
+   `python -m main.refcal.cross --registration h1_opp_t` is G3's entry with the names replaced and no other
+   difference: six rows in the families `ctl` and `opt` against seven references, the four legs, the rehearsal
+   row `ctl_s7381`, the label `h1_opp_t`, the family and request prefix `h1oppt`, the report schema
+   `h1_opp_t_leg_v1`, and a family rule text that cites this file's §6 and `h1_rule.py`. The entries of G1, G3
+   and H2 are unchanged and their tests pass as they were, except three assertions that enumerate the whole
+   registry (the sorted names, the message for an unknown name, the count of distinct family and request names),
+   which now count two more names.
+
+   **What `h1_rule.py gate` takes, and the evidence that this entry writes it.** From `files.json`: exactly the
+   six row ids `ctl_s7381` to `opt_s7383` in that order, each with its sha256, and G1's seven references in
+   G1's order with G1's sha256. From each of the three leg reports: `schema` `h1_opp_t_leg_v1`; `leg` and `panel`
+   equal to one of the three panels, one report a panel; `read` true; `rehearsal` false; `pairs` 500; `play_pin`
+   `15136b61…`; `row_ids` and `row_sha256` equal to the manifest's six in order; `col_ids` and `col_sha256` equal
+   to the seven references in order; an empty `inconclusive`; exactly one `regime_ids` entry, different in each
+   leg; `pair_counts` of 6 × 7 cells, each summing to 500; and one device and backend in `played_on` across the
+   three legs. The pool report is held to the per-report conditions of that list with `leg` `pool` and `panel`
+   null; the two conditions across legs (a regime of its own, the one venue) are not applied to it.
+   [`read_tools_test.py`](read_tools_test.py) plans, records and reads the four legs through
+   `main.refcal.cross` on stand-in files and a written ledger, hands the `report.json` files it wrote to the
+   frozen `h1_rule.py gate` (loaded by path; only its two manifest paths point at the stand-ins) and gets no
+   inconclusive reason, the hand-computed statistic (every control cell 50.0 pp, every fork cell 52.0 pp: D =
+   +2.00 pp, the floor's variance, `AHEAD`) and the pool figure; equal arms read `NOT-SEPARATED`; a rehearsal's
+   report, a report with other bytes in a row, a cell short of 500 pairs, another pin, a shared regime, a second
+   venue, a leg handed in twice and the half-dose leg's reports are each `INCONCLUSIVE`.
+2. **The manifest and its tool** (§5.4 (ii); [`make_files.py`](make_files.py), [`files.json`](files.json), sha256
+   `6f21fc83c56a75e5e83839c5823373ccda7228135458453bfb3e5848d667fbf6`). `make_files.py` is G3's tool with the lever
+   arm renamed. Four things are stricter than G3's: `register` re-hashes the seven references as well as the
+   control files; a control file must hash to §3's sha256 as well as to its own `finals.json`; `archive` checks
+   all three forks (the four files present, the recorded step at or past 480,000,170) before it copies anything;
+   and `arm` before `archive` is refused by name. **`register` executed:** the three control rows are G3's
+   manifest's three control rows entry for entry (§3's paths, steps and sha256), and the seven references are
+   G1's entry for entry; all ten files were re-hashed at their paths. **`check` executed:** exit 0, all ten
+   equal the manifest. **The manifest holds three of its six rows until Amendment 1**, so the cross tool
+   refuses every plan, a rehearsal's included, and `h1_rule.py gate` refuses too
+   ([`cross_refuses_before_arm.txt`](cross_refuses_before_arm.txt): exit 3, "3 calibrated files and 7
+   references, not 6 and 7"; the rule: "rows … are not the registered six").
+   `archive`, `arm` and `slots` were NOT run on the box. They were executed on stand-in directories by
+   [`read_tools_test.py`](read_tools_test.py): three stand-in fork run dirs archived with their `finals.json`,
+   the manifest armed and then accepted by the cross tool's plan and by `h1_rule.py`, the three slots filled, the
+   marker line written, and each of the spec's three `final` references resolved by `main.reads`' own settled-file
+   rule on its slot; each refusal fired (a fork below the target or missing a file, an archive copy or a slot
+   that already holds other bytes, `arm` twice, `slots` before `arm`); and no file under a run dir was written,
+   moved or removed by any step.
+3. **The Kakuna spec** (§5.4 (iii), §8.1; [`read_spec_kakuna.json`](read_spec_kakuna.json), sha256
+   `2ba0d60fe15f344715800410543d29703fb9d9f67c27e901b267757c67535468`, written by [`make_spec.py`](make_spec.py)).
+   It is G3's spec with the rows renamed. Field by field it differs from G3's in the read name
+   (`h1_opp_t_kakuna_2026-12-21`), the path of this file, the note, the slot root
+   (`/home/goodlad/gen3ai_archive/h1_opp_t/kakuna_slots/opt_s738N`) with its marker line, the unit seeds, and the
+   seed of the read rule's two REPORTED bootstraps (20261221, this registration's date, as X76's, Z1 / Z2's and
+   G3's specs each carry their own date; it enters no class). The control files are pinned at §3's sha256; the
+   panels, the opponent, the rule `b1_kakuna`, the level, 800 games a file a panel and the pin `15136b61` are
+   G3's.
+   - **The unit seeds are 900–939, by §8.1's rule** ([`unit_seeds_check.py`](unit_seeds_check.py) `900`,
+     [`unit_seeds_check.log`](unit_seeds_check.log)): of the 126 anchor groups of every committed read spec none
+     names a seed from 900 to 939, and of the 25,803 cell directories under the archive none carries one, so the
+     first block the rule tries is free. A test now fails if a spec that lands later names one of them.
+   - **`python -m main.reads check-spec` at the pin:** exit 0 with `play_path_differs_at_head: 0`
+     ([`check_spec_at_pin.txt`](check_spec_at_pin.txt)), run from the clean checkout
+     `/home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61` (its head is the pin and its tree was clean before and
+     after).
+   - **`h1_rule.py kakuna-power`** ([`kakuna_power.log`](kakuna_power.log)): byte for byte G3's log with the arm
+     renamed, as §8.3 quotes it: `opt_U` standard error 1.02 pp, 90 % half-width 2.18 pp, P(POSITIVE) 0.43 / 0.79
+     / 0.96 at +2 / +3 / +4 pp; one panel standing in for home72, half-widths 3.70 to 4.04 pp; the net's standard
+     error 2.15 to 2.25 pp.
+   - No slot directory exists yet: G3's writer created none at registration and this one creates none. `slots`
+     makes them in Amendment 1.
+4. **The mechanics of the REPORTED half-dose leg** (§5.4 (iv), §6.1). Three pieces, none of which the gate or
+   the verdict reads.
+   - A second registration entry, `--registration h1_opp_t_half`: six rows in the families `ctl10` and `opt10`
+     (`ctl10_s738N`, `opt10_s738N`) against the same seven references, on the three panels and no pool leg, the
+     label `h1_opp_t_half`, the prefix `h1oppthalf`, the report schema `h1_opp_t_half_leg_v1`. Its family rule
+     text ends "REPORTED by half_dose_report.py over the three U legs, never a class", where every other
+     entry's ends with its rule file's class.
+   - Its manifest [`files_half.json`](files_half.json) (sha256
+     `05bc7ed88f0ff488e7ff6cffa7245148e61f8c6cdeba7930affa545a5c91b946`; `make_files.py register-half`, executed,
+     and re-hashed by `check`): the control's three 470M nodes that §6.1 names, read where they lie in X76's run
+     dirs, hashed here for the first time:
+
+     | row | file under `models/` | sha256 |
+     |---|---|---|
+     | `ctl10_s7381` | `rb_x76_swapdose_s7381/checkpoints/checkpoint_470000143_steps.zip` | `f6deda0bbbc9bd69ce5d7ed87c03bb2e27034e609af3243f64be1224dcdb82c0` |
+     | `ctl10_s7382` | `rb_x76_swapdose_s7382/checkpoints/checkpoint_470000238_steps.zip` | `a2745ab5e230d90bb8e378007ebdcad8860595bc1ae864cb040ea53c3059f6e1` |
+     | `ctl10_s7383` | `rb_x76_swapdose_s7383/checkpoints/checkpoint_470000200_steps.zip` | `cffd8461c68ab3925eb35f2a0864072460c34917200ff404bd11210901e297ee` |
+
+     A checkpoint in a run dir is an admissible row: it carries no archive record, as nine of G1's 47 rows do.
+     `make_files.py arm-half` (Amendment 1) adds each fork's 470M node by this rule: the checkpoint of the lowest
+     step at or above 470,000,000 in the fork's `checkpoints/`, which is the node the thinning tool keeps (its
+     rule: the first checkpoint at or past the multiple), refused unless that step is below 471,000,000, so a
+     later checkpoint is never substituted. Until then this manifest too holds three of six rows and is refused.
+   - [`half_dose_report.py`](half_dose_report.py): from the leg's three reports it prints D₁₀ with its 90 %
+     interval, computed by `h1_rule.py`'s own `file_stats` and `gate_stat` (loaded by path, unchanged) on the six
+     470M nodes. It drops the class word `gate_stat` returns and prints none: D₁₀ is REPORTED, is never
+     `AHEAD`, `NOT-SEPARATED` or `BEHIND`, and licenses or forbids nothing. It refuses reports that are not the
+     three registered half-dose legs, the gate's own included.
+
+   The half-dose legs can be played into the gate legs' ledger root: a ledger's seed block is keyed by the two
+   files' sha256 and the regime (read in the pin's `eval_ledger`), and no half-dose row is a gate row.
+5. **What was executed for this amendment**, all on the CPU, no game: `make_files.py register`,
+   `register-half` and `check` (exit 0 each); `unit_seeds_check.py 900` (exit 0); `make_spec.py`; `check-spec`
+   at the pin (exit 0); `h1_rule.py kakuna-power` (exit 0); `python -m main.refcal.cross plan` and `load-check`
+   on the three-row manifests (exit 3 each, as registered); the tests of `src/main/refcal/` (149 passed) and of
+   this directory run alone (73 passed, of which `read_tools_test.py` is 18); the static tier (2,414 passed).
+   **A defect of the registration's own commit, found by the routine gate and fixed here.** The registration
+   (`e26458bbd`) landed a test file named `config_diff_test.py` in this directory while G3's directory holds one
+   of the same name. The routine gate's collector refuses a second test file of one name, so from that commit
+   the routine gate on `main` carried one collection error and this directory's 21 config-guard tests were not
+   collected by it (they passed when the directory was run alone, which is all the registration's targeted gate
+   ran). This amendment renames the file to [`h1_config_diff_test.py`](h1_config_diff_test.py); its tests are
+   unchanged. §4.3 and `config_diff.py`'s own text still call it `config_diff_test.py`: §0 to §13 are not
+   edited, and `config_diff.py` is one of the driver's frozen files until the third fork has ended (§5.5), so
+   its docstring is corrected after that. The guard's rule and code are untouched. The routine gate
+   (`scripts/ops/ship_gate.sh run`) on this amendment's tree after the rename is recorded in the landing
+   commit's message.
+6. **UNVERIFIED until Amendment 1, or later.**
+   - `archive`, `arm`, `arm-half` and `slots` on the real forks (item 2: executed on stand-ins only).
+   - That the thirteen files of the gate cross and the thirteen of the half-dose leg load in the play tool at
+     the pin: `load-check` cannot run on a three-row manifest. The three control finals and the seven references
+     loaded at this pin under G3 on 2026-12-20; the six 470M nodes and the three fork finals have never been
+     loaded by it.
+   - `h1_rule.py verdict` on a real record: the test hands it a stand-in record shaped by the committed spec
+     (its read name, sha256, contrast and net names, the six files).
+   - A leg of either registration entry: none has been planned on real files or played.
+   - That no read spec naming a unit seed from 900 to 939 lands before this read's Kakuna state is made: the
+     check is of the tree this amendment was written on; the test in item 3 guards the later ones.

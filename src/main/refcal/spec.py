@@ -9,6 +9,10 @@ G3 SIXES' gate cross: **6 rows** (three control files ``ctl``, three lever forks
 references. ``h2_xcal`` is H2 XCAL: **49 banked files** whose Kakuna contrast lies outside G1's calibration
 against the same count of references, each row played only on the panels of its own banked contrast (the
 manifest's per-row ``legs``; :attr:`Registration.leg_rows` registers the count of rows a leg), and no ``pool`` leg.
+``h1_opp_t`` is H1 OPP-T's gate cross: **6 rows** (three control files ``ctl``, three lever forks ``opt``) against
+the same count of references, on the four legs, as G3's. ``h1_opp_t_half`` is H1 OPP-T's REPORTED half-dose leg
+(its PREREG §6.1): **6 rows** (the control's and the forks' 470M nodes, ``ctl10`` / ``opt10``) on the three panels
+and no ``pool`` leg; it is a :class:`ReportedRegistration`: no rule file classifies its legs.
 Every registration plays the SAME protocol: the play pin :data:`PLAY_PIN`, its legs among the four :data:`LEGS`,
 :data:`PAIRS` mirrored pairs a cell.
 
@@ -111,6 +115,21 @@ class Registration:
         """The PREREG as the family rule cites it: its path, and the cross's section when one is registered."""
         return f"{self.prereg} {self.section}" if self.section else self.prereg
 
+    @property
+    def reader(self) -> str:
+        """Who reads the three panel legs, as the family rule's text ends: the rule file's class."""
+        return f"the class is {self.rule_file}'s over the three U legs"
+
+
+@dataclass(frozen=True)
+class ReportedRegistration(Registration):
+    """A registration whose legs decide nothing: ``rule_file`` is a script beside the PREREG that REPORTS a figure
+    from the three panel legs, and no class of any registration is read from them. It adds no field."""
+
+    @property
+    def reader(self) -> str:
+        return f"REPORTED by {self.rule_file} over the three U legs, never a class"
+
 
 DEFAULT_REGISTRATION = "g1"
 REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
@@ -136,6 +155,20 @@ REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
         rehearsal_label="h2xcal_rehearsal", prefix="h2xcal", report_schema="h2_xcal_leg_v1", what="H2 XCAL",
         rule_file="xcal_rule.py", section="§5",
         leg_rows=(("forum72", 49), ("heldout72_hpfix", 24), ("p72", 24))),
+    Registration(
+        name="h1_opp_t", prereg="designs/research_state/measurements/h1_opp_t_2026-12-21/PREREG.md",
+        manifest="designs/research_state/measurements/h1_opp_t_2026-12-21/files.json",
+        schema="h1_opp_t_files_v1", n_rows=6, n_refs=7, families=("ctl", "opt"),
+        rehearsal_rows=("ctl_s7381",), label="h1_opp_t", rehearsal_label="h1oppt_rehearsal", prefix="h1oppt",
+        report_schema="h1_opp_t_leg_v1", what="H1 OPP-T gate cross", rule_file="h1_rule.py", section="§6"),
+    ReportedRegistration(
+        name="h1_opp_t_half", prereg="designs/research_state/measurements/h1_opp_t_2026-12-21/PREREG.md",
+        manifest="designs/research_state/measurements/h1_opp_t_2026-12-21/files_half.json",
+        schema="h1_opp_t_half_files_v1", n_rows=6, n_refs=7, families=("ctl10", "opt10"),
+        rehearsal_rows=("ctl10_s7381",), label="h1_opp_t_half", rehearsal_label="h1oppthalf_rehearsal",
+        prefix="h1oppthalf", report_schema="h1_opp_t_half_leg_v1", what="H1 OPP-T half-dose cross",
+        rule_file="half_dose_report.py", section="§6.1",
+        leg_rows=(("forum72", 6), ("heldout72_hpfix", 6), ("p72", 6))),
 )}
 
 
@@ -362,5 +395,4 @@ def family_rule(leg: str, registration_name: str = DEFAULT_REGISTRATION) -> str:
     reg = registration(registration_name)
     rows = reg.rows_on(leg)
     return (f"{reg.cite}: {reg.what} leg {leg}: {rows} calibrated files x {reg.n_refs} fixed references, "
-            f"{rows * reg.n_refs} cells x {PAIRS} mirrored pairs, {teams}; ONE look; the class is "
-            f"{reg.rule_file}'s over the three U legs")
+            f"{rows * reg.n_refs} cells x {PAIRS} mirrored pairs, {teams}; ONE look; {reg.reader}")

@@ -1,0 +1,24 @@
+$ python -m main.refcal.cross plan --registration h1_opp_t --leg forum72 --work-dir <scratch>/plan_h1_opp_t_forum72
+REFUSED (exit 3): designs/research_state/measurements/h1_opp_t_2026-12-21/files.json: 3 calibrated files and 7 references, not 6 and 7
+exit 3
+$ python -m main.refcal.cross plan --registration h1_opp_t --leg pool --work-dir <scratch>/plan_h1_opp_t_pool
+REFUSED (exit 3): designs/research_state/measurements/h1_opp_t_2026-12-21/files.json: 3 calibrated files and 7 references, not 6 and 7
+exit 3
+$ python -m main.refcal.cross plan --registration h1_opp_t_half --leg forum72 --work-dir <scratch>/plan_h1_opp_t_half_forum72
+REFUSED (exit 3): designs/research_state/measurements/h1_opp_t_2026-12-21/files_half.json: 3 calibrated files and 7 references, not 6 and 7
+exit 3
+$ python -m main.refcal.cross plan --registration h1_opp_t_half --leg pool --work-dir <scratch>/plan_h1_opp_t_half_pool
+REFUSED (exit 3): leg 'pool' is not a leg of the registration h1_opp_t_half: it plays ['forum72', 'heldout72_hpfix', 'p72']
+exit 3
+$ python -m main.refcal.cross plan --registration h1_opp_t --leg forum72 --rehearsal-pairs 2 --work-dir <scratch>/plan_rehearsal
+REFUSED (exit 3): designs/research_state/measurements/h1_opp_t_2026-12-21/files.json: 3 calibrated files and 7 references, not 6 and 7
+exit 3
+$ python -m main.refcal.cross load-check --registration h1_opp_t --pin-dir /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61
+REFUSED (exit 3): designs/research_state/measurements/h1_opp_t_2026-12-21/files.json: 3 calibrated files and 7 references, not 6 and 7
+exit 3
+$ python h1_rule.py gate --legs a b c --out <scratch>/gate.json
+designs/research_state/measurements/h1_opp_t_2026-12-21/files.json: rows ['ctl_s7381', 'ctl_s7382', 'ctl_s7383'] are not the registered six ['ctl_s7381', 'ctl_s7382', 'ctl_s7383', 'opt_s7381', 'opt_s7382', 'opt_s7383'] (Amendment 1 adds the three forks before any game)
+exit 1
+$ python half_dose_report.py --legs a b c --out <scratch>/half.json
+designs/research_state/measurements/h1_opp_t_2026-12-21/files_half.json: rows ['ctl10_s7381', 'ctl10_s7382', 'ctl10_s7383'] are not the registered six ['ctl10_s7381', 'ctl10_s7382', 'ctl10_s7383', 'opt10_s7381', 'opt10_s7382', 'opt10_s7383'] (Amendment 1 adds the three forks' 470M nodes before any game)
+exit 1

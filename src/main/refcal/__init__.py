@@ -12,5 +12,6 @@ the frozen rule file beside the PREREG (``refcal_rule.py``) reads the three pane
   counts; no statistic, no class.
 
 The same cross plays for each registration in :data:`main.refcal.spec.REGISTRATIONS` (``--registration``; G1 is the
-default, ``g3_sixes`` is G3 SIXES' six rows against the same count of references under its own names).
+default; ``g3_sixes`` and ``h1_opp_t`` are a gate cross's six rows against the same count of references under
+their own names, ``h2_xcal`` plays each row on its own panels, ``h1_opp_t_half`` is a REPORTED leg).
 """

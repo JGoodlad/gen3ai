@@ -109,6 +109,45 @@ def g3_world(tmp_path, monkeypatch):
     return make_world(tmp_path, monkeypatch, registration="g3_sixes", doc=g3_doc())
 
 
+#: H1 OPP-T's rows: the gate cross's (three control files, then three lever forks) and the half-dose leg's (the
+#: same six lineages' 470M nodes)
+H1_ROWS = ("ctl_s7381", "ctl_s7382", "ctl_s7383", "opt_s7381", "opt_s7382", "opt_s7383")
+H1_HALF_ROWS = ("ctl10_s7381", "ctl10_s7382", "ctl10_s7383", "opt10_s7381", "opt10_s7382", "opt10_s7383")
+
+
+def h1_doc(rows: Sequence[str] = H1_ROWS) -> Dict[str, Any]:
+    """A stand-in for H1 OPP-T's gate manifest: ``rows`` under ``calibrated`` (every one an archived final with
+    its record, as ``make_files.py`` writes them) and G1's seven references."""
+    cal = [{"id": i, "family": i.split("_")[0], "parent": f"rb_x74_swapdose_s{int(i[-4:]) - 10}", "seed": int(i[-4:]),
+            "step": 480_000_170 + n, "sha256": "0" * 64, "path": f"/stand-in/{i}/final_model.zip",
+            "finals_json": f"/stand-in/{i}/finals.json"} for n, i in enumerate(rows)]
+    return {"schema": "h1_opp_t_files_v1", "play_pin": SP.PLAY_PIN, "panels": list(SP.LEGS[:3]), "pairs": SP.PAIRS,
+            "references_from": SP.MANIFEST, "calibrated": cal, "references": copy.deepcopy(REAL["references"])}
+
+
+def h1_half_doc(rows: Sequence[str] = H1_HALF_ROWS) -> Dict[str, Any]:
+    """A stand-in for H1 OPP-T's half-dose manifest: six checkpoint rows (no archive record), each on the three
+    panels, and G1's seven references."""
+    cal = [{"id": i, "family": i.split("_")[0], "parent": f"rb_x74_swapdose_s{int(i[-4:]) - 10}", "seed": int(i[-4:]),
+            "step": 470_000_100 + n, "sha256": "0" * 64, "path": f"/stand-in/{i}/checkpoint_470000100_steps.zip",
+            "finals_json": None, "legs": list(SP.LEGS[:3])} for n, i in enumerate(rows)]
+    return {"schema": "h1_opp_t_half_files_v1", "play_pin": SP.PLAY_PIN, "panels": list(SP.LEGS[:3]),
+            "pairs": SP.PAIRS, "references_from": SP.MANIFEST, "calibrated": cal,
+            "references": copy.deepcopy(REAL["references"])}
+
+
+@pytest.fixture()
+def h1_world(tmp_path, monkeypatch):
+    """H1 OPP-T's gate cross's registered shape on stand-in files: 6 rows x 7 columns."""
+    return make_world(tmp_path, monkeypatch, registration="h1_opp_t", doc=h1_doc())
+
+
+@pytest.fixture()
+def h1_half_world(tmp_path, monkeypatch):
+    """H1 OPP-T's half-dose leg's registered shape on stand-in files: 6 rows x 7 columns, three panel legs."""
+    return make_world(tmp_path, monkeypatch, registration="h1_opp_t_half", doc=h1_half_doc())
+
+
 @pytest.fixture()
 def world(tmp_path, monkeypatch):
     """The registered shape on stand-in files: 47 rows x 7 columns."""
@@ -309,8 +348,9 @@ def test_the_four_legs_and_their_names():
 
 
 # ------------------------------------------------------------------------------------------ the registrations
-def test_the_three_registrations_and_an_unknown_one():
-    assert sorted(SP.REGISTRATIONS) == ["g1", "g3_sixes", "h2_xcal"] and SP.DEFAULT_REGISTRATION == "g1"
+def test_the_registrations_and_an_unknown_one():
+    assert sorted(SP.REGISTRATIONS) == ["g1", "g3_sixes", "h1_opp_t", "h1_opp_t_half", "h2_xcal"]
+    assert SP.DEFAULT_REGISTRATION == "g1"
     g1, g3, h2 = SP.registration("g1"), SP.registration("g3_sixes"), SP.registration("h2_xcal")
     assert SP.registration() is g1 and all(r.name == k for k, r in SP.REGISTRATIONS.items())
     assert dataclasses.asdict(g1) == {
@@ -350,7 +390,8 @@ def test_the_three_registrations_and_an_unknown_one():
                                            r"\['forum72', 'heldout72_hpfix', 'p72'\]"):
         h2.rows_on("pool")
     for bad in ("g2", "G1", "", None):
-        with pytest.raises(SP.SpecError, match="is not one of \\['g1', 'g3_sixes', 'h2_xcal'\\]"):
+        with pytest.raises(SP.SpecError, match="is not one of \\['g1', 'g3_sixes', 'h1_opp_t', 'h1_opp_t_half', "
+                                               "'h2_xcal'\\]"):
             SP.registration(bad)
     with pytest.raises(SP.SpecError, match="registration 'g2'"):
         SP.manifest("g2")
@@ -418,7 +459,7 @@ def test_g3s_legs_are_played_under_g3s_names_and_its_rule_names_nothing_of_g1s()
         assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
     names = [n for reg in SP.REGISTRATIONS for leg in SP.registration(reg).legs for reh in (False, True)
              for n in SP.leg_names(leg, reh, reg)]
-    assert len(set(names)) == 2 * (4 + 4 + 4 + 1) + (3 + 3 + 3 + 1)  # no name of one registration is another's
+    assert len(set(names)) == 3 * (4 + 4 + 4 + 1) + 2 * (3 + 3 + 3 + 1)  # no name of one registration is another's
     with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
         SP.cross_name("home72", "g3_sixes")
     with pytest.raises(SP.SpecError, match="registration 'g3'"):
@@ -518,3 +559,140 @@ def test_h2s_legs_are_played_under_h2s_names_and_its_rule_counts_the_legs_own_ro
         assert rule.endswith("; ONE look; the class is xcal_rule.py's over the three U legs") and "\n" not in rule
         assert not any(x in rule for x in ("47", "329", "refcal", "REF-CAL", "g1_", "g3", "decides nothing"))
     assert [7 * n for _leg, n in h2.leg_rows] == [343, 168, 168]
+
+
+# ------------------------------------------- H1 OPP-T: the gate cross (G3's shape) and the REPORTED half-dose leg
+H1, H1H = "h1_opp_t", "h1_opp_t_half"
+H1_DIR = "designs/research_state/measurements/h1_opp_t_2026-12-21"
+
+
+def test_h1s_gate_cross_is_g3s_registration_under_h1s_names_and_its_half_dose_leg_is_reported():
+    g3, h1, half = SP.registration("g3_sixes"), SP.registration(H1), SP.registration(H1H)
+    assert dataclasses.asdict(h1) == {
+        "name": "h1_opp_t", "prereg": f"{H1_DIR}/PREREG.md", "manifest": f"{H1_DIR}/files.json",
+        "schema": "h1_opp_t_files_v1", "n_rows": 6, "n_refs": 7, "families": ("ctl", "opt"),
+        "rehearsal_rows": ("ctl_s7381",), "label": "h1_opp_t", "rehearsal_label": "h1oppt_rehearsal",
+        "prefix": "h1oppt", "report_schema": "h1_opp_t_leg_v1", "what": "H1 OPP-T gate cross",
+        "rule_file": "h1_rule.py", "section": "§6", "leg_rows": ()}
+    # G3's entry with the names changed and nothing else: the same shape, legs, rehearsal row and section
+    same = ("n_rows", "n_refs", "rehearsal_rows", "section", "leg_rows")
+    assert {k: getattr(h1, k) for k in same} == {k: getattr(g3, k) for k in same}
+    assert type(h1) is type(g3) is SP.Registration and h1.legs == SP.LEGS and h1.n_cells == 42
+    assert [h1.rows_on(leg) for leg in SP.LEGS] == [6] * 4 and h1.rehearsal_family == "h1oppt_rehearsal_h2h"
+    assert h1.reader == "the class is h1_rule.py's over the three U legs"
+    assert repo_path(h1.prereg).is_file() and (repo_path(h1.prereg).parent / h1.rule_file).is_file()
+    assert dataclasses.asdict(half) == {
+        "name": "h1_opp_t_half", "prereg": f"{H1_DIR}/PREREG.md", "manifest": f"{H1_DIR}/files_half.json",
+        "schema": "h1_opp_t_half_files_v1", "n_rows": 6, "n_refs": 7, "families": ("ctl10", "opt10"),
+        "rehearsal_rows": ("ctl10_s7381",), "label": "h1_opp_t_half", "rehearsal_label": "h1oppthalf_rehearsal",
+        "prefix": "h1oppthalf", "report_schema": "h1_opp_t_half_leg_v1", "what": "H1 OPP-T half-dose cross",
+        "rule_file": "half_dose_report.py", "section": "§6.1",
+        "leg_rows": (("forum72", 6), ("heldout72_hpfix", 6), ("p72", 6))}
+    # the half-dose leg adds no field: it differs in kind (REPORTED, no class) and plays no pool leg
+    assert type(half) is SP.ReportedRegistration and isinstance(half, SP.Registration)
+    assert [f.name for f in dataclasses.fields(half)] == [f.name for f in dataclasses.fields(g3)]
+    assert half.legs == SP.LEGS[:3] and [half.rows_on(leg) for leg in half.legs] == [6] * 3 and half.n_cells == 42
+    assert half.reader == "REPORTED by half_dose_report.py over the three U legs, never a class"
+    assert (repo_path(half.prereg).parent / half.rule_file).is_file()
+    with pytest.raises(SP.SpecError, match="leg 'pool' is not a leg of the registration h1_opp_t_half"):
+        half.rows_on("pool")
+    # every other registration is read by a rule file's class
+    assert all(type(r) is SP.Registration and r.reader == f"the class is {r.rule_file}'s over the three U legs"
+               for k, r in SP.REGISTRATIONS.items() if k != H1H)
+    # a stand-in world (dataclasses.replace) keeps the kind
+    assert type(dataclasses.replace(half, n_rows=3)) is SP.ReportedRegistration
+
+
+def test_an_h1_manifest_of_six_rows_validates_and_its_rehearsal_is_the_first_control_file(h1_world):
+    doc = SP.manifest(H1)
+    assert doc == h1_world.doc and [e["id"] for e in doc["calibrated"]] == list(H1_ROWS)
+    assert [e["family"] for e in doc["calibrated"]] == ["ctl"] * 3 + ["opt"] * 3 and len(doc["references"]) == 7
+    assert [e["id"] for e in SP.rehearsal_entries(doc, H1)] == ["ctl_s7381"]
+    assert all(SP.leg_entries(doc, leg, H1) == doc["calibrated"] for leg in SP.LEGS)
+    rows = SP.load(doc["calibrated"], registration_name=H1)          # each final against its archive record
+    assert [f.id for f in rows] == list(H1_ROWS) and [f.seed for f in rows] == [7381, 7382, 7383] * 2
+    Path(doc["calibrated"][3]["path"]).unlink()
+    with pytest.raises(SP.SpecError, match=r"opt_s7381: .* is GONE \(designs/research_state/measurements/"
+                                           r"h1_opp_t_2026-12-21/PREREG.md names this file"):
+        SP.load(doc["calibrated"], registration_name=H1)
+
+
+def _h1_ctl_only(doc):
+    del doc["calibrated"][3:]
+
+
+@pytest.mark.parametrize("edit, why", [
+    (_h1_ctl_only, "3 calibrated files and 7 references, not 6 and 7"),       # the manifest before `arm`
+    (lambda d: d["references"].pop(), "6 calibrated files and 6 references, not 6 and 7"),
+    (lambda d: d["calibrated"][4].update(family="six"), "family 'six' is not one of ('ctl', 'opt')"),
+    (lambda d: d.update(schema="g3_sixes_files_v1"), "not {'schema': 'h1_opp_t_files_v1'}"),
+    (lambda d: d["calibrated"][0].update(id="ctl_s7399"), "which does not hold the rehearsal's rows ('ctl_s7381',)"),
+    (lambda d: d["calibrated"].reverse(), "which does not hold the rehearsal's rows ('ctl_s7381',)"),
+    (lambda d: d["calibrated"][5].update(id="ctl_s7381"), "id named twice among the 13 files: ['ctl_s7381']"),
+    (lambda d: d["calibrated"][2].update(legs=["forum72"]), "names legs, and the registration plays every row"),
+])
+def test_an_h1_manifest_that_is_not_the_registered_shape_is_refused(h1_world, edit, why):
+    SP.manifest(H1)
+    rewrite(h1_world, edit)
+    with pytest.raises(SP.SpecError) as exc:
+        SP.manifest(H1)
+    assert why in str(exc.value) and str(h1_world.path) in str(exc.value)
+
+
+def test_an_h1_half_dose_manifest_is_six_checkpoint_rows_on_the_three_panels(h1_half_world):
+    doc = SP.manifest(H1H)
+    assert doc == h1_half_world.doc and [e["id"] for e in doc["calibrated"]] == list(H1_HALF_ROWS)
+    assert [e["family"] for e in doc["calibrated"]] == ["ctl10"] * 3 + ["opt10"] * 3
+    assert all(e["finals_json"] is None and e["path"].endswith(".zip") for e in doc["calibrated"])
+    for leg in SP.LEGS[:3]:
+        assert SP.leg_entries(doc, leg, H1H) == doc["calibrated"]
+    assert [e["id"] for e in SP.rehearsal_entries(doc, H1H)] == ["ctl10_s7381"]
+    assert [f.id for f in SP.load(doc["calibrated"], registration_name=H1H)] == list(H1_HALF_ROWS)
+    for fn in (lambda: SP.leg_entries(doc, "pool", H1H), lambda: SP.leg_names("pool", False, H1H),
+               lambda: SP.cross_name("pool", H1H), lambda: SP.family_rule("pool", H1H)):
+        with pytest.raises(SP.SpecError, match="leg 'pool' is not a leg of the registration h1_opp_t_half"):
+            fn()
+
+
+@pytest.mark.parametrize("edit, why", [
+    (lambda d: d["calibrated"].__delitem__(slice(3, None)), "3 calibrated files and 7 references, not 6 and 7"),
+    (lambda d: d["calibrated"][0].pop("legs"), "legs None is not a non-empty subset of"),
+    (lambda d: d["calibrated"][4].update(legs=["forum72"]),
+     "the rows of each leg are {'forum72': 6, 'heldout72_hpfix': 5, 'p72': 5}, not the registered"),
+    (lambda d: d["calibrated"][1].update(legs=["forum72", "pool"]), "legs ['forum72', 'pool'] is not a non-empty"),
+    (lambda d: d["calibrated"][3].update(family="opt"), "family 'opt' is not one of ('ctl10', 'opt10')"),
+    (lambda d: d.update(schema="h1_opp_t_files_v1"), "not {'schema': 'h1_opp_t_half_files_v1'}"),
+])
+def test_an_h1_half_dose_manifest_that_is_not_the_registered_shape_is_refused(h1_half_world, edit, why):
+    SP.manifest(H1H)
+    rewrite(h1_half_world, edit)
+    with pytest.raises(SP.SpecError) as exc:
+        SP.manifest(H1H)
+    assert why in str(exc.value) and str(h1_half_world.path) in str(exc.value)
+
+
+def test_h1s_legs_are_played_under_h1s_names_and_the_half_dose_rule_text_names_no_class():
+    h1, half = SP.registration(H1), SP.registration(H1H)
+    for leg in SP.LEGS:
+        assert SP.leg_names(leg, False, H1) == (f"h1oppt_{leg}_h2h", f"h1oppt_{leg}")
+        assert SP.leg_names(leg, True, H1) == ("h1oppt_rehearsal_h2h", f"h1oppt_rehearsal_{leg}")
+        assert SP.cross_name(leg, H1) == f"h1oppt_{leg}"
+        rule = SP.family_rule(leg, H1)
+        assert rule.startswith(f"{h1.prereg} §6: H1 OPP-T gate cross leg {leg}: 6 calibrated files x 7 fixed "
+                               f"references, 42 cells x 500 mirrored pairs, ")
+        assert rule.endswith("; ONE look; the class is h1_rule.py's over the three U legs") and "\n" not in rule
+        assert not any(x in rule for x in ("47", "329", "refcal", "REF-CAL", "g1_", "g3", "SIXES", "half", "§5"))
+        assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
+        # G3's rule text with G3's own words replaced is H1's: the entry changes names and nothing else
+        g3 = SP.registration("g3_sixes")
+        assert SP.family_rule(leg, "g3_sixes").replace(g3.prereg, h1.prereg).replace(
+            "G3 SIXES", "H1 OPP-T").replace("g3_rule.py", "h1_rule.py") == rule
+    for leg in SP.LEGS[:3]:
+        assert SP.leg_names(leg, False, H1H) == (f"h1oppthalf_{leg}_h2h", f"h1oppthalf_{leg}")
+        assert SP.leg_names(leg, True, H1H) == ("h1oppthalf_rehearsal_h2h", f"h1oppthalf_rehearsal_{leg}")
+        assert SP.cross_name(leg, H1H) == f"h1oppthalf_{leg}"
+        rule = SP.family_rule(leg, H1H)
+        assert rule == (f"{half.prereg} §6.1: H1 OPP-T half-dose cross leg {leg}: 6 calibrated files x 7 fixed "
+                        f"references, 42 cells x 500 mirrored pairs, both sides draw from the registered panel "
+                        f"{leg}; ONE look; REPORTED by half_dose_report.py over the three U legs, never a class")
+        assert "the class is" not in rule and "h1_rule.py" not in rule

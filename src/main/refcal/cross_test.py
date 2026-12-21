@@ -20,7 +20,11 @@ from main.refcal import cross as C
 from main.refcal import spec as SP
 from main.refcal.spec_test import (  # noqa: F401  (fixtures)
     G3_ROWS,
+    H1_HALF_ROWS,
+    H1_ROWS,
     g3_world,
+    h1_half_world,
+    h1_world,
     h2_ids,
     h2_world,
     small,
@@ -1009,4 +1013,158 @@ def test_h2s_load_step_alone_loads_every_row_whatever_its_legs_and_a_drive_its_l
     # the pool leg is refused by the driver before any pin load, registration or game
     run = Runner(d.ledger, rows={})
     assert C.drive("pool", pin, d.tmp / "pool", "cuda", run=run, registration=H2, **d.kw) == C.EXIT_REFUSED
+    assert len(run.calls) == 2 and not (d.tmp / "pool" / "shas.json").exists()
+
+
+# ------------------------------------- H1 OPP-T: the gate cross (G3's shape, H1's names) and its half-dose leg
+H1, H1H = "h1_opp_t", "h1_opp_t_half"
+
+
+def test_h1s_plan_is_42_cells_rows_outer_under_h1s_names_and_its_rehearsal_never_plays_a_fork(h1_world):  # noqa: F811
+    cal, ref = h1_world.doc["calibrated"], h1_world.doc["references"]
+    for leg in SP.LEGS:
+        p = plan_in(h1_world, leg, registration=H1)
+        assert p.cells == [[r["path"], c["path"]] for r in cal for c in ref] and len(p.cells) == 42
+        s = json.loads((p.work / "shas.json").read_text())
+        assert s == p.shas and (
+            s["registration"], s["cross"], s["leg"], s["panel"], s["pairs"], s["batch_pairs"], s["family"],
+            s["request"], s["rehearsal"], s["play_pin"]) == (
+            "h1_opp_t", f"h1oppt_{leg}", leg, None if leg == "pool" else leg, 500, 500, f"h1oppt_{leg}_h2h",
+            f"h1oppt_{leg}", False, C.PLAY_PIN)
+        assert s["row_ids"] == list(H1_ROWS) and len(s["cols"]) == 7 and C.plan_problem(s) is None
+        rule = C.family_rule(s)
+        assert rule == SP.family_rule(leg, H1) and "h1_rule.py" in rule and "g3_rule.py" not in rule
+        argv = C.play_argv("PY", p.work, s, "cuda", p.ledger)
+        assert argv[argv.index("--label") + 1] == "h1_opp_t" and ("--panel" in argv) == (leg != "pool")
+        theirs = X73.play_argv("PY", p.work, s, "cuda", p.ledger)        # the same argv shape as G1's, G3's and X73's
+        argv[argv.index("--label") + 1] = X73.LABEL
+        assert argv == theirs + ([] if leg == "pool" else ["--panel", leg])
+        # the same plan under G3's name is not a registered leg of G3 (its manifest is not this one)
+        assert C.plan_problem(dict(s, registration="g3_sixes")) is not None
+    for leg in ("forum72", "pool"):
+        p = plan_in(h1_world, leg, rehearsal_pairs=2, registration=H1)
+        s = p.shas
+        assert s["row_ids"] == ["ctl_s7381"] and len(p.cells) == 7 and not any("opt_" in f for c in p.cells for f in c)
+        assert (s["registration"], s["pairs"], s["family"], s["request"], s["rehearsal"]) == (
+            "h1_opp_t", 2, "h1oppt_rehearsal_h2h", f"h1oppt_rehearsal_{leg}", True)
+        assert C.family_rule(s) == SP.REHEARSAL_RULE and C.plan_problem(s) is None
+        argv = C.play_argv("PY", p.work, s, "cpu", p.ledger)
+        assert argv[argv.index("--label") + 1] == "h1oppt_rehearsal"
+
+
+def test_the_h1_manifest_before_arm_refuses_every_plan_the_rehearsals_too(h1_world, capsys):  # noqa: F811
+    """The registration's state until Amendment 1: three control rows, six registered (``make_files.py register``)."""
+    doc = dict(h1_world.doc, calibrated=h1_world.doc["calibrated"][:3])
+    h1_world.path.write_text(json.dumps(doc))
+    for kw in ({}, {"rehearsal_pairs": 2}):
+        with pytest.raises(SP.SpecError, match="3 calibrated files and 7 references, not 6 and 7"):
+            C.plan("forum72", registration=H1, **kw)
+    work = h1_world.tmp / "w"
+    assert C.main(["plan", "--registration", H1, "--leg", "forum72", "--work-dir", str(work)]) == C.EXIT_REFUSED
+    assert "3 calibrated files and 7 references, not 6 and 7" in capsys.readouterr().err and not work.exists()
+    with pytest.raises(C.CrossRefused) as exc:
+        C.load_check_cli(h1_world.tmp / "pin", run=Runner(h1_world.tmp / "ledger"), registration=H1)
+    assert exc.value.code == C.EXIT_REFUSED
+
+
+def test_h1s_read_is_6_by_7_under_the_schema_its_frozen_rule_names(h1_world):  # noqa: F811
+    p = plan_in(h1_world, registration=H1)
+    play(p.ledger, p.shas)
+    rec = C.read(p.work, p.ledger)
+    rep = json.loads((p.work / "report.json").read_text())
+    assert set(rep) == REPORT_KEYS | MATRIX_KEYS and rep["schema"] == "h1_opp_t_leg_v1"
+    assert (rep["read"], rep["rehearsal"], rep["decides"], rep["inconclusive"], rep["games"], rep["pairs"]) == (
+        True, False, "nothing", [], 42_000, 500)
+    assert [len(line) for line in rep["pair_counts"]] == [7] * 6 and all(
+        sum(c) == 500 for line in rep["pair_counts"] for c in line)
+    assert (rep["cross"], rep["leg"], rep["panel"], rep["family"], rep["request"], rep["play_pin"]) == (
+        "h1oppt_forum72", "forum72", "forum72", "h1oppt_forum72_h2h", "h1oppt_forum72", C.PLAY_PIN)
+    assert (rep["row_ids"], rep["row_sha256"]) == (list(H1_ROWS), [e["sha256"] for e in h1_world.doc["calibrated"]])
+    assert (rep["col_ids"], rep["col_sha256"]) == ([e["id"] for e in h1_world.doc["references"]],
+                                                   [e["sha256"] for e in h1_world.doc["references"]])
+    assert len(rep["regime_ids"]) == 1 and (rec["outcome"], rec["n_cells_read"], rec["registration"]) == (
+        "READ", 42, "h1_opp_t")
+    said = []
+    assert C._report(rec, said.append) == C.EXIT_OK
+    assert "h1oppt_forum72 (decides nothing): READ; 42 cell(s) read, 42000 games" in said[0]
+    assert said[1].endswith("no class here: h1_rule.py reads the three panel legs")
+    assert C.void_cite(H1) == "designs/tools/refcal_tools.md: the conservative reading; PREREG §6 names no such row"
+    reh = plan_in(h1_world, rehearsal_pairs=2, registration=H1)
+    other = reh.tmp / "rehearsal_ledger"
+    play(other, reh.shas)
+    rec = C.read(reh.work, other)
+    assert (rec["outcome"], rec["read"], rec["schema"], rec["row_ids"]) == (
+        "REHEARSAL", False, "h1_opp_t_leg_v1", ["ctl_s7381"])
+    assert not MATRIX_KEYS & set(rec)
+
+
+@pytest.mark.parametrize("leg", ["p72", "pool"])
+def test_drive_registers_h1s_family_with_h1s_rule_and_loads_its_13_files(h1_world, monkeypatch, capsys, leg):  # noqa: F811
+    d = driven_in(h1_world, monkeypatch)
+    work, pin = d.tmp / "work", d.tmp / "pin"
+    run = Runner(d.ledger, rows={})
+    assert C.drive(leg, pin, work, "cuda", run=run, registration=H1, **d.kw) == C.EXIT_OK
+    shas = json.loads((work / "shas.json").read_text())
+    assert shas["registration"] == "h1_opp_t" and len(run.calls) == 5
+    load, reg, played = run.calls[2][0], run.calls[3][0], run.calls[4][0]
+    assert load[load.index(X73.LOAD_SNIPPET) + 1:] == sorted(shas["row_files"] + shas["col_files"])
+    assert len(shas["row_files"] + shas["col_files"]) == 13
+    assert reg == ["PY", "-m", "main.eval_ledger", "family-register", "--root", str(d.ledger), "--id",
+                   f"h1oppt_{leg}_h2h", "--decision-kind", "ab_verdict", "--rule", SP.family_rule(leg, H1),
+                   "--protocol", "gen3_eval_protocol_v1_h2h", "--commit", C.PLAY_PIN]
+    assert played == X73.venue_argv(C.play_argv("PY", work, shas, "cuda", d.ledger), "cuda", "5-7")
+    assert played[played.index("--label") + 1] == "h1_opp_t" and played[played.index("--request") + 1] == f"h1oppt_{leg}"
+    assert (played[-2:] == ["--panel", leg]) == (leg != "pool")
+    rep = json.loads((work / "report.json").read_text())
+    assert (rep["schema"], rep["read"], len(rep["matrix_pp"]), rep["games"]) == ("h1_opp_t_leg_v1", True, 6, 42_000)
+    log = (work / "run.log").read_text()
+    assert f"h1oppt_{leg} (decides nothing): 42 cells x 500 pairs on cuda" in log and "13 files load at the pin" in log
+    again = Runner(d.ledger, rows={})                                 # ONE look
+    assert C.drive(leg, pin, work, "cuda", run=again, registration=H1, **d.kw) == C.EXIT_HOLD and again.calls == []
+    capsys.readouterr()
+    assert C.load_check_cli(pin, run=Runner(d.ledger), registration=H1) == C.EXIT_OK
+    assert capsys.readouterr().out.splitlines()[0] == (
+        "LOAD-OK h1oppt: 13 file(s) load in the play tool at the pin 15136b61:")
+
+
+def test_h1s_half_dose_leg_plans_its_six_nodes_on_the_three_panels_and_never_the_pool(h1_half_world, capsys):  # noqa: F811
+    cal, ref = h1_half_world.doc["calibrated"], h1_half_world.doc["references"]
+    for leg in SP.LEGS[:3]:
+        p = plan_in(h1_half_world, leg, registration=H1H)
+        assert p.cells == [[r["path"], c["path"]] for r in cal for c in ref] and len(p.cells) == 42
+        s = p.shas
+        assert (s["registration"], s["cross"], s["leg"], s["panel"], s["pairs"], s["family"], s["request"],
+                s["rehearsal"]) == ("h1_opp_t_half", f"h1oppthalf_{leg}", leg, leg, 500, f"h1oppthalf_{leg}_h2h",
+                                    f"h1oppthalf_{leg}", False)
+        assert s["row_ids"] == list(H1_HALF_ROWS) and C.plan_problem(s) is None
+        rule = C.family_rule(s)
+        assert rule == SP.family_rule(leg, H1H) and rule.endswith(
+            "REPORTED by half_dose_report.py over the three U legs, never a class")
+        argv = C.play_argv("PY", p.work, s, "cuda", p.ledger)
+        assert argv[argv.index("--label") + 1] == "h1_opp_t_half" and argv[-2:] == ["--panel", leg]
+    reh = plan_in(h1_half_world, "p72", rehearsal_pairs=2, registration=H1H)
+    assert reh.shas["row_ids"] == ["ctl10_s7381"] and reh.shas["family"] == "h1oppthalf_rehearsal_h2h"
+    work = h1_half_world.tmp / "pool_work"
+    assert C.main(["plan", "--registration", H1H, "--leg", "pool", "--work-dir", str(work)]) == C.EXIT_REFUSED
+    assert "is not a leg of the registration h1_opp_t_half" in capsys.readouterr().err and not work.exists()
+
+
+def test_h1s_half_dose_read_carries_its_own_schema_which_the_gates_rule_would_not_take(h1_half_world, monkeypatch):  # noqa: F811
+    d = driven_in(h1_half_world, monkeypatch)
+    work, pin = d.tmp / "work", d.tmp / "pin"
+    run = Runner(d.ledger, rows={})
+    assert C.drive("forum72", pin, work, "cuda", run=run, registration=H1H, **d.kw) == C.EXIT_OK
+    reg, played = run.calls[3][0], run.calls[4][0]
+    assert reg[reg.index("--id") + 1] == "h1oppthalf_forum72_h2h"
+    assert reg[reg.index("--rule") + 1] == SP.family_rule("forum72", H1H)
+    assert played[played.index("--label") + 1] == "h1_opp_t_half" and played[-2:] == ["--panel", "forum72"]
+    rep = json.loads((work / "report.json").read_text())
+    assert set(rep) == REPORT_KEYS | MATRIX_KEYS
+    assert (rep["schema"], rep["read"], rep["decides"], rep["row_ids"], rep["games"]) == (
+        "h1_opp_t_half_leg_v1", True, "nothing", list(H1_HALF_ROWS), 42_000)
+    assert rep["schema"] != SP.registration(H1).report_schema and not set(rep["row_ids"]) & set(H1_ROWS)
+    log = (work / "run.log").read_text()
+    assert "half_dose_report.py reads the three panel legs" in log and "h1_rule.py" not in log
+    run = Runner(d.ledger, rows={})
+    assert C.drive("pool", pin, d.tmp / "pool", "cuda", run=run, registration=H1H, **d.kw) == C.EXIT_REFUSED
     assert len(run.calls) == 2 and not (d.tmp / "pool" / "shas.json").exists()

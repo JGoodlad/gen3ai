@@ -1,0 +1,172 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "h1_opp_t_kakuna_2026-12-21",
+ "prereg": "designs/research_state/measurements/h1_opp_t_2026-12-21/PREREG.md",
+ "pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "note": "H1 OPP-T of the next-card review (reviews/next_card_2026-12-21.md): does +20M with the self-play pool opponents sampling at temperature 0.5 lift the nominated finals against Kakuna on unfamiliar teams, at what price on home72? Arm opt = the three H1 forks at 480M (read slots, empty until Amendment 1 records their sha256); arm ctl = X76's three round-1 finals at 480M (the same parents carried +20M with the pool opponents at temperature 1.0; archive copies, pinned). Panels forum72, heldout72_hpfix, p72 and home72; unit seeds 900-939 (the block PREREG section 8.1's rule gives: named by no committed read spec, carried by no archived cell directory), 800 games a file a panel, 19,200 games, one state, one pin (15136b61, the read pin of X72, X74, X75, X76, Z1/Z2 and Z3). PLAYED ONLY IF the gate cross (h1_rule.py gate) reads AHEAD. Contrasts: opt_U and opt_home (opt minus ctl on the three unfamiliar panels and on home72); the net opt_net = opt_home + opt_U is the owner's exchange rate r = 1 (STATUS section 6 item 4); opt_F / opt_H / opt_P are REPORTED.",
+ "models": {
+  "ctl_s7381": {
+   "arm": "ctl",
+   "seed": 7381,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "57373ac7f74553e7eba15bf43a2ba64c2eeb28fab14f29e2b0b7fde3ecd05fca",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7381/final_model.zip"
+   }
+  },
+  "ctl_s7382": {
+   "arm": "ctl",
+   "seed": 7382,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "121acf2b4d041768468ab95e77eb6e2f793528d3c136681488b16bba079fd098",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7382/final_model.zip"
+   }
+  },
+  "ctl_s7383": {
+   "arm": "ctl",
+   "seed": 7383,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "b8c2e696af86bc404eefbc3f365c466e08b5a275ce8249931447156fc2571a74",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7383/final_model.zip"
+   }
+  },
+  "opt_s7381": {
+   "arm": "opt",
+   "seed": 7381,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/h1_opp_t/kakuna_slots/opt_s7381",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/h1_opp_t/kakuna_slots/SLOTS_VERIFIED",
+     "H1 OPP-T KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "opt_s7382": {
+   "arm": "opt",
+   "seed": 7382,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/h1_opp_t/kakuna_slots/opt_s7382",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/h1_opp_t/kakuna_slots/SLOTS_VERIFIED",
+     "H1 OPP-T KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "opt_s7383": {
+   "arm": "opt",
+   "seed": 7383,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/h1_opp_t/kakuna_slots/opt_s7383",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/h1_opp_t/kakuna_slots/SLOTS_VERIFIED",
+     "H1 OPP-T KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72",
+    "home72"
+   ],
+   "unit_seeds": "900-939",
+   "models": [
+    "ctl_s7381",
+    "ctl_s7382",
+    "ctl_s7383",
+    "opt_s7381",
+    "opt_s7382",
+    "opt_s7383"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "opt_U": {
+     "arms": {
+      "opt": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "opt_home": {
+     "arms": {
+      "opt": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "home72"
+     ]
+    },
+    "opt_F": {
+     "arms": {
+      "opt": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "opt_H": {
+     "arms": {
+      "opt": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "heldout72_hpfix"
+     ]
+    },
+    "opt_P": {
+     "arms": {
+      "opt": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "p72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "opt_F",
+    "opt_H",
+    "opt_P"
+   ],
+   "nets": {
+    "opt_net": [
+     "opt_home",
+     "opt_U"
+    ]
+   },
+   "level": 0.9,
+   "games_per_panel": 800,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261221
+   }
+  }
+ }
+}

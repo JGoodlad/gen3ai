@@ -7,14 +7,16 @@ G1 REF-CAL, the **47 calibrated files** against the **7 fixed references**, **32
 SIXES' gate cross, 6 rows (three control files, three lever forks) against 7 references, 42 cells; ``h2_xcal`` is
 H2 XCAL, 49 banked files against the 7 references, **each row on the panels of its own banked Kakuna contrast
 only** (the manifest's per-row ``legs``: 49 rows on ``forum72``, 24 on ``heldout72_hpfix`` and on ``p72``; 679
-cells in all) and no ``pool`` leg. The files are the registration's committed manifest's (:mod:`main.refcal.spec`), each taken through
+cells in all) and no ``pool`` leg; ``h1_opp_t`` is H1 OPP-T's gate cross, 6 rows (three control files, three lever
+forks) against the 7 references, 42 cells, on the four legs; ``h1_opp_t_half`` is its REPORTED half-dose leg, 6 rows
+(the 470M nodes of the same six lineages) on the three panels and no ``pool`` leg. The files are the registration's committed manifest's (:mod:`main.refcal.spec`), each taken through
 :func:`main.refcal.spec.load`: at its registered path and re-hashed against its registered sha256. A manifest
 that is not the registered shape, or a file that is gone or moved, refuses the plan (exit 3); nothing is
 substituted. The four legs (``--leg``) are three registered team panels, ``forum72``, ``heldout72_hpfix`` and
 ``p72`` (both sides draw from the panel), and ``pool`` (the players' eval team builder), which is REPORTED beside
 the three and decides nothing; a leg the registration does not play refuses the plan (exit 3). A leg has its own
 family ``<prefix>_<leg>_h2h``, request ``<prefix>_<leg>`` (G1's prefix is ``refcal``, G3's ``g3sixes``, H2's
-``h2xcal``) and work dir.
+``h2xcal``, H1's ``h1oppt`` and ``h1oppthalf``) and work dir.
 
 This tool decides nothing and carries no statistic, interval or class: the registration's frozen rule file beside
 its PREREG (G1: ``refcal_rule.py``) reads the legs' ``report.json``.
@@ -69,7 +71,7 @@ work dir's ``shas.json`` names its registration (``"registration"``; G1's carrie
     python -m main.refcal.cross venue-check --work-dir W --device cuda
     python -m main.refcal.cross read --work-dir W                  # re-derive the read from the ledger (no game)
 
-Every subcommand takes ``--registration {g1,g3_sixes,h2_xcal}`` (default ``g1``).
+Every subcommand takes ``--registration {g1,g3_sixes,h1_opp_t,h1_opp_t_half,h2_xcal}`` (default ``g1``).
 
 ``drive``'s exit codes are X70's driver's: 0 read, 2 usage, 3 the plan or the family registration refused (the
 manifest is not the registered shape; a registered file gone or moved), 4 play failed (re-run to resume), 5 HOLD
@@ -80,8 +82,8 @@ the GPU lease (its token in the environment): the play runs under ``scripts/ops/
 dir>/inductor_cache``); on ``cpu`` at nice 19 on the agent cores under ``mem_cap.sh 24`` with three threads.
 
 ``--rehearsal-pairs N`` is a REHEARSAL of the tool path (a tiny count): the registration's rehearsal rows (G1: the
-first calibrated file of each family, 21 cells; G3: the first control file alone, 7 cells, never a lever fork; H2:
-the first narrow and the first wide BOUNDARY-1 file at 100M and the first C0 file, 21 cells)
+first calibrated file of each family, 21 cells; G3 and H1: the first control file alone, 7 cells, never a lever
+fork; H2: the first narrow and the first wide BOUNDARY-1 file at 100M and the first C0 file, 21 cells)
 against the references, family ``<prefix>_rehearsal_h2h``, request ``<prefix>_rehearsal_<leg>``, and the matrix
 goes under ``rehearsal_matrix_pp`` / ``rehearsal_pair_counts``, so no rehearsal can be handed to the rule.
 """

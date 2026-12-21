@@ -2,7 +2,7 @@
 control's only in ``run_name``, ``run_dir`` and ``self_play_temp`` (1.0 -> 0.5); ``_explicit_flags`` holds the flag
 on both sides; both recorded matchup hashes are the pin's own. No model, no engine, no run dir, no archive.
 
-    PYTHONPATH=<worktree>/src python -m pytest designs/research_state/measurements/h1_opp_t_2026-12-21/config_diff_test.py -q
+    PYTHONPATH=<worktree>/src python -m pytest designs/research_state/measurements/h1_opp_t_2026-12-21/h1_config_diff_test.py -q
 """
 from __future__ import annotations
 
