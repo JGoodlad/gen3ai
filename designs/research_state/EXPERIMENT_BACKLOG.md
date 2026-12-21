@@ -87,7 +87,12 @@ line is closed on Kakuna grounds. **X76** (§1; X74's
 lineages carried past 460M under an fp32 trunk, a look every 40M, the new dose read against Kakuna) trained on the
 card from 2026-12-12 to 2026-12-18 (four `GAIN` looks, stopped at its cap) and ENDED 2026-12-19, `DOSE-BELOW-BAR`:
 the swap dose line is closed on Kakuna grounds too, and **X77** (§1), its conditional continuation, is RETIRED and
-never launched. Nothing of the two dose lines is registered for the card. The table above is the 2026-11-09 ranking,
+never launched. Nothing of the two dose lines is registered for the card. **The proposal for the card after G3**
+(2026-12-21, a review: nothing of it is registered and each item needs its own registration and GO) is
+[`reviews/next_card_2026-12-21.md`](reviews/next_card_2026-12-21.md): H1, the nominated finals + 20M with the
+self-play pool opponents sampling at temperature 0.5 (X23's never-run opponent half), gated by G1's cross; H2, that
+cross on banked files outside its calibration; H3, G4 by Z3's labels at a bar fixed before Z3 is read; H4, X14's
+eight-per-arm stage as preemptible filler (§3 item 12). The table above is the 2026-11-09 ranking,
 kept as the record of how each lever was priced; of its rows, MF-1 is READ (X66, NOT-DELIVERED), MF-3 step (b) is
 screened out (X68, DROP), MF-7 is READ (its gate not EXPLOITS, then A3′ `NO-FALL`), and MF-5 still waits on its prerequisites and on the owner.
 
