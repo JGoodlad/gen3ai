@@ -6,7 +6,10 @@ PREREG, its manifest, its registered shape (rows x references, the row families,
 its legs are played under. ``g1`` (the default) is G1 REF-CAL: **47 calibrated files** (every file a banked Kakuna
 read calibrated, in the three families ``c0`` / ``swap`` / ``b1``) against **7 fixed references**. ``g3_sixes`` is
 G3 SIXES' gate cross: **6 rows** (three control files ``ctl``, three lever forks ``six``) against the same count of
-references. Every registration plays the SAME protocol: the play pin :data:`PLAY_PIN`, the four :data:`LEGS`,
+references. ``h2_xcal`` is H2 XCAL: **49 banked files** whose Kakuna contrast lies outside G1's calibration
+against the same count of references, each row played only on the panels of its own banked contrast (the
+manifest's per-row ``legs``; :attr:`Registration.leg_rows` registers the count of rows a leg), and no ``pool`` leg.
+Every registration plays the SAME protocol: the play pin :data:`PLAY_PIN`, its legs among the four :data:`LEGS`,
 :data:`PAIRS` mirrored pairs a cell.
 
 The files are NOT restated here: they are read from the registration's committed manifest (``files.json`` beside
@@ -79,10 +82,25 @@ class Registration:
     rule_file: str
     #: the PREREG section that registers the cross ("" = the rule text names the PREREG alone)
     section: str = ""
+    #: ``()`` = every row is played on each of the four :data:`LEGS`. Otherwise ``((leg, rows), ...)``: the legs this
+    #: registration plays, in :data:`LEGS` order, and the registered count of rows of each; every manifest row then
+    #: names its own ``legs`` and is planned on those alone
+    leg_rows: Tuple[Tuple[str, int], ...] = ()
 
     @property
     def n_cells(self) -> int:
         return self.n_rows * self.n_refs
+
+    @property
+    def legs(self) -> Tuple[str, ...]:
+        """The legs this registration plays."""
+        return tuple(leg for leg, _n in self.leg_rows) if self.leg_rows else LEGS
+
+    def rows_on(self, leg: str) -> int:
+        """The registered count of rows of ``leg``; a leg the registration does not play is a :class:`SpecError`."""
+        if leg not in self.legs:
+            raise SpecError(f"leg {leg!r} is not a leg of the registration {self.name}: it plays {list(self.legs)}")
+        return dict(self.leg_rows)[leg] if self.leg_rows else self.n_rows
 
     @property
     def rehearsal_family(self) -> str:
@@ -109,6 +127,15 @@ REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
         schema="g3_sixes_files_v1", n_rows=6, n_refs=7, families=("ctl", "six"),
         rehearsal_rows=("ctl_s7381",), label="g3_sixes", rehearsal_label="g3sixes_rehearsal", prefix="g3sixes",
         report_schema="g3_sixes_leg_v1", what="G3 SIXES gate cross", rule_file="g3_rule.py", section="§6"),
+    Registration(
+        name="h2_xcal", prereg="designs/research_state/measurements/h2_xcal_2026-12-21/PREREG.md",
+        manifest="designs/research_state/measurements/h2_xcal_2026-12-21/files.json",
+        schema="h2_xcal_files_v1", n_rows=49, n_refs=7,
+        families=("b50c", "b50w", "b50br", "b50wb", "b100c", "b100w", "d1", "d3", "n1p", "x60t", "c0"),
+        rehearsal_rows=("b100c_s5101", "b100w_s5103", "c0_s3501"), label="h2_xcal",
+        rehearsal_label="h2xcal_rehearsal", prefix="h2xcal", report_schema="h2_xcal_leg_v1", what="H2 XCAL",
+        rule_file="xcal_rule.py", section="§5",
+        leg_rows=(("forum72", 49), ("heldout72_hpfix", 24), ("p72", 24))),
 )}
 
 
@@ -150,7 +177,10 @@ def _is_sha(x: Any) -> bool:
     return isinstance(x, str) and len(x) == 64 and all(ch in "0123456789abcdef" for ch in x)
 
 
-def _entry_problems(kind: str, n: int, e: Any, families: Tuple[str, ...]) -> List[str]:
+def _entry_problems(kind: str, n: int, e: Any, families: Tuple[str, ...],
+                    legs: Optional[Tuple[str, ...]] = None) -> List[str]:
+    """``legs`` (calibrated entries only): the legs of a registration with :attr:`Registration.leg_rows`, of which
+    the entry's own ``legs`` are a non-empty subset in order; ``None`` = the entry carries no ``legs``."""
     if not isinstance(e, dict):
         return [f"{kind}[{n}] is not an object"]
     probs = []
@@ -169,15 +199,24 @@ def _entry_problems(kind: str, n: int, e: Any, families: Tuple[str, ...]) -> Lis
         fj = e.get("finals_json", 0)
         if fj is not None and not (isinstance(fj, str) and Path(fj).is_absolute()):
             probs.append(f"calibrated[{n}] ({e.get('id')}): finals_json {fj!r} is neither null nor an absolute path")
+        own = e.get("legs")
+        if legs is None:
+            if "legs" in e:
+                probs.append(f"calibrated[{n}] ({e.get('id')}): names legs, and the registration plays every row "
+                             f"on every leg")
+        elif not (isinstance(own, list) and own and own == [x for x in legs if x in own]):
+            probs.append(f"calibrated[{n}] ({e.get('id')}): legs {own!r} is not a non-empty subset of {list(legs)}, "
+                         f"in that order")
     return probs
 
 
 def manifest(registration_name: str = DEFAULT_REGISTRATION) -> Dict[str, Any]:
     """The registration's committed manifest, validated: the schema, the play pin, the three panels, the pairs,
     the registered count of calibrated files and references (G1: 47 and 7) with unique ids and sha256 (so no
-    reference is among the calibrated), and the rehearsal's rows each the first file of its family, in manifest
-    order. :class:`SpecError` names every problem. No file is opened but the manifest: :func:`load` verifies the
-    files."""
+    reference is among the calibrated), the rehearsal's rows each the first file of its family, in manifest
+    order, and, for a registration with :attr:`Registration.leg_rows`, every row's own ``legs`` and the registered
+    count of rows a leg. :class:`SpecError` names every problem. No file is opened but the manifest: :func:`load`
+    verifies the files."""
     reg = registration(registration_name)
     path = repo_path(reg.manifest)
     try:
@@ -194,8 +233,16 @@ def manifest(registration_name: str = DEFAULT_REGISTRATION) -> Dict[str, Any]:
         raise SpecError(f"{path}: " + "; ".join([*probs, "calibrated and references are lists"]))
     if (len(cal), len(ref)) != (reg.n_rows, reg.n_refs):
         probs.append(f"{len(cal)} calibrated files and {len(ref)} references, not {reg.n_rows} and {reg.n_refs}")
-    probs += [p for n, e in enumerate(cal) for p in _entry_problems("calibrated", n, e, reg.families)]
+    row_legs = reg.legs if reg.leg_rows else None
+    probs += [p for n, e in enumerate(cal) for p in _entry_problems("calibrated", n, e, reg.families, row_legs)]
     probs += [p for n, e in enumerate(ref) for p in _entry_problems("references", n, e, reg.families)]
+    if not probs and reg.leg_rows:
+        got = tuple((leg, sum(1 for e in cal if leg in e["legs"])) for leg in reg.legs)
+        if got != reg.leg_rows:
+            probs.append(f"the rows of each leg are {dict(got)}, not the registered {dict(reg.leg_rows)}")
+        partial = [e["id"] for e in cal if e["id"] in reg.rehearsal_rows and tuple(e["legs"]) != reg.legs]
+        if partial:
+            probs.append(f"the rehearsal's rows {partial} are not played on every leg {list(reg.legs)}")
     if not probs:
         for key in ("id", "sha256"):
             seen = [e[key] for e in (*cal, *ref)]
@@ -221,6 +268,16 @@ def manifest(registration_name: str = DEFAULT_REGISTRATION) -> Dict[str, Any]:
         raise SpecError(f"{path}: " + "; ".join(probs))
     out: Dict[str, Any] = doc
     return out
+
+
+def leg_entries(doc: Mapping[str, Any], leg: str,
+                registration_name: str = DEFAULT_REGISTRATION) -> List[Dict[str, Any]]:
+    """The manifest's calibrated entries played on ``leg``, in manifest order: every entry, or, for a registration
+    with :attr:`Registration.leg_rows`, the entries whose own ``legs`` name it. A leg the registration does not
+    play is a :class:`SpecError`."""
+    reg = registration(registration_name)
+    reg.rows_on(_leg(leg))
+    return [e for e in doc["calibrated"] if not reg.leg_rows or leg in e["legs"]]
 
 
 def rehearsal_entries(doc: Mapping[str, Any], registration_name: str = DEFAULT_REGISTRATION) -> List[Dict[str, Any]]:
@@ -282,8 +339,8 @@ def panel_of(leg: str) -> Optional[str]:
 def leg_names(leg: str, rehearsal: bool = False, registration_name: str = DEFAULT_REGISTRATION) -> Tuple[str, str]:
     """``(family, request)`` a leg is played under; a rehearsal has the registration's one rehearsal family and its
     own request."""
-    _leg(leg)
     reg = registration(registration_name)
+    reg.rows_on(_leg(leg))
     if rehearsal:
         return reg.rehearsal_family, f"{reg.prefix}_rehearsal_{leg}"
     return f"{reg.prefix}_{leg}_h2h", f"{reg.prefix}_{leg}"
@@ -291,7 +348,9 @@ def leg_names(leg: str, rehearsal: bool = False, registration_name: str = DEFAUL
 
 def cross_name(leg: str, registration_name: str = DEFAULT_REGISTRATION) -> str:
     """The name a leg's cross carries in its plan and its report."""
-    return f"{registration(registration_name).prefix}_{_leg(leg)}"
+    reg = registration(registration_name)
+    reg.rows_on(_leg(leg))
+    return f"{reg.prefix}_{leg}"
 
 
 def family_rule(leg: str, registration_name: str = DEFAULT_REGISTRATION) -> str:
@@ -301,6 +360,7 @@ def family_rule(leg: str, registration_name: str = DEFAULT_REGISTRATION) -> str:
     else:
         teams = f"both sides draw from the registered panel {leg}"
     reg = registration(registration_name)
-    return (f"{reg.cite}: {reg.what} leg {leg}: {reg.n_rows} calibrated files x {reg.n_refs} fixed references, "
-            f"{reg.n_cells} cells x {PAIRS} mirrored pairs, {teams}; ONE look; the class is "
+    rows = reg.rows_on(leg)
+    return (f"{reg.cite}: {reg.what} leg {leg}: {rows} calibrated files x {reg.n_refs} fixed references, "
+            f"{rows * reg.n_refs} cells x {PAIRS} mirrored pairs, {teams}; ONE look; the class is "
             f"{reg.rule_file}'s over the three U legs")

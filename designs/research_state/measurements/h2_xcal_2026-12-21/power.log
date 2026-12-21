@@ -1,0 +1,33 @@
+H2 XCAL's reach, BEFORE any game and blind to Z3: 2000 simulated worlds a row, 2000 draws each, seed 20261221. In each world the banked Kakuna contrast is (a draw of G1's b_S) x c_true + delta + game noise + the files' scatter about the conversion; P = the share of worlds whose 99 % interval of d excludes 0. c_true is the true in-house contrast, in-house pp. Z3's two Kakuna SEs are ANTICIPATED (the team term Z3's power.log measured on X75's cells), the four levers' are their records' files-fixed ones. The rule's draws carry the REGISTERED file scatter, 0.5981 pp a file; the per-contrast rows are worlds whose true scatter is that.
+
+breadth_F: Kakuna game-noise SE 0.88 pp, file scatter of the contrast 0.35 pp, in-house SE of the contrast 0.32 pp
+  c_true +0: median 99 % half-width of d 2.45 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.011 / 0.334 / 0.730 / 0.947 / 0.999
+  c_true -3: median 99 % half-width of d 2.65 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.012 / 0.281 / 0.635 / 0.905 / 1.000
+
+width_U: Kakuna game-noise SE 0.66 pp, file scatter of the contrast 0.49 pp, in-house SE of the contrast 0.26 pp
+  c_true +0: median 99 % half-width of d 2.12 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.013 / 0.447 / 0.849 / 0.989 / 1.000
+  c_true -3: median 99 % half-width of d 2.35 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.008 / 0.354 / 0.770 / 0.964 / 1.000
+
+d1_U: Kakuna game-noise SE 1.54 pp, file scatter of the contrast 0.38 pp, in-house SE of the contrast 0.20 pp
+  c_true +0: median 99 % half-width of d 4.06 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.013 / 0.094 / 0.254 / 0.466 / 0.874
+  c_true -3: median 99 % half-width of d 4.18 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.012 / 0.088 / 0.237 / 0.453 / 0.870
+
+d3_U: Kakuna game-noise SE 1.54 pp, file scatter of the contrast 0.38 pp, in-house SE of the contrast 0.20 pp
+  c_true +0: median 99 % half-width of d 4.06 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.009 / 0.106 / 0.257 / 0.489 / 0.892
+  c_true -3: median 99 % half-width of d 4.18 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.015 / 0.094 / 0.235 / 0.447 / 0.848
+
+n1p_F: Kakuna game-noise SE 0.91 pp, file scatter of the contrast 0.38 pp, in-house SE of the contrast 0.35 pp
+  c_true +0: median 99 % half-width of d 2.57 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.011 / 0.283 / 0.651 / 0.925 / 1.000
+  c_true -3: median 99 % half-width of d 2.76 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.006 / 0.241 / 0.601 / 0.887 / 0.998
+
+x60t_F: Kakuna game-noise SE 0.72 pp, file scatter of the contrast 0.30 pp, in-house SE of the contrast 0.28 pp
+  c_true +0: median 99 % half-width of d 2.03 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.011 / 0.480 / 0.885 / 0.990 / 1.000
+  c_true -3: median 99 % half-width of d 2.27 pp; P(contradicted) at delta 0 / 2 / 3 / 4 / 6 pp: 0.008 / 0.397 / 0.800 / 0.971 / 1.000
+
+family-wise: P(at least one of the six contradicted) with no discrepancy anywhere, by the worlds' TRUE file scatter (the union bound of six tests at 99 % is 0.060 when the registered scatter is the true one):
+  c_true +0, true file scatter 0.00 pp: 0.036
+  c_true +0, true file scatter 0.60 pp: 0.064
+  c_true +0, true file scatter 0.90 pp: 0.113
+  c_true -3, true file scatter 0.00 pp: 0.037
+  c_true -3, true file scatter 0.60 pp: 0.060
+  c_true -3, true file scatter 0.90 pp: 0.097

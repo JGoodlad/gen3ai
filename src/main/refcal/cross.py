@@ -4,14 +4,17 @@ ONE rectangular cross, played once a LEG: a registration's rows (the manifest's 
 against its fixed references (columns), every row against every column, 500 mirrored pairs a cell. The
 REGISTRATION (``--registration``, :data:`main.refcal.spec.REGISTRATIONS`) names the rows: ``g1`` (the default) is
 G1 REF-CAL, the **47 calibrated files** against the **7 fixed references**, **329 cells**; ``g3_sixes`` is G3
-SIXES' gate cross, 6 rows (three control files, three lever forks) against 7 references, 42 cells. The files are
-the registration's committed manifest's (:mod:`main.refcal.spec`), each taken through
+SIXES' gate cross, 6 rows (three control files, three lever forks) against 7 references, 42 cells; ``h2_xcal`` is
+H2 XCAL, 49 banked files against the 7 references, **each row on the panels of its own banked Kakuna contrast
+only** (the manifest's per-row ``legs``: 49 rows on ``forum72``, 24 on ``heldout72_hpfix`` and on ``p72``; 679
+cells in all) and no ``pool`` leg. The files are the registration's committed manifest's (:mod:`main.refcal.spec`), each taken through
 :func:`main.refcal.spec.load`: at its registered path and re-hashed against its registered sha256. A manifest
 that is not the registered shape, or a file that is gone or moved, refuses the plan (exit 3); nothing is
 substituted. The four legs (``--leg``) are three registered team panels, ``forum72``, ``heldout72_hpfix`` and
 ``p72`` (both sides draw from the panel), and ``pool`` (the players' eval team builder), which is REPORTED beside
-the three and decides nothing. A leg has its own family ``<prefix>_<leg>_h2h``, request ``<prefix>_<leg>`` (G1's
-prefix is ``refcal``, G3's ``g3sixes``) and work dir.
+the three and decides nothing; a leg the registration does not play refuses the plan (exit 3). A leg has its own
+family ``<prefix>_<leg>_h2h``, request ``<prefix>_<leg>`` (G1's prefix is ``refcal``, G3's ``g3sixes``, H2's
+``h2xcal``) and work dir.
 
 This tool decides nothing and carries no statistic, interval or class: the registration's frozen rule file beside
 its PREREG (G1: ``refcal_rule.py``) reads the legs' ``report.json``.
@@ -66,7 +69,7 @@ work dir's ``shas.json`` names its registration (``"registration"``; G1's carrie
     python -m main.refcal.cross venue-check --work-dir W --device cuda
     python -m main.refcal.cross read --work-dir W                  # re-derive the read from the ledger (no game)
 
-Every subcommand takes ``--registration {g1,g3_sixes}`` (default ``g1``).
+Every subcommand takes ``--registration {g1,g3_sixes,h2_xcal}`` (default ``g1``).
 
 ``drive``'s exit codes are X70's driver's: 0 read, 2 usage, 3 the plan or the family registration refused (the
 manifest is not the registered shape; a registered file gone or moved), 4 play failed (re-run to resume), 5 HOLD
@@ -77,7 +80,8 @@ the GPU lease (its token in the environment): the play runs under ``scripts/ops/
 dir>/inductor_cache``); on ``cpu`` at nice 19 on the agent cores under ``mem_cap.sh 24`` with three threads.
 
 ``--rehearsal-pairs N`` is a REHEARSAL of the tool path (a tiny count): the registration's rehearsal rows (G1: the
-first calibrated file of each family, 21 cells; G3: the first control file alone, 7 cells, never a lever fork)
+first calibrated file of each family, 21 cells; G3: the first control file alone, 7 cells, never a lever fork; H2:
+the first narrow and the first wide BOUNDARY-1 file at 100M and the first C0 file, 21 cells)
 against the references, family ``<prefix>_rehearsal_h2h``, request ``<prefix>_rehearsal_<leg>``, and the matrix
 goes under ``rehearsal_matrix_pp`` / ``rehearsal_pair_counts``, so no rehearsal can be handed to the rule.
 """
@@ -157,7 +161,7 @@ def plan(leg: str, *, rehearsal_pairs: Optional[int] = None,
     if reh and not 0 < pairs < PAIRS:
         raise SP.SpecError(f"--rehearsal-pairs {rehearsal_pairs!r} is not in 1..{PAIRS - 1}")
     doc = SP.manifest(registration)
-    rows = SP.load(SP.rehearsal_entries(doc, registration) if reh else doc["calibrated"],
+    rows = SP.load(SP.rehearsal_entries(doc, registration) if reh else SP.leg_entries(doc, leg, registration),
                    registration_name=registration)
     cols = SP.load(doc["references"], registration_name=registration)
     shas = {**names, "pairs": pairs, "batch_pairs": min(BATCH_PAIRS, pairs),
@@ -185,7 +189,8 @@ def plan_problem(shas: Mapping[str, Any]) -> Optional[str]:
         doc = SP.manifest(registration)
     except SP.SpecError as exc:
         return str(exc)
-    rows = SP.load(SP.rehearsal_entries(doc, registration) if reh else doc["calibrated"], verify=False)
+    rows = SP.load(SP.rehearsal_entries(doc, registration) if reh
+                   else SP.leg_entries(doc, str(shas.get("leg")), registration), verify=False)
     cols = SP.load(doc["references"], verify=False)
     want.update({"rows": [f.sha256 for f in rows], "cols": [f.sha256 for f in cols],
                  "row_ids": [f.id for f in rows], "col_ids": [f.id for f in cols]})
@@ -476,15 +481,19 @@ def _report(rec: Mapping[str, Any], say: Callable[[str], None] = print) -> int:
 
 def load_check_cli(pin_dir: Path, *, run: Callable[..., Any] = subprocess.run,
                    say: Callable[[str], None] = print, registration: str = DEFAULT_REGISTRATION) -> int:
-    """The load step alone, on every file of the registration (G1: all 54): exit 0 when every file loads in the
-    play tool at the pin, 5 when one does not (or the pin checkout does not verify), 3 when a registered file does
-    not verify."""
+    """The load step alone, on every file of the registration (G1: all 54; every row whatever its legs): exit 0
+    when every file loads in the play tool at the pin, 5 when one does not (or the pin checkout does not verify),
+    3 when a registered file does not verify."""
     probs = X73._pin_problems(pin_dir, run)
     if probs:
         raise CrossRefused(EXIT_HOLD, "; ".join(probs))
-    cells, _shas_doc = _plan(SP.POOL, None, registration)   # the registration's files are every leg's
+    try:
+        doc = SP.manifest(registration)
+        every = SP.load([*doc["calibrated"], *doc["references"]], registration_name=registration)
+    except SP.SpecError as exc:
+        raise CrossRefused(EXIT_REFUSED, str(exc)) from exc
     tag = SP.registration(registration).prefix
-    files = sorted({f for c in cells for f in c})
+    files = sorted({f.path for f in every})
     probs = X73.load_check(pin_dir, files, run=run)
     if probs:
         say(f"LOAD-HOLD {tag}: {'; '.join(probs)}")

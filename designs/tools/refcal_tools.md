@@ -10,6 +10,7 @@ tables `src/main/refcal/spec.py`; each module's docstring is the detail of recor
 |---|---|---|---|---|---|
 | `g1` (G1 REF-CAL) | 47 calibrated files (families `c0`, `swap`, `b1`) × 7 = 329 cells | `g1_refcal` (`refcal_rehearsal`) | `refcal` | `g1_refcal_leg_v1` | `refcal_rule.py` |
 | `g3_sixes` (G3 SIXES' gate cross, folder g3_sixes_2026-12-20) | 6 files (three control `ctl`, three lever forks `six`) × 7 = 42 cells | `g3_sixes` (`g3sixes_rehearsal`) | `g3sixes` | `g3_sixes_leg_v1` | its own, beside its PREREG |
+| `h2_xcal` (H2 XCAL, folder h2_xcal_2026-12-21) | 49 banked files × 7, **each row only on the panels of its own banked Kakuna contrast**: 49 rows on `forum72`, 24 on `heldout72_hpfix`, 24 on `p72` (343 + 168 + 168 = 679 cells); no `pool` leg | `h2_xcal` (`h2xcal_rehearsal`) | `h2xcal` | `h2_xcal_leg_v1` | `xcal_rule.py`, beside its PREREG |
 
 A registration's manifest is `files.json` beside its PREREG (rows under `calibrated`, columns under `references`;
 G1's schema is `g1_refcal_files_v1`, and `make_files.py` there is the frozen record of how it was made). **The tool
@@ -29,6 +30,12 @@ registration's label). It is played once a LEG, each leg in its own work dir, un
 | `forum72`, `heldout72_hpfix`, `p72` | both sides draw from that registered panel (`main.h2h play-many --panel <leg>`) | `<prefix>_<leg>_h2h` / `<prefix>_<leg>` |
 | `pool` | the players' eval team builder, no panel; REPORTED beside the three, decides nothing | `<prefix>_pool_h2h` / `<prefix>_pool` |
 
+**Rows a leg.** A registration plays every row on each of the four legs unless it registers `leg_rows`
+(`main.refcal.spec.Registration`): then each manifest row names its own `legs`, a leg plans only the rows that
+name it, the manifest is refused unless the rows of each leg are the registered counts (`h2_xcal`: 49 / 24 / 24)
+and its rehearsal rows are on every leg, and a leg the registration does not play (`h2_xcal`: `pool`) refuses the
+plan (exit 3). A row that names `legs` under a registration without `leg_rows` is refused too.
+
 **The files** are not restated in code: `main.refcal.spec` reads the registration's manifest, and **a manifest
 that is not the registered shape refuses the plan (exit 3)**: the schema, the row and reference counts, the row
 families, unique ids and sha256, the play pin, the three panels, 500 pairs, and the rehearsal's rows each the
@@ -45,7 +52,7 @@ python -m main.refcal.cross read --work-dir W                    # re-derive the
 python -m main.refcal.cross plan --registration g3_sixes --leg <leg> --work-dir W
 ```
 
-Every subcommand takes `--registration` (`g1`, `g3_sixes`; default `g1`). A planned work dir's `shas.json` names
+Every subcommand takes `--registration` (`g1`, `g3_sixes`, `h2_xcal`; default `g1`). A planned work dir's `shas.json` names
 its registration (`"registration"`; a G1 work dir carries no such key and reads as G1), so `read` and
 `venue-check` take it from the work dir: a typed `--registration` that disagrees is a usage error (exit 2).
 
@@ -107,7 +114,8 @@ belongs to one leg of one registration. The hold file, the venue / pin / seed re
 **A rehearsal** (`--rehearsal-pairs N`, 0 < N < 500) plays the registration's rehearsal rows against the 7
 references under family `<prefix>_rehearsal_h2h`, request `<prefix>_rehearsal_<leg>` and the rehearsal label: for
 `g1` the first calibrated file of each family (21 cells, 10 files), for `g3_sixes` the first control file alone
-(7 cells, 8 files; a rehearsal never plays a lever fork). Its report has `"read": false` and puts the matrix under `rehearsal_matrix_pp`,
+(7 cells, 8 files; a rehearsal never plays a lever fork), for `h2_xcal` the first narrow and the first wide
+BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three architectures in one engine). Its report has `"read": false` and puts the matrix under `rehearsal_matrix_pp`,
 `rehearsal_pair_counts` and `rehearsal_row_means_pp`, so no rehearsal can be handed to the rule.
 
 ## Verified by execution, and not
@@ -137,5 +145,12 @@ references under family `<prefix>_rehearsal_h2h`, request `<prefix>_rehearsal_<l
   leg's cell (the request is not in a seed block's key) and a root refuses a seed block twice, so a leg played into
   the root its rehearsal wrote refuses at the first rehearsed cell (`DuplicateBatchError`, `drive` exit 4, no row).
   G1's legs therefore play into their own root (PREREG Amendment 1).
-- **UNVERIFIED: no leg has been read.** `drive` has not yet run a leg to its read: two architectures in one
-  engine with a panel on `cuda`, the resume and `--accept-incomplete` on real rows.
+- **The `h2_xcal` registration has NOT run a leg.** Tested on stand-in manifests and a written ledger: its shape
+  (49 rows at 49 / 24 / 24 a leg, each way a row's `legs` can be off), its names and rule text, the plan of each
+  leg from its own rows, the 24 × 7 report, the load step over every row whatever its legs, the driver's call
+  order, the refusal of `pool`; and the COMMITTED manifest against the rule that every banked contrast's files
+  are rows played on every panel of that contrast. **Executed (2026-12-21), CPU, no game:** `load-check` (all 56
+  files load at `15136b61`), `plan` of the three legs (343, 168 and 168 cells), `plan --leg pool` (exit 3).
+- **Read on the card:** G1's four legs (2026-12-19 / 20, 329 cells each, two architectures in one engine with a
+  panel) and G3's four (2026-12-20 / 21, 42 cells each). **UNVERIFIED:** the resume and `--accept-incomplete` on
+  real rows; three architectures in one engine (`h2_xcal`'s `forum72`).

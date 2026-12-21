@@ -21,6 +21,8 @@ from main.refcal import spec as SP
 from main.refcal.spec_test import (  # noqa: F401  (fixtures)
     G3_ROWS,
     g3_world,
+    h2_ids,
+    h2_world,
     small,
     world,
 )
@@ -896,3 +898,115 @@ def test_g3s_load_step_alone_loads_its_13_files_and_a_rehearsal_drive_its_8(g3_w
     rep = json.loads((work / "report.json").read_text())
     assert rep["rehearsal"] and rep["read"] is False and rep["row_ids"] == ["ctl_s7381"]
     assert "REHEARSAL (decides nothing): 7 cells x 2 pairs" in (work / "run.log").read_text()
+
+
+# ------------------------------------------------------------ the third registration: each row on its own legs
+H2 = "h2_xcal"
+H2_LEG_ROWS = (("forum72", 49), ("heldout72_hpfix", 24), ("p72", 24))
+
+
+def test_h2s_plan_is_each_legs_own_rows_and_the_pool_is_no_leg_of_it(h2_world, capsys):  # noqa: F811
+    cal, ref = h2_world.doc["calibrated"], h2_world.doc["references"]
+    for leg, n in H2_LEG_ROWS:
+        p = plan_in(h2_world, leg, registration=H2)
+        on_leg = [r for r in cal if leg in r["legs"]]
+        assert p.cells == [[r["path"], c["path"]] for r in on_leg for c in ref] and len(p.cells) == 7 * n
+        s = json.loads((p.work / "shas.json").read_text())
+        assert s == p.shas and s["row_ids"] == h2_ids(leg) and len(s["rows"]) == n and len(s["cols"]) == 7
+        assert (s["registration"], s["cross"], s["leg"], s["panel"], s["pairs"], s["batch_pairs"], s["family"],
+                s["request"], s["rehearsal"], s["play_pin"]) == (
+            "h2_xcal", f"h2xcal_{leg}", leg, leg, 500, 500, f"h2xcal_{leg}_h2h", f"h2xcal_{leg}", False, C.PLAY_PIN)
+        assert C.plan_problem(s) is None and C.registration_of(s) == "h2_xcal"
+        rule = C.family_rule(s)
+        assert rule == SP.family_rule(leg, H2) and f" {n} calibrated files x 7 fixed references, {7 * n} cells" in rule
+        argv = C.play_argv("PY", p.work, s, "cuda", p.ledger)
+        assert argv[argv.index("--label") + 1] == "h2_xcal" and argv[-2:] == ["--panel", leg]
+        # another leg's rows under this leg's names are not the registered leg
+        other = "p72" if leg == "forum72" else "forum72"
+        swapped = dict(s, rows=C.plan(other, registration=H2)[1]["rows"])
+        assert "rows differ from the registration's" in str(C.plan_problem(swapped))
+    # a row that is not on a leg is in no cell of it
+    held = plan_in(h2_world, "heldout72_hpfix", registration=H2)
+    assert not any(x in f for c in held.cells for f in c for x in ("b50", "n1p_", "x60t_"))
+    # the pool is no leg of H2: the plan refuses (exit 3), nothing written
+    with pytest.raises(SP.SpecError, match="leg 'pool' is not a leg of the registration h2_xcal"):
+        C.plan("pool", registration=H2)
+    work = h2_world.tmp / "pool_work"
+    assert C.main(["plan", "--registration", H2, "--leg", "pool", "--work-dir", str(work)]) == C.EXIT_REFUSED
+    assert "is not a leg of the registration h2_xcal" in capsys.readouterr().err and not (work / "shas.json").exists()
+    assert "leg 'pool' is not a leg" in str(C.plan_problem(dict(held.shas, leg="pool")))
+
+
+def test_h2s_rehearsal_plays_one_narrow_one_wide_b1_file_and_one_c0_file_on_any_of_its_legs(h2_world):  # noqa: F811
+    for leg, _n in H2_LEG_ROWS:
+        p = plan_in(h2_world, leg, rehearsal_pairs=2, registration=H2)
+        s = p.shas
+        assert s["row_ids"] == ["b100c_s5101", "b100w_s5103", "c0_s3501"] and len(p.cells) == 21
+        assert (s["registration"], s["pairs"], s["family"], s["request"], s["rehearsal"]) == (
+            "h2_xcal", 2, "h2xcal_rehearsal_h2h", f"h2xcal_rehearsal_{leg}", True)
+        assert C.family_rule(s) == SP.REHEARSAL_RULE and C.plan_problem(s) is None
+        argv = C.play_argv("PY", p.work, s, "cpu", p.ledger)
+        assert argv[argv.index("--label") + 1] == "h2xcal_rehearsal"
+    with pytest.raises(SP.SpecError, match="leg 'pool' is not a leg of the registration h2_xcal"):
+        C.plan("pool", rehearsal_pairs=2, registration=H2)
+
+
+def test_h2s_read_on_a_24_row_leg_is_24_by_7_under_its_own_schema(h2_world):  # noqa: F811
+    p = plan_in(h2_world, "heldout72_hpfix", registration=H2)
+    play(p.ledger, p.shas)
+    rec = C.read(p.work, p.ledger)
+    rep = json.loads((p.work / "report.json").read_text())
+    assert set(rep) == REPORT_KEYS | MATRIX_KEYS and rep["schema"] == "h2_xcal_leg_v1"
+    assert (rep["read"], rep["decides"], rep["inconclusive"], rep["games"]) == (True, "nothing", [], 168_000)
+    assert [len(line) for line in rep["matrix_pp"]] == [7] * 24 and rep["row_ids"] == h2_ids("heldout72_hpfix")
+    assert rep["matrix_pp"][23][6] == pytest.approx(score_pp(pc_of(167, 500)), abs=1e-9)
+    assert (rec["outcome"], rec["n_cells_read"], rec["registration"]) == ("READ", 168, "h2_xcal")
+    said = []
+    assert C._report(rec, said.append) == C.EXIT_OK
+    assert "over the 24 x 7 matrix" in said[1] and said[1].endswith("no class here: xcal_rule.py reads the three "
+                                                                   "panel legs")
+    assert C.void_cite(H2) == "designs/tools/refcal_tools.md: the conservative reading; PREREG §5 names no such row"
+    # a cell of a row that is on forum72 alone is outside this leg's plan: INCONCLUSIVE, no matrix
+    f_only = C.plan("forum72", registration=H2)[1]["rows"][0]
+    assert f_only not in p.shas["rows"]
+    q = plan_in(h2_world, "p72", registration=H2)
+    play(q.ledger.parent / "ledger_p", q.shas, extra=[(f_only, q.shas["cols"][0])])
+    rec = C.read(q.work, q.ledger.parent / "ledger_p")
+    assert rec["outcome"] == "INCONCLUSIVE" and "matrix_pp" not in rec
+
+
+def test_h2s_load_step_alone_loads_every_row_whatever_its_legs_and_a_drive_its_legs_files(h2_world, monkeypatch,  # noqa: F811
+                                                                                         capsys):
+    pin = h2_world.tmp / "pin"
+    run = Runner(h2_world.tmp / "ledger")
+    assert C.load_check_cli(pin, run=run, registration=H2) == C.EXIT_OK
+    files = sorted(e["path"] for e in (*h2_world.doc["calibrated"], *h2_world.doc["references"]))
+    assert len(files) == 56 and run.calls[2][0][-56:] == files and X73.LOAD_SNIPPET == run.calls[2][0][-57]
+    assert capsys.readouterr().out.splitlines()[0] == (
+        "LOAD-OK h2xcal: 56 file(s) load in the play tool at the pin 15136b61:")
+    # a registered file that is gone refuses the load step (exit 3) before the pin loads anything
+    gone = Path(h2_world.doc["calibrated"][0]["path"])
+    keep = gone.read_bytes()
+    gone.unlink()
+    with pytest.raises(C.CrossRefused) as exc:
+        C.load_check_cli(pin, run=Runner(h2_world.tmp / "ledger"), registration=H2)
+    assert exc.value.code == C.EXIT_REFUSED and "b50c_s5101" in str(exc.value) and "is GONE" in str(exc.value)
+    gone.write_bytes(keep)
+    d = driven_in(h2_world, monkeypatch)
+    run = Runner(d.ledger, rows={})
+    work = d.tmp / "work"
+    assert C.drive("p72", pin, work, "cuda", run=run, registration=H2, **d.kw) == C.EXIT_OK
+    shas = json.loads((work / "shas.json").read_text())
+    load, reg, played = run.calls[2][0], run.calls[3][0], run.calls[4][0]
+    assert load[load.index(X73.LOAD_SNIPPET) + 1:] == sorted(shas["row_files"] + shas["col_files"])
+    assert len(shas["row_files"]) == 24 and shas["row_ids"] == h2_ids("p72")
+    assert reg[reg.index("--id") + 1] == "h2xcal_p72_h2h" and reg[reg.index("--rule") + 1] == SP.family_rule("p72", H2)
+    assert played[played.index("--label") + 1] == "h2_xcal" and played[-2:] == ["--panel", "p72"]
+    rep = json.loads((work / "report.json").read_text())
+    assert (rep["schema"], rep["read"], len(rep["matrix_pp"]), rep["games"]) == ("h2_xcal_leg_v1", True, 24, 168_000)
+    log = (work / "run.log").read_text()
+    assert "h2xcal_p72 (decides nothing): 168 cells x 500 pairs on cuda" in log and "31 files load at the pin" in log
+    # the pool leg is refused by the driver before any pin load, registration or game
+    run = Runner(d.ledger, rows={})
+    assert C.drive("pool", pin, d.tmp / "pool", "cuda", run=run, registration=H2, **d.kw) == C.EXIT_REFUSED
+    assert len(run.calls) == 2 and not (d.tmp / "pool" / "shas.json").exists()

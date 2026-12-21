@@ -72,6 +72,37 @@ def g3_doc(rows: Sequence[str] = G3_ROWS) -> Dict[str, Any]:
             "calibrated": cal, "references": copy.deepcopy(REAL["references"])}
 
 
+#: H2 XCAL's rows: (family, seeds, the legs its rows are played on), in the manifest's order
+_F, _U = ["forum72"], ["forum72", "heldout72_hpfix", "p72"]
+H2_FAMILIES = (
+    ("b50c", (5101, 5102, 5110), _F), ("b50w", (5103, 5104, 5111), _F), ("b50br", (5105, 5106, 5112), _F),
+    ("b50wb", (5107, 5108, 5113), _F), ("b100c", (5101, 5102, 5110), _U), ("b100w", (5103, 5104, 5111), _U),
+    ("d1", tuple(range(3501, 3506)), _U), ("d3", tuple(range(3501, 3506)), _U),
+    ("n1p", tuple(range(3501, 3506)), _F), ("x60t", tuple(range(3501, 3509)), _F),
+    ("c0", tuple(range(3501, 3509)), _U))
+H2_ROWS = tuple(f"{fam}_s{seed}" for fam, seeds, _legs in H2_FAMILIES for seed in seeds)
+
+
+def h2_ids(leg: str) -> list:
+    """The ids of H2's rows played on ``leg``, in the manifest's order."""
+    return [f"{fam}_s{seed}" for fam, seeds, legs in H2_FAMILIES for seed in seeds if leg in legs]
+
+
+def h2_doc() -> Dict[str, Any]:
+    """A stand-in for H2 XCAL's manifest: its 49 rows, each with its own ``legs``, and G1's seven references."""
+    cal = [{"id": f"{fam}_s{seed}", "family": fam, "step": 300_000_000 + n, "seed": seed, "sha256": "0" * 64,
+            "path": f"/stand-in/{fam}_s{seed}/final_model.zip", "finals_json": None, "legs": list(legs)}
+           for n, (fam, seed, legs) in enumerate((f, s, g) for f, seeds, g in H2_FAMILIES for s in seeds)]
+    return {"schema": "h2_xcal_files_v1", "play_pin": SP.PLAY_PIN, "panels": list(SP.LEGS[:3]), "pairs": SP.PAIRS,
+            "calibrated": cal, "references": copy.deepcopy(REAL["references"])}
+
+
+@pytest.fixture()
+def h2_world(tmp_path, monkeypatch):
+    """H2 XCAL's registered shape on stand-in files: 49 rows (49 / 24 / 24 a leg) x 7 columns."""
+    return make_world(tmp_path, monkeypatch, registration="h2_xcal", doc=h2_doc())
+
+
 @pytest.fixture()
 def g3_world(tmp_path, monkeypatch):
     """G3 SIXES' registered shape on stand-in files: 6 rows x 7 columns."""
@@ -278,9 +309,9 @@ def test_the_four_legs_and_their_names():
 
 
 # ------------------------------------------------------------------------------------------ the registrations
-def test_the_two_registrations_and_an_unknown_one():
-    assert sorted(SP.REGISTRATIONS) == ["g1", "g3_sixes"] and SP.DEFAULT_REGISTRATION == "g1"
-    g1, g3 = SP.registration("g1"), SP.registration("g3_sixes")
+def test_the_three_registrations_and_an_unknown_one():
+    assert sorted(SP.REGISTRATIONS) == ["g1", "g3_sixes", "h2_xcal"] and SP.DEFAULT_REGISTRATION == "g1"
+    g1, g3, h2 = SP.registration("g1"), SP.registration("g3_sixes"), SP.registration("h2_xcal")
     assert SP.registration() is g1 and all(r.name == k for k, r in SP.REGISTRATIONS.items())
     assert dataclasses.asdict(g1) == {
         "name": "g1", "prereg": "designs/research_state/measurements/g1_refcal_2026-12-19/PREREG.md",
@@ -288,7 +319,7 @@ def test_the_two_registrations_and_an_unknown_one():
         "schema": "g1_refcal_files_v1", "n_rows": 47, "n_refs": 7, "families": ("c0", "swap", "b1"),
         "rehearsal_rows": ("b200_s5101", "c0_s3501", "s300_s7321"), "label": "g1_refcal",
         "rehearsal_label": "refcal_rehearsal", "prefix": "refcal", "report_schema": "g1_refcal_leg_v1",
-        "what": "REF-CAL", "rule_file": "refcal_rule.py", "section": "§5"}
+        "what": "REF-CAL", "rule_file": "refcal_rule.py", "section": "§5", "leg_rows": ()}
     assert (g1.prereg, g1.manifest, g1.schema, g1.label, g1.n_rows, g1.n_refs, g1.families, g1.rehearsal_rows,
             g1.rehearsal_family) == (SP.PREREG, SP.MANIFEST, SP.SCHEMA, SP.LABEL, SP.N_CALIBRATED, SP.N_REFERENCES,
                                      SP.FAMILIES, SP.REHEARSAL_ROWS, SP.REHEARSAL_FAMILY)
@@ -298,11 +329,28 @@ def test_the_two_registrations_and_an_unknown_one():
         "schema": "g3_sixes_files_v1", "n_rows": 6, "n_refs": 7, "families": ("ctl", "six"),
         "rehearsal_rows": ("ctl_s7381",), "label": "g3_sixes", "rehearsal_label": "g3sixes_rehearsal",
         "prefix": "g3sixes", "report_schema": "g3_sixes_leg_v1", "what": "G3 SIXES gate cross",
-        "rule_file": "g3_rule.py", "section": "§6"}
+        "rule_file": "g3_rule.py", "section": "§6", "leg_rows": ()}
     assert (g1.n_cells, g3.n_cells, g3.rehearsal_family) == (329, 42, "g3sixes_rehearsal_h2h")
     assert Path(g3.prereg).parent == Path(g3.manifest).parent
+    assert dataclasses.asdict(h2) == {
+        "name": "h2_xcal", "prereg": "designs/research_state/measurements/h2_xcal_2026-12-21/PREREG.md",
+        "manifest": "designs/research_state/measurements/h2_xcal_2026-12-21/files.json",
+        "schema": "h2_xcal_files_v1", "n_rows": 49, "n_refs": 7,
+        "families": ("b50c", "b50w", "b50br", "b50wb", "b100c", "b100w", "d1", "d3", "n1p", "x60t", "c0"),
+        "rehearsal_rows": ("b100c_s5101", "b100w_s5103", "c0_s3501"), "label": "h2_xcal",
+        "rehearsal_label": "h2xcal_rehearsal", "prefix": "h2xcal", "report_schema": "h2_xcal_leg_v1",
+        "what": "H2 XCAL", "rule_file": "xcal_rule.py", "section": "§5",
+        "leg_rows": (("forum72", 49), ("heldout72_hpfix", 24), ("p72", 24))}
+    assert Path(h2.prereg).parent == Path(h2.manifest).parent
+    # the legs a registration plays, and the rows of each: every row on the four legs, or H2's own
+    assert g1.legs == g3.legs == SP.LEGS and h2.legs == SP.LEGS[:3]
+    assert [g1.rows_on(leg) for leg in SP.LEGS] == [47] * 4 and [g3.rows_on(leg) for leg in SP.LEGS] == [6] * 4
+    assert [h2.rows_on(leg) for leg in h2.legs] == [49, 24, 24] and sum(n for _leg, n in h2.leg_rows) == 97
+    with pytest.raises(SP.SpecError, match="leg 'pool' is not a leg of the registration h2_xcal: it plays "
+                                           r"\['forum72', 'heldout72_hpfix', 'p72'\]"):
+        h2.rows_on("pool")
     for bad in ("g2", "G1", "", None):
-        with pytest.raises(SP.SpecError, match="is not one of \\['g1', 'g3_sixes'\\]"):
+        with pytest.raises(SP.SpecError, match="is not one of \\['g1', 'g3_sixes', 'h2_xcal'\\]"):
             SP.registration(bad)
     with pytest.raises(SP.SpecError, match="registration 'g2'"):
         SP.manifest("g2")
@@ -368,10 +416,105 @@ def test_g3s_legs_are_played_under_g3s_names_and_its_rule_names_nothing_of_g1s()
         assert rule.endswith("; ONE look; the class is g3_rule.py's over the three U legs") and "\n" not in rule
         assert not any(x in rule for x in ("47", "329", "refcal", "REF-CAL", "g1_", "§5"))
         assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
-    names = [n for reg in SP.REGISTRATIONS for leg in SP.LEGS for reh in (False, True)
+    names = [n for reg in SP.REGISTRATIONS for leg in SP.registration(reg).legs for reh in (False, True)
              for n in SP.leg_names(leg, reh, reg)]
-    assert len(set(names)) == 2 * (4 + 4 + 4 + 1)                    # no name of one registration is the other's
+    assert len(set(names)) == 2 * (4 + 4 + 4 + 1) + (3 + 3 + 3 + 1)  # no name of one registration is another's
     with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
         SP.cross_name("home72", "g3_sixes")
     with pytest.raises(SP.SpecError, match="registration 'g3'"):
         SP.family_rule("forum72", "g3")
+
+
+# ------------------------------------------------------------------- H2 XCAL: each row on its own contrast's panels
+H2 = "h2_xcal"
+
+
+def test_the_committed_h2_manifest_is_the_registered_shape_and_its_contrasts_fit_its_rows_legs():
+    """The committed manifest itself (no file is opened but it): 49 rows at 49 / 24 / 24 a leg, and every banked
+    contrast's files are rows played on every panel of that contrast."""
+    doc = SP.manifest(H2)
+    h2 = SP.registration(H2)
+    cal = {e["id"]: e for e in doc["calibrated"]}
+    assert list(cal) == list(H2_ROWS) and len(doc["references"]) == 7
+    assert doc["references"] == REAL["references"] and doc["references_from"] == SP.MANIFEST
+    assert doc["rows_by_leg"] == dict(h2.leg_rows)
+    for leg in h2.legs:
+        assert [e["id"] for e in SP.leg_entries(doc, leg, H2)] == h2_ids(leg)
+    assert [e["id"] for e in SP.rehearsal_entries(doc, H2)] == list(h2.rehearsal_rows)
+    assert sorted(doc["contrasts"]) == ["breadth_F", "d1_U", "d3_U", "n1p_F", "width_U", "x60t_F"]
+    used = set()
+    for name, con in doc["contrasts"].items():
+        assert con["panels"] == (_U if name.endswith("_U") else _F) and set(con["arms"]) == set(con["files"])
+        assert abs(sum(con["arms"].values())) < 1e-12                 # a contrast: the coefficients sum to zero
+        for arm, ids in con["files"].items():
+            assert ids and len(set(ids)) == len(ids)
+            for i in ids:
+                assert set(con["panels"]) <= set(cal[i]["legs"]), (name, i)
+            used.update(ids)
+    assert used == set(cal)                                           # no row is played for no contrast
+    assert doc["contrasts"]["x60t_F"]["files"]["off"] == [f"c0_s{s}" for s in range(3501, 3509)]
+    for name in ("d1_U", "d3_U", "n1p_F"):
+        assert doc["contrasts"][name]["files"]["off"] == [f"c0_s{s}" for s in range(3501, 3506)]
+    assert doc["contrasts"]["breadth_F"]["arms"] == {"Br": 0.5, "WB": 0.5, "C": -0.5, "W": -0.5}
+    assert doc["contrasts"]["width_U"]["arms"] == {"W": 1, "C": -1}
+
+
+def test_h2s_rows_are_planned_on_their_own_legs_and_the_pool_is_no_leg_of_it(h2_world):
+    doc = SP.manifest(H2)
+    assert doc == h2_world.doc and [e["id"] for e in doc["calibrated"]] == list(H2_ROWS)
+    counts = {leg: len(SP.leg_entries(doc, leg, H2)) for leg in SP.registration(H2).legs}
+    assert counts == {"forum72": 49, "heldout72_hpfix": 24, "p72": 24}
+    assert [e["id"] for e in SP.leg_entries(doc, "p72", H2)] == h2_ids("p72")
+    assert not any(e["family"] in ("b50c", "b50w", "b50br", "b50wb", "n1p", "x60t")
+                   for e in SP.leg_entries(doc, "heldout72_hpfix", H2))
+    assert [e["id"] for e in SP.rehearsal_entries(doc, H2)] == ["b100c_s5101", "b100w_s5103", "c0_s3501"]
+    for fn in (lambda: SP.leg_entries(doc, "pool", H2), lambda: SP.leg_names("pool", False, H2),
+               lambda: SP.leg_names("pool", True, H2), lambda: SP.cross_name("pool", H2),
+               lambda: SP.family_rule("pool", H2)):
+        with pytest.raises(SP.SpecError, match="leg 'pool' is not a leg of the registration h2_xcal"):
+            fn()
+    with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
+        SP.leg_entries(doc, "home72", H2)
+    # a registration without per-row legs plays every row on every leg
+    g1 = json.loads(repo_path(SP.MANIFEST).read_text())
+    assert all(SP.leg_entries(g1, leg) == g1["calibrated"] for leg in SP.LEGS)
+
+
+@pytest.mark.parametrize("edit, why", [
+    (lambda d: d["calibrated"][0].pop("legs"), "legs None is not a non-empty subset of"),
+    (lambda d: d["calibrated"][0].update(legs=[]), "legs [] is not a non-empty subset of"),
+    (lambda d: d["calibrated"][20].update(legs=["p72", "forum72"]), "legs ['p72', 'forum72'] is not a non-empty"),
+    (lambda d: d["calibrated"][20].update(legs=["forum72", "pool"]), "legs ['forum72', 'pool'] is not a non-empty"),
+    (lambda d: d["calibrated"][0].update(legs=list(_U)),
+     "the rows of each leg are {'forum72': 49, 'heldout72_hpfix': 25, 'p72': 25}, not the registered"),
+    (lambda d: d["calibrated"][-8].update(legs=list(_F)), "the rehearsal's rows ['c0_s3501'] are not played on every"),
+    (lambda d: d["calibrated"].pop(), "48 calibrated files and 7 references, not 49 and 7"),
+])
+def test_an_h2_manifest_whose_legs_are_not_the_registered_ones_is_refused(h2_world, edit, why):
+    SP.manifest(H2)
+    rewrite(h2_world, edit)
+    with pytest.raises(SP.SpecError) as exc:
+        SP.manifest(H2)
+    assert why in str(exc.value) and str(h2_world.path) in str(exc.value)
+
+
+def test_a_row_that_names_legs_is_refused_where_every_row_plays_every_leg(g3_world):
+    rewrite(g3_world, lambda d: d["calibrated"][2].update(legs=["forum72"]))
+    with pytest.raises(SP.SpecError, match=r"calibrated\[2\] \(ctl_s7383\): names legs, and the registration plays "
+                                           r"every row on every leg"):
+        SP.manifest("g3_sixes")
+
+
+def test_h2s_legs_are_played_under_h2s_names_and_its_rule_counts_the_legs_own_rows():
+    h2 = SP.registration(H2)
+    for leg, rows in h2.leg_rows:
+        assert SP.leg_names(leg, False, H2) == (f"h2xcal_{leg}_h2h", f"h2xcal_{leg}")
+        assert SP.leg_names(leg, True, H2) == ("h2xcal_rehearsal_h2h", f"h2xcal_rehearsal_{leg}")
+        assert SP.cross_name(leg, H2) == f"h2xcal_{leg}"
+        rule = SP.family_rule(leg, H2)
+        assert rule.startswith(f"{h2.prereg} §5: H2 XCAL leg {leg}: {rows} calibrated files x 7 fixed references, "
+                               f"{7 * rows} cells x 500 mirrored pairs, both sides draw from the registered panel "
+                               f"{leg}")
+        assert rule.endswith("; ONE look; the class is xcal_rule.py's over the three U legs") and "\n" not in rule
+        assert not any(x in rule for x in ("47", "329", "refcal", "REF-CAL", "g1_", "g3", "decides nothing"))
+    assert [7 * n for _leg, n in h2.leg_rows] == [343, 168, 168]

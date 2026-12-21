@@ -36560,3 +36560,74 @@ PST on 2026-12-20 to 00:01 on 2026-12-21 and is released. No CPU lane played a g
 Tag: **G3 SIXES · VERDICT · gate `NOT-SEPARATED`, D = +0.14 pp [−0.65, +0.94] (90 %; pairs −0.69 / +0.57 / +0.56; half-width 0.79 pp) on G1's cross on U, 126,000 games · label `NOT-AHEAD`: no Kakuna game; team breadth in fork form closes on the swap line · pool leg REPORTED −0.64 pp [−1.64, +0.36] · G1's proxy not tested out of sample · 17.90 GPU-h · adopts nothing**
 
 ---
+
+### 2026-12-21 · REGISTRATION · **H2 XCAL, the fixed-reference cross held to six banked Kakuna contrasts it was never fitted on: Z3's two (a team factor and a capacity factor in a from-scratch family) and the four team levers on P\* (D1, D3, N1-P, X60-T), two-sided at 99 % (full tier; blind to Z3: registered before Z3's second record exists and before any game of its own)**
+
+**What is registered** ([`measurements/h2_xcal_2026-12-21/PREREG.md`](measurements/h2_xcal_2026-12-21/PREREG.md)).
+Item H2 of the review of 2026-12-21. No lever: a meter on banked files. 49 files against G1's seven references at
+pin `15136b61`, G1's protocol, 500 mirrored pairs a cell: Z3's eighteen BOUNDARY-1 files (the twelve 50M files on
+`forum72`; the control and wide cells' six 100M files on the three U panels), the 23 finals of D1 and D3 (on U)
+and of N1-P and X60-T (on `forum72`), and C0's eight played fresh beside them. Each row is played only on the
+panels of its own banked Kakuna contrast: 49 rows on `forum72`, 24 on `heldout72_hpfix`, 24 on `p72`, 97 row-legs,
+679,000 games, no pool leg. Nothing is launched by the registration's commit and no game was played for it.
+
+**The rule** (`xcal_rule.py`, frozen). For each of six contrasts (`breadth_F`, `width_U`, `d1_U`, `d3_U`, `n1p_F`,
+`x60t_F`): d = the banked Kakuna contrast minus G1's slope `b_S` times the in-house contrast over the same files
+and panels. `XCAL-CONTRADICTED` iff the 99 % interval of any d excludes 0; `NOT-CONTRADICTED` iff all six are read
+and none does; `NOT-CONTRADICTED-PARTIAL` when a Z3 record is VOID by Z3's own conditions; `INCONCLUSIVE` on a leg
+that is not the registered read. The files are fixed on both meters. `b_S` and its 10,000 draws are regenerated
+from G1's committed record by G1's frozen rule and held to G1's committed verdict; the in-house side redraws each
+cell's pairs; Z3's Kakuna side resamples the teams we pilot (G1's scheme, not Z3's own interval with its seed
+term); the four levers' Kakuna side is a normal at their committed look-2 records' points (+2.10, +2.33, +0.55,
+−0.23 pp; registered 95 % intervals [−0.92, +5.11], [−0.69, +5.35], [−1.26, +2.36], [−1.95, +1.49]) with the
+records' files-fixed game noise (SE 1.54, 1.54, 0.91, 0.72 pp). **Each d also carries the proxy's file scatter**:
+on G1's own record the within-read residuals of the Kakuna rate on `b_S` × the in-house score have a variance of
+0.975 pp² over 59 file-reads against 0.617 pp² of game noise, an excess SD of 0.598 Kakuna pp a file, which the
+rule regenerates and holds to the registered value. For Z3's files the Kakuna side is Z3's own record: `decide`
+runs once, after Z3's own rule has read both records and after the three legs.
+
+**Reach** (`power.log`, 2,000 simulated worlds a row; Z3's two Kakuna SEs anticipated from the team term Z3's
+`power.log` measured on X75's cells). With no discrepancy anywhere at least one of the six fires 0.060 to 0.064
+of the time when the files scatter as registered (0.036 with no scatter; 0.10 to 0.11 at a true scatter of 0.9
+pp). A cross off by 3 Kakuna pp is caught 0.60 to 0.89 of the time on Z3's two, N1-P and X60-T and about one
+time in four on D1 or D3; by 4 pp, 0.89 or more and about one time in two; by 6 pp, 0.85 to 0.89 on D1 or D3. It
+cannot see 2 pp. Weak by construction for any single contrast.
+
+**What each class licenses.** `NOT-CONTRADICTED` with the out-of-family slope positive (the secondary label
+`slope_z3a`: the Kakuna rate on the in-house score across Z3a's twelve files, 90 % lower end above 0): the cross
+may be registered as the gate of a fork in a from-scratch family, and G3's closure stands on a meter that has
+answered to team levers. `NOT-CONTRADICTED` otherwise: G1's licence unchanged, no extension to another family.
+`XCAL-CONTRADICTED`: the cross gates nothing outside recipe and dose levers of the swap family, and G3's
+`NOT-AHEAD` is flagged as resting on a meter contradicted out of sample. A second secondary label reads each
+lever's in-house lead over C0 (Welch, 90 %): all four `WITHIN-1PP` under `NOT-CONTRADICTED` means the precision
+read PR-1′ is answered on the cross and not played; a `LEAD-RESOLVED-2PP` arm may have PR-1′ registered for it
+alone. No class is a goal claim, adopts anything, or changes a banked verdict, Z3's labels or G4's decision rule.
+
+**Executed for it, on the CPU, no game.** All 49 rows and the 7 references hash to the digests their committed
+records name. **All 56 files load in the play tool at `15136b61`** (the review's UNVERIFIED item 6): no file is
+dropped. `plan` of the three legs (343, 168 and 168 cells); `--leg pool` refused. The rule's selfcheck: G1's
+slope and file scatter regenerated from its committed record, the four banked contrasts as ledgered, the rule's
+Kakuna formula against X75's five committed contrasts and its Z3 reader on stand-ins built from that record
+(never a Z3 record), the whole `decide` path on synthetic legs. **One independent review before landing** (a
+reviewer agent under the same blinding) found no wrong number and two faults that are fixed in the registered
+rule: with game noise alone a cross exactly as good as G1 measured would have been called about one time in nine
+(hence the file-scatter term), and a team that no file of a Z3 read piloted would have crashed the one look
+(about 3 % over the two reads; the resample now takes the piloted teams, as `b1_kakuna`'s own does).
+
+**Built with it.** `python -m main.refcal.cross` takes `--registration h2_xcal`: a registration may now register
+the rows of each leg, each manifest row then names its own `legs`, and a leg it does not play is refused.
+
+**Price.** ≈ 4.7 GPU-h at G1's and G3's measured leg times (the review priced ≈ 5); hard stops 4.0 GPU-h for
+`forum72` and 2.5 each for the other two. No Kakuna game, no training step, no CPU lane.
+
+**Hazards recorded.** The rate with width-256 rows and three architectures in one engine is unmeasured. The
+rule's Z3 reader has never read a Z3 record (a schema mismatch is a refusal, not a number). C0's cells probably
+replay G1's games for the same files (the same seed blocks in a fresh root; reported, not relied on). The four
+levers' Kakuna reads are from earlier pins and engines and from two sets of C0 Kakuna games (D3 imported D1's,
+X60-T most of N1-P's), so they are four contrasts and not four independent tests; never pooled. The file scatter
+is an estimate on 54 degrees of freedom, measured on G1's files and not on these. Seven choices the card left
+open are fixed and listed in the PREREG's §13.
+
+Tag: **REGISTRATION · H2 XCAL · full tier, blind to Z3 · 49 banked files × G1's 7 references at pin `15136b61`, each row on its own contrast's panels, 97 row-legs, 679,000 games · six contrasts, d = Kakuna − `b_S` × in-house, files fixed, file scatter 0.598 pp a file · `XCAL-CONTRADICTED` iff a 99 % interval excludes 0 · all 56 files load at the pin, none dropped · ≈ 4.7 GPU-h · no game played, adopts nothing**
+
+---

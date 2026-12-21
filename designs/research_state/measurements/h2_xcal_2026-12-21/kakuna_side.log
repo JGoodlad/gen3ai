@@ -1,0 +1,8 @@
+b_S, regenerated from G1's committed record: +0.5453  90 % [+0.2934, +0.7243]  99 % [+0.1826, +0.8676]
+the proxy's file scatter, regenerated from the same record: 0.5981 Kakuna pp a file
+breadth_F: Z3 (z3a_b1_breadth_50m_2026-12-19), files {'Br': 3, 'WB': 3, 'C': 3, 'W': 3} on ['forum72']: NOT READ at this registration (the record is given to decide)
+width_U: Z3 (z3b_b1_width_100m_2026-12-19), files {'W': 3, 'C': 3} on ['forum72', 'heldout72_hpfix', 'p72']: NOT READ at this registration (the record is given to decide)
+d1_U: designs/research_state/measurements/x35_breakers_stage_2026-10-17/reads/d1_look2.json: +2.10 pp, registered 95 % [-0.92, +5.11] (SE 1.54); files-fixed SE 1.54, file scatter 0.38; files {'on': 5, 'off': 5} on ['forum72', 'heldout72_hpfix', 'p72']
+d3_U: designs/research_state/measurements/x35_breakers_stage_2026-10-17/reads/d3_look2.json: +2.33 pp, registered 95 % [-0.69, +5.35] (SE 1.54); files-fixed SE 1.54, file scatter 0.38; files {'on': 5, 'off': 5} on ['forum72', 'heldout72_hpfix', 'p72']
+n1p_F: designs/research_state/measurements/x35_breakers_stage_2026-10-17/reads/n1p_look2.json: +0.55 pp, registered 95 % [-1.26, +2.36] (SE 0.92); files-fixed SE 0.91, file scatter 0.38; files {'on': 5, 'off': 5} on ['forum72']
+x60t_F: designs/research_state/measurements/x35_breakers_stage_2026-10-17/reads/x60t_look2.json: -0.23 pp, registered 95 % [-1.95, +1.49] (SE 0.88); files-fixed SE 0.72, file scatter 0.30; files {'on': 8, 'off': 8} on ['forum72']
