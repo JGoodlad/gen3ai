@@ -1,0 +1,1 @@
+--restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7381 --run-name rb_h1_oppt_s7381 --self-play-temp 0.5

@@ -1,0 +1,226 @@
+{
+ "sentinel games (pool snapshots) | rb_x74_swapdose_s7371": {
+  "unweighted": {
+   "n": 14694,
+   "forced_share": 0.016673472165509733,
+   "argmax_T1": 0.8509869915909771,
+   "argmax_T05": 0.9215697756965673,
+   "argmax_T1_unforced": 0.8484602985976756,
+   "argmax_T05_unforced": 0.9202398978535093,
+   "H_T1": 0.38061476737082084,
+   "H_T05": 0.19511514433438826,
+   "share_pmax_ge_095": 0.5130665577786852,
+   "share_pmax_lt_060": 0.15353205389955082,
+   "trainee_played_argmax": 1.0
+  },
+  "outcome-weighted": {
+   "n": 14694,
+   "forced_share": 0.014822706324113531,
+   "argmax_T1": 0.8510468827894173,
+   "argmax_T05": 0.921146262641111,
+   "argmax_T1_unforced": 0.8488057751972644,
+   "argmax_T05_unforced": 0.9199598510186218,
+   "H_T1": 0.3803440510080527,
+   "H_T05": 0.19548505110170306,
+   "share_pmax_ge_095": 0.515009007575045,
+   "share_pmax_lt_060": 0.15425864160462652,
+   "trainee_played_argmax": 0.9999999999999999
+  }
+ },
+ "sentinel games (pool snapshots) | rb_x74_swapdose_s7372": {
+  "unweighted": {
+   "n": 15161,
+   "forced_share": 0.02757074071631159,
+   "argmax_T1": 0.8649528014886647,
+   "argmax_T05": 0.9294969422738775,
+   "argmax_T1_unforced": 0.8611238841056531,
+   "argmax_T05_unforced": 0.9274980086694875,
+   "H_T1": 0.3449269039830415,
+   "H_T05": 0.173683585679326,
+   "share_pmax_ge_095": 0.5431699755952772,
+   "share_pmax_lt_060": 0.1340940571202427,
+   "trainee_played_argmax": 1.0
+  },
+  "outcome-weighted": {
+   "n": 15161,
+   "forced_share": 0.02363211532167838,
+   "argmax_T1": 0.8641620714020506,
+   "argmax_T05": 0.9292444691338558,
+   "argmax_T1_unforced": 0.8608742352861153,
+   "argmax_T05_unforced": 0.9275318945077187,
+   "H_T1": 0.34825091166168665,
+   "H_T05": 0.17461979983505477,
+   "share_pmax_ge_095": 0.539600259241934,
+   "share_pmax_lt_060": 0.13522382449766024,
+   "trainee_played_argmax": 1.0
+  }
+ },
+ "sentinel games (pool snapshots) | rb_x74_swapdose_s7373": {
+  "unweighted": {
+   "n": 14882,
+   "forced_share": 0.015656497782556116,
+   "argmax_T1": 0.8563698172811405,
+   "argmax_T05": 0.9244272586502901,
+   "argmax_T1_unforced": 0.8540853041694265,
+   "argmax_T05_unforced": 0.9232252347077352,
+   "H_T1": 0.3655516646047201,
+   "H_T05": 0.1881191951407601,
+   "share_pmax_ge_095": 0.5270796935895714,
+   "share_pmax_lt_060": 0.1449401962101868,
+   "trainee_played_argmax": 1.0000000000000004
+  },
+  "outcome-weighted": {
+   "n": 14882,
+   "forced_share": 0.013652962328746344,
+   "argmax_T1": 0.8574248956242814,
+   "argmax_T05": 0.9258285989577111,
+   "argmax_T1_unforced": 0.8554513787435954,
+   "argmax_T05_unforced": 0.924801922437557,
+   "H_T1": 0.36510630453929,
+   "H_T05": 0.18559559582102114,
+   "share_pmax_ge_095": 0.5275425760045244,
+   "share_pmax_lt_060": 0.14221168280952481,
+   "trainee_played_argmax": 1.0
+  }
+ },
+ "sentinel games (pool snapshots) | pooled": {
+  "unweighted": {
+   "n": 44737,
+   "forced_share": 0.02002816460647786,
+   "argmax_T1": 0.8575105147547979,
+   "argmax_T05": 0.9252067838507998,
+   "argmax_T1_unforced": 0.8545983873220364,
+   "argmax_T05_unforced": 0.9236781982421303,
+   "H_T1": 0.36350962415184696,
+   "H_T05": 0.18552492646843896,
+   "share_pmax_ge_095": 0.5279299014238772,
+   "share_pmax_lt_060": 0.1440865502827637,
+   "trainee_played_argmax": 1.0
+  },
+  "outcome-weighted": {
+   "n": 44737,
+   "forced_share": 0.017438886623307087,
+   "argmax_T1": 0.8576101292340695,
+   "argmax_T05": 0.9254433998206613,
+   "argmax_T1_unforced": 0.8550829370026766,
+   "argmax_T05_unforced": 0.9241201395370556,
+   "H_T1": 0.36440504302712917,
+   "H_T05": 0.185128047190449,
+   "share_pmax_ge_095": 0.5275040855253254,
+   "share_pmax_lt_060": 0.14381607508392902,
+   "trainee_played_argmax": 1.0
+  }
+ },
+ "all eval opponents | rb_x74_swapdose_s7371": {
+  "unweighted": {
+   "n": 24291,
+   "forced_share": 0.018154872174879585,
+   "argmax_T1": 0.8392187253395019,
+   "argmax_T05": 0.9144285086609847,
+   "argmax_T1_unforced": 0.8362457885627608,
+   "argmax_T05_unforced": 0.9128462433494332,
+   "H_T1": 0.4088341699244531,
+   "H_T05": 0.21229861027346733,
+   "share_pmax_ge_095": 0.4828948993454366,
+   "share_pmax_lt_060": 0.1689926310156025,
+   "trainee_played_argmax": 1.0
+  },
+  "outcome-weighted": {
+   "n": 24291,
+   "forced_share": 0.009319975166610634,
+   "argmax_T1": 0.8331665743781022,
+   "argmax_T05": 0.9110019226716566,
+   "argmax_T1_unforced": 0.8315970631890398,
+   "argmax_T05_unforced": 0.9101646595293865,
+   "H_T1": 0.42546146279287916,
+   "H_T05": 0.220896251730561,
+   "share_pmax_ge_095": 0.46852064346702205,
+   "share_pmax_lt_060": 0.17822916291272262,
+   "trainee_played_argmax": 0.9999999999999998
+  }
+ },
+ "all eval opponents | rb_x74_swapdose_s7372": {
+  "unweighted": {
+   "n": 24553,
+   "forced_share": 0.02301144462998412,
+   "argmax_T1": 0.8512493811970935,
+   "argmax_T05": 0.921223290145968,
+   "argmax_T1_unforced": 0.8477457919181357,
+   "argmax_T05_unforced": 0.9193678273700996,
+   "H_T1": 0.3781938690917759,
+   "H_T05": 0.19362713928987574,
+   "share_pmax_ge_095": 0.5085325622123571,
+   "share_pmax_lt_060": 0.1516311652343909,
+   "trainee_played_argmax": 1.0
+  },
+  "outcome-weighted": {
+   "n": 24553,
+   "forced_share": 0.013614136581891461,
+   "argmax_T1": 0.8431854833917062,
+   "argmax_T05": 0.9162287168657266,
+   "argmax_T1_unforced": 0.841021123249996,
+   "argmax_T05_unforced": 0.9150725023126529,
+   "H_T1": 0.3993939155594487,
+   "H_T05": 0.205420263759864,
+   "share_pmax_ge_095": 0.4884051069125396,
+   "share_pmax_lt_060": 0.16423994533324848,
+   "trainee_played_argmax": 0.9999999999999998
+  }
+ },
+ "all eval opponents | rb_x74_swapdose_s7373": {
+  "unweighted": {
+   "n": 23475,
+   "forced_share": 0.016357827476038343,
+   "argmax_T1": 0.8478442264003361,
+   "argmax_T05": 0.9195938086010518,
+   "argmax_T1_unforced": 0.8453138978280665,
+   "argmax_T05_unforced": 0.918256665233627,
+   "H_T1": 0.3869646063817954,
+   "H_T05": 0.19953921311363093,
+   "share_pmax_ge_095": 0.5032587859424921,
+   "share_pmax_lt_060": 0.15518636847710332,
+   "trainee_played_argmax": 1.0
+  },
+  "outcome-weighted": {
+   "n": 23475,
+   "forced_share": 0.008787847137506433,
+   "argmax_T1": 0.8428206991908668,
+   "argmax_T05": 0.9172373117410798,
+   "argmax_T1_unforced": 0.8414271855372039,
+   "argmax_T05_unforced": 0.9165035577702392,
+   "H_T1": 0.40175005676687214,
+   "H_T05": 0.2059695488940621,
+   "share_pmax_ge_095": 0.48946755200406444,
+   "share_pmax_lt_060": 0.1608473974934136,
+   "trainee_played_argmax": 0.9999999999999998
+  }
+ },
+ "all eval opponents | pooled": {
+  "unweighted": {
+   "n": 72319,
+   "forced_share": 0.019220398512147567,
+   "argmax_T1": 0.8461031171407509,
+   "argmax_T05": 0.9184120770993462,
+   "argmax_T1_unforced": 0.8430871904087462,
+   "argmax_T05_unforced": 0.9168131935280014,
+   "H_T1": 0.3913325547125639,
+   "H_T05": 0.20181772039131624,
+   "share_pmax_ge_095": 0.4982093225846596,
+   "share_pmax_lt_060": 0.1586166844121185,
+   "trainee_played_argmax": 0.9999999999999998
+  },
+  "outcome-weighted": {
+   "n": 72319,
+   "forced_share": 0.01060861422290779,
+   "argmax_T1": 0.8397066610440709,
+   "argmax_T05": 0.9148026476046477,
+   "argmax_T1_unforced": 0.8379879375743393,
+   "argmax_T05_unforced": 0.9138891306108995,
+   "H_T1": 0.4089015430397246,
+   "H_T05": 0.21078932243880355,
+   "share_pmax_ge_095": 0.4820800567746572,
+   "share_pmax_lt_060": 0.16783196341194254,
+   "trainee_played_argmax": 1.0
+  }
+ }
+}

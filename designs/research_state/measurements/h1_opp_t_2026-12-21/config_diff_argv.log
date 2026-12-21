@@ -1,0 +1,12 @@
+  run_name: control 'rb_x76_swapdose_s7381' -> H1 'rb_h1_oppt_s7381'
+  self_play_temp: control '1.0' -> H1 '0.5'
+CONFIG-DIFF OK: 190 keys compared; the only differences are run_name and the lever (self_play_temp 1.0 -> 0.5)
+exit 0
+  run_name: control 'rb_x76_swapdose_s7382' -> H1 'rb_h1_oppt_s7382'
+  self_play_temp: control '1.0' -> H1 '0.5'
+CONFIG-DIFF OK: 190 keys compared; the only differences are run_name and the lever (self_play_temp 1.0 -> 0.5)
+exit 0
+  run_name: control 'rb_x76_swapdose_s7383' -> H1 'rb_h1_oppt_s7383'
+  self_play_temp: control '1.0' -> H1 '0.5'
+CONFIG-DIFF OK: 190 keys compared; the only differences are run_name and the lever (self_play_temp 1.0 -> 0.5)
+exit 0

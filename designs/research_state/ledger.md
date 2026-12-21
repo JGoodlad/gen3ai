@@ -36631,3 +36631,55 @@ open are fixed and listed in the PREREG's §13.
 Tag: **REGISTRATION · H2 XCAL · full tier, blind to Z3 · 49 banked files × G1's 7 references at pin `15136b61`, each row on its own contrast's panels, 97 row-legs, 679,000 games · six contrasts, d = Kakuna − `b_S` × in-house, files fixed, file scatter 0.598 pp a file · `XCAL-CONTRADICTED` iff a 99 % interval excludes 0 · all 56 files load at the pin, none dropped · ≈ 4.7 GPU-h · no game played, adopts nothing**
 
 ---
+
+### 2026-12-21 · REGISTRATION · **H1 OPP-T, the nominated finals + 20M with the self-play pool opponents sampling at temperature 0.5 (X23's opponent half, never run), gated by G1's fixed-reference cross before its Kakuna read (full tier; blind: before any training step and any game)**
+
+**What is registered** ([`measurements/h1_opp_t_2026-12-21/PREREG.md`](measurements/h1_opp_t_2026-12-21/PREREG.md)).
+Item H1 of the review of 2026-12-21, on the orchestrator's GO. Three forks of X74's round-4 finals
+(`rb_h1_oppt_s7381` / `s7382` / `s7383`, 460M → 480,000,170 steps) with one flag typed, `--self-play-temp 0.5`, at
+the swap's own pin `9e97cad5`: in training, a pool snapshot's move is sampled from its policy with the
+probabilities squared and renormalised, so it plays closer to its best move. Everything else is X76 round 1's
+argv, so the control is X76's three banked round-1 finals (the same parents, seeds, target, pin and precision
+with the opponents at 1.0), paired by parent and not trained here. No side pin. G3 SIXES is the template.
+
+**The premise, measured before registering** (`premise_k1.py`, on the orchestrator's instruction; the review's
+K1). On 44,737 banked decisions of the three parents (their own logits in their last three in-loop evaluation
+cycles, games against pool sentinels; no game played, no model loaded) the policy plays its own best move 85.8 %
+of the time sampled at 1.0 and 92.5 % at 0.5 (85.1 / 86.5 / 85.6 % → 92.2 / 93.0 / 92.4 % by lineage): off-best
+moves fall from 14.2 % to 7.5 %, the mean entropy from 0.364 to 0.186 nats. The parents' training logs record a
+rollout entropy of 0.36 to 0.37 nats, so the states are representative in sharpness, and a self-play fraction of
+0.9. The lever is not inert on this line, and it is far smaller than when it was proposed (37 % off-best on a
+diffuse policy, 2026-09-29). DESCRIPTIVE; limits in the PREREG's §4.5.
+
+**One lever, traced at the pin.** The flag sets the temperature of the collector's pool routes. Its other
+consumers are off on this line: the in-loop sentinels play greedy (`eval_sentinel_greedy` true, inherited), SPRT
+promotion is off, the counterfactual fork arm is off, there is no stable opponent. The review's second effect
+(sampled sentinels, promotion shifting with them) does not apply. At the pin the matchup record's opponent
+temperature is built from another flag, so a fork's matchup hash equals the control's and the record of the
+lever is the run's recorded arguments.
+
+**Guards built and rehearsed before the launch.** (1) The config guard (`config_diff.py`): a fork's recorded
+`cli_args` may differ from the control's in `run_name`, `run_dir` and `self_play_temp` (1.0 → 0.5) and nothing
+else; the expected set is written from the trainer's 210-key record, G3's Amendment T2 lesson. Rehearsed on X76
+round 1's three records (the control against itself FAILs, a stand-in fork reads OK) and on G3's three real fork
+records (exactly G3's own seven keys differ, no other). (2) The effective-lever guard (`lever_guard.py`): the
+fork's record shows the opponents at 0.5 and the control's at 1.0; the pin's own code, run on the recorded
+arguments, builds every pool route at that temperature and draws at it; every start of the training process was
+handed the flag (the driver records each child's argv). A fork whose record does not show it is VOID.
+
+**The meters** (G3's, the lever arm renamed; `h1_rule.py`). Meter 1, the GATE: G1's cross on U, six rows × seven
+references × three panels × 500 pairs at pin `15136b61`, the control played fresh; D = the mean paired lead, 90 %
+on the floored variance (half-width 0.79 pp): `AHEAD` / `NOT-SEPARATED` / `BEHIND`. Reach: a true in-house lead of
++1.5 pp reads `AHEAD` 87 to 100 times in 100, +0.5 pp (the review's GUESS) about one time in five. Meter 2, only
+on `AHEAD`: Kakuna on U and home72, 19,200 games, candidate at r = 1. REPORTED: the pool leg; each fork's 470M
+node against the control's.
+
+**What each class licenses.** `NOT-AHEAD`: sharpness closes in fork form on the swap line from both sides (the
+regulariser by the swap's own plateau, the data by this read); never "opponent temperature does nothing".
+`AHEAD`: the Kakuna read is played, a second round may be registered before it is seen, and an exploitability
+probe is a veto before any nomination. Nothing is adopted on any label.
+
+**Cost.** About 15.8 GPU-h of training (hard stop 19.0), 1.2 of gate cross, 0.4 of pool leg. The read's tools (the
+cross's registration entry, the manifest, the Kakuna spec) land as the planned Amendment 0 before any game; the
+finals are fixed by sha256 in the planned Amendment 1. No game was played and nothing was trained for this
+entry.

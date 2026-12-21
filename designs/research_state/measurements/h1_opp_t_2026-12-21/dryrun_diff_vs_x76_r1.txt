@@ -1,0 +1,152 @@
+# diff of the launcher's dry run and of checkargs: X76 round 1 (<, banked in x76_swap_dose_2026-12-12/) against H1 (>), per lineage.
+# Only the parser-timing bracket is normalised. Every line that differs is below: the run dir, the checkout the dry run
+# ran from, the disk guard's figures of the day, the count of restored knobs (41 -> 40) and, in that list, the one
+# knob the control restored from its parent's record and H1 types: self_play_temp=1.0 is absent from H1's restored
+# list because the argv carries --self-play-temp 0.5. checkargs differs in its flag counts and in the same one token
+# of its restored run-flags line. No pin, role, step,
+# seed, model or recipe-surface line differs. config_diff.py compares the resolved config key by key.
+
+=== dryrun, lineage 1 (s7381)
+4,6c4,6
+<   recipe      : 41 untyped recipe knob(s) / run flag(s) restored from the PARENT's record and passed to the child TYPED:
+<                 n_envs=256  rollout_target_samples=98304  trainee_slots=1  t2_lanes=0  grad_accum_steps=32  n_epochs=10  min_lr=1e-05  weight_decay=1e-05  clip_range=0.15  clip_range_vf=None  ent_coef=0.0  self_play=True  overlap_collect=False  behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  self_play_temp=1.0  pfsp_scale=0.0  team_block_episodes=1
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7381   [would be created]
+---
+>   recipe      : 40 untyped recipe knob(s) / run flag(s) restored from the PARENT's record and passed to the child TYPED:
+>                 n_envs=256  rollout_target_samples=98304  trainee_slots=1  t2_lanes=0  grad_accum_steps=32  n_epochs=10  min_lr=1e-05  weight_decay=1e-05  clip_range=0.15  clip_range_vf=None  ent_coef=0.0  self_play=True  overlap_collect=False  behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  pfsp_scale=0.0  team_block_episodes=1
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7381   [would be created]
+55c55
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   disk space  : ✓ 176.47 GiB free on /home/goodlad/dev/gen3ai/models vs 21.13 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c62
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache      8.13 GiB   = cap 20.00 GiB - 11.87 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c65,66
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 13.71 GiB
+>           + margin 25%              3.43 GiB
+68,69c68,69
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               21.13 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-wt-h1-opp-t/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+
+=== dryrun, lineage 1: the restored-knob list, token by token
+33d32
+< self_play_temp=1.0
+
+=== checkargs, lineage 1 (s7381)
+1c1
+< checked 8 flags from --argv
+---
+> checked 9 flags from --argv
+4c4
+<   accepted by the PINNED parser  : 6
+---
+>   accepted by the PINNED parser  : 7
+26c26
+<     ♻️  run flags (K9(b), cadence, retention, self-play schedule) restored from the PARENT run's record: behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  self_play_temp=1.0  pfsp_scale=0.0  pool_spread=False  team_block_episodes=1
+---
+>     ♻️  run flags (K9(b), cadence, retention, self-play schedule) restored from the PARENT run's record: behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  pfsp_scale=0.0  pool_spread=False  team_block_episodes=1
+
+=== dryrun, lineage 2 (s7382)
+4,6c4,6
+<   recipe      : 41 untyped recipe knob(s) / run flag(s) restored from the PARENT's record and passed to the child TYPED:
+<                 n_envs=256  rollout_target_samples=98304  trainee_slots=1  t2_lanes=0  grad_accum_steps=32  n_epochs=10  min_lr=1e-05  weight_decay=1e-05  clip_range=0.15  clip_range_vf=None  ent_coef=0.0  self_play=True  overlap_collect=False  behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  self_play_temp=1.0  pfsp_scale=0.0  team_block_episodes=1
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382   [would be created]
+---
+>   recipe      : 40 untyped recipe knob(s) / run flag(s) restored from the PARENT's record and passed to the child TYPED:
+>                 n_envs=256  rollout_target_samples=98304  trainee_slots=1  t2_lanes=0  grad_accum_steps=32  n_epochs=10  min_lr=1e-05  weight_decay=1e-05  clip_range=0.15  clip_range_vf=None  ent_coef=0.0  self_play=True  overlap_collect=False  behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  pfsp_scale=0.0  team_block_episodes=1
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7382   [would be created]
+55c55
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   disk space  : ✓ 176.47 GiB free on /home/goodlad/dev/gen3ai/models vs 21.13 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c62
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache      8.13 GiB   = cap 20.00 GiB - 11.87 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c65,66
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 13.71 GiB
+>           + margin 25%              3.43 GiB
+68,69c68,69
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               21.13 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-wt-h1-opp-t/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+
+=== dryrun, lineage 2: the restored-knob list, token by token
+33d32
+< self_play_temp=1.0
+
+=== checkargs, lineage 2 (s7382)
+1c1
+< checked 8 flags from --argv
+---
+> checked 9 flags from --argv
+4c4
+<   accepted by the PINNED parser  : 6
+---
+>   accepted by the PINNED parser  : 7
+26c26
+<     ♻️  run flags (K9(b), cadence, retention, self-play schedule) restored from the PARENT run's record: behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  self_play_temp=1.0  pfsp_scale=0.0  pool_spread=False  team_block_episodes=1
+---
+>     ♻️  run flags (K9(b), cadence, retention, self-play schedule) restored from the PARENT run's record: behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  pfsp_scale=0.0  pool_spread=False  team_block_episodes=1
+
+=== dryrun, lineage 3 (s7383)
+4,6c4,6
+<   recipe      : 41 untyped recipe knob(s) / run flag(s) restored from the PARENT's record and passed to the child TYPED:
+<                 n_envs=256  rollout_target_samples=98304  trainee_slots=1  t2_lanes=0  grad_accum_steps=32  n_epochs=10  min_lr=1e-05  weight_decay=1e-05  clip_range=0.15  clip_range_vf=None  ent_coef=0.0  self_play=True  overlap_collect=False  behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  self_play_temp=1.0  pfsp_scale=0.0  team_block_episodes=1
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7383   [would be created]
+---
+>   recipe      : 40 untyped recipe knob(s) / run flag(s) restored from the PARENT's record and passed to the child TYPED:
+>                 n_envs=256  rollout_target_samples=98304  trainee_slots=1  t2_lanes=0  grad_accum_steps=32  n_epochs=10  min_lr=1e-05  weight_decay=1e-05  clip_range=0.15  clip_range_vf=None  ent_coef=0.0  self_play=True  overlap_collect=False  behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  pfsp_scale=0.0  team_block_episodes=1
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383   [would be created]
+55c55
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   disk space  : ✓ 176.47 GiB free on /home/goodlad/dev/gen3ai/models vs 21.13 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c62
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache      8.13 GiB   = cap 20.00 GiB - 11.87 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c65,66
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 13.71 GiB
+>           + margin 25%              3.43 GiB
+68,69c68,69
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               21.13 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-wt-h1-opp-t/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+
+=== dryrun, lineage 3: the restored-knob list, token by token
+33d32
+< self_play_temp=1.0
+
+=== checkargs, lineage 3 (s7383)
+1c1
+< checked 8 flags from --argv
+---
+> checked 9 flags from --argv
+4c4
+<   accepted by the PINNED parser  : 6
+---
+>   accepted by the PINNED parser  : 7
+26c26
+<     ♻️  run flags (K9(b), cadence, retention, self-play schedule) restored from the PARENT run's record: behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  self_play_temp=1.0  pfsp_scale=0.0  pool_spread=False  team_block_episodes=1
+---
+>     ♻️  run flags (K9(b), cadence, retention, self-play schedule) restored from the PARENT run's record: behaviour_check='warn'  rust_env_refusal_budget=64  rust_env_respawn_budget=2  checkpoint_every_steps=1000000  eval_shard_games=25  n_sentinels=5  snapshot_ladder_games=100  keep_eval_snapshots=10  keep_eval_trace_steps=0  keep_stalls=50  keep_crashes=10  forensic_win_quota=5  forensic_loss_quota=10  forensic_draw_quota=5  value_sidecar='auto'  value_sidecar_fraction=0.015625  value_sidecar_seed=0  team_wr_tracking=True  adaptive_batch='off'  adaptive_batch_target=1.0  adaptive_batch_band=2.0  adaptive_batch_min_accum=1  adaptive_batch_max_accum=32  adaptive_batch_every=4  opp_belief_moves_weight=1.0  pfsp_scale=0.0  pool_spread=False  team_block_episodes=1
+

@@ -1,0 +1,37 @@
+lineage s7381: the control's record holds 210 cli_args keys, self_play_temp 1.0, matchup hash fb823b7177 (the pin's own: fb823b7177)
+  PASS  A config guard, control against itself: FAIL  [CONFIG-DIFF FAIL: the differing keys are [], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  A lever guard, control against itself: FAIL  [the fork: cli_args.self_play_temp is 1.0, not 0.5; the fork: original_command types --self-play-temp as [], not ['0.5']; the fork: the pin's pool rout]
+  PASS  B config guard, stand-in fork: OK  [CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir and the lever (self_play_temp 1.0 -> 0.5); _explicit_flags holds the flag on both sides and both recorded matchup hashes are the pin's own]
+  PASS  B lever guard, stand-in fork: OK
+  PASS  C config guard, the flag typed but 1.0 recorded: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['run_dir', 'run_name'], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  C lever guard, the flag typed but 1.0 recorded: FAIL  [the fork: cli_args.self_play_temp is 1.0, not 0.5; the fork: the pin's pool routes are at [1.0] (stochastic True), not all stochastic at 0.5; the fork]
+  PASS  D config guard, one more differing key: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['ent_coef', 'run_dir', 'run_name', 'self_play_temp'], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  E config guard, G3's real fork record: FAIL
+  PASS  E its differing keys are exactly G3's own (Amendment T2's list): ['_explicit_flags', '_matchup_spec', '_matchup_spec_hash', 'run_dir', 'run_name', 'team_mix', 'team_mix_sides']  [210 keys in G3's record]
+  PASS  F lever guard `starts`, G3's real launcher log: FAIL
+  PASS  F its only problem is the restored self_play_temp=: ['a restored-knob line lists self_play_temp=']  [1 child start(s)]
+lineage s7382: the control's record holds 210 cli_args keys, self_play_temp 1.0, matchup hash fb823b7177 (the pin's own: fb823b7177)
+  PASS  A config guard, control against itself: FAIL  [CONFIG-DIFF FAIL: the differing keys are [], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  A lever guard, control against itself: FAIL  [the fork: cli_args.self_play_temp is 1.0, not 0.5; the fork: original_command types --self-play-temp as [], not ['0.5']; the fork: the pin's pool rout]
+  PASS  B config guard, stand-in fork: OK  [CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir and the lever (self_play_temp 1.0 -> 0.5); _explicit_flags holds the flag on both sides and both recorded matchup hashes are the pin's own]
+  PASS  B lever guard, stand-in fork: OK
+  PASS  C config guard, the flag typed but 1.0 recorded: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['run_dir', 'run_name'], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  C lever guard, the flag typed but 1.0 recorded: FAIL  [the fork: cli_args.self_play_temp is 1.0, not 0.5; the fork: the pin's pool routes are at [1.0] (stochastic True), not all stochastic at 0.5; the fork]
+  PASS  D config guard, one more differing key: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['ent_coef', 'run_dir', 'run_name', 'self_play_temp'], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  E config guard, G3's real fork record: FAIL
+  PASS  E its differing keys are exactly G3's own (Amendment T2's list): ['_explicit_flags', '_matchup_spec', '_matchup_spec_hash', 'run_dir', 'run_name', 'team_mix', 'team_mix_sides']  [210 keys in G3's record]
+  PASS  F lever guard `starts`, G3's real launcher log: FAIL
+  PASS  F its only problem is the restored self_play_temp=: ['a restored-knob line lists self_play_temp=']  [1 child start(s)]
+lineage s7383: the control's record holds 210 cli_args keys, self_play_temp 1.0, matchup hash fb823b7177 (the pin's own: fb823b7177)
+  PASS  A config guard, control against itself: FAIL  [CONFIG-DIFF FAIL: the differing keys are [], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  A lever guard, control against itself: FAIL  [the fork: cli_args.self_play_temp is 1.0, not 0.5; the fork: original_command types --self-play-temp as [], not ['0.5']; the fork: the pin's pool rout]
+  PASS  B config guard, stand-in fork: OK  [CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir and the lever (self_play_temp 1.0 -> 0.5); _explicit_flags holds the flag on both sides and both recorded matchup hashes are the pin's own]
+  PASS  B lever guard, stand-in fork: OK
+  PASS  C config guard, the flag typed but 1.0 recorded: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['run_dir', 'run_name'], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  C lever guard, the flag typed but 1.0 recorded: FAIL  [the fork: cli_args.self_play_temp is 1.0, not 0.5; the fork: the pin's pool routes are at [1.0] (stochastic True), not all stochastic at 0.5; the fork]
+  PASS  D config guard, one more differing key: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['ent_coef', 'run_dir', 'run_name', 'self_play_temp'], not exactly ['run_dir', 'run_name', 'self_play_temp']]
+  PASS  E config guard, G3's real fork record: FAIL
+  PASS  E its differing keys are exactly G3's own (Amendment T2's list): ['_explicit_flags', '_matchup_spec', '_matchup_spec_hash', 'run_dir', 'run_name', 'team_mix', 'team_mix_sides']  [210 keys in G3's record]
+  PASS  F lever guard `starts`, G3's real launcher log: FAIL
+  PASS  F its only problem is the restored self_play_temp=: ['a restored-knob line lists self_play_temp=']  [1 child start(s)]
+GUARD REHEARSAL PASS

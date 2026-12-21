@@ -1,0 +1,24 @@
+sentinel games (pool snapshots) | rb_x74_swapdose_s7371 | cycles step_456000140..step_460000234
+  unweighted        n= 14694 forced=0.017 | own-argmax T=1 0.8510 -> T=0.5 0.9216 | unforced 0.8485 -> 0.9202 | H 0.381 -> 0.195 nats | p_max>=0.95: 0.513  p_max<0.60: 0.154 | eval trainee played argmax 1.000
+  outcome-weighted  n= 14694 forced=0.015 | own-argmax T=1 0.8510 -> T=0.5 0.9211 | unforced 0.8488 -> 0.9200 | H 0.380 -> 0.195 nats | p_max>=0.95: 0.515  p_max<0.60: 0.154 | eval trainee played argmax 1.000
+sentinel games (pool snapshots) | rb_x74_swapdose_s7372 | cycles step_456000196..step_460000212
+  unweighted        n= 15161 forced=0.028 | own-argmax T=1 0.8650 -> T=0.5 0.9295 | unforced 0.8611 -> 0.9275 | H 0.345 -> 0.174 nats | p_max>=0.95: 0.543  p_max<0.60: 0.134 | eval trainee played argmax 1.000
+  outcome-weighted  n= 15161 forced=0.024 | own-argmax T=1 0.8642 -> T=0.5 0.9292 | unforced 0.8609 -> 0.9275 | H 0.348 -> 0.175 nats | p_max>=0.95: 0.540  p_max<0.60: 0.135 | eval trainee played argmax 1.000
+sentinel games (pool snapshots) | rb_x74_swapdose_s7373 | cycles step_456000053..step_460000012
+  unweighted        n= 14882 forced=0.016 | own-argmax T=1 0.8564 -> T=0.5 0.9244 | unforced 0.8541 -> 0.9232 | H 0.366 -> 0.188 nats | p_max>=0.95: 0.527  p_max<0.60: 0.145 | eval trainee played argmax 1.000
+  outcome-weighted  n= 14882 forced=0.014 | own-argmax T=1 0.8574 -> T=0.5 0.9258 | unforced 0.8555 -> 0.9248 | H 0.365 -> 0.186 nats | p_max>=0.95: 0.528  p_max<0.60: 0.142 | eval trainee played argmax 1.000
+sentinel games (pool snapshots) | three lineages pooled
+  unweighted        n= 44737 forced=0.020 | own-argmax T=1 0.8575 -> T=0.5 0.9252 | unforced 0.8546 -> 0.9237 | H 0.364 -> 0.186 nats | p_max>=0.95: 0.528  p_max<0.60: 0.144 | eval trainee played argmax 1.000
+  outcome-weighted  n= 44737 forced=0.017 | own-argmax T=1 0.8576 -> T=0.5 0.9254 | unforced 0.8551 -> 0.9241 | H 0.364 -> 0.185 nats | p_max>=0.95: 0.528  p_max<0.60: 0.144 | eval trainee played argmax 1.000
+all eval opponents | rb_x74_swapdose_s7371 | cycles step_456000140..step_460000234
+  unweighted        n= 24291 forced=0.018 | own-argmax T=1 0.8392 -> T=0.5 0.9144 | unforced 0.8362 -> 0.9128 | H 0.409 -> 0.212 nats | p_max>=0.95: 0.483  p_max<0.60: 0.169 | eval trainee played argmax 1.000
+  outcome-weighted  n= 24291 forced=0.009 | own-argmax T=1 0.8332 -> T=0.5 0.9110 | unforced 0.8316 -> 0.9102 | H 0.425 -> 0.221 nats | p_max>=0.95: 0.469  p_max<0.60: 0.178 | eval trainee played argmax 1.000
+all eval opponents | rb_x74_swapdose_s7372 | cycles step_456000196..step_460000212
+  unweighted        n= 24553 forced=0.023 | own-argmax T=1 0.8512 -> T=0.5 0.9212 | unforced 0.8477 -> 0.9194 | H 0.378 -> 0.194 nats | p_max>=0.95: 0.509  p_max<0.60: 0.152 | eval trainee played argmax 1.000
+  outcome-weighted  n= 24553 forced=0.014 | own-argmax T=1 0.8432 -> T=0.5 0.9162 | unforced 0.8410 -> 0.9151 | H 0.399 -> 0.205 nats | p_max>=0.95: 0.488  p_max<0.60: 0.164 | eval trainee played argmax 1.000
+all eval opponents | rb_x74_swapdose_s7373 | cycles step_456000053..step_460000012
+  unweighted        n= 23475 forced=0.016 | own-argmax T=1 0.8478 -> T=0.5 0.9196 | unforced 0.8453 -> 0.9183 | H 0.387 -> 0.200 nats | p_max>=0.95: 0.503  p_max<0.60: 0.155 | eval trainee played argmax 1.000
+  outcome-weighted  n= 23475 forced=0.009 | own-argmax T=1 0.8428 -> T=0.5 0.9172 | unforced 0.8414 -> 0.9165 | H 0.402 -> 0.206 nats | p_max>=0.95: 0.489  p_max<0.60: 0.161 | eval trainee played argmax 1.000
+all eval opponents | three lineages pooled
+  unweighted        n= 72319 forced=0.019 | own-argmax T=1 0.8461 -> T=0.5 0.9184 | unforced 0.8431 -> 0.9168 | H 0.391 -> 0.202 nats | p_max>=0.95: 0.498  p_max<0.60: 0.159 | eval trainee played argmax 1.000
+  outcome-weighted  n= 72319 forced=0.011 | own-argmax T=1 0.8397 -> T=0.5 0.9148 | unforced 0.8380 -> 0.9139 | H 0.409 -> 0.211 nats | p_max>=0.95: 0.482  p_max<0.60: 0.168 | eval trainee played argmax 1.000

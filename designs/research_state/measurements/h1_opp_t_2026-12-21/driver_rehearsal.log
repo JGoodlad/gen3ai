@@ -1,0 +1,33 @@
+# launch_driver.sh's guards and boundary steps on a STAND-IN run dir in a scratch models directory (driver_rehearsal.sh <this directory> <a scratch directory>), 2026-12-21 01:25 PST, CPU, nothing under models/ touched.
+# The stand-in: 20 checkpoints with G3 fork 3's real .json sidecars and stand-in zips and magnet sidecars, a 3-file pool, a stand-in fork record (guard_rehearsal.py's).
+# A process sat in the run dir for 25 s: the grooming tool refused its plan twice and gave it on try 3, as the boundary step's wait is built to see.
+== files before: 60 in checkpoints, 3 snapshots
+== guards 1
+exit 0
+== a process sits in the run dir for 25 s
+== boundary 1
+exit 0
+== boundary 1 again (a no-op)
+exit 0
+== run with a rehearsal variable set (must HOLD)
+exit 1
+== files after: 24 in checkpoints (2 zips: checkpoint_470000127_steps.zip checkpoint_480000201_steps.zip ), 3 snapshots, tb 1, traces 1, best_model 1
+== driver.status
+2026-12-21 01:25:20 H1W: GUARDS s7381: CONFIG-DIFF OK, LEVER-GUARD OK on the record and on 1 start(s)
+2026-12-21 01:25:20 H1W: BOUNDARY s7381: final at step 480026201, newest checkpoint 480000201; final_model.zip sha256 66395aa645df85cfec5d1c7d3ca88db381c4fe071a32bc4e01dfe7a7c9113044 recorded BEFORE thinning (<scratch>/w/boundary_s7381.sha_before.txt)
+2026-12-21 01:26:13 H1W: BOUNDARY s7381: the grooming tool's plan exited 0 on try 3, 53 s after the first
+2026-12-21 01:26:26 H1W: BOUNDARY s7381: APPLIED: 18 zips removed, 18 magnet sidecars removed, 0 snapshot-pool files removed, 0.00 GiB freed by allocation; 25 kept files sha-checked before and after; log <scratch>/…
+2026-12-21 01:26:26 H1W: BOUNDARY s7381: the four kept files hash as before; free disk now 42.1 GiB
+2026-12-21 01:26:26 H1W: BOUNDARY s7381: already done (2026-12-21 01:26:26)
+2026-12-21 01:26:26 H1W: HOLD: a rehearsal variable is set: run is never a rehearsal
+== guard logs
+-- guards_s7381.config_diff_final.log
+CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir and the lever (self_play_temp 1.0 -> 0.5); _explicit_flags holds the flag on both sides and both recorded matchup hashes are the pin's own
+exit 0
+-- guards_s7381.lever_record_final.log
+LEVER-GUARD OK: the fork's record shows the pool opponents sampling at 0.5 and the control's at 1.0; the flag's other consumers are off on both sides; the pin's own plan, server table and keyed draw agree
+exit 0
+-- guards_s7381.lever_starts.log
+LEVER-GUARD OK: every start of the training process was handed --self-play-temp 0.5
+exit 0
+rc 0

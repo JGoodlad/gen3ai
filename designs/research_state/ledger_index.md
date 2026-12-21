@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-36,634-line file. **The ledger itself is append-only and is never edited by this**;
+36,686-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1088 headings · 1033 dated · 2026-08-01 → 2026-12-21 · ledger 36,634 lines.**
+**1089 headings · 1034 dated · 2026-08-01 → 2026-12-21 · ledger 36,686 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1108,3 +1108,4 @@ rename.
   - `L36411` · `2026-12-20` · VERDICT · **Z1 reads `GOAL-B-MET-IN-REGIME`: against Kakuna, on teams they never trained on and at deals no earlier read played, X74's three round-4 finals (460M) win more than half their games — `L_U` 52.36 %, 95 % interval [50.54, 54.18] (files fixed, games clustered on teams, the wider scheme), its lower end +0.54 pp over 50; the two-way interval (a fourth lineage like these) [50.12, 54.60] clears 50 too (REPORTED). Z2, REPORTED: on home72 the same files read 63.69 % [60.46, 66.93], a familiarity premium of +11.33 pp [+7.74, +14.92]; against P\* on the same deals +3.64 pp [+1.67, +5.61] on U and +6.86 pp [+3.74, +9.98] on home72 (files fixed); the premium against P\*'s `PREMIUM-NOT-SEPARATED` (+3.22 pp [−0.43, +6.87]). Goal 2b is MET by a network alone, in this regime; nothing is adopted**
   - `L36511` · `2026-12-21` · VERDICT · **G3 SIXES ENDS: the gate reads `NOT-SEPARATED`. On G1's fixed-reference cross on unfamiliar teams, the three forks of the nominated finals trained +20M with half of both sides' teams from the recombined-sixes corpus lead X76's round-1 control by D = +0.14 pp [−0.65, +0.94] (90 %), pairs −0.69 / +0.57 / +0.56; no Kakuna game is played; label `NOT-AHEAD`: team breadth in fork form closes on the swap line**
   - `L36564` · `2026-12-21` · REGISTRATION · **H2 XCAL, the fixed-reference cross held to six banked Kakuna contrasts it was never fitted on: Z3's two (a team factor and a capacity factor in a from-scratch family) and the four team levers on P\* (D1, D3, N1-P, X60-T), two-sided at 99 % (full tier; blind to Z3: registered before Z3's second record exists and before any game of its own)**
+  - `L36635` · `2026-12-21` · REGISTRATION · **H1 OPP-T, the nominated finals + 20M with the self-play pool opponents sampling at temperature 0.5 (X23's opponent half, never run), gated by G1's fixed-reference cross before its Kakuna read (full tier; blind: before any training step and any game)**
