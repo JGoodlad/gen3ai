@@ -74,7 +74,7 @@ class Limits:
     unlocked_extra: int = 2
     #: Costly requests one client may have running. A `/game` page is one GET plus its HTMX fragment.
     per_client_inflight: int = 3
-    #: Sustained per-client costly requests a minute (token bucket); None = off.
+    #: Sustained per-client costly requests a minute (token bucket); None = off. `__main__` sets it.
     rate_per_min: "float | None" = None
     burst: int = 40
     #: Answer 504 when the handler has not started its response by then; None = never. Below
@@ -114,8 +114,8 @@ class LoadState:
             row = self._clients.get(client)
             now = self._clock()
             if row is None:
+                self._evict(room_for=1)
                 row = self._clients[client] = [float(lim.burst), now, 0]
-                self._evict()
             else:
                 self._clients.move_to_end(client)
             cap = lim.max_inflight + (lim.unlocked_extra if unlocked else 0)
@@ -146,10 +146,11 @@ class LoadState:
             if row is not None and row[2] > 0:
                 row[2] -= 1
 
-    def _evict(self) -> None:
+    def _evict(self, room_for: int = 0) -> None:
         # Oldest first, but never a client with work in flight (at most max_inflight + extra rows),
-        # or its release would have nothing to decrement.
-        over = len(self._clients) - self.limits.max_clients
+        # or its release would have nothing to decrement. Called BEFORE a new row goes in, so the
+        # row being admitted is never the one evicted.
+        over = len(self._clients) + room_for - self.limits.max_clients
         if over <= 0:
             return
         for key in [k for k, row in self._clients.items() if row[2] == 0][:over]:
@@ -230,7 +231,7 @@ class Admission:
         headers = dict(scope.get("headers") or [])
         peer = (scope.get("client") or ("?", 0))[0]
         client = client_key(peer, (headers.get(FORWARD_HEADER.encode()) or b"").decode("latin-1"))
-        refusal = self.load.admit(client, bool(headers.get(b"cookie")) and self._unlocked(scope))
+        refusal = self.load.admit(client, self._unlocked(scope))
         if refusal is not None:
             await self._refuse(tagged, path, *refusal)
             return
@@ -253,6 +254,7 @@ class Admission:
         try:
             done, _ = await asyncio.wait({task}, timeout=self.load.limits.request_timeout_s)
         except asyncio.CancelledError:
+            task.add_done_callback(_retrieve)
             task.cancel()
             raise
         if done or started:

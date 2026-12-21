@@ -174,7 +174,7 @@ async def test_an_unlocked_visitor_keeps_slots_a_crawler_cannot_take():
     gate = Gate()
     load = LoadState(Limits(max_inflight=2, unlocked_extra=2, per_client_inflight=1,
                             rate_per_min=60.0, burst=1), clock=lambda: 0.0)
-    mw = Admission(gate, load=load, unlocked=lambda scope: True)
+    mw = Admission(gate, load=load, unlocked=lambda scope: any(k == b"cookie" for k, _ in scope["headers"]))
     anon = [asyncio.ensure_future(call(mw, ip=f"198.51.100.{i}")) for i in range(2)]
     await _settle(lambda: gate.inside == 2, "the anonymous slots are full")
     assert (await call(mw, ip="198.51.100.50"))[0] == 503
@@ -219,6 +219,14 @@ def test_the_client_table_is_bounded():
         assert load.admit(f"c{i}", False) is None
         load.release(f"c{i}")
     assert load.snapshot()["clients_tracked"] <= 50
+    # A table smaller than the work in flight must not evict the row being admitted: its
+    # per-client count would then be kept on a row nothing can find again.
+    tiny = LoadState(Limits(max_clients=1, per_client_inflight=1))
+    assert tiny.admit("a", False) is None and tiny.admit("b", False) is None
+    assert tiny.admit("b", False) == (429, "too many requests in flight from this address; retry shortly")
+    tiny.release("a")
+    tiny.release("b")
+    assert tiny.admit("b", False) is None and tiny.snapshot()["inflight"] == 1
 
 
 def test_the_served_instance_runs_with_the_per_client_rate_on():
@@ -292,6 +300,29 @@ async def test_a_run_walking_burst_is_shed_and_pins_a_bounded_number_of_sessions
             assert sorted(r.status_code for r in done) == [200] * limits.max_inflight + [503] * 8
     finally:
         hold.set()
+
+
+async def test_the_password_cookie_and_open_mode_lift_the_per_client_rate(models_root):
+    """The owner reading through the tunnel, and a laptop started with `--open`, are not crawlers."""
+    tight = Limits(rate_per_min=60.0, burst=2)
+
+    async def statuses(app, cookies=None) -> list:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), cookies=cookies,
+                                     base_url="http://prober.test") as http:
+            return [(await http.get("/battles", headers={"cf-connecting-ip": "198.51.100.3"})
+                     ).status_code for _ in range(5)]
+
+    locked = create_app(models_root, password="test-only-password", limits=tight)
+    assert await statuses(locked) == [200, 200, 429, 429, 429], "anonymous: the burst, then refused"
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=locked),
+                                 base_url="http://prober.test") as http:
+        login = await http.post("/login", data={"password": "test-only-password", "next": "/"})
+        assert login.status_code == 303
+        cookies = dict(login.cookies)
+    assert await statuses(create_app(models_root, password="test-only-password", limits=tight,
+                                     cookie_key_file=None), cookies=None) == [200, 200, 429, 429, 429]
+    assert await statuses(locked, cookies=cookies) == [200] * 5, "the cookie lifts it"
+    assert await statuses(create_app(models_root, open_access=True, limits=tight)) == [200] * 5
 
 
 # -- the crawler policy ---------------------------------------------------------------------------

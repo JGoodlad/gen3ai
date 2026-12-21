@@ -37,6 +37,11 @@
 # once the service has stayed healthy past it. A health restart does not wait for a running job:
 # there is no health response to read the job count from.
 #
+# A tick also FAILS when health answers but the service is doing no work: every admission slot is
+# held (`load.inflight >= load.max_inflight`) and nothing has been admitted since the last tick
+# (`load.admitted` unchanged). Health is exempt from admission, so handler threads that never
+# return would otherwise read as a healthy service answering 503 to everyone, forever.
+#
 # Usage:  prober_web_watchdog.sh [--dry-run]     (--dry-run restarts nothing and records nothing)
 # Exit:   0 = nothing to do, or restarted successfully; 1 = a check failed (see stderr).
 set -uo pipefail
@@ -53,8 +58,9 @@ UNHEALTHY_TICKS="${GEN3AI_WATCHDOG_UNHEALTHY_TICKS:-3}"
 # After a health restart, the earliest the next one may happen: base, doubling, capped.
 BACKOFF_BASE_S="${GEN3AI_WATCHDOG_BACKOFF_BASE_S:-600}"
 BACKOFF_MAX_S="${GEN3AI_WATCHDOG_BACKOFF_MAX_S:-7200}"
-# "fails restarts next_ok": consecutive failed ticks, health restarts in this unhealthy spell,
-# and the epoch second before which no further health restart is made.
+# "fails restarts next_ok admitted": consecutive failed ticks, health restarts in this unhealthy
+# spell, the epoch second before which no further health restart is made, and `load.admitted` as
+# the last tick read it (-1: not read).
 STATE="${GEN3AI_PROBER_WATCHDOG_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/gen3ai/prober_watchdog.state}"
 # Seams for the tests: the clock, and how long a restart is given to come up.
 NOW="${GEN3AI_WATCHDOG_NOW:-$(date +%s)}"
@@ -65,16 +71,20 @@ DRY_RUN=0
 log() { echo "[prober-watchdog] $*"; }
 die() { echo "[prober-watchdog] $*" >&2; exit 1; }
 
-fails=0; restarts=0; next_ok=0
+fails=0; restarts=0; next_ok=0; last_admitted=-1
 if [ -r "$STATE" ]; then
-  read -r fails restarts next_ok <"$STATE" || true
-  [[ "$fails" =~ ^[0-9]+$ && "$restarts" =~ ^[0-9]+$ && "$next_ok" =~ ^[0-9]+$ ]] \
-    || { fails=0; restarts=0; next_ok=0; }
+  read -r fails restarts next_ok last_admitted <"$STATE" || true
+  [[ "$fails" =~ ^[0-9]+$ && "$restarts" =~ ^[0-9]+$ && "$next_ok" =~ ^[0-9]+$
+     && "$last_admitted" =~ ^-?[0-9]+$ ]] || { fails=0; restarts=0; next_ok=0; last_admitted=-1; }
 fi
+# A streak that cannot be recorded never reaches UNHEALTHY_TICKS, so failing to record it is itself
+# a failed check, said out loud.
 save_state() {
   [ "$DRY_RUN" = "1" ] && return 0
-  mkdir -p "$(dirname "$STATE")" && printf '%s %s %s\n' "$fails" "$restarts" "$next_ok" >"$STATE.tmp" \
-    && mv "$STATE.tmp" "$STATE"
+  { mkdir -p "$(dirname "$STATE")" \
+      && printf '%s %s %s %s\n' "$fails" "$restarts" "$next_ok" "$last_admitted" >"$STATE.tmp" \
+      && mv -T "$STATE.tmp" "$STATE"; } 2>/dev/null \
+    || die "cannot record the health streak in $STATE (no health restart can happen until it can)"
 }
 
 # A failed health check: count it, and once it has failed UNHEALTHY_TICKS ticks running, restart
@@ -98,7 +108,7 @@ unhealthy() {
   delay=$BACKOFF_BASE_S
   for ((i = 1; i < restarts && delay < BACKOFF_MAX_S; i++)); do delay=$((delay * 2)); done
   [ "$delay" -gt "$BACKOFF_MAX_S" ] && delay=$BACKOFF_MAX_S
-  next_ok=$((NOW + delay)); fails=0
+  next_ok=$((NOW + delay)); fails=0; last_admitted=-1
   save_state
   log "UNHEALTHY: $why for $UNHEALTHY_TICKS ticks; restarting $UNIT (restart $restarts of this spell; the next not before ${delay} s from now)"
   "$SYSTEMCTL" --user restart "$UNIT" || die "restart failed"
@@ -122,13 +132,18 @@ fi
 
 health=$(curl -fsS --max-time 15 "$HEALTH_URL" 2>/dev/null) || unhealthy "health check unreachable at $HEALTH_URL"
 
-read -r running jobs <<<"$(printf '%s' "$health" | python3 -c '
+# One line: revision, jobs running, and the admission counters (-1 each on a build that predates
+# them). Anything that is not the health object (a proxy's error page, a JSON list, a non-numeric
+# count) is "unparseable": never an empty field for the comparisons below to trip over.
+read -r running jobs inflight max_inflight admitted <<<"$(printf '%s' "$health" | python3 -c '
 import json, sys
 try:
     d = json.load(sys.stdin)
+    load = d.get("load") or {}
+    print(d.get("revision", "unknown") or "unknown", int(d.get("jobs_running", 0) or 0),
+          int(load.get("inflight", -1)), int(load.get("max_inflight", -1)), int(load.get("admitted", -1)))
 except Exception:
-    print("unparseable 0"); raise SystemExit
-print(d.get("revision", "unknown"), int(d.get("jobs_running", 0) or 0))
+    print("unparseable 0 -1 -1 -1")
 ')"
 
 # An older build predates the `revision` field entirely, and reports nothing. That IS staleness —
@@ -138,10 +153,15 @@ if [ "$running" = "unparseable" ]; then
   unhealthy "health response could not be parsed"
 fi
 
+# Answering, but wedged: every slot held and nothing admitted since the last tick read it.
+if [ "$max_inflight" -ge 0 ] && [ "$inflight" -ge "$max_inflight" ] && [ "$admitted" -eq "$last_admitted" ]; then
+  unhealthy "every admission slot is held ($inflight in flight) and nothing was admitted since the last tick"
+fi
+
 # Healthy. The failure streak ends here; the backoff is forgotten only once the service has stayed
 # healthy past it, so a service that relapses soon after each restart still backs off.
-if [ "$fails" -ne 0 ] || [ "$restarts" -ne 0 ]; then
-  fails=0
+if [ "$fails" -ne 0 ] || [ "$restarts" -ne 0 ] || [ "$admitted" -ne "$last_admitted" ]; then
+  fails=0; last_admitted=$admitted
   [ "$NOW" -ge "$next_ok" ] && { restarts=0; next_ok=0; }
   save_state
 fi

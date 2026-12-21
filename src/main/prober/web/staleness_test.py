@@ -316,14 +316,14 @@ def test_health_restarts_back_off_and_the_backoff_doubles(tmp_path, repo_at_head
         return proc, _restarts(calls)
 
     assert ticks(3, 1_000_000)[1] == 1
-    assert state.read_text().split() == ["0", "1", str(1_000_000 + 600)]
+    assert state.read_text().split() == ["0", "1", str(1_000_000 + 600), "-1"]
     # Still down. Inside the backoff a third failed tick restarts nothing, however many follow.
     proc, n = ticks(6, 1_000_000 + 599)
     assert n == 1 and "held by the backoff" in proc.stderr
     # Past it: one more restart, and the next wait is twice as long.
     proc, n = ticks(1, 1_000_000 + 600)
     assert n == 2
-    assert state.read_text().split() == ["0", "2", str(1_000_000 + 600 + 1200)]
+    assert state.read_text().split() == ["0", "2", str(1_000_000 + 600 + 1200), "-1"]
     # The doubling stops at the cap: restarts 3..5 wait 2400, 4800, then 7200 (not 9600).
     now = 1_000_000 + 600 + 1200
     for want in (2400, 4800, 7200, 7200):
@@ -342,13 +342,13 @@ def test_a_healthy_tick_ends_the_streak_but_keeps_the_backoff_until_it_has_passe
         proc, calls = _run_watchdog(tmp_path, url, repo, dry_run=False)
     assert _restarts(calls) == 0, "two failures, a success, two failures: never three running"
     _run_watchdog(tmp_path, _DOWN, repo, dry_run=False)                    # the third: a restart
-    assert state.read_text().split() == ["0", "1", "1000600"]
+    assert state.read_text().split() == ["0", "1", "1000600", "-1"]
     # Healthy again, but only briefly: the spell is not over until the backoff has passed, so a
     # service that relapses right after each restart cannot be restarted every few ticks.
     _run_watchdog(tmp_path, ok, repo, dry_run=False, now=1_000_100)
-    assert state.read_text().split() == ["0", "1", "1000600"]
+    assert state.read_text().split() == ["0", "1", "1000600", "-1"]
     _run_watchdog(tmp_path, ok, repo, dry_run=False, now=1_000_600)
-    assert state.read_text().split() == ["0", "0", "0"]
+    assert state.read_text().split() == ["0", "0", "0", "-1"]
 
 
 @pytest.mark.integration
@@ -368,6 +368,69 @@ def test_an_unparseable_health_response_counts_as_a_failed_tick(tmp_path, repo_a
     for _ in range(3):
         proc, calls = _run_watchdog(tmp_path, bad.as_uri(), repo, dry_run=False)
     assert _restarts(calls) == 1 and "could not be parsed" in proc.stdout
+
+
+@pytest.mark.integration
+def test_a_health_body_that_is_not_the_health_object_is_a_failed_tick_not_a_stale_restart(
+        tmp_path, repo_at_head):
+    """Valid JSON of the wrong shape once left the fields empty, and the script fell through to the
+    stale-code restart on every tick, with no backoff."""
+    repo, _ = repo_at_head
+    bad = tmp_path / "health.json"
+    for body in ('["not", "an", "object"]', '{"revision": "abc", "jobs_running": "many"}'):
+        bad.write_text(body)
+        proc, calls = _run_watchdog(tmp_path, bad.as_uri(), repo, dry_run=False)
+        assert proc.returncode == 1 and "could not be parsed" in proc.stderr, body
+        assert _restarts(calls) == 0, body
+
+
+def _load_health(tmp_path, head: str, *, inflight: int, admitted: int) -> str:
+    return _health_file(tmp_path, revision=head, jobs_running=0,
+                        load={"inflight": inflight, "max_inflight": 4, "admitted": admitted})
+
+
+@pytest.mark.integration
+def test_every_slot_held_with_nothing_admitted_is_unhealthy_though_health_answers(
+        tmp_path, repo_at_head):
+    """Health is exempt from admission, so handler threads that never return read as a healthy
+    service that answers 503 to everyone. Slots full and `admitted` not moving, three ticks."""
+    repo, head = repo_at_head
+    # Saturated, but work turns over (a crawl being shed): admitted moves every tick. Healthy.
+    for admitted in (10, 14, 19, 23, 30):
+        proc, calls = _run_watchdog(tmp_path, _load_health(tmp_path, head, inflight=4, admitted=admitted),
+                                    repo, dry_run=False)
+        assert proc.returncode == 0 and _restarts(calls) == 0
+    # Now nothing is admitted while every slot stays held.
+    for tick in (1, 2):
+        proc, calls = _run_watchdog(tmp_path, _load_health(tmp_path, head, inflight=5, admitted=30),
+                                    repo, dry_run=False)
+        assert proc.returncode == 1 and "nothing was admitted" in proc.stderr
+        assert f"failed tick {tick} of 3" in proc.stderr and _restarts(calls) == 0
+    proc, calls = _run_watchdog(tmp_path, _load_health(tmp_path, head, inflight=4, admitted=30),
+                                repo, dry_run=False)
+    assert _restarts(calls) == 1 and "UNHEALTHY" in proc.stdout
+
+
+@pytest.mark.integration
+def test_an_idle_service_and_one_predating_the_counters_are_healthy(tmp_path, repo_at_head):
+    repo, head = repo_at_head
+    for url in (_load_health(tmp_path, head, inflight=0, admitted=30),      # idle: nothing to admit
+                _load_health(tmp_path, head, inflight=3, admitted=30),      # a slot is free
+                _health_file(tmp_path, revision=head, jobs_running=0)):     # no `load` at all
+        for _ in range(4):
+            proc, calls = _run_watchdog(tmp_path, url, repo, dry_run=False)
+            assert proc.returncode == 0 and _restarts(calls) == 0, proc.stderr
+
+
+@pytest.mark.integration
+def test_a_streak_that_cannot_be_recorded_is_a_loud_failure(tmp_path, repo_at_head):
+    """Unrecorded, the count restarts from zero every tick and never reaches three."""
+    repo, _ = repo_at_head
+    (tmp_path / "watchdog.state").mkdir()            # a directory where the state file should be
+    (tmp_path / "watchdog.state" / "keep").write_text("")
+    proc, calls = _run_watchdog(tmp_path, _DOWN, repo, dry_run=False)
+    assert proc.returncode == 1 and "cannot record the health streak" in proc.stderr
+    assert _restarts(calls) == 0
 
 
 def test_the_service_unit_bounds_fds_swap_and_stop_time():

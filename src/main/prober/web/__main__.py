@@ -21,9 +21,11 @@ import sys
 from main.prober.web.admission import Limits
 from main.prober.web.server import MAX_CONNECTIONS
 
-#: The deployed per-client rate: a person stepping through decisions sends two requests a click
-#: (the page and its model fragment); a crawler sends ten a second.
-DEFAULT_RATE_PER_MIN = 120.0
+#: The served per-client rate. A person reading sends one or two requests a view and is covered by
+#: the burst (`Limits.burst`, 40) for a whole game's decisions; a crawler is sustained. Measured on
+#: the deployed service, 2026-12-20: one crawler paced itself at about 120 requests a minute, every
+#: one admitted, for 40 % of a core; this holds such a client to a quarter of that.
+DEFAULT_RATE_PER_MIN = 30.0
 
 
 def limits_from_args(a) -> Limits:

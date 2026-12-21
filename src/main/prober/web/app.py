@@ -209,8 +209,11 @@ def create_app(root: "str | None" = None, *, max_job_workers: int = 2,
     # Every route but health / static / login is admitted up to a bound and refused past it, on
     # the event loop: nothing an anonymous visitor (or a crawler) sends can queue.
     app.state.load = LoadState(limits)
+    # `--open` (a laptop, nobody to throttle) and a visitor holding the password cookie are exempt
+    # from the per-client bounds and may use the reserved slots.
     app.add_middleware(Admission, load=app.state.load,
-                       unlocked=lambda scope: app.state.auth.unlocked(Request(scope).cookies.get(COOKIE)))
+                       unlocked=lambda scope: app.state.auth.open_access or app.state.auth.unlocked(
+                           Request(scope).cookies.get(COOKIE)))
     # LRU, NOT a plain dict — see _MAX_CACHED_SESSIONS: an anonymous visitor can walk every run
     # in the picker.
     app.state.sessions = OrderedDict()            # resolved run path -> ProbeSession

@@ -58,8 +58,16 @@ event loop itself is wedged, and the unit is restarted. Restarts back off: after
 before 10 minutes, doubling to a 2-hour cap, and the count is forgotten only once the service has
 stayed healthy past that wait, so a service that relapses after each restart is restarted a few times
 a day, not every tick. The streak lives in `~/.local/state/gen3ai/prober_watchdog.state`
-(`fails restarts next_ok`); `--dry-run` restarts nothing and records nothing. A health restart does
+(`fails restarts next_ok admitted`; failing to write it is itself a failed check, since an unrecorded
+streak never reaches three); `--dry-run` restarts nothing and records nothing. A health restart does
 not wait for a running job: there is no health response to read the job count from.
+
+**A tick also fails when health answers but no work is done**: every admission slot held
+(`load.inflight >= load.max_inflight`) and `load.admitted` unchanged since the last tick. Health is
+exempt from admission, so handler threads that never return would otherwise read as a healthy service
+that answers 503 to everyone. A crawl being shed is not this: its `admitted` moves every tick. A body
+that is not the health object (a proxy's error page, valid JSON of another shape) is a failed tick
+too, never a stale-code restart.
 
 `revision` is keyed on the SOURCE directory, not the process CWD: those coincide today and would
 silently diverge the moment anyone served a worktree. Known limit: an **uncommitted** edit does not
@@ -70,7 +78,8 @@ mid-process, each verified to fail when `auto_reload` is put back; the watchdog 
 through the real script with a stubbed `systemctl` and a fixed clock (current / stale / no-revision /
 job-deferred / unit-stopped / unreachable; three failed ticks restart and two do not / a restart that
 brings health back / the backoff and its doubling to the cap / a healthy tick ends the streak but
-keeps the backoff / dry-run / an unparseable response), and the reference unit's limits.
+keeps the backoff / dry-run / an unparseable or wrong-shaped response / slots held with nothing
+admitted / an unwritable state file), and the reference unit's limits.
 
 ## 3. Run picker + path confinement (`runs.py`)
 
@@ -328,10 +337,10 @@ leaves. It is `heavy(...)`'s rule (section 6b) applied to every route.
 | anonymous costly requests in flight | 4 (`--max-inflight`) | `503` + `Retry-After: 30` | `admission.Limits` |
 | further slots for an unlocked visitor | 2 | `503` | so the owner can read while a crawler holds the anonymous slots |
 | costly requests in flight for one client | 3 | `429` | keyed on `CF-Connecting-IP`, believed only from loopback (section 4) |
-| sustained rate for one client | 120 a minute, burst 40 (`--rate-per-min`; `create_app`'s own default is off) | `429` | an unlocked visitor is exempt |
+| sustained rate for one client | 30 a minute, burst 40 (`--rate-per-min`; `create_app`'s own default is off) | `429` | an unlocked visitor and `--open` are exempt |
 | time to the first byte of a response | 90 s (under Cloudflare's 100 s) | `504` | the handler's slot stays held until its thread returns |
 | open connections | 256 (`--max-connections`) | closed at accept | `server.bounded_h11` |
-| an idle connection (fresh or keep-alive) | 15 s | closed | uvicorn arms its idle timer only after a response |
+| an idle connection (fresh, holding part of a request, or keep-alive) | 15 s | closed | uvicorn arms its idle timer only after a response |
 | the kernel accept queue | 128 | refused by the kernel | `server.serve` |
 | the per-client table | 4,096 rows, LRU | evicted | `admission.LoadState` |
 
@@ -367,7 +376,16 @@ all since start. A crawl shows as `refused_busy` climbing while health stays 200
 nice 19): 150 closed-loop clients for 60 s over 2,720 `/game` and `/analyze` URLs of the same 17 runs,
 about 600 requests a second, sixty times the incident's rate. 35,665 refused in a median 0.2 s (max
 1.8 s), 101 served, `/api/health` 200 on all 33 probes (median 0.7 s, max 3.2 s), fds 157-161 (the
-clients' own connections) and 7 again 5 s after, 623 MB resident.
+clients' own connections) and 7 again 5 s after, 623 MB resident. The same load against the deployed
+service (30 clients, 60 s, about 2,200 requests a second, at the unit's nice 10): 133,756 refused in a
+median 7 ms, 79 served, health 200 on all 47 probes (median 231 ms, max 622 ms), fds at most 42, no
+socket in `CLOSE-WAIT`, 646 MB resident, nothing logged.
+
+**Why 30 a minute.** Five minutes after that deploy a real crawler came back, one client pacing itself
+at about 120 requests a minute: every request admitted (it was under the first rate, 120), health at
+17 ms, 8 fds, and 40 % of a core spent on it for as long as it cared to continue. Healthy, but not
+what "do not leak resources" means, so the sustained rate is 30. A person is covered by the burst (40:
+a whole game's decisions, one or two requests a view) and by the password, which lifts the rate.
 
 Gates: `admission_test.py` (the bound and the refusal at the ASGI level; a twelve-run burst through the
 real app and its worker threads, which also pins the sessions alive; the robots policy and the template

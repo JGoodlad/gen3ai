@@ -161,7 +161,14 @@ def test_a_connection_that_never_sends_a_request_is_closed(server):
     quiet = srv.connect()
     _until(lambda: _closed_by_peer(quiet), "the silent connection is closed by the server")
     quiet.close()
-    _until(lambda: srv.fds() <= srv.baseline_fds + 1, "and its fd is gone")
+    # Half a request line is no more of a request than silence (the timer is cancelled by the
+    # first byte, and was only re-armed after a response).
+    partial = srv.connect()
+    partial.sendall(b"GET / HT")
+    _until(lambda: _closed_by_peer(partial), "the connection holding half a request is closed")
+    partial.close()
+    _until(lambda: srv.fds() <= srv.baseline_fds + 1, "and their fds are gone")
+    assert srv.get()["admitted"] == 0, "a whole request is still served afterwards"
 
 
 class _Loop:

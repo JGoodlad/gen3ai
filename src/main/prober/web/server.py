@@ -131,6 +131,15 @@ def bounded_h11(max_connections: int = MAX_CONNECTIONS, *, idle_timeout_s: float
             self.timeout_keep_alive_task = self.loop.call_later(
                 idle_timeout_s, self.timeout_keep_alive_handler)
 
+        def data_received(self, data: bytes) -> None:
+            super().data_received(data)       # cancels the idle timer, then parses
+            # Bytes that did not complete a request (no cycle running) leave the connection idle
+            # again: without this a client that sends half a request line is held forever.
+            if (self.timeout_keep_alive_task is None and not self.transport.is_closing()
+                    and (self.cycle is None or self.cycle.response_complete)):
+                self.timeout_keep_alive_task = self.loop.call_later(
+                    idle_timeout_s, self.timeout_keep_alive_handler)
+
         def connection_lost(self, exc) -> None:
             if not self._refused:
                 super().connection_lost(exc)
@@ -163,4 +172,7 @@ def serve(app, host: str, port: int, *, max_connections: int = MAX_CONNECTIONS,
         return loop
 
     with asyncio.Runner(loop_factory=loop_factory) as runner:
-        runner.run(server.serve())
+        try:
+            runner.run(server.serve())
+        except KeyboardInterrupt:             # Ctrl-C on an ad hoc start; uvicorn.run swallows it too
+            pass

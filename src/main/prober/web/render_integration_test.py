@@ -98,7 +98,10 @@ def _serve(target: str):
     with claimed() as port:      # the claim lives as long as the server does
         env = dict(os.environ, PYTHONPATH=os.path.join(_REPO, "src"))
         proc = subprocess.Popen(
-            [sys.executable, "-m", "main.prober.web", target, "--port", str(port)],
+            # No per-client rate: every page of this module comes from one address (the browser
+            # on loopback), which is what the served default throttles. `admission_test` owns it.
+            [sys.executable, "-m", "main.prober.web", target, "--port", str(port),
+             "--rate-per-min", "0"],
             cwd=_REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         base = f"http://127.0.0.1:{port}"
         try:
