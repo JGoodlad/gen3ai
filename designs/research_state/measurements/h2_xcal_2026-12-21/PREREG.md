@@ -8,6 +8,8 @@ game or the read it governs.
 
 **Amendment 1 (2026-12-22, §16), before any game:** the legs may be played on the CPU, one venue a leg; `heldout72_hpfix` and `p72`
 first; H2 no longer waits for H1's legs or the reboot. The rule, files, classes, seed and licences are unchanged.
+**Amendment 2 (2026-12-22, §16), before any game:** the play pin serves two architectures an engine and every leg holds three, so
+each leg is played as TWO plays into its one request (the wide rows first, then the registered `drive`, which reads once).
 
 **What licenses it.** The research-programme review of 2026-12-21
 ([`reviews/next_card_2026-12-21.md`](../../reviews/next_card_2026-12-21.md), `1efb88023`, its item H2), and the
@@ -176,7 +178,7 @@ config version.
   decide nothing.
 - **C0.** In its own root, C0's cells derive the seed blocks G1's legs derived for the same files, references and
   panels (the request is not in a seed block's key), so they are probably largely the same games (**UNVERIFIED**
-  game for game). They are played anyway, beside the arms and in one session, as the review asks; the rule
+  game for game). They are played anyway, beside the arms and in one session [Amendment 2: in one REQUEST and one work dir, in two plays; C0's rows are all in the second], as the review asks; the rule
   REPORTS each C0 file's score here minus G1's.
 
 ---
@@ -356,7 +358,7 @@ three U legs took 1.40 GPU-h for 126,000 games. A line through them is about 0.2
   conversion `b_S` was fitted on 39 swap file-reads that score 50.5 to 54.5 % in-house (C0's and BOUNDARY-1's
   files in G1, outside the fit, reach down to 46.6 %); BOUNDARY-1's 50M files will score far lower, where
   a pp is not the same step: the logit slope is reported, and `breadth_F` is the contrast this bears on.
-- **untested intersections.** Three architectures in one engine with a panel, on the card: never played. The
+- **untested intersections.** Three architectures in one engine with a panel, on the card: never played [Amendment 2: REFUSED by the play tool at the pin, on any venue; a leg is two plays]. The
   rehearsal (§12) plays one narrow and one wide BOUNDARY-1 file and one C0 file against the references first.
 - **Every file is re-hashed** against `files.json` at each leg's plan and loaded by the pin's own loader before
   a family is registered.
@@ -431,7 +433,7 @@ code and outcome line only.
 
 ## 14. UNVERIFIED, and hazards
 
-1. The rate on the card with width-256 rows and three architectures in one engine (§9).
+1. The rate on the card with width-256 rows and three architectures in one engine (§9). [Amendment 2: no engine at the pin serves three; settled as a refusal by the rehearsal of 2026-12-22.]
 2. That Z3's records carry the schema X75's committed record of the same rule carries (a team that no file of
    a read piloted is left out of the resample, as `b1_kakuna`'s own bootstrap does; the chance of one in a read
    of this size is about 1.6 %). The rule's Z3 reader has
@@ -522,11 +524,99 @@ change.** `files.json`, `xcal_rule.py` and `make_files.py` are untouched; this a
    The control's in-house side is therefore known from G1's committed record; the arms' is not. The ruling keeps
    seed 0: the rule, the bars and the files do not depend on C0's scores, and the Kakuna side is banked.
 
-**The commands, replacing §12's `--device cuda` and its lease** (each precondition exit 0 first, in §12's order):
+**The commands, replacing §12's `--device cuda` and its lease** (each precondition exit 0 first, in §12's order). **CORRECTED by Amendment 2: a `drive` on a whole leg, rehearsal or counted, is refused at the play tool's pre-flight; `play_wide.py` goes first:**
 
 ```bash
 "$PY" -m main.refcal.cross drive --registration h2_xcal --leg forum72 --pin-dir $P \
     --work-dir $W/rehearsal_forum72 --ledger-root $W/_rehearsal_ledger --device cpu --rehearsal-pairs 2
 "$PY" -m main.refcal.cross drive --registration h2_xcal --leg <leg> --pin-dir $P --work-dir $W/leg_<leg> \
     --ledger-root $LR --device cpu          # engine 2: the same drive, pinned to the trainer cores
+```
+
+### Amendment 2 (2026-12-22, before any game of this registration): a leg is two plays into its one request
+
+**The orchestrator's ruling of 2026-12-22, made while no H2 game exists** (no row in any counted root; the root
+`/home/goodlad/gen3ai_archive/h2_xcal/_ledger` did not exist when this was written). **The rule, the files, the
+classes, the licences, the draws, the seed (0), the panels and one venue a leg do not change.**
+
+**The refusal.** Amendment 1's CPU rehearsal exited 4 before any game: the play tool's pre-flight raised
+`CellArchMismatch`. The play pin serves at most TWO architectures an engine (`MAX_GROUPS = 2`, `src/main/h2h/arch.py`
+at `15136b61`), and H2's 56 files are THREE, sorted by the pin's own test (`EngineArch.differs`, CPU, no game):
+
+| group | files | which |
+|---|---:|---|
+| 0 | 38 | the 7 references and every P\* fork (C0, D1, D3, N1-P, X60-T) |
+| 1 | 9 | BOUNDARY-1 narrow: C and Br at 50M, C at 100M |
+| 2 | 9 | BOUNDARY-1 wide (width 256): W and WB at 50M, W at 100M |
+
+All three are in every leg (the 100M C and W rows play all three panels), so no leg can be played by one `drive`,
+on the card or the CPU. §11 and §14 item 1 called this intersection "never played" and UNVERIFIED; it is a refusal.
+G1 had two groups (0 and 1), which is why its legs ran.
+
+**The two plays.** Each leg, into its ONE request, family, ledger root and venue:
+
+1. **Pass 1**, [`play_wide.py`](play_wide.py) (committed here, [`play_wide_test.py`](play_wide_test.py)): the leg's
+   wide rows against the 7 references: 63 cells of `forum72`'s 343, 21 of the other legs' 168. Groups 2 and 0.
+2. **Pass 2**, the registered `drive`, unchanged: the pin's pre-flight sorts only the cells that hold no row yet
+   (`many.py:193`, `:202`), which are then groups 0 and 1, plays them, and reads the leg ONCE over all its cells.
+
+`play_wide.py` plays nothing of its own making: the plan, the family's rule text, the venue check, the play argv,
+the wrapper and the pin's environment are `main.refcal.cross`'s. It only chooses which planned cells its play names,
+and refuses (exit 3, nothing registered or played) unless the leg's wide rows, taken from the manifest by family
+(`b50w`, `b50wb`, `b100w`), are the registered 9 / 3 / 3 (1 in a rehearsal); each wide row's run recorded `d_model`
+256 and no other row's did; and every cell it names is a cell of the leg's plan, once. A `drive` started before
+pass 1 is whole is refused by the same pre-flight (exit 4) and writes no row. §5's "in one session" is corrected:
+one request and one read, two plays; C0's rows are all in pass 2, beside every P\* arm and BOUNDARY-1's narrow rows.
+
+**What the split cannot change** (read in the pin's code):
+
+- **The games of a cell.** Each cell is planned alone (`play.plan_edge`, called for every cell at `many.py:190`):
+  its schedule key is a digest of its two files' sha256 (`play.py:241`, `:854`), and each batch's seed base is
+  `cycle_seed(schedule seed, that key, the batch index)` (`play.py:247`, `:926`), handed to `eng.play_batch(pairs,
+  seed)` with the leg's panel builder. Neither the other cells of the play nor the play's position enter it. The
+  regime is planned from the stall threshold, the reveal mode and the panel BEFORE the engine is declared
+  (`many.py:189`) and the engine's must equal it (`:211`), so both passes write one regime.
+- **The players and the pairing.** An engine plays ONE cell at a time (`many.py:214`, `:218`): it loads that cell's
+  two checkpoints into its two slots and verifies them bit for bit after every batch; no game of one cell shares a
+  forward batch with a game of another cell, in one play or in two.
+- **The record.** A batch's claim is the request, the batch, the two files and the regime (`play.py:921`): a
+  recorded cell is skipped by any later play, so no cell is played twice and none is dropped; the read's checks
+  (every planned cell, exactly 500 pairs, one regime, one venue, one seed) are unchanged and see both passes.
+
+**What it can change, disclosed.** The engine a cell is served by is built from different slot groups in the two
+passes (pass 1: a wide group and the references' group; pass 2: the references' group with the P\* forks in it, and
+a narrow group). The pin states that a cell plays on a two-group engine the games it plays on a single-group one
+(its `play_cross_integration_test.py`; not re-run here), and AVG's three finals, played in a one-group engine on
+the CPU, repeated 60 of G1's 63 cells pair for pair from a two-group engine on the card, the other three within
+0.1 pp. What remains is floating-point numerics of the batched forward pass (a near-tie in a greedy choice
+resolved differently), of that size; it is not a function of the pass by any path found in the code, and
+**UNVERIFIED** beyond that evidence: the team draw inside the eval core was not traced past `play_batch`.
+
+**Which contrasts span the passes.** `width_U` (W − C at 100M) and `breadth_F` (½(Br + WB) − ½(C + W) at 50M)
+compare wide files, played in pass 1, with narrow files, played in pass 2; `breadth_F`'s wide and narrow rows are
+on both sides of its contrast in equal weight, `width_U`'s are not. `d1_U`, `d3_U`, `n1p_F` and `x60t_F` are
+wholly in pass 2. `slope_z3a` runs across both. No term is added to the rule for the pass: by the above a cell's
+games do not depend on it.
+
+**Rehearsed 2026-12-22, CPU, 2 pairs a cell, fresh roots, counts and keys only (no score read):**
+
+- the whole path on `heldout72_hpfix`'s rehearsal rows (narrow, wide, C0): pass 1 exit 0, `drive` exit 0
+  (`REHEARSAL`); 21 planned cells, 21 rows, each cell one row of exactly 2 pairs, none outside the plan, one
+  regime, one venue;
+- a `drive` before pass 1 began: exit 4, 0 rows; a `drive` with pass 1 at 5 of its 7 cells: exit 4, the 5 rows
+  unchanged;
+- on `p72`'s rehearsal rows on the trainer cores, engine 2's stop at a cell boundary in the middle of pass 1 (5 of
+  7 cells) and again in the middle of pass 2 (11 of 21), each resumed: at the end 21 rows for 21 cells, each
+  exactly 2 pairs, no cell twice. This is also the first resume of `drive` on real rows.
+
+Amendment 1's rehearsal root holds a registered family and no row; it is not used again.
+
+**The commands, replacing Amendment 1's** (`$R` a fresh rehearsal root, never `$LR`; `play_wide.py` exits 0 whole, 3
+refused, 4 play failed or short (re-run resumes), 5 the pin):
+
+```bash
+"$PY" $REG/play_wide.py --leg <leg> --work-dir $W/pass1_<leg> --ledger-root $LR          # pass 1
+"$PY" -m main.refcal.cross drive --registration h2_xcal --leg <leg> --pin-dir $P \
+    --work-dir $W/leg_<leg> --ledger-root $LR --device cpu                               # pass 2 and the ONE read
+# a rehearsal: both with --rehearsal-pairs 2 and --ledger-root $R
 ```

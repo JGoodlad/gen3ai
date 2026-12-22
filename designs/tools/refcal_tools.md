@@ -167,7 +167,7 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
   leg's cell (the request is not in a seed block's key) and a root refuses a seed block twice, so a leg played into
   the root its rehearsal wrote refuses at the first rehearsed cell (`DuplicateBatchError`, `drive` exit 4, no row).
   G1's legs therefore play into their own root (PREREG Amendment 1).
-- **The `h2_xcal` registration has NOT run a leg.** Tested on stand-in manifests and a written ledger: its shape
+- **A whole `h2_xcal` leg cannot be played by one `drive`: the pin's engine serves two architectures (`MAX_GROUPS = 2`, `main/h2h/arch.py` at `15136b61`) and every H2 leg holds three** (the references with the P\* forks; BOUNDARY-1 narrow; BOUNDARY-1 wide), so `play-many` refuses at its pre-flight (`CellArchMismatch`, `drive` exit 4, no row), on any venue. H2's Amendment 2 plays a leg as two plays into its one request: `play_wide.py` beside its PREREG (the wide rows x the references, through this tool's own plan, rule text, venue check and argv), then `drive`, whose play sorts only the cells with no row. **Rehearsed on the CPU (2026-12-22, 2 pairs, counts only):** both passes, a stop and a resume inside each, and a `drive` before pass 1 was whole (exit 4, rows unchanged); 21 rows for 21 cells, none twice. No counted leg has been read. Tested on stand-in manifests and a written ledger: its shape
   (49 rows at 49 / 24 / 24 a leg, each way a row's `legs` can be off), its names and rule text, the plan of each
   leg from its own rows, the 24 × 7 report, the load step over every row whatever its legs, the driver's call
   order, the refusal of `pool`; and the COMMITTED manifest against the rule that every banked contrast's files
@@ -200,4 +200,4 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
   **UNVERIFIED:** a leg played on a seed other than 0 on real files.
 - **Read on the card:** G1's four legs (2026-12-19 / 20, 329 cells each, two architectures in one engine with a
   panel) and G3's four (2026-12-20 / 21, 42 cells each). **UNVERIFIED:** `drive`'s own resume and `--accept-incomplete` on
-  registered rows; three architectures in one engine (`h2_xcal`'s `forum72`).
+  registered rows (rehearsal rows resumed, above).
