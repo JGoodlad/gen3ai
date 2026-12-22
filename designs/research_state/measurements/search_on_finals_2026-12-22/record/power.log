@@ -1,0 +1,26 @@
+deals | seeds a file | SE realised / conservative | MDE 95 % / 90 % (conservative) | P(GO) at +0.5 +1.0 +1.5 +2.0 +2.5 (conservative; realised) | P(NULL at the +2.0 margin | 0) | GO iff the point >=, NULL iff <=
+2700 15 1.10 / 1.14 3.19 / 2.83 0.06 0.14 0.26 0.42 0.59 ; 0.07 0.15 0.28 0.44 0.62 | 0.42 | 2.23 -0.23
+5400 30 0.78 / 0.81 2.25 / 2.00 0.09 0.24 0.46 0.70 0.87 ; 0.09 0.25 0.49 0.73 0.90 | 0.70 | 1.58 0.42
+7200 40 0.67 / 0.70 1.95 / 1.74 0.11 0.30 0.58 0.82 0.95 ; 0.11 0.32 0.61 0.84 0.96 | 0.82 | 1.37 0.63
+9000 50 0.60 / 0.62 1.75 / 1.55 0.12 0.36 0.67 0.89 0.98 ; 0.13 0.38 0.70 0.91 0.99 | 0.89 | 1.22 0.78
+10800 60 0.55 / 0.57 1.59 / 1.42 0.14 0.42 0.75 0.94 0.99 ; 0.15 0.44 0.78 0.95 1.00 | 0.94 | 1.12 0.88
+staged: stage 1 2700 deals, total 9000, futility bar +0.5 pp: true +0.0: P(GO) 0.02, P(stop at stage 1) 0.67, mean deals 4775; true +0.5: P(GO) 0.11, P(stop at stage 1) 0.50, mean deals 5850; true +1.0: P(GO) 0.32, P(stop at stage 1) 0.33, mean deals 6926; true +1.5: P(GO) 0.61, P(stop at stage 1) 0.19, mean deals 7811; true +2.0: P(GO) 0.83, P(stop at stage 1) 0.09, mean deals 8406;
+staged: stage 1 2700 deals, total 9000, futility bar +0.0 pp: true +0.0: P(GO) 0.02, P(stop at stage 1) 0.50, mean deals 5850; true +0.5: P(GO) 0.12, P(stop at stage 1) 0.33, mean deals 6926; true +1.0: P(GO) 0.34, P(stop at stage 1) 0.19, mean deals 7811; true +1.5: P(GO) 0.65, P(stop at stage 1) 0.09, mean deals 8406; true +2.0: P(GO) 0.87, P(stop at stage 1) 0.04, mean deals 8751;
+staged: stage 1 2700 deals, total 7200, futility bar +0.5 pp: true +0.0: P(GO) 0.02, P(stop at stage 1) 0.67, mean deals 4182; true +0.5: P(GO) 0.10, P(stop at stage 1) 0.50, mean deals 4950; true +1.0: P(GO) 0.27, P(stop at stage 1) 0.33, mean deals 5719; true +1.5: P(GO) 0.54, P(stop at stage 1) 0.19, mean deals 6350; true +2.0: P(GO) 0.78, P(stop at stage 1) 0.09, mean deals 6776;
+staged: stage 1 2700 deals, total 5400, futility bar +0.5 pp: true +0.0: P(GO) 0.02, P(stop at stage 1) 0.67, mean deals 3589; true +0.5: P(GO) 0.09, P(stop at stage 1) 0.50, mean deals 4050; true +1.0: P(GO) 0.23, P(stop at stage 1) 0.33, mean deals 4511; true +1.5: P(GO) 0.45, P(stop at stage 1) 0.19, mean deals 4890; true +2.0: P(GO) 0.68, P(stop at stage 1) 0.09, mean deals 5145;
+cost: 2700 deals, f = 1.00: 352 CPU-h; whole box 27 h (1.1 d); agent cores 70 h (2.9 d)
+cost: 2700 deals, f = 1.10: 381 CPU-h; whole box 29 h (1.2 d); agent cores 76 h (3.2 d)
+cost: 2700 deals, f = 1.25: 426 CPU-h; whole box 33 h (1.4 d); agent cores 85 h (3.6 d)
+cost: 5400 deals, f = 1.00: 677 CPU-h; whole box 52 h (2.2 d); agent cores 135 h (5.6 d)
+cost: 5400 deals, f = 1.10: 737 CPU-h; whole box 57 h (2.4 d); agent cores 147 h (6.1 d)
+cost: 5400 deals, f = 1.25: 827 CPU-h; whole box 64 h (2.6 d); agent cores 165 h (6.9 d)
+cost: 7200 deals, f = 1.00: 895 CPU-h; whole box 69 h (2.9 d); agent cores 179 h (7.5 d)
+cost: 7200 deals, f = 1.10: 974 CPU-h; whole box 75 h (3.1 d); agent cores 195 h (8.1 d)
+cost: 7200 deals, f = 1.25: 1094 CPU-h; whole box 84 h (3.5 d); agent cores 219 h (9.1 d)
+cost: 9000 deals, f = 1.00: 1112 CPU-h; whole box 86 h (3.6 d); agent cores 222 h (9.3 d)
+cost: 9000 deals, f = 1.10: 1211 CPU-h; whole box 93 h (3.9 d); agent cores 242 h (10.1 d)
+cost: 9000 deals, f = 1.25: 1361 CPU-h; whole box 105 h (4.4 d); agent cores 272 h (11.3 d)
+cost: 10800 deals, f = 1.00: 1329 CPU-h; whole box 102 h (4.3 d); agent cores 266 h (11.1 d)
+cost: 10800 deals, f = 1.10: 1449 CPU-h; whole box 111 h (4.6 d); agent cores 290 h (12.1 d)
+cost: 10800 deals, f = 1.25: 1628 CPU-h; whole box 125 h (5.2 d); agent cores 326 h (13.6 d)
+under the GUESS (gain ~ normal(+1.0, 1.0)), stage 1 2700 / total 9000 / bar +0.5: P(stop at stage 1) 0.37, P(GO) 0.39, P(NULL) 0.13, P(STOP at 9000) 0.10

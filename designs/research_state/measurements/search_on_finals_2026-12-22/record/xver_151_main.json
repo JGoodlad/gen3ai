@@ -1,0 +1,130 @@
+{
+ "nom_s7371.probs": {
+  "rowsA__raw": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsA__search_b1": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsA__search_b1024": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsB__raw": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  },
+  "rowsB__search_b1": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  },
+  "rowsB__search_b1024": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  }
+ },
+ "nom_s7372.probs": {
+  "rowsA__raw": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsA__search_b1": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsA__search_b1024": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsB__raw": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  },
+  "rowsB__search_b1": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  },
+  "rowsB__search_b1024": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  }
+ },
+ "nom_s7373.probs": {
+  "rowsA__raw": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsA__search_b1": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsA__search_b1024": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsB__raw": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  },
+  "rowsB__search_b1": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  },
+  "rowsB__search_b1024": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  }
+ },
+ "pstar.probs": {
+  "rowsA__raw": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsA__search_b1": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsA__search_b1024": {
+   "argmax_equal": 1536,
+   "max_abs_prob_diff": 0.0,
+   "n": 1536
+  },
+  "rowsB__raw": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  },
+  "rowsB__search_b1": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  },
+  "rowsB__search_b1024": {
+   "argmax_equal": 512,
+   "max_abs_prob_diff": 0.0,
+   "n": 512
+  }
+ }
+}

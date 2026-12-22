@@ -100,7 +100,9 @@ view is wrong**: fix the view.
 - **[reviews/](reviews/)**: dated independent reviews, history once acted on. Code reviews (each finding confirmed
   by a repro or marked plausible; confirmed findings become TECH_DEBT_BACKLOG rows): `core_review_2026-10-20.md`.
   Research-programme reviews (a ranked proposal to the orchestrator that registers nothing and moves no view):
-  `next_card_2026-12-19.md`, the card after X76; `next_card_2026-12-21.md`, the card after G3.
+  `next_card_2026-12-19.md`, the card after X76; `next_card_2026-12-21.md`, the card after G3;
+  `next_card_2026-12-22.md`, the card after H1 and H2; `search_on_finals_2026-12-22.md`, the leak-honest search on
+  the nominated finals (a load check and a design draft).
 - **[learning_notes/](learning_notes/)**: concept notes a probe spun off. Several carry STATUS BANNERS marking
   which claims a later verdict refuted: read the banner first.
 - **[memory_archive/](memory_archive/)**: agent memories retired from the index, verbatim.

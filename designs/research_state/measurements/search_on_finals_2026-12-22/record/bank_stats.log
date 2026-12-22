@@ -1,0 +1,27 @@
+searched records 188429
+departure rate 0.37220385397152245
+P* at searched decisions: entropy mean 1.0111 q [0.192, 0.6311, 1.086, 1.403, 1.6546]
+  top prob mean 0.61 q [0.3115, 0.4105, 0.5793, 0.819, 0.9627] share top>=0.99 0.0521
+  loggap(top-second) mean 1.5741 q [0.1243, 0.3604, 0.9644, 2.1304, 3.8357]
+  top prob [0,0.5): share 0.3889 departure 0.4694
+  top prob [0.5,0.8): share 0.3438 departure 0.3874
+  top prob [0.8,0.95): share 0.1502 departure 0.2681
+  top prob [0.95,0.99): share 0.0650 departure 0.1751
+  top prob [0.99,0.999): share 0.0351 departure 0.1104
+  top prob [0.999,1.01): share 0.0170 departure 0.0568
+Qhat lead of the best-Q action over pi's top: mean 0.0399 q [0.0, 0.0, 0.0092, 0.0553, 0.1171] share>0 0.6148
+Qhat spread over legal actions (sd): mean 0.0585 q [0.0045, 0.0223, 0.0462, 0.0775, 0.1214]
+at departures: Q margin q [0.0175, 0.0364, 0.0693, 0.1196, 0.1889]  anchor cost lam*dlogpi q [0.0027, 0.0076, 0.0186, 0.0365, 0.0586]  prob of the picked action q [0.0143, 0.0536, 0.1402, 0.2376, 0.3205]
+  counterfactual departure rate, P*'s Qhat, lambda 0.0: 0.6652
+  counterfactual departure rate, P*'s Qhat, lambda 0.0075: 0.4610
+  counterfactual departure rate, P*'s Qhat, lambda 0.015: 0.3722
+  counterfactual departure rate, P*'s Qhat, lambda 0.03: 0.2688
+  counterfactual departure rate, P*'s Qhat, lambda 0.06: 0.1713
+  counterfactual departure rate, P*'s Qhat, lambda 0.12: 0.1002
+  counterfactual departure rate, P*'s Qhat, lambda 0.015, logits x 1.0: 0.3722
+  counterfactual departure rate, P*'s Qhat, lambda 0.015, logits x 1.5: 0.3121
+  counterfactual departure rate, P*'s Qhat, lambda 0.015, logits x 2.0: 0.2688
+  counterfactual departure rate, P*'s Qhat, lambda 0.015, logits x 3.0: 0.2092
+  counterfactual departure rate, P*'s Qhat, lambda 0.015, logits x 5.0: 0.1452
+cpu_s per searched decision mean 6.744 median 4.55 playout_cpu mean 3.298 world_cpu mean 3.111 spent mean 51.96 playout cpu per playout 0.0635
+{'forum72': 0.3709, 'heldout72_hpfix': 0.3729, 'p72': 0.3729}
