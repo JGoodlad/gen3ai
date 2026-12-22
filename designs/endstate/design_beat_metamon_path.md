@@ -1,6 +1,9 @@
 # The most direct path to a reliable win over Metamon's Kakuna
 
-**Status (2026-10-26): goal (a) MET at the plateau P\* (home72 0.598 [0.549, 0.644], X51); goal (b) NOT met, U 0.487
+**Status (2026-12-21): goal (b) is MET BY A NETWORK ALONE, in one regime and narrowly (Z1, `GOAL-B-MET-IN-REGIME`,
+2026-12-20): X74's three round-4 finals (the swap recipe carried from P\* to 460M; nominated, not adopted) score 52.36 %
+[50.54, 54.18] against Kakuna on U (95 %, files fixed, games clustered on teams). It came from a route this plan does not
+list, so §5 to §7 stay the record of the levers tried on P\* (STATUS §1, UNDERSTANDING §4.16). At P\* (2026-10-26): goal (a) MET (home72 0.598 [0.549, 0.644], X51); goal (b) NOT met by P\* alone, U 0.487
 [0.459, 0.515], ≈ 4 pp short, on panels that stand (2026-10-26 validity read). Read since, none detected: X52
 UNDECIDED (§6.2); D1 FINAL UNDECIDED, U +2.10 pp [−0.92, +5.11] at an in-pool cost (§6.3); X26c, 100M more training,
 FLAT (+0.08 pp [−3.90, +4.06]); D3 FINAL UNDECIDED (look 2, every game on one engine), U +2.33 pp [−0.69, +5.35], in-pool non-inferior (§6.4); the belief prior
@@ -26,7 +29,8 @@ Smogon-usage teams; U = the three UNFAMILIAR panels H, F and P72; "pilot" = play
 - **Goal (a), our teams: MET at the plateau** (X51). P\* beats Kakuna on home72, **0.598 [0.549, 0.644]** (n = 400,
   greedy against greedy; X26 @161M read 0.575). Kakuna's checkpoint 28 is not detectably stronger than the 34 we
   read (0.515 [0.466, 0.564] against it, n = 400), so ckpt 34 stays the opponent (§2, FINDING 1).
-- **Goal (b), unfamiliar teams: not met, about 4 pp away.** P\* scores 0.497 on H, 0.530 on F and 0.433 on P72, a
+- **Goal (b), unfamiliar teams: not met by P\*, about 4 pp away** (met by the 460M swap finals in Z1's regime, the
+  Status above). P\* scores 0.497 on H, 0.530 on F and 0.433 on P72, a
   pooled **0.487 [0.459, 0.515]** (161M: 0.457; +3.0 pp, n.d.). A pooled LB > 0.50 needs about **0.53** at 1,200
   games (§1).
 - **More plain training did not move it (X26c, 2026-10-25).** X26 trained on from 380M to 480M at the production pin
@@ -702,3 +706,4 @@ with the interval named in the registration.
 | 2026-10-30 | **X59-S's closure BLOCKED** (X59-S read operator; CPU, 6,000 S-P0 Kakuna games on the read's one engine) | Δ_restriction +2.85 pp [+0.14, +5.56]: the human-replay row keeps H-TEAMS open (X60-T), H-BC stays dropped | closing human data on Δ_data alone | X59-S README; `results/restriction_record_decision.json` |
 | 2026-11-04 | **THE N4 TOY READ: NO-GO** (N4 read operator, orchestrator brief; CPU, 144,000 in-house S games + 6,000 Kakuna games at `31bd9ced9`) | the capacity row: a 4× wider trunk FFN at the toy plateau gives no ≥ 2 pp in-house gain within 70M (+0.46 pp [−0.28, +1.20]); forum72 vs Kakuna +0.20 [−2.91, +3.31], UNDECIDED; the new units moved the policy less than ordinary drift. With X48, growth at the plateau is closed; no N4-P | — | [`n4_capacity_screen_2026-10-27/README.md`](../research_state/measurements/n4_capacity_screen_2026-10-27/README.md) |
 | 2026-11-09 | **THE TRUNK WIDTH BECOMES A PER-RUN SETTING** (width builder, orchestrator brief; CPU) | `--d-model N` (`gen3_d_model_width_v1`, config v169): MF-5's build prerequisite (`../research_state/EXPERIMENT_BACKLOG.md` §2.0) is met; production stays 128, byte-identical; a 2× production build holds 6,258,079 parameters against 2,609,183 | the "`D_MODEL` is still a constant" note in §6's not-built list | `../ARCHITECTURE.md` §2.1 item 9; `src/agents/model/d_model_width_test.py` |
+| 2026-12-21 | **Goal (b)'s status brought to Z1** (docs agent, orchestrator brief; docs only) | the Status line and §0 say goal (b) is met by a network alone in one regime (X74's 460M finals) and not by P\*; the levers and the plan are unchanged | leaving "NOT met" as the headline | [`z12_nominated_level_2026-12-19`](../research_state/measurements/z12_nominated_level_2026-12-19/record/), ledger 2026-12-20, `6c6e98022` |

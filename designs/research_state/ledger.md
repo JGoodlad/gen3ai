@@ -36788,3 +36788,65 @@ zreads-run on the orchestrator's delegation.
 View: `STATUS.md` (§2, §3, §4), `UNDERSTANDING.md` (§4.17), `EXPERIMENT_BACKLOG.md` (§1 row Z3, the card's order).
 
 Tag: **VERDICT · Z3 (Z3a breadth at 50M on F, Z3b width at 100M on U) · 18 BOUNDARY-1 files, 1,798 of 1,800 units counted (2 uncounted by the Kakuna turn-250 guard), 35,960 games, both COMPLETE · rule `b1_kakuna` at 0.90, pin `15136b61` · `breadth_F` −1.13 pp [−4.02, +1.76] ⇒ `LEVEL-POINT-DOWN`; `width_U` −0.52 pp [−3.90, +2.87] ⇒ `LEVEL-POINT-DOWN`; both `NOT-ELIGIBLE` · Amendment 1: `G4-NO-FORK` · reported: Br − C +1.67, WB − W −3.93, interaction −5.59 pp, all SPANS-ZERO · one disclosed blinding exception (a VOID unit's log) · no BOUNDARY-1 verdict moves**
+
+### 2026-12-21 · INCIDENT · **The GPU faulted at 17:12:54 PST on 2026-12-21 and stopped H1 OPP-T's third fork `rb_h1_oppt_s7383` 268,262 steps short of its target: the GSP heartbeat timed out, then Xid 175 and Xid 154 (GPU Reset Required); the launcher killed the child with no save off the dead card and exited 10; the last clean checkpoint is 479,000,119 steps (17:00:14); `nvidia-smi -r` refused because the card is the primary GPU, so the card waits for a reboot, the owner's; no game of H1 has been played**
+
+**What died.** Fork 3 of 3 of H1 OPP-T (the REGISTRATION entry of 2026-12-21, *H1 OPP-T*), started 12:05:01 PST at pin
+`9e97cad5`. Its last logged step is 479,731,908 of 480,000,170, so 731,789 steps past the last checkpoint are lost.
+Launcher exit 10 after 18,682 s; the driver printed `HOLD` and launched nothing more. Forks 1 and 2
+(`rb_h1_oppt_s7381`, 480,051,802 steps; `s7382`, 480,026,094) had finished with their guards OK and are untouched.
+Launcher wall used: 56,365 s (15.66 GPU-h) of the 19.0 GPU-h hard stop.
+
+**The kernel lines** (`journalctl -k -b`; the ones in the marker, PST):
+
+| time | line |
+|---|---|
+| 17:12:54 | `_kgspIsHeartbeatTimedOut: Heartbeat timed out … diff 68777 timeout 5200` (twice; twice more at 17:13:27) |
+| 17:13:24 | `kgmmuCheckMemSubsysError_IMPL: Memory Subsystem Error detected`; `GSP Timeout` |
+| 17:13:24 | `Xid (PCI:0000:01:00): 175, pid=3720400, name=python, Timeout after 75s of waiting for RPC response from GPU0 GSP! Expected function 103 (GSP_RM_ALLOC)` |
+| 17:13:27 | `Assertion failed: GPU marked for reset` |
+| 17:13:27 | `Xid (PCI:0000:01:00): 154, GPU recovery action changed from 0x0 (None) to 0x1 (GPU Reset Required)` |
+
+- **When the firmware stopped:** the first line's own counter puts the last heartbeat 68.8 s before it, at about
+  17:11:45, so the card was already gone about a minute before the first kernel line.
+- **The process Xid 175 names is not the trainer** (the trainer's child was 3497025). 3720400 was opening the device;
+  process numbers place its start after 17:12:01 (a Kakuna-lane scope started then as 3720282), later than the last
+  heartbeat, so it reads as the first caller to wait on dead firmware, not as the cause. **UNVERIFIED:** which
+  process it was (it had exited by the time this was written), and why the firmware stopped.
+
+**What the guards did** (built after the fault of 2026-11-28; the run SOP's "GPU fault" section). The launcher's
+periodic check read FAULT at 17:15:16, 2 min 22 s after the first line; it wrote the marker, SIGKILLed the child and,
+the child still being stuck in the driver 60 s later, left it (a zombie until the reboot) and exited 10 at 17:16:16.
+On 11-28 the child had instead died on a downstream legality guard and written an exception save off the dead card.
+This time no file under `checkpoints/` is newer than 17:00:14, `latest.txt` names
+`checkpoints/checkpoint_479000119_steps.zip`, and there is no `final_model*.zip`, so nothing had to be moved aside
+or repointed.
+
+**The reset.** `sudo -n nvidia-smi -r` refused: the card is the primary (display) GPU (the handoff's report; not
+re-run for this entry). A reboot is the owner's call and the orchestrator pushed it. The marker stays, and every CUDA
+launch is refused, until the card reads OK.
+
+**What follows** (the orchestrator's rulings of 2026-12-21). Fork 3 resumes from the 479,000,119 checkpoint with the
+launch's own arguments to the registered target; a dated amendment to H1's PREREG, committed before any gate game,
+records the fault, the lost steps, the resume and that the control's forks had no restart (its §5.3 asks for one). H2 XCAL follows H1 on the
+card.
+
+**The lessons.** (1) The fault path held as built: detect, kill without a save, refuse the restart. The loss was the
+steps since the last periodic checkpoint and nothing else, so the checkpoint interval is the price of a fault. (2) On
+this box a fault always costs a reboot, because the only card drives the display: the card idles until the owner acts,
+at whatever hour it happens. (3) This is the third recorded fault of this shape on this card in two months (2026-11-01,
+2026-11-28, 2026-12-21), so expect another. H1's PREREG §5.3 had fixed the path in advance (a failed launch is a HOLD; a relaunch
+from the newest checkpoint is a dated amendment before any gate game, on the orchestrator's ruling), and every
+registration of several forks should carry such a line.
+
+**Not checked by this entry:** the run's results (no win-rate line was read); the card itself (nothing was run on it).
+
+**Record:** the marker `~/.local/state/gen3ai/gpu_fault.json` (written 17:15:16); `/home/goodlad/gen3ai_archive/h1_opp_t/`
+(`driver.status`, `launch_s7383.launcher.log`, `resume_s7383.dryrun_cpu.txt`); the run dir
+`models/rb_h1_oppt_s7383/` (`latest.txt`, `launcher_child.log`); the handoff
+`~/.cache/gen3ai/handoffs/h1_opp_t_resume.md`. The driver's `END` line gives "recorded step 460062946" for this fork: that
+is not where it stopped, and the step above is the child log's. Entered 2026-12-21 by agent docs-z3 on the
+orchestrator's delegation.
+View: `STATUS.md` (§2, §6 item 10), `UNDERSTANDING.md` (§6), `EXPERIMENT_BACKLOG.md` (§1 row H1).
+
+Tag: **INCIDENT · GPU fault 2026-12-21 17:12:54 PST (GSP heartbeat, Xid 175, Xid 154) · H1 OPP-T fork 3 `rb_h1_oppt_s7383` stopped at 479,731,908 of 480,000,170, last clean checkpoint 479,000,119 · launcher exit 10, no save off the dead card · `nvidia-smi -r` refused (primary GPU): a reboot, the owner's · forks 1 and 2 finished · no game played, no verdict moves**

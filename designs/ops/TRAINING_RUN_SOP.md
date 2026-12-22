@@ -531,7 +531,7 @@ run must be LAUNCHED with `--gpu-window` to take one.
    traceback's call site, the evidence that was already on disk, the durable lesson. The Training
    Run session banks routine incidents on its own run; belief-changing ones go to the orchestrator.
 
-### GPU fault (2026-11-28; the same shape on 11-01)
+### GPU fault (2026-11-28; the same shape on 11-01 and 12-21)
 
 **Symptoms.** The kernel log shows NVRM `Heartbeat timed out` (the GSP firmware), then `Memory Subsystem Error`,
 `Xid 175` and `Xid 154 … to 0x1 (GPU Reset Required)`. **CUDA does not raise**: reads return stale data, so the first

@@ -246,14 +246,16 @@ replay (the front end has none), which is conservative because the box's walls a
 ## 8. The mission: what the evidence says the line should become
 
 **The tension (resolved 2026-11-09).** `UNDERSTANDING.md` §1 said the mission was a generalist "not a specialist, not
-a search agent", while goal (b), beating Kakuna on unfamiliar teams, is met only with search, and that only as
-registered (not established once clustered on teams). The orchestrator, under the
+a search agent", while goal (b), beating Kakuna on unfamiliar teams, was then met only with search, and that only as
+registered (not established once clustered on teams). Since 2026-12-20 a network alone meets it too, in one regime and
+narrowly (Z1: X74's nominated 460M finals, 52.36 % [50.54, 54.18]), so goal (b) no longer rests on search alone. The orchestrator, under the
 owner's 2026-11-09 delegation, adopted the mission sentence now in `UNDERSTANDING.md` §1 (Decision record, 2026-11-09
 mission row).
 
 **What the evidence says.**
-- **The network alone has stopped improving on goal (b).** P\* is at its plateau (the continuation to 480M read FLAT
-  against Kakuna, +0.08 pp [−3.90, +4.06]); no training lever's interval clears 0.50 on U (STATUS §1, goal 2b).
+- **P\* itself has stopped improving on goal (b)** (its continuation to 480M read FLAT against Kakuna, +0.08 pp
+  [−3.90, +4.06]). The swap forks of P\*, carried to 460M, did improve and clear 0.50 on U (Z1; STATUS §1, goal 2b).
+  S′h has been read on P\* only, never on those finals.
 - **Search adds a measured, leak-honest gain on top of it**: +2.00 pp [+0.34, +3.51] (S′-HONEST; its LB stays above 0
   under every team clustering, and it is detected on P72 alone: H + F +0.66 [−1.39, +2.67], post hoc).
 - **The network cannot yet absorb that gain**: X65 ExIt-0 read NOT-DELIVERED, and the learnability probe matches
@@ -263,7 +265,7 @@ mission row).
 - **The search that pays is ONE PLY** in the owner's sense (2026-09-30): only our action branches at the root, the
   network plays both sides of every 4-turn playout, and the critic scores the leaf. No tree, no search to terminal.
   Whether a 4-turn playout leaf is inside "one ply" is `design_search_next.md` FINDING D-10's reading, never confirmed
-  by the owner, and it now carries goal (b) (FINDING SP-5).
+  by the owner; the searched route to goal (b) rests on it (FINDING SP-5).
 - **The owner's side constraint (ladder-playable) binds the searched player more than the network**: as read it
   forfeits 16 % of timed games (§2).
 
@@ -320,3 +322,4 @@ presets, which stage 0a chooses, and S′H-15's fix).
 | 2026-11-09 | **Mission sentence ADOPTED** into `UNDERSTANDING.md` §1 (the orchestrator, under the owner's 2026-11-09 "lead the ship, make reasonable decisions"), and with it the reading "one ply = only our action is branched at the root; playouts run the network on both sides" (`design_search_next.md` D-10) | the sentence proposed in the row above, verbatim; D-10's reading adopted, **OWNER-CONFIRMATION PENDING** (the owner may veto; SP-5's gate on building past P2 stands until confirmed) | "not a specialist, not a search agent" (goal (b) is met only with search); leaving D-10 unread by the owner | the owner's 2026-11-09 delegation; `design_search_next.md` D-10; FINDING SP-5 |
 | 2026-11-09 | **The cost read's code BUILT** (the searched-cost builder, orchestrator brief; no read registered, no game) | the DRAFT's §7: `SearchPreset` gains `budget` and `net_reserve_s` (left out of `as_dict` at their defaults, so the four earlier presets are byte-identical); presets `r0s4_honest_inc_k4` (K4) and `r0s4_honest_inc_cap` (CAP: stage 1's base budget wherever the builder builds at B3, a 256-try shortfall), each with the net at 10 s; the timer model `main.reads.timer_model`; the safety net in `main.anchors.search_side` as the RUNS-ON replay (`bank_r10+bg`, §3: the step finishes, its overrun delays the next decisions), cutting only the pick; `searched_play`'s optional `timer` block and decided `timer_safe` flag on that replay; `search-cost` with the exclusions' CPU split out and the timer replay; the stage-0 screen and the stage-0a diagnosis tool | the dropped-step replay (`bank_r10`, 3.2 % at REF) as the flag's policy: the incremental builder cannot drop a step (§4), so the player the flag licenses is the runs-on one (8.4 % at REF); a wall-clock deadline inside the search; `j_min` and the XR presets before stage 0a chooses one (XR-J's allocation over k < 8 worlds and XR-R's escalation are unspecified); S′H-15's fix (not in the DRAFT's §7) | `src/main/reads/timer_model_test.py` (the source pins; the prototype on 90 banked games and random ones); `search_side_test`, `rules_searched_play_test`, `honest_inc_unit_test`; the DRAFT's §7 |
 | 2026-11-10 | **X66 ExIt-0H's read folded in** (X66's read operator, orchestrator brief; a status fact, no design change) | "What the evidence says": the honest-label distillation read NOT-DELIVERED, where the bullet said it was unregistered | reading it as a capacity result or as bearing on S′h's game gain (X66 PREREG §0 / §8.3) | `../research_state/measurements/x66_exit0h_2026-11-09/README.md`; ledger 2026-11-10 |
+| 2026-12-21 | **§8's evidence brought to Z1** (docs agent, orchestrator brief; docs only) | "met only with search" is dated to 2026-11-09, and a network alone now meets goal (b) in one regime; the design, the mission sentence and Q19's priority are unchanged | reading Z1 as a reason to drop the searched player (it says nothing about search) | [`z12_nominated_level_2026-12-19`](../research_state/measurements/z12_nominated_level_2026-12-19/record/), ledger 2026-12-20, `6c6e98022` |
