@@ -36683,3 +36683,108 @@ probe is a veto before any nomination. Nothing is adopted on any label.
 cross's registration entry, the manifest, the Kakuna spec) land as the planned Amendment 0 before any game; the
 finals are fixed by sha256 in the planned Amendment 1. No game was played and nothing was trained for this
 entry.
+
+### 2026-12-21 · VERDICT · **Z3 reads both factors `LEVEL-POINT-DOWN`, so G4 forks nothing (`G4-NO-FORK`, Amendment 1): against Kakuna, from-scratch team breadth at 50M on F reads `breadth_F` −1.13 pp, 90 % interval [−4.02, +1.76], and width 256 at 100M on U reads `width_U` −0.52 pp [−3.90, +2.87], both SPANS-ZERO with the point not above zero (both `NOT-ELIGIBLE`); REPORTED, never deciding: Br − C +1.67 pp [−1.85, +5.18], WB − W −3.93 pp [−10.46, +2.61], the interaction −5.59 pp [−11.37, +0.18], width on F at 50M −2.34 pp [−5.23, +0.54]; width at 100M by panel F −0.09, H −2.06, P72 +0.58 pp, all SPANS-ZERO; no BOUNDARY-1 verdict moves; "not separated, the point not above zero", never "the factor is behind"**
+
+**Question** (PREREG `97678b4a3` 2026-12-19, full tier, blind; start condition `b070f085c`; Amendment 1
+`a4f60d1d8` 2026-12-21, written blind with Z3a's record sealed and Z3b playing;
+`measurements/z3_b1_factors_kakuna_2026-12-19/PREREG.md` §2–§5). On the goal meter, is either factor of
+BOUNDARY-1's from-scratch 2 × 2 ahead of, level with or behind its control, at the doses where it was decided
+in-house? **Z3a** (`z3a_b1_breadth_50m_2026-12-19`, spec `4953196f…`): the twelve 50M files (C, W, Br, WB × 3) on
+`forum72` (F) at unit seeds 460–519, deciding `breadth_F` = ½(Br + WB) − ½(C + W). **Z3b**
+(`z3b_b1_width_100m_2026-12-19`, spec `67b09ed3…`): the three C and three W files at 100M on F, H and P72 (U) at
+unit seeds 520–579, deciding `width_U` = W − C. Rule `b1_kakuna` at 0.90 (the two-way analytic interval, the wider
+of `our_team` and `dyadic`), opponent `metamon:Kakuna` greedy against greedy, read pin `15136b61`, engine E6.
+Group regime ids: Z3a `3a44637480dfe027` (F alone; the PREREG registered none for it), Z3b `5840e458780b1586`
+(X76's and BOUNDARY-1's U group id).
+
+**Read: both `LEVEL-POINT-DOWN` ⇒ both `NOT-ELIGIBLE`.** `python z3_rule.py verdict record/z3a_record.json
+record/z3b_record.json --out record/verdict.json` (run on the committed copies, exit 0, byte-identical to the run on
+the archive's records) prints:
+
+| factor | deciding contrast | psi | 90 % interval | df (seed) | seed variance | rule class | label | G4 (§4) |
+|---|---|---:|---|---:|---:|---|---|---|
+| breadth (50M, F) | `breadth_F` | −1.13 pp | [−4.02, +1.76] | 8 | 7.23 pp² | SPANS-ZERO | `LEVEL-POINT-DOWN` | `NOT-ELIGIBLE` |
+| width (100M, U) | `width_U` | −0.52 pp | [−3.90, +2.87] | 4 | 3.78 pp² | SPANS-ZERO | `LEVEL-POINT-DOWN` | `NOT-ELIGIBLE` |
+
+Both `our_team` schemes were the wider; neither interval is `at_boundary`; neither point is within 0.005 pp of 0.
+
+**Amendment 1's G4 rule, on the verdict's four fields only** (`breadth.label` `LEVEL-POINT-DOWN`,
+`breadth.psi_pp` −1.129, `width.label` `LEVEL-POINT-DOWN`, `width.psi_pp` −0.519): neither factor PASSES (neither
+`AHEAD` nor `LEVEL-POINT-UP` above +1.5 pp), so row 5: **`G4-NO-FORK`**. No G4 leg is registered on this read.
+
+**REPORTED, never deciding** (90 %, the rule's interval; all SPANS-ZERO, none `at_boundary`):
+
+| contrast | what it is | psi | 90 % interval |
+|---|---|---:|---|
+| `breadth_narrow_F` | Br − C (breadth at width 128) | +1.67 pp | [−1.85, +5.18] |
+| `breadth_wide_F` | WB − W (breadth at width 256) | −3.93 pp | [−10.46, +2.61] |
+| `interaction_F` | (WB − W) − (Br − C) | −5.59 pp | [−11.37, +0.18] |
+| `width_F` (Z3a, 50M) | ½(W + WB) − ½(C + Br) on F | −2.34 pp | [−5.23, +0.54] |
+| `width_F` / `width_H` / `width_P` (Z3b, 100M) | W − C by panel | −0.09 / −2.06 / +0.58 pp | [−3.51, +3.34] / [−5.64, +1.53] / [−5.12, +6.28] |
+
+- **The cells' spread is wide**, at the high end of §6's assumptions: Z3a's pooled within-arm seed variance 7.23
+  pp² (an SD of about 2.7 pp) and Z3b's 3.78 pp² (about 1.9 pp). The registered half-widths at those rows were 2.3
+  to 3.1 pp (breadth) and 3.2 pp (width at a seed SD of 2 pp); the read's are 2.89 and 3.39 pp. So the read sees
+  ±4 pp at best, not ±3; neither factor is shown within ±2 pp of its control.
+- **The arm means** (descriptions, game-weighted, quoted beside the contrasts' intervals and never alone): Z3a on F
+  C 0.392, W 0.396, Br 0.409, WB 0.357; Z3b on U C 0.431, W 0.426. Levels are not compared across deal sets or
+  doses.
+- **Turn caps and ties:** Z3a 92 capped and 18 ties in 14,380 games; Z3b 88 and 21 in 21,580.
+
+**The units.** Z3a: 720 planned, 719 counted, 1 uncounted by the peer-fault guard
+(`b1w_s5111__forum72__495`: Kakuna printed its turn-250 "Force resetting due to long-tail error" at game 10 on
+both attempts, SOP H5 / H21; the deal is fixed by its seed, so it can never count), so that file's F cell holds
+1,180 of 1,200 games (above the rule's 95 % floor). One supervisor life, 08:26 PST on 2026-12-20 to its `done` at
+22:21. Z3b: 1,080 planned, 1,079 counted, 1 uncounted by the same guard (`b1c_s5110__forum72__575`, the same fault
+after 2 games on both attempts), that F cell 1,180 of 1,200; one supervisor life, 22:22 on 12-20 to 17:28 on
+2026-12-21. Both from the clean checkout `/home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61` at the pin, three
+units at once, no resume, no hold. Both records `COMPLETE`, `void` null, `cells_inconclusive` empty, `repins`
+empty, re-derived guards (`count`) with no hit and nothing unavailable; `z3_rule.py` VOID list empty.
+
+**Blinding.** Until each read's last unit was settled only `main.reads status`, the slot status and event counts
+were read, with ONE DISCLOSED EXCEPTION: diagnosing Z3a's exhausted unit at 16:43 PST on 12-20, the agent read that
+unit's own log, which prints per-game "win" / "loss" lines and its win rate, and the registered `grep -v -i won`
+filter does not catch those words. That unit is VOID by the guard and enters nothing; it is one W file's ten games,
+and no other unit log was read (Z3b's exhausted unit was diagnosed from its `summary.json` `failure.cause` field
+alone). Z3a was recorded ONCE at 22:22 on 12-20 and sealed: only its `completeness`, `void`, `cells_inconclusive`,
+guard and decision-class fields were checked, its `record.log` summary line was not read; Z3b was recorded ONCE at
+17:29 on 12-21 (its summary line was printed on recording); then `z3_rule.py verdict` read both records together,
+once. The agent's attestation; the states' `record.json` `created` stamps are 22:22:12 on 12-20 and 17:29:16 on
+12-21, each after its supervisor's `done`.
+
+**What it licenses (§5).** For each factor, `LEVEL-POINT-DOWN`: "not separated from its control against Kakuna,
+the point not above zero". G4 is not registered for either factor on this read, and with Amendment 1 nothing is
+forked (`G4-NO-FORK`). **Not licensed:** "the factor is behind" (neither is `BEHIND`); a change to any BOUNDARY-1
+verdict or class (breadth's 50M `STOP-HARM`, width's `NO-CLASS` at 100M and the default of 2026-11-24 stand);
+anything about breadth past 50M or width past 100M; "width" without its confound (the wide runs ran at about half
+the learning rate, BOUNDARY-1's Amendment 8); any sentence about P72 or home72 for breadth; "the factor does
+nothing". The in-house signs and the goal meter's points agree in sign here (breadth in-house F −2.40, Kakuna F
+−1.13; width in-house U −0.31, Kakuna U −0.52), described, no contrast between the meters registered. H2 XCAL's
+rule, registered to run after Z3's own rule read both records, may now run (its PREREG).
+
+**Limits (§10).** Three runs a cell, one dose each; width is width with about half the learning rate and a simple
+effect at the pool; the seed SD, unmeasured at registration, came in at about 2.7 pp (Z3a) and 1.9 pp (Z3b); two
+factors at a futility gate; one opponent, one regime, F 72 teams; the 50M look's "NOTCLEAN 12 checkpoints" flag
+stays untraced (§10 item 6, UNVERIFIED).
+
+**Not re-derived by this entry.** Every contrast, class and label is `z3_rule.py verdict`'s output
+(`record/verdict.log`); the G4 outcome applies Amendment 1's table to its four fields by hand; the arm means, caps,
+ties and game totals were summed from the records' `decision.per_run` blocks. No unit log was read except the one
+disclosed above.
+
+**Record:** `measurements/z3_b1_factors_kakuna_2026-12-19/record/z3a_record.json` (sha256
+`21d154bc82cb5aca6bc02573f9ce85b2e90285660a6f9f6c9f3af8f31a41ed2e`, a byte copy of
+`/home/goodlad/gen3ai_archive/z3a_b1_breadth_50m_2026-12-19/record.json`) and `record/z3b_record.json` (sha256
+`17de5c8be6501489b5071f412d02b3f061aa14d1bfe77da2a4123fab56103e9c`, a byte copy of
+`/home/goodlad/gen3ai_archive/z3b_b1_width_100m_2026-12-19/record.json`), each written by `python -m main.reads
+record --state … --out …/record.json` from the pinned checkout, exit 0; `record/verdict.json` (sha256
+`5fda98a164051fe0a4ce23f21a3eba078cae71f665476bf99c48a6361b2b2c76`) and `record/verdict.log`. The two states stay
+in those archive directories and are not deleted. Summary lines: `z3a_b1_breadth_50m_2026-12-19: breadth_F
+SPANS-ZERO (rule b1_kakuna; regimes anchor.kakuna=3a44637480dfe027; …)`, `z3b_b1_width_100m_2026-12-19: width_U
+SPANS-ZERO (rule b1_kakuna; regimes anchor.kakuna=5840e458780b1586; models b1c_s5101=d833aab4, b1c_s5102=32e1a8d0,
+b1c_s5110=21868790, b1w_s5103=c3cbd21c, b1w_s5104=eb7f4c0d, b1w_s5111=6ed315c7)`. Entered 2026-12-21 by agent
+zreads-run on the orchestrator's delegation.
+View: `STATUS.md` (§2, §3, §4), `UNDERSTANDING.md` (§4.17), `EXPERIMENT_BACKLOG.md` (§1 row Z3, the card's order).
+
+Tag: **VERDICT · Z3 (Z3a breadth at 50M on F, Z3b width at 100M on U) · 18 BOUNDARY-1 files, 1,798 of 1,800 units counted (2 uncounted by the Kakuna turn-250 guard), 35,960 games, both COMPLETE · rule `b1_kakuna` at 0.90, pin `15136b61` · `breadth_F` −1.13 pp [−4.02, +1.76] ⇒ `LEVEL-POINT-DOWN`; `width_U` −0.52 pp [−3.90, +2.87] ⇒ `LEVEL-POINT-DOWN`; both `NOT-ELIGIBLE` · Amendment 1: `G4-NO-FORK` · reported: Br − C +1.67, WB − W −3.93, interaction −5.59 pp, all SPANS-ZERO · one disclosed blinding exception (a VOID unit's log) · no BOUNDARY-1 verdict moves**

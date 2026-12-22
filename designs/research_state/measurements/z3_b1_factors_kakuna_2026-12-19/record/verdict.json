@@ -1,0 +1,90 @@
+{
+ "schema": "z3_verdict_v1",
+ "breadth": {
+  "factor": "breadth",
+  "read": "z3a_b1_breadth_50m_2026-12-19",
+  "spec_sha256": "4953196f02f6590e0f7ab4455a80ea878ddc4ae1a21a3e589ecebd3ffd336832",
+  "contrast": "breadth_F",
+  "rule_verdict_line": "breadth_F SPANS-ZERO",
+  "label": "LEVEL-POINT-DOWN",
+  "g4": "NOT-ELIGIBLE",
+  "rule_class": "SPANS-ZERO",
+  "at_boundary": false,
+  "psi_pp": -1.1294726930320151,
+  "lo_pp": -4.016406889940395,
+  "hi_pp": 1.7574615038763644,
+  "level": 0.9,
+  "deciding_scheme": "our_team",
+  "s2_pp2": 7.230697962218184,
+  "df_s": 8,
+  "df": 8.0,
+  "reported": {
+   "breadth_narrow_F": {
+    "psi_pp": 1.6666666666666634,
+    "lo_pp": -1.8485616303067047,
+    "hi_pp": 5.1818949636400315,
+    "class": "SPANS-ZERO"
+   },
+   "breadth_wide_F": {
+    "psi_pp": -3.925612052730694,
+    "lo_pp": -10.458845040271255,
+    "hi_pp": 2.6076209348098662,
+    "class": "SPANS-ZERO"
+   },
+   "interaction_F": {
+    "psi_pp": -5.592278719397357,
+    "lo_pp": -11.366147113214117,
+    "hi_pp": 0.18158967441940163,
+    "class": "SPANS-ZERO"
+   },
+   "width_F": {
+    "psi_pp": -2.342749529190207,
+    "lo_pp": -5.229683726098587,
+    "hi_pp": 0.5441846677181724,
+    "class": "SPANS-ZERO"
+   }
+  },
+  "void": []
+ },
+ "width": {
+  "factor": "width",
+  "read": "z3b_b1_width_100m_2026-12-19",
+  "spec_sha256": "67b09ed30a61eb8beeb193e7e9b1079917d6b879a9294dcb5aa94b6b2ac4f714",
+  "contrast": "width_U",
+  "rule_verdict_line": "width_U SPANS-ZERO",
+  "label": "LEVEL-POINT-DOWN",
+  "g4": "NOT-ELIGIBLE",
+  "rule_class": "SPANS-ZERO",
+  "at_boundary": false,
+  "psi_pp": -0.5194601381042052,
+  "lo_pp": -3.9047410607887176,
+  "hi_pp": 2.865820784580307,
+  "level": 0.9,
+  "deciding_scheme": "our_team",
+  "s2_pp2": 3.782410917053542,
+  "df_s": 4,
+  "df": 4.0,
+  "reported": {
+   "width_F": {
+    "psi_pp": -0.08615819209039643,
+    "lo_pp": -3.507386310852108,
+    "hi_pp": 3.335069926671315,
+    "class": "SPANS-ZERO"
+   },
+   "width_H": {
+    "psi_pp": -2.0555555555555522,
+    "lo_pp": -5.637287360157801,
+    "hi_pp": 1.5261762490466964,
+    "class": "SPANS-ZERO"
+   },
+   "width_P": {
+    "psi_pp": 0.5833333333333302,
+    "lo_pp": -5.1163766951312555,
+    "hi_pp": 6.283043361797916,
+    "class": "SPANS-ZERO"
+   }
+  },
+  "void": []
+ },
+ "line": "breadth LEVEL-POINT-DOWN (NOT-ELIGIBLE); width LEVEL-POINT-DOWN (NOT-ELIGIBLE)"
+}

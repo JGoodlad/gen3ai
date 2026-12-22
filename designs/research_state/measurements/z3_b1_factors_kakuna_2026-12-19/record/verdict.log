@@ -1,0 +1,10 @@
+Z3: breadth LEVEL-POINT-DOWN (NOT-ELIGIBLE); width LEVEL-POINT-DOWN (NOT-ELIGIBLE)
+  breadth: breadth_F -1.13 pp, 90 % [-4.02, +1.76] (our_team, 8.0 df, seed variance 7.23 pp^2 on 8 df) SPANS-ZERO => LEVEL-POINT-DOWN, G4 NOT-ELIGIBLE
+      reported breadth_narrow_F: +1.67 pp [-1.85, +5.18] SPANS-ZERO
+      reported breadth_wide_F: -3.93 pp [-10.46, +2.61] SPANS-ZERO
+      reported interaction_F: -5.59 pp [-11.37, +0.18] SPANS-ZERO
+      reported width_F: -2.34 pp [-5.23, +0.54] SPANS-ZERO
+  width: width_U -0.52 pp, 90 % [-3.90, +2.87] (our_team, 4.0 df, seed variance 3.78 pp^2 on 4 df) SPANS-ZERO => LEVEL-POINT-DOWN, G4 NOT-ELIGIBLE
+      reported width_F: -0.09 pp [-3.51, +3.34] SPANS-ZERO
+      reported width_H: -2.06 pp [-5.64, +1.53] SPANS-ZERO
+      reported width_P: +0.58 pp [-5.12, +6.28] SPANS-ZERO
