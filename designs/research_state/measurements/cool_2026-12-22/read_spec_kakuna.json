@@ -1,0 +1,172 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "cool_kakuna_2026-12-22",
+ "prereg": "designs/research_state/measurements/cool_2026-12-22/PREREG.md",
+ "pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "note": "COOL of the next-card review (reviews/next_card_2026-12-22.md, candidate 2): does +20M with the learning rate decayed by a cosine from 6.98e-5 to 1e-6 lift the nominated finals against Kakuna on unfamiliar teams, at what price on home72? Arm cool = the three COOL forks at 480M (read slots, empty until the files amendment records their sha256); arm ctl = X76's three round-1 finals at 480M (the same parents carried +20M under the KL controller; archive copies, pinned). Panels forum72, heldout72_hpfix, p72 and home72; unit seeds 940-979 (PREREG section 8.1: named by no committed read spec, carried by no archived cell directory), 800 games a file a panel, 19,200 games, one state, one pin (15136b61, the read pin of X72, X74, X75, X76, Z1/Z2 and Z3). PLAYED ONLY IF the gate cross (cool_rule.py gate) reads AHEAD. Contrasts: cool_U and cool_home (cool minus ctl on the three unfamiliar panels and on home72); the net cool_net = cool_home + cool_U is the owner's exchange rate of 1 (STATUS section 6 item 4); cool_F / cool_H / cool_P are REPORTED.",
+ "models": {
+  "ctl_s7381": {
+   "arm": "ctl",
+   "seed": 7381,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "57373ac7f74553e7eba15bf43a2ba64c2eeb28fab14f29e2b0b7fde3ecd05fca",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7381/final_model.zip"
+   }
+  },
+  "ctl_s7382": {
+   "arm": "ctl",
+   "seed": 7382,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "121acf2b4d041768468ab95e77eb6e2f793528d3c136681488b16bba079fd098",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7382/final_model.zip"
+   }
+  },
+  "ctl_s7383": {
+   "arm": "ctl",
+   "seed": 7383,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "b8c2e696af86bc404eefbc3f365c466e08b5a275ce8249931447156fc2571a74",
+    "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7383/final_model.zip"
+   }
+  },
+  "cool_s7381": {
+   "arm": "cool",
+   "seed": 7381,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/cool/kakuna_slots/cool_s7381",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/cool/kakuna_slots/SLOTS_VERIFIED",
+     "COOL KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "cool_s7382": {
+   "arm": "cool",
+   "seed": 7382,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/cool/kakuna_slots/cool_s7382",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/cool/kakuna_slots/SLOTS_VERIFIED",
+     "COOL KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "cool_s7383": {
+   "arm": "cool",
+   "seed": 7383,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/cool/kakuna_slots/cool_s7383",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/cool/kakuna_slots/SLOTS_VERIFIED",
+     "COOL KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72",
+    "home72"
+   ],
+   "unit_seeds": "940-979",
+   "models": [
+    "ctl_s7381",
+    "ctl_s7382",
+    "ctl_s7383",
+    "cool_s7381",
+    "cool_s7382",
+    "cool_s7383"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "cool_U": {
+     "arms": {
+      "cool": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "forum72",
+      "heldout72_hpfix",
+      "p72"
+     ]
+    },
+    "cool_home": {
+     "arms": {
+      "cool": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "home72"
+     ]
+    },
+    "cool_F": {
+     "arms": {
+      "cool": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "forum72"
+     ]
+    },
+    "cool_H": {
+     "arms": {
+      "cool": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "heldout72_hpfix"
+     ]
+    },
+    "cool_P": {
+     "arms": {
+      "cool": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "p72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "cool_F",
+    "cool_H",
+    "cool_P"
+   ],
+   "nets": {
+    "cool_net": [
+     "cool_home",
+     "cool_U"
+    ]
+   },
+   "level": 0.9,
+   "games_per_panel": 800,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261222
+   }
+  }
+ }
+}

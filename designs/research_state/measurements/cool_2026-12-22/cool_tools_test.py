@@ -1,13 +1,10 @@
-"""Pins COOL's read tools: the manifest and its tool (``make_files.py``), and what the cross tool's ``cool`` entry
-writes against what the FROZEN rule (``cool_rule.py gate``) takes, the registered schedule seed 2 included.
+"""Pins COOL's read tools: the manifest and its tool (``make_files.py``), what the cross tool's ``cool`` entry
+writes against what the FROZEN rule (``cool_rule.py gate``) takes, the registered schedule seed 2 included, and
+(Amendment 0) the Kakuna spec and its writer (``make_spec.py``) against the rule's ``verdict``.
 
 Every file here is a stand-in under ``tmp_path``: no model, no game, nothing under ``models/`` or the archive. The
-committed manifest and logs are read (never the files the manifest names). ``cool_rule.py`` is loaded by path and
+committed manifest, spec and logs are read (never the files they name). ``cool_rule.py`` is loaded by path and
 only its ``FILES`` / ``G1`` paths are pointed at the stand-ins; none of its arithmetic is touched.
-
-NOT covered here (COOL's Kakuna spec is a later amendment; ``read_spec_kakuna.json`` does not exist yet):
-``cool_rule.py verdict`` on a Kakuna record (``void_reasons`` hashes the spec), and the spec's ``final`` refs settling
-on the slots ``make_files.py slots`` fills. The gate-only paths of ``verdict`` are covered.
 
     PYTHONPATH=<worktree>/src python -m pytest designs/research_state/measurements/cool_2026-12-22/cool_tools_test.py -q
 """
@@ -18,11 +15,14 @@ import hashlib
 import importlib.util
 import json
 import re
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from main.reads import models as RM
+from main.reads.spec import ModelRef
 from main.refcal import cross as C
 from main.refcal import spec as SP
 from main.refcal.cross_test import play, plan_in
@@ -46,6 +46,7 @@ def _load(name: str, where: Path = HERE):
 
 
 MF, RULE, H1_RULE = _load("make_files"), _load("cool_rule"), _load("h1_rule", H1_DIR)
+MS = _load("make_spec")
 
 
 def sha(path: Path) -> str:
@@ -274,7 +275,18 @@ def test_archive_arm_and_slots_fix_the_three_forks_and_never_write_a_run_dir(box
     with pytest.raises(SystemExit, match="this step runs once, on the registration's manifest"):
         MF.arm()
     assert MF.check() == 0
-    # the slots (what a Kakuna spec's `final` refs make of them is a later amendment's test)
+    # the slots: the spec's `final` refs are not ready before the step and settle on the slot's file after it
+    def ref_of(s):
+        r = MS.spec()["models"][f"cool_s{s}"]["ref"]
+        move = lambda p: p.replace(MS.ARCHIVE, str(box.arch))  # noqa: E731
+        return ModelRef(kind="final", run=move(r["run"]), min_step=r["min_step"], quiet_s=r["quiet_s"],
+                        done_marker=(move(r["done_marker"][0]), r["done_marker"][1]))
+
+    def step_of(z):
+        return int(json.loads((Path(z).parent / "metadata.json").read_text())["num_timesteps"])
+
+    later = time.time() + 301
+    assert all(isinstance(RM.settled_final(ref_of(s), now=later, step_of=step_of), RM.NotReady) for s in SEEDS)
     MF.slots()
     root = box.arch / "cool" / "kakuna_slots"
     marker = (root / "SLOTS_VERIFIED").read_text().splitlines()
@@ -284,6 +296,9 @@ def test_archive_arm_and_slots_fix_the_three_forks_and_never_write_a_run_dir(box
         assert sorted(p.name for p in slot.iterdir()) == sorted(MF.SLOTTED)
         assert line == f"cool_s{s} {sha(slot / 'final_model.zip')} step {480_000_170 + s}"
         assert sha(slot / "final_model.zip") == doc["calibrated"][3 + SEEDS.index(s)]["sha256"]
+        assert RM.settled_final(ref_of(s), now=later, step_of=step_of) == slot / "final_model.zip"
+        assert isinstance(RM.settled_final(ref_of(s), now=time.time(), step_of=step_of), RM.NotReady)   # not quiet yet
+    assert MS.MARKER == [f"{MS.SLOTS}/SLOTS_VERIFIED", MF.MARKER_TEXT]
     (root / "cool_s7382" / "final_model.zip").write_bytes(b"other bytes")
     with pytest.raises(SystemExit, match="already holds other bytes"):
         MF.slots()
@@ -453,3 +468,93 @@ def test_a_leg_that_does_not_name_schedule_seed_2_is_inconclusive(gate_world, ca
     out = RULE.gate(legs, str(gate_world.tmp / "off_seed_pool.json"))
     assert out["class"] == "AHEAD" and out["reported"]["pool"] == {
         "not_read": [f"pool: {SEED_REASON} (its report names {named})"]}
+
+
+# ------------------------------------------------------- Amendment 0: the Kakuna spec, and the verdict on a record
+def _strip(spec):
+    """A Kakuna spec without the fields H1's and COOL's are registered to differ in."""
+    d = json.loads(json.dumps(spec))
+    d.update(read=None, prereg=None, note=None)
+    d["anchor"]["kakuna"]["unit_seeds"] = None
+    d["decision"]["params"]["bootstrap"]["seed"] = None
+    for m in d["models"].values():
+        if m["ref"]["kind"] == "final":
+            m["ref"].update(run=Path(m["ref"]["run"]).name, done_marker=None)
+    return d
+
+
+def test_the_committed_spec_is_the_writers_and_is_h1s_with_the_rows_renamed():
+    text = (HERE / "read_spec_kakuna.json").read_text()
+    spec = json.loads(text)
+    assert spec == MS.spec() and text == json.dumps(MS.spec(), indent=1) + "\n"
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    at_pin = json.loads((HERE / "check_spec_at_pin.txt").read_text())
+    assert (at_pin["sha256"], at_pin["sha256_final"], at_pin["read"], at_pin["rule"]) == (
+        digest, True, RULE.READ_NAME, "b1_kakuna")
+    assert at_pin["pin"] == {"commit": RULE.PLAY_PIN, "files": [], "head": RULE.PLAY_PIN, "is_head": True,
+                             "play_path_differs_at_head": 0}
+    assert sorted(at_pin["models"]) == sorted(RULE.ROWS)
+    # what PREREG §8.1 fixes
+    assert (spec["read"], spec["pin"], spec["decision"]["rule"]) == (RULE.READ_NAME, RULE.PLAY_PIN, "b1_kakuna")
+    assert spec["prereg"] == "designs/research_state/measurements/cool_2026-12-22/PREREG.md"
+    group = spec["anchor"]["kakuna"]
+    assert (group["opponent"], group["teamsets"], group["unit_seeds"], group["models"]) == (
+        "metamon:Kakuna", [*U, "home72"], "940-979", list(RULE.ROWS))
+    p = spec["decision"]["params"]
+    assert p["games_per_panel"] == 800 == 40 * 20 and 6 * 4 * 800 == 19_200 and p["level"] == 0.9
+    # the names `cool_rule.py verdict` reads
+    assert set(p["contrasts"]) == {"cool_U", "cool_home", "cool_F", "cool_H", "cool_P"}
+    assert p["nets"] == {"cool_net": ["cool_home", "cool_U"]}
+    assert p["reported_contrasts"] == ["cool_F", "cool_H", "cool_P"]
+    assert p["contrasts"]["cool_U"] == {"arms": {"cool": 1, "ctl": -1}, "panels": list(U)}
+    assert p["contrasts"]["cool_home"] == {"arms": {"cool": 1, "ctl": -1}, "panels": ["home72"]}
+    # the six files: the control pinned at the manifest's (§3's) sha256, the forks on the slots `make_files.py` fills
+    rows = {e["id"]: e for e in json.loads((HERE / "files.json").read_text())["calibrated"]}
+    slots = MF.ARCHIVE / "cool" / "kakuna_slots"
+    for s in SEEDS:
+        ctl, cool = spec["models"][f"ctl_s{s}"], spec["models"][f"cool_s{s}"]
+        assert (ctl["arm"], ctl["seed"], ctl["ref"]) == ("ctl", s, {
+            "kind": "pinned", "sha256": rows[f"ctl_s{s}"]["sha256"], "path": rows[f"ctl_s{s}"]["path"]})
+        assert (cool["arm"], cool["seed"], cool["ref"]) == ("cool", s, {
+            "kind": "final", "run": str(slots / f"cool_s{s}"), "min_step": MF.TARGET, "quiet_s": 300,
+            "done_marker": [str(slots / "SLOTS_VERIFIED"), MF.MARKER_TEXT]})
+    # H1's spec with the rows renamed: every other field is equal
+    h1 = json.loads(renamed((H1_DIR / "read_spec_kakuna.json").read_text()))
+    assert _strip(spec) == _strip(h1)
+    assert (h1["anchor"]["kakuna"]["unit_seeds"], h1["decision"]["params"]["bootstrap"]["seed"]) == ("900-939", 20261221)
+    assert p["bootstrap"] == {"draws": 10000, "seed": 20261222}
+
+
+def test_the_frozen_verdict_reads_the_committed_specs_names_and_sha256(gate_world):
+    """`cool_rule.py verdict` on a stand-in record shaped by the COMMITTED spec: its read name, its sha256, its
+    contrast and net names, and the manifest's six files. Nothing of a real record is read."""
+    spec = json.loads(RULE.SPEC.read_text())
+    params = spec["decision"]["params"]
+    con = lambda psi, cls: {"psi_pp": psi, "lo_pp": psi - 2, "hi_pp": psi + 2, "class": cls, "at_boundary": False}  # noqa: E731
+    rec = {"rule": spec["decision"]["rule"], "read": spec["read"],
+           "spec_sha256": hashlib.sha256(RULE.SPEC.read_bytes()).hexdigest(), "completeness": {"class": "COMPLETE"},
+           "models": {e["id"]: {"sha256": e["sha256"]} for e in gate_world.doc["calibrated"]},
+           "decision": {"decision": {"class": "CLASSIFIED"},
+                        "contrasts": {k: con(2.5 if k == "cool_U" else 0.0, "POSITIVE" if k == "cool_U" else "SPANS-ZERO")
+                                      for k in params["contrasts"]},
+                        "nets": {k: {"sum_pp": 2.5, "sign": ">= 0", "at_boundary": False,
+                                     "reported_interval": {"lo_pp": -0.5, "hi_pp": 5.5}} for k in params["nets"]}}}
+    assert list(rec["models"]) == list(spec["models"])
+    gate = {"class": "AHEAD", "D_pp": 2.0, "lo_pp": 1.2, "hi_pp": 2.8}
+    assert RULE.void_reasons(rec) == []
+    out = RULE.verdict(gate, rec)
+    assert (out["label"], out["candidate"], out["kakuna"]) == ("CANDIDATE (U POSITIVE)", True, "READ")
+    assert set(out["reported"]) == set(params["reported_contrasts"])
+    for edit, why in ((lambda r: r.update(read="h1_opp_t_kakuna_2026-12-21"), "not cool_kakuna_2026-12-22"),
+                      (lambda r: r.update(spec_sha256="0" * 64), "not the registered"),
+                      (lambda r: r["models"]["cool_s7382"].update(sha256="0" * 64), "are not the registered six")):
+        bad = json.loads(json.dumps(rec))
+        edit(bad)
+        assert RULE.verdict(gate, bad)["label"] == "VOID" and any(why in w for w in RULE.void_reasons(bad))
+    # each label of §9's table, from the record's classes alone
+    for u_cls, net, want in (("SPANS-ZERO", ">= 0", "CANDIDATE (U NOT RESOLVED)"), ("POSITIVE", "< 0", "PRICE-TOO-HIGH"),
+                             ("NEGATIVE", ">= 0", "NOT-A-CANDIDATE (U NEGATIVE)")):
+        r2 = json.loads(json.dumps(rec))
+        r2["decision"]["contrasts"]["cool_U"]["class"] = u_cls
+        r2["decision"]["nets"]["cool_net"]["sign"] = net
+        assert RULE.verdict(gate, r2)["label"] == want

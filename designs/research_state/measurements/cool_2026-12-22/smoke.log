@@ -1,0 +1,103 @@
+# 2026-12-22 07:52 PST: smoke_check.py on the smoke's real records under <smoke dir>. smoke_driver.sh trained ten processes there from 06:46 to 07:52 PST
+# (the parent, started by hand with the driver's own command; then nine by the driver, one of them stopped in its first seconds when the driver was relaunched
+# detached): about 55 minutes of CPU training in all, the pin's trainer at 9e97cad5709da21a1f9d4d8846096c87eb17b1d0, tree clean: yes.
+# CPU lane, nice 19, the agent cores; nothing under models/. No win or evaluation line was read.
+the parent: a fresh run to step 8,194; its final's optimizer holds the rate 0.0003; its final's sidecar carries handoff_lr '<no such key>'
+the shape of a smoke run (what it is NOT: the real launch's): device 'cpu', n_envs 32, an update every 2,045 steps, batch 4096, epochs 5, trunk 'fp32', compile_trainer False, self_play False, magnet_kl_coef 0.0, ent_coef 0.02
+
+== cos: the parent + 50,000 steps under the cosine, ONE process (fork step 8,194)
+  train/learning_rate: 25 rows, steps 12,315 to 59,406; first 2.985138e-04, last 1.000000e-06
+  train/lr_annealing : 25 rows, steps 10,246 to 59,406; first 2.985138e-04, last 1.000000e-06
+  the rollout ends on record (the steps a row was dumped at): 25 after the fork step; the first is step 10,246, where train/lr_annealing has a row and train/learning_rate has none (no update yet)
+  WHICH DUMP A RATE LANDS IN: a train/learning_rate row carries the cosine of the rollout end this many dumps earlier: {'0': 1, '1': 24}; a train/lr_annealing row: {'0': 25}
+    learning_rate row 0: dumped at step 12,315, logged 2.985138e-04; the cosine at its own step is 2.945390e-04, at the rollout end before it (step 10,246) 2.985138e-04
+    learning_rate row 1: dumped at step 14,357, logged 2.945390e-04; the cosine at its own step is 2.882322e-04, at the rollout end before it (step 12,315) 2.945390e-04
+    learning_rate row 12: dumped at step 36,882, logged 1.332174e-04; the cosine at its own step is 1.143955e-04, at the rollout end before it (step 34,844) 1.332174e-04
+    learning_rate row 23: dumped at step 59,406, logged 1.120480e-06; the cosine at its own step is 1.000000e-06, at the rollout end before it (step 57,361) 1.120480e-06
+    learning_rate row 24: dumped at step 59,406, logged 1.000000e-06; the cosine at its own step is 1.000000e-06, at the rollout end before it (step 57,361) 1.120480e-06
+  PASS  every logged rate is the cosine of a rollout end at most the band's two dumps earlier  [{'0': 1, '1': 24}]
+  PASS  the last update trained at the floor's rate: the final dump's second row is the cosine at its own step
+  PASS  lever_guard `curve --final` on the real record: OK  [12 sidecars, every handoff_lr 0.0003]
+  THE EFFECTIVE END RATE: the last logged rate 1.000000e-06; the final's optimizer holds 1.000000e-06; the floor is 1.0e-06; the run ended at step 59,406 against the target 58,000
+  PASS  the final's optimizer rate is within 10 % above the floor  [1.000000e-06]
+  REPORTED: KL per update, median by quarter: 0.0000, 0.0005, 0.0001, 0.0000; under the controller's lower band edge 0.005 in 25 of 25 updates
+  PASS  log counts: one cosine line, one no-handoff line (the first start's), no controller line  [{'cosine': 1, 'no_handoff': 1, 'controller': 0, 'injected': 0, 'saved_exception': 0}]
+  PASS  lever_guard R1 to R3 on the real fork record: OK (R4, the probe, is replaced here by the real process)
+
+== ctl: the parent + 50,000 steps, nothing typed (the KL controller)
+  train/learning_rate: 25 rows; the rates [0.0003, 0.00036, 0.000432, 0.0005184]; 0 train/lr_annealing rows
+  REPORTED: KL per update, median by quarter: 0.0000, 0.0016, 0.0002, 0.0001; under the controller's lower band edge 0.005 in 25 of 25 updates
+  PASS  lever_guard `control-curve` on the real control: OK
+  PASS  the fork's rule on the real control: FAIL  [12 sidecar(s) carry a handoff_lr other than 0.0003: {'checkpoint_12000_steps.json': None, 'checkpoint_16000_steps.json': None, 'checkpoint_20000_steps.json': None}; 23 of 25 train/learning_rate row(s) are off the registered cosine; the first: step 16,410: 3.00]
+  PASS  log counts on the control: no cosine line, no no-handoff line  [{'cosine': 0, 'no_handoff': 0, 'controller': 3, 'injected': 0, 'saved_exception': 0}]
+  the config guard on ctl against cos, two REAL records whose argv was the TRAINER's, not a launcher's (no recipe flag typed in the control, no --run-dir on either side):
+  _explicit_flags: the fork holds ['_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr'] beyond the control, the control [] beyond the fork
+  _recipe_record_inherited: the fork holds [] beyond the control, the control [['anneal_lr_start_steps', None, 'parent metadata.json:cli_args']] beyond the fork
+  _recipe_typed: control '<absent>' -> COOL "['anneal_lr_start_steps']"
+  anneal_lr_start_steps: control 'None' -> COOL '8000'
+  anneal_min_lr: control 'None' -> COOL '1e-06'
+  run_name: control 'rb_coolsmoke_ctl' -> COOL 'rb_coolsmoke_cos'
+CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_name'], not exactly ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name']; _recipe_typed is not a recorded set on both sides; _explicit_flags: the fork's set holds ['_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr'] beyond the control's and lacks [] of it; registered: exactly ['anneal_lr_start_steps', 'anneal_min_lr'] more, none fewer
+  PASS  it FAILS, and only in the two ways such an argv differs from a launcher's: run_dir is None on both sides, and the control, which typed no recipe flag, records no _recipe_typed at all
+  the config guard on ctl2 against cos2, the same pair with an argv of the launcher's shape (a recipe flag typed on both sides, an absolute --run-dir):
+  _explicit_flags: the fork holds ['anneal_lr_start_steps', 'anneal_min_lr'] beyond the control, the control [] beyond the fork
+  _recipe_record_inherited: the fork holds [] beyond the control, the control [['anneal_lr_start_steps', None, 'parent metadata.json:cli_args']] beyond the fork
+  _recipe_typed: the fork holds ['anneal_lr_start_steps'] beyond the control, the control [] beyond the fork
+  anneal_lr_start_steps: control 'None' -> COOL '8000'
+  anneal_min_lr: control 'None' -> COOL '1e-06'
+  run_dir: control '<smoke dir>/models/rb_coolsmoke_ctl2' -> COOL '<smoke dir>/models/rb_coolsmoke_cos2'
+  run_name: control 'rb_coolsmoke_ctl2' -> COOL 'rb_coolsmoke_cos2'
+CONFIG-DIFF OK: 209 keys compared; the only differences are run_name, run_dir, the schedule (anneal_lr_start_steps None -> 8000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), each exactly as registered; both recorded matchup hashes are the pin's own
+  PASS  config_diff `metadata` on two REAL records of the pin: OK  [209 keys]
+  PASS  lever_guard `curve` on cos2 (a cosine over 8,000 steps, 4 updates): OK  [4 rows, last 1.000e-06]
+
+== kill: the cosine fork, SIGKILLed at its 13th update, restarted from what latest.txt named
+  kill: the first process died with exit 137; latest.txt -> checkpoints/checkpoint_32000_steps.zip
+  the restart's --model (main's launcher code: find_latest_checkpoint, resume_child_args): checkpoints/checkpoint_32000_steps.zip; its sidecar: handoff_lr 0.0003
+  25 train/learning_rate rows; the first process died at step 34,844; after the restart a logged rate is 1.000 of the registered cosine at the rollout end it belongs to (median of the first half); sidecar handoffs ['0.0003']; last rate 1.000000e-06
+  log counts: {'cosine': 2, 'no_handoff': 1, 'controller': 0, 'injected': 1, 'saved_exception': 0}
+  PASS  latest.txt named a PERIODIC checkpoint and the restart resumed it
+  PASS  the restart's sidecar carries the handoff, and every later sidecar does  [12 sidecars]
+  PASS  lever_guard `curve --final` across the restart: OK (the cosine is the uninterrupted one)  [the rate after the restart is 1.000 of the registered one]
+  PASS  lever_guard `starts` on the two real argvs: OK
+  PASS  log counts: two cosine lines, ONE no-handoff line, no controller line  [{'cosine': 2, 'no_handoff': 1, 'controller': 0, 'injected': 1, 'saved_exception': 0}]
+  the config guard on the restarted fork's record (registered to FAIL after any restart):
+  _explicit_flags: the fork holds ['_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir'] beyond the control, the control [] beyond the fork
+  _recipe_record_inherited: the fork holds [['n_envs', 32, 'metadata.json:cli_args'], ['rollout_target_samples', 0, 'metadata.json:cli_args'], ['trainee_slots', 1, 'metadata.json:cli_args'], ['t2_buckets', None, 'metadata.json:cli_args'], ['t2_lanes', 0, 'metadata.json:cli_args'], ['grad_accum_steps', 1, 'metadata.json:cli_args'], ['n_epochs', 5, 'metadata.json:cli_args'], ['min_lr', 1e-05, 'metadata.json:cli_args'], ['max_lr', None, 'metadata.json:cli_args'], ['weight_decay', 1e-05, 'metadata.json:cli_args'], ['clip_range', 0.15, 'metadata.json:cli_args'], ['clip_range_vf', 0.5, 'metadata.json:cli_args'], ['ent_coef', 0.02, 'metadata.json:cli_args'], ['self_play', False, 'metadata.json:cli_args'], ['overlap_collect', False, 'metadata.json:cli_args']] beyond the control, the control [['n_envs', 32, 'parent metadata.json:cli_args'], ['rollout_target_samples', 0, 'parent metadata.json:cli_args'], ['trainee_slots', 1, 'parent metadata.json:cli_args'], ['t2_buckets', None, 'parent metadata.json:cli_args'], ['t2_lanes', 0, 'parent metadata.json:cli_args'], ['grad_accum_steps', 1, 'parent metadata.json:cli_args'], ['n_epochs', 5, 'parent metadata.json:cli_args'], ['min_lr', 1e-05, 'parent metadata.json:cli_args'], ['max_lr', None, 'parent metadata.json:cli_args'], ['anneal_lr_start_steps', None, 'parent metadata.json:cli_args'], ['weight_decay', 1e-05, 'parent metadata.json:cli_args'], ['clip_range', 0.15, 'parent metadata.json:cli_args'], ['clip_range_vf', 0.5, 'parent metadata.json:cli_args'], ['ent_coef', 0.02, 'parent metadata.json:cli_args'], ['self_play', False, 'parent metadata.json:cli_args'], ['overlap_collect', False, 'parent metadata.json:cli_args']] beyond the fork
+  _recipe_record_role: control 'fork' -> COOL 'restart'
+  _recipe_typed: control '<absent>' -> COOL "['anneal_lr_start_steps']"
+  anneal_lr_start_steps: control 'None' -> COOL '8000'
+  anneal_min_lr: control 'None' -> COOL '1e-06'
+  model: control '<smoke dir>/models/rb_coolsmoke_parent/final_model.zip' -> COOL '<smoke dir>/models/rb_coolsmoke_kill/checkpoints/checkpoint_32000_steps.zip'
+  run_dir: control 'None' -> COOL '<smoke dir>/models/rb_coolsmoke_kill'
+  run_name: control 'rb_coolsmoke_ctl' -> COOL 'rb_coolsmoke_kill'
+CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_record_role', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'model', 'run_dir', 'run_name'], not exactly ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name']; _recipe_typed is not a recorded set on both sides; _explicit_flags: the fork's set holds ['_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir'] beyond the control's and lacks [] of it; registered: exactly ['anneal_lr_start_steps', 'anneal_min_lr'] more, none fewer; _recipe_record_inherited: the control restored [['n_envs', 32, 'parent metadata.json:cli_args'], ['rollout_target_samples', 0, 'parent metadata.json:cli_args'], ['trainee_slots', 1, 'parent metadata.json:cli_args'], ['t2_buckets', None, 'parent metadata.json:cli_args'], ['t2_lanes', 0, 'parent metadata.json:cli_args'], ['grad_accum_steps', 1, 'parent metadata.json:cli_args'], ['n_epochs', 5, 'parent metadata.json:cli_args'], ['min_lr', 1e-05, 'parent metadata.json:cli_args'], ['max_lr', None, 'parent metadata.json:cli_args'], ['anneal_lr_start_steps', None, 'parent metadata.json:cli_args'], ['weight_decay', 1e-05, 'parent metadata.json:cli_args'], ['clip_range', 0.15, 'parent metadata.json:cli_args'], ['clip_range_vf', 0.5, 'parent metadata.json:cli_args'], ['ent_coef', 0.02, 'parent metadata.json:cli_args'], ['self_play', False, 'parent metadata.json:cli_args'], ['overlap_collect', False, 'parent metadata.json:cli_args']] beyond the fork and the fork [['n_envs', 32, 'metadata.json:cli_args'], ['rollout_target_samples', 0, 'metadata.json:cli_args'], ['trainee_slots', 1, 'metadata.json:cli_args'], ['t2_buckets', None, 'metadata.json:cli_args'], ['t2_lanes', 0, 'metadata.json:cli_args'], ['grad_accum_steps', 1, 'metadata.json:cli_args'], ['n_epochs', 5, 'metadata.json:cli_args'], ['min_lr', 1e-05, 'metadata.json:cli_args'], ['max_lr', None, 'metadata.json:cli_args'], ['weight_decay', 1e-05, 'metadata.json:cli_args'], ['clip_range', 0.15, 'metadata.json:cli_args'], ['clip_range_vf', 0.5, 'metadata.json:cli_args'], ['ent_coef', 0.02, 'metadata.json:cli_args'], ['self_play', False, 'metadata.json:cli_args'], ['overlap_collect', False, 'metadata.json:cli_args']] beyond the control; registered: the control alone restored [['anneal_lr_start_steps', None, 'parent metadata.json:cli_args']]
+  PASS  config_diff `metadata` after a restart: FAIL by design
+
+== crash: the cosine fork, an exception inside learn() at its 13th update, restarted from what latest.txt named
+  crash: the first process died with exit 1; latest.txt -> final_model_exception.zip
+  the restart's --model (main's launcher code: find_latest_checkpoint, resume_child_args): final_model_exception.zip; its sidecar: NONE (no .json beside the zip)
+  24 train/learning_rate rows; the first process died at step 34,844; after the restart a logged rate is 0.514 of the registered cosine at the rollout end it belongs to (median of the first half); sidecar handoffs ['0.00015262282847688154', '0.0003']; last rate 1.000000e-06
+  log counts: {'cosine': 2, 'no_handoff': 2, 'controller': 0, 'injected': 1, 'saved_exception': 1}
+  PASS  the pin saved final_model_exception.zip with NO sidecar and moved latest.txt to it
+  PASS  main's launcher code resumed the crash save
+  PASS  lever_guard `curve` after the restart: FAIL (the VOID case)  [6 sidecar(s) carry a handoff_lr other than 0.0003: {'checkpoint_36000_steps.json': 0.00015262282847688154, 'checkpoint_40000_steps.json': 0.00015262282847688154, 'checkpoint_44000_steps.json': 0.00015262282847688154}; 7 of 24 train/learning_rate row(s) are off the registered cosine; the first: step 38,951: 5.8267e-05 outside [9.]
+  PASS  lever_guard `starts` on the two real argvs: FAIL, naming the crash save  [child 101 (restart 1): it resumed the crash save final_model_exception.zip, which has no sidecar at this pin: the cosine was re-seeded from the decayed rate]
+  PASS  log counts: two cosine lines and TWO no-handoff lines (the driver's count check fires)  [{'cosine': 2, 'no_handoff': 2, 'controller': 0, 'injected': 1, 'saved_exception': 1}]
+  PASS  the re-seeded cosine runs near half the registered rate  [0.514]
+  PASS  the restarted process took the optimizer's decayed rate (the last update's) as a NEW handoff and wrote it to its sidecars  [[0.00015262282847688154]; the registered cosine at the last trained update is 0.00015262282847688154]
+  the config guard on the restarted fork's record (registered to FAIL after any restart):
+  _explicit_flags: the fork holds ['_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir'] beyond the control, the control [] beyond the fork
+  _recipe_record_inherited: the fork holds [['n_envs', 32, 'metadata.json:cli_args'], ['rollout_target_samples', 0, 'metadata.json:cli_args'], ['trainee_slots', 1, 'metadata.json:cli_args'], ['t2_buckets', None, 'metadata.json:cli_args'], ['t2_lanes', 0, 'metadata.json:cli_args'], ['grad_accum_steps', 1, 'metadata.json:cli_args'], ['n_epochs', 5, 'metadata.json:cli_args'], ['min_lr', 1e-05, 'metadata.json:cli_args'], ['max_lr', None, 'metadata.json:cli_args'], ['weight_decay', 1e-05, 'metadata.json:cli_args'], ['clip_range', 0.15, 'metadata.json:cli_args'], ['clip_range_vf', 0.5, 'metadata.json:cli_args'], ['ent_coef', 0.02, 'metadata.json:cli_args'], ['self_play', False, 'metadata.json:cli_args'], ['overlap_collect', False, 'metadata.json:cli_args']] beyond the control, the control [['n_envs', 32, 'parent metadata.json:cli_args'], ['rollout_target_samples', 0, 'parent metadata.json:cli_args'], ['trainee_slots', 1, 'parent metadata.json:cli_args'], ['t2_buckets', None, 'parent metadata.json:cli_args'], ['t2_lanes', 0, 'parent metadata.json:cli_args'], ['grad_accum_steps', 1, 'parent metadata.json:cli_args'], ['n_epochs', 5, 'parent metadata.json:cli_args'], ['min_lr', 1e-05, 'parent metadata.json:cli_args'], ['max_lr', None, 'parent metadata.json:cli_args'], ['anneal_lr_start_steps', None, 'parent metadata.json:cli_args'], ['weight_decay', 1e-05, 'parent metadata.json:cli_args'], ['clip_range', 0.15, 'parent metadata.json:cli_args'], ['clip_range_vf', 0.5, 'parent metadata.json:cli_args'], ['ent_coef', 0.02, 'parent metadata.json:cli_args'], ['self_play', False, 'parent metadata.json:cli_args'], ['overlap_collect', False, 'parent metadata.json:cli_args']] beyond the fork
+  _recipe_record_role: control 'fork' -> COOL 'restart'
+  _recipe_typed: control '<absent>' -> COOL "['anneal_lr_start_steps']"
+  anneal_lr_start_steps: control 'None' -> COOL '8000'
+  anneal_min_lr: control 'None' -> COOL '1e-06'
+  model: control '<smoke dir>/models/rb_coolsmoke_parent/final_model.zip' -> COOL '<smoke dir>/models/rb_coolsmoke_crash/final_model_exception.zip'
+  run_dir: control 'None' -> COOL '<smoke dir>/models/rb_coolsmoke_crash'
+  run_name: control 'rb_coolsmoke_ctl' -> COOL 'rb_coolsmoke_crash'
+CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_record_role', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'model', 'run_dir', 'run_name'], not exactly ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name']; _recipe_typed is not a recorded set on both sides; _explicit_flags: the fork's set holds ['_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir'] beyond the control's and lacks [] of it; registered: exactly ['anneal_lr_start_steps', 'anneal_min_lr'] more, none fewer; _recipe_record_inherited: the control restored [['n_envs', 32, 'parent metadata.json:cli_args'], ['rollout_target_samples', 0, 'parent metadata.json:cli_args'], ['trainee_slots', 1, 'parent metadata.json:cli_args'], ['t2_buckets', None, 'parent metadata.json:cli_args'], ['t2_lanes', 0, 'parent metadata.json:cli_args'], ['grad_accum_steps', 1, 'parent metadata.json:cli_args'], ['n_epochs', 5, 'parent metadata.json:cli_args'], ['min_lr', 1e-05, 'parent metadata.json:cli_args'], ['max_lr', None, 'parent metadata.json:cli_args'], ['anneal_lr_start_steps', None, 'parent metadata.json:cli_args'], ['weight_decay', 1e-05, 'parent metadata.json:cli_args'], ['clip_range', 0.15, 'parent metadata.json:cli_args'], ['clip_range_vf', 0.5, 'parent metadata.json:cli_args'], ['ent_coef', 0.02, 'parent metadata.json:cli_args'], ['self_play', False, 'parent metadata.json:cli_args'], ['overlap_collect', False, 'parent metadata.json:cli_args']] beyond the fork and the fork [['n_envs', 32, 'metadata.json:cli_args'], ['rollout_target_samples', 0, 'metadata.json:cli_args'], ['trainee_slots', 1, 'metadata.json:cli_args'], ['t2_buckets', None, 'metadata.json:cli_args'], ['t2_lanes', 0, 'metadata.json:cli_args'], ['grad_accum_steps', 1, 'metadata.json:cli_args'], ['n_epochs', 5, 'metadata.json:cli_args'], ['min_lr', 1e-05, 'metadata.json:cli_args'], ['max_lr', None, 'metadata.json:cli_args'], ['weight_decay', 1e-05, 'metadata.json:cli_args'], ['clip_range', 0.15, 'metadata.json:cli_args'], ['clip_range_vf', 0.5, 'metadata.json:cli_args'], ['ent_coef', 0.02, 'metadata.json:cli_args'], ['self_play', False, 'metadata.json:cli_args'], ['overlap_collect', False, 'metadata.json:cli_args']] beyond the control; registered: the control alone restored [['anneal_lr_start_steps', None, 'parent metadata.json:cli_args']]
+  PASS  config_diff `metadata` after a restart: FAIL by design
+
+SMOKE CHECK PASS
+exit 0

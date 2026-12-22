@@ -1,0 +1,79 @@
+# launch_driver.sh rehearsed on a STAND-IN (driver_rehearsal.sh <this directory> <a scratch directory>), 2026-12-22 07:52 PST, CPU, nothing under models/ or the archive touched, nothing trained.
+# Part 1: guards (first save, wake, final), the registered log-line counts, and the boundary step, on a stand-in fork run dir: 20 checkpoints with G3 fork 3's real
+#   sidecars carrying the cosine's handoff, a 3-file pool, the control's real record with a COOL launch's changes, and the registered cosine at the control's real
+#   203 row steps logged one dump late (what the smoke found). A process sat in the run dir for 25 s: the grooming tool refused its plan and gave it on a later try.
+#   (guards_s7381.counts_final.log below is the last guards call's, the deliberate HOLD case with a second no-handoff line.)
+# Part 2: the driver's own launch function on a stand-in launcher with real child processes: a sound restart, and three VOID starts that stop the launcher's group.
+stand-in: 203 logged updates at the control's real row steps, 20 sidecars with the handoff
+== files before: 60 in checkpoints, 3 snapshots
+== first-save 1
+exit 0
+== curve 1
+exit 0
+== guards 1
+exit 0
+== guards 1 with an [AdaptiveLR] line in the launcher log (must HOLD)
+exit 1
+== guards 1 with a second 'No persisted handoff_lr on resume' line (must HOLD)
+exit 1
+== a process sits in the run dir for 25 s
+== boundary 1
+exit 0
+== boundary 1 again (a no-op)
+exit 0
+== run with a rehearsal variable set (must HOLD)
+exit 1
+== files after: 24 in checkpoints (2 zips: checkpoint_470000127_steps.zip checkpoint_480000201_steps.zip ), 3 snapshots, tb 1, traces 1, best_model 1
+== live start check, (a) the parent, then a restart from a periodic checkpoint whose sidecar carries the handoff: stand-in launcher exit 0 after 16 s; void marker: none; 2 start(s) logged, 2 argv line(s) recorded
+== live start check, (b) the parent, then a restart from final_model_exception.zip: stand-in launcher exit 143 after 8 s; void marker: PRESENT; 2 start(s) logged, 2 argv line(s) recorded
+== live start check, (c) the parent, then a restart from a checkpoint whose sidecar has no handoff: stand-in launcher exit 143 after 8 s; void marker: PRESENT; 2 start(s) logged, 2 argv line(s) recorded
+== live start check, (d) a first start that was not handed --anneal-min-lr: stand-in launcher exit 143 after 2 s; void marker: PRESENT; 1 start(s) logged, 1 argv line(s) recorded
+== driver.status
+2026-12-22 07:52:53 COOLW: GUARDS s7381 (first_save): CONFIG-DIFF OK, LEVER-GUARD OK on the record, the logged rate and 1 start(s); counts: 1 start(s), 1 cosine line(s), 0 controller line(s), 1 no-handoff line(s)
+2026-12-22 07:52:53 COOLW: CURVE s7381: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-22 07:52:56 COOLW: GUARDS s7381 (final): CONFIG-DIFF OK, LEVER-GUARD OK on the record, the logged rate and 1 start(s); counts: 1 start(s), 1 cosine line(s), 0 controller line(s), 1 no-handoff line(s)
+2026-12-22 07:52:59 COOLW: HOLD: guards s7381 (final): the launcher log's counts are not the registered ones: 1 '[AdaptiveLR]' line(s): the KL controller adjusted the rate;
+2026-12-22 07:53:02 COOLW: HOLD: guards s7381 (final): the launcher log's counts are not the registered ones: 2 'No persisted handoff_lr on resume' line(s), not exactly one (the first start's): a restart re-seeded the cosine;
+2026-12-22 07:53:02 COOLW: BOUNDARY s7381: final at step 480026201, newest checkpoint 480000201; final_model.zip sha256 66395aa645df85cfec5d1c7d3ca88db381c4fe071a32bc4e01dfe7a7c9113044 recorded BEFORE thinning (<scratch>/w/boundary_s7381.sha_before.txt)
+2026-12-22 07:53:55 COOLW: BOUNDARY s7381: the grooming tool's plan exited 0 on try 3, 53 s after the first
+2026-12-22 07:54:08 COOLW: BOUNDARY s7381: APPLIED: 18 zips removed, 18 magnet sidecars removed, 0 snapshot-pool files removed, 0.00 GiB freed by allocation; 25 kept files sha-checked before and after; log <scratch>/sta
+2026-12-22 07:54:08 COOLW: BOUNDARY s7381: the four kept files hash as before; free disk now 42.0 GiB
+2026-12-22 07:54:08 COOLW: BOUNDARY s7381: already done (2026-12-22 07:54:08)
+2026-12-22 07:54:08 COOLW: HOLD: a rehearsal variable is set: run is never a rehearsal
+2026-12-22 07:54:10 COOLW: START-CHECK s7382: child 4194286 is a sound start (LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cos)
+2026-12-22 07:54:16 COOLW: START-CHECK s7382: child 344 is a sound start (LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cos)
+2026-12-22 07:54:26 COOLW: START-CHECK s7382: child 454 is a sound start (LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cos)
+2026-12-22 07:54:32 COOLW: VOID START s7382: child 517 (LEVER-GUARD FAIL: child 517 (restart 1): it resumed the crash save final_model_exception.zip, which has no sidecar at this pin: the cosine was re-seeded from the decayed rate); stopping the launcher's process group 449
+2026-12-22 07:54:34 COOLW: START-CHECK s7382: child 553 is a sound start (LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cos)
+2026-12-22 07:54:40 COOLW: VOID START s7382: child 617 (LEVER-GUARD FAIL: child 617 (restart 1): the sidecar of --model <scratch>/models/rb_cool_s7382/checkpoints/checkpoint_471000119_steps.zip carries handoff_lr None, not 6.977041180841337e-05: the cosine was re-); stopping the launcher's process group 548
+2026-12-22 07:54:42 COOLW: VOID START s7382: child 662 (LEVER-GUARD FAIL: child 662: its argv types --anneal-min-lr as [], not once at 1e-06); stopping the launcher's process group 657
+== guard logs
+-- guards_s7381.config_diff_final.log
+CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir, the schedule (anneal_lr_start_steps None -> 460000000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), each exactly as registered; both recorded m
+exit 0
+-- guards_s7381.counts_final.log
+counts: 1 start(s), 1 cosine line(s), 0 controller line(s), 2 no-handoff line(s)
+-- guards_s7381.lever_curve_final.log
+LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 and the run ended within 10 % of the floor 1.0e-06
+exit 0
+-- guards_s7381.lever_record_final.log
+LEVER-GUARD OK: the fork's record types the cosine (460,000,000 -> 480,000,170, floor 1e-06) and the control's names none; nothing else sets the rate on either side; at the pin the fork's arguments give the cosine from the parent's saved rate with the KL controller unread, and the control's give the
+exit 0
+-- guards_s7381.lever_starts_final.log
+LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cosine's start
+exit 0
+-- guards_s7381.config_diff_first_save.log
+CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir, the schedule (anneal_lr_start_steps None -> 460000000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), each exactly as registered; both recorded m
+exit 0
+-- guards_s7381.counts_first_save.log
+counts: 1 start(s), 1 cosine line(s), 0 controller line(s), 1 no-handoff line(s)
+-- guards_s7381.lever_curve_first_save.log
+LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far
+exit 0
+-- guards_s7381.lever_record_first_save.log
+LEVER-GUARD OK: the fork's record types the cosine (460,000,000 -> 480,000,170, floor 1e-06) and the control's names none; nothing else sets the rate on either side; at the pin the fork's arguments give the cosine from the parent's saved rate with the KL controller unread, and the control's give the
+exit 0
+-- guards_s7381.lever_starts_first_save.log
+LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cosine's start
+exit 0
+rehearsal exit 0

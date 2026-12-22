@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,036-line file. **The ledger itself is append-only and is never edited by this**;
+37,089-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1095 headings · 1040 dated · 2026-08-01 → 2026-12-22 · ledger 37,036 lines.**
+**1096 headings · 1041 dated · 2026-08-01 → 2026-12-22 · ledger 37,089 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1115,3 +1115,4 @@ rename.
   - `L36879` · `2026-12-22` · VERDICT · **AVG reads `NOT-SEPARATED` and `COOL-LICENSED`: on G1's fixed-reference cross on unfamiliar teams, the averages of the three swap lineages' 440M, 450M and 460M checkpoints lead their 460M finals by D = +0.52 in-house pp [−0.28, +1.33] (90 %), pairs +0.54 / +1.36 / −0.33; no lead is shown and no Kakuna read is licensed; the point is over the registered +0.3 bar, so COOL, a learning-rate cool-down fork, may be registered**
   - `L36929` · `2026-12-22` · AMENDMENT · **H1 OPP-T PREREG Amendment 2 (before any gate game; no H1 result read): the gate cross is played on schedule seed 1, both arms, because on seed 0 its three control files would have replayed G3's games cell for cell; the cross's schedule seed is now a field of each registration, 0 for every registration that has played; no rule, bar, file or class changes; fork 3's resume will be Amendment 3**
   - `L36967` · `2026-12-22` · REGISTRATION · **COOL, the nominated finals + 20M with the learning rate decayed from its current value (6.98e-5) to 1e-6 by a cosine, against X76's banked round-1 finals, gated by G1's fixed-reference cross on schedule seed 2 before its Kakuna read (full tier; blind: before any training step and any game; licensed, weakly, by AVG's `COOL-LICENSED` and H1's Amendment 1)**
+  - `L37037` · `2026-12-22` · AMENDMENT · **COOL PREREG Amendment 0 (before any training step of a COOL fork; no rule changes): a CPU smoke of the cosine at the swap's pin PASSES on real processes (the logged rate follows the cosine to exactly 1e-6, one rollout end late; a restart from a periodic checkpoint reproduces it; a restart from a crash save runs at 0.51 of it and all three guards catch it), the launch driver with a check at every start is built and rehearsed, and the Kakuna spec passes `check-spec` at the read pin; no banked run at that pin holds a crash save**

@@ -356,3 +356,77 @@ def test_the_unit_seeds_940_to_979_are_the_registered_block_and_no_other_committ
                     named |= set(range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1))
             assert not named & mine, f"{f}: group {name} names a unit seed in 940-979, COOL's registered block"
     assert seen >= 100
+
+
+# ------------------------------------------------------------------------------- Amendment 0: the launch driver
+def test_the_starts_cli_holds_the_first_start_to_a_registered_parent(tmp_path, capsys):
+    assert LG.PARENTS == tuple(f"/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s737{n}/final_model.zip"
+                               for n in (1, 2, 3))
+    run = tmp_path / "rb_cool_s7381"
+    run.mkdir()
+    log, rec = tmp_path / "launcher.log", tmp_path / "childargv.txt"
+    log.write_text("[t] Child PID 100 started\n")
+    rec.write_text("d t child 100: " + ARGV.format(model=LG.PARENTS[0]) + "\n")
+    assert LG.main(["starts", str(log), str(rec), str(run)]) == 0
+    rec.write_text("d t child 100: " + ARGV.format(model="/m/rb_x76_swapdose_s7381/final_model.zip") + "\n")
+    assert LG.main(["starts", str(log), str(rec), str(run)]) == 1
+    assert "is not a registered parent" in capsys.readouterr().out
+    # a restart: the sidecar beside the zip is read from disk
+    ckpt = run / "checkpoints" / "checkpoint_470000119_steps.zip"
+    ckpt.parent.mkdir()
+    ckpt.write_bytes(b"x")
+    log.write_text("[t] Child PID 100 started\n[t] Child PID 101 started\n")
+    rec.write_text("d t child 100: " + ARGV.format(model=LG.PARENTS[0]) + "\n"
+                   + "d t child 101: " + ARGV.format(model=str(ckpt)) + "\n")
+    assert LG.main(["starts", str(log), str(rec), str(run)]) == 1                   # no sidecar beside it
+    ckpt.with_suffix(".json").write_text(json.dumps({"handoff_lr": LG.HANDOFF}))
+    assert LG.main(["starts", str(log), str(rec), str(run)]) == 0
+    ckpt.with_suffix(".json").write_text(json.dumps({"handoff_lr": None}))
+    assert LG.main(["starts", str(log), str(rec), str(run)]) == 1
+
+
+def test_the_drivers_dry_run_patterns_are_in_the_committed_dry_runs():
+    """``launch_driver.sh run`` refuses a launch whose dry run lacks one of these lines. Today's dry runs stop at
+    the GPU fault's refusals (exit 3), so only the patterns are checked here, on the three committed outputs."""
+    driver = (HERE / "launch_driver.sh").read_text()
+    wants = ["recipe      : 41 untyped recipe knob(s) / run flag(s) restored from the PARENT's record",
+             "anneal_lr_start_steps    460000000  (TYPED)", "ent_coef                 0.0 ",
+             "magnet_kl_coef           0.05 ", "trunk_precision          'fp32'     (TYPED)"]
+    assert all(f'"{w}"' in driver for w in wants)
+    assert '"role        : FORK of $MAIN/models/rb_x74_swapdose_s737$N"' in driver
+    assert '"pin         : $PIN  (source: pin_commit)"' in driver and f"PIN={LG.PIN}\n" in driver
+    assert 'grep -qF -- "anneal_lr_start_steps=" "$D" && hold' in driver
+    for n in (1, 2, 3):
+        dry = (HERE / f"dryrun_cool_s738{n}.txt").read_text()
+        assert all(w in dry for w in wants) and "anneal_lr_start_steps=" not in dry
+        assert f"role        : FORK of /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s737{n}" in dry
+        assert f"pin         : {LG.PIN}  (source: pin_commit)" in dry
+        argv = (HERE / f"argv_cool_s738{n}.txt").read_text()
+        assert f"--model {LG.PARENTS[n - 1]} " in argv and f"--run-name rb_cool_s738{n} " in argv
+    # the counts §5.3 registers, as the driver greps them
+    for s in ("'[TwoPhaseLR] Phase 2 (cosine)'", "'[AdaptiveLR]'", "'No persisted handoff_lr on resume'",
+              "'beside the entropy bonus (ent_coef 0;'", "'[EVAL REGIME] eval sentinels GREEDY + symmetric teams'"):
+        assert f"grep -c -F {s}" in driver
+    assert "kill -TERM -- \"-$lp\"" in driver and "exec setsid" in driver
+
+
+def test_the_committed_smoke_record_says_what_amendment_0_quotes():
+    """``smoke.log`` is ``smoke_check.py``'s output on the real records of the CPU smoke at the pin (G9)."""
+    log = (HERE / "smoke.log").read_text()
+    assert log.rstrip().endswith("SMOKE CHECK PASS\nexit 0") and log.count("  PASS  ") == 26 and "  FAIL  " not in log
+    assert "the pin's trainer at 9e97cad5709da21a1f9d4d8846096c87eb17b1d0, tree clean: yes" in log
+    # which dump a rate lands in: one rollout end late, the final dump's second row on its own step
+    assert "a train/learning_rate row carries the cosine of the rollout end this many dumps earlier: {'0': 1, '1': 24}" in log
+    assert "a train/lr_annealing row: {'0': 25}" in log
+    assert "the last logged rate 1.000000e-06; the final's optimizer holds 1.000000e-06" in log
+    # the control's controller moved, the fork's never did
+    assert "the rates [0.0003, 0.00036, 0.000432, 0.0005184]; 0 train/lr_annealing rows" in log
+    # the restart from a periodic checkpoint is the uninterrupted cosine; the one from the crash save is not
+    assert "latest.txt -> checkpoints/checkpoint_32000_steps.zip" in log
+    assert "the rate after the restart is 1.000 of the registered one" in log
+    assert "latest.txt -> final_model_exception.zip" in log and "its sidecar: NONE (no .json beside the zip)" in log
+    assert "a logged rate is 0.514 of the registered cosine" in log
+    assert "CONFIG-DIFF OK: 209 keys compared" in log
+    status = (HERE / "smoke_status.log").read_text()
+    assert status.count("SMOKE RUNS COMPLETE") == 2 and "HOLD" not in status
+    assert "final_model_exception.zip --debug" in status           # the restart main's launcher code built

@@ -1,0 +1,23 @@
+2026-12-22 06:51:00 COOLSMOKE: START ctl: --model <smoke dir>/models/rb_coolsmoke_parent/final_model.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_ctl
+2026-12-22 06:51:39 COOLSMOKE: START ctl: --model <smoke dir>/models/rb_coolsmoke_parent/final_model.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_ctl
+2026-12-22 07:04:09 COOLSMOKE: END ctl: exit 0
+2026-12-22 07:04:09 COOLSMOKE: START cos: --model <smoke dir>/models/rb_coolsmoke_parent/final_model.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_cos --anneal-lr-start-steps 8000 --anneal-min-lr 1e-6
+2026-12-22 07:17:21 COOLSMOKE: END cos: exit 0
+2026-12-22 07:17:21 COOLSMOKE: START kill: --model <smoke dir>/models/rb_coolsmoke_parent/final_model.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_kill --anneal-lr-start-steps 8000 --anneal-min-lr 1e-6
+2026-12-22 07:23:52 COOLSMOKE: END kill: exit 137
+2026-12-22 07:23:52 COOLSMOKE: kill: the first process died with exit 137; latest.txt -> checkpoints/checkpoint_32000_steps.zip
+2026-12-22 07:23:52 COOLSMOKE: kill: RESTART in the resume role: --model <smoke dir>/models/rb_coolsmoke_kill/checkpoints/checkpoint_32000_steps.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_kill --anneal-lr-start-steps 8000 --anneal-min-lr 1e-6 --run-dir <smoke dir>/models/rb_coolsmoke_kill
+2026-12-22 07:23:52 COOLSMOKE: START kill: --model <smoke dir>/models/rb_coolsmoke_kill/checkpoints/checkpoint_32000_steps.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_kill --anneal-lr-start-steps 8000 --anneal-min-lr 1e-6 --run-dir <smoke dir>/models/rb_coolsmoke_kill
+2026-12-22 07:31:20 COOLSMOKE: END kill: exit 0
+2026-12-22 07:31:20 COOLSMOKE: START crash: --model <smoke dir>/models/rb_coolsmoke_parent/final_model.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_crash --anneal-lr-start-steps 8000 --anneal-min-lr 1e-6
+2026-12-22 07:38:13 COOLSMOKE: END crash: exit 1
+2026-12-22 07:38:13 COOLSMOKE: crash: the first process died with exit 1; latest.txt -> final_model_exception.zip
+2026-12-22 07:38:13 COOLSMOKE: crash: RESTART in the resume role: --model <smoke dir>/models/rb_coolsmoke_crash/final_model_exception.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_crash --anneal-lr-start-steps 8000 --anneal-min-lr 1e-6 --run-dir <smoke dir>/models/rb_coolsmoke_crash
+2026-12-22 07:38:13 COOLSMOKE: START crash: --model <smoke dir>/models/rb_coolsmoke_crash/final_model_exception.zip --debug --steps 58000 --checkpoint-every-steps 4000 --seed 9002 --run-name rb_coolsmoke_crash --anneal-lr-start-steps 8000 --anneal-min-lr 1e-6 --run-dir <smoke dir>/models/rb_coolsmoke_crash
+2026-12-22 07:45:28 COOLSMOKE: END crash: exit 0
+2026-12-22 07:45:28 COOLSMOKE: SMOKE RUNS COMPLETE
+2026-12-22 07:46:16 COOLSMOKE: START ctl2: --model <smoke dir>/models/rb_coolsmoke_parent/final_model.zip --debug --steps 16000 --checkpoint-every-steps 4000 --seed 9002 --trunk-precision fp32 --run-name rb_coolsmoke_ctl2 --run-dir <smoke dir>/models/rb_coolsmoke_ctl2
+2026-12-22 07:48:58 COOLSMOKE: END ctl2: exit 0
+2026-12-22 07:48:58 COOLSMOKE: START cos2: --model <smoke dir>/models/rb_coolsmoke_parent/final_model.zip --debug --steps 16000 --checkpoint-every-steps 4000 --seed 9002 --trunk-precision fp32 --run-name rb_coolsmoke_cos2 --run-dir <smoke dir>/models/rb_coolsmoke_cos2 --anneal-lr-start-steps 8000 --anneal-min-lr 1e-6
+2026-12-22 07:51:34 COOLSMOKE: END cos2: exit 0
+2026-12-22 07:51:34 COOLSMOKE: SMOKE RUNS COMPLETE

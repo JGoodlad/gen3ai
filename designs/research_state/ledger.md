@@ -37033,3 +37033,56 @@ View: `STATUS.md` (§2), `UNDERSTANDING.md` (§6), `EXPERIMENT_BACKLOG.md` (§1 
 Tag: **COOL · REGISTRATION · full tier, blind · three +20M forks of the 460M finals under a cosine from 6.98e-5 to 1e-6 at pin `9e97cad5`, against X76's round-1 finals · gate: G1's cross on U on schedule seed 2, H1's interval and classes; Kakuna only on `AHEAD` · the cosine replaces the KL controller at that pin; a crash restart re-seeds it and is VOID · licensed weakly by AVG · after H1 and H2 · not launched: the card is faulted**
 
 ---
+
+### 2026-12-22 · AMENDMENT · **COOL PREREG Amendment 0 (before any training step of a COOL fork; no rule changes): a CPU smoke of the cosine at the swap's pin PASSES on real processes (the logged rate follows the cosine to exactly 1e-6, one rollout end late; a restart from a periodic checkpoint reproduces it; a restart from a crash save runs at 0.51 of it and all three guards catch it), the launch driver with a check at every start is built and rehearsed, and the Kakuna spec passes `check-spec` at the read pin; no banked run at that pin holds a crash save**
+
+**The amendment** ([`measurements/cool_2026-12-22/PREREG.md`](measurements/cool_2026-12-22/PREREG.md), Amendment 0; the
+planned amendment of its §5.5, on the orchestrator's dispatch to agent `cool-reg`). The card is faulted and nothing
+trains on it. No COOL fork exists, and no game of either meter has been played.
+
+**The smoke (the registration's GO condition G9).** The pin's own trainer, at a clean checkout of `9e97cad5` with its
+Rust core built there, ran ten small `--debug` processes on the CPU in a scratch models directory (never `models/`),
+about 55 minutes in all (`smoke.log`: 26 checks, PASS). No win or evaluation line was read.
+
+| run | on the real records |
+|---|---|
+| control (the parent + 50,000 steps, nothing typed) | the KL controller raised the rate three times; no cosine row |
+| cosine, one process | in the cosine from its first update, from the parent's saved rate; every logged rate on the cosine; **the last update trained at 1.000000e-06 and the final's optimizer holds it**; with the KL under the controller's band in every update the rate never rose |
+| cosine, SIGKILLed at mid-decay, restarted in the launcher's resume role | `latest.txt` named a periodic checkpoint whose sidecar carries the handoff; the rate after the restart is 1.000 of the registered cosine |
+| cosine, an exception inside `learn()` at mid-decay, restarted the same way | the pin saved `final_model_exception.zip` with no sidecar and moved `latest.txt` to it; main's launcher code resumed it; the restarted process took the decayed rate as a new handoff; **the rate after it is 0.514 of the registered cosine**; the curve guard, the starts guard and the log-line count each fire |
+
+**Which dump a logged rate lands in:** one rollout end late (24 of 25 rows; the final dump's second row is on its own
+step), inside the curve guard's registered band of two, which is not changed. **The config guard on real records:**
+OK on a pair whose argv has the launcher's shape (209 keys, exactly the seven registered differences); it FAILS on a
+pair typed as the trainer is typed by hand, in two understood ways that a launcher's argv cannot show.
+
+**What the smoke does not show:** the real launch's shape. It is 32 debug envs on the CPU with updates of about 2,045
+steps, no compiled learner, no card and so none of its numerics gates, no self-play pool and no magnet (not the swap
+recipe), a fresh 8,194-step parent, and no launcher (the restart argv came from the launcher's own two functions). The
+two deaths were injected around the learner's update; the code under test is the pin's, untouched.
+
+**The launch driver** (H1's, with a decaying schedule's additions): every start's child argv is recorded and checked
+at once, and a restart from the crash save, or from a zip whose sidecar lacks the handoff, stops the launcher's process
+group and HOLDs; the registered log-line counts are checked at the first save and at the end; it refuses while the
+GPU-fault marker is present. Rehearsed on a stand-in run dir and a stand-in launcher with real child processes.
+
+**The Kakuna spec:** H1's with the rows renamed, unit seeds 940–979; `check-spec` at the read pin exits 0 with
+`play_path_differs_at_head: 0`.
+
+**A bounded look, banked records only (the registration's FINDING on the pin).** Of the fourteen run dirs launched at
+the swap's pin (X72, X74, X76, G3, H1's forks 1 and 2), none holds a `final_model_exception.zip`; every `latest.txt`
+names the final; every `snapshot_history` holds periodic checkpoints only; every `pin_history` is one unbroken step
+range. `rb_x74_swapdose_s7371` alone holds two launcher crash records (2026-12-05), beside the
+`final_model_canary_fatal.zip` of the startup stop X74's record discloses; which zip it resumed afterwards is not
+settled by these records and was not pursued. So nothing shows that a banked run resumed a crash save.
+
+**Still open before a launch:** the reboot and the fault marker cleared by a human; H1's gate and H2's legs (H1's
+second round first on `AHEAD`); the orchestrator's GO; the lease; a dry run that exits 0 with the card visible; disk.
+**UNVERIFIED:** the cosine under the real launch shape (fork 1's first-save guards are the first evidence there); the
+driver's launch path under the real launcher.
+
+View: `STATUS.md` (§2), `EXPERIMENT_BACKLOG.md` (§1 row COOL).
+
+Tag: **COOL · AMENDMENT 0 · the CPU smoke of the cosine at pin `9e97cad5` PASSES: end rate exactly 1e-6, logged one rollout end late, a periodic-checkpoint restart sound, a crash-save restart at 0.51 of the cosine and caught · launch driver built and rehearsed · Kakuna spec at unit seeds 940–979, `check-spec` exit 0 · no banked run at the pin holds a crash save · no rule changes · not launched**
+
+---

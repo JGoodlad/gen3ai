@@ -84,6 +84,8 @@ FLAGS = {"--anneal-lr-start-steps": ("anneal_lr_start_steps", START), "--anneal-
 OTHER_SETTERS = {"fork_lr": None, "fork_lr_freeze": False, "adaptive_batch": "off", "lr": 0.0003, "min_lr": 1e-05,
                  "max_lr": None}
 EXCEPTION_ZIP = "final_model_exception.zip"
+#: S: the three registered parents (PREREG §3); a first start's ``--model`` is one of them
+PARENTS = tuple(f"/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s737{n}/final_model.zip" for n in (1, 2, 3))
 
 
 def cosine(t):
@@ -414,7 +416,8 @@ def main(argv):
         return _finish(control_curve_problems(lr, anneal),
                        "the control's logged rates are rungs of the KL controller's ladder and it ran no cosine")
     if len(argv) == 4 and argv[0] == "starts":
-        probs, lines = judge_starts(open(argv[1], errors="replace").read(), open(argv[2]).read(), argv[3])
+        probs, lines = judge_starts(open(argv[1], errors="replace").read(), open(argv[2]).read(), argv[3],
+                                    parents=PARENTS)
         print("\n".join(lines))
         return _finish(probs, "every start was handed both schedule flags and every restart resumed a zip whose "
                               "sidecar carries the cosine's start")

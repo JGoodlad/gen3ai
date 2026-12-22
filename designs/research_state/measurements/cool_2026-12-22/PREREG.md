@@ -657,3 +657,138 @@ Beside this file: the three argv, `checkargs` and dry-run files, `dryrun_diff_vs
 `make_files.py` with `files.json` and `make_files_register.log`, `cool_tools_test.py`, `unit_seeds_check.py` and its
 log. In `src/`: the registration entry `cool` (`main.refcal.spec`, schedule seed 2) and its tests. Amendments: none
 yet; Amendment 0 and the files amendment are planned (§5.5).
+
+### Amendment 0 (2026-12-22, the planned amendment of §5.5): the cosine smoke, the launch driver and the Kakuna spec, before any training step of a COOL fork
+
+Written while the card is faulted and nothing trains, **before any training step of a COOL fork and any game of
+either meter**. It adds the three pieces §5.5 names, and one bounded look at banked records on the orchestrator's
+instruction. **No rule of §4, no VOID condition of §5.3, nothing of §5.4, no statistic, floor, class, bar, pair count,
+panel, reference, seed or game count, and no row of §9's table is changed.** `cool_rule.py`, `config_diff.py`,
+`lr_probe_at_pin.py` and the three argv files are byte for byte what the registration landed. The orchestrator's
+rulings on the registration's open points stand: the unit seeds 940–979; `--min-lr` is not typed; the curve guard's
+band is not widened.
+
+**1. The cosine smoke at the pin (§5.2 G9): MET.** [`smoke_driver.sh`](smoke_driver.sh),
+[`smoke_entry.py`](smoke_entry.py), [`smoke_check.py`](smoke_check.py); the record is [`smoke.log`](smoke.log)
+(`SMOKE CHECK PASS`, 26 checks) and [`smoke_status.log`](smoke_status.log). The pin's own trainer, at a second clean
+checkout of `9e97cad5` with its Rust core built there, trained ten small `--debug` processes on the CPU in a scratch
+models directory (`~/.cache/gen3ai/cool_smoke/models`, never `models/`), through main's `mem_cap.sh` in a CPU lane, at
+nice 19 on the agent cores: about 55 minutes in all. No win or evaluation line was read: the checker reads records,
+three scalars, saved optimizer rates and counts of five fixed strings.
+
+| run | what it is | what the real records show |
+|---|---|---|
+| `parent` | a fresh run to 8,194 steps under the KL controller | its final's optimizer holds 0.0003: the rate the cosine must start from |
+| `ctl` | the parent + 50,000 steps, nothing typed | the KL controller ran: the rate rose 0.0003 → 0.00036 → 0.000432 → 0.0005184 (the KL sat under its band in all 25 updates); no cosine row; the control's rule reads OK and the fork's rule FAILS on it |
+| `cos` | the parent + 50,000 steps under `--anneal-lr-start-steps 8000 --anneal-min-lr 1e-6`, ONE process | in the cosine from its first update, from 0.0003; **every logged rate is on the cosine; the last update trained at 1.000000e-06 and the final's optimizer holds 1.000000e-06**; `curve --final` reads OK; with the KL under the controller's band in 25 of 25 updates the rate never rose, where the control's rose three times |
+| `kill` | the same, SIGKILLed at its 13th update (step 34,844), restarted once in the launcher's resume role | `latest.txt` named the periodic checkpoint at 32,000; its sidecar carries the handoff 0.0003; after the restart the logged rate is 1.000 of the registered cosine and `curve --final` reads OK across it; one "No persisted handoff_lr" line in two starts |
+| `crash` | the same, an exception raised inside `learn()` at its 13th update, restarted once the same way | **§5.4's VOID case on a real process.** The pin saved `final_model_exception.zip` with no sidecar and moved `latest.txt` to it; main's launcher code (`find_latest_checkpoint`, `resume_child_args`) resumed it; the restarted process took the optimizer's decayed rate 1.526e-04 as a NEW handoff and wrote it to its later sidecars; the logged rate after it is 0.514 of the registered cosine. `curve` FAILS (7 rows off, 6 sidecars with the wrong handoff), `starts` FAILS naming the crash save, and the log holds TWO "No persisted handoff_lr" lines |
+| `ctl2`, `cos2` | the pair again to 16,000 steps with an argv of the launcher's shape (a recipe flag typed on both sides, an absolute `--run-dir`) | `config_diff.py metadata` reads `CONFIG-DIFF OK` on two REAL records of the pin, 209 keys: the differing keys are exactly §4.3's seven, each moved as registered |
+
+- **Which dump a logged rate lands in (§12 item 2): one rollout end late.** A `train/learning_rate` row dumped at a
+  rollout end carries the rate the cosine installed at the rollout end BEFORE it (24 of 25 rows; the final dump holds
+  two rows, the second on its own step). `train/lr_annealing` is on its own step (25 of 25) and has a row one dump
+  before the first `train/learning_rate` row. The first rate row therefore carries the cosine at the first rollout
+  end, which is neither the fork step nor a rate row's step; it lies inside C2's band. The registered band (two rows)
+  holds both; it is not changed.
+- **The config guard on a trainer-typed argv.** On `ctl` against `cos` (started as the trainer is started by hand:
+  no recipe flag typed in the control, no `--run-dir`) the guard FAILS, in exactly two ways and no other: `run_dir` is
+  None on both sides, and a control that typed no recipe flag records no `_recipe_typed` key at all (so the fork's
+  `_explicit_flags` gains that name too). Neither can occur under the launcher, which always passes an absolute
+  `--run-dir` and hands its restored recipe knobs to the child typed; `ctl2` / `cos2` are that shape and read OK.
+- **After a restart the config guard FAILS, as §4.3 registers:** on `kill` and `crash` the record names another
+  `model`, the role `restart`, a `run_dir`, and re-sourced inherited rows.
+- **What the driver's start check would have done on `crash`:** the restart's `--model` is the crash save, so
+  item 2's check stops the launcher at that start.
+
+**What a CPU smoke at this size does not show.** It is one debug env set (32 envs) on the CPU with the eager
+inference backend: updates of about 2,045 steps and 5 epochs where the launch has 98,304 and 10; no compiled learner
+and no warm start (`--debug` bypasses both); no CUDA, so none of the card's numerics gates (the fp32 canary and
+sentinel) ran, though the trunk was fp32 as in the launch; no self-play pool and no magnet (`self_play` false,
+`magnet_kl_coef` 0, `ent_coef` 0.02: not the swap recipe), so how a vanishing rate meets the magnet's pull and K9(b)
+is untested; a fresh 8,194-step parent, not a 460M network; a cosine over 25 updates from 0.0003, not over 203 from
+6.98e-05; no in-loop evaluation; and **no launcher**: each process was started through `smoke_entry.py`, so the
+launcher's 41 restored knobs, its supervision and its GPU-health probes did not run (the restart argv was built by
+the launcher's own two functions). The two deaths were injected around the learner's `train()` (a SIGKILL of the
+process; a `RuntimeError`); the callback, the checkpoint writers, the sidecar reader and the exception handler are the
+pin's files, untouched.
+
+**2. The launch driver** ([`launch_driver.sh`](launch_driver.sh), [`driver_rehearsal.sh`](driver_rehearsal.sh),
+[`driver_rehearsal.log`](driver_rehearsal.log)). H1's driver with the names and the flags changed, and three
+additions for a decaying schedule:
+
+- **A check at every start.** The launcher runs in its own process group. Each `Child PID … started` line's child argv
+  is read from the kernel within two seconds and recorded, and `lever_guard.py starts` runs on the record at once. A
+  start that was not handed both schedule flags, a first start whose `--model` is not a registered parent, or a
+  restart whose `--model` is `final_model_exception.zip`, lies outside the fork's run dir, or has a sidecar without
+  the handoff 6.977041180841337e-05, is a VOID start: the driver stops the launcher's process group and HOLDs.
+- **The registered counts of §5.3** in the launcher log at the first save and at the end (counts only): one cosine
+  line a start, no `[AdaptiveLR]` line, exactly one "No persisted handoff_lr on resume" line, the magnet and
+  evaluation-regime lines once a start, no void string.
+- **Subcommands for §5.3's schedule:** `first-save N` (config, record, curve so far, starts, counts), `curve N` (every
+  agent wake), `guards N` (the end, `curve --final`), `boundary N` (H1's step, unchanged, run outside a CPU lane
+  because the thin planner refuses inside one).
+
+`run <lease token file> <lease owner>` also refuses while the GPU-fault marker is present, and never relaunches or
+resumes a fork whose run dir exists without a final. **Rehearsed on a stand-in** (exit 0): the guards and counts
+read OK on a stand-in fork run dir (the control's real record with a COOL launch's changes, G3 fork 3's real
+sidecars carrying the handoff, the registered cosine at the control's real 203 row steps logged one dump late); an
+`[AdaptiveLR]` line and a second no-handoff line each HOLD; the boundary step waited out a process in the run dir and
+thinned 20 checkpoints to the two 10M nodes with the four kept files unchanged; and the driver's own `launch`
+function, on a stand-in launcher with real child processes, let a sound restart run to exit 0 and stopped the
+launcher's group within 2 to 8 seconds on a restart from the crash save, on a restart from a sidecar without the
+handoff, and on a start without `--anneal-min-lr`. **Its launch path with the real launcher runs for the first time
+at the launch.**
+
+**3. The Kakuna spec** ([`read_spec_kakuna.json`](read_spec_kakuna.json), sha256
+`523c82bcee43ed48532ab9e0d406f2834b9c73d1574640696c6d5df2c27a54b7`, written by [`make_spec.py`](make_spec.py)). H1's
+spec with the rows renamed. Field by field it differs from H1's in the arm's names (the models, the contrasts
+`cool_U` / `cool_home` / `cool_F` / `cool_H` / `cool_P`, the net `cool_net`), the read name
+(`cool_kakuna_2026-12-22`), the path of this file, the note, the slot root
+(`/home/goodlad/gen3ai_archive/cool/kakuna_slots/cool_s738N`) with its marker line, **the unit seeds 940–979** and
+the seed of the rule's two REPORTED bootstraps (20261222). The control files are pinned at §3's sha256; the panels,
+the opponent, the rule `b1_kakuna`, the level, 800 games a file a panel and the pin are H1's.
+**`python -m main.reads check-spec` at the read pin: exit 0 with `play_path_differs_at_head: 0`**
+([`check_spec_at_pin.txt`](check_spec_at_pin.txt)), from the clean checkout
+`/home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61` (its head the pin, its tree clean before and after). It runs
+that far without the trained forks; no slot directory exists, and `make_files.py slots` makes them in the files
+amendment. [`cool_tools_test.py`](cool_tools_test.py) now holds the committed spec to its writer and to H1's, runs
+`cool_rule.py verdict` on a stand-in record shaped by it (each label of §9's table, and each VOID), and shows the
+spec's `final` references settle on the slots `make_files.py slots` fills on stand-in directories.
+
+**4. One correction to a registered tool, which implements the registered rule.** §4.4's S says "the first start's
+`--model` is the parent's final". `lever_guard.py starts` checked that only when its caller passed the parents, and
+its command line passed none. It now passes the three registered parents (`PARENTS`). No other line of the guard
+changed; [`cool_guards_test.py`](cool_guards_test.py) pins it.
+
+**5. A bounded look at banked records, on the orchestrator's instruction (§12 item 11): no run at the swap's pin
+shows a resume from a crash save.** Read: file names and dates in the run dirs, `latest.txt`, and the names and step
+ranges in `metadata.json`'s `snapshot_history` and `pin_history`; no log text. Of the fourteen run dirs (X72's,
+X74's and X76's three lineages each, G3's three forks, H1's forks 1 and 2), **none holds a
+`final_model_exception.zip`**, every `latest.txt` names `final_model.zip`, every `snapshot_history` holds periodic
+checkpoints only, and every `pin_history` is one unbroken step range. Thirteen hold no launcher crash record. The
+fourteenth, `rb_x74_swapdose_s7371`, holds two of 2026-12-05 beside a `final_model_canary_fatal.zip` of the same
+hour: the startup numerics stop X74's own record discloses, a different save from the crash save. **Limits:** an
+exception save writes no history entry, so the evidence is the file's absence, and a tool that removed such a file
+would hide it (the thinning tool names no such file); which zip X74's lineage 1 resumed after that stop is not
+settled by these records and was not pursued.
+
+**6. Executed for this amendment**, all on the CPU: the smoke (item 1); `driver_rehearsal.sh` (exit 0);
+`make_spec.py`; `check-spec` at the read pin (exit 0); the tests of this directory (76, of which 56 in
+`cool_guards_test.py` and 20 in `cool_tools_test.py`) and of `src/main/refcal`; the static tier. Nothing was created under `models/` or under
+`/home/goodlad/gen3ai_archive/cool/`. The smoke's checkout and run dirs stay under `~/.cache/gen3ai/cool_smoke/`
+(about 2.0 GiB) until the orchestrator releases them.
+
+**7. The GO conditions of §5.2 after this amendment.** MET: G4 (this amendment), G9 (the smoke). Still open, none
+of them an agent's to meet alone: G1 (the orchestrator's GO), G2 (H1's gate and H2's legs first; H1's second round
+first if H1 reads `AHEAD`), **G3 (the reboot, a healthy card, and the fault marker cleared by a human)**, G5 (the
+lease), G6 (the parents and the control re-hashed before the first launch), **G7 (a dry run that exits 0 from a
+nice-0 shell with the card visible; the driver checks its lines)**, G8 (free disk).
+
+**8. UNVERIFIED after this amendment.** (a) The cosine under the REAL launch shape: 98,304-step updates, the
+compiled learner on the card, the swap's magnet, the self-play pool, a 460M network. The loop code is the same; the
+smoke's shape is not. Fork 1's first-save guards remain the first evidence at that shape. (b) The driver's launch
+path and its start check under the real launcher (rehearsed on a stand-in launcher only). (c) That the launcher's
+record of a fork differs from the control's in exactly §4.3's seven keys: shown on real records of a launcher-shaped
+argv, not on a launcher's. (d) `archive`, `arm` and `slots` on real forks, `cool_rule.py gate` and `verdict` on real
+reports and a real record. (e) §12 items 3, 5, 6, 7 and 8, unchanged.
