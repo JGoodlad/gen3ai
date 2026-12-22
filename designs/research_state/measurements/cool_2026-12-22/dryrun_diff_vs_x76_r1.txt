@@ -1,0 +1,141 @@
+===== lineage s7381: diff of X76 round 1's banked dry run (<) and COOL's (>) =====
+6c6
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7381   [would be created]
+---
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_cool_s7381   [would be created]
+12c12
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, 390 options, 2.0s]
+---
+>   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, 390 options, 3.1s]
+41c41
+<     ♻️  --model launch (fork): every untyped recipe knob restored from the PARENT run's record — t2_buckets=None [parent metadata.json:cli_args]  max_lr=None [parent metadata.json:cli_args]  anneal_lr_start_steps=None [parent metadata.json:cli_args]  vf_coef=0.5 [model_config.json]
+---
+>     ♻️  --model launch (fork): every untyped recipe knob restored from the PARENT run's record — t2_buckets=None [parent metadata.json:cli_args]  max_lr=None [parent metadata.json:cli_args]  vf_coef=0.5 [model_config.json]
+44c44
+<     8 of 34 RECIPE knob(s) differ from recipe.fork:
+---
+>     9 of 34 RECIPE knob(s) differ from recipe.fork:
+47a48
+>         anneal_lr_start_steps    460000000  (TYPED)   production: None
+54,55c55,57
+<   desktop GPU : ✓ no display process (gnome-shell / Xorg / Xwayland / …) holds the GPU
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   desktop GPU : ℹ️  advisory (CURRENT tree, NOT the pinned one) — cannot tell whether the desktop holds the GPU: NVML is unavailable (`nvidia-smi -q -x` exited 4: Failed to initialize NVML: Insufficient Permissions).
+>                 A check that cannot answer does not read as a pass. Fix the driver (`nvidia-smi` must work), or pass --allow-desktop-gpu (dev / short runs only).
+>   disk space  : ✓ 158.60 GiB free on /home/goodlad/dev/gen3ai/models vs 21.13 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c64
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache      8.13 GiB   = cap 20.00 GiB - 11.87 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c67,68
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 13.71 GiB
+>           + margin 25%              3.43 GiB
+68,69c70,71
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               21.13 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-worktrees/cool/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+71c73,74
+<   gpu health   : ✓ gpu_health: OK — nvidia-smi: clean | kernel: clean
+---
+>   gpu health   : ✗ REFUSED (GPU FAULT, exit 10): gpu_health: FAULT — nvidia-smi: unreadable (nvidia-smi -q exited 4: Failed to initialize NVML: Insufficient Permissions) | kernel: GSP heartbeat timed out at 17:12:54 (x4); memory subsystem error at 17:13:24; GSP timeout at 17:13:24; Xid 175 (GSP RPC timeout) at 17:13:24; GPU marked for reset at 17:13:27; Xid 154 (recovery action: GPU Reset Required) at 17:13:27
+>   gpu health   : ✗ REFUSED (GPU FAULT, exit 10): the GPU-fault marker /home/goodlad/.local/state/gen3ai/gpu_fault.json is present (2026-12-21T17:15:16-08:00, cause: periodic check while the child runs, run: /home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383). Follow TRAINING_RUN_SOP.md § GPU fault, then `python -m utils.gpu_health clear --reason ...`
+===== lineage s7382: diff of X76 round 1's banked dry run (<) and COOL's (>) =====
+6c6
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382   [would be created]
+---
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_cool_s7382   [would be created]
+12c12
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, 390 options, 2.0s]
+---
+>   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, 390 options, 3.0s]
+41c41
+<     ♻️  --model launch (fork): every untyped recipe knob restored from the PARENT run's record — t2_buckets=None [parent metadata.json:cli_args]  max_lr=None [parent metadata.json:cli_args]  anneal_lr_start_steps=None [parent metadata.json:cli_args]  vf_coef=0.5 [model_config.json]
+---
+>     ♻️  --model launch (fork): every untyped recipe knob restored from the PARENT run's record — t2_buckets=None [parent metadata.json:cli_args]  max_lr=None [parent metadata.json:cli_args]  vf_coef=0.5 [model_config.json]
+44c44
+<     8 of 34 RECIPE knob(s) differ from recipe.fork:
+---
+>     9 of 34 RECIPE knob(s) differ from recipe.fork:
+47a48
+>         anneal_lr_start_steps    460000000  (TYPED)   production: None
+54,55c55,57
+<   desktop GPU : ✓ no display process (gnome-shell / Xorg / Xwayland / …) holds the GPU
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   desktop GPU : ℹ️  advisory (CURRENT tree, NOT the pinned one) — cannot tell whether the desktop holds the GPU: NVML is unavailable (`nvidia-smi -q -x` exited 4: Failed to initialize NVML: Insufficient Permissions).
+>                 A check that cannot answer does not read as a pass. Fix the driver (`nvidia-smi` must work), or pass --allow-desktop-gpu (dev / short runs only).
+>   disk space  : ✓ 158.60 GiB free on /home/goodlad/dev/gen3ai/models vs 21.13 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c64
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache      8.13 GiB   = cap 20.00 GiB - 11.87 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c67,68
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 13.71 GiB
+>           + margin 25%              3.43 GiB
+68,69c70,71
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               21.13 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-worktrees/cool/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+71c73,74
+<   gpu health   : ✓ gpu_health: OK — nvidia-smi: clean | kernel: clean
+---
+>   gpu health   : ✗ REFUSED (GPU FAULT, exit 10): gpu_health: FAULT — nvidia-smi: unreadable (nvidia-smi -q exited 4: Failed to initialize NVML: Insufficient Permissions) | kernel: GSP heartbeat timed out at 17:12:54 (x4); memory subsystem error at 17:13:24; GSP timeout at 17:13:24; Xid 175 (GSP RPC timeout) at 17:13:24; GPU marked for reset at 17:13:27; Xid 154 (recovery action: GPU Reset Required) at 17:13:27
+>   gpu health   : ✗ REFUSED (GPU FAULT, exit 10): the GPU-fault marker /home/goodlad/.local/state/gen3ai/gpu_fault.json is present (2026-12-21T17:15:16-08:00, cause: periodic check while the child runs, run: /home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383). Follow TRAINING_RUN_SOP.md § GPU fault, then `python -m utils.gpu_health clear --reason ...`
+===== lineage s7383: diff of X76 round 1's banked dry run (<) and COOL's (>) =====
+6c6
+<   run dir     : /home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7383   [would be created]
+---
+>   run dir     : /home/goodlad/dev/gen3ai/models/rb_cool_s7383   [would be created]
+12c12
+<   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, 390 options, 2.0s]
+---
+>   ✅ argv validated against PINNED parser @9e97cad5 via the pinned build_parser() [mode=build_parser, 390 options, 3.0s]
+41c41
+<     ♻️  --model launch (fork): every untyped recipe knob restored from the PARENT run's record — t2_buckets=None [parent metadata.json:cli_args]  max_lr=None [parent metadata.json:cli_args]  anneal_lr_start_steps=None [parent metadata.json:cli_args]  vf_coef=0.5 [model_config.json]
+---
+>     ♻️  --model launch (fork): every untyped recipe knob restored from the PARENT run's record — t2_buckets=None [parent metadata.json:cli_args]  max_lr=None [parent metadata.json:cli_args]  vf_coef=0.5 [model_config.json]
+44c44
+<     8 of 34 RECIPE knob(s) differ from recipe.fork:
+---
+>     9 of 34 RECIPE knob(s) differ from recipe.fork:
+47a48
+>         anneal_lr_start_steps    460000000  (TYPED)   production: None
+54,55c55,57
+<   desktop GPU : ✓ no display process (gnome-shell / Xorg / Xwayland / …) holds the GPU
+<   disk space  : ✓ 33.08 GiB free on /home/goodlad/dev/gen3ai/models vs 13.88 GiB REQUIRED (checkpoint the fork source final_model.zip)
+---
+>   desktop GPU : ℹ️  advisory (CURRENT tree, NOT the pinned one) — cannot tell whether the desktop holds the GPU: NVML is unavailable (`nvidia-smi -q -x` exited 4: Failed to initialize NVML: Insufficient Permissions).
+>                 A check that cannot answer does not read as a pass. Fix the driver (`nvidia-smi` must work), or pass --allow-desktop-gpu (dev / short runs only).
+>   disk space  : ✓ 158.60 GiB free on /home/goodlad/dev/gen3ai/models vs 21.13 GiB REQUIRED (checkpoint the fork source final_model.zip)
+62c64
+<           shared compile cache      2.32 GiB   = cap 20.00 GiB - 17.68 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+---
+>           shared compile cache      8.13 GiB   = cap 20.00 GiB - 11.87 GiB in use at /home/goodlad/.cache/gen3ai/compile_shared (this filesystem: counted)
+65,66c67,68
+<           subtotal                  7.90 GiB
+<           + margin 25%              1.98 GiB
+---
+>           subtotal                 13.71 GiB
+>           + margin 25%              3.43 GiB
+68,69c70,71
+<           = REQUIRED               13.88 GiB
+<   showdown deps : ✓ /home/goodlad/dev/gen3ai-x76/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+---
+>           = REQUIRED               21.13 GiB
+>   showdown deps : ✓ /home/goodlad/dev/gen3ai-worktrees/cool/deps/pokemon-showdown serves team validation (13 required files present, node /usr/bin/node)
+71c73,74
+<   gpu health   : ✓ gpu_health: OK — nvidia-smi: clean | kernel: clean
+---
+>   gpu health   : ✗ REFUSED (GPU FAULT, exit 10): gpu_health: FAULT — nvidia-smi: unreadable (nvidia-smi -q exited 4: Failed to initialize NVML: Insufficient Permissions) | kernel: GSP heartbeat timed out at 17:12:54 (x4); memory subsystem error at 17:13:24; GSP timeout at 17:13:24; Xid 175 (GSP RPC timeout) at 17:13:24; GPU marked for reset at 17:13:27; Xid 154 (recovery action: GPU Reset Required) at 17:13:27
+>   gpu health   : ✗ REFUSED (GPU FAULT, exit 10): the GPU-fault marker /home/goodlad/.local/state/gen3ai/gpu_fault.json is present (2026-12-21T17:15:16-08:00, cause: periodic check while the child runs, run: /home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383). Follow TRAINING_RUN_SOP.md § GPU fault, then `python -m utils.gpu_health clear --reason ...`

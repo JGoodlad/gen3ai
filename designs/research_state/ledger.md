@@ -36963,3 +36963,73 @@ View: `STATUS.md` (§2), `UNDERSTANDING.md` (§6), `designs/tools/refcal_tools.m
 Tag: **H1 OPP-T · AMENDMENT 2 · the gate cross on schedule seed 1, both arms, before any gate game · the cross's seed is a field of the registration (0 for G1, G3, AVG, H2 and H1's half-dose leg) · no rule, bar, file or class changes · the resume of fork 3 becomes Amendment 3**
 
 ---
+
+### 2026-12-22 · REGISTRATION · **COOL, the nominated finals + 20M with the learning rate decayed from its current value (6.98e-5) to 1e-6 by a cosine, against X76's banked round-1 finals, gated by G1's fixed-reference cross on schedule seed 2 before its Kakuna read (full tier; blind: before any training step and any game; licensed, weakly, by AVG's `COOL-LICENSED` and H1's Amendment 1)**
+
+**The registration** ([`measurements/cool_2026-12-22/PREREG.md`](measurements/cool_2026-12-22/PREREG.md); candidate 2 of
+[`reviews/next_card_2026-12-22.md`](reviews/next_card_2026-12-22.md); written by agent `cool-reg` on the orchestrator's
+dispatch). Nothing was trained and no game was played for it. No COOL fork exists.
+
+**The question.** On the three swap lineages' 460M finals, do +20M steps under a learning rate that falls to near zero
+beat +20M steps at the KL controller's rate, on unfamiliar teams? The review's reading: the updates on this line are now
+almost all gradient noise, the controller holds the policy's CHANGE per update and not its progress, and a network
+circling a good point is worse than the centre of its circle.
+
+**The licence, and its weakness.** AVG read `NOT-SEPARATED`, D +0.52 in-house pp [−0.28, +1.33], and `COOL-LICENSED` on
+the point alone (entry above): one lineage carries it, and an average that does nothing passes that bar about 27 times
+in 100. H1's Amendment 1 set aside H1's "no further recipe fork on these lineages" for this one fork. **The order on the
+card:** H1 finishes, then H2, then COOL; if H1 reads `AHEAD`, its second round goes before COOL.
+
+**The design.** Three forks `rb_cool_s7381`–`s7383` of X74's round-4 finals, 460M → 480,000,170, at the swap's pin
+`9e97cad5`, with `--anneal-lr-start-steps 460000000 --anneal-min-lr 1e-6` typed and nothing else changed; the control is
+X76's three round-1 finals (the control G3 and H1 used; not trained here). Gate: the fixed-reference cross on U, six
+files × seven references × three panels, 126,000 games, H1's interval and classes, **both arms on schedule seed 2** (the
+control files met these references on seed 0 in G3 and meet them on seed 1 in H1). Kakuna on U and home72 (unit seeds
+940–979, 19,200 games) only on `AHEAD`.
+
+**What the flags do at the pin** (read in the pin's code, then the pin's own classes executed on a stand-in learner:
+`lr_probe_at_pin.py`, `lr_probe.log`). With the start flag typed, one two-phase callback is built IN PLACE OF the KL
+controller. The parents stand past the start step, so a fork is in the cosine from its first update. The cosine starts
+from the optimizer's saved rate, 6.977041180841337e-05 on all three parents (they have no sidecar to say otherwise), and
+ends at 1e-06 at the target. The KL is never read in that phase; `--min-lr` (1e-05) and `--max-lr` bound only the
+controller's phase, so `--min-lr` is not typed. A fork trains at about half the control's rate on average (3.5e-5
+against 5.9e-5 to 7.0e-5 logged), below a quarter of the start for its last 6.5M steps.
+
+**The restart hazard, settled at the pin.** A start reads the cosine's start from the sidecar beside the zip it loads,
+and falls back to the optimizer's saved rate when there is none. The periodic checkpoint, the forced checkpoint and the
+interrupted save each carry it, and a restart from one reproduces the run to the last bit (executed). The crash save
+`final_model_exception.zip` carries none and `latest.txt` is moved to it, so the launcher's automatic crash restart
+re-seeds the cosine from the decayed rate: 0.51 of the registered rate at mid-decay (executed). No launcher flag forbids
+a crash restart. Rule: such a start is VOID and is stopped; a sound resume names a periodic checkpoint by hand, in a
+dated amendment. The launch needs no restart (5.3 h a fork against a 24 h interval).
+
+**Guards, rehearsed before any launch** (`guard_rehearsal.log`, 79 checks on X76 round 1's real records and logged
+rates). The config guard takes exactly `run_name`, `run_dir`, the two schedule keys and three derived keys, each moved as
+the pin's own code moved it on the argvs. The effective-lever guard holds every logged learning rate of a fork to the
+registered cosine (a controller step, a re-seeded cosine and a frozen rate all fall outside its band) and FAILS on the
+control's real rates, which are rungs of the controller's ladder.
+
+**What each class licenses.** `AHEAD`: the Kakuna read; then a candidate, a cool-down phase proposed for later runs, and
+BATCH-LONG. `NOT-AHEAD`: step size closes in fork form on this line, BATCH-LONG is not bought, and H1's `NOT-AHEAD`
+consequence stands in full. It never licenses "the learning rate does not matter", an adoption, or the noise reading as
+shown.
+
+**Reach and cost.** Gate half-width 0.79 pp; a true +1.0 in-house pp reads `AHEAD` 59 to 79 times in 100, +0.5 about one
+in five. About 15.8 GPU-h of training and 1.2 of gate cross; hard stops 19.0 GPU-h and 1.0 a leg.
+
+**Not yet met.** The card is faulted: the owner's reboot, and the fault marker cleared by a human (no agent clears it).
+The dry runs resolve everything and stop at four refusals, two of them the fault's. The launch driver and the Kakuna
+spec are its Amendment 0. A CPU smoke of the cosine at the pin is a GO condition: no process of this era has trained in
+a cosine phase.
+
+**FINDING: at pin `9e97cad5` a crash inside `learn()` makes the launcher resume the crash's own save.** The exception
+handler of that pin's `--model` path commits `final_model_exception.zip` with no sidecar and moves `latest.txt` to it;
+the launcher resumes what `latest.txt` names. Later code treats that file as forensic only. It applies to every run
+launched at that pin (X72, X74, X76, G3, H1), a decaying schedule or not; none of their records was checked for it here.
+
+View: `STATUS.md` (§2), `UNDERSTANDING.md` (§6), `EXPERIMENT_BACKLOG.md` (§1 row COOL),
+`endstate/design_learner_recipe.md` (Decision record), `designs/tools/refcal_tools.md`.
+
+Tag: **COOL · REGISTRATION · full tier, blind · three +20M forks of the 460M finals under a cosine from 6.98e-5 to 1e-6 at pin `9e97cad5`, against X76's round-1 finals · gate: G1's cross on U on schedule seed 2, H1's interval and classes; Kakuna only on `AHEAD` · the cosine replaces the KL controller at that pin; a crash restart re-seeds it and is VOID · licensed weakly by AVG · after H1 and H2 · not launched: the card is faulted**
+
+---

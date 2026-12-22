@@ -148,6 +148,21 @@ def h1_half_world(tmp_path, monkeypatch):
     return make_world(tmp_path, monkeypatch, registration="h1_opp_t_half", doc=h1_half_doc())
 
 
+#: COOL's rows: H1 OPP-T's three control files, then three lever forks
+COOL_ROWS = ("ctl_s7381", "ctl_s7382", "ctl_s7383", "cool_s7381", "cool_s7382", "cool_s7383")
+
+
+def cool_doc(rows: Sequence[str] = COOL_ROWS) -> Dict[str, Any]:
+    """A stand-in for COOL's gate manifest: H1 OPP-T's stand-in (:func:`h1_doc`) with COOL's rows and schema."""
+    return dict(h1_doc(rows), schema="cool_files_v1")
+
+
+@pytest.fixture()
+def cool_world(tmp_path, monkeypatch):
+    """COOL's gate cross's registered shape on stand-in files: 6 rows x 7 columns."""
+    return make_world(tmp_path, monkeypatch, registration="cool", doc=cool_doc())
+
+
 @pytest.fixture()
 def world(tmp_path, monkeypatch):
     """The registered shape on stand-in files: 47 rows x 7 columns."""
@@ -349,7 +364,7 @@ def test_the_four_legs_and_their_names():
 
 # ------------------------------------------------------------------------------------------ the registrations
 def test_the_registrations_and_an_unknown_one():
-    assert sorted(SP.REGISTRATIONS) == ["avg3", "g1", "g3_sixes", "h1_opp_t", "h1_opp_t_half", "h2_xcal"]
+    assert sorted(SP.REGISTRATIONS) == ["avg3", "cool", "g1", "g3_sixes", "h1_opp_t", "h1_opp_t_half", "h2_xcal"]
     assert SP.DEFAULT_REGISTRATION == "g1"
     g1, g3, h2 = SP.registration("g1"), SP.registration("g3_sixes"), SP.registration("h2_xcal")
     assert SP.registration() is g1 and all(r.name == k for k, r in SP.REGISTRATIONS.items())
@@ -390,8 +405,8 @@ def test_the_registrations_and_an_unknown_one():
                                            r"\['forum72', 'heldout72_hpfix', 'p72'\]"):
         h2.rows_on("pool")
     for bad in ("g2", "G1", "", None):
-        with pytest.raises(SP.SpecError, match="is not one of \\['avg3', 'g1', 'g3_sixes', 'h1_opp_t', 'h1_opp_t_half', "
-                                               "'h2_xcal'\\]"):
+        with pytest.raises(SP.SpecError, match="is not one of \\['avg3', 'cool', 'g1', 'g3_sixes', 'h1_opp_t', "
+                                               "'h1_opp_t_half', 'h2_xcal'\\]"):
             SP.registration(bad)
     with pytest.raises(SP.SpecError, match="registration 'g2'"):
         SP.manifest("g2")
@@ -459,7 +474,7 @@ def test_g3s_legs_are_played_under_g3s_names_and_its_rule_names_nothing_of_g1s()
         assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
     names = [n for reg in SP.REGISTRATIONS for leg in SP.registration(reg).legs for reh in (False, True)
              for n in SP.leg_names(leg, reh, reg)]
-    assert len(set(names)) == 3 * (4 + 4 + 4 + 1) + 3 * (3 + 3 + 3 + 1)  # no name of one registration is another's
+    assert len(set(names)) == 4 * (4 + 4 + 4 + 1) + 3 * (3 + 3 + 3 + 1)  # no name of one registration is another's
     with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
         SP.cross_name("home72", "g3_sixes")
     with pytest.raises(SP.SpecError, match="registration 'g3'"):
@@ -702,6 +717,98 @@ def test_h1s_legs_are_played_under_h1s_names_and_the_half_dose_rule_text_names_n
         assert "the class is" not in rule and "h1_rule.py" not in rule
 
 
+# ---------------------------------------------- COOL: the gate cross (H1 OPP-T's shape) on its own schedule seed
+COOL = "cool"
+COOL_DIR = "designs/research_state/measurements/cool_2026-12-22"
+
+
+def test_cools_gate_cross_is_h1s_registration_under_cools_names_on_schedule_seed_2():
+    h1, cool = SP.registration(H1), SP.registration(COOL)
+    assert dataclasses.asdict(cool) == {
+        "name": "cool", "prereg": f"{COOL_DIR}/PREREG.md", "manifest": f"{COOL_DIR}/files.json",
+        "schema": "cool_files_v1", "n_rows": 6, "n_refs": 7, "families": ("ctl", "cool"),
+        "rehearsal_rows": ("ctl_s7381",), "label": "cool", "rehearsal_label": "cool_rehearsal",
+        "prefix": "cool", "report_schema": "cool_leg_v1", "what": "COOL gate cross",
+        "rule_file": "cool_rule.py", "section": "§6", "leg_rows": (), "schedule_seed": 2}
+    # H1's entry with the names and the schedule seed changed: the same shape, legs, rehearsal row and section
+    same = ("n_rows", "n_refs", "rehearsal_rows", "section", "leg_rows")
+    assert {k: getattr(cool, k) for k in same} == {k: getattr(h1, k) for k in same}
+    assert (h1.schedule_seed, cool.schedule_seed, cool.seed_words) == (1, 2, ", schedule seed 2")
+    assert type(cool) is type(h1) is SP.Registration and cool.legs == SP.LEGS and cool.n_cells == 42
+    assert [cool.rows_on(leg) for leg in SP.LEGS] == [6] * 4 and cool.rehearsal_family == "cool_rehearsal_h2h"
+    assert cool.reader == "the class is cool_rule.py's over the three U legs"
+    assert Path(cool.prereg).parent == Path(cool.manifest).parent
+    assert (repo_path(cool.prereg).parent / cool.rule_file).is_file() and repo_path(cool.manifest).is_file()
+
+
+def test_cools_legs_are_played_under_cools_names_and_its_rule_text_names_schedule_seed_2():
+    h1, cool = SP.registration(H1), SP.registration(COOL)
+    for leg in SP.LEGS:
+        assert SP.leg_names(leg, False, COOL) == (f"cool_{leg}_h2h", f"cool_{leg}")
+        assert SP.leg_names(leg, True, COOL) == ("cool_rehearsal_h2h", f"cool_rehearsal_{leg}")
+        assert SP.cross_name(leg, COOL) == f"cool_{leg}"
+        rule = SP.family_rule(leg, COOL)
+        assert rule.startswith(f"{COOL_DIR}/PREREG.md §6: COOL gate cross leg {leg}: 6 calibrated files x 7 fixed "
+                               f"references, 42 cells x 500 mirrored pairs, schedule seed 2, ")
+        assert rule.endswith("; ONE look; the class is cool_rule.py's over the three U legs") and "\n" not in rule
+        assert not any(x in rule for x in ("47", "329", "refcal", "REF-CAL", "g1_", "g3", "h1", "H1", "OPP-T", "§5"))
+        assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
+        # H1's rule text with H1's own words and seed replaced is COOL's: the entry changes names and the schedule
+        # seed, and nothing else
+        assert SP.family_rule(leg, H1).replace(h1.prereg, cool.prereg).replace("H1 OPP-T", "COOL").replace(
+            "h1_rule.py", "cool_rule.py").replace("schedule seed 1, ", "schedule seed 2, ") == rule
+
+
+def test_a_cool_manifest_of_six_rows_validates_and_one_of_another_shape_is_refused(cool_world):
+    doc = SP.manifest(COOL)
+    assert doc == cool_world.doc and [e["id"] for e in doc["calibrated"]] == list(COOL_ROWS)
+    assert [e["family"] for e in doc["calibrated"]] == ["ctl"] * 3 + ["cool"] * 3 and len(doc["references"]) == 7
+    assert [e["id"] for e in SP.rehearsal_entries(doc, COOL)] == ["ctl_s7381"]
+    assert all(SP.leg_entries(doc, leg, COOL) == doc["calibrated"] for leg in SP.LEGS)
+    rows = SP.load(doc["calibrated"], registration_name=COOL)        # each final against its archive record
+    assert [f.id for f in rows] == list(COOL_ROWS) and [f.seed for f in rows] == [7381, 7382, 7383] * 2
+    for edit, why in (
+            (lambda d: d["calibrated"].__delitem__(slice(3, None)), "3 calibrated files and 7 references, not 6 and 7"),
+            (lambda d: d["calibrated"][4].update(family="opt"), "family 'opt' is not one of ('ctl', 'cool')"),
+            (lambda d: d.update(schema="h1_opp_t_files_v1"), "not {'schema': 'cool_files_v1'}"),
+            (lambda d: d["calibrated"][2].update(legs=["forum72"]), "names legs, and the registration plays every row")):
+        rewrite(cool_world, edit)
+        with pytest.raises(SP.SpecError) as exc:
+            SP.manifest(COOL)
+        assert why in str(exc.value) and str(cool_world.path) in str(exc.value)
+    Path(doc["calibrated"][3]["path"]).unlink()
+    with pytest.raises(SP.SpecError, match=r"cool_s7381: .* is GONE \(designs/research_state/measurements/"
+                                           r"cool_2026-12-22/PREREG.md names this file"):
+        SP.load(doc["calibrated"], registration_name=COOL)
+
+
+def test_cools_committed_manifest_holds_h1s_three_control_rows_and_g1s_references(monkeypatch):
+    """No box file is opened. The control rows are H1 OPP-T's committed ones entry for entry (X76's round-1 archive
+    finals), the references G1's seven. Until COOL's files amendment (``make_files.py arm``) adds the three forks
+    the manifest holds those three rows alone and is refused on its counts, so no leg can be planned; with the
+    forks it is the registered six."""
+    monkeypatch.setattr(SP, "sha256_of", lambda _p: pytest.fail("a unit test re-hashed a registered file"))
+    doc = json.loads(repo_path(SP.registration(COOL).manifest).read_text())
+    h1 = json.loads(repo_path(SP.registration(H1).manifest).read_text())
+    ids = [e["id"] for e in doc["calibrated"]]
+    assert ids in (list(COOL_ROWS[:3]), list(COOL_ROWS))
+    assert doc["calibrated"][:3] == h1["calibrated"][:3] and len(h1["calibrated"]) >= 3
+    for e, s in zip(doc["calibrated"][:3], (7381, 7382, 7383)):
+        d = f"/x76_swap_dose/finals/r1/rb_x76_swapdose_s{s}"                    # X76's round-1 archive finals
+        assert (e["id"], e["family"], e["seed"]) == (f"ctl_s{s}", "ctl", s) and SP._is_sha(e["sha256"])
+        assert e["path"].endswith(f"{d}/final_model.zip") and e["finals_json"].endswith(f"{d}/finals.json")
+        assert Path(e["path"]).parent == Path(e["finals_json"]).parent and e["step"] >= 480_000_170
+    assert doc["references"] == h1["references"] == REAL["references"] and len(doc["references"]) == 7
+    assert (doc["schema"], doc["play_pin"], doc["panels"], doc["pairs"]) == (
+        "cool_files_v1", SP.PLAY_PIN, list(SP.LEGS[:3]), SP.PAIRS)
+    if len(ids) == 3:                                    # the registration's state: the cross tool refuses it
+        with pytest.raises(SP.SpecError, match="3 calibrated files and 7 references, not 6 and 7"):
+            SP.manifest(COOL)
+    else:
+        assert SP.manifest(COOL) == doc and all("/gen3ai_archive/cool/finals/rb_cool_s" in e["path"]
+                                                for e in doc["calibrated"][3:])
+
+
 # --------------------------------------------------------------- AVG: three finals, three averages of checkpoints
 AVG = "avg3"
 
@@ -733,8 +840,9 @@ def test_avg3s_entry_and_its_committed_manifest():
 #: every registration's schedule seed. A registration that had played a game when the field was added is at 0 and
 #: stays there: its rows on record carry that seed, and another would refuse them
 #: (G1, G3, AVG; H2 is calibrated on G1's cells, its PREREG §6). H1's gate cross is on 1 (its Amendment 2): its
-#: control files are G3's, played there on 0. Its REPORTED half-dose leg stays on 0: no file of it has met a reference
-SCHEDULE_SEEDS = {"avg3": 0, "g1": 0, "g3_sixes": 0, "h1_opp_t": 1, "h1_opp_t_half": 0, "h2_xcal": 0}
+#: control files are G3's, played there on 0. Its REPORTED half-dose leg stays on 0: no file of it has met a reference.
+#: COOL's gate cross is on 2: its control files are the same three, played on 0 (G3) and registered on 1 (H1)
+SCHEDULE_SEEDS = {"avg3": 0, "cool": 2, "g1": 0, "g3_sixes": 0, "h1_opp_t": 1, "h1_opp_t_half": 0, "h2_xcal": 0}
 
 
 def test_every_registration_names_its_schedule_seed_and_one_at_0_says_nothing_of_it():

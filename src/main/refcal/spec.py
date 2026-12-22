@@ -14,7 +14,8 @@ the same count of references, on the four legs, as G3's, on **schedule seed 1** 
 (its PREREG §6.1): **6 rows** (the control's and the forks' 470M nodes, ``ctl10`` / ``opt10``) on the three panels
 and no ``pool`` leg; it is a :class:`ReportedRegistration`: no rule file classifies its legs. ``avg3`` is AVG's
 cross: **6 rows** (three finals ``fin``, the three averages ``avg`` of each lineage's last three checkpoints) on the
-three panels and no ``pool`` leg.
+three panels and no ``pool`` leg. ``cool`` is COOL's gate cross: **6 rows** (H1's three control files ``ctl``, three
+lever forks ``cool``) against the same count of references, on the four legs, on **schedule seed 2**.
 Every registration plays the SAME protocol: the play pin :data:`PLAY_PIN`, its legs among the four :data:`LEGS`,
 :data:`PAIRS` mirrored pairs a cell.
 
@@ -23,7 +24,7 @@ function of the two files' sha256, the batch, the leg's panel and the schedule s
 at the pin), so two registrations on ONE seed that share a row file and a reference REPLAY each other's cells game
 for game: a control arm known before it is played, and one draw of game luck shared by every read that holds the
 file (AVG's finals repeated 60 of G1's 63 cells pair for pair). A registration whose rows were played before
-registers its own seed (``h1_opp_t``: 1); every registration that had played a game when the field was added
+registers its own seed (``h1_opp_t``: 1; ``cool``, whose control rows are G3's and H1's: 2); every registration that had played a game when the field was added
 stays at 0, as does ``h1_opp_t_half``, whose six files have met no reference on the cross.
 
 The files are NOT restated here: they are read from the registration's committed manifest (``files.json`` beside
@@ -201,6 +202,13 @@ REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
         rehearsal_rows=("fin_s7371",), label="avg3", rehearsal_label="avg3_rehearsal", prefix="avg3",
         report_schema="avg3_leg_v1", what="AVG cross", rule_file="avg_rule.py", section="§4",
         leg_rows=(("forum72", 6), ("heldout72_hpfix", 6), ("p72", 6))),
+    Registration(
+        name="cool", prereg="designs/research_state/measurements/cool_2026-12-22/PREREG.md",
+        manifest="designs/research_state/measurements/cool_2026-12-22/files.json",
+        schema="cool_files_v1", n_rows=6, n_refs=7, families=("ctl", "cool"),
+        rehearsal_rows=("ctl_s7381",), label="cool", rehearsal_label="cool_rehearsal", prefix="cool",
+        report_schema="cool_leg_v1", what="COOL gate cross", rule_file="cool_rule.py", section="§6",
+        schedule_seed=2),              # its control rows are G3's (played on seed 0) and H1 OPP-T's (on seed 1)
 )}
 
 

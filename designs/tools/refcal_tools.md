@@ -14,6 +14,7 @@ tables `src/main/refcal/spec.py`; each module's docstring is the detail of recor
 | `h1_opp_t` (H1 OPP-T's gate cross, folder h1_opp_t_2026-12-21, §6 and Amendment 2) | 6 files (three control `ctl`, three lever forks `opt`) × 7 = 42 cells, on the four legs: `g3_sixes`' shape under its own names, on **schedule seed 1** | `h1_opp_t` (`h1oppt_rehearsal`) | `h1oppt` | `h1_opp_t_leg_v1` | `h1_rule.py`, beside its PREREG |
 | `h1_opp_t_half` (H1 OPP-T's REPORTED half-dose leg, the same folder, §6.1; manifest `files_half.json`) | 6 files (the 470M nodes of the same six lineages, `ctl10` / `opt10`) × 7 = 42 cells, on the three panels; no `pool` leg | `h1_opp_t_half` (`h1oppthalf_rehearsal`) | `h1oppthalf` | `h1_opp_t_half_leg_v1` | none: `half_dose_report.py` REPORTS one figure, never a class |
 | `avg3` (AVG, folder avg_2026-12-22, §4) | 6 files (three finals at 460M `fin`, the three averages `avg` of each lineage's 440M, 450M and 460M checkpoints) × 7 = 42 cells, on the three panels; no `pool` leg | `avg3` (`avg3_rehearsal`) | `avg3` | `avg3_leg_v1` | `avg_rule.py`, beside its PREREG |
+| `cool` (COOL's gate cross, folder cool_2026-12-22, §6) | 6 files (three control `ctl`, the same three files as `h1_opp_t`'s and `g3_sixes`'; three lever forks `cool`) × 7 = 42 cells, on the four legs: `h1_opp_t`'s shape under its own names, on **schedule seed 2** | `cool` (`cool_rehearsal`) | `cool` | `cool_leg_v1` | `cool_rule.py`, beside its PREREG |
 
 A registration's manifest is `files.json` beside its PREREG (rows under `calibrated`, columns under `references`;
 G1's schema is `g1_refcal_files_v1`, and `make_files.py` there is the frozen record of how it was made). **The tool
@@ -43,7 +44,7 @@ and its rehearsal rows are on every leg, and a leg the registration does not pla
 `pool`) refuses the plan (exit 3). `h1_opp_t_half` and `avg3` register 6 rows on each of the three panels. A row that names `legs` under a registration without `leg_rows` is refused too.
 
 **The schedule seed is a field of the registration** (`Registration.schedule_seed`, default 0; every registration in
-the table above plays on 0 but `h1_opp_t`, whose three control files G3 played on 0). A game's seed follows from the two files' sha256, the batch, the panel and the schedule
+the table above plays on 0 but `h1_opp_t` (1), whose three control files G3 played on 0, and `cool` (2), whose control files are the same three). A game's seed follows from the two files' sha256, the batch, the panel and the schedule
 seed, so two registrations on one seed that share a row file and a reference replay each other's cells game for game:
 AVG's three finals repeated 60 of G1's 63 cells pair for pair, on the CPU against the card. A registration whose rows
 were played before registers its own seed; a registration that has played a game never changes its seed. On a seed
@@ -73,7 +74,7 @@ python -m main.refcal.cross read --work-dir W                    # re-derive the
 python -m main.refcal.cross plan --registration g3_sixes --leg <leg> --work-dir W
 ```
 
-Every subcommand takes `--registration` (`avg3`, `g1`, `g3_sixes`, `h1_opp_t`, `h1_opp_t_half`, `h2_xcal`; default `g1`). A planned work dir's `shas.json` names
+Every subcommand takes `--registration` (`avg3`, `cool`, `g1`, `g3_sixes`, `h1_opp_t`, `h1_opp_t_half`, `h2_xcal`; default `g1`). A planned work dir's `shas.json` names
 its registration (`"registration"`; a G1 work dir carries no such key and reads as G1), so `read` and
 `venue-check` take it from the work dir: a typed `--registration` that disagrees is a usage error (exit 2).
 
@@ -135,7 +136,7 @@ belongs to one leg of one registration. The hold file, the venue / pin / seed re
 **A rehearsal** (`--rehearsal-pairs N`, 0 < N < 500) plays the registration's rehearsal rows against the 7
 references under family `<prefix>_rehearsal_h2h`, request `<prefix>_rehearsal_<leg>` and the rehearsal label: for
 `g1` the first calibrated file of each family (21 cells, 10 files), for `g3_sixes`, `h1_opp_t`,
-`h1_opp_t_half` and `avg3` the first control file alone (7 cells, 8 files; a rehearsal never plays a lever fork), for `h2_xcal` the first narrow and the first wide
+`h1_opp_t_half`, `avg3` and `cool` the first control file alone (7 cells, 8 files; a rehearsal never plays a lever fork), for `h2_xcal` the first narrow and the first wide
 BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three architectures in one engine). Its report has `"read": false` and puts the matrix under `rehearsal_matrix_pp`,
 `rehearsal_pair_counts` and `rehearsal_row_means_pp`, so no rehearsal can be handed to the rule.
 
@@ -181,6 +182,14 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
   (`h1_opp_t`'s is `g3_sixes`' with the names replaced and the seed named), the plans, the rehearsal row, the 6 × 7 reports, the
   driver's call order. `read_tools_test.py` beside H1's PREREG feeds the reports this tool writes for `h1_opp_t`
   through the frozen `h1_rule.py gate`, and the half-dose reports through `half_dose_report.py`.
+- **The `cool` registration has NOT run a leg, and its manifest is not complete.** Until COOL's files amendment
+  adds the three forks (`make_files.py arm` beside its PREREG) the manifest holds three of its six rows.
+  **Executed (2026-12-22), CPU, no game:** `plan` for `cool` refused (exit 3, "3 calibrated files and 7 references,
+  not 6 and 7"). Tested on stand-in manifests and a written ledger (`spec_test.py`, `cross_test.py`): its shape
+  (`h1_opp_t`'s under COOL's names, on seed 2), its rule text, plan, argv and 6 × 7 report, and the COMMITTED
+  manifest's three control rows against `h1_opp_t`'s, entry for entry. `cool_tools_test.py` beside COOL's PREREG
+  feeds the reports this tool writes for `cool` through the frozen `cool_rule.py gate`, which refuses a leg whose
+  report does not name schedule seed 2.
 - **The `avg3` registration ran its three legs on the CPU (2026-12-21 to 12-22)**, 42 cells each, every cell whole, two engines at
   once on different legs in one ledger root; a rehearsal play killed mid-cell resumed at the lost cell.
 - **A file played again on the cross under the same schedule seed replays its games** (AVG's finals against G1's cells,

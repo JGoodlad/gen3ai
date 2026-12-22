@@ -19,9 +19,11 @@ from agents.training.eval_ledger import testkit as T
 from main.refcal import cross as C
 from main.refcal import spec as SP
 from main.refcal.spec_test import (  # noqa: F401  (fixtures)
+    COOL_ROWS,
     G3_ROWS,
     H1_HALF_ROWS,
     H1_ROWS,
+    cool_world,
     g3_world,
     h1_half_world,
     h1_world,
@@ -1181,6 +1183,92 @@ def test_h1s_half_dose_read_carries_its_own_schema_which_the_gates_rule_would_no
     run = Runner(d.ledger, rows={})
     assert C.drive("pool", pin, d.tmp / "pool", "cuda", run=run, registration=H1H, **d.kw) == C.EXIT_REFUSED
     assert len(run.calls) == 2 and not (d.tmp / "pool" / "shas.json").exists()
+
+
+# ------------------------------------------------- COOL: the gate cross (H1's shape, COOL's names) on seed 2
+COOL = "cool"
+
+
+def test_cools_plan_is_42_cells_under_cools_names_on_seed_2_and_its_rehearsal_never_plays_a_fork(cool_world):  # noqa: F811
+    cal, ref = cool_world.doc["calibrated"], cool_world.doc["references"]
+    for leg in SP.LEGS:
+        p = plan_in(cool_world, leg, registration=COOL)
+        assert p.cells == [[r["path"], c["path"]] for r in cal for c in ref] and len(p.cells) == 42
+        s = json.loads((p.work / "shas.json").read_text())
+        assert s == p.shas and (
+            s["registration"], s["cross"], s["leg"], s["panel"], s["pairs"], s["batch_pairs"], s["family"],
+            s["request"], s["rehearsal"], s["play_pin"]) == (
+            "cool", f"cool_{leg}", leg, None if leg == "pool" else leg, 500, 500, f"cool_{leg}_h2h",
+            f"cool_{leg}", False, C.PLAY_PIN)
+        assert s["row_ids"] == list(COOL_ROWS) and len(s["cols"]) == 7 and C.plan_problem(s) is None
+        rule = C.family_rule(s)
+        assert rule == SP.family_rule(leg, COOL) and "cool_rule.py" in rule and "h1_rule.py" not in rule
+        assert "42 cells x 500 mirrored pairs, schedule seed 2, " in rule
+        assert rule.endswith("; ONE look; the class is cool_rule.py's over the three U legs")
+        argv = C.play_argv("PY", p.work, s, "cuda", p.ledger)
+        assert argv[argv.index("--label") + 1] == "cool" and ("--panel" in argv) == (leg != "pool")
+        # the same argv shape as H1's, G3's and X73's, on COOL's own schedule seed: G3 played these control files
+        # against these references on seed 0 and H1 registers them on seed 1, and either here would replay games
+        assert argv[argv.index("--seed") + 1] == "2" and s["schedule_seed"] == 2
+        theirs = X73.play_argv("PY", p.work, s, "cuda", p.ledger)
+        argv[argv.index("--label") + 1], argv[argv.index("--seed") + 1] = X73.LABEL, "0"
+        assert argv == theirs + ([] if leg == "pool" else ["--panel", leg])
+        # the same plan under H1's name, or naming H1's seed, is not a registered leg
+        assert C.plan_problem(dict(s, registration="h1_opp_t")) is not None
+        assert C.plan_problem(dict(s, schedule_seed=1)) is not None
+    for leg in ("forum72", "pool"):
+        p = plan_in(cool_world, leg, rehearsal_pairs=2, registration=COOL)
+        s = p.shas
+        assert s["row_ids"] == ["ctl_s7381"] and len(p.cells) == 7 and not any("cool_s" in f for c in p.cells for f in c)
+        assert (s["registration"], s["pairs"], s["family"], s["request"], s["rehearsal"]) == (
+            "cool", 2, "cool_rehearsal_h2h", f"cool_rehearsal_{leg}", True)
+        assert C.family_rule(s) == SP.REHEARSAL_RULE and C.plan_problem(s) is None
+        argv = C.play_argv("PY", p.work, s, "cpu", p.ledger)
+        assert argv[argv.index("--label") + 1] == "cool_rehearsal" and argv[argv.index("--seed") + 1] == "2"
+
+
+def test_the_cool_manifest_before_arm_refuses_every_plan_the_rehearsals_too(cool_world, capsys):  # noqa: F811
+    """The registration's state until COOL's files amendment: three control rows, six registered."""
+    doc = dict(cool_world.doc, calibrated=cool_world.doc["calibrated"][:3])
+    cool_world.path.write_text(json.dumps(doc))
+    for kw in ({}, {"rehearsal_pairs": 2}):
+        with pytest.raises(SP.SpecError, match="3 calibrated files and 7 references, not 6 and 7"):
+            C.plan("forum72", registration=COOL, **kw)
+    work = cool_world.tmp / "w"
+    assert C.main(["plan", "--registration", COOL, "--leg", "forum72", "--work-dir", str(work)]) == C.EXIT_REFUSED
+    assert "3 calibrated files and 7 references, not 6 and 7" in capsys.readouterr().err and not work.exists()
+
+
+def test_cools_read_is_6_by_7_on_schedule_seed_2_under_the_schema_its_frozen_rule_names(cool_world):  # noqa: F811
+    p = plan_in(cool_world, registration=COOL)
+    play(p.ledger, p.shas)
+    rec = C.read(p.work, p.ledger)
+    rep = json.loads((p.work / "report.json").read_text())
+    assert set(rep) == REPORT_KEYS | MATRIX_KEYS | {"schedule_seed"} and rep["schema"] == "cool_leg_v1"
+    assert rep["schedule_seed"] == 2 and {r["seed"]["schedule_seed"] for r in C.request_rows(
+        p.ledger, p.shas["family"], p.shas["request"])} == {2}
+    assert (rep["read"], rep["rehearsal"], rep["decides"], rep["inconclusive"], rep["games"], rep["pairs"]) == (
+        True, False, "nothing", [], 42_000, 500)
+    assert [len(line) for line in rep["pair_counts"]] == [7] * 6 and all(
+        sum(c) == 500 for line in rep["pair_counts"] for c in line)
+    assert (rep["cross"], rep["leg"], rep["panel"], rep["family"], rep["request"], rep["play_pin"]) == (
+        "cool_forum72", "forum72", "forum72", "cool_forum72_h2h", "cool_forum72", C.PLAY_PIN)
+    assert (rep["row_ids"], rep["row_sha256"]) == (list(COOL_ROWS), [e["sha256"] for e in cool_world.doc["calibrated"]])
+    assert (rep["col_ids"], rep["col_sha256"]) == ([e["id"] for e in cool_world.doc["references"]],
+                                                   [e["sha256"] for e in cool_world.doc["references"]])
+    assert len(rep["regime_ids"]) == 1 and (rec["outcome"], rec["n_cells_read"], rec["registration"]) == (
+        "READ", 42, "cool")
+    said = []
+    assert C._report(rec, said.append) == C.EXIT_OK
+    assert "cool_forum72 (decides nothing): READ; 42 cell(s) read, 42000 games" in said[0]
+    assert said[1].endswith("no class here: cool_rule.py reads the three panel legs")
+    reh = plan_in(cool_world, rehearsal_pairs=2, registration=COOL)
+    other = reh.tmp / "rehearsal_ledger"
+    play(other, reh.shas)
+    rec = C.read(reh.work, other)
+    assert (rec["outcome"], rec["read"], rec["schema"], rec["row_ids"]) == (
+        "REHEARSAL", False, "cool_leg_v1", ["ctl_s7381"])
+    assert not MATRIX_KEYS & set(rec)
 
 
 # ------------------------------------------------------------------- the schedule seed is the registration's own

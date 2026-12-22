@@ -1,0 +1,6 @@
+$ python make_files.py register
+/home/goodlad/dev/gen3ai-worktrees/cool/designs/research_state/measurements/cool_2026-12-22/files.json: 3 rows, 7 references; sha256 5865905e9a4192c8c5c10f806807a1bd22491880dbc20e28c1623b96b7cc4271
+exit 0
+$ python make_files.py check
+files.json: 3 rows and 7 references re-hashed: all equal the manifest
+exit 0

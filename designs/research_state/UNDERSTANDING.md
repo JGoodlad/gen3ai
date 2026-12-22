@@ -1292,8 +1292,9 @@ pool opponents sampling at temperature 0.5: forks 1 and 2 are finished, and fork
 before any gate game (ledger 2026-12-21, INCIDENT). H2 XCAL ([PREREG](measurements/h2_xcal_2026-12-21/PREREG.md))
 follows it on the card. No game of either has been played. H1's gate cross is played on its own
 schedule seed, 1, both arms (its Amendment 2): on seed 0 its control files would have repeated G3's games
-(ledger 2026-12-22, AVG). COOL, a learning-rate cool-down
-fork of the same finals, is licensed by AVG (§3.1) and not registered yet.
+(ledger 2026-12-22, AVG). COOL ([PREREG](measurements/cool_2026-12-22/PREREG.md)), registered blind on 2026-12-22 and
+not launched, forks the same finals +20M with the learning rate decayed from 6.98e-5 to 1e-6 against the same control;
+its gate plays both arms on schedule seed 2. It is licensed by AVG (§3.1), weakly, and follows H1 and H2 on the card.
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 

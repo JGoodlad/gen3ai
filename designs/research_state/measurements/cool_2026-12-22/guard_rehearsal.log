@@ -1,0 +1,82 @@
+lineage s7381: the control's record holds 210 cli_args keys, fork step 460,088,622, anneal_lr_start_steps None, anneal_min_lr None
+  PASS  A config guard, control against itself: FAIL  [CONFIG-DIFF FAIL: the differing keys are [], not exactly ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name']]
+  PASS  A lever guard, the control's record as the fork: FAIL  [the fork: cli_args.anneal_lr_start_steps is None, not 460000000; the fork: original_command types --anneal-lr-start-steps as [], not once at 460000000; the fork: cli_args.anneal_min_lr is None, not 1e]
+  PASS  B config guard, stand-in fork: OK  [CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir, the schedule (anneal_lr_start_steps None -> 460000000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), eac]
+  PASS  B lever guard `record`, stand-in fork, through the pin's code: OK
+  PASS  C config guard, _explicit_flags unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not exa]
+  PASS  C config guard, _recipe_typed unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not e]
+  PASS  C config guard, _recipe_record_inherited unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not exactly ['_e]
+  PASS  C config guard, another floor (1e-05): FAIL  [CONFIG-DIFF FAIL: anneal_min_lr is (None, 1e-05), not (None, 1e-06)]
+  PASS  D config guard, one more differing key: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'ent_coef', ]
+  PASS  D config guard, fork_lr_freeze true: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'fork_lr_fre]
+  PASS  D lever guard, fork_lr_freeze true: FAIL
+  PASS  E config guard, G3's real fork record: FAIL
+  PASS  E its differing keys are exactly G3's own (Amendment T2's list)  [210 keys in G3's record]
+  PASS  F lever guard `control`, the control's real record, through the pin's code: OK
+  PASS  G `control-curve`, the control's real logged rates: OK  [203 rows, steps 460,292,946 to 480,052,004, rates [6.97704e-05], 0 cosine rows]
+  PASS  G the fork's rule on the control's real rows: FAIL  [199 of 203 train/learning_rate row(s) are off the registered cosine; the first: step 460,685,694: 6.9770e-05 outside [6.9502e-05, 6.9738e-05]; step 460,784,517: 6.9770e-05 outside [6.9440e-05, 6.9694e-05]; step 460,883,274: 6.9770]
+  PASS  G the registered cosine on the control's real row steps, logged 0 row(s) late: OK, also with --final  [last rate 1.0000e-06]
+  PASS  G the registered cosine on the control's real row steps, logged 1 row(s) late: OK, also with --final  [last rate 1.0000e-06]
+  PASS  G the registered cosine on the control's real row steps, logged 2 row(s) late: OK, also with --final  [last rate 1.0009e-06]
+  PASS  G one KL-controller step (1 / 1.2) at mid-decay: FAIL
+  PASS  G the cosine re-seeded at mid-decay from the decayed rate: FAIL  [the rate after the restart is 0.498 of the registered one]
+  PASS  G the rate frozen from mid-decay: FAIL
+  PASS  G a sidecar with another handoff: FAIL
+  PASS  G no sidecar: FAIL
+  PASS  G a decay that ends at 1e-05: FAIL
+  PASS  G the cosine with no train/lr_annealing row: FAIL
+lineage s7382: the control's record holds 210 cli_args keys, fork step 460,062,308, anneal_lr_start_steps None, anneal_min_lr None
+  PASS  A config guard, control against itself: FAIL  [CONFIG-DIFF FAIL: the differing keys are [], not exactly ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name']]
+  PASS  A lever guard, the control's record as the fork: FAIL  [the fork: cli_args.anneal_lr_start_steps is None, not 460000000; the fork: original_command types --anneal-lr-start-steps as [], not once at 460000000; the fork: cli_args.anneal_min_lr is None, not 1e]
+  PASS  B config guard, stand-in fork: OK  [CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir, the schedule (anneal_lr_start_steps None -> 460000000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), eac]
+  PASS  B lever guard `record`, stand-in fork, through the pin's code: OK
+  PASS  C config guard, _explicit_flags unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not exa]
+  PASS  C config guard, _recipe_typed unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not e]
+  PASS  C config guard, _recipe_record_inherited unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not exactly ['_e]
+  PASS  C config guard, another floor (1e-05): FAIL  [CONFIG-DIFF FAIL: anneal_min_lr is (None, 1e-05), not (None, 1e-06)]
+  PASS  D config guard, one more differing key: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'ent_coef', ]
+  PASS  D config guard, fork_lr_freeze true: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'fork_lr_fre]
+  PASS  D lever guard, fork_lr_freeze true: FAIL
+  PASS  E config guard, G3's real fork record: FAIL
+  PASS  E its differing keys are exactly G3's own (Amendment T2's list)  [210 keys in G3's record]
+  PASS  F lever guard `control`, the control's real record, through the pin's code: OK
+  PASS  G `control-curve`, the control's real logged rates: OK  [203 rows, steps 460,266,140 to 480,025,390, rates [5.8142e-05, 6.97704e-05], 0 cosine rows]
+  PASS  G the fork's rule on the control's real rows: FAIL  [199 of 203 train/learning_rate row(s) are off the registered cosine; the first: step 460,659,866: 6.9770e-05 outside [6.9516e-05, 6.9749e-05]; step 460,759,181: 6.9770e-05 outside [6.9457e-05, 6.9706e-05]; step 460,856,608: 6.9770]
+  PASS  G the registered cosine on the control's real row steps, logged 0 row(s) late: OK, also with --final  [last rate 1.0000e-06]
+  PASS  G the registered cosine on the control's real row steps, logged 1 row(s) late: OK, also with --final  [last rate 1.0000e-06]
+  PASS  G the registered cosine on the control's real row steps, logged 2 row(s) late: OK, also with --final  [last rate 1.0022e-06]
+  PASS  G one KL-controller step (1 / 1.2) at mid-decay: FAIL
+  PASS  G the cosine re-seeded at mid-decay from the decayed rate: FAIL  [the rate after the restart is 0.500 of the registered one]
+  PASS  G the rate frozen from mid-decay: FAIL
+  PASS  G a sidecar with another handoff: FAIL
+  PASS  G no sidecar: FAIL
+  PASS  G a decay that ends at 1e-05: FAIL
+  PASS  G the cosine with no train/lr_annealing row: FAIL
+lineage s7383: the control's record holds 210 cli_args keys, fork step 460,062,946, anneal_lr_start_steps None, anneal_min_lr None
+  PASS  A config guard, control against itself: FAIL  [CONFIG-DIFF FAIL: the differing keys are [], not exactly ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name']]
+  PASS  A lever guard, the control's record as the fork: FAIL  [the fork: cli_args.anneal_lr_start_steps is None, not 460000000; the fork: original_command types --anneal-lr-start-steps as [], not once at 460000000; the fork: cli_args.anneal_min_lr is None, not 1e]
+  PASS  B config guard, stand-in fork: OK  [CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir, the schedule (anneal_lr_start_steps None -> 460000000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), eac]
+  PASS  B lever guard `record`, stand-in fork, through the pin's code: OK
+  PASS  C config guard, _explicit_flags unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not exa]
+  PASS  C config guard, _recipe_typed unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not e]
+  PASS  C config guard, _recipe_record_inherited unmoved: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'run_dir', 'run_name'], not exactly ['_e]
+  PASS  C config guard, another floor (1e-05): FAIL  [CONFIG-DIFF FAIL: anneal_min_lr is (None, 1e-05), not (None, 1e-06)]
+  PASS  D config guard, one more differing key: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'ent_coef', ]
+  PASS  D config guard, fork_lr_freeze true: FAIL  [CONFIG-DIFF FAIL: the differing keys are ['_explicit_flags', '_recipe_record_inherited', '_recipe_typed', 'anneal_lr_start_steps', 'anneal_min_lr', 'fork_lr_fre]
+  PASS  D lever guard, fork_lr_freeze true: FAIL
+  PASS  E config guard, G3's real fork record: FAIL
+  PASS  E its differing keys are exactly G3's own (Amendment T2's list)  [210 keys in G3's record]
+  PASS  F lever guard `control`, the control's real record, through the pin's code: OK
+  PASS  G `control-curve`, the control's real logged rates: OK  [203 rows, steps 460,268,378 to 480,026,231, rates [5.8142e-05, 6.97704e-05], 0 cosine rows]
+  PASS  G the fork's rule on the control's real rows: FAIL  [197 of 203 train/learning_rate row(s) are off the registered cosine; the first: step 460,660,211: 6.9770e-05 outside [6.9516e-05, 6.9748e-05]; step 460,758,416: 6.9770e-05 outside [6.9457e-05, 6.9706e-05]; step 460,857,644: 6.9770]
+  PASS  G the registered cosine on the control's real row steps, logged 0 row(s) late: OK, also with --final  [last rate 1.0000e-06]
+  PASS  G the registered cosine on the control's real row steps, logged 1 row(s) late: OK, also with --final  [last rate 1.0000e-06]
+  PASS  G the registered cosine on the control's real row steps, logged 2 row(s) late: OK, also with --final  [last rate 1.0022e-06]
+  PASS  G one KL-controller step (1 / 1.2) at mid-decay: FAIL
+  PASS  G the cosine re-seeded at mid-decay from the decayed rate: FAIL  [the rate after the restart is 0.500 of the registered one]
+  PASS  G the rate frozen from mid-decay: FAIL
+  PASS  G a sidecar with another handoff: FAIL
+  PASS  G no sidecar: FAIL
+  PASS  G a decay that ends at 1e-05: FAIL
+  PASS  G the cosine with no train/lr_annealing row: FAIL
+GUARD REHEARSAL PASS

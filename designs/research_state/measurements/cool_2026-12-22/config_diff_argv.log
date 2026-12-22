@@ -1,0 +1,24 @@
+  _explicit_flags: the fork holds ['anneal_lr_start_steps', 'anneal_min_lr'] beyond the control, the control [] beyond the fork
+  _recipe_record_inherited: the fork holds [] beyond the control, the control [['anneal_lr_start_steps', None, 'parent metadata.json:cli_args']] beyond the fork
+  _recipe_typed: the fork holds ['anneal_lr_start_steps'] beyond the control, the control [] beyond the fork
+  anneal_lr_start_steps: control 'None' -> COOL '460000000'
+  anneal_min_lr: control 'None' -> COOL '1e-06'
+  run_name: control 'rb_x76_swapdose_s7381' -> COOL 'rb_cool_s7381'
+CONFIG-DIFF OK: 194 keys compared; the only differences are run_name, the schedule (anneal_lr_start_steps None -> 460000000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), each exactly as registered
+exit 0
+  _explicit_flags: the fork holds ['anneal_lr_start_steps', 'anneal_min_lr'] beyond the control, the control [] beyond the fork
+  _recipe_record_inherited: the fork holds [] beyond the control, the control [['anneal_lr_start_steps', None, 'parent metadata.json:cli_args']] beyond the fork
+  _recipe_typed: the fork holds ['anneal_lr_start_steps'] beyond the control, the control [] beyond the fork
+  anneal_lr_start_steps: control 'None' -> COOL '460000000'
+  anneal_min_lr: control 'None' -> COOL '1e-06'
+  run_name: control 'rb_x76_swapdose_s7382' -> COOL 'rb_cool_s7382'
+CONFIG-DIFF OK: 194 keys compared; the only differences are run_name, the schedule (anneal_lr_start_steps None -> 460000000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), each exactly as registered
+exit 0
+  _explicit_flags: the fork holds ['anneal_lr_start_steps', 'anneal_min_lr'] beyond the control, the control [] beyond the fork
+  _recipe_record_inherited: the fork holds [] beyond the control, the control [['anneal_lr_start_steps', None, 'parent metadata.json:cli_args']] beyond the fork
+  _recipe_typed: the fork holds ['anneal_lr_start_steps'] beyond the control, the control [] beyond the fork
+  anneal_lr_start_steps: control 'None' -> COOL '460000000'
+  anneal_min_lr: control 'None' -> COOL '1e-06'
+  run_name: control 'rb_x76_swapdose_s7383' -> COOL 'rb_cool_s7383'
+CONFIG-DIFF OK: 194 keys compared; the only differences are run_name, the schedule (anneal_lr_start_steps None -> 460000000, anneal_min_lr None -> 1e-06) and the derived keys that name it (_explicit_flags, _recipe_record_inherited, _recipe_typed), each exactly as registered
+exit 0

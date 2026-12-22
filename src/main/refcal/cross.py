@@ -10,14 +10,15 @@ only** (the manifest's per-row ``legs``: 49 rows on ``forum72``, 24 on ``heldout
 cells in all) and no ``pool`` leg; ``h1_opp_t`` is H1 OPP-T's gate cross, 6 rows (three control files, three lever
 forks) against the 7 references, 42 cells, on the four legs; ``h1_opp_t_half`` is its REPORTED half-dose leg, 6 rows
 (the 470M nodes of the same six lineages) on the three panels and no ``pool`` leg. ``avg3`` is AVG's cross, 6 rows (three
-finals, three averages of checkpoints) on the three panels and no ``pool`` leg. The files are the registration's committed manifest's (:mod:`main.refcal.spec`), each taken through
+finals, three averages of checkpoints) on the three panels and no ``pool`` leg; ``cool`` is COOL's gate cross, 6 rows
+(H1's three control files, three lever forks) against the 7 references, 42 cells, on the four legs. The files are the registration's committed manifest's (:mod:`main.refcal.spec`), each taken through
 :func:`main.refcal.spec.load`: at its registered path and re-hashed against its registered sha256. A manifest
 that is not the registered shape, or a file that is gone or moved, refuses the plan (exit 3); nothing is
 substituted. The four legs (``--leg``) are three registered team panels, ``forum72``, ``heldout72_hpfix`` and
 ``p72`` (both sides draw from the panel), and ``pool`` (the players' eval team builder), which is REPORTED beside
 the three and decides nothing; a leg the registration does not play refuses the plan (exit 3). A leg has its own
 family ``<prefix>_<leg>_h2h``, request ``<prefix>_<leg>`` (G1's prefix is ``refcal``, G3's ``g3sixes``, H2's
-``h2xcal``, H1's ``h1oppt`` and ``h1oppthalf``, AVG's ``avg3``) and work dir.
+``h2xcal``, H1's ``h1oppt`` and ``h1oppthalf``, AVG's ``avg3``, COOL's ``cool``) and work dir.
 
 This tool decides nothing and carries no statistic, interval or class: the registration's frozen rule file beside
 its PREREG (G1: ``refcal_rule.py``) reads the legs' ``report.json``.

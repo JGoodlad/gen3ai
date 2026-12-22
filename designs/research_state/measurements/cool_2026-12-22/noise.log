@@ -1,0 +1,13 @@
+G1's banked U cross (47 files x 21 cells x 500 pairs): a file's game-noise SD of H is 0.311 to 0.321 pp (median 0.315)
+=> six files' V_GAME = 6 x 0.0995 / 9 = 0.0664 pp^2; game noise alone gives D a 90 % half-width of 0.42 pp
+=> with the floor (SIGMA_F 0.5 pp a fork): V_FLOOR 0.2330 pp^2, SE 0.483, 90 % half-width 0.79 pp
+
+files of one recipe and dose: the spread of H beyond game noise (sample variance minus the mean game-noise variance; negative = no spread seen)
+  C0, eight forks of ONE parent at one recipe (the case of a COOL pair's two forks): n 8, mean 48.01, SD 0.164, excess variance -0.073 pp^2 (excess SD 0.00)
+  the swap's three lineages at 300M (forks of one parent, P*): n 3, mean 50.87, SD 0.390, excess variance +0.054 pp^2 (excess SD 0.23)
+  three LINEAGES at 440M: n 3, mean 53.84, SD 0.590, excess variance +0.249 pp^2 (excess SD 0.50)
+  three LINEAGES at 460M (the COOL parents): n 3, mean 53.64, SD 0.543, excess variance +0.196 pp^2 (excess SD 0.44)
+  three LINEAGES at 600M: n 3, mean 54.32, SD 0.205, excess variance -0.057 pp^2 (excess SD 0.00)
+  three LINEAGES at 620M: n 3, mean 54.05, SD 0.291, excess variance -0.015 pp^2 (excess SD 0.00)
+
+the floor's 0.5 pp a fork (variance 0.25) is at or above every figure above; a pair shares its parent, so a lineage's own level cancels in d_N
