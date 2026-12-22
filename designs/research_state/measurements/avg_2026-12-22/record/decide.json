@@ -1,0 +1,63 @@
+{
+ "schema": "avg3_decide_v1",
+ "prereg": "designs/research_state/measurements/avg_2026-12-22/PREREG.md",
+ "inconclusive": [],
+ "venue": [
+  "cpu",
+  "eager"
+ ],
+ "H_pp": {
+  "fin_s7371": 53.03333333333334,
+  "fin_s7372": 53.79761904761905,
+  "fin_s7373": 54.090476190476195,
+  "avg_s7371": 53.57619047619047,
+  "avg_s7372": 55.15714285714286,
+  "avg_s7373": 53.75714285714286
+ },
+ "game_noise_var_pp2": {
+  "fin_s7371": 0.09986533157016982,
+  "fin_s7372": 0.09931133241539769,
+  "fin_s7373": 0.09864572682780527,
+  "avg_s7371": 0.10096119676995714,
+  "avg_s7372": 0.09981020998913928,
+  "avg_s7373": 0.10086633584629576
+ },
+ "d_pp": {
+  "s7371": 0.5428571428571303,
+  "s7372": 1.3595238095238074,
+  "s7373": -0.3333333333333357
+ },
+ "D_pp": 0.5230158730158673,
+ "lo_pp": -0.2809662934238827,
+ "hi_pp": 1.3269980394556171,
+ "half_width_pp": 0.80398216643975,
+ "level": 0.9,
+ "s2_pp2": 0.7167365835222977,
+ "v_game_pp2": 0.06660668149097387,
+ "class": "NOT-SEPARATED",
+ "at_boundary": false,
+ "point_at_cool_bar": false,
+ "cool": "COOL-LICENSED",
+ "labels": [
+  "SAMPLE-WIDER"
+ ],
+ "reported": {
+  "h1_rule_interval": {
+   "lo_pp": -0.2809662934238827,
+   "hi_pp": 1.3269980394556171,
+   "class_word": "NOT-SEPARATED",
+   "note": "H1's gate rule, with its floor for training luck; decides nothing"
+  },
+  "student_t_2df": {
+   "lo_pp": -0.9042335152583153,
+   "hi_pp": 1.95026526129005
+  },
+  "converted_by_b_S_kakuna_pp": 0.28522420110760927,
+  "per_panel_D_pp": {
+   "forum72": 0.2857142857142894,
+   "heldout72_hpfix": 0.695238095238094,
+   "p72": 0.5880952380952351
+  }
+ },
+ "next": "no Kakuna read"
+}

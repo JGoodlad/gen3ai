@@ -166,6 +166,11 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
   (`h1_opp_t`'s is `g3_sixes`' with the names replaced), the plans, the rehearsal row, the 6 × 7 reports, the
   driver's call order. `read_tools_test.py` beside H1's PREREG feeds the reports this tool writes for `h1_opp_t`
   through the frozen `h1_rule.py gate`, and the half-dose reports through `half_dose_report.py`.
+- **The `avg3` registration ran its three legs on the CPU (2026-12-21 to 12-22)**, 42 cells each, every cell whole, two engines at
+  once on different legs in one ledger root; a rehearsal play killed mid-cell resumed at the lost cell.
+- **A file played again on the cross replays its games.** The seed follows from the two files' sha256, the panel and the
+  schedule seed, fixed at 0, so a row and a reference that met in another registration play the same games again: AVG's
+  three finals repeated 60 of G1's 63 cells pair for pair, on the CPU against the card. Such a row is not a fresh read.
 - **Read on the card:** G1's four legs (2026-12-19 / 20, 329 cells each, two architectures in one engine with a
-  panel) and G3's four (2026-12-20 / 21, 42 cells each). **UNVERIFIED:** the resume and `--accept-incomplete` on
-  real rows; three architectures in one engine (`h2_xcal`'s `forum72`).
+  panel) and G3's four (2026-12-20 / 21, 42 cells each). **UNVERIFIED:** `drive`'s own resume and `--accept-incomplete` on
+  registered rows; three architectures in one engine (`h2_xcal`'s `forum72`).

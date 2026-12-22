@@ -425,6 +425,12 @@ replicated on the 1,600 PastaMittens twins · `c758fcb82`; `measurements/pilotin
   Kakuna pp at G1's slope), and it leaves G1's proxy untested out of sample. One corpus, one share, one dose,
   three lineages of one ancestor. [in-house · ledger 2026-12-21 · *G3 SIXES ENDS*;
   `measurements/g3_sixes_2026-12-20/record/`]
+- **Averaging a swap lineage's last three 10M checkpoints (AVG) at 460M: NOT-SEPARATED on the in-house cross.** The mean of
+  each lineage's 440M, 450M and 460M weights against its 460M final on G1's fixed-reference cross on U (126,000 games, nothing
+  trained): **+0.52 pp [−0.28, +1.33]** (90 %; pairs +0.54, +1.36, −0.33; they spread more than game noise explains). A
+  gain is neither shown nor excluded; a loss of more than about 0.3 pp is excluded at this level. The point is over the
+  registered +0.3 bar, so COOL (step size, tested by training) is licensed, weakly: one lineage carries it. It says nothing
+  against Kakuna. [in-house · ledger 2026-12-22 · *AVG reads `NOT-SEPARATED`*; `measurements/avg_2026-12-22/record/`]
 - **A long union continuation (X63 Stage A) at the plateau: NOT PURSUED.** X26 @380M + 100M with 80 % of each
   side's teams from the 17,876-team union `x63_union_v1` (X62's recombined sixes, N1-P's procedural teams at 3,000, D3's
   set-mutated teams; no forum teams), one seed, against the same +100M on the pool alone (X26c, X63-C), on F against
@@ -1279,15 +1285,14 @@ those finals with half of both sides' teams from the recombined-sixes corpus and
 gate `NOT-SEPARATED`, no Kakuna game; §3.1). Z3, BOUNDARY-1's two from-scratch factors against Kakuna, was read on the
 CPU lanes on 2026-12-21, both `LEVEL-POINT-DOWN`, `G4-NO-FORK` (§4.17).
 
-**Open now, all registered blind on 2026-12-21 and none read.** H1 OPP-T
+**Open now, both registered blind on 2026-12-21 and neither read.** H1 OPP-T
 ([PREREG](measurements/h1_opp_t_2026-12-21/PREREG.md)) trains three +20M forks of the 460M finals against self-play
 pool opponents sampling at temperature 0.5: forks 1 and 2 are finished, and fork 3 stopped at a GPU fault on
 2026-12-21 with its last clean checkpoint at 479,000,119 steps, to be resumed after a reboot, with a dated amendment
 before any gate game (ledger 2026-12-21, INCIDENT). H2 XCAL ([PREREG](measurements/h2_xcal_2026-12-21/PREREG.md))
-follows it on the card. No game of either has been played. AVG ([PREREG](measurements/avg_2026-12-22/PREREG.md)),
-registered blind the same day and played on the CPU, asks whether the average of each swap lineage's 440M, 450M and
-460M checkpoints beats its 460M final on the cross on U; it decides whether COOL, a learning-rate cool-down fork, may
-run.
+follows it on the card. No game of either has been played. H1's control files will repeat
+G3's games on the gate cross (the seed follows from the files; ledger 2026-12-22, AVG). COOL, a learning-rate cool-down
+fork of the same finals, is licensed by AVG (§3.1) and not registered yet.
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 

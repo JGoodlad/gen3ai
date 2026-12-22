@@ -226,3 +226,34 @@ counted cell holds (G3's row was played at seed 0, against files whose sha256 pa
 Beside this file: `make_averages.py`, `averages.json`, `files.json`, `build.log`, `output_probe_at_pin.py` and its log,
 `avg_rule.py` with its test and logs, `run_legs.sh`, `rehearsal.log`. The registration entry `avg3` is in
 `src/main/refcal/spec.py`. Registered by agent `avg` on the orchestrator's delegation. Amendments: none.
+
+## 10. The result (2026-12-22; §0 to §9 are as registered)
+
+**`NOT-SEPARATED`, `COOL-LICENSED`.** D = **+0.52 in-house pp [−0.28, +1.33]** (90 %), run once on the three complete legs
+([`record/decide.json`](record/decide.json); 126 cells, 126,000 games, every cell whole, one venue).
+
+| lineage | final | average | lead |
+|---|---:|---:|---:|
+| 7371 | 53.03 | 53.58 | +0.54 |
+| 7372 | 53.80 | 55.16 | +1.36 |
+| 7373 | 54.09 | 53.76 | −0.33 |
+
+- **No lead is shown.** The three pairs spread more than game noise explains, so the registered widening ran
+  (`SAMPLE-WIDER`): half-width 0.80 pp, not the 0.42 planned. H1's interval is the same one here, so the two rules agree.
+- **COOL is licensed on the point alone** (+0.52 against the bar of +0.3). The licence rests on lineage 7372: the other two
+  pairs average +0.10. At the standard error this read had, averaging that does nothing would pass the bar about 27 times in
+  100, not the 12 of §5.4.
+- **No Kakuna read** is licensed.
+- REPORTED: by panel, `forum72` +0.29, `heldout72_hpfix` +0.70, `p72` +0.59; Student-t on 2 df [−0.90, +1.95]; at G1's slope
+  about +0.29 Kakuna pp. Game noise alone would have given [+0.10, +0.95]; it is not the registered interval.
+
+**A correction to §1.** §1 says the finals "are played FRESH here" and that no banked cell is reused. In substance that was
+wrong. A game's seed follows from the two files' sha256, the panel and the schedule seed, which is 0 in G1's read and here,
+so the finals' 63 cells REPLAYED G1's games: 60 have identical pair counts, the other three differ by 0.1 pp, and every
+final's H equals G1's to 0.01 pp. So the control arm was known, to the game, before the registration; only the averages were
+blind. The rule, the bar and the files do not depend on the finals' scores, and no number changes. But a lucky or unlucky
+draw in G1's cells for these finals sits unchanged in D. The one gain: the CPU and the card give the same H (§8 item 2).
+
+**What ran otherwise than §6 says.** A second engine, on the orchestrator's yes, played `p72` and the last 20 cells of
+`heldout72_hpfix` on the trainer cores while nothing trained (scripts in [`record/`](record/)). It shared the ledger, whose claims refuse a
+cell twice; the ledger holds 126 rows for 126 cells. The run was never stopped or resumed. It took 8.0 h of wall time.

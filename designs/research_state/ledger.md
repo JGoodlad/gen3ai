@@ -36873,3 +36873,55 @@ This settles what the INCIDENT entry above left UNVERIFIED about the process. Wh
 View: `TRAINING_RUN_SOP.md` (GPU fault).
 
 Tag: **INCIDENT · GPU fault 2026-12-21, follow-up · Xid 175's pid 3720400 = Z3b's Kakuna peer, unit `b1c_s5102__heldout72_hpfix__579` · started after the last heartbeat: a victim, not a shown cause · CPU lanes closed by `e0eefa2b8`; older pins need `cpu_lane.sh` · no verdict moves**
+
+---
+
+### 2026-12-22 · VERDICT · **AVG reads `NOT-SEPARATED` and `COOL-LICENSED`: on G1's fixed-reference cross on unfamiliar teams, the averages of the three swap lineages' 440M, 450M and 460M checkpoints lead their 460M finals by D = +0.52 in-house pp [−0.28, +1.33] (90 %), pairs +0.54 / +1.36 / −0.33; no lead is shown and no Kakuna read is licensed; the point is over the registered +0.3 bar, so COOL, a learning-rate cool-down fork, may be registered**
+
+**The registration** ([`measurements/avg_2026-12-22/PREREG.md`](measurements/avg_2026-12-22/PREREG.md), `8872e14c9`, full tier;
+candidate 1 of [`reviews/next_card_2026-12-22.md`](reviews/next_card_2026-12-22.md)). The record is its §10 and
+[`record/`](measurements/avg_2026-12-22/record/). Nothing was trained.
+
+**What ran.** For each of X74's three lineages, one file whose weights are the mean of its 440M, 450M and 460M checkpoints
+(training-only heads and running statistics copied from the 460M checkpoint). The three averages and the three nominated 460M
+finals each played G1's seven references on `forum72`, `heldout72_hpfix` and `p72`, 500 mirrored pairs a cell: 126 cells, 126,000
+games on the CPU at pin `15136b61`, every cell whole. No score was read until the last leg was counted; the rule ran once.
+
+**The result.** Finals 53.03 / 53.80 / 54.09, averages 53.58 / 55.16 / 53.76. **D = +0.52 pp [−0.28, +1.33] (90 %)**: the pairs'
+spread (SD 0.85 pp) is wider than game noise explains, so the registered widening ran and the half-width is 0.80 pp, not the
+0.42 planned. **Class `NOT-SEPARATED`; `COOL-LICENSED`** because the point is at or above +0.3. The variance rule was the
+orchestrator's ruling before any game (game noise alone, widened to the pairs' spread); H1's rule, reported beside it, gives the
+same interval here.
+
+**How strong the licence is.** Weak, and it should be quoted so. It rests on lineage 7372 (+1.36); the other two pairs average
++0.10. At this read's standard error (0.49 pp) an averaging that does nothing would pass the bar about 27 times in 100. The
+review's reading, that gradient noise hides strength an average would show, is neither supported at 90 % nor contradicted.
+
+**REPORTED, deciding nothing.** By panel +0.29 / +0.70 / +0.59; Student-t on 2 df [−0.90, +1.95]; about +0.29 Kakuna pp at G1's
+slope. *Post hoc, mine:* against the mean of each lineage's 440M and 460M finals in G1's record, instead of the 460M final alone,
+the averages lead by 0.00 / +1.68 / −0.40, mean +0.43: the point does not come mainly from an unlucky 460M snapshot.
+
+**What it licenses.** COOL (the finals + 20M steps, the learning rate decayed to near zero) may be registered, whatever H1's gate
+says (H1's Amendment 1, `8872e14c9`). It does not license a Kakuna read, an adoption, averaging in the recipe, or "averaging
+helps": three lineages of one ancestor, one count and spacing of checkpoints.
+
+**FINDING: a control file played again on the cross is a replay, not a fresh read.** A game's seed follows from the two files' sha256,
+the panel and the schedule seed, which every registration of the cross fixes at 0. The three finals' 63 cells therefore repeated G1's
+games: 60 have identical pair counts, three differ by 0.1 pp. AVG's PREREG §1 called them fresh; that was wrong and its §10
+corrects it. The control was known before the registration, only the averages were blind, and half of the 126,000 games
+bought nothing new. **It applies to H1's gate:** its three control files met the same references on the same panels in G3, so
+H1's control will repeat G3's cells, and its "played fresh" (§6.1) should be read that way; G3 and H1 share one control draw.
+H2's PREREG already expects this of C0's eight rows. A later read that wants a new draw needs another schedule seed.
+
+**Also found.** (i) The CPU and the card give the same score on this cross (the three finals, within 0.01 pp each). (ii) The log
+filter `won|win|loss|eval|pool` does not hide the play tool's `W/L/D` and pair-count lines: blind work reads cell counts and
+status files only. (iii) The cross's CPU play declares a 24 GB cap and peaked at 0.96 GB, so two of them keep a ship gate out of
+the memory slots.
+
+**Cost.** 8.0 h of wall time on two CPU engines (the second on the trainer cores while nothing trained, on the orchestrator's
+yes), 0 GPU-h.
+View: `STATUS.md` (§2, §4), `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (§1 row AVG).
+
+Tag: **AVG · VERDICT · `NOT-SEPARATED`, D = +0.52 in-house pp [−0.28, +1.33] (90 %; pairs +0.54 / +1.36 / −0.33; `SAMPLE-WIDER`) on G1's cross on U, 126,000 games, CPU · `COOL-LICENSED` on the point alone, a weak licence · no Kakuna read · the finals' cells replayed G1's games, and H1's control will replay G3's · 0 GPU-h · adopts nothing**
+
+---

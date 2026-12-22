@@ -1,0 +1,12 @@
+2026-12-21 21:37:41 START pid 3917604 code 8872e14c9 lanes 1
+2026-12-21 21:37:41 forum72 drive starts
+2026-12-21 21:40:20 engine2 REFUSED: a GPU lease is held
+2026-12-21 21:56:30 engine2 START p72 pid 3973463 on 0-4,8-12
+2026-12-22 02:55:02 engine2 p72 drive exit 0
+2026-12-22 02:55:06 engine2 START heldout72_hpfix_tail pid 3997253 on 0-4,8-12: the last 20 cells of heldout72_hpfix, last first (engine 1 has 39 + 0 of 84)
+2026-12-22 03:12:38 forum72 drive exit 0
+2026-12-22 03:12:38 heldout72_hpfix drive starts
+2026-12-22 05:09:14 engine2 heldout72_hpfix_tail exit 0
+2026-12-22 05:40:00 heldout72_hpfix drive exit 0
+2026-12-22 05:40:00 p72 already counted
+2026-12-22 05:40:00 END counted legs 3 of 3
