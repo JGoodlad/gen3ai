@@ -27,9 +27,9 @@ every other registration's ends "the class is `<rule file>`'s over the three U l
 
 ONE rectangular cross: the registration's rows against its references, every row against every column, **500
 mirrored pairs a cell**, X70's protocol at pin `15136b61` (the files' training pin and `main.x73.cross`'s play
-pin: both sides greedy, batches of 500 pairs, schedule seed 0, `--oracle-reveal-mode off`, purpose `ab`, the
-registration's label). It is played once a LEG, each leg in its own work dir, under its own family and request
-(`<prefix>` is the registration's):
+pin: both sides greedy, batches of 500 pairs, the registration's schedule seed, `--oracle-reveal-mode off`, purpose
+`ab`, the registration's label). It is played once a LEG, each leg in its own work dir, under its own family and
+request (`<prefix>` is the registration's):
 
 | `--leg` | teams | family / request |
 |---|---|---|
@@ -41,6 +41,21 @@ registration's label). It is played once a LEG, each leg in its own work dir, un
 name it, the manifest is refused unless the rows of each leg are the registered counts (`h2_xcal`: 49 / 24 / 24)
 and its rehearsal rows are on every leg, and a leg the registration does not play (`h2_xcal`, `h1_opp_t_half`, `avg3`:
 `pool`) refuses the plan (exit 3). `h1_opp_t_half` and `avg3` register 6 rows on each of the three panels. A row that names `legs` under a registration without `leg_rows` is refused too.
+
+**The schedule seed is a field of the registration** (`Registration.schedule_seed`, default 0; every registration in
+the table above plays on 0). A game's seed follows from the two files' sha256, the batch, the panel and the schedule
+seed, so two registrations on one seed that share a row file and a reference replay each other's cells game for game:
+AVG's three finals repeated 60 of G1's 63 cells pair for pair, on the CPU against the card. A registration whose rows
+were played before registers its own seed; a registration that has played a game never changes its seed. On a seed
+other than 0 the family's rule text, `shas.json`, `report.json`, `read.json` and the drive's first log line name it;
+on 0 none of them does, so every plan and report on disk reads as it did. The seed PLAYED and CHECKED is always the
+registry's: a `shas.json` that names another seed, or names one where the registration is on 0, is not the registered
+leg (exit 3). **Rows of another seed are refused three times over** (read in the pin's code and executed on it,
+2026-12-22): a batch's claim names no seed (request, batch, the two files, the regime), so in a request that held
+seed-0 rows the play tool would skip those batches as recorded; before that can happen the family's rule text differs
+(`family-register` exits 1, `drive` exit 3), the request's spec pins its schedule seed (the pin's `open_request`
+refuses), and the row check below refuses before the play and before any cell is pooled (exit 7). A rehearsal family's
+rule names no seed, so there the row check and the request's spec are the two that hold.
 
 **The files** are not restated in code: `main.refcal.spec` reads the registration's manifest, and **a manifest
 that is not the registered shape refuses the plan (exit 3)**: the schema, the row and reference counts, the row
@@ -73,7 +88,7 @@ needs the caller's GPU lease.
 | `plan` | validates the manifest, re-hashes the registration's files, lays out the cells rows outer | `cells_plan.json` (`play-many --cells`' list), `shas.json` (the leg's names, pairs, sha256, ids, paths, steps; the registration when it is not `g1`) |
 | `load-check` | the load step alone: the pin checkout verifies, then the play tool's own loader at the pin loads every file of the registration on the CPU (`main.x73.cross`'s step) | nothing; one `LOAD-OK` or `LOAD-HOLD` line and the files |
 | `drive` | the device; ONE look (a `read.json` holds); the pin checkout; the plan; the load step on the leg's files; `main.eval_ledger family-register` and the play, both from the pin checkout on ITS code; the venue check; the read, once | the plan files, `run.log`, `inductor_cache/` (unless the caller set `TORCHINDUCTOR_CACHE_DIR`), the read's files; rows in the ledger |
-| `venue-check` | exit 7 when the request already holds rows of another device, pin or schedule seed | nothing |
+| `venue-check` | exit 7 when the request already holds rows of another device or pin, or off the registration's schedule seed | nothing |
 | `read` | re-derives the read from the ledger; no game | `report.json`, `cells.json`, `read.json`; or only `incomplete_hold.json` |
 
 | exit | meaning |
@@ -84,7 +99,7 @@ needs the caller's GPU lease.
 | 4 | the play failed; re-run `drive` to resume (recorded batches are skipped) |
 | 5 | HOLD: the pin checkout does not verify, a file does not load at the pin, the work dir is finished, another leg's or another registration's, a planned batch has no row |
 | 6 | INCONCLUSIVE |
-| 7 | REFUSED rows: more than one device / backend, a commit other than the pin, a schedule seed other than 0, or no row |
+| 7 | REFUSED rows: more than one device / backend, a commit other than the pin, a schedule seed other than the registration's, or no row |
 
 ## The read
 
@@ -168,9 +183,12 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
   through the frozen `h1_rule.py gate`, and the half-dose reports through `half_dose_report.py`.
 - **The `avg3` registration ran its three legs on the CPU (2026-12-21 to 12-22)**, 42 cells each, every cell whole, two engines at
   once on different legs in one ledger root; a rehearsal play killed mid-cell resumed at the lost cell.
-- **A file played again on the cross replays its games.** The seed follows from the two files' sha256, the panel and the
-  schedule seed, fixed at 0, so a row and a reference that met in another registration play the same games again: AVG's
-  three finals repeated 60 of G1's 63 cells pair for pair, on the CPU against the card. Such a row is not a fresh read.
+- **A file played again on the cross under the same schedule seed replays its games** (AVG's finals against G1's cells,
+  above): such a row is not a fresh read, and a control arm played that way is known before it is played. The seed is
+  therefore the registration's. **Tested on stand-in files and a written ledger:** a registration on seed 7 plans,
+  plays and reports on 7; rows of seed 0 or 1 in its request are refused in `read`, `venue-check` and `drive`; and a
+  registration at 0 writes the plan, the argv, the rule text and the report it wrote before the field existed.
+  **UNVERIFIED:** a leg played on a seed other than 0 on real files.
 - **Read on the card:** G1's four legs (2026-12-19 / 20, 329 cells each, two architectures in one engine with a
   panel) and G3's four (2026-12-20 / 21, 42 cells each). **UNVERIFIED:** `drive`'s own resume and `--accept-incomplete` on
   registered rows; three architectures in one engine (`h2_xcal`'s `forum72`).

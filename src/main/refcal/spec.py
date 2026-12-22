@@ -18,6 +18,13 @@ three panels and no ``pool`` leg.
 Every registration plays the SAME protocol: the play pin :data:`PLAY_PIN`, its legs among the four :data:`LEGS`,
 :data:`PAIRS` mirrored pairs a cell.
 
+**The schedule seed is the registration's** (:attr:`Registration.schedule_seed`, default 0). A game's seed is a pure
+function of the two files' sha256, the batch, the leg's panel and the schedule seed (``main.h2h.play.cycle_seed``
+at the pin), so two registrations on ONE seed that share a row file and a reference REPLAY each other's cells game
+for game: a control arm known before it is played, and one draw of game luck shared by every read that holds the
+file (AVG's finals repeated 60 of G1's 63 cells pair for pair). A registration whose rows were played before
+registers its own seed; every registration that had played a game when the field was added stays at 0.
+
 The files are NOT restated here: they are read from the registration's committed manifest (``files.json`` beside
 its PREREG; rows under ``calibrated``, columns under ``references``). :func:`manifest` loads it and refuses one
 that is not the registered shape.
@@ -92,10 +99,24 @@ class Registration:
     #: registration plays, in :data:`LEGS` order, and the registered count of rows of each; every manifest row then
     #: names its own ``legs`` and is planned on those alone
     leg_rows: Tuple[Tuple[str, int], ...] = ()
+    #: ``main.h2h play-many --seed`` of every leg and rehearsal of this registration, and the one schedule seed its
+    #: rows may carry (module docstring). 0 = the seed every registration played on before the field existed
+    schedule_seed: int = 0
+
+    def __post_init__(self) -> None:
+        seed = self.schedule_seed
+        if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+            raise SpecError(f"registration {self.name}: schedule_seed {seed!r} is not a non-negative integer")
 
     @property
     def n_cells(self) -> int:
         return self.n_rows * self.n_refs
+
+    @property
+    def seed_words(self) -> str:
+        """The schedule seed as a rule text or a log line names it: ``""`` at 0 (the texts every banked family was
+        registered with name none), else ``", schedule seed N"``."""
+        return f", schedule seed {self.schedule_seed}" if self.schedule_seed else ""
 
     @property
     def legs(self) -> Tuple[str, ...]:
@@ -404,4 +425,4 @@ def family_rule(leg: str, registration_name: str = DEFAULT_REGISTRATION) -> str:
     reg = registration(registration_name)
     rows = reg.rows_on(leg)
     return (f"{reg.cite}: {reg.what} leg {leg}: {rows} calibrated files x {reg.n_refs} fixed references, "
-            f"{rows * reg.n_refs} cells x {PAIRS} mirrored pairs, {teams}; ONE look; {reg.reader}")
+            f"{rows * reg.n_refs} cells x {PAIRS} mirrored pairs{reg.seed_words}, {teams}; ONE look; {reg.reader}")

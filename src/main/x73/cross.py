@@ -289,8 +289,10 @@ def _where(where: Mapping[Tuple[str, str], int]) -> str:
     return ", ".join(f"{d}/{b} x{n} rows" for (d, b), n in sorted(where.items()))
 
 
-def row_problems(rows: Sequence[Mapping[str, Any]]) -> List[str]:
-    """Why the request's rows are NOT one registered cross (a refusal before any cell is pooled)."""
+def row_problems(rows: Sequence[Mapping[str, Any]], schedule_seed: int = SCHEDULE_SEED) -> List[str]:
+    """Why the request's rows are NOT one registered cross (a refusal before any cell is pooled). ``schedule_seed``
+    is the one seed the rows may carry: this cross's :data:`SCHEDULE_SEED`, or the seed a caller's registration
+    plays on (``main.refcal.cross``)."""
     probs: List[str] = []
     where = venues(rows)
     if len(where) > 1:
@@ -298,9 +300,9 @@ def row_problems(rows: Sequence[Mapping[str, Any]]) -> List[str]:
     commits = sorted({str(r.get("commit")) for r in rows} - {PLAY_PIN})
     if commits:
         probs.append(f"rows played at {commits}, not the play pin {PLAY_PIN[:8]}")
-    seeds = sorted({str((r.get("seed") or {}).get("schedule_seed")) for r in rows} - {str(SCHEDULE_SEED)})
+    seeds = sorted({str((r.get("seed") or {}).get("schedule_seed")) for r in rows} - {str(int(schedule_seed))})
     if seeds:
-        probs.append(f"rows with schedule seed {seeds}, not {SCHEDULE_SEED}")
+        probs.append(f"rows with schedule seed {seeds}, not {int(schedule_seed)}")
     return probs
 
 

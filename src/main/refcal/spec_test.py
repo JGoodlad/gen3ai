@@ -359,7 +359,7 @@ def test_the_registrations_and_an_unknown_one():
         "schema": "g1_refcal_files_v1", "n_rows": 47, "n_refs": 7, "families": ("c0", "swap", "b1"),
         "rehearsal_rows": ("b200_s5101", "c0_s3501", "s300_s7321"), "label": "g1_refcal",
         "rehearsal_label": "refcal_rehearsal", "prefix": "refcal", "report_schema": "g1_refcal_leg_v1",
-        "what": "REF-CAL", "rule_file": "refcal_rule.py", "section": "§5", "leg_rows": ()}
+        "what": "REF-CAL", "rule_file": "refcal_rule.py", "section": "§5", "leg_rows": (), "schedule_seed": 0}
     assert (g1.prereg, g1.manifest, g1.schema, g1.label, g1.n_rows, g1.n_refs, g1.families, g1.rehearsal_rows,
             g1.rehearsal_family) == (SP.PREREG, SP.MANIFEST, SP.SCHEMA, SP.LABEL, SP.N_CALIBRATED, SP.N_REFERENCES,
                                      SP.FAMILIES, SP.REHEARSAL_ROWS, SP.REHEARSAL_FAMILY)
@@ -369,7 +369,7 @@ def test_the_registrations_and_an_unknown_one():
         "schema": "g3_sixes_files_v1", "n_rows": 6, "n_refs": 7, "families": ("ctl", "six"),
         "rehearsal_rows": ("ctl_s7381",), "label": "g3_sixes", "rehearsal_label": "g3sixes_rehearsal",
         "prefix": "g3sixes", "report_schema": "g3_sixes_leg_v1", "what": "G3 SIXES gate cross",
-        "rule_file": "g3_rule.py", "section": "§6", "leg_rows": ()}
+        "rule_file": "g3_rule.py", "section": "§6", "leg_rows": (), "schedule_seed": 0}
     assert (g1.n_cells, g3.n_cells, g3.rehearsal_family) == (329, 42, "g3sixes_rehearsal_h2h")
     assert Path(g3.prereg).parent == Path(g3.manifest).parent
     assert dataclasses.asdict(h2) == {
@@ -380,7 +380,7 @@ def test_the_registrations_and_an_unknown_one():
         "rehearsal_rows": ("b100c_s5101", "b100w_s5103", "c0_s3501"), "label": "h2_xcal",
         "rehearsal_label": "h2xcal_rehearsal", "prefix": "h2xcal", "report_schema": "h2_xcal_leg_v1",
         "what": "H2 XCAL", "rule_file": "xcal_rule.py", "section": "§5",
-        "leg_rows": (("forum72", 49), ("heldout72_hpfix", 24), ("p72", 24))}
+        "leg_rows": (("forum72", 49), ("heldout72_hpfix", 24), ("p72", 24)), "schedule_seed": 0}
     assert Path(h2.prereg).parent == Path(h2.manifest).parent
     # the legs a registration plays, and the rows of each: every row on the four legs, or H2's own
     assert g1.legs == g3.legs == SP.LEGS and h2.legs == SP.LEGS[:3]
@@ -573,7 +573,7 @@ def test_h1s_gate_cross_is_g3s_registration_under_h1s_names_and_its_half_dose_le
         "schema": "h1_opp_t_files_v1", "n_rows": 6, "n_refs": 7, "families": ("ctl", "opt"),
         "rehearsal_rows": ("ctl_s7381",), "label": "h1_opp_t", "rehearsal_label": "h1oppt_rehearsal",
         "prefix": "h1oppt", "report_schema": "h1_opp_t_leg_v1", "what": "H1 OPP-T gate cross",
-        "rule_file": "h1_rule.py", "section": "§6", "leg_rows": ()}
+        "rule_file": "h1_rule.py", "section": "§6", "leg_rows": (), "schedule_seed": 0}
     # G3's entry with the names changed and nothing else: the same shape, legs, rehearsal row and section
     same = ("n_rows", "n_refs", "rehearsal_rows", "section", "leg_rows")
     assert {k: getattr(h1, k) for k in same} == {k: getattr(g3, k) for k in same}
@@ -587,7 +587,7 @@ def test_h1s_gate_cross_is_g3s_registration_under_h1s_names_and_its_half_dose_le
         "rehearsal_rows": ("ctl10_s7381",), "label": "h1_opp_t_half", "rehearsal_label": "h1oppthalf_rehearsal",
         "prefix": "h1oppthalf", "report_schema": "h1_opp_t_half_leg_v1", "what": "H1 OPP-T half-dose cross",
         "rule_file": "half_dose_report.py", "section": "§6.1",
-        "leg_rows": (("forum72", 6), ("heldout72_hpfix", 6), ("p72", 6))}
+        "leg_rows": (("forum72", 6), ("heldout72_hpfix", 6), ("p72", 6)), "schedule_seed": 0}
     # the half-dose leg adds no field: it differs in kind (REPORTED, no class) and plays no pool leg
     assert type(half) is SP.ReportedRegistration and isinstance(half, SP.Registration)
     assert [f.name for f in dataclasses.fields(half)] == [f.name for f in dataclasses.fields(g3)]
@@ -723,3 +723,45 @@ def test_avg3s_entry_and_its_committed_manifest():
             f"three U legs")
     with pytest.raises(SP.SpecError, match="leg 'pool' is not a leg of the registration avg3"):
         SP.family_rule("pool", AVG)
+
+
+# ------------------------------------------------------------------------- the schedule seed of a registration
+#: every registration's schedule seed. A registration that had played a game when the field was added is at 0 and
+#: stays there: its rows on record carry that seed, and another would refuse them
+SCHEDULE_SEEDS = {"avg3": 0, "g1": 0, "g3_sixes": 0, "h1_opp_t": 0, "h1_opp_t_half": 0, "h2_xcal": 0}
+
+
+def test_every_registration_names_its_schedule_seed_and_one_at_0_says_nothing_of_it():
+    assert {k: r.schedule_seed for k, r in SP.REGISTRATIONS.items()} == SCHEDULE_SEEDS
+    assert dataclasses.fields(SP.Registration)[-1].name == "schedule_seed"
+    assert dataclasses.fields(SP.Registration)[-1].default == 0 == X73.SCHEDULE_SEED
+    for name, seed in SCHEDULE_SEEDS.items():
+        reg = SP.registration(name)
+        for leg in reg.legs:
+            rule = SP.family_rule(leg, name)
+            if seed == 0:                               # the text every banked family was registered with
+                assert reg.seed_words == "" and "seed" not in rule
+            else:
+                assert reg.seed_words == f", schedule seed {seed}"
+                assert f" cells x 500 mirrored pairs, schedule seed {seed}, " in rule and rule.count("seed") == 1
+
+
+def test_a_registration_on_another_seed_names_it_in_its_rule_and_a_seed_that_is_no_seed_is_refused():
+    g3 = SP.registration("g3_sixes")
+    seeded = dataclasses.replace(g3, schedule_seed=7)
+    assert (g3.schedule_seed, seeded.schedule_seed, seeded.seed_words) == (0, 7, ", schedule seed 7")
+    assert dataclasses.replace(seeded, schedule_seed=0) == g3
+    for bad in (-1, 1.0, "1", None, True):
+        with pytest.raises(SP.SpecError, match="registration g3_sixes: schedule_seed .* is not a non-negative integer"):
+            dataclasses.replace(g3, schedule_seed=bad)  # type: ignore[arg-type]
+
+
+def test_the_rule_text_of_a_seeded_registration_differs_from_the_seed_0_text_only_in_the_seed(g3_world, monkeypatch):
+    plain = {leg: SP.family_rule(leg, "g3_sixes") for leg in SP.LEGS}
+    monkeypatch.setitem(SP.REGISTRATIONS, "g3_sixes",
+                        dataclasses.replace(SP.REGISTRATIONS["g3_sixes"], schedule_seed=7))
+    for leg in SP.LEGS:
+        rule = SP.family_rule(leg, "g3_sixes")
+        assert rule != plain[leg] and rule.replace(", schedule seed 7", "") == plain[leg]
+        assert "42 cells x 500 mirrored pairs, schedule seed 7, " in rule
+    assert SP.manifest("g3_sixes") == g3_world.doc         # the manifest carries no seed: the registry does

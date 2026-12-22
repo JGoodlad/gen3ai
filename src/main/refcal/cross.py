@@ -24,8 +24,9 @@ its PREREG (G1: ``refcal_rule.py``) reads the legs' ``report.json``.
 
 **Protocol: X70's cross at the files' pin, plus the panel** (:func:`play_argv`): ``main.h2h play-many`` at the PLAY
 PIN (:data:`PLAY_PIN`, ``15136b61``, :mod:`main.x73.cross`'s and the manifests'), both sides greedy, batches of 500
-pairs, schedule seed 0, ``--oracle-reveal-mode off``, purpose ``ab``, the registration's label (``g1_refcal``),
-and ``--panel <leg>`` on a panel leg (never on ``pool``). The games and the family registration run from the
+pairs, the registration's schedule seed (:attr:`main.refcal.spec.Registration.schedule_seed`: 0 unless it registers
+another), ``--oracle-reveal-mode off``, purpose ``ab``, the registration's label (``g1_refcal``), and ``--panel
+<leg>`` on a panel leg (never on ``pool``). The games and the family registration run from the
 play-pin checkout on ITS code (``cwd`` and ``PYTHONPATH``); the plan and the read run on this checkout's. A cell's
 score is the ledger cell's (wins + half the draws over the games), in pp, from the ROW's side. The venue wrappers,
 the pin check, the load step, the venue / pin / seed check of the rows and the hold on a batch with no row are
@@ -59,12 +60,17 @@ exits 5; a re-run of ``drive`` plays the missing batches (``main.h2h`` skips the
 already ended on missing batches.
 
 **REFUSED, nothing read, nothing written (exit 7):** the request's rows name more than one device / backend (one
-venue a leg), a commit other than the play pin, or a schedule seed other than 0; or the request holds no row.
+venue a leg), a commit other than the play pin, or a schedule seed other than the registration's (so a row of
+another seed is never pooled into a cell, and never stands in for a batch the registration has not played); or the
+request holds no row.
 
 **One look a leg.** A work dir that holds ``read.json`` is finished: a second ``drive`` on it exits 5. A work dir
 belongs to one leg of one registration; a plan that no longer matches its ``shas.json`` exits 5 too. A planned
 work dir's ``shas.json`` names its registration (``"registration"``; G1's carries no such key), and ``read`` and
-``venue-check`` take it from there: a typed ``--registration`` that disagrees is a usage error (exit 2).
+``venue-check`` take it from there: a typed ``--registration`` that disagrees is a usage error (exit 2). It names
+the schedule seed too when that is not 0 (``"schedule_seed"``, as ``report.json`` and ``read.json`` then do); the
+seed PLAYED and CHECKED is always the registration's own, and a plan whose seed is not the registration's is not
+the registered leg (exit 3).
 
     python -m main.refcal.cross drive --leg <leg> --pin-dir <checkout at the play pin> --work-dir W --device cuda
     python -m main.refcal.cross plan --leg <leg> --work-dir W      # the two plan files only, nothing played
@@ -72,7 +78,7 @@ work dir's ``shas.json`` names its registration (``"registration"``; G1's carrie
     python -m main.refcal.cross venue-check --work-dir W --device cuda
     python -m main.refcal.cross read --work-dir W                  # re-derive the read from the ledger (no game)
 
-Every subcommand takes ``--registration {g1,g3_sixes,h1_opp_t,h1_opp_t_half,h2_xcal}`` (default ``g1``).
+Every subcommand takes ``--registration`` (a name of :data:`main.refcal.spec.REGISTRATIONS`; default ``g1``).
 
 ``drive``'s exit codes are X70's driver's: 0 read, 2 usage, 3 the plan or the family registration refused (the
 manifest is not the registered shape; a registered file gone or moved), 4 play failed (re-run to resume), 5 HOLD
@@ -112,7 +118,9 @@ if SP.PLAY_PIN != PLAY_PIN:
                       f"pin check, the load step and the row check here are X73's")
 PAIRS = SP.PAIRS
 BATCH_PAIRS = 500
-SCHEDULE_SEED = 0
+#: the DEFAULT registration's schedule seed, and X73's; a leg is played and checked on its OWN registration's
+#: (:func:`schedule_seed_of`)
+SCHEDULE_SEED = SP.registration().schedule_seed
 PROTOCOL = "gen3_eval_protocol_v1_h2h"
 DEFAULT_REGISTRATION = SP.DEFAULT_REGISTRATION
 #: G1's own label, rehearsal label and report schema (the default registration's)
@@ -142,13 +150,22 @@ def registration_of(shas: Mapping[str, Any]) -> str:
     return str(shas.get("registration", DEFAULT_REGISTRATION))
 
 
+def schedule_seed_of(shas: Mapping[str, Any]) -> int:
+    """The schedule seed the leg of ``shas`` is played and checked on: its REGISTRATION's
+    (:attr:`main.refcal.spec.Registration.schedule_seed`), never a value read from the work dir."""
+    return SP.registration(registration_of(shas)).schedule_seed
+
+
 # ------------------------------------------------------------------------------------------------------- the plan
 def _names(leg: str, rehearsal: bool, registration: str = DEFAULT_REGISTRATION) -> Dict[str, Any]:
     family, request = SP.leg_names(leg, rehearsal, registration)
-    names = {"cross": SP.cross_name(leg, registration), "leg": leg, "panel": SP.panel_of(leg), "family": family,
-             "request": request, "rehearsal": rehearsal, "play_pin": PLAY_PIN}
+    names: Dict[str, Any] = {"cross": SP.cross_name(leg, registration), "leg": leg, "panel": SP.panel_of(leg),
+                             "family": family, "request": request, "rehearsal": rehearsal, "play_pin": PLAY_PIN}
     if registration != DEFAULT_REGISTRATION:           # a G1 plan carries no such key (the work dirs on disk)
         names["registration"] = registration
+    seed = SP.registration(registration).schedule_seed
+    if seed:                                           # a plan on seed 0 carries no such key (the work dirs on disk)
+        names["schedule_seed"] = seed
     return names
 
 
@@ -205,6 +222,8 @@ def plan_problem(shas: Mapping[str, Any]) -> Optional[str]:
     else:
         want["batch_pairs"] = min(BATCH_PAIRS, pairs)
     off = sorted(k for k, v in want.items() if shas.get(k) != v)
+    if "schedule_seed" not in want and "schedule_seed" in shas:    # a seed named by a plan of a seed-0 registration
+        off = sorted([*off, "schedule_seed"])
     return f"{', '.join(off)} differ from the registration's" if off else None
 
 
@@ -274,7 +293,7 @@ def venue_check(shas: Mapping[str, Any], device: str, root: Path) -> None:
     """Before playing or resuming: the request's recorded rows, if any, are one registered leg played on
     ``device`` (a leg is finished on the device its first batch was played on)."""
     rows = request_rows(root, shas["family"], shas["request"])
-    probs = X73.row_problems(rows)
+    probs = X73.row_problems(rows, schedule_seed_of(shas))
     other = {k: n for k, n in X73.venues(rows).items() if k[0].split(":")[0] != device}
     if other:
         where = ", ".join(f"{d}/{b} x{n} rows" for (d, b), n in sorted(other.items()))
@@ -323,7 +342,7 @@ def read(work: Path, root: Path, *, accept_incomplete: bool = False,
     if not rows:
         raise CrossRefused(EXIT_ROWS, f"request {shas['request']} holds no row under {root}: nothing was played, so "
                                       f"there is nothing to read (the look is not spent)")
-    probs = X73.row_problems(rows)
+    probs = X73.row_problems(rows, schedule_seed_of(shas))
     if probs:
         raise CrossRefused(EXIT_ROWS, "; ".join(probs) + " (nothing was read)")
     when = X73.utc(now)
@@ -358,6 +377,8 @@ def read(work: Path, root: Path, *, accept_incomplete: bool = False,
         "regime_ids": regimes, "games": 2 * sum(int(c["n_pairs"]) for c in m.cells),
         "row_ids": shas["row_ids"], "row_sha256": shas["rows"], "col_ids": shas["col_ids"],
         "col_sha256": shas["cols"]}
+    if schedule_seed_of(shas):                         # the seed every row was checked against; none is named at 0
+        rep["schedule_seed"] = schedule_seed_of(shas)
     if whole:
         assert m.h is not None
         matrix = [list(r) for r in m.h]
@@ -381,7 +402,7 @@ def play_argv(py: str, work: Path, shas: Mapping[str, Any], device: str, root: P
     """``main.h2h play-many`` as registered (X70's protocol, plus the leg's panel), without the venue's wrappers."""
     reg = SP.registration(registration_of(shas))
     argv = [py, "-m", "main.h2h", "play-many", "--cells", str(work / "cells_plan.json"),
-            "--pairs", str(shas["pairs"]), "--batch-pairs", str(shas["batch_pairs"]), "--seed", str(SCHEDULE_SEED),
+            "--pairs", str(shas["pairs"]), "--batch-pairs", str(shas["batch_pairs"]), "--seed", str(reg.schedule_seed),
             "--device", device, "--purpose", "ab", "--family", shas["family"], "--request", shas["request"],
             "--label", reg.label if not shas["rehearsal"] else reg.rehearsal_label, "--oracle-reveal-mode", "off",
             "--out", str(root)]
@@ -437,7 +458,8 @@ def drive(leg: str, pin_dir: Path, work: Path, device: str, *, ledger_root: Opti
         env = X73._pin_env(Path(pin_dir), cpu=device == "cpu")
         env.setdefault("TORCHINDUCTOR_CACHE_DIR", str(work / "inductor_cache"))
         say(f"[refcal cross] {shas['cross']}{' REHEARSAL' if shas['rehearsal'] else ''} (decides nothing): "
-            f"{len(cells)} cells x {shas['pairs']} pairs on {device}; panel {shas['panel'] or 'none (the pool)'}; "
+            f"{len(cells)} cells x {shas['pairs']} pairs on {device}{SP.registration(registration).seed_words}; "
+            f"panel {shas['panel'] or 'none (the pool)'}; "
             f"family {shas['family']}, request {shas['request']}; ledger {root}; play pin {PLAY_PIN[:8]} at "
             f"{pin_dir}; {len(files)} files load at the pin; TORCHINDUCTOR_CACHE_DIR "
             f"{env['TORCHINDUCTOR_CACHE_DIR']}")
@@ -525,7 +547,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             p.add_argument("--rehearsal-pairs", type=int, default=None, help="a tool-path rehearsal, never a look")
 
     common(sub.add_parser("plan", help="verify the registration's files; write cells_plan.json and shas.json"), True)
-    v = sub.add_parser("venue-check", help="exit 7 if the request already holds rows of another venue / pin / seed")
+    v = sub.add_parser("venue-check", help="exit 7 if the request already holds rows of another venue, of another "
+                                           "pin or off the registration's schedule seed")
     common(v, False)
     v.add_argument("--device", required=True, choices=sorted(VENUES))
     accept = ("read a leg whose planned batches are not all recorded as it stands (INCONCLUSIVE, the look spent); "
