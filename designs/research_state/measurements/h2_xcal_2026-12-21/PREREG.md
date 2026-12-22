@@ -6,6 +6,9 @@ and Z3b was playing with no record (§2). NOTHING IS LAUNCHED by this file: its 
 GO to one leased agent. Nothing below changes after the first game except by a dated amendment written before the
 game or the read it governs.
 
+**Amendment 1 (2026-12-22, §16), before any game:** the legs may be played on the CPU, one venue a leg; `heldout72_hpfix` and `p72`
+first; H2 no longer waits for H1's legs or the reboot. The rule, files, classes, seed and licences are unchanged.
+
 **What licenses it.** The research-programme review of 2026-12-21
 ([`reviews/next_card_2026-12-21.md`](../../reviews/next_card_2026-12-21.md), `1efb88023`, its item H2), and the
 orchestrator's dispatch of agent `h2-xcal` to register it before Z3b's record exists.
@@ -467,4 +470,63 @@ later fork.
 Registered by this file's landing commit, by agent `h2-xcal` on the orchestrator's delegation. Beside it:
 `files.json`, `make_files.py`, `xcal_rule.py`, `selfcheck.log`, `power.log`, `kakuna_side.log`,
 `load_check_15136b61.log`. Gate: the routine gate (`src/main/refcal` changed). The rule holds `files.json` to its
-registered sha256 and refuses any other. No amendment.
+registered sha256 and refuses any other.
+
+### Amendment 1 (2026-12-22, before any game of this registration): the venue is the CPU, the leg order, and what it no longer waits for
+
+**The orchestrator's ruling of 2026-12-22, made while no H2 game, rehearsal or family exists** (the work dir
+`/home/goodlad/gen3ai_archive/h2_xcal` did not exist when this was written). The card is FAULTED since 2026-12-21
+and waits for a reboot. **The rule, the files, the classes, the licences, the draws and the schedule seed (0) do not
+change.** `files.json`, `xcal_rule.py` and `make_files.py` are untouched; this amendment changes this file only.
+
+1. **Venue.** A leg may be played on the CPU instead of the card: `--device cpu`, the tool's CPU venue (nice 19,
+   `mem_cap.sh 24`, three threads, inside the CPU lane, so no play process can open the NVIDIA driver). **One venue
+   a leg, and a leg started on the CPU finishes on the CPU**: the tool refuses a request that holds rows of another
+   device (`venue-check`, exit 7). Each leg's `report.json` names its venue (`played_on`). Why it is admissible:
+   - every contrast's arm and control files meet in the SAME leg (§3), so a venue is common to both sides of each
+     in-house contrast, on every panel;
+   - AVG played three finals on the CPU that G1 had played on the card on the same seed: 60 of 63 cells had
+     identical pair counts and every file's score equalled G1's to 0.01 pp
+     ([AVG §10](../avg_2026-12-22/PREREG.md)). The legs of one contrast may therefore differ in venue
+     (`d1_U`, `d3_U` and `width_U` span three legs) without a venue term.
+2. **The leg order.** `heldout72_hpfix` and `p72` first, one an engine: engine 1 on the agent cores,
+   engine 2 on the trainer cores, both CPU lists read from `utils.core_split`. Engine 2 runs only while nothing
+   trains and no GPU lease is held; it refuses to start otherwise, and it ends at a cell boundary when it is moved
+   off its cores, when a run goes live, or on a stop file. After a reboot ONE engine on the agent cores resumes;
+   engine 2 is not restarted. The two engines never share a leg, and the ledger's claim refuses a cell twice.
+   `forum72` is played last, on the card or the CPU as the orchestrator then rules, on ONE venue.
+3. **What it no longer waits for.** Not H1's legs and not the reboot (§10 item 2's "under one GPU lease" holds for
+   a leg on the card only; a CPU leg needs and takes no lease). `decide` still runs ONCE, on the orchestrator's
+   word, after the three legs are read (§10 item 3, unchanged).
+4. **Stops (§9).** The hard stops there are GPU-hours of the card. A CPU leg has none: AVG's measured 7 to 8
+   minutes a cell an engine puts a 168-cell leg at about 20 to 22 hours and `forum72` at about 43
+   (**UNVERIFIED** for these rows: three of each short leg's 24 are width-256 files). A CPU leg ends only by an
+   engine-2 stop, a reboot or the orchestrator, always between or inside cells that the ledger then holds or does
+   not, and is resumed by re-running `drive`; it is never read short, and §9's "a timeout is never an outcome"
+   stands as written.
+5. **The checkout (§12).** §12 asks for a checkout "that changes no file under `src/main/refcal` or this folder".
+   The legs are played from a later one that DOES: `src/main/refcal` gained four registrations and the
+   per-registration schedule seed (`cc1fe59a3`), the venue wrapper gained the CPU lane, and this folder gains
+   this amendment. **Confirmed by code and by execution on 2026-12-22 that H2's seed-0 behaviour is unchanged:**
+   - `h2_xcal`'s registry entry is the one of `865f610ca` field for field; its `schedule_seed` is the default 0,
+     at which the plan, the family rule's text, `report.json` and `read.json` name no seed, `play-many` is
+     passed `--seed 0`, and the row check refuses any row off seed 0, as before;
+   - executed on the box's real files at `865f610ca` and at this amendment's parent: `cells_plan.json`,
+     `shas.json` and the family rule's text of all three legs and of their rehearsals are byte for byte the same
+     (sha256), and the play argv is the same list (343 / 168 / 168 cells, 21 a rehearsal);
+   - `src/main/refcal`'s and `src/main/x73`'s tests pass at this amendment's commit (its commit body names the
+     run).
+6. **C0's cells are not fresh, as §5 anticipated.** AVG has since shown that a file played again on one schedule
+   seed replays its games. C0's eight files meet the same references on the same panels and seed as in G1, so
+   their 168 cells are expected to repeat G1's (the rule already REPORTS each C0 file's score here minus G1's).
+   The control's in-house side is therefore known from G1's committed record; the arms' is not. The ruling keeps
+   seed 0: the rule, the bars and the files do not depend on C0's scores, and the Kakuna side is banked.
+
+**The commands, replacing §12's `--device cuda` and its lease** (each precondition exit 0 first, in §12's order):
+
+```bash
+"$PY" -m main.refcal.cross drive --registration h2_xcal --leg forum72 --pin-dir $P \
+    --work-dir $W/rehearsal_forum72 --ledger-root $W/_rehearsal_ledger --device cpu --rehearsal-pairs 2
+"$PY" -m main.refcal.cross drive --registration h2_xcal --leg <leg> --pin-dir $P --work-dir $W/leg_<leg> \
+    --ledger-root $LR --device cpu          # engine 2: the same drive, pinned to the trainer cores
+```
