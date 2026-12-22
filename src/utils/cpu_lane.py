@@ -149,6 +149,19 @@ def close_driver() -> None:
         raise NoLane(f"the kernel refused the lane: {e}") from e
 
 
+def why_not(timeout_s: float = 30.0) -> Optional[str]:
+    """Why a lane cannot be put in force here, or ``None`` when one can: a lane is really started, around ``true``. This
+    process stays outside it. For a caller that must go on without its child (the trainer) and cannot learn it from the
+    exit status of a detached one."""
+    import subprocess
+
+    try:
+        r = subprocess.run(argv(["true"]), capture_output=True, text=True, timeout=timeout_s)
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"{type(e).__name__}: {e}"
+    return None if r.returncode == 0 else (r.stderr.strip() or f"exit {r.returncode}")
+
+
 def _with_parents(path: str) -> List[str]:
     out = [path]
     while os.path.dirname(path) not in ("", path):

@@ -56,6 +56,7 @@ from types import SimpleNamespace
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from main.b1 import arms
+from utils import cpu_lane
 from utils.child_guard import guarded_popen
 from utils.era import prefixed
 
@@ -499,7 +500,7 @@ def run_smoke(models_dir: str, arm: str = "wb", half: int = 4000, python: str = 
 
     def launch(argv: Sequence[str], log: str, extra: Sequence[str] = ()) -> subprocess.Popen:
         with open(logs / log, "w") as fh:
-            return guarded_popen([python, "-m", "main.launcher", *argv, *extra], stdout=fh, stderr=subprocess.STDOUT,
+            return guarded_popen(cpu_lane.argv([python, "-m", "main.launcher", *argv, *extra]), stdout=fh, stderr=subprocess.STDOUT,
                                  stdin=subprocess.DEVNULL, env=env, cwd=cwd)
 
     rcs: Dict[str, int] = {}

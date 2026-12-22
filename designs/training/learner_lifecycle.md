@@ -619,7 +619,9 @@ K6's trend `OK @ update 4: demand 7.85 GiB, ceiling 8.80 GiB`; D-6 at update 4: 
 **FINDING — the promotion's ladder updater was on the GPU** (`gen3_ladder_off_gpu_v1`). Each promotion
 spawns `agents.training.snapshot_ladder` detached; it plays on the CPU but its imports opened a CUDA
 context, 330 MiB of the training card each, and each outlived its promotion by 15+ min (four alive at
-once at a promotion per rollout). It is now spawned with `CUDA_VISIBLE_DEVICES=""`. The startup fit
+once at a promotion per rollout). It now runs with `CUDA_VISIBLE_DEVICES=""` in a CPU LANE (`utils.cpu_lane`: the kernel refuses it the
+driver, which the variable alone does not; the trainer itself is untouched). On a box that cannot make a lane the
+update is SKIPPED with one `🛑 [LADDER] … SKIPPED` line and training goes on. The startup fit
 check cannot see a process spawned later; K6's trend is what watches that.
 
 ## The staged batch's stream — the after-startup climb, and the counters that see it (`gen3_staged_compute_stream_v1`, `gen3_reserved_after_freeze_v1`)

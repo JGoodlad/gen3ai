@@ -36850,3 +36850,26 @@ orchestrator's delegation.
 View: `STATUS.md` (§2, §6 item 10), `UNDERSTANDING.md` (§6), `EXPERIMENT_BACKLOG.md` (§1 row H1).
 
 Tag: **INCIDENT · GPU fault 2026-12-21 17:12:54 PST (GSP heartbeat, Xid 175, Xid 154) · H1 OPP-T fork 3 `rb_h1_oppt_s7383` stopped at 479,731,908 of 480,000,170, last clean checkpoint 479,000,119 · launcher exit 10, no save off the dead card · `nvidia-smi -r` refused (primary GPU): a reboot, the owner's · forks 1 and 2 finished · no game played, no verdict moves**
+
+### 2026-12-21 · INCIDENT · **Follow-up to the GPU fault of 2026-12-21: the process Xid 175 named, pid 3720400, was a CPU-only Kakuna peer of Z3b (unit `b1c_s5102__heldout72_hpfix__579`), started after the firmware's last heartbeat, so it is a victim and nothing shows that it caused the fault; CPU lanes can no longer open the driver (`e0eefa2b8`)**
+
+This settles what the INCIDENT entry above left UNVERIFIED about the process. Why the firmware stopped is still unknown.
+
+- **Which process.** Line 39 of the unit's log reads `[anchors] peer metamon:Kakuna pid=3720400`, the peer of its `ours_challenge` half.
+- **Why a victim.** The last heartbeat was at about 17:11:45; process numbers place this one's start after 17:12:01. It asked an already dead card
+  for a client and was the first to wait on it. Kakuna units were also running at the fault of 2026-11-01, and none was found near
+  the one of 2026-11-28: neither shows a cause.
+- **How a CPU-only process got there.** `CUDA_VISIBLE_DEVICES=""` hides the card from CUDA's device list, not the driver:
+  `torch.cuda.is_available()`, which Metamon's agent calls while it is built, still opens it (read in the code, not traced).
+- **What changed.** `e0eefa2b8`: a `mem_cap.sh` job that hides every GPU and every `main.anchors` peer run in a CPU lane
+  (`src/utils/cpu_lane.py`), where the kernel refuses `/dev/nvidia*` to it and all it starts. The refusal is proven on stand-in
+  devices; the real nodes are tried by `src/utils/cpu_lane_test.py` once the fault marker is cleared. This removes a needless
+  exposure beside a live run. It is not shown to prevent the next fault.
+- **What it does not cover.** A read played from an older pin runs its own code: start its supervisor through main's
+  `scripts/ops/cpu_lane.sh` (`designs/tools/reads.md` §3).
+
+**Record:** `~/gen3ai_archive/z3b_b1_width_100m_2026-12-19/state/anchor/kakuna/b1c_s5102/logs/b1c_s5102__heldout72_hpfix__579.log`
+(line 39; no result was read for this entry). Entered 2026-12-21 by agent gpu-hide on the orchestrator's delegation.
+View: `TRAINING_RUN_SOP.md` (GPU fault).
+
+Tag: **INCIDENT · GPU fault 2026-12-21, follow-up · Xid 175's pid 3720400 = Z3b's Kakuna peer, unit `b1c_s5102__heldout72_hpfix__579` · started after the last heartbeat: a victim, not a shown cause · CPU lanes closed by `e0eefa2b8`; older pins need `cpu_lane.sh` · no verdict moves**

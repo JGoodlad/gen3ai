@@ -24,6 +24,8 @@ import pytest
 from main import ladder_guard as LG
 from main.anchors import session as AS
 from main.anchors.peers import PeerPlan
+from main.b1 import resume_check
+from main.human_data import audit, hteams
 from main.live import master_series as MS
 from main.reads import runner as RN
 from utils import cpu_lane as C
@@ -260,7 +262,63 @@ def test_a_reads_child_outside_mem_cap_is_started_in_a_lane(tmp_path, monkeypatc
     assert RN.arch_keys([copy], py=str(py)) == {copy: (("zero", "refused"),)}
 
 
+def test_the_offline_tools_children_are_started_in_a_lane(tmp_path, monkeypatch):
+    """The human-data audit's Metamon process, the human-teams pin interpreter, the BOUNDARY-1 resume smoke's launcher."""
+    head = C.argv([])
+
+    def laned(argv: List[str]) -> bool:
+        return list(argv[:len(head)]) == head and len(argv) > len(head)
+
+    monkeypatch.setenv(C.ALSO_DENY_ENV, "zero")
+    code = "try:\n    open('/dev/zero'); print('opened')\nexcept PermissionError:\n    print('refused')"
+    assert hteams._pin_python(tmp_path, code) == "refused\n"
+    seen: List[List[str]] = []
+    (tmp_path / "export.jsonl").write_text("")
+    monkeypatch.setattr(audit.subprocess, "call", lambda argv, **kw: seen.append(argv) or 0)
+    assert audit.kakuna(tmp_path, False, None, None, 0) == 0
+
+    class Stop(Exception):
+        pass
+
+    def popen(argv, **kw):
+        seen.append(argv)
+        raise Stop
+
+    monkeypatch.setattr(resume_check, "guarded_popen", popen)
+    with pytest.raises(Stop):
+        resume_check.run_smoke(str(tmp_path / "smoke"))
+    assert len(seen) == 2 and all(laned(a) for a in seen), seen
+
+
 # ------------------------------------------------------------------------------------------------ /proc from inside
+def test_no_deletion_check_takes_a_process_the_lane_hides_for_a_closed_file(env, tmp_path):
+    """A thin, a worktree removal and the temp sweep each ask "does anyone hold this?" of every process's ``cwd`` / ``fd``.
+    From inside a lane the answer is unknown: each refuses. A REAL process outside the lane stands in the directory."""
+    sweep = str(repo_path("scripts", "ops", "tmp_sweep.py"))
+    held = tmp_path / "held"
+    held.mkdir()
+    old = time.time() - 30 * 3600
+    os.utime(held, (old, old))
+    p = subprocess.Popen(["sleep", "600"], cwd=held, stdin=subprocess.DEVNULL)
+    try:
+        r = _run(C.argv(_py("""
+            import sys
+            from main.ops.archive_grooming import dryrun
+            from utils.history_rewrite import report
+            try:
+                print("thin", dryrun._open_by_other_process(sys.argv[1]))
+            except dryrun.ThinRefused as e:
+                print("thin", "CPU lane" in str(e))
+            print("worktree", ["CPU lane" in x for x in report.worktree_busy(sys.argv[1])])
+        """, str(held))), env)
+        assert r.stdout.splitlines() == ["thin True", "worktree [True]"], r.stdout + r.stderr
+        r = _run(C.argv([sys.executable, sweep, "--root", str(tmp_path), "--apply"]), env)
+        assert r.returncode == 2 and "REFUSING --apply" in r.stdout and held.is_dir(), r.stdout + r.stderr
+    finally:
+        p.kill()
+        p.wait()
+
+
 def test_a_lock_held_outside_the_lane_is_still_seen_from_inside_it(env, tmp_path):
     """The capped job's question about its own ancestor ("does it hold the slot?"): its ``fdinfo`` is withheld, and "no"
     would queue the nested job behind its own parent."""

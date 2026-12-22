@@ -54,7 +54,13 @@ import sys
 import tempfile
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Set, Tuple
+
+_SRC = Path(__file__).resolve().parent.parent.parent / "src"
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+from utils import procfs  # noqa: E402  (stdlib only)
 
 MIN_AGE_HOURS = 6.0
 CACHE_MAX_AGE_HOURS = 48.0
@@ -90,6 +96,7 @@ class LiveRefs:
     names: Dict[str, List[int]] = field(default_factory=dict)   # top-level name -> pids (0 = socket table)
     paths: Set[str] = field(default_factory=set)
     unreadable_pids: int = 0
+    withheld_pids: int = 0          # ours, hidden because this sweep runs in a CPU lane (utils.cpu_lane)
 
     def add(self, root: str, path: str, pid: int) -> None:
         if path.endswith(" (deleted)"):
@@ -147,6 +154,7 @@ def scan_live_refs(root: str, proc: str = _PROC) -> LiveRefs:
                 refs.add(root, m.group(0), pid)
         if not readable:
             refs.unreadable_pids += 1
+        refs.withheld_pids += procfs.withheld(pid, proc)      # its fd dir still lists there, every link in it refused
     try:   # bound unix sockets: a listener's fd shows socket:[inode], only this table has the path
         with open(f"{proc}/net/unix", "r", errors="replace") as fh:
             next(fh, None)
@@ -473,6 +481,10 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         return 0
     try:
         refs = scan_live_refs(root, a.proc)
+        if a.apply and refs.withheld_pids:
+            print(f"tmp_sweep: REFUSING --apply: a CPU lane hides what {refs.withheld_pids} live processes hold; run it outside "
+                  "mem_cap.sh / cpu_lane.sh. NOTHING WAS DELETED")
+            return 2
         plan = build_plan(root, a.uid, default_keep(a.uid) | set(a.keep),
                           default_file_caches() | set(a.cache), default_child_caches(),
                           a.min_age_hours, a.cache_max_age_hours, refs)

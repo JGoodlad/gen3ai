@@ -76,6 +76,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 from main.human_data import rowset as RS
 from main.human_data import snapshots as S
 from main.human_data import textpass as T
+from utils import cpu_lane
 
 ROWSET_ID = "hr_spec_v1.r3"
 SNAPSHOT = "hr_spec_v1"
@@ -615,7 +616,7 @@ def pin_commit(pin_tree: Path) -> str:
 
 
 def _pin_python(pin_tree: Path, code: str, stdin: str = "") -> str:
-    p = subprocess.run([sys.executable, "-c", code], input=stdin, capture_output=True, text=True,
+    p = subprocess.run(cpu_lane.argv([sys.executable, "-c", code]), input=stdin, capture_output=True, text=True,
                        cwd=str(pin_tree), env=_pin_env(pin_tree))
     if p.returncode != 0:
         raise HTeamsError(f"the pin's code failed (exit {p.returncode}): {p.stderr.strip()[-1500:]}")

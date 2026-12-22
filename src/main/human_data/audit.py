@@ -49,6 +49,7 @@ import numpy as np
 
 from main.human_data import rowset as RS
 from main.human_data import textpass as T
+from utils import cpu_lane
 
 SEED = 20261026
 MIN_GAMES = 10
@@ -449,7 +450,7 @@ def kakuna(out: Path, controls: bool, deadline: Optional[float], limit: Optional
         argv += ["--limit", str(limit)]
     if check_cache:
         argv += ["--check-cache", str(check_cache)]
-    return subprocess.call(argv, cwd=cfg["checkout"], env=metamon_env(cfg))
+    return subprocess.call(cpu_lane.argv(argv), cwd=cfg["checkout"], env=metamon_env(cfg))
 
 
 # ------------------------------------------------------------------------------------------------ ours (P*, HOM)

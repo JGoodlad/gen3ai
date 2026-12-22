@@ -70,9 +70,10 @@ def test_render_report_has_every_section_and_counts(tmp_path):
         assert needle in text, needle
 
 
-def test_worktree_busy_sees_a_process_inside_and_a_models_symlink_into_it(tmp_path):
+def test_worktree_busy_sees_a_process_inside_and_a_models_symlink_into_it(tmp_path, monkeypatch):
     import os
     import subprocess
+    monkeypatch.setattr(R.procfs, "withheld", lambda *a: False)      # as from outside a CPU lane (the ship gate runs in one)
     wt = tmp_path / "wt"
     wt.mkdir()
     models = tmp_path / "models"

@@ -53,6 +53,12 @@ def mkstale(root: Path, name: str, hours: float = 10.0, files: int = 2) -> Path:
     return d
 
 
+@pytest.fixture(autouse=True)
+def outside_a_cpu_lane(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The ship gate runs in a CPU lane, where ``--apply`` refuses (``utils/cpu_lane_test.py`` holds that)."""
+    monkeypatch.setattr(S.procfs, "withheld", lambda *a: False)
+
+
 @pytest.fixture
 def procs() -> Iterator[List[subprocess.Popen]]:
     live: List[subprocess.Popen] = []

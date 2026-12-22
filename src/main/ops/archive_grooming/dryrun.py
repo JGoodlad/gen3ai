@@ -76,6 +76,7 @@ from typing import Any, Iterable
 
 from main.ops.archive_grooming import named_refs, per_run, tiers
 from main.prober.groom import groom_run
+from utils import procfs
 from utils.paths import repo_path
 
 _REPO = str(repo_path())
@@ -1459,6 +1460,9 @@ def _open_by_other_process(run_dir: str) -> "list[str]":
                 except OSError:
                     continue
         except OSError:
+            if procfs.withheld(int(pid)):
+                raise ThinRefused(f"this process is in a CPU lane, which hides what pid {pid} and others have open: run "
+                                  "the thin outside mem_cap.sh / cpu_lane.sh") from None
             continue                       # gone, or not ours to read: no evidence either way
         if any((t + os.sep).startswith(root) for t in targets):
             hits.append(pid)

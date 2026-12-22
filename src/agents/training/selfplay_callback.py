@@ -40,6 +40,7 @@ from agents.training.loop_callbacks import BaseCallback
 
 from agents.model.snapshot import record_eval_results
 from agents.training.logger_scope import isolated_dump
+from utils import cpu_lane
 from utils.atomic_io import atomic_save_model
 from utils.run_dir import RunDirGoneError, ensure_subdir, fatal_if_gone
 from agents.training.eval_callback import (
@@ -832,22 +833,29 @@ class SelfPlayCallback(SprtPromotionMixin, SelfPlaySupplyMixin, _ForcedEvalMixin
         """Fire a DETACHED subprocess that round-robins the just-promoted frozen snapshot vs the
         current frozen pool (the Rust eval engine, CPU) and appends the results to snapshot_ladder/games.jsonl, then
         refits. Fully off the training path (its own session); stdout → snapshot_ladder/updater.log.
-        Best-effort — a spawn failure is logged and ignored, never touching training."""
+        Best-effort — a spawn failure, or a box that cannot put it in a CPU lane, is logged and the update skipped,
+        never touching training."""
         if not self._model_dir or self._ladder_games <= 0:
             return
         try:
             ensure_subdir(self._model_dir, "snapshot_ladder")
+            why = cpu_lane.why_not()
+            if why is not None:
+                print(f"🛑 [LADDER] update for promoted snapshot @{step} SKIPPED, training goes on: the updater runs only in "
+                      f"a CPU lane (utils.cpu_lane) and none can be put in force: {why}", flush=True)
+                return
             logf = open(os.path.join(self._model_dir, "snapshot_ladder", "updater.log"), "a")
             subprocess.Popen(
                 # P2 (2026-10-06): the ladder plays on the Rust eval engine (`snapshot_ladder_play`, CPU),
                 # Rust rows like the trainee's; the poke-env play path's `--impl` is gone
-                [sys.executable, "-m", "agents.training.snapshot_ladder", self._model_dir,
-                 "--promote", str(int(step)), "--n-games", str(self._ladder_games)],
+                cpu_lane.argv([sys.executable, "-m", "agents.training.snapshot_ladder", self._model_dir,
+                               "--promote", str(int(step)), "--n-games", str(self._ladder_games)]),
                 stdout=logf, stderr=subprocess.STDOUT, start_new_session=True,
                 # gen3_ladder_off_gpu_v1: the updater plays on the CPU (`snapshot_ladder` loads with
                 # device="cpu"), but its imports still opened a CUDA context: 330 MiB of the TRAINING
                 # card per live updater, and each outlived its promotion by ~15+ min (4 at once,
-                # 1.3 GiB, measured 2026-10-01 at a promotion per rollout). It never sees the GPU.
+                # 1.3 GiB, measured 2026-10-01 at a promotion per rollout). The variable hides the GPU; the CPU
+                # lane (the child's alone: this process keeps the card) keeps it from opening the driver at all.
                 env={**os.environ, "CUDA_VISIBLE_DEVICES": ""})
             print(f"🪜 [LADDER] spawned round-robin update for promoted snapshot @{step}", flush=True)
         except RunDirGoneError:

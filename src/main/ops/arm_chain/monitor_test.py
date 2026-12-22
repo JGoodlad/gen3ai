@@ -131,7 +131,10 @@ def test_the_10_27_incident_a_running_monitor_never_blocks_the_arm_ends_thin(w):
         home = os.path.join(w.root, "refs_home")         # the named-checkpoint scan reads a home of its own, empty
         for rel, _glob in HOME_ROOTS:
             os.makedirs(os.path.join(home, rel), exist_ok=True)
-        dry = subprocess.run([sys.executable, "-m", THIN_PLANNER, "--thin-run", RUN, "--models-dir", w.models,
+        # the planner's own main, told it is outside a CPU lane: the ship gate runs in one, where a real thin refuses
+        planner = ("import runpy, sys; from utils import procfs; procfs.withheld = lambda *a: False; "
+                   "sys.argv[0] = 'dryrun'; runpy.run_module(sys.argv.pop(1), run_name='__main__')")
+        dry = subprocess.run([sys.executable, "-c", planner, THIN_PLANNER, "--thin-run", RUN, "--models-dir", w.models,
                               "--refs-home", home], cwd=w.root, env=env, capture_output=True, text=True, timeout=300)
         assert dry.returncode == 0 and "NOTHING WAS DELETED" in dry.stdout, dry.stdout + dry.stderr
         assert _fds_into(mon.pid, rd) == [], got

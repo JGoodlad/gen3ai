@@ -15,6 +15,7 @@ import os
 import pytest
 
 from main.ops.archive_grooming import named_refs
+from utils import procfs
 
 _REAL_COMMITTED = named_refs.committed_sources
 
@@ -44,3 +45,6 @@ def _walk_or_git(repo_root: str):
 def _named_refs_sandbox(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", refs_home(tmp_path))
     monkeypatch.setattr(named_refs, "committed_sources", _walk_or_git)
+    # the ship gate runs in a CPU lane, where a thin refuses because it cannot see who holds the run dir open
+    # (``utils/cpu_lane_test.py`` holds that refusal): these tests are judged as from outside one
+    monkeypatch.setattr(procfs, "withheld", lambda *a: False)

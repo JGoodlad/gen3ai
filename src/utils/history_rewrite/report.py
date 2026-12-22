@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
 
+from utils import procfs
 from utils.history_rewrite.cite import TOKEN, CiteResult, Rewriter
 from utils.history_rewrite.gitobjs import run_git
 
@@ -171,6 +172,8 @@ def worktree_busy(path: str, models_dir: Optional[str] = None) -> list[str]:
             try:
                 cwd = os.path.realpath(os.readlink(f"/proc/{entry.name}/cwd"))
             except OSError:
+                if procfs.withheld(int(entry.name)):
+                    return ["this process is in a CPU lane, which hides where other processes stand: run it outside"]
                 continue
             if cwd == real or cwd.startswith(real + os.sep):
                 reasons.append(f"pid {entry.name} has its cwd inside")

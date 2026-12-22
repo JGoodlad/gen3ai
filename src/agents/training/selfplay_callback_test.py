@@ -6,6 +6,7 @@ drain), mirroring the bot-eval orchestrator tests in eval_callback_test.py with 
 fake work-stealing worker that handles BOTH the bot roster and pool sentinels.
 """
 
+import time
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -682,10 +683,62 @@ def test_the_detached_ladder_updater_never_sees_the_gpu(tmp_path, monkeypatch):
     def fake_popen(argv, **kw):
         seen.update(kw, argv=argv)
         return MagicMock()
+    monkeypatch.setattr(sc.cpu_lane, "why_not", lambda: None)
     monkeypatch.setattr(sc.subprocess, "Popen", fake_popen)
     me = types.SimpleNamespace(_model_dir=str(tmp_path), _ladder_games=4)
     sc.SelfPlayCallback._spawn_snapshot_ladder_update(me, 1000)
     assert seen["env"]["CUDA_VISIBLE_DEVICES"] == "" and "--promote" in seen["argv"]
+
+
+def _fake_updater(root) -> None:
+    """A stand-in ``agents.training.snapshot_ladder`` that ``-m`` finds first (the cwd leads ``sys.path``)."""
+    d = root / "agents" / "training"
+    d.mkdir(parents=True)
+    (root / "agents" / "__init__.py").write_text("")
+    (d / "__init__.py").write_text("")
+    (d / "snapshot_ladder.py").write_text(
+        "try:\n    open('/dev/zero'); print('OPENED', flush=True)\nexcept PermissionError:\n    print('REFUSED', flush=True)\n")
+
+
+def _lane_state() -> str:
+    """What a lane would change in THIS process: ``no_new_privs``, and whether the stand-in node still opens."""
+    with open("/dev/zero", "rb"), open("/proc/self/status") as f:
+        return next(ln for ln in f if ln.startswith("NoNewPrivs"))
+
+
+def test_the_ladder_updater_runs_in_a_CPU_lane_and_the_trainer_does_not(tmp_path, monkeypatch):
+    """The updater runs beside EVERY self-play run. ``/dev/zero`` stands in for the driver's nodes (``utils.cpu_lane``): the
+    real child is refused it, and the process that spawned it (the trainer, which holds the card) still opens it."""
+    import types
+    from agents.training import selfplay_callback as sc
+    from utils.contention import scale_timeout
+    _fake_updater(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv(sc.cpu_lane.ALSO_DENY_ENV, "zero")
+    before = _lane_state()
+    sc.SelfPlayCallback._spawn_snapshot_ladder_update(types.SimpleNamespace(_model_dir=str(tmp_path), _ladder_games=4), 1000)
+    log = tmp_path / "snapshot_ladder" / "updater.log"
+    end = time.monotonic() + scale_timeout(30)
+    while not log.read_text() and time.monotonic() < end:
+        time.sleep(0.02)
+    assert log.read_text() == "REFUSED\n"
+    assert _lane_state() == before
+
+
+@pytest.mark.parametrize("broken", ["refused", "missing"])
+def test_a_box_without_a_CPU_lane_skips_the_updater_loudly_and_training_goes_on(tmp_path, monkeypatch, capsys, broken):
+    import types
+    from agents.training import selfplay_callback as sc
+    monkeypatch.setattr(sc.cpu_lane, "argv", lambda cmd: ["sh", "-c", "echo no landlock here >&2; exit 84"]
+                        if broken == "refused" else ["/no/such/python"])
+    real, started = sc.subprocess.Popen, []
+    monkeypatch.setattr(sc.subprocess, "Popen", lambda argv, **kw: started.append(kw) or real(argv, **kw))
+    sc.SelfPlayCallback._spawn_snapshot_ladder_update(types.SimpleNamespace(_model_dir=str(tmp_path), _ladder_games=4), 1000)
+    out = capsys.readouterr().out
+    assert out.count("\n") == 1 and "@1000 SKIPPED, training goes on" in out
+    assert ("no landlock here" if broken == "refused" else "/no/such/python") in out
+    assert not any(kw.get("start_new_session") for kw in started), "the updater was started outside a lane"
+    assert not (tmp_path / "snapshot_ladder" / "updater.log").exists()
 
 
 def test_the_detached_ladder_updater_passes_no_poke_env_play_knob(tmp_path, monkeypatch):
@@ -695,6 +748,8 @@ def test_the_detached_ladder_updater_passes_no_poke_env_play_knob(tmp_path, monk
     import types
     from agents.training import selfplay_callback as sc
     seen = {}
+    monkeypatch.setattr(sc.cpu_lane, "why_not", lambda: None)
+    monkeypatch.setattr(sc.cpu_lane, "argv", list)
     monkeypatch.setattr(sc.subprocess, "Popen", lambda argv, **kw: seen.update(argv=argv) or MagicMock())
     sc.SelfPlayCallback._spawn_snapshot_ladder_update(
         types.SimpleNamespace(_model_dir=str(tmp_path), _ladder_games=4), 1000)

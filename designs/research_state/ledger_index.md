@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-36,853-line file. **The ledger itself is append-only and is never edited by this**;
+36,876-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1091 headings · 1036 dated · 2026-08-01 → 2026-12-21 · ledger 36,853 lines.**
+**1092 headings · 1037 dated · 2026-08-01 → 2026-12-21 · ledger 36,876 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1111,3 +1111,4 @@ rename.
   - `L36635` · `2026-12-21` · REGISTRATION · **H1 OPP-T, the nominated finals + 20M with the self-play pool opponents sampling at temperature 0.5 (X23's opponent half, never run), gated by G1's fixed-reference cross before its Kakuna read (full tier; blind: before any training step and any game)**
   - `L36687` · `2026-12-21` · VERDICT · **Z3 reads both factors `LEVEL-POINT-DOWN`, so G4 forks nothing (`G4-NO-FORK`, Amendment 1): against Kakuna, from-scratch team breadth at 50M on F reads `breadth_F` −1.13 pp, 90 % interval [−4.02, +1.76], and width 256 at 100M on U reads `width_U` −0.52 pp [−3.90, +2.87], both SPANS-ZERO with the point not above zero (both `NOT-ELIGIBLE`); REPORTED, never deciding: Br − C +1.67 pp [−1.85, +5.18], WB − W −3.93 pp [−10.46, +2.61], the interaction −5.59 pp [−11.37, +0.18], width on F at 50M −2.34 pp [−5.23, +0.54]; width at 100M by panel F −0.09, H −2.06, P72 +0.58 pp, all SPANS-ZERO; no BOUNDARY-1 verdict moves; "not separated, the point not above zero", never "the factor is behind"**
   - `L36792` · `2026-12-21` · INCIDENT · **The GPU faulted at 17:12:54 PST on 2026-12-21 and stopped H1 OPP-T's third fork `rb_h1_oppt_s7383` 268,262 steps short of its target: the GSP heartbeat timed out, then Xid 175 and Xid 154 (GPU Reset Required); the launcher killed the child with no save off the dead card and exited 10; the last clean checkpoint is 479,000,119 steps (17:00:14); `nvidia-smi -r` refused because the card is the primary GPU, so the card waits for a reboot, the owner's; no game of H1 has been played**
+  - `L36854` · `2026-12-21` · INCIDENT · **Follow-up to the GPU fault of 2026-12-21: the process Xid 175 named, pid 3720400, was a CPU-only Kakuna peer of Z3b (unit `b1c_s5102__heldout72_hpfix__579`), started after the firmware's last heartbeat, so it is a victim and nothing shows that it caused the fault; CPU lanes can no longer open the driver (`e0eefa2b8`)**
