@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
-from utils import core_split
+from utils import core_split, procfs
 from utils.rust_env import columns
 from utils.rust_env import stamp as S
 
@@ -179,7 +179,10 @@ def find_live_users(main: Path, proc: str = "/proc", self_pids: Sequence[int] = 
                             seen.add(path)
                             hits.append(f"maps {path}")
         except PermissionError:
-            unreadable += 1
+            if procfs.withheld(pid, proc):      # ours, kept from us because WE are in a CPU lane: never "not a user"
+                hits.append("is out of this CPU lane's sight (run the rebuild outside mem_cap.sh / cpu_lane.sh)")
+            else:
+                unreadable += 1
         except OSError:
             pass                                                      # gone mid-scan
         for h in hits:

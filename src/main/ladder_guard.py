@@ -44,6 +44,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+from utils import procfs
+
 #: One battle at a time. A constant of the policy, not a flag: there is no option to raise it.
 LADDER_CONCURRENCY = 1
 #: The drift-gate record is good for this long (the public server's master moves; so does a Showdown deploy).
@@ -127,7 +129,8 @@ def _ancestor_markers() -> List[Tuple[int, str]]:
 
     ``/proc/<pid>/environ`` is the environment the process was started with — exactly what a child inherits — so the
     harness's shell still shows ``CLAUDECODE`` even when the final ``python`` was started as ``env -u CLAUDECODE …``.
-    Linux-only and best effort: an unreadable ancestor (or no ``/proc``) is skipped, never an error."""
+    Linux-only and best effort: an unreadable ancestor (or no ``/proc``) is skipped, never an error - except one of this
+    user's that is WITHHELD (this process is in a CPU lane, ``procfs.withheld``): what it would say is unknown, so it counts."""
     out: List[Tuple[int, str]] = []
     pid = os.getppid()
     for _ in range(_MAX_ANCESTORS):
@@ -139,7 +142,8 @@ def _ancestor_markers() -> List[Tuple[int, str]]:
             out.extend((pid, k) for k in AGENT_ENV_MARKERS
                        if any(e.startswith(k + "=") and e != k + "=" for e in entries))
         except OSError:
-            pass
+            if procfs.withheld(pid):
+                out.append((pid, "(environment withheld: a CPU lane)"))
         try:
             stat = Path(f"/proc/{pid}/stat").read_text()
             pid = int(stat.rsplit(")", 1)[1].split()[1])  # field 4 = ppid, after the "(comm)" field

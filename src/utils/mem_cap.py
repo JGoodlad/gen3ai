@@ -106,6 +106,12 @@ unslotted. The exit status is the command's (143 for SIGTERM, 137 once the grace
 NOT cover: a command that exits NORMALLY leaving a detached background process behind (nothing was asked to
 stop; that process stays in the scope, listed by ``--status``).
 
+THE CPU LANE (2026-12-21, ``utils.cpu_lane``): a job started with every GPU hidden (``CUDA_VISIBLE_DEVICES`` empty or ``-1``)
+is CPU-only, and its command is started so that neither it nor any descendant can OPEN the NVIDIA driver (the variable alone
+does not stop ``cuInit`` or ``nvidia-smi``). A GPU job is never put in one: the variable unset or naming a device, a job
+under ``gpu_lock`` (``gpu_lock.gpu_job``), or one whose command line names ``gpu_lock.sh``. A lane that cannot be put in force
+is ``cpu_lane.EXIT_NO_LANE`` (84) and the command did not run.
+
 EXIT STATUS: the command's own (128+N if signal N killed it); ``EXIT_OOM`` (86) when the job was
 OOM-killed at its cap or the slice's; ``EXIT_NOCAP`` (85) when the cap could not be put in force (no
 user manager, no memory controller, systemd-run refused); 2 = usage. The ``[mem_cap]`` lines on
@@ -128,6 +134,8 @@ import tempfile
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
+from utils import cpu_lane
+from utils import gpu_lock as GL
 from utils import heavy_admission as HA
 from utils import heavy_slots as HS
 
@@ -433,6 +441,12 @@ class CapResult:
     timed_out: bool = False   # --max-run-s: still running S s after the command started, stopped (rc = EXIT_RUN_TIMEOUT)
 
 
+def is_cpu_job(cmd: Sequence[str]) -> bool:
+    """Is this a CPU-only job, which runs in a CPU lane (module docs, THE CPU LANE)?"""
+    return (cpu_lane.cuda_hidden() and GL.gpu_job() is None
+            and not any(os.path.basename(a) == "gpu_lock.sh" for a in cmd))
+
+
 def capped_argv(cmd: Sequence[str], cap_bytes: int, *, unit: str, slice_: str, slice_bytes: int,
                 report: str, adj: int = OOM_SCORE_ADJ, grace: float = DEFAULT_TERM_GRACE_S,
                 slot_fd: Optional[int] = None, deadline_s: Optional[float] = None,
@@ -464,6 +478,7 @@ def run_capped(cmd: Sequence[str], gb: float, *, name: Optional[str] = None,
     way and reported as ``CapResult(rc=EXIT_RUN_TIMEOUT, timed_out=True)``. With both, the earlier deadline binds."""
     deadline_s, kind = effective_deadline(deadline_s, max_run_s)
     cap = gb_to_bytes(gb)
+    lane = is_cpu_job(cmd)
     grace = parse_grace(term_grace) if term_grace is not None else term_grace_s()
     sl = slice_ or slice_name()
     sl_bytes = gb_to_bytes(slice_gb() if slice_gb_ is None else slice_gb_)
@@ -478,7 +493,7 @@ def run_capped(cmd: Sequence[str], gb: float, *, name: Optional[str] = None,
     if cap > sl_bytes:
         log(f"[mem_cap] WARNING: job cap {fmt_gb(cap)} exceeds the slice cap {fmt_gb(sl_bytes)} — the slice binds")
     log(f"[mem_cap] cap {fmt_gb(cap)} (swap 0) · unit {unit} · slice {sl} (aggregate cap {fmt_gb(sl_bytes)}) "
-        f"· oom_score_adj +{OOM_SCORE_ADJ}")
+        f"· oom_score_adj +{OOM_SCORE_ADJ}" + (" · CPU lane (the NVIDIA driver cannot be opened)" if lane else ""))
     fd, report = tempfile.mkstemp(prefix="gen3ai_mem_cap_", suffix=".txt", dir=_env().get("XDG_RUNTIME_DIR"))
     os.close(fd)
     holder: List[subprocess.Popen] = []
@@ -494,7 +509,7 @@ def run_capped(cmd: Sequence[str], gb: float, *, name: Optional[str] = None,
     # wrapper outright, leaving a scope nobody reports on or stops
     fwd = {s: signal.signal(s, _forward) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
     try:
-        child = subprocess.Popen(capped_argv(cmd, cap, unit=unit, slice_=sl, slice_bytes=sl_bytes, report=report,
+        child = subprocess.Popen(capped_argv(cpu_lane.argv(cmd) if lane else cmd, cap, unit=unit, slice_=sl, slice_bytes=sl_bytes, report=report,
                                              grace=grace, slot_fd=slot_fd, deadline_s=deadline_s, deadline_kind=kind),
                                  env=_env(),
                                  pass_fds=() if slot_fd is None else (slot_fd,))

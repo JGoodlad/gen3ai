@@ -305,3 +305,19 @@ def test_no_mode_refuses_and_dry_run_runs_nothing(main_dir: Path, empty_proc: st
     assert R.main(cli(main_dir, "--dry-run"), proc=empty_proc, run=run) == R.EXIT_OK and run.builds == 0
     out = capsys.readouterr().out
     assert out.count(f"nice -n 19 taskset -c {core_split.agent_cpus()} mem_cap.sh 8") == 4 and "CARGO_TARGET_DIR unset" in out
+
+
+def test_a_process_a_CPU_lane_hides_is_a_live_user_never_somebody_elses(main_dir: Path, tmp_path: Path) -> None:
+    """Run inside a CPU lane, the check cannot read the maps of a trainer outside it: "unknown", so it refuses."""
+    proc = tmp_path / "proc"
+    proc.mkdir()
+    make_proc(proc, 31, comm="python3")
+    make_proc(proc, 7, comm="python3")
+    (proc / "self").symlink_to(proc / "7")
+    for pid in (31, 7):
+        (proc / str(pid) / "status").write_text("CapPrm:\t0000000000000000\n")
+    for name in ("environ", "maps"):
+        (proc / "31" / name).write_text("")
+        (proc / "31" / name).chmod(0)
+    lines, unreadable = R.find_live_users(main_dir, str(proc))
+    assert unreadable == 0 and len(lines) == 1 and lines[0].startswith("31 python3") and "CPU lane" in lines[0]

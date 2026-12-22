@@ -56,7 +56,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
-from utils import procfs
+from utils import cpu_lane, procfs
 
 #: This box: 8 physical cores, CPU n and n + PHYSICAL_CORES are SMT siblings.
 PHYSICAL_CORES = 8
@@ -363,17 +363,13 @@ def blocking_trainers(cur: "Split", new: "Split", proc: str = "/proc",
     return {pid: kind for pid, kind in live_trainers(proc).items() if not is_agent_work(affinity(pid), cur, new)}
 
 
-#: ``CUDA_VISIBLE_DEVICES`` values that hide every GPU from a process.
-_CUDA_HIDDEN = ("", "-1")
-
-
 def cuda_hidden(pid: int, proc: str = "/proc") -> bool:
     """Was ``pid`` STARTED with every GPU hidden (root ``CLAUDE.md`` rule 5: an agent without a lease)? Read from the
     environment it was started with; unset or unreadable is not hidden."""
     for kv in procfs.read_text(pid, "environ", proc).split("\0"):
         name, eq, value = kv.partition("=")
         if eq and name == "CUDA_VISIBLE_DEVICES":
-            return value in _CUDA_HIDDEN
+            return value in cpu_lane.CUDA_HIDDEN
     return False
 
 

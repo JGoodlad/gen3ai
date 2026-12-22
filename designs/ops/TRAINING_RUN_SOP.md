@@ -537,7 +537,10 @@ run must be LAUNCHED with `--gpu-window` to take one.
 `Xid 175` and `Xid 154 … to 0x1 (GPU Reset Required)`. **CUDA does not raise**: reads return stale data, so the first
 visible sign is a downstream guard, e.g. a Rust env `CallerError` ("p2 action 4 is not legal here"). Then the child
 writes a (forensic) exception save off the dead card, very slowly (28 min at ≈ 1.1 MB/min), and a thread hangs in the driver's
-teardown, so its parent cannot reap it. An Xid 43 on its own is one application's channel: advisory, not this.
+teardown, so its parent cannot reap it. The pid an Xid 175 names is the first caller to wait on dead firmware, not
+the cause: on 12-21 it was a CPU-only Kakuna peer, started after the last heartbeat (`torch.cuda.is_available()` opens the
+driver even with every GPU hidden). CPU lanes can no longer open it (`src/utils/cpu_lane.py`), so a pid named from now on is a GPU process, a process
+outside every lane, or a read played from a pin older than the lane (`designs/tools/reads.md` §3). An Xid 43 on its own is one application's channel: advisory, not this.
 
 **The probe.** `python -m utils.gpu_health` (`--json` for the report) reads `nvidia-smi -q` and this boot's kernel log;
 it is read-only, bounded, and opens no CUDA context. Exit 0 OK, 3 FAULT, 4 UNKNOWN. The reset-class Xids and the

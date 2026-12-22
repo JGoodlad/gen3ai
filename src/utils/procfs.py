@@ -328,6 +328,29 @@ def holders(key: str, locks: Optional[Iterable[LockEntry]] = None) -> List[int]:
     return sorted({e.pid for e in locks if e.file == key and not e.blocked and e.pid > 0})
 
 
+def withheld(pid: int, proc: str = _PROC) -> bool:
+    """Is ``pid`` a LIVE process of this user whose ptrace-gated files (``environ``, ``fdinfo``, ``maps``, ``cwd``) the kernel
+    keeps from THIS process? That is a reader inside a CPU lane (:mod:`utils.cpu_lane`) asking about a process outside it:
+    an unreadable file there says nothing about the process, so no caller may take it for "no". Not withheld, because
+    unreadable from anywhere: another user's process, a non-dumpable one (its files are root's), and one with a
+    capability we lack (``systemd --user``)."""
+    path = f"{proc}/{pid}/environ"
+
+    def caps(p: object) -> int:
+        with open(f"{proc}/{p}/status") as f:
+            return int(next(ln for ln in f if ln.startswith("CapPrm:")).split()[1], 16)
+
+    try:
+        if os.stat(path).st_uid != os.geteuid() or caps(pid) & ~caps("self"):
+            return False
+        with open(path, "rb"):
+            return False
+    except PermissionError:
+        return True
+    except (OSError, StopIteration):
+        return False
+
+
 def _fdinfo_locks(pid: int, proc: str = _PROC) -> Optional[List[LockEntry]]:
     """The locks HELD through ``pid``'s open descriptors: its ``fdinfo`` ``lock:`` lines, each file one whole read
     under the file's lock (so none is skipped the way a listing skips). An entry's ``pid`` is the lock's TAKER, which
@@ -356,11 +379,22 @@ def _fdinfo_locks(pid: int, proc: str = _PROC) -> Optional[List[LockEntry]]:
     return out
 
 
+_LISTING_TRIES = 20
+
+
 def holds_lock(pid: int, key: str, proc: str = _PROC) -> bool:
     """Does ``pid`` HOLD a lock on the file ``key`` now? Read from the process's own ``fdinfo`` (a ``lock:`` line per
     lock taken through that descriptor, each file one whole read under the file's lock), never from the ``/proc/locks``
-    listing, which can skip a live entry (:func:`read_locks`). False for a process that is gone or unreadable."""
-    return any(e.file == key and e.pid == pid for e in _fdinfo_locks(pid, proc) or ())
+    listing, which can skip a live entry (:func:`read_locks`). False for a process that is gone or another user's.
+
+    A pid :func:`withheld` from this process (we are in a CPU lane, it is not: a capped job asking whether its own
+    ancestor holds the slot) has no ``fdinfo`` to read, so the listing answers: an entry LISTED did exist, and a held
+    lock is missed only when another is released in the middle of that very read, so :data:`_LISTING_TRIES` readings that
+    all miss it are taken as "not held"."""
+    own = _fdinfo_locks(pid, proc)
+    if own is None and withheld(pid, proc):
+        return any(pid in holders(key, read_locks(f"{proc}/locks")) for _ in range(_LISTING_TRIES))
+    return any(e.file == key and e.pid == pid for e in own or ())
 
 
 def scan_locks(proc: str = _PROC) -> List[LockEntry]:

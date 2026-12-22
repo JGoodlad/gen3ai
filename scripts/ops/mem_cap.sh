@@ -52,7 +52,9 @@ stop signal reaching the wrapper stops the job: SIGINT/SIGTERM/SIGHUP are forwar
 $GEN3AI_MEM_CAP_TERM_GRACE_S) after the first one everything left in the scope is SIGKILLed, a setsid-ed
 worker too. The wrapper dying by SIGKILL (timeout -k, kill -9) stops the job the same way. Exit 143 on
 SIGTERM, 137 once the grace killed it. Composes with gpu_lock.sh either way.
-Exit status: the command's own (128+N if signal N killed it); 86 = OOM-killed at its cap or the
+CPU LANE (utils/cpu_lane.py): a job started with CUDA_VISIBLE_DEVICES empty or -1 cannot open the NVIDIA driver, nor can anything
+it starts (the kernel refuses /dev/nvidia* and /dev/dri); a job under gpu_lock.sh, or with the variable unset, is left alone.
+Exit status: 84 = that lane could not be put in force (the command did NOT run); else the command's own (128+N if signal N killed it); 86 = OOM-killed at its cap or the
 slice's; 85 = the cap could not be put in force (the command did NOT run); 87 = --no-wait and every
 heavy slot is held (the command did NOT run); 88 = a declared-short job overran its hard timeout and
 was killed; 89 = --max-run-s stopped it; 2 = usage.

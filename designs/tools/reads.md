@@ -111,6 +111,16 @@ without changing what plays:
 
 ## 3. Lanes, state, resume (`main.reads.runner`, `main.reads.layout`)
 
+**No unit and no peer can open the NVIDIA driver.** `CUDA_VISIBLE_DEVICES=""` never ensured that: Metamon's agent asks
+`torch.cuda.is_available()` while it is built, and that opens the driver whatever the variable says. Every unit of both
+lanes runs under `mem_cap.sh`, which starts a job that hides every GPU in a CPU LANE (`utils.cpu_lane`: the kernel refuses
+`/dev/nvidia*` to it and all it starts), `main.anchors` starts every peer in one, and the supervisor's two short
+children go through `cpu_lane.argv`. A lane that cannot be put in force plays nothing (exit 84). A pin runs its OWN code, so a
+read pinned before the lane is covered only when its supervisor is STARTED in one, by today's script from the main
+checkout: `setsid nohup <main>/scripts/ops/cpu_lane.sh python -m main.reads run …` (every unit inherits it). One thing
+differs then: the pin's units cannot see a GPU LEASE, only a live training run, so with a lease and no run they take
+no heavy slot.
+
 **The anchor lane** plays `main.x35.kakuna` units, through its own functions (`plan_units`, `run_unit`, `is_done`,
 `MAX_ATTEMPTS`). A group's `opponent` rides every unit (`--opponent`). Kakuna and SmallRL play the cell's committed
 config, their pins filled from the registry (ff54265e). An agent the committed config does not name (PastaMittens,

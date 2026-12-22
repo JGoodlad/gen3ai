@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from main.live.gate_peer import BOTS
+from utils import cpu_lane
 
 DEFAULT_SHOWDOWN = Path.home() / ".cache" / "gen3ai" / "p4" / "showdown-master"
 
@@ -120,7 +121,7 @@ def start_metamon(agent: str, port: int, our_name: str, peer_name: str, n: int, 
                                  username=peer_name, opponent_username=our_name, role="acceptor", n_games=n,
                                  team_seed=seed, out_dir=out)
     fh = open(plan.log_path, "w")
-    proc = subprocess.Popen(plan.argv, cwd=str(plan.cwd), env=plan.env, stdout=fh, stderr=subprocess.STDOUT)
+    proc = subprocess.Popen(cpu_lane.argv(plan.argv), cwd=str(plan.cwd), env=plan.env, stdout=fh, stderr=subprocess.STDOUT)
     deadline = time.time() + 900
     while time.time() < deadline:
         if proc.poll() is not None:

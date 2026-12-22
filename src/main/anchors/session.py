@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 from main.anchors.peers import TEAM_FILE_GLOBS, PeerPlan
+from utils import cpu_lane
 
 
 class SeriesFailure(RuntimeError):
@@ -501,10 +502,11 @@ def peer_fault_failure(label: str, scan: PeerFaultScan, done: int, expected: int
 
 
 def start_peer(plan: PeerPlan, nice: int = 10) -> subprocess.Popen:
-    """Start the peer, recording its PID. ``nice`` because a training arm owns this box."""
+    """Start the peer, recording its PID. ``nice`` because a training arm owns this box; in a CPU lane
+    (``utils.cpu_lane``) because every peer is CPU-only and Metamon's asks CUDA for a device while it is built."""
     plan.log_path.parent.mkdir(parents=True, exist_ok=True)
     handle = open(plan.log_path, "w", buffering=1)
-    argv = (["nice", "-n", str(nice)] if nice else []) + plan.argv
+    argv = (["nice", "-n", str(nice)] if nice else []) + cpu_lane.argv(plan.argv)
     proc = subprocess.Popen(argv, cwd=str(plan.cwd), env=plan.env,
                             stdout=handle, stderr=subprocess.STDOUT, start_new_session=True)
     print(f"[anchors] peer {plan.label} pid={proc.pid} -> {plan.log_path}", flush=True)

@@ -46,6 +46,7 @@ from typing import List, Tuple
 
 import pytest
 
+from utils import cpu_lane
 from utils import heavy_slots as HS
 from utils import mem_cap as M
 from utils import procfs
@@ -261,6 +262,42 @@ def test_it_composes_with_the_gpu_lock_in_both_orders(env, tmp_path, order):
     r = subprocess.run(cmd, env=e, capture_output=True, text=True, timeout=scale_timeout(60))
     assert r.returncode == 0, (r.returncode, r.stderr)
     assert r.stdout.strip() == "ok" and "[mem_cap] done:" in r.stderr
+
+
+@pytest.mark.parametrize("cuda,lane", [("", True), ("-1", True), (None, False), ("0", False)])
+def test_a_job_with_every_gpu_hidden_runs_in_a_CPU_lane_and_any_other_does_not(env, cuda, lane):
+    """The one owner of the CPU lanes (``utils.cpu_lane``): ``/dev/zero`` stands in for the driver's nodes. The exit status is
+    the command's own either way."""
+    e = {k: v for k, v in env.items() if k != "CUDA_VISIBLE_DEVICES"}
+    e.update({cpu_lane.ALSO_DENY_ENV: "zero"}, **({} if cuda is None else {"CUDA_VISIBLE_DEVICES": cuda}))
+    r = _run(["0.3", sys.executable, "-c", "import sys\ntry:\n    open('/dev/zero')\nexcept PermissionError:\n    sys.exit(41)\n"
+              "sys.exit(42)"], e)
+    assert r.returncode == (41 if lane else 42), r.stderr
+    assert ("CPU lane" in r.stderr) is lane
+
+
+@pytest.mark.parametrize("order", ["gpu_lock_outside", "gpu_lock_inside"])
+def test_a_job_under_the_gpu_lock_is_never_put_in_a_CPU_lane(env, tmp_path, order):
+    """Even with the variable hidden in the caller's shell: the lane outlives any ``env -u``, so it would take the card away."""
+    e = {**env, "GEN3AI_GPU_LOCK": str(tmp_path / "gpu.lock"), "CUDA_VISIBLE_DEVICES": "", cpu_lane.ALSO_DENY_ENV: "zero"}
+    inner = [sys.executable, "-c", "open('/dev/zero'); print('ok')"]
+    cmd = [_GPU_SH, _SH, "0.5", *inner] if order == "gpu_lock_outside" else [_SH, "0.5", _GPU_SH, *inner]
+    r = subprocess.run(cmd, env=e, capture_output=True, text=True, timeout=scale_timeout(60))
+    assert r.returncode == 0 and r.stdout.strip() == "ok", r.stderr
+
+
+def test_a_CPU_lane_job_is_stopped_whole_by_a_SIGTERM_to_the_wrapper(env, tmp_path):
+    cmd, pidfile = _tree_cmd(tmp_path, "root")
+    p = subprocess.Popen([_SH, "--term-grace", "1", "0.5", *cmd], env={**env, "CUDA_VISIBLE_DEVICES": ""},
+                         stderr=subprocess.PIPE, text=True)
+    try:
+        pids = _tree_pids(pidfile, 3)
+        p.terminate()
+        err = p.communicate(timeout=scale_timeout(60))[1]
+        assert "CPU lane" in err and p.returncode == 137, (p.returncode, err)
+        assert _all_gone(pids.values(), within=10) == []
+    finally:
+        _kill_tree(pidfile)
 
 
 @pytest.mark.parametrize("args", [[], ["abc", "true"], ["0", "true"], ["1"]])

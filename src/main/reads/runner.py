@@ -42,6 +42,7 @@ from main.reads import models as M
 from main.reads import supervisors as SV
 from main.reads.spec import ReadSpec, load as load_spec
 from utils import core_split
+from utils import cpu_lane
 from utils import git_sha
 from utils.filelock import try_exclusive
 
@@ -62,7 +63,8 @@ class RunError(RuntimeError):
 
 
 def child_env() -> Dict[str, str]:
-    """A child's env: THIS checkout's ``src`` (a worktree's ``python`` would import main's), CPU only."""
+    """A child's env: THIS checkout's ``src`` (a worktree's ``python`` would import main's), CPU only. The empty variable is
+    what makes ``mem_cap.sh`` start a unit in a CPU lane; a child started without it goes through ``cpu_lane.argv``."""
     from utils.paths import src_path
 
     return dict(os.environ, PYTHONPATH=str(src_path()), CUDA_VISIBLE_DEVICES="")
@@ -246,9 +248,9 @@ def _s_prepare(spec: ReadSpec, state: Path, g: str) -> Dict[str, Any]:
         d.mkdir(parents=True, exist_ok=True)
         _atomic(stf, st)
     if not st.get("family_registered"):
-        r = subprocess.run([sys.executable, "-m", "main.eval_ledger", "family-register", "--root",
-                            str(LY.s_ledger(state, g)), "--id", x.family, "--decision-kind", "ab_verdict", "--rule",
-                            FAMILY_RULE, "--protocol", "gen3_eval_protocol_v1_h2h"], check=False,
+        r = subprocess.run(cpu_lane.argv([sys.executable, "-m", "main.eval_ledger", "family-register", "--root",
+                                          str(LY.s_ledger(state, g)), "--id", x.family, "--decision-kind", "ab_verdict",
+                                          "--rule", FAMILY_RULE, "--protocol", "gen3_eval_protocol_v1_h2h"]), check=False,
                            env=child_env(), capture_output=True, text=True)
         if r.returncode != 0:
             raise RunError(f"family-register {x.family} refused (exit {r.returncode}): {r.stderr.strip()[-800:]}")
@@ -306,8 +308,8 @@ def arch_keys(copies: Sequence[str], *, py: str = sys.executable) -> Dict[str, T
         missing = [f for f in cfgs if not Path(f).is_file()]
         if missing:
             raise RunError(f"no model_config.json beside {missing}: the architecture of the copy is unknown")
-        r = subprocess.run([py, "-c", "import sys; from main.reads.runner import _arch_keys_child; "
-                            "_arch_keys_child(sys.argv[1:])", *cfgs], check=False, env=child_env(),
+        r = subprocess.run(cpu_lane.argv([py, "-c", "import sys; from main.reads.runner import _arch_keys_child; "
+                                          "_arch_keys_child(sys.argv[1:])", *cfgs]), check=False, env=child_env(),
                            capture_output=True, text=True)
         if r.returncode != 0:
             raise RunError(f"the architecture keys could not be read (exit {r.returncode}): {r.stderr.strip()[-800:]}")
