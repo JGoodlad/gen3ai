@@ -1044,8 +1044,11 @@ def test_h1s_plan_is_42_cells_rows_outer_under_h1s_names_and_its_rehearsal_never
         assert rule == SP.family_rule(leg, H1) and "h1_rule.py" in rule and "g3_rule.py" not in rule
         argv = C.play_argv("PY", p.work, s, "cuda", p.ledger)
         assert argv[argv.index("--label") + 1] == "h1_opp_t" and ("--panel" in argv) == (leg != "pool")
-        theirs = X73.play_argv("PY", p.work, s, "cuda", p.ledger)        # the same argv shape as G1's, G3's and X73's
-        argv[argv.index("--label") + 1] = X73.LABEL
+        # the same argv shape as G1's, G3's and X73's, on H1's own schedule seed (its Amendment 2: G3 played these
+        # control files against these references on seed 0, and seed 0 here would replay those games)
+        assert argv[argv.index("--seed") + 1] == "1" and s["schedule_seed"] == 1
+        theirs = X73.play_argv("PY", p.work, s, "cuda", p.ledger)
+        argv[argv.index("--label") + 1], argv[argv.index("--seed") + 1] = X73.LABEL, "0"
         assert argv == theirs + ([] if leg == "pool" else ["--panel", leg])
         # the same plan under G3's name is not a registered leg of G3 (its manifest is not this one)
         assert C.plan_problem(dict(s, registration="g3_sixes")) is not None
@@ -1057,7 +1060,7 @@ def test_h1s_plan_is_42_cells_rows_outer_under_h1s_names_and_its_rehearsal_never
             "h1_opp_t", 2, "h1oppt_rehearsal_h2h", f"h1oppt_rehearsal_{leg}", True)
         assert C.family_rule(s) == SP.REHEARSAL_RULE and C.plan_problem(s) is None
         argv = C.play_argv("PY", p.work, s, "cpu", p.ledger)
-        assert argv[argv.index("--label") + 1] == "h1oppt_rehearsal"
+        assert argv[argv.index("--label") + 1] == "h1oppt_rehearsal" and argv[argv.index("--seed") + 1] == "1"
 
 
 def test_the_h1_manifest_before_arm_refuses_every_plan_the_rehearsals_too(h1_world, capsys):  # noqa: F811
@@ -1080,7 +1083,9 @@ def test_h1s_read_is_6_by_7_under_the_schema_its_frozen_rule_names(h1_world):  #
     play(p.ledger, p.shas)
     rec = C.read(p.work, p.ledger)
     rep = json.loads((p.work / "report.json").read_text())
-    assert set(rep) == REPORT_KEYS | MATRIX_KEYS and rep["schema"] == "h1_opp_t_leg_v1"
+    assert set(rep) == REPORT_KEYS | MATRIX_KEYS | {"schedule_seed"} and rep["schema"] == "h1_opp_t_leg_v1"
+    assert rep["schedule_seed"] == 1 and {r["seed"]["schedule_seed"] for r in C.request_rows(
+        p.ledger, p.shas["family"], p.shas["request"])} == {1}
     assert (rep["read"], rep["rehearsal"], rep["decides"], rep["inconclusive"], rep["games"], rep["pairs"]) == (
         True, False, "nothing", [], 42_000, 500)
     assert [len(line) for line in rep["pair_counts"]] == [7] * 6 and all(

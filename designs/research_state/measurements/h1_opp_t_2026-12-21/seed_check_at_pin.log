@@ -1,0 +1,8 @@
+# 2026-12-22 05:57:41 PST: seed_check_at_pin.py, src of 15136b61634b667bb9da5ccc6647ff9265238829 at /home/goodlad/dev/gen3ai-reads/x72_kakuna_15136b61 (tree clean: yes), CPU lane, no game
+1 OK   cycle_seed(schedule seed, key, batch 0) at seeds 0, 1, 2 gives three different bases: [2067556680964356555, 2308762546713927435, 420832721004293292]
+2 OK   the seed block names the schedule seed (field 5: 0 / 1) and the batch's base: two seeds, two blocks
+3 OK   the claim's unit is (request, batch, player, opponent, regime) = 5 fields and names no seed
+4 OK   a request opened on schedule seed 0 (spec {'producer': 'h2h', 'batch_pairs': 500, 'schedule_seed': 0}) refuses a re-open on seed 1 (RequestSpecError)
+5 OK   `main.eval_ledger family-register` with another rule text for a registered family exits 1
+SEED CHECK PASS at the play pin's code
+exit 0

@@ -36925,3 +36925,41 @@ View: `STATUS.md` (§2, §4), `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKL
 Tag: **AVG · VERDICT · `NOT-SEPARATED`, D = +0.52 in-house pp [−0.28, +1.33] (90 %; pairs +0.54 / +1.36 / −0.33; `SAMPLE-WIDER`) on G1's cross on U, 126,000 games, CPU · `COOL-LICENSED` on the point alone, a weak licence · no Kakuna read · the finals' cells replayed G1's games, and H1's control will replay G3's · 0 GPU-h · adopts nothing**
 
 ---
+
+### 2026-12-22 · AMENDMENT · **H1 OPP-T PREREG Amendment 2 (before any gate game; no H1 result read): the gate cross is played on schedule seed 1, both arms, because on seed 0 its three control files would have replayed G3's games cell for cell; the cross's schedule seed is now a field of each registration, 0 for every registration that has played; no rule, bar, file or class changes; fork 3's resume will be Amendment 3**
+
+**The ruling** (orchestrator, session gen3ai-42, after AVG's finding above; written down by agent `cool-reg` in
+[`measurements/h1_opp_t_2026-12-21/PREREG.md`](measurements/h1_opp_t_2026-12-21/PREREG.md), Amendment 2). Both arms of
+H1's gate play on schedule seed 1; both arms of COOL's gate (not yet registered) on seed 2; H2 stays on 0, since its rule
+is calibrated on G1's cells and its PREREG §6 discloses the overlap.
+
+**Why.** On this cross a game's seed is a pure function of the two files' sha256, the batch, the panel and the schedule
+seed, and every registration played on 0. H1's three control files are G3's three control files at the same sha256,
+against the same seven references on the same panels. So H1's "played FRESH" (§2, §6.1) was wrong as registered: the
+control's 63 deciding cells would have repeated G3's games, the control's score would have been known before the gate, and
+G3, H1 and then COOL would have shared one draw of game luck for those files. With seed 1 the statement is true.
+
+**State when it was written.** H1's ledger root does not exist, its manifest holds three of six rows and the cross tool
+refuses it, fork 3 is unfinished. No H1 trainer log text and no win figure of an H1 fork was read.
+
+**The mechanism** (`main.refcal.spec.Registration.schedule_seed`, default 0; `designs/tools/refcal_tools.md`). A
+registration on another seed plays `--seed N`, names N in its family rule text, plan and report, and its rows are checked
+against N. Every registration that has played (G1, G3, AVG) and H2 stay on 0 and write byte for byte what they wrote. H1's
+REPORTED half-dose leg stays on 0: its six files are rows of no other manifest.
+
+**Checked in the play pin's code, by execution on a scratch ledger** (`seed_check_at_pin.py` and its log beside the
+PREREG): a ledger's seed block names the schedule seed, so seed-1 rows are new games; a batch's CLAIM names no seed, so
+seed-0 rows under one request would have been skipped as "already recorded" on a seed-1 play; two refusals at the pin come
+first (the request's spec pins its seed; the family's rule text now names it), and the cross tool's row check is the third
+(exit 7, before the play and before any cell is pooled).
+
+**Not changed.** H1's statistic, floor, interval, classes, bar, pairs, panels, references, files, legs and §9; the frozen
+`h1_rule.py`, which reads no seed. **UNVERIFIED:** a leg on a seed other than 0 on real files (H1's `forum72` is the first).
+
+**Numbering.** H1's Amendment 1 says fork 3's resume "will be Amendment 2"; it will be Amendment 3.
+
+View: `STATUS.md` (§2), `UNDERSTANDING.md` (§6), `designs/tools/refcal_tools.md`.
+
+Tag: **H1 OPP-T · AMENDMENT 2 · the gate cross on schedule seed 1, both arms, before any gate game · the cross's seed is a field of the registration (0 for G1, G3, AVG, H2 and H1's half-dose leg) · no rule, bar, file or class changes · the resume of fork 3 becomes Amendment 3**
+
+---

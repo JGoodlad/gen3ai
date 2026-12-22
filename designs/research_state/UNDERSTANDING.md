@@ -1290,8 +1290,9 @@ CPU lanes on 2026-12-21, both `LEVEL-POINT-DOWN`, `G4-NO-FORK` (§4.17).
 pool opponents sampling at temperature 0.5: forks 1 and 2 are finished, and fork 3 stopped at a GPU fault on
 2026-12-21 with its last clean checkpoint at 479,000,119 steps, to be resumed after a reboot, with a dated amendment
 before any gate game (ledger 2026-12-21, INCIDENT). H2 XCAL ([PREREG](measurements/h2_xcal_2026-12-21/PREREG.md))
-follows it on the card. No game of either has been played. H1's control files will repeat
-G3's games on the gate cross (the seed follows from the files; ledger 2026-12-22, AVG). COOL, a learning-rate cool-down
+follows it on the card. No game of either has been played. H1's gate cross is played on its own
+schedule seed, 1, both arms (its Amendment 2): on seed 0 its control files would have repeated G3's games
+(ledger 2026-12-22, AVG). COOL, a learning-rate cool-down
 fork of the same finals, is licensed by AVG (§3.1) and not registered yet.
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)

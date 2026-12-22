@@ -10,7 +10,7 @@ references. ``h2_xcal`` is H2 XCAL: **49 banked files** whose Kakuna contrast li
 against the same count of references, each row played only on the panels of its own banked contrast (the
 manifest's per-row ``legs``; :attr:`Registration.leg_rows` registers the count of rows a leg), and no ``pool`` leg.
 ``h1_opp_t`` is H1 OPP-T's gate cross: **6 rows** (three control files ``ctl``, three lever forks ``opt``) against
-the same count of references, on the four legs, as G3's. ``h1_opp_t_half`` is H1 OPP-T's REPORTED half-dose leg
+the same count of references, on the four legs, as G3's, on **schedule seed 1** (its Amendment 2; below). ``h1_opp_t_half`` is H1 OPP-T's REPORTED half-dose leg
 (its PREREG §6.1): **6 rows** (the control's and the forks' 470M nodes, ``ctl10`` / ``opt10``) on the three panels
 and no ``pool`` leg; it is a :class:`ReportedRegistration`: no rule file classifies its legs. ``avg3`` is AVG's
 cross: **6 rows** (three finals ``fin``, the three averages ``avg`` of each lineage's last three checkpoints) on the
@@ -23,7 +23,8 @@ function of the two files' sha256, the batch, the leg's panel and the schedule s
 at the pin), so two registrations on ONE seed that share a row file and a reference REPLAY each other's cells game
 for game: a control arm known before it is played, and one draw of game luck shared by every read that holds the
 file (AVG's finals repeated 60 of G1's 63 cells pair for pair). A registration whose rows were played before
-registers its own seed; every registration that had played a game when the field was added stays at 0.
+registers its own seed (``h1_opp_t``: 1); every registration that had played a game when the field was added
+stays at 0, as does ``h1_opp_t_half``, whose six files have met no reference on the cross.
 
 The files are NOT restated here: they are read from the registration's committed manifest (``files.json`` beside
 its PREREG; rows under ``calibrated``, columns under ``references``). :func:`manifest` loads it and refuses one
@@ -183,7 +184,8 @@ REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
         manifest="designs/research_state/measurements/h1_opp_t_2026-12-21/files.json",
         schema="h1_opp_t_files_v1", n_rows=6, n_refs=7, families=("ctl", "opt"),
         rehearsal_rows=("ctl_s7381",), label="h1_opp_t", rehearsal_label="h1oppt_rehearsal", prefix="h1oppt",
-        report_schema="h1_opp_t_leg_v1", what="H1 OPP-T gate cross", rule_file="h1_rule.py", section="§6"),
+        report_schema="h1_opp_t_leg_v1", what="H1 OPP-T gate cross", rule_file="h1_rule.py", section="§6",
+        schedule_seed=1),              # its PREREG's Amendment 2: its control rows are G3's, played there on seed 0
     ReportedRegistration(
         name="h1_opp_t_half", prereg="designs/research_state/measurements/h1_opp_t_2026-12-21/PREREG.md",
         manifest="designs/research_state/measurements/h1_opp_t_2026-12-21/files_half.json",

@@ -454,6 +454,14 @@ def test_the_reports_the_h1_entry_writes_are_exactly_what_the_frozen_gate_takes(
         rep = json.loads(reports[leg].read_text())
         assert RULE.leg_problems(rep, leg, rows, ref_ids, ref_shas, pool=leg == "pool") == []
         assert rep["schema"] == RULE.REPORT_SCHEMA == "h1_opp_t_leg_v1" and rep["row_ids"] == list(RULE.ROWS)
+        # Amendment 2: the gate is played on schedule seed 1, both arms; the report names it, and the frozen rule,
+        # which reads no seed, takes the report as it is
+        assert rep["schedule_seed"] == 1 == SP.registration(H1).schedule_seed
+        shas = json.loads((reports[leg].parent / "shas.json").read_text())
+        argv = C.play_argv("PY", reports[leg].parent, shas, "cuda", gate_world.tmp)
+        assert argv[argv.index("--seed") + 1] == "1"
+        rows_on_record = C.request_rows(gate_world.tmp / f"ledger_{H1}_{leg}", shas["family"], shas["request"])
+        assert len(rows_on_record) == 42 and {r["seed"]["schedule_seed"] for r in rows_on_record} == {1}
     legs = [str(reports[leg]) for leg in U]
     out = RULE.gate(legs[::-1], str(reports["pool"]))                 # the order the legs are handed in is free
     assert out["inconclusive"] == [] and out["rows"] == list(RULE.ROWS) and out["legs"] == list(U)
@@ -559,6 +567,9 @@ def half_world(tmp_path, monkeypatch):
 def test_d10_is_the_gates_statistic_on_the_half_dose_rows_and_carries_no_class(half_world, capsys):
     reports = played_legs(half_world, H1H, PLUS1)
     legs = [str(reports[leg]) for leg in U]
+    # the REPORTED half-dose leg stays on schedule seed 0 (Amendment 2 moves the gate alone): its report names none
+    assert SP.registration(H1H).schedule_seed == 0
+    assert all("schedule_seed" not in json.loads(reports[leg].read_text()) for leg in U)
     out = HD.report(legs[::-1])
     assert (out["status"], out["decides"], out["not_reported"], out["rows"]) == (
         "REPORTED", "nothing", [], list(H1_HALF_ROWS))

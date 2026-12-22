@@ -11,7 +11,7 @@ tables `src/main/refcal/spec.py`; each module's docstring is the detail of recor
 | `g1` (G1 REF-CAL) | 47 calibrated files (families `c0`, `swap`, `b1`) × 7 = 329 cells | `g1_refcal` (`refcal_rehearsal`) | `refcal` | `g1_refcal_leg_v1` | `refcal_rule.py` |
 | `g3_sixes` (G3 SIXES' gate cross, folder g3_sixes_2026-12-20) | 6 files (three control `ctl`, three lever forks `six`) × 7 = 42 cells | `g3_sixes` (`g3sixes_rehearsal`) | `g3sixes` | `g3_sixes_leg_v1` | its own, beside its PREREG |
 | `h2_xcal` (H2 XCAL, folder h2_xcal_2026-12-21) | 49 banked files × 7, **each row only on the panels of its own banked Kakuna contrast**: 49 rows on `forum72`, 24 on `heldout72_hpfix`, 24 on `p72` (343 + 168 + 168 = 679 cells); no `pool` leg | `h2_xcal` (`h2xcal_rehearsal`) | `h2xcal` | `h2_xcal_leg_v1` | `xcal_rule.py`, beside its PREREG |
-| `h1_opp_t` (H1 OPP-T's gate cross, folder h1_opp_t_2026-12-21, §6) | 6 files (three control `ctl`, three lever forks `opt`) × 7 = 42 cells, on the four legs: `g3_sixes`' shape under its own names | `h1_opp_t` (`h1oppt_rehearsal`) | `h1oppt` | `h1_opp_t_leg_v1` | `h1_rule.py`, beside its PREREG |
+| `h1_opp_t` (H1 OPP-T's gate cross, folder h1_opp_t_2026-12-21, §6 and Amendment 2) | 6 files (three control `ctl`, three lever forks `opt`) × 7 = 42 cells, on the four legs: `g3_sixes`' shape under its own names, on **schedule seed 1** | `h1_opp_t` (`h1oppt_rehearsal`) | `h1oppt` | `h1_opp_t_leg_v1` | `h1_rule.py`, beside its PREREG |
 | `h1_opp_t_half` (H1 OPP-T's REPORTED half-dose leg, the same folder, §6.1; manifest `files_half.json`) | 6 files (the 470M nodes of the same six lineages, `ctl10` / `opt10`) × 7 = 42 cells, on the three panels; no `pool` leg | `h1_opp_t_half` (`h1oppthalf_rehearsal`) | `h1oppthalf` | `h1_opp_t_half_leg_v1` | none: `half_dose_report.py` REPORTS one figure, never a class |
 | `avg3` (AVG, folder avg_2026-12-22, §4) | 6 files (three finals at 460M `fin`, the three averages `avg` of each lineage's 440M, 450M and 460M checkpoints) × 7 = 42 cells, on the three panels; no `pool` leg | `avg3` (`avg3_rehearsal`) | `avg3` | `avg3_leg_v1` | `avg_rule.py`, beside its PREREG |
 
@@ -43,7 +43,7 @@ and its rehearsal rows are on every leg, and a leg the registration does not pla
 `pool`) refuses the plan (exit 3). `h1_opp_t_half` and `avg3` register 6 rows on each of the three panels. A row that names `legs` under a registration without `leg_rows` is refused too.
 
 **The schedule seed is a field of the registration** (`Registration.schedule_seed`, default 0; every registration in
-the table above plays on 0). A game's seed follows from the two files' sha256, the batch, the panel and the schedule
+the table above plays on 0 but `h1_opp_t`, whose three control files G3 played on 0). A game's seed follows from the two files' sha256, the batch, the panel and the schedule
 seed, so two registrations on one seed that share a row file and a reference replay each other's cells game for game:
 AVG's three finals repeated 60 of G1's 63 cells pair for pair, on the CPU against the card. A registration whose rows
 were played before registers its own seed; a registration that has played a game never changes its seed. On a seed
@@ -178,7 +178,7 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
   `h1_opp_t_half`, refused (exit 3, "3 calibrated files and 7 references, not 6 and 7"); `plan --leg pool` for
   `h1_opp_t_half` refused as no leg of it. Tested on stand-in manifests and a written ledger
   (`spec_test.py`, `cross_test.py`): both shapes and each way a manifest can be off, the names and rule text
-  (`h1_opp_t`'s is `g3_sixes`' with the names replaced), the plans, the rehearsal row, the 6 × 7 reports, the
+  (`h1_opp_t`'s is `g3_sixes`' with the names replaced and the seed named), the plans, the rehearsal row, the 6 × 7 reports, the
   driver's call order. `read_tools_test.py` beside H1's PREREG feeds the reports this tool writes for `h1_opp_t`
   through the frozen `h1_rule.py gate`, and the half-dose reports through `half_dose_report.py`.
 - **The `avg3` registration ran its three legs on the CPU (2026-12-21 to 12-22)**, 42 cells each, every cell whole, two engines at

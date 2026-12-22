@@ -785,3 +785,66 @@ prompted it. It is the ORCHESTRATOR's ruling (session gen3ai-42), on the request
 5. **Numbering.** §5.4 and Amendment 0 call the files amendment (`archive`, `arm`, `slots`) "Amendment 1". This one has
    taken that number, so wherever this file or its tools say "Amendment 1" for that step, read "the files amendment".
    Fork 3's resume after the GPU fault will be Amendment 2, by another agent.
+
+### Amendment 2 (2026-12-22): the gate cross is played on schedule seed 1, both arms, decided before any gate game
+
+**It changes one setting of the play and no rule.** It is the ORCHESTRATOR's ruling (session gen3ai-42), made after
+AVG's result showed what a shared seed does and **before any game of H1's gate**: the ledger root
+`/home/goodlad/gen3ai_archive/h1_opp_t/_ledger` does not exist, [`files.json`](files.json) still holds three of its six
+rows and the cross tool refuses it, and fork 3 is not finished. Agent `cool-reg` wrote it down. No H1 trainer log text
+and no win figure of an H1 fork was read for it.
+
+1. **What was wrong as registered.** §2 says "The control is played FRESH here (§6.1) and no G3 cell is reused", and
+   §6.1 says "The control files are played fresh beside the forks […] no banked cell is reused, G3's included". No
+   banked ROW would have been reused (H1's legs go into their own ledger root). But the GAMES would have been G3's. On
+   this cross a game's seed is a pure function of the two files' sha256, the batch, the panel and the schedule seed
+   (`main.h2h.play.cycle_seed` at the play pin), and §6.1 registers "schedule seed 0", the seed G3 played on. H1's
+   three control files are G3's three control files at the same sha256, against the same seven references on the same
+   panels ([`files.json`](files.json) against G3's manifest: the three `ctl` rows are shared; no other committed
+   manifest holds any row of it). So the control's 63 deciding cells would have REPLAYED G3's games. AVG measured
+   exactly this on its own control: its three finals repeated 60 of G1's 63 cells pair for pair, the other three
+   within 0.1 pp ([its PREREG](../avg_2026-12-22/PREREG.md) §10).
+2. **Why that matters.** (a) The control arm's score would have been known to the game before the gate was played
+   (G3's record is on `main`: 53.55, 53.76 and 53.87 pp), so only the forks would have been blind. (b) One draw of game
+   luck for these three files would have sat unchanged in G3's read, in H1's and then in COOL's, whose control is the
+   same three files: three reads sharing one sample, where each rule's game-noise term assumes its own.
+3. **What changes.** The registration entry `h1_opp_t` plays on **schedule seed 1**: `main.h2h play-many --seed 1`
+   for every leg it plays (the three deciding legs and the REPORTED pool leg) and for its rehearsal, for the control
+   rows and the fork rows alike, so a pair still shares its deals. With it, "played FRESH" in §2 and §6.1 becomes
+   true: no game of an H1 gate cell has been played by any registration. Wherever §6.1 says "schedule seed 0", read
+   "schedule seed 1". The seed is a field of the entry (`main.refcal.spec.Registration.schedule_seed`,
+   `designs/tools/refcal_tools.md`), the leg's family rule text, plan and report name it, and rows of any other seed
+   are refused before the play and before a cell is pooled (exit 7).
+4. **What does not change.** The statistic, the floor, the interval, the classes, the bar, the pairs, the panels, the
+   references, the files, the legs, the venue rule, the one look a leg, the order of §7, §8 and §9 in full, and the
+   frozen [`h1_rule.py`](h1_rule.py), which reads no seed and takes the reports as they are
+   ([`read_tools_test.py`](read_tools_test.py) now pins both). The Kakuna read's unit seeds (900–939) are another
+   kind of seed and are untouched.
+5. **The REPORTED half-dose leg stays on schedule seed 0.** The ruling names the gate. Its six files (the 470M nodes)
+   are rows of no other committed manifest, so no game of it has been played on any seed and seed 0 replays nothing.
+   Its rows may still share the gate's ledger root (Amendment 0, item 4): they sit under their own families and
+   requests, and a seed block names the two files.
+6. **Verified in the play pin's code, not assumed** ([`seed_check_at_pin.py`](seed_check_at_pin.py),
+   [`seed_check_at_pin.log`](seed_check_at_pin.log): executed with the `src` of the clean checkout at `15136b61`, in
+   a CPU lane, on a scratch ledger, no game). Three seeds give three different game-seed bases for one batch of one
+   pair of files. A ledger's seed block names the schedule seed, so seed-1 rows are new games. **The one way a seed-0
+   row could have been reused silently:** a batch's claim names the request, the batch, the two files and the regime
+   and no seed, so in a request that already held seed-0 rows the play tool would skip those batches as recorded.
+   Two refusals at the pin come first (a request re-opened on another schedule seed is refused; a family
+   re-registered with another rule text is refused, and the rule text now names the seed), and the cross tool's own
+   row check is the third. None of them is needed here, since H1's ledger root is empty.
+7. **Tools, tests and committed commands that named seed 0.** None of H1's tools hard-codes a schedule seed:
+   `h1_rule.py`, `half_dose_report.py`, `make_files.py`, `make_spec.py` and the launch driver name none, and the
+   agent's leg script in the archive calls `python -m main.refcal.cross drive --registration h1_opp_t` from `main`,
+   so it plays the entry's seed. The one place was the shared constant in `main.refcal.cross`, now the entry's field.
+   Changed with this amendment: the entry (`schedule_seed=1`); `src/main/refcal/spec_test.py` and `cross_test.py`
+   (H1's entry, rule text, play argv and report on seed 1; every other entry on 0);
+   [`read_tools_test.py`](read_tools_test.py) (the gate's stand-in rows and reports carry seed 1, the half-dose leg's
+   name none, and the frozen rule takes both).
+8. **UNVERIFIED.** No leg of any registration has been played on a seed other than 0 on real files; the first is
+   H1's `forum72`. G1's slope `b_S` was fitted on seed-0 cells; the seed picks the deals inside the same panels,
+   references and protocol, and D is a difference of two arms on the same deals.
+9. **Numbering.** Amendment 1, item 5, says fork 3's resume after the GPU fault "will be Amendment 2". This amendment
+   has taken that number: **the resume of fork 3 will be Amendment 3**, and the files amendment (`archive`, `arm`,
+   `slots`) follows it under whatever number is next. Wherever the handoff notes say "Amendment 2" for the resume,
+   read "Amendment 3".

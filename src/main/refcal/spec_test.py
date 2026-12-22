@@ -573,8 +573,10 @@ def test_h1s_gate_cross_is_g3s_registration_under_h1s_names_and_its_half_dose_le
         "schema": "h1_opp_t_files_v1", "n_rows": 6, "n_refs": 7, "families": ("ctl", "opt"),
         "rehearsal_rows": ("ctl_s7381",), "label": "h1_opp_t", "rehearsal_label": "h1oppt_rehearsal",
         "prefix": "h1oppt", "report_schema": "h1_opp_t_leg_v1", "what": "H1 OPP-T gate cross",
-        "rule_file": "h1_rule.py", "section": "§6", "leg_rows": (), "schedule_seed": 0}
-    # G3's entry with the names changed and nothing else: the same shape, legs, rehearsal row and section
+        "rule_file": "h1_rule.py", "section": "§6", "leg_rows": (), "schedule_seed": 1}
+    # G3's entry with the names changed and, since H1's Amendment 2, the schedule seed (G3 played these control
+    # files on seed 0): the same shape, legs, rehearsal row and section
+    assert (g3.schedule_seed, h1.schedule_seed, half.schedule_seed) == (0, 1, 0)
     same = ("n_rows", "n_refs", "rehearsal_rows", "section", "leg_rows")
     assert {k: getattr(h1, k) for k in same} == {k: getattr(g3, k) for k in same}
     assert type(h1) is type(g3) is SP.Registration and h1.legs == SP.LEGS and h1.n_cells == 42
@@ -679,14 +681,16 @@ def test_h1s_legs_are_played_under_h1s_names_and_the_half_dose_rule_text_names_n
         assert SP.cross_name(leg, H1) == f"h1oppt_{leg}"
         rule = SP.family_rule(leg, H1)
         assert rule.startswith(f"{h1.prereg} §6: H1 OPP-T gate cross leg {leg}: 6 calibrated files x 7 fixed "
-                               f"references, 42 cells x 500 mirrored pairs, ")
+                               f"references, 42 cells x 500 mirrored pairs, schedule seed 1, ")
         assert rule.endswith("; ONE look; the class is h1_rule.py's over the three U legs") and "\n" not in rule
         assert not any(x in rule for x in ("47", "329", "refcal", "REF-CAL", "g1_", "g3", "SIXES", "half", "§5"))
         assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
-        # G3's rule text with G3's own words replaced is H1's: the entry changes names and nothing else
+        # G3's rule text with G3's own words replaced and the seed named is H1's: the entry changes names and the
+        # schedule seed (Amendment 2), and nothing else
         g3 = SP.registration("g3_sixes")
         assert SP.family_rule(leg, "g3_sixes").replace(g3.prereg, h1.prereg).replace(
-            "G3 SIXES", "H1 OPP-T").replace("g3_rule.py", "h1_rule.py") == rule
+            "G3 SIXES", "H1 OPP-T").replace("g3_rule.py", "h1_rule.py").replace(
+            "mirrored pairs, ", "mirrored pairs, schedule seed 1, ") == rule
     for leg in SP.LEGS[:3]:
         assert SP.leg_names(leg, False, H1H) == (f"h1oppthalf_{leg}_h2h", f"h1oppthalf_{leg}")
         assert SP.leg_names(leg, True, H1H) == ("h1oppthalf_rehearsal_h2h", f"h1oppthalf_rehearsal_{leg}")
@@ -728,7 +732,9 @@ def test_avg3s_entry_and_its_committed_manifest():
 # ------------------------------------------------------------------------- the schedule seed of a registration
 #: every registration's schedule seed. A registration that had played a game when the field was added is at 0 and
 #: stays there: its rows on record carry that seed, and another would refuse them
-SCHEDULE_SEEDS = {"avg3": 0, "g1": 0, "g3_sixes": 0, "h1_opp_t": 0, "h1_opp_t_half": 0, "h2_xcal": 0}
+#: (G1, G3, AVG; H2 is calibrated on G1's cells, its PREREG §6). H1's gate cross is on 1 (its Amendment 2): its
+#: control files are G3's, played there on 0. Its REPORTED half-dose leg stays on 0: no file of it has met a reference
+SCHEDULE_SEEDS = {"avg3": 0, "g1": 0, "g3_sixes": 0, "h1_opp_t": 1, "h1_opp_t_half": 0, "h2_xcal": 0}
 
 
 def test_every_registration_names_its_schedule_seed_and_one_at_0_says_nothing_of_it():
