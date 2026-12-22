@@ -1,0 +1,27 @@
+== build
+avg_s7371 c545a58cb050fc4f6cc26b1a96dd3dfefb0b772971bf47fd0b0d98243d27904e {'averaged': 806, 'averaged_that_differed': 806, 'copied_training_only': 304, 'copied_non_float': 3}
+avg_s7372 3f0daf4e9a174c21c1fd4875445e058697c7990f9bc08d63e572b4e596f760f2 {'averaged': 806, 'averaged_that_differed': 806, 'copied_training_only': 304, 'copied_non_float': 3}
+avg_s7373 ff98df5e1c73387409b5cfba624d6521fbc73b52d665829e384e195e08c1d31f {'averaged': 806, 'averaged_that_differed': 806, 'copied_training_only': 304, 'copied_non_float': 3}
+== identity
+three copies of /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/checkpoints/checkpoint_460000234_steps.zip
+ -> /home/goodlad/gen3ai_archive/avg_2026-12-22/selftest/three_copies_s7371/three_copies_460M.zip
+    sha256 e387feceff1fe31a8c8abe8ed894d244d22174ac460bfc9aeb7468a5e5aeba73; {'averaged': 806, 'averaged_that_differed': 0, 'copied_training_only': 304, 'copied_non_float': 3}; every tensor bit-equal to the source: True
+== register
+/home/goodlad/dev/gen3ai-worktrees/avg/designs/research_state/measurements/avg_2026-12-22/files.json: 6 rows, 7 references
+== check
+OK   fin_s7371
+OK   fin_s7372
+OK   fin_s7373
+OK   avg_s7371
+OK   avg_s7372
+OK   avg_s7373
+OK   x67_s6701
+OK   x67_s6702
+OK   x67_s6703
+OK   x70_s7331
+OK   x70_s7332
+OK   x70_s7333
+OK   x70_s7334
+OK   avg_s7371 rebuilt from its sources, tensor for tensor
+OK   avg_s7372 rebuilt from its sources, tensor for tensor
+OK   avg_s7373 rebuilt from its sources, tensor for tensor

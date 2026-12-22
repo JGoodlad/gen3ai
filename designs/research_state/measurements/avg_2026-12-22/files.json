@@ -1,0 +1,150 @@
+{
+ "schema": "avg3_files_v1",
+ "play_pin": "15136b61634b667bb9da5ccc6647ff9265238829",
+ "panels": [
+  "forum72",
+  "heldout72_hpfix",
+  "p72"
+ ],
+ "pairs": 500,
+ "calibrated": [
+  {
+   "id": "fin_s7371",
+   "family": "fin",
+   "seed": 7371,
+   "step": 460088622,
+   "sha256": "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/finals.json",
+   "legs": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ]
+  },
+  {
+   "id": "fin_s7372",
+   "family": "fin",
+   "seed": 7372,
+   "step": 460062308,
+   "sha256": "f9ca2dd0cb37d55b70d23c4c361dff36106e30b813794d76d64a126d13742a9c",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/finals.json",
+   "legs": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ]
+  },
+  {
+   "id": "fin_s7373",
+   "family": "fin",
+   "seed": 7373,
+   "step": 460062946,
+   "sha256": "e1f7ba5c61a133ea235966d97266abeb8a6b624ef867f48158a7d3c78e77735c",
+   "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/finals.json",
+   "legs": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ]
+  },
+  {
+   "id": "avg_s7371",
+   "family": "avg",
+   "seed": 7371,
+   "step": 460000234,
+   "sha256": "c545a58cb050fc4f6cc26b1a96dd3dfefb0b772971bf47fd0b0d98243d27904e",
+   "path": "/home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7371/avg3_440M_450M_460M.zip",
+   "finals_json": null,
+   "what": "the mean of the lineage's 440M, 450M and 460M checkpoints (averages.json); step is the newest",
+   "legs": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ]
+  },
+  {
+   "id": "avg_s7372",
+   "family": "avg",
+   "seed": 7372,
+   "step": 460000212,
+   "sha256": "3f0daf4e9a174c21c1fd4875445e058697c7990f9bc08d63e572b4e596f760f2",
+   "path": "/home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7372/avg3_440M_450M_460M.zip",
+   "finals_json": null,
+   "what": "the mean of the lineage's 440M, 450M and 460M checkpoints (averages.json); step is the newest",
+   "legs": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ]
+  },
+  {
+   "id": "avg_s7373",
+   "family": "avg",
+   "seed": 7373,
+   "step": 460000012,
+   "sha256": "ff98df5e1c73387409b5cfba624d6521fbc73b52d665829e384e195e08c1d31f",
+   "path": "/home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7373/avg3_440M_450M_460M.zip",
+   "finals_json": null,
+   "what": "the mean of the lineage's 440M, 450M and 460M checkpoints (averages.json); step is the newest",
+   "legs": [
+    "forum72",
+    "heldout72_hpfix",
+    "p72"
+   ]
+  }
+ ],
+ "references": [
+  {
+   "id": "x67_s6701",
+   "run": "rb_x35_x67ent_s6701",
+   "sha256": "94f173f943d4a930ea5a523f6874d6cec7cb90d88c7646b923c7829c2d79f128",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6701/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][0]"
+  },
+  {
+   "id": "x67_s6702",
+   "run": "rb_x35_x67ent_s6702",
+   "sha256": "0b6bd3ffb3f6fe0198887466c432bba3480bb06b3129711581cf3d5aed257a4d",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6702/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][1]"
+  },
+  {
+   "id": "x67_s6703",
+   "run": "rb_x35_x67ent_s6703",
+   "sha256": "510182547f4e530a9f78d5201ffc7b623e5063776c423159e94b892895cdbbb3",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6703/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x67_entropy_screen_2026-11-09/record/shas.json [rows][2]"
+  },
+  {
+   "id": "x70_s7331",
+   "run": "rb_x35_x70ent0_s7331",
+   "sha256": "60b3a78a056c4ec4636d3b3158d1028abc65227f929280af771a4acaac9b9407",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7331/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][0]"
+  },
+  {
+   "id": "x70_s7332",
+   "run": "rb_x35_x70ent0_s7332",
+   "sha256": "55834bdbe14635ab8232da64e20022004ede8e6dc7540d91f199d32dd649d0b7",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7332/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][1]"
+  },
+  {
+   "id": "x70_s7333",
+   "run": "rb_x35_x70ent0_s7333",
+   "sha256": "701d371fb318d30771bd9ddcfe34049671c5a75c5cc40d6fdee4e66d2a948d34",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7333/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][2]"
+  },
+  {
+   "id": "x70_s7334",
+   "run": "rb_x35_x70ent0_s7334",
+   "sha256": "5bd2fe6d37c0d31da3701e19447c26b46499fe15c3efe5f405243529d279d844",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7334/final_model.zip",
+   "sha_record": "designs/research_state/measurements/x70_ent0_control_2026-11-13/record/c0/shas.json [rows][3]"
+  }
+ ]
+}

@@ -761,3 +761,27 @@ live driver keeps its status files. For §14's record: Amendment 0 landed 2026-1
    - A leg of either registration entry: none has been planned on real files or played.
    - That no read spec naming a unit seed from 900 to 939 lands before this read's Kakuna state is made: the
      check is of the tree this amendment was written on; the test in item 3 guards the later ones.
+
+### Amendment 1 (2026-12-21): one named exception to the `NOT-AHEAD` row, decided before H1's gate is played
+
+**It relaxes a registered consequence. It is written while no H1 game of either meter exists** (fork 3 is not finished,
+[`files.json`](files.json) holds three of its six rows and the cross tool refuses it), so no result of H1 can have
+prompted it. It is the ORCHESTRATOR's ruling (session gen3ai-42), on the request in the review of 2026-12-22
+([`reviews/next_card_2026-12-22.md`](../../reviews/next_card_2026-12-22.md) §0); agent `avg` wrote it down.
+
+1. **What changes.** §9's `NOT-AHEAD` row says "No further recipe fork is proposed on these lineages". That sentence is
+   set aside for ONE fork only: **COOL**, the finals + 20M steps with the learning rate decayed to near zero (the
+   review's candidate 2). It is set aside only if **AVG** ([its PREREG](../avg_2026-12-22/PREREG.md) §5, registered in this
+   same commit) reads `COOL-LICENSED`. If AVG reads anything else, or is never read, §9's row stands in full.
+2. **Why.** That row closes policy SHARPNESS on these lineages from both sides, the regulariser and the data. COOL tests
+   STEP SIZE: whether updates that are now almost all gradient noise hide strength the network already has. Its evidence
+   (the review's §1.2, and AVG's own read) is independent of H1.
+3. **What does not change.** H1's classes, thresholds, statistic, floor, panels, files, seeds and every other consequence
+   in §9, the rest of the `NOT-AHEAD` row included. An H1 that reads `NOT-AHEAD` still closes sharpness in fork form on
+   this line, and COOL is not evidence about sharpness.
+4. **What was seen (the review's §7 item 1).** Two agents have seen in-loop telemetry lines of fork 3: the trainer's own
+   self-play evaluation percentages on training teams, which the log filter `won|win|loss` did not hide. They are not a
+   meter of this registration (§2). The ruling and AVG's rule use none of them.
+5. **Numbering.** §5.4 and Amendment 0 call the files amendment (`archive`, `arm`, `slots`) "Amendment 1". This one has
+   taken that number, so wherever this file or its tools say "Amendment 1" for that step, read "the files amendment".
+   Fork 3's resume after the GPU fault will be Amendment 2, by another agent.

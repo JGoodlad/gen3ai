@@ -13,6 +13,7 @@ tables `src/main/refcal/spec.py`; each module's docstring is the detail of recor
 | `h2_xcal` (H2 XCAL, folder h2_xcal_2026-12-21) | 49 banked files × 7, **each row only on the panels of its own banked Kakuna contrast**: 49 rows on `forum72`, 24 on `heldout72_hpfix`, 24 on `p72` (343 + 168 + 168 = 679 cells); no `pool` leg | `h2_xcal` (`h2xcal_rehearsal`) | `h2xcal` | `h2_xcal_leg_v1` | `xcal_rule.py`, beside its PREREG |
 | `h1_opp_t` (H1 OPP-T's gate cross, folder h1_opp_t_2026-12-21, §6) | 6 files (three control `ctl`, three lever forks `opt`) × 7 = 42 cells, on the four legs: `g3_sixes`' shape under its own names | `h1_opp_t` (`h1oppt_rehearsal`) | `h1oppt` | `h1_opp_t_leg_v1` | `h1_rule.py`, beside its PREREG |
 | `h1_opp_t_half` (H1 OPP-T's REPORTED half-dose leg, the same folder, §6.1; manifest `files_half.json`) | 6 files (the 470M nodes of the same six lineages, `ctl10` / `opt10`) × 7 = 42 cells, on the three panels; no `pool` leg | `h1_opp_t_half` (`h1oppthalf_rehearsal`) | `h1oppthalf` | `h1_opp_t_half_leg_v1` | none: `half_dose_report.py` REPORTS one figure, never a class |
+| `avg3` (AVG, folder avg_2026-12-22, §4) | 6 files (three finals at 460M `fin`, the three averages `avg` of each lineage's 440M, 450M and 460M checkpoints) × 7 = 42 cells, on the three panels; no `pool` leg | `avg3` (`avg3_rehearsal`) | `avg3` | `avg3_leg_v1` | `avg_rule.py`, beside its PREREG |
 
 A registration's manifest is `files.json` beside its PREREG (rows under `calibrated`, columns under `references`;
 G1's schema is `g1_refcal_files_v1`, and `make_files.py` there is the frozen record of how it was made). **The tool
@@ -38,8 +39,8 @@ registration's label). It is played once a LEG, each leg in its own work dir, un
 **Rows a leg.** A registration plays every row on each of the four legs unless it registers `leg_rows`
 (`main.refcal.spec.Registration`): then each manifest row names its own `legs`, a leg plans only the rows that
 name it, the manifest is refused unless the rows of each leg are the registered counts (`h2_xcal`: 49 / 24 / 24)
-and its rehearsal rows are on every leg, and a leg the registration does not play (`h2_xcal`, `h1_opp_t_half`:
-`pool`) refuses the plan (exit 3). `h1_opp_t_half` registers 6 rows on each of the three panels. A row that names `legs` under a registration without `leg_rows` is refused too.
+and its rehearsal rows are on every leg, and a leg the registration does not play (`h2_xcal`, `h1_opp_t_half`, `avg3`:
+`pool`) refuses the plan (exit 3). `h1_opp_t_half` and `avg3` register 6 rows on each of the three panels. A row that names `legs` under a registration without `leg_rows` is refused too.
 
 **The files** are not restated in code: `main.refcal.spec` reads the registration's manifest, and **a manifest
 that is not the registered shape refuses the plan (exit 3)**: the schema, the row and reference counts, the row
@@ -57,7 +58,7 @@ python -m main.refcal.cross read --work-dir W                    # re-derive the
 python -m main.refcal.cross plan --registration g3_sixes --leg <leg> --work-dir W
 ```
 
-Every subcommand takes `--registration` (`g1`, `g3_sixes`, `h1_opp_t`, `h1_opp_t_half`, `h2_xcal`; default `g1`). A planned work dir's `shas.json` names
+Every subcommand takes `--registration` (`avg3`, `g1`, `g3_sixes`, `h1_opp_t`, `h1_opp_t_half`, `h2_xcal`; default `g1`). A planned work dir's `shas.json` names
 its registration (`"registration"`; a G1 work dir carries no such key and reads as G1), so `read` and
 `venue-check` take it from the work dir: a typed `--registration` that disagrees is a usage error (exit 2).
 
@@ -118,8 +119,8 @@ belongs to one leg of one registration. The hold file, the venue / pin / seed re
 
 **A rehearsal** (`--rehearsal-pairs N`, 0 < N < 500) plays the registration's rehearsal rows against the 7
 references under family `<prefix>_rehearsal_h2h`, request `<prefix>_rehearsal_<leg>` and the rehearsal label: for
-`g1` the first calibrated file of each family (21 cells, 10 files), for `g3_sixes`, `h1_opp_t` and
-`h1_opp_t_half` the first control file alone (7 cells, 8 files; a rehearsal never plays a lever fork), for `h2_xcal` the first narrow and the first wide
+`g1` the first calibrated file of each family (21 cells, 10 files), for `g3_sixes`, `h1_opp_t`,
+`h1_opp_t_half` and `avg3` the first control file alone (7 cells, 8 files; a rehearsal never plays a lever fork), for `h2_xcal` the first narrow and the first wide
 BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three architectures in one engine). Its report has `"read": false` and puts the matrix under `rehearsal_matrix_pp`,
 `rehearsal_pair_counts` and `rehearsal_row_means_pp`, so no rehearsal can be handed to the rule.
 
@@ -157,7 +158,7 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
   are rows played on every panel of that contrast. **Executed (2026-12-21), CPU, no game:** `load-check` (all 56
   files load at `15136b61`), `plan` of the three legs (343, 168 and 168 cells), `plan --leg pool` (exit 3).
 - **The two `h1_opp_t` registrations have NOT run a leg, and their manifests are not complete.** Until H1's
-  Amendment 1 adds the three forks (`make_files.py arm`, `arm-half` beside its PREREG) each manifest holds three of
+  files amendment adds the three forks (`make_files.py arm`, `arm-half` beside its PREREG) each manifest holds three of
   its six rows. **Executed (2026-12-21), CPU, no game:** `plan` and `load-check` for `h1_opp_t`, and `plan` for
   `h1_opp_t_half`, refused (exit 3, "3 calibrated files and 7 references, not 6 and 7"); `plan --leg pool` for
   `h1_opp_t_half` refused as no leg of it. Tested on stand-in manifests and a written ledger

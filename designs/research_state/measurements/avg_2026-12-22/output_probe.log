@@ -1,0 +1,19 @@
+1920 positions from 60 files; 1920 with a choice
+PASS  (a) three copies of one file: logits bit-equal
+PASS  (a) three copies of one file: values bit-equal
+PASS  (b) avg_s7371: every averaged tensor within one float32 rounding of numpy's mean (worst 0.50 ulp)
+PASS  (b) avg_s7371: finite probabilities and values
+PASS  (b) avg_s7371: its move is legal at every position
+PASS  (b) avg_s7371: zeroing ridealong.* changes no output
+      avg_s7371 REPORTED, 1920 positions with a choice: average = joint vote 88.4 %; each checkpoint = joint vote 83.7 / 86.7 / 84.0 %; 440M = 460M 71.2 %; entropy average 0.526, checkpoints 0.528 / 0.526 / 0.505
+PASS  (b) avg_s7372: every averaged tensor within one float32 rounding of numpy's mean (worst 0.50 ulp)
+PASS  (b) avg_s7372: finite probabilities and values
+PASS  (b) avg_s7372: its move is legal at every position
+PASS  (b) avg_s7372: zeroing ridealong.* changes no output
+      avg_s7372 REPORTED, 1920 positions with a choice: average = joint vote 88.2 %; each checkpoint = joint vote 85.2 / 86.9 / 84.4 %; 440M = 460M 72.2 %; entropy average 0.513, checkpoints 0.499 / 0.510 / 0.498
+PASS  (b) avg_s7373: every averaged tensor within one float32 rounding of numpy's mean (worst 0.50 ulp)
+PASS  (b) avg_s7373: finite probabilities and values
+PASS  (b) avg_s7373: its move is legal at every position
+PASS  (b) avg_s7373: zeroing ridealong.* changes no output
+      avg_s7373 REPORTED, 1920 positions with a choice: average = joint vote 86.8 %; each checkpoint = joint vote 83.3 / 86.9 / 82.8 %; 440M = 460M 69.2 %; entropy average 0.557, checkpoints 0.561 / 0.531 / 0.540
+OUTPUT PROBE PASS

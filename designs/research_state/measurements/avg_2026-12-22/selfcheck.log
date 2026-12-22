@@ -1,0 +1,11 @@
+  PASS  a file's H and its variance
+  PASS  equal pairs: game noise alone runs, half-width 0.42
+  PASS  D = +0.6: AHEAD, COOL-LICENSED, H1's rule disagrees and is labelled
+  PASS  D = +1.5: AHEAD under both rules, no label
+  PASS  D = +0.35: NOT-SEPARATED, COOL-LICENSED on the point
+  PASS  D = +0.2: NOT-SEPARATED, COOL-NOT-LICENSED
+  PASS  D = +0.302: at the bar's boundary, NOT licensed
+  PASS  D = -0.6: BEHIND, COOL-NOT-LICENSED
+  PASS  spread pairs: the sample variance runs, NOT-SEPARATED at D = +0.8
+  PASS  an end within 0.005 pp of 0 is AT-BOUNDARY and NOT-SEPARATED
+SELFCHECK PASS

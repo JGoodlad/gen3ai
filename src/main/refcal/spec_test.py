@@ -349,7 +349,7 @@ def test_the_four_legs_and_their_names():
 
 # ------------------------------------------------------------------------------------------ the registrations
 def test_the_registrations_and_an_unknown_one():
-    assert sorted(SP.REGISTRATIONS) == ["g1", "g3_sixes", "h1_opp_t", "h1_opp_t_half", "h2_xcal"]
+    assert sorted(SP.REGISTRATIONS) == ["avg3", "g1", "g3_sixes", "h1_opp_t", "h1_opp_t_half", "h2_xcal"]
     assert SP.DEFAULT_REGISTRATION == "g1"
     g1, g3, h2 = SP.registration("g1"), SP.registration("g3_sixes"), SP.registration("h2_xcal")
     assert SP.registration() is g1 and all(r.name == k for k, r in SP.REGISTRATIONS.items())
@@ -390,7 +390,7 @@ def test_the_registrations_and_an_unknown_one():
                                            r"\['forum72', 'heldout72_hpfix', 'p72'\]"):
         h2.rows_on("pool")
     for bad in ("g2", "G1", "", None):
-        with pytest.raises(SP.SpecError, match="is not one of \\['g1', 'g3_sixes', 'h1_opp_t', 'h1_opp_t_half', "
+        with pytest.raises(SP.SpecError, match="is not one of \\['avg3', 'g1', 'g3_sixes', 'h1_opp_t', 'h1_opp_t_half', "
                                                "'h2_xcal'\\]"):
             SP.registration(bad)
     with pytest.raises(SP.SpecError, match="registration 'g2'"):
@@ -459,7 +459,7 @@ def test_g3s_legs_are_played_under_g3s_names_and_its_rule_names_nothing_of_g1s()
         assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
     names = [n for reg in SP.REGISTRATIONS for leg in SP.registration(reg).legs for reh in (False, True)
              for n in SP.leg_names(leg, reh, reg)]
-    assert len(set(names)) == 3 * (4 + 4 + 4 + 1) + 2 * (3 + 3 + 3 + 1)  # no name of one registration is another's
+    assert len(set(names)) == 3 * (4 + 4 + 4 + 1) + 3 * (3 + 3 + 3 + 1)  # no name of one registration is another's
     with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
         SP.cross_name("home72", "g3_sixes")
     with pytest.raises(SP.SpecError, match="registration 'g3'"):
@@ -696,3 +696,30 @@ def test_h1s_legs_are_played_under_h1s_names_and_the_half_dose_rule_text_names_n
                         f"references, 42 cells x 500 mirrored pairs, both sides draw from the registered panel "
                         f"{leg}; ONE look; REPORTED by half_dose_report.py over the three U legs, never a class")
         assert "the class is" not in rule and "h1_rule.py" not in rule
+
+
+# --------------------------------------------------------------- AVG: three finals, three averages of checkpoints
+AVG = "avg3"
+
+
+def test_avg3s_entry_and_its_committed_manifest():
+    """No box file is opened: the manifest is the registered shape, its references are G1's, its finals G1's 460M
+    rows, and every average lies outside ``models/``."""
+    reg, doc = SP.registration(AVG), SP.manifest(AVG)
+    assert type(reg) is SP.Registration and (reg.n_rows, reg.n_refs, reg.families, reg.legs) == (
+        6, 7, ("fin", "avg"), SP.LEGS[:3])
+    assert [e["id"] for e in doc["calibrated"]] == [f"{a}_s{s}" for a in ("fin", "avg") for s in (7371, 7372, 7373)]
+    assert doc["references"] == REAL["references"]
+    g1 = {e["id"]: e for e in REAL["calibrated"]}
+    for e in doc["calibrated"][:3]:
+        assert all(e[k] == g1[f"s460_s{e['seed']}"][k] for k in ("sha256", "path", "finals_json", "step"))
+    assert all("/gen3ai_archive/avg_2026-12-22/averages/" in e["path"] for e in doc["calibrated"][3:])
+    assert [e["id"] for e in SP.rehearsal_entries(doc, AVG)] == ["fin_s7371"]
+    for leg in reg.legs:
+        assert SP.leg_names(leg, False, AVG) == (f"avg3_{leg}_h2h", f"avg3_{leg}")
+        assert SP.family_rule(leg, AVG) == (
+            f"{reg.prereg} §4: AVG cross leg {leg}: 6 calibrated files x 7 fixed references, 42 cells x 500 mirrored "
+            f"pairs, both sides draw from the registered panel {leg}; ONE look; the class is avg_rule.py's over the "
+            f"three U legs")
+    with pytest.raises(SP.SpecError, match="leg 'pool' is not a leg of the registration avg3"):
+        SP.family_rule("pool", AVG)

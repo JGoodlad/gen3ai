@@ -12,7 +12,9 @@ manifest's per-row ``legs``; :attr:`Registration.leg_rows` registers the count o
 ``h1_opp_t`` is H1 OPP-T's gate cross: **6 rows** (three control files ``ctl``, three lever forks ``opt``) against
 the same count of references, on the four legs, as G3's. ``h1_opp_t_half`` is H1 OPP-T's REPORTED half-dose leg
 (its PREREG §6.1): **6 rows** (the control's and the forks' 470M nodes, ``ctl10`` / ``opt10``) on the three panels
-and no ``pool`` leg; it is a :class:`ReportedRegistration`: no rule file classifies its legs.
+and no ``pool`` leg; it is a :class:`ReportedRegistration`: no rule file classifies its legs. ``avg3`` is AVG's
+cross: **6 rows** (three finals ``fin``, the three averages ``avg`` of each lineage's last three checkpoints) on the
+three panels and no ``pool`` leg.
 Every registration plays the SAME protocol: the play pin :data:`PLAY_PIN`, its legs among the four :data:`LEGS`,
 :data:`PAIRS` mirrored pairs a cell.
 
@@ -168,6 +170,13 @@ REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
         rehearsal_rows=("ctl10_s7381",), label="h1_opp_t_half", rehearsal_label="h1oppthalf_rehearsal",
         prefix="h1oppthalf", report_schema="h1_opp_t_half_leg_v1", what="H1 OPP-T half-dose cross",
         rule_file="half_dose_report.py", section="§6.1",
+        leg_rows=(("forum72", 6), ("heldout72_hpfix", 6), ("p72", 6))),
+    Registration(
+        name="avg3", prereg="designs/research_state/measurements/avg_2026-12-22/PREREG.md",
+        manifest="designs/research_state/measurements/avg_2026-12-22/files.json",
+        schema="avg3_files_v1", n_rows=6, n_refs=7, families=("fin", "avg"),
+        rehearsal_rows=("fin_s7371",), label="avg3", rehearsal_label="avg3_rehearsal", prefix="avg3",
+        report_schema="avg3_leg_v1", what="AVG cross", rule_file="avg_rule.py", section="§4",
         leg_rows=(("forum72", 6), ("heldout72_hpfix", 6), ("p72", 6))),
 )}
 

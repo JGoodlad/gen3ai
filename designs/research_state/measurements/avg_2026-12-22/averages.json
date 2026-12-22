@@ -1,0 +1,105 @@
+{
+ "schema": "avg3_averages_v1",
+ "torch": "2.8.0+cu126",
+ "averages": [
+  {
+   "id": "avg_s7371",
+   "seed": 7371,
+   "path": "/home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7371/avg3_440M_450M_460M.zip",
+   "sha256": "c545a58cb050fc4f6cc26b1a96dd3dfefb0b772971bf47fd0b0d98243d27904e",
+   "tensors": {
+    "averaged": 806,
+    "averaged_that_differed": 806,
+    "copied_training_only": 304,
+    "copied_non_float": 3
+   },
+   "sources": [
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/checkpoints/checkpoint_440000152_steps.zip",
+     "step": 440000152,
+     "sha256": "fe29117df8313a584cf0c043f8acea70a46744d81690a640790ecb2930c647cc"
+    },
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/checkpoints/checkpoint_450000200_steps.zip",
+     "step": 450000200,
+     "sha256": "2d785b89b0ce0082cd04ebe9b6c559dc07f23ef72611f1095273b6a4e36f4831"
+    },
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/checkpoints/checkpoint_460000234_steps.zip",
+     "step": 460000234,
+     "sha256": "9690a74965be44a01e7ffc869eb0ad745ce01b4281291db611e7102dcab1f56f"
+    }
+   ],
+   "beside": {
+    "model_config.json": "20df5c419b84f2783d9c68ca55f4a93957f6a2353130617fd9ae8d533b06e2ab",
+    "metadata.json": "641617d6af11ca6102f22d441ac70470afad46e42f25f2842b9400e58650c293"
+   }
+  },
+  {
+   "id": "avg_s7372",
+   "seed": 7372,
+   "path": "/home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7372/avg3_440M_450M_460M.zip",
+   "sha256": "3f0daf4e9a174c21c1fd4875445e058697c7990f9bc08d63e572b4e596f760f2",
+   "tensors": {
+    "averaged": 806,
+    "averaged_that_differed": 806,
+    "copied_training_only": 304,
+    "copied_non_float": 3
+   },
+   "sources": [
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/checkpoints/checkpoint_440000181_steps.zip",
+     "step": 440000181,
+     "sha256": "803b9199c53bc167a66c5f5198646fdc6bb81ca4adfddf67316b22739c44c154"
+    },
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/checkpoints/checkpoint_450000136_steps.zip",
+     "step": 450000136,
+     "sha256": "608ab9d005743af561a4e036af851f84870cad755d3c9b9e9242425d9a31a0e4"
+    },
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/checkpoints/checkpoint_460000212_steps.zip",
+     "step": 460000212,
+     "sha256": "6e2442f9a6d1fea7788f6b48707e4d740a415547c8613d0fcd68695e58167fb7"
+    }
+   ],
+   "beside": {
+    "model_config.json": "20df5c419b84f2783d9c68ca55f4a93957f6a2353130617fd9ae8d533b06e2ab",
+    "metadata.json": "0aeb62d23d0394acc711e89615b33f6ecd52aa13f3bd75ec4573b9b28bbe6636"
+   }
+  },
+  {
+   "id": "avg_s7373",
+   "seed": 7373,
+   "path": "/home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7373/avg3_440M_450M_460M.zip",
+   "sha256": "ff98df5e1c73387409b5cfba624d6521fbc73b52d665829e384e195e08c1d31f",
+   "tensors": {
+    "averaged": 806,
+    "averaged_that_differed": 806,
+    "copied_training_only": 304,
+    "copied_non_float": 3
+   },
+   "sources": [
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/checkpoints/checkpoint_440000099_steps.zip",
+     "step": 440000099,
+     "sha256": "1b8e66e1f7601257781ad8d538bebe8a8a950fa94763c7b855b50aee0bb9cd8f"
+    },
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/checkpoints/checkpoint_450000180_steps.zip",
+     "step": 450000180,
+     "sha256": "bf7277b766f7e48ed45281ee1bc0475371f565dfd4f8eaa725980da74d9a8e22"
+    },
+    {
+     "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/checkpoints/checkpoint_460000012_steps.zip",
+     "step": 460000012,
+     "sha256": "5ec91c4b5f0fb9ce0fbed617453f112e9a3b786aff4fdd29eff80d94bb591950"
+    }
+   ],
+   "beside": {
+    "model_config.json": "20df5c419b84f2783d9c68ca55f4a93957f6a2353130617fd9ae8d533b06e2ab",
+    "metadata.json": "f1eb21152c26d0ffbc6db786637c2b65572f8449d56ff92721716c8ed32d1d13"
+   }
+  }
+ ]
+}

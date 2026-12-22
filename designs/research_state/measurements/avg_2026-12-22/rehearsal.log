@@ -1,0 +1,41 @@
+# the rehearsal's status file (/home/goodlad/gen3ai_archive/avg_2026-12-22/rehearsal/status), then batch wall times; scores are left out
+20:39:10 PID 3803906
+20:39:29 load-check 0
+20:43:43 drive-path 0
+20:43:43 register 0
+20:45:43 acts 0
+20:54:32 rate_one 0
+21:24:55 rate_two_a 0
+21:25:06 rate_two_b 0
+21:25:06 DONE
+21:29:03 resume: SIGKILL in cell 2, pid 3878049
+21:31:12 resume: second run exit 0
+21:31:12 resume: 1 batch(es) to play, 0 recorded;
+21:31:12 ALLDONE
+21:35:49 lane drive exit 0
+21:35:49 lane digests SAME (7 cells)
+21:35:49 lane lines: 2; open nvidia fds seen: 0
+21:35:49 LANEDONE
+== acts
+2 pairs / 4 games 18.6s 0.21 games/s
+2 pairs / 4 games 26.6s 0.15 games/s
+2 pairs / 4 games 43.0s 0.09 games/s
+== rate_one
+250 pairs / 500 games 302.1s 1.66 games/s
+250 pairs / 500 games 198.7s 2.52 games/s
+== rate_two_a
+250 pairs / 500 games 717.2s 0.70 games/s
+250 pairs / 500 games 1050.7s 0.48 games/s
+== rate_two_b
+250 pairs / 500 games 704.3s 0.71 games/s
+250 pairs / 500 games 1074.1s 0.47 games/s
+== resume_1
+40 pairs / 80 games 183.8s 0.44 games/s
+== resume_2
+40 pairs / 80 games 94.8s 0.84 games/s
+[mem_cap] done: gen3ai-capped-main.h2h-3847536.scope exit 0 · peak 0.96 GB of cap 24.00 GB (4%) · not OOM-killed
+[mem_cap] done: gen3ai-capped-main.h2h-3824846.scope exit 0 · peak 0.92 GB of cap 24.00 GB (4%) · not OOM-killed
+[mem_cap] done: gen3ai-capped-main.h2h-3847535.scope exit 0 · peak 0.92 GB of cap 24.00 GB (4%) · not OOM-killed
+== digests outside, then inside the CPU lane
+digest ace08e4c3d15 digest 760cff6f0ddd digest e6888e5b755e digest f9e4eda314e4 digest ee25cc6c006c digest a34027a7f2e9 digest f7dd706e2c7d 
+digest ace08e4c3d15 digest 760cff6f0ddd digest e6888e5b755e digest f9e4eda314e4 digest ee25cc6c006c digest a34027a7f2e9 digest f7dd706e2c7d 

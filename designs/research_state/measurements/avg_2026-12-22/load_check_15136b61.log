@@ -1,0 +1,14 @@
+LOAD-OK avg3: 13 file(s) load in the play tool at the pin 15136b61:
+  /home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6701/final_model.zip
+  /home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6702/final_model.zip
+  /home/goodlad/dev/gen3ai/models/rb_x35_x67ent_s6703/final_model.zip
+  /home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7331/final_model.zip
+  /home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7332/final_model.zip
+  /home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7333/final_model.zip
+  /home/goodlad/dev/gen3ai/models/rb_x35_x70ent0_s7334/final_model.zip
+  /home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7371/avg3_440M_450M_460M.zip
+  /home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7372/avg3_440M_450M_460M.zip
+  /home/goodlad/gen3ai_archive/avg_2026-12-22/averages/avg3_s7373/avg3_440M_450M_460M.zip
+  /home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/final_model.zip
+  /home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/final_model.zip
+  /home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/final_model.zip

@@ -1279,12 +1279,15 @@ those finals with half of both sides' teams from the recombined-sixes corpus and
 gate `NOT-SEPARATED`, no Kakuna game; §3.1). Z3, BOUNDARY-1's two from-scratch factors against Kakuna, was read on the
 CPU lanes on 2026-12-21, both `LEVEL-POINT-DOWN`, `G4-NO-FORK` (§4.17).
 
-**Open now, both registered blind on 2026-12-21 and neither read.** H1 OPP-T
+**Open now, all registered blind on 2026-12-21 and none read.** H1 OPP-T
 ([PREREG](measurements/h1_opp_t_2026-12-21/PREREG.md)) trains three +20M forks of the 460M finals against self-play
 pool opponents sampling at temperature 0.5: forks 1 and 2 are finished, and fork 3 stopped at a GPU fault on
 2026-12-21 with its last clean checkpoint at 479,000,119 steps, to be resumed after a reboot, with a dated amendment
 before any gate game (ledger 2026-12-21, INCIDENT). H2 XCAL ([PREREG](measurements/h2_xcal_2026-12-21/PREREG.md))
-follows it on the card. No game of either has been played.
+follows it on the card. No game of either has been played. AVG ([PREREG](measurements/avg_2026-12-22/PREREG.md)),
+registered blind the same day and played on the CPU, asks whether the average of each swap lineage's 440M, 450M and
+460M checkpoints beats its 460M final on the cross on U; it decides whether COOL, a learning-rate cool-down fork, may
+run.
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 
