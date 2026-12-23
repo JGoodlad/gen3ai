@@ -10,6 +10,8 @@ game or the read it governs.
 first; H2 no longer waits for H1's legs or the reboot. The rule, files, classes, seed and licences are unchanged.
 **Amendment 2 (2026-12-22, §16), before any game:** the play pin serves two architectures an engine and every leg holds three, so
 each leg is played as TWO plays into its one request (the wide rows first, then the registered `drive`, which reads once).
+**Amendment 3 (2026-12-22, §16), before any `forum72` game:** `forum72` is played on the CPU, by two engines on disjoint cells;
+a reboot rule by cell COUNT (fewer than 200 of 343 recorded: it MAY be abandoned unread and played whole on the card).
 
 **What licenses it.** The research-programme review of 2026-12-21
 ([`reviews/next_card_2026-12-21.md`](../../reviews/next_card_2026-12-21.md), `1efb88023`, its item H2), and the
@@ -619,4 +621,48 @@ refused, 4 play failed or short (re-run resumes), 5 the pin):
 "$PY" -m main.refcal.cross drive --registration h2_xcal --leg <leg> --pin-dir $P \
     --work-dir $W/leg_<leg> --ledger-root $LR --device cpu                               # pass 2 and the ONE read
 # a rehearsal: both with --rehearsal-pairs 2 and --ledger-root $R
+```
+
+### Amendment 3 (2026-12-22, before any `forum72` game): `forum72` on the CPU, a second engine on disjoint cells, and what a reboot may change
+
+**The orchestrator's GO and ruling of 2026-12-22, made while `forum72` holds no row** (its request does not exist in
+the counted root) **and while `heldout72_hpfix` and `p72` are playing, unread** (each past pass 1; no report, read or
+log text of either has been opened). The rule, the files, the classes, the licences, the draws, the seed, the panels
+and Amendment 2's two passes do not change.
+
+1. **Venue and start.** `forum72` is played on the CPU (Amendment 1's venue), started when `heldout72_hpfix` is
+   counted, if the box has not rebooted and no GPU lease is held and no run is live at that moment.
+2. **Two engines, disjoint cells.** Engine 1 (the agent cores) plays each pass from its first cell: pass 1
+   (`play_wide.py`), then the registered `drive`, which alone reads the leg, once. When `p72` is counted, engine 2
+   (the trainer cores; Amendment 1's start and stop rules) plays the LAST n cells of the pass engine 1 is in, last
+   cell first, with [`play_tail.py`](play_tail.py) ([`play_tail_test.py`](play_tail_test.py)): first of pass 1,
+   then, once engine 1's `drive` has started, of pass 2. n is sized from the count of recorded cells (48 % of what
+   is left, less 2 or 3) so that engine 2 ends before the engines meet. `play_tail.py` uses `play_wide.py`'s
+   selection and refusals and `main.refcal.cross`'s plan, rule text, venue check and argv; it refuses a count that
+   would leave engine 1 no cell, and any cell of pass 2 while a pass-1 cell is short. No `drive` starts before
+   pass 1 is whole. Whatever the sizing does, the ledger decides: a batch is claimed once, a recorded cell is
+   skipped by a later play, and a play that asks for a cell another live engine holds stops (exit 4, re-run), so
+   no cell is played twice or dropped. By Amendment 2, which engine played a cell is not an input of its games;
+   the residual there (forward-pass numerics) is the same and no larger.
+3. **A reboot during `forum72`, decided by a COUNT of recorded cells and never by a score.** When the card is
+   healthy again:
+   - **fewer than 200 of the leg's 343 cells recorded:** the leg MAY be abandoned UNREAD and played whole on the
+     card, both passes, in a NEW ledger root. The abandoned CPU rows are kept where they are, are never read (no
+     `drive` reads them, no report is made from them) and are disclosed in the record with their count. Whether
+     this happens is the orchestrator's call at that time;
+   - **200 or more:** the leg finishes on the CPU.
+   One venue a leg holds either way: a leg read from the card holds only card rows, in its own root. The count is
+   `rows_check`'s (cells with a row in the request), read without any score. After any reboot only ONE engine
+   plays on the CPU (the agent cores); engine 2 is not restarted.
+4. **Not covered by a test or a rehearsal:** `play_wide.py --device cuda` (the card's pass 1) has never run; it
+   differs from the CPU's by the venue wrapper alone.
+
+**Rehearsed 2026-12-22, CPU, 2 pairs a cell, a fresh root, counts and keys only:** `forum72`'s rehearsal rows with
+engine 1 from the front and engine 2 from the far end of each pass (2 of pass 1's 7 cells, 4 of pass 2's 14):
+every play exit 0, `drive` `REHEARSAL`; engine 1 recorded 5 and 10 cells and engine 2 2 and 4 (engine 1's plays reached engine 2's six cells, found them recorded and skipped them); 21 rows for 21
+cells, each exactly 2 pairs, none twice, none outside the plan, one regime, one venue.
+
+```bash
+"$PY" $REG/play_tail.py --leg forum72 --part pass1|pass2 --cells N --work-dir $W/tail_<part>_forum72 \
+    --ledger-root $LR --cpus <the trainer cores>          # engine 2; engine 1's commands are Amendment 2's
 ```
