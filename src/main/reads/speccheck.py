@@ -16,6 +16,11 @@ checkable:
   literal ``PENDING`` (``main.reads.spec.PENDING``: a student zip's sha256 that does not exist yet, an earlier look's
   spec sha256); they are listed as ``pending``, and the default mode, ``plan`` and an import refuse them.
 
+Both modes also say where the spec's DEALS stand (``deals``, :func:`main.deals.refuse`): an anchor group that plays a
+(team set, unit seed, game) another committed spec names is refused unless one of the two declares the reuse in its
+``deal_reuse.json`` (``designs/tools/deals.md``). A spec outside a checkout's measurements tree is not a claim and reads
+``"checked": false``.
+
 This module is OFF the play path (:mod:`main.reads.playpath`).
 """
 from __future__ import annotations
@@ -23,6 +28,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from main import deals as DL
 from main.reads import playpath as PP
 from main.reads.spec import SpecError, load as load_spec
 
@@ -36,12 +42,21 @@ def _head(repo: Optional[Path]) -> Optional[str]:
         return None
 
 
+def deals_standing(path: "str | Path") -> Dict[str, Any]:
+    """Where the spec's deals stand (:func:`main.deals.refuse`); a deal it shares undeclared is a :class:`SpecError`."""
+    try:
+        return DL.refuse(path)
+    except DL.DealError as exc:
+        raise SpecError(f"{path}: {exc}") from None
+
+
 def check_spec(path: "str | Path", *, pin_pending: bool = False, repo: Optional[Path] = None) -> Dict[str, Any]:
     """The spec's summary plus its pin standing (module docstring). Refusals are :class:`SpecError`."""
     s = load_spec(path, allow_pending=pin_pending)
     out: Dict[str, Any] = {"read": s.read, "rule": s.rule, "models": sorted(s.models), "anchor": sorted(s.anchor),
                            "s": sorted(s.s), "sha256": s.sha256, "allow_partial_at_stop": s.allow_partial_at_stop,
-                           "rederived_guards": s.rederived_guards, "choices_guard": s.choices_guard}
+                           "rederived_guards": s.rederived_guards, "choices_guard": s.choices_guard,
+                           "deals": deals_standing(path)}
     head = _head(repo)
     if pin_pending:
         if s.pin is not None:

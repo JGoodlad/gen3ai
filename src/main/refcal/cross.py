@@ -82,7 +82,8 @@ the registered leg (exit 3).
 Every subcommand takes ``--registration`` (a name of :data:`main.refcal.spec.REGISTRATIONS`; default ``g1``).
 
 ``drive``'s exit codes are X70's driver's: 0 read, 2 usage, 3 the plan or the family registration refused (the
-manifest is not the registered shape; a registered file gone or moved), 4 play failed (re-run to resume), 5 HOLD
+manifest is not the registered shape; a cell that another registration plays and neither declares,
+``designs/tools/deals.md``; a registered file gone or moved), 4 play failed (re-run to resume), 5 HOLD
 (the pin checkout does not verify; a file does not load at the pin; the work dir is finished, another leg's or
 another registration's; a planned batch has no row), 6 INCONCLUSIVE, 7 REFUSED rows. On ``cuda`` the caller holds
 the GPU lease (its token in the environment): the play runs under ``scripts/ops/gpu_lock.sh`` and ``mem_cap.sh
@@ -174,7 +175,8 @@ def plan(leg: str, *, rehearsal_pairs: Optional[int] = None,
          registration: str = DEFAULT_REGISTRATION) -> Tuple[List[List[str]], Dict[str, Any]]:
     """``(cells, shas)`` of the leg ``leg`` of ``registration``: ``cells`` is ``main.h2h play-many --cells``' list
     (rows outer), ``shas`` names the leg for the reader. A registration that is not known, a manifest that is not
-    the registered one, or a registered file that is gone, moved or off its record, is
+    the registered one, a cell another registration plays that neither declares
+    (:func:`main.refcal.spec.fresh_deals`), or a registered file that is gone, moved or off its record, is
     :class:`main.refcal.spec.SpecError`."""
     reh = rehearsal_pairs is not None
     names = _names(leg, reh, registration)
@@ -182,6 +184,7 @@ def plan(leg: str, *, rehearsal_pairs: Optional[int] = None,
     if reh and not 0 < pairs < PAIRS:
         raise SP.SpecError(f"--rehearsal-pairs {rehearsal_pairs!r} is not in 1..{PAIRS - 1}")
     doc = SP.manifest(registration)
+    SP.fresh_deals(registration)                       # before a file is hashed: a cell another registration plays
     rows = SP.load(SP.rehearsal_entries(doc, registration) if reh else SP.leg_entries(doc, leg, registration),
                    registration_name=registration)
     cols = SP.load(doc["references"], registration_name=registration)

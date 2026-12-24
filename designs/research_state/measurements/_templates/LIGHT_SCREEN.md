@@ -34,8 +34,9 @@ for each new argv, or the `main.reads check-spec` line for a read.
 ## 4. Seeds, checked disjoint
 
 Seeds: <list>. Checked disjoint from every registered sibling's training seeds and unit seeds by <the command
-run and its output, e.g. the kit's seed table or a grep of the sibling specs>. A seed shared with a control on
-purpose (a paired design) is named here with its reason.
+run and its output: `python -m main.deals check` for unit seeds and cross cells, the kit's seed table for training
+seeds>. A seed shared with a control on purpose (a paired design) is named here with its reason, and a shared unit
+seed or cross cell is declared in `deal_reuse.json` beside the spec (`designs/tools/deals.md`).
 
 ## 5. Meter
 

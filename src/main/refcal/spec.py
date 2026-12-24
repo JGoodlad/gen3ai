@@ -25,7 +25,9 @@ at the pin), so two registrations on ONE seed that share a row file and a refere
 for game: a control arm known before it is played, and one draw of game luck shared by every read that holds the
 file (AVG's finals repeated 60 of G1's 63 cells pair for pair). A registration whose rows were played before
 registers its own seed (``h1_opp_t``: 1; ``cool``, whose control rows are G3's and H1's: 2); every registration that had played a game when the field was added
-stays at 0, as does ``h1_opp_t_half``, whose six files have met no reference on the cross.
+stays at 0, as does ``h1_opp_t_half``, whose six files have met no reference on the cross. **It is checked, not
+trusted** (:func:`fresh_deals`, ``main.deals``): a plan whose cell another committed manifest names on the same seed
+is refused unless one of the two declares the reuse.
 
 The files are NOT restated here: they are read from the registration's committed manifest (``files.json`` beside
 its PREREG; rows under ``calibrated``, columns under ``references``). :func:`manifest` loads it and refuses one
@@ -37,7 +39,7 @@ is gone or moved is a :class:`SpecError` naming it; nothing is ever substituted.
 
 The cross is played once a LEG (:data:`LEGS`): three registered team panels (``main.h2h play-many --panel <leg>``,
 both sides draw from the panel) and ``pool`` (the players' eval team builder, no panel), which is REPORTED beside
-the three and decides nothing. STDLIB and ``utils.paths`` only (it sits under the cross's plan, which must not open
+the three and decides nothing. STDLIB, ``utils.paths`` and (lazily, in :func:`fresh_deals`) ``main.deals`` only (it sits under the cross's plan, which must not open
 a CUDA context).
 """
 from __future__ import annotations
@@ -341,6 +343,20 @@ def manifest(registration_name: str = DEFAULT_REGISTRATION) -> Dict[str, Any]:
         raise SpecError(f"{path}: " + "; ".join(probs))
     out: Dict[str, Any] = doc
     return out
+
+
+def fresh_deals(registration_name: str = DEFAULT_REGISTRATION) -> Dict[str, Any]:
+    """Where the registration's cells stand against every other committed claim (:func:`main.deals.refuse`, at the
+    manifest's own checkout): a cell (file pair, leg, schedule seed) that another registration's manifest names too
+    REPLAYS it game for game, and is a :class:`SpecError` unless one of the two declares the reuse in its
+    ``deal_reuse.json`` (``designs/tools/deals.md``). The plan's check, before a file is hashed or a game played."""
+    from main import deals
+
+    reg = registration(registration_name)
+    try:
+        return deals.refuse(repo_path(reg.manifest))
+    except deals.DealError as exc:
+        raise SpecError(f"registration {reg.name}: {exc}") from None
 
 
 def leg_entries(doc: Mapping[str, Any], leg: str,

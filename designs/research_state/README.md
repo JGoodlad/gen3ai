@@ -135,7 +135,7 @@ that only decides whether a candidate deserves one.
 4. Its result can only (a) promote the candidate to a full registration or (b) drop it.
 
 **The page holds exactly:** the question; the arms and the pin; the seeds, checked disjoint from every registered
-sibling's; ONE meter; the decision rule in ≤ 5 lines with one look; the cost and hard stop; what PROMOTE and DROP
+sibling's (unit seeds and cross cells by `python -m main.deals check`, `../tools/deals.md`; training seeds by hand); ONE meter; the decision rule in ≤ 5 lines with one look; the cost and hard stop; what PROMOTE and DROP
 each do. A page that cannot fit is not a screen.
 
 **Mandatory in BOTH tiers** (a screen is lighter in prose, not in honesty):

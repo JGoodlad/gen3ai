@@ -86,6 +86,10 @@ without changing what plays:
    (`spec.PENDING`): `--pin-pending` lists every such field as
    `pending`, and every other load (`check-spec` without the flag, `plan`, an import of the spec) refuses the spec, so it
    never plays. The amendment that fills them is the registration's.
+   Both modes print where the spec's DEALS stand (`deals`) and refuse a spec whose anchor groups play a (team set,
+   unit seed, game) that another committed spec names, unless one of the two declares the reuse in its
+   `deal_reuse.json`; `plan` refuses the same ([`deals.md`](deals.md); `python -m main.deals free --width N` names a
+   free block of unit seeds). Fresh deals need no word in the spec.
 3. Add `"pin": "<P>"`. `check-spec` now refuses a pin that names no commit of the repo and reports
    `play_path_differs_at_head` (0 = the code a reviewer reads at HEAD plays exactly as it does at `P`; otherwise the
    files).

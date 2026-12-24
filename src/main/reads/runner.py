@@ -182,9 +182,14 @@ def _settle(spec: ReadSpec, state: Path, *, now: Optional[float], step_of: Calla
 
 def plan(spec_path: Path, state: Path, *, code: Optional[Dict[str, Any]] = None, now: Optional[float] = None,
          step_of: Callable[[str], int] = M.recorded_step) -> Dict[str, Any]:
-    """Write the read's state (``main.reads.layout``) from its spec; idempotent with the SAME spec bytes."""
+    """Write the read's state (``main.reads.layout``) from its spec; idempotent with the SAME spec bytes. A committed
+    spec that shares a deal with another claim, undeclared, is refused before anything is written
+    (:func:`main.reads.speccheck.deals_standing`)."""
+    from main.reads.speccheck import deals_standing
+
     state = LY.check_state_dir(state)
     spec = load_spec(spec_path)
+    deals_standing(spec_path)
     sf = LY.spec_file(state)
     if not sf.exists():
         live = SV.live_supervisors(state, exclude=SV.self_and_ancestors())

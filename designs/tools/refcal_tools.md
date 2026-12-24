@@ -47,7 +47,11 @@ and its rehearsal rows are on every leg, and a leg the registration does not pla
 the table above plays on 0 but `h1_opp_t` (1), whose three control files G3 played on 0, and `cool` (2), whose control files are the same three). A game's seed follows from the two files' sha256, the batch, the panel and the schedule
 seed, so two registrations on one seed that share a row file and a reference replay each other's cells game for game:
 AVG's three finals repeated 60 of G1's 63 cells pair for pair, on the CPU against the card. A registration whose rows
-were played before registers its own seed; a registration that has played a game never changes its seed. On a seed
+were played before registers its own seed; a registration that has played a game never changes its seed. **The plan
+checks it** (`main.refcal.spec.fresh_deals`, [`deals.md`](deals.md)): a cell (file pair, leg, schedule seed) that
+another registration's committed manifest names too refuses the plan (exit 3) before a file is hashed, unless one of
+the two declares the reuse in its `deal_reuse.json`; G1 with H2 (168 cells) and G1 with AVG (63) predate the check and
+are on its legacy list. On a seed
 other than 0 the family's rule text, `shas.json`, `report.json`, `read.json` and the drive's first log line name it;
 on 0 none of them does, so every plan and report on disk reads as it did. The seed PLAYED and CHECKED is always the
 registry's: a `shas.json` that names another seed, or names one where the registration is on 0, is not the registered
@@ -86,7 +90,7 @@ needs the caller's GPU lease.
 
 | subcommand | does | writes |
 |---|---|---|
-| `plan` | validates the manifest, re-hashes the registration's files, lays out the cells rows outer | `cells_plan.json` (`play-many --cells`' list), `shas.json` (the leg's names, pairs, sha256, ids, paths, steps; the registration when it is not `g1`) |
+| `plan` | validates the manifest, refuses a cell another registration plays undeclared ([`deals.md`](deals.md)), re-hashes the registration's files, lays out the cells rows outer | `cells_plan.json` (`play-many --cells`' list), `shas.json` (the leg's names, pairs, sha256, ids, paths, steps; the registration when it is not `g1`) |
 | `load-check` | the load step alone: the pin checkout verifies, then the play tool's own loader at the pin loads every file of the registration on the CPU (`main.x73.cross`'s step) | nothing; one `LOAD-OK` or `LOAD-HOLD` line and the files |
 | `drive` | the device; ONE look (a `read.json` holds); the pin checkout; the plan; the load step on the leg's files; `main.eval_ledger family-register` and the play, both from the pin checkout on ITS code; the venue check; the read, once | the plan files, `run.log`, `inductor_cache/` (unless the caller set `TORCHINDUCTOR_CACHE_DIR`), the read's files; rows in the ledger |
 | `venue-check` | exit 7 when the request already holds rows of another device or pin, or off the registration's schedule seed | nothing |
@@ -96,7 +100,7 @@ needs the caller's GPU lease.
 |---|---|
 | 0 | read (or a rehearsal read) |
 | 2 | usage |
-| 3 | the plan or the family registration refused: the manifest is not the registered shape, a registered file is gone or moved, or the work dir's plan is not the registered leg |
+| 3 | the plan or the family registration refused: the manifest is not the registered shape, a cell is another registration's and neither declares it, a registered file is gone or moved, or the work dir's plan is not the registered leg |
 | 4 | the play failed; re-run `drive` to resume (recorded batches are skipped) |
 | 5 | HOLD: the pin checkout does not verify, a file does not load at the pin, the work dir is finished, another leg's or another registration's, a planned batch has no row |
 | 6 | INCONCLUSIVE |
@@ -194,7 +198,8 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
   once on different legs in one ledger root; a rehearsal play killed mid-cell resumed at the lost cell.
 - **A file played again on the cross under the same schedule seed replays its games** (AVG's finals against G1's cells,
   above): such a row is not a fresh read, and a control arm played that way is known before it is played. The seed is
-  therefore the registration's. **Tested on stand-in files and a written ledger:** a registration on seed 7 plans,
+  therefore the registration's, and the plan refuses a shared cell (`src/main/deals_test.py` holds AVG's case and
+  H1's on the committed manifests). **Tested on stand-in files and a written ledger:** a registration on seed 7 plans,
   plays and reports on 7; rows of seed 0 or 1 in its request are refused in `read`, `venue-check` and `drive`; and a
   registration at 0 writes the plan, the argv, the rule text and the report it wrote before the field existed.
   **UNVERIFIED:** a leg played on a seed other than 0 on real files.
