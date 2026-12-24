@@ -22,6 +22,18 @@ The opponent and our model are NOT part of an anchor deal: they say who plays it
 a shared cell is always a replay, game for game. The format is `gen3ou` in both. A group's imported models play
 nothing and claim nothing. A manifest row with no sha256 yet (a slot an amendment fills) names no cell until it has one.
 
+**Adjacent unit seeds share a team stream, which is not a shared deal** (traced at `15136b61` and on the banked
+rows, 2026-12-24). Unit `u` deals OUR teams from `random.Random(u)` and the peer's from `random.Random(u + 1)`
+(`main/anchors/runner.py` `peer_plan`: `team_seed + 1`), each by `.choice` over the panel's 72 files in one order. So
+the peer's teams in unit `u` are our teams in unit `u + 1` (7,786 of 7,786 adjacent unit pairs on `forum72`,
+`heldout72_hpfix` and `p72` in X74, X76, Z12, Z3a and Z3b), and a unit's two halves replay its ten team pairings with
+the roles swapped. The battle seeds are hashed from the unit seed and the game and are shared by nothing, so no game
+is replayed and the rule below has nothing to refuse. What it means for a read: **a level is unbiased; adjacent units
+are negatively correlated** (lag 1: -0.07 on the unit win rate, -0.01 on an arm contrast on common deals), because a
+strong team helps whichever side pilots it, so units are slightly more informative than independent draws. `b1_kakuna`
+clusters by team in either role and never by unit (`reads.md` §5), so it is unaffected. **A rule that resamples UNITS
+as independent draws must say so and cite this paragraph.** No play pin changes for it.
+
 ## The rule
 
 The record of used deals is DERIVED from the committed tree at every check, never kept by hand: every read spec
