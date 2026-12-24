@@ -2,8 +2,10 @@
 
 > Always-current (`designs/CLAUDE.md`). Code: [`src/main/ops/arm_chain/`](../../src/main/ops/arm_chain/), entry point
 > `python -m main.ops.arm_chain`. Tests: `src/main/ops/arm_chain/*_test.py` (318 collected 2026-11-17; fake `/proc`, a fake
-> launcher, temp git repos; nothing touches the GPU). **Status: LIVE since 2026-10-26 23:04 PDT** (chain `x35-lrf-oct26`:
-> d3 3504 and 3505 and LR-F 3502 and 3503, `chain COMPLETE` 10-27 15:39). The job-directory scripts are retired (§7 step 9).
+> launcher, temp git repos; nothing touches the GPU). **Status: in service, and NO chain is live or queued** (checked
+> 2026-12-24: no supervisor process). It first ran 2026-10-26 23:04 PDT (chain `x35-lrf-oct26`: d3 3504 and 3505 and
+> LR-F 3502 and 3503, `chain COMPLETE` 10-27 15:39), and the forks since launch through per-registration drivers
+> (`python -m main.ops.arm_chain status CHAIN` reads a chain's state). The job-directory scripts are retired (§7 step 9).
 
 ## 1. Why
 
