@@ -16,6 +16,7 @@ import pytest
 from agents.training import eval_ledger as L
 from agents.training.eval_ledger import schema as S
 from agents.training.eval_ledger import testkit as T
+from main import deals as D
 from main.refcal import cross as C
 from main.refcal import spec as SP
 from main.refcal.spec_test import (  # noqa: F401  (fixtures)
@@ -1062,7 +1063,9 @@ def test_h1s_plan_is_42_cells_rows_outer_under_h1s_names_and_its_rehearsal_never
             "h1_opp_t", 2, "h1oppt_rehearsal_h2h", f"h1oppt_rehearsal_{leg}", True)
         assert C.family_rule(s) == SP.REHEARSAL_RULE and C.plan_problem(s) is None
         argv = C.play_argv("PY", p.work, s, "cpu", p.ledger)
-        assert argv[argv.index("--label") + 1] == "h1oppt_rehearsal" and argv[argv.index("--seed") + 1] == "1"
+        # the rehearsal plays the reserved seed, never H1's: on seed 1 it showed the control's first counted games
+        assert argv[argv.index("--label") + 1] == "h1oppt_rehearsal"
+        assert argv[argv.index("--seed") + 1] == str(SP.REHEARSAL_SEED) and s["schedule_seed"] == SP.REHEARSAL_SEED
 
 
 def test_the_h1_manifest_before_arm_refuses_every_plan_the_rehearsals_too(h1_world, capsys):  # noqa: F811
@@ -1224,7 +1227,8 @@ def test_cools_plan_is_42_cells_under_cools_names_on_seed_2_and_its_rehearsal_ne
             "cool", 2, "cool_rehearsal_h2h", f"cool_rehearsal_{leg}", True)
         assert C.family_rule(s) == SP.REHEARSAL_RULE and C.plan_problem(s) is None
         argv = C.play_argv("PY", p.work, s, "cpu", p.ledger)
-        assert argv[argv.index("--label") + 1] == "cool_rehearsal" and argv[argv.index("--seed") + 1] == "2"
+        assert argv[argv.index("--label") + 1] == "cool_rehearsal"
+        assert argv[argv.index("--seed") + 1] == str(SP.REHEARSAL_SEED) and s["schedule_seed"] == SP.REHEARSAL_SEED
 
 
 def test_the_cool_manifest_before_arm_refuses_every_plan_the_rehearsals_too(cool_world, capsys):  # noqa: F811
@@ -1289,8 +1293,7 @@ def test_g1_at_seed_0_plans_plays_and_reports_as_it_did_before_the_seed_was_a_fi
 
 
 def test_g3_at_seed_0_plans_plays_and_reports_as_it_did_before_the_seed_was_a_field(g3_world):  # noqa: F811
-    _is_as_before_the_seed_was_a_field(plan_in(g3_world, registration=G3),
-                                       plan_in(g3_world, rehearsal_pairs=2, registration=G3))
+    _is_as_before_the_seed_was_a_field(plan_in(g3_world, registration=G3))
 
 
 def _is_as_before_the_seed_was_a_field(*plans) -> None:
@@ -1314,9 +1317,10 @@ def test_a_seeded_registration_plans_plays_and_reports_on_its_own_seed(seeded_wo
         for kw in ({}, {"rehearsal_pairs": 2}):
             p = plan_in(seeded_world, leg, registration=G3, **kw)
             s = json.loads((p.work / "shas.json").read_text())
-            assert s == p.shas and s["schedule_seed"] == 7 == C.schedule_seed_of(s) and C.plan_problem(s) is None
+            seed = SP.REHEARSAL_SEED if kw else 7                        # a rehearsal: the reserved seed, never 7
+            assert s == p.shas and s["schedule_seed"] == seed == C.schedule_seed_of(s) and C.plan_problem(s) is None
             argv = C.play_argv("PY", p.work, s, "cuda", p.ledger)
-            assert _seed(argv) == "7"
+            assert _seed(argv) == str(seed)
             theirs = X73.play_argv("PY", p.work, s, "cuda", p.ledger)    # X73's argv, but for the label and the seed
             argv[argv.index("--label") + 1], argv[argv.index("--seed") + 1] = theirs[theirs.index("--label") + 1], "0"
             assert argv == theirs + ([] if leg == "pool" else ["--panel", leg])
@@ -1324,7 +1328,7 @@ def test_a_seeded_registration_plans_plays_and_reports_on_its_own_seed(seeded_wo
             # none, is not the registered leg, and its play argv still carries the registration's
             for other in (dict(s, schedule_seed=0), {k: v for k, v in s.items() if k != "schedule_seed"}):
                 assert "schedule_seed differ from the registration's" in str(C.plan_problem(other))
-                assert _seed(C.play_argv("PY", p.work, other, "cuda", p.ledger)) == "7"
+                assert _seed(C.play_argv("PY", p.work, other, "cuda", p.ledger)) == str(seed)
             if not kw:
                 assert ", schedule seed 7, " in C.family_rule(s)
     p = plan_in(seeded_world, "p72", registration=G3)
@@ -1337,6 +1341,85 @@ def test_a_seeded_registration_plans_plays_and_reports_on_its_own_seed(seeded_wo
     rep = json.loads((p.work / "report.json").read_text())
     assert set(rep) == REPORT_KEYS | MATRIX_KEYS | {"schedule_seed"} and rep["read"] is True
     assert (rec["outcome"], rec["schedule_seed"], rep["schedule_seed"], rec["n_cells_read"]) == ("READ", 7, 7, 42)
+
+
+# ------------------------------------------------------- a rehearsal plays a seed that no registration plays
+def _rehearsal_and_leg(w, registration):
+    kw = {} if registration == SP.DEFAULT_REGISTRATION else {"registration": registration}
+    return plan_in(w, "forum72", rehearsal_pairs=2, **kw), plan_in(w, "forum72", **kw)
+
+
+def _played_cells(p) -> set:
+    """The deals of a plan as the tool PLAYS it (``main.deals``' cell: the file pair, the leg, the ``--seed`` of its
+    play argv)."""
+    seed = int(_seed(C.play_argv("PY", p.work, p.shas, "cpu", p.ledger)))
+    return set(D.cross_cells({"calibrated": [{"id": i, "sha256": r} for i, r in zip(p.shas["row_ids"], p.shas["rows"])],
+                              "references": [{"sha256": c} for c in p.shas["cols"]]}, [p.shas["leg"]], seed))
+
+
+@pytest.mark.parametrize("fixture, registration, leg_seed", [
+    ("small", "g1", 0), ("g3_world", G3, 0), ("h1_world", H1, 1), ("cool_world", COOL, 2), ("seeded_world", G3, 7)])
+def test_a_rehearsal_plays_the_reserved_seed_and_shares_no_deal_with_its_leg(request, fixture, registration, leg_seed):
+    """On the registration's own seed a rehearsal played the first pairs of its rows' COUNTED cells game for game (the
+    seed, the two files and the batch fix a game), so the control's first games were seen before the leg was read."""
+    reh, leg = _rehearsal_and_leg(request.getfixturevalue(fixture), registration)
+    assert C.schedule_seed_of(leg.shas) == leg_seed != SP.REHEARSAL_SEED == C.schedule_seed_of(reh.shas)
+    assert _seed(C.play_argv("PY", leg.work, leg.shas, "cuda", leg.ledger)) == str(leg_seed)
+    assert _seed(C.play_argv("PY", reh.work, reh.shas, "cuda", reh.ledger)) == str(SP.REHEARSAL_SEED)
+    assert reh.shas["schedule_seed"] == SP.REHEARSAL_SEED and C.plan_problem(reh.shas) is None
+    # the rehearsal's rows are the leg's first rows, against the same references ...
+    assert set(reh.shas["rows"]) <= set(leg.shas["rows"]) and reh.shas["cols"] == leg.shas["cols"]
+    mine, theirs = _played_cells(reh), _played_cells(leg)
+    assert len(mine) == len(reh.cells) and len(theirs) == len(leg.cells)
+    assert not mine & theirs                                          # ... and no deal of the leg's
+    assert {(a, b, lg) for a, b, lg, _ in mine} <= {(a, b, lg) for a, b, lg, _ in theirs}
+    # the rows it records carry that seed, the row check holds them to it, and its report names it
+    root = reh.tmp / "rehearsal_seed_ledger"
+    play(root, reh.shas)
+    rows = C.request_rows(root, reh.shas["family"], reh.shas["request"])
+    assert {r["seed"]["schedule_seed"] for r in rows} == {SP.REHEARSAL_SEED}
+    C.venue_check(reh.shas, "cuda", root)
+    rec = C.read(reh.work, root)
+    assert (rec["outcome"], rec["schedule_seed"]) == ("REHEARSAL", SP.REHEARSAL_SEED)
+    assert json.loads((reh.work / "report.json").read_text())["schedule_seed"] == SP.REHEARSAL_SEED
+    # a rehearsal planned before the seed was reserved (on the registration's, named or not) is not this tool's plan
+    for old in (dict(reh.shas, schedule_seed=leg_seed), {k: v for k, v in reh.shas.items() if k != "schedule_seed"}):
+        assert "schedule_seed differ from the registration's" in str(C.plan_problem(old))
+        assert _seed(C.play_argv("PY", reh.work, old, "cuda", reh.ledger)) == str(SP.REHEARSAL_SEED)
+
+
+def test_a_rehearsal_of_any_registration_shares_no_deal_with_any_committed_registration():
+    """The committed manifests, as ``main.deals`` reads them: the cells a rehearsal of each registration plays (its
+    rehearsal rows against its references on its legs, on the seed of the rehearsal's own play argv) are in no
+    registration's claim. Fails if a rehearsal goes back to its registration's seed (H1's rows are then its own)."""
+    claimed, rehearsed = {}, {}
+    for name, reg in SP.REGISTRATIONS.items():
+        doc = json.loads(repo_path(reg.manifest).read_text())
+        for cell in D.cross_cells(doc, reg.legs, reg.schedule_seed):
+            claimed.setdefault(cell, name)
+        rows = [{"id": e["id"], "sha256": e["sha256"]} for e in doc["calibrated"] if e["id"] in reg.rehearsal_rows]
+        assert [e["id"] for e in rows] == list(reg.rehearsal_rows), name      # the committed manifest holds them
+        for leg in reg.legs:
+            shas = {**C._names(leg, True, name), "pairs": 2, "batch_pairs": 2}
+            seed = int(_seed(C.play_argv("PY", Path("w"), shas, "cpu", Path("r"))))
+            assert seed == C.schedule_seed_of(shas) == shas["schedule_seed"]
+            cells = D.cross_cells({"calibrated": rows, "references": doc["references"]}, [leg], seed)
+            assert len(cells) == len(rows) * reg.n_refs, (name, leg)
+            rehearsed.update({cell: name for cell in cells})
+    assert len(claimed) > 1000 and len(rehearsed) >= 7 * sum(len(r.legs) for r in SP.REGISTRATIONS.values())
+    shared = sorted(set(claimed) & set(rehearsed))
+    assert not shared, f"a rehearsal would replay {len(shared)} registered cells, e.g. {shared[0]} of {claimed[shared[0]]}"
+    assert max(r.schedule_seed for r in SP.REGISTRATIONS.values()) < SP.REHEARSAL_SEED
+
+
+def test_no_registration_may_take_the_rehearsal_seed_or_one_above_it():
+    g3 = SP.REGISTRATIONS[G3]
+    assert dataclasses.replace(g3, schedule_seed=SP.REHEARSAL_SEED - 1).schedule_seed == SP.REHEARSAL_SEED - 1
+    for bad in (SP.REHEARSAL_SEED, SP.REHEARSAL_SEED + 1, 10 * SP.REHEARSAL_SEED):
+        with pytest.raises(SP.SpecError, match=f"registration g3_sixes: schedule_seed {bad} is reserved"):
+            dataclasses.replace(g3, schedule_seed=bad)
+    for name in SP.REGISTRATIONS:
+        assert (SP.play_seed(name), SP.play_seed(name, True)) == (SP.REGISTRATIONS[name].schedule_seed, SP.REHEARSAL_SEED)
 
 
 @pytest.mark.parametrize("stray", [0, 1])
@@ -1371,8 +1454,9 @@ def test_drive_plays_a_seeded_registration_on_its_seed_and_refuses_a_request_tha
     kw0 = {**d.kw, "ledger_root": old_root}
     assert C.drive("forum72", pin, old_work, "cuda", run=Runner(old_root, rows={"skip": tuple(range(7, 42))}),
                    registration=G3, **kw0) == C.EXIT_HOLD                                 # 7 cells on record
-    assert C.drive("p72", pin, d.tmp / "reh_seed0", "cuda", run=Runner(old_root, rows={}), registration=G3,
-                   rehearsal_pairs=2, **kw0) == C.EXIT_OK
+    # ... and a rehearsal as the tool played one before rehearsals had their own seed: on the registration's
+    old_reh = plan_in(seeded_world, "p72", rehearsal_pairs=2, registration=G3)
+    play(old_root, old_reh.shas, edit=lambda n, row: row["seed"].update(schedule_seed=0))
     monkeypatch.setitem(SP.REGISTRATIONS, G3, dataclasses.replace(SP.REGISTRATIONS[G3], schedule_seed=7))
     capsys.readouterr()
     # the LEG's family is registered there with the seed-0 rule text: the seeded rule is refused, nothing played
@@ -1382,10 +1466,10 @@ def test_drive_plays_a_seeded_registration_on_its_seed_and_refuses_a_request_tha
     assert len(run2.calls) == 4 and not any("play-many" in c[0] for c in run2.calls)
     assert not (work2 / "report.json").exists()
     # the REHEARSAL family's rule names no seed, so the row check is what holds: the seed-0 rehearsal rows of the
-    # request are refused before the play (their claims would otherwise stand in for the seeded batches)
+    # request are refused before the play (their claims would otherwise stand in for the rehearsal's batches)
     work3, run3 = d.tmp / "reh_seed7", Runner(old_root, rows={})
     assert C.drive("p72", pin, work3, "cuda", run=run3, registration=G3, rehearsal_pairs=2, **kw0) == C.EXIT_ROWS
-    assert "rows with schedule seed ['0'], not 7" in capsys.readouterr().out
+    assert f"rows with schedule seed ['0'], not {SP.REHEARSAL_SEED}" in capsys.readouterr().out
     assert len(run3.calls) == 4 and not any("play-many" in c[0] for c in run3.calls)
     assert not (work3 / "report.json").exists()
     # and the seed-0 work dir is no longer a plan of the registration: nothing of it is read

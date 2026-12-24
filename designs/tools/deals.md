@@ -77,8 +77,8 @@ python -m main.deals free --width 40 [--from N]  # the lowest block of unit seed
 Each is a game this check cannot see, so "fresh" there is still the registration's own word:
 
 - the S lane of a read spec (its cells are keyed by files of a reference population that is not committed);
-- games outside a spec or a registration: a rehearsal (`main.refcal.cross --rehearsal-pairs` plays the first pairs
-  of the registration's own cells on its own seed, which is why AVG rehearsed on other seeds by hand), a smoke,
+- games outside a spec or a registration: a rehearsal (`main.refcal.cross --rehearsal-pairs` plays the reserved
+  schedule seed 990000, which no registration may take, so its cells are no registration's: `refcal_tools.md`), a smoke,
   Kakuna units planned without a spec (`python -m main.x35.kakuna plan`), the `main.x7N` round and end crosses,
   `main.anchors` run by hand;
 - TRAINING seeds, which arms share on purpose.

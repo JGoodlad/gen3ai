@@ -70,8 +70,8 @@ belongs to one leg of one registration; a plan that no longer matches its ``shas
 work dir's ``shas.json`` names its registration (``"registration"``; G1's carries no such key), and ``read`` and
 ``venue-check`` take it from there: a typed ``--registration`` that disagrees is a usage error (exit 2). It names
 the schedule seed too when that is not 0 (``"schedule_seed"``, as ``report.json`` and ``read.json`` then do); the
-seed PLAYED and CHECKED is always the registration's own, and a plan whose seed is not the registration's is not
-the registered leg (exit 3).
+seed PLAYED and CHECKED is always the registration's own (a rehearsal's: the reserved rehearsal seed, below), and
+a plan whose seed is not that one is not the registered leg (exit 3).
 
     python -m main.refcal.cross drive --leg <leg> --pin-dir <checkout at the play pin> --work-dir W --device cuda
     python -m main.refcal.cross plan --leg <leg> --work-dir W      # the two plan files only, nothing played
@@ -94,7 +94,11 @@ dir>/inductor_cache``); on ``cpu`` at nice 19 on the agent cores under ``mem_cap
 first calibrated file of each family, 21 cells; G3, H1 and AVG: the first control file alone, 7 cells, never a lever
 fork; H2: the first narrow and the first wide BOUNDARY-1 file at 100M and the first C0 file, 21 cells)
 against the references, family ``<prefix>_rehearsal_h2h``, request ``<prefix>_rehearsal_<leg>``, and the matrix
-goes under ``rehearsal_matrix_pp`` / ``rehearsal_pair_counts``, so no rehearsal can be handed to the rule.
+goes under ``rehearsal_matrix_pp`` / ``rehearsal_pair_counts``, so no rehearsal can be handed to the rule. **It is
+played on the reserved seed** :data:`main.refcal.spec.REHEARSAL_SEED`, never the registration's: its plan, its
+``play-many --seed``, its row check and its report name that seed, so its games are no cell's counted games (on the
+registration's own seed it played the first N pairs of the first control file's cells before the read). A rehearsal
+work dir planned before that (no seed, or the registration's) is refused as not the plan it names (exit 3).
 """
 from __future__ import annotations
 
@@ -154,8 +158,17 @@ def registration_of(shas: Mapping[str, Any]) -> str:
 
 def schedule_seed_of(shas: Mapping[str, Any]) -> int:
     """The schedule seed the leg of ``shas`` is played and checked on: its REGISTRATION's
-    (:attr:`main.refcal.spec.Registration.schedule_seed`), never a value read from the work dir."""
-    return SP.registration(registration_of(shas)).schedule_seed
+    (:attr:`main.refcal.spec.Registration.schedule_seed`), or, for a rehearsal, the reserved
+    :data:`main.refcal.spec.REHEARSAL_SEED` that no registration plays (:func:`main.refcal.spec.play_seed`); never
+    a value read from the work dir."""
+    return SP.play_seed(registration_of(shas), bool(shas.get("rehearsal")))
+
+
+def _seed_words(shas: Mapping[str, Any]) -> str:
+    """The seed as a log line names it: the registration's own words (none at 0), or the rehearsal's reserved seed."""
+    if shas.get("rehearsal"):
+        return f", schedule seed {SP.REHEARSAL_SEED} (the rehearsal seed: no registration plays it)"
+    return SP.registration(registration_of(shas)).seed_words
 
 
 # ------------------------------------------------------------------------------------------------------- the plan
@@ -165,7 +178,7 @@ def _names(leg: str, rehearsal: bool, registration: str = DEFAULT_REGISTRATION) 
                              "family": family, "request": request, "rehearsal": rehearsal, "play_pin": PLAY_PIN}
     if registration != DEFAULT_REGISTRATION:           # a G1 plan carries no such key (the work dirs on disk)
         names["registration"] = registration
-    seed = SP.registration(registration).schedule_seed
+    seed = SP.play_seed(registration, rehearsal)       # a rehearsal: the reserved seed, never the registration's
     if seed:                                           # a plan on seed 0 carries no such key (the work dirs on disk)
         names["schedule_seed"] = seed
     return names
@@ -406,7 +419,7 @@ def play_argv(py: str, work: Path, shas: Mapping[str, Any], device: str, root: P
     """``main.h2h play-many`` as registered (X70's protocol, plus the leg's panel), without the venue's wrappers."""
     reg = SP.registration(registration_of(shas))
     argv = [py, "-m", "main.h2h", "play-many", "--cells", str(work / "cells_plan.json"),
-            "--pairs", str(shas["pairs"]), "--batch-pairs", str(shas["batch_pairs"]), "--seed", str(reg.schedule_seed),
+            "--pairs", str(shas["pairs"]), "--batch-pairs", str(shas["batch_pairs"]), "--seed", str(schedule_seed_of(shas)),
             "--device", device, "--purpose", "ab", "--family", shas["family"], "--request", shas["request"],
             "--label", reg.label if not shas["rehearsal"] else reg.rehearsal_label, "--oracle-reveal-mode", "off",
             "--out", str(root)]
@@ -462,7 +475,7 @@ def drive(leg: str, pin_dir: Path, work: Path, device: str, *, ledger_root: Opti
         env = X73._pin_env(Path(pin_dir), cpu=device == "cpu")
         env.setdefault("TORCHINDUCTOR_CACHE_DIR", str(work / "inductor_cache"))
         say(f"[refcal cross] {shas['cross']}{' REHEARSAL' if shas['rehearsal'] else ''} (decides nothing): "
-            f"{len(cells)} cells x {shas['pairs']} pairs on {device}{SP.registration(registration).seed_words}; "
+            f"{len(cells)} cells x {shas['pairs']} pairs on {device}{_seed_words(shas)}; "
             f"panel {shas['panel'] or 'none (the pool)'}; "
             f"family {shas['family']}, request {shas['request']}; ledger {root}; play pin {PLAY_PIN[:8]} at "
             f"{pin_dir}; {len(files)} files load at the pin; TORCHINDUCTOR_CACHE_DIR "

@@ -27,7 +27,9 @@ file (AVG's finals repeated 60 of G1's 63 cells pair for pair). A registration w
 registers its own seed (``h1_opp_t``: 1; ``cool``, whose control rows are G3's and H1's: 2); every registration that had played a game when the field was added
 stays at 0, as does ``h1_opp_t_half``, whose six files have met no reference on the cross. **It is checked, not
 trusted** (:func:`fresh_deals`, ``main.deals``): a plan whose cell another committed manifest names on the same seed
-is refused unless one of the two declares the reuse.
+is refused unless one of the two declares the reuse. **A rehearsal plays none of them:** it is played on
+:data:`REHEARSAL_SEED`, which no registration may take (:func:`play_seed`), so the first pairs of a control's counted
+cells are not seen before its leg is read.
 
 The files are NOT restated here: they are read from the registration's committed manifest (``files.json`` beside
 its PREREG; rows under ``calibrated``, columns under ``references``). :func:`manifest` loads it and refuses one
@@ -61,6 +63,11 @@ POOL = "pool"
 #: mirrored pairs a cell [G1's PREREG §5]; every manifest's ``pairs``
 PAIRS = 500
 REHEARSAL_RULE = "a rehearsal of main.refcal.cross's tool path: no registered read, no class"
+#: the ONE schedule seed every rehearsal is played on (``main.refcal.cross --rehearsal-pairs``). No registration may
+#: take it or any seed above it (:class:`Registration` refuses), so a rehearsal's cells (file pair, leg, THIS seed)
+#: are no registration's: a rehearsal on the registration's own seed played the first pairs of its rehearsal rows'
+#: COUNTED cells, game for game, before the read (module docstring)
+REHEARSAL_SEED = 990000
 #: the file a ``finals_json`` record must name at the registered sha256
 FINAL = "final_model.zip"
 
@@ -103,14 +110,18 @@ class Registration:
     #: registration plays, in :data:`LEGS` order, and the registered count of rows of each; every manifest row then
     #: names its own ``legs`` and is planned on those alone
     leg_rows: Tuple[Tuple[str, int], ...] = ()
-    #: ``main.h2h play-many --seed`` of every leg and rehearsal of this registration, and the one schedule seed its
-    #: rows may carry (module docstring). 0 = the seed every registration played on before the field existed
+    #: ``main.h2h play-many --seed`` of every leg of this registration, and the one schedule seed its rows may carry
+    #: (module docstring). 0 = the seed every registration played on before the field existed. A REHEARSAL of it
+    #: plays :data:`REHEARSAL_SEED` instead (:func:`play_seed`), which no registration may take
     schedule_seed: int = 0
 
     def __post_init__(self) -> None:
         seed = self.schedule_seed
         if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
             raise SpecError(f"registration {self.name}: schedule_seed {seed!r} is not a non-negative integer")
+        if seed >= REHEARSAL_SEED:
+            raise SpecError(f"registration {self.name}: schedule_seed {seed} is reserved: {REHEARSAL_SEED} is the "
+                            f"seed every rehearsal plays, and no registration takes it or a seed above it")
 
     @property
     def n_cells(self) -> int:
@@ -212,6 +223,13 @@ REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
         report_schema="cool_leg_v1", what="COOL gate cross", rule_file="cool_rule.py", section="§6",
         schedule_seed=2),              # its control rows are G3's (played on seed 0) and H1 OPP-T's (on seed 1)
 )}
+
+
+def play_seed(registration_name: str = DEFAULT_REGISTRATION, rehearsal: bool = False) -> int:
+    """The schedule seed a leg of the registration is PLAYED and CHECKED on: its own
+    (:attr:`Registration.schedule_seed`), or, for a rehearsal of it, :data:`REHEARSAL_SEED`."""
+    reg = registration(registration_name)
+    return REHEARSAL_SEED if rehearsal else reg.schedule_seed
 
 
 def registration(name: str = DEFAULT_REGISTRATION) -> Registration:

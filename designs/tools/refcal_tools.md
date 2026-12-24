@@ -143,6 +143,15 @@ references under family `<prefix>_rehearsal_h2h`, request `<prefix>_rehearsal_<l
 `h1_opp_t_half`, `avg3` and `cool` the first control file alone (7 cells, 8 files; a rehearsal never plays a lever fork), for `h2_xcal` the first narrow and the first wide
 BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three architectures in one engine). Its report has `"read": false` and puts the matrix under `rehearsal_matrix_pp`,
 `rehearsal_pair_counts` and `rehearsal_row_means_pp`, so no rehearsal can be handed to the rule.
+**A rehearsal is played on the reserved schedule seed 990000** (`main.refcal.spec.REHEARSAL_SEED`), never on its
+registration's: the plan (`shas.json`), `play-many --seed`, the row check and the report all name it, and a
+registration that takes 990000 or a seed above it is refused at import. A game's seed is a function of the schedule
+seed, the two files and the batch, so on the registration's own seed (the tool until 2026-12-24) a rehearsal played
+the first N pairs of the first control file's COUNTED cells before the leg was read; on the reserved seed its cells
+are no registration's (`cross_test.py::test_a_rehearsal_of_any_registration_shares_no_deal_with_any_committed_registration`,
+on the committed manifests through `main.deals.cross_cells`). A rehearsal work dir planned before that is refused as
+not the plan it names (exit 3), and a rehearsal request that already holds rows on another seed refuses at the row
+check (exit 7): rehearse into a fresh `--ledger-root`.
 
 ## Verified by execution, and not
 
@@ -167,10 +176,12 @@ BOUNDARY-1 file at 100M and the first C0 file (21 cells, 10 files; three archite
 - **Executed on the box (2026-12-19):** the CPU rehearsal of `forum72` at 2 pairs (21 cells, 84 games, outcome
   `REHEARSAL`, one regime); `drive` on `forum72` with a scratch `--ledger-root` and its subprocess calls recorded
   (the pin's `family-register` ran into that root; `play-many --out`, the venue check and the read all name it).
-- **A rehearsal and its leg must not share a ledger root.** A rehearsal cell derives the same seed blocks as the
-  leg's cell (the request is not in a seed block's key) and a root refuses a seed block twice, so a leg played into
-  the root its rehearsal wrote refuses at the first rehearsed cell (`DuplicateBatchError`, `drive` exit 4, no row).
-  G1's legs therefore play into their own root (PREREG Amendment 1).
+- **A rehearsal and its leg do not share a ledger root.** Until 2026-12-24 a rehearsal cell derived the same seed
+  blocks as the leg's cell and a root refuses a seed block twice, so a leg played into the root its rehearsal wrote
+  refused at the first rehearsed cell (`DuplicateBatchError`, `drive` exit 4, no row; G1's legs therefore play into
+  their own root, PREREG Amendment 1). A rehearsal on the reserved seed derives other seed blocks (the schedule seed
+  is in the key: `eval_ledger/schema.py` `seed_key` at the pin), so that refusal is gone; **UNVERIFIED** by a play.
+  Keep the two roots apart anyway: a rehearsal's rows have no place in the root a read is derived from.
 - **A whole `h2_xcal` leg cannot be played by one `drive`: the pin's engine serves two architectures (`MAX_GROUPS = 2`, `main/h2h/arch.py` at `15136b61`) and every H2 leg holds three** (the references with the P\* forks; BOUNDARY-1 narrow; BOUNDARY-1 wide), so `play-many` refuses at its pre-flight (`CellArchMismatch`, `drive` exit 4, no row), on any venue. H2's Amendment 2 plays a leg as two plays into its one request: `play_wide.py` beside its PREREG (the wide rows x the references, through this tool's own plan, rule text, venue check and argv), then `drive`, whose play sorts only the cells with no row. **Rehearsed on the CPU (2026-12-22, 2 pairs, counts only):** both passes, a stop and a resume inside each, and a `drive` before pass 1 was whole (exit 4, rows unchanged); 21 rows for 21 cells, none twice. A second engine may play the far end of a pass on disjoint cells (`play_tail.py` there, H2's Amendment 3; rehearsed the same day: 21 rows for 21 cells from two engines, none twice). **The three counted legs were read on the CPU (2026-12-22 to 12-24)**: 343, 168 and 168 cells, every cell one row of exactly 500 pairs, two engines, no leg stopped or resumed; C0's 168 cells repeated G1's on seed 0 (159 rows identical, 9 one game in 1,000 apart). Tested on stand-in manifests and a written ledger: its shape
   (49 rows at 49 / 24 / 24 a leg, each way a row's `legs` can be off), its names and rule text, the plan of each
   leg from its own rows, the 24 × 7 report, the load step over every row whatever its legs, the driver's call
