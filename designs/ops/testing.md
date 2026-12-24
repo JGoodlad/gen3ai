@@ -1153,6 +1153,10 @@ report is what says how much a green is worth, and the full refresh is one comma
 export PYTHONPATH=$PYTHONPATH:src && GEN3AI_SLOW_STATUS_BANK=1 "${GEN3AI_PYTHON:-/home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3}" -m pytest src/ -m slow -q -n 2
 ```
 
+A fresh worktree banks only after `scripts/bootstrap.sh --skip-env --with-rust --no-check` (with `--no-rust` the Rust-backed slow tests
+fail with `FfiLoadError` and bank as reds). The 2026-12-24 run (708 rows, 0 red, about 3.7 h wall at -n 2-3 on the agent cores) fed `pytest <ids> -m slow
+--dist loadfile` under `mem_cap.sh`; a file's long pole runs on ONE worker, so run a second lane beside it.
+
 🚨 **A red slow test is FIXED or DECLARED — never left behind a stale PASS to keep the static tier green for others**
 (`gen3_cpu_inductor_scalar_v1`, 2026-10-15). The post-U3 integration sweep found `compiled_first_update_test`'s CPU cell red since `ed58a3ad` and
 did not record the red, because a recorded `fail` fails the static tier for every agent; the 2026-10-09 PASS then stayed
