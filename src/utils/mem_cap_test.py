@@ -135,6 +135,27 @@ def test_a_well_behaved_child_passes_with_its_own_exit_and_reports_its_peak(env)
     assert 0.09 <= peak_gb < 0.5, f"peak {peak_gb} GB does not cover the 100 MB the child touched"
 
 
+@pytest.mark.parametrize("cuda", ["", "0"])
+def test_the_commands_arguments_reach_it_as_typed_dollars_and_all(env, cuda):
+    """``systemd-run --scope`` expands its command's arguments itself unless told not to (systemd 259, 2026-12-21:
+    ``kill $$`` under the cap killed nothing). Through ``mem_cap.sh``, to a command that is not a shell, in the CPU
+    lane and out of it: ``$$`` stays ``$$`` (it arrived as ``$``), ``$X`` and ``${X}`` stay text (they arrived as the
+    WRAPPER's value), and an argument that is one unset variable is still there (it was dropped, shifting the rest).
+    Fails on a revert of ``--expand-environment=no`` in ``capped_argv``."""
+    typed = ["$$", "${GEN3AI_MEMCAP_PROBE}", "$GEN3AI_MEMCAP_PROBE", "$GEN3AI_MEMCAP_UNSET", "a$$b", "kill $$",
+             "${GEN3AI_MEMCAP_UNSET}", "%h", "%%", "last"]
+    e = {**env, "CUDA_VISIBLE_DEVICES": cuda, "GEN3AI_MEMCAP_PROBE": "the_wrappers_value"}
+    e.pop("GEN3AI_MEMCAP_UNSET", None)
+    r = _run(["0.5", sys.executable, "-c", "import json, sys; print(json.dumps(sys.argv[1:]))", *typed], e)
+    assert r.returncode == 0, (r.returncode, r.stderr)
+    assert json.loads(r.stdout.strip().splitlines()[-1]) == typed, (r.stdout, r.stderr)
+    assert ("CPU lane" in r.stderr) == (cuda == ""), r.stderr
+    # and a shell under the cap sees its own `$$`, the case that found it
+    r = _run(["0.5", "sh", "-c", 'test "$$" -gt 1 && echo "pid $$ of ${GEN3AI_MEMCAP_PROBE}"'], e)
+    assert r.returncode == 0 and r.stdout.strip().endswith(" of the_wrappers_value"), (r.returncode, r.stdout, r.stderr)
+    assert int(r.stdout.split()[1]) > 1
+
+
 def _slice_dir(env) -> Path:
     return Path(f"/sys/fs/cgroup/user.slice/user-{os.getuid()}.slice/user@{os.getuid()}.service/"
                 f"gen3ai.slice/{env[M.SLICE_ENV]}")
@@ -605,10 +626,10 @@ def test_max_run_s_stops_a_job_that_outlives_it_with_its_own_exit_code_and_label
     without a slot is pinned in ``heavy_slots_lane_test.py``) is stopped,
     labelled RUN-TIME BOUND, exits 89 (not the short lane's 88, not a signal's 143) and is really gone. Fails on a revert
     of the flag (exit 2) or of the supervisor's deadline (the job runs 120 s)."""
-    bound, pidfile, script = _run_bound_s(), tmp_path / "pid", tmp_path / "job.sh"
-    script.write_text(f"echo $$ > {pidfile}\nexec sleep 120\n")       # a file: systemd-run rewrites `$$` in an argv
+    bound, pidfile = _run_bound_s(), tmp_path / "pid"
     t0 = time.monotonic()
-    r = _run(["--max-run-s", str(bound), "--term-grace", "3", "0.5", "sh", str(script)], env, timeout=90.0)
+    r = _run(["--max-run-s", str(bound), "--term-grace", "3", "0.5", "sh", "-c", f"echo $$ > {pidfile}; exec sleep 120"],
+             env, timeout=90.0)
     took = time.monotonic() - t0
     assert r.returncode == M.EXIT_RUN_TIMEOUT == 89 != M.EXIT_SHORT_OVERRUN, (r.returncode, r.stderr)
     assert "RUN-TIME BOUND" in r.stderr and "INCOMPLETE" in r.stderr and "SHORT-LANE" not in r.stderr, r.stderr

@@ -452,8 +452,11 @@ def capped_argv(cmd: Sequence[str], cap_bytes: int, *, unit: str, slice_: str, s
                 slot_fd: Optional[int] = None, deadline_s: Optional[float] = None,
                 deadline_kind: str = DEADLINE_SHORT) -> List[str]:
     """The ``systemd-run`` argv that runs ``cmd`` under the supervisor in a capped scope. ``deadline_s``: the hard timeout,
-    seconds from the command's start (``None``: none); ``deadline_kind``: whose it is (the short lane's or ``--max-run-s``)."""
-    return ["systemd-run", "--user", "--scope", "--quiet", f"--slice={slice_}",
+    seconds from the command's start (``None``: none); ``deadline_kind``: whose it is (the short lane's or ``--max-run-s``).
+    ``--expand-environment=no``: the command's arguments reach it AS TYPED. Without it ``systemd-run --scope`` expands
+    them itself (systemd 259, executed 2026-12-24): ``$$`` arrives as ``$``, ``$X`` / ``${X}`` as the WRAPPER's value,
+    and an argument that is one unset ``$X`` is dropped, shifting every later one."""
+    return ["systemd-run", "--user", "--scope", "--quiet", "--expand-environment=no", f"--slice={slice_}",
             "-p", f"MemoryMax={cap_bytes}", "-p", "MemorySwapMax=0", "-p", "OOMPolicy=stop",
             "--unit", unit, "--",
             sys.executable, "-I", "-S", "-c", SUPERVISOR, report, str(cap_bytes), str(slice_bytes), str(adj),
