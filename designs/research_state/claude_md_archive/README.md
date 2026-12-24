@@ -93,6 +93,7 @@ capped at 120 KB) and the README sweep ran. The live doc keeps the rule and poin
 | `bridge_readme_history.md` | `src/utils/bridge/README.md` — deleted-road passages, incident narratives and Node-vs-Rust measurements (63 KB -> 17 KB) |
 | `research_state_readme_history.md` | `designs/research_state/README.md` — the 2026-08-30 programme state, the August frontier table and the defect-genre specimens (62 KB -> 14 KB) |
 | `training_compile_flags_history.md` | `designs/training/compile_flags.md` — the incident and measurement narratives of the compile chapter (245 KB -> 99 KB) |
+| `training_compile_flags_history_2026-12-24.md` | `designs/training/compile_flags.md` — the second lift: the canary / gate incident narratives, measurement blow-by-blows and passages whose one home is now `learner_lifecycle.md` (120 KB -> 91 KB) |
 | `training_eval_and_rating_history.md` | `designs/training/eval_and_rating.md` — dated measurements, Python-worker era text and superseded designs (166 KB -> 100 KB) |
 | `training_cf_grounding_deleted_history.md` | `designs/training/cf_grounding.md` — the counterfactual-label stack deleted 2026-10-02 / 2026-10-08 (the live doc is now a tombstone) |
 
