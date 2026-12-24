@@ -1,0 +1,15 @@
+H2 XCAL: NOT-CONTRADICTED
+  b_S (G1) +0.545  90 % [+0.293, +0.724]
+  breadth_F  in-house  -1.50 [-2.01, -0.99]  predicted  -0.82 [-1.22, -0.38]  Kakuna  -1.13 [-2.33, +0.04]  d  -0.31 99 % [-2.55, +1.75] not contradicted
+  width_U    in-house  -1.74 [-2.17, -1.32]  predicted  -0.95 [-1.34, -0.48]  Kakuna  -0.52 [-1.50, +0.46]  d  +0.43 99 % [-1.76, +2.42] not contradicted
+  d1_U       in-house  +0.65 [+0.32, +0.96]  predicted  +0.35 [+0.13, +0.56]  Kakuna  +2.10 [-0.44, +4.61]  d  +1.74 99 % [-2.27, +5.92] not contradicted
+  d3_U       in-house  +0.37 [+0.04, +0.70]  predicted  +0.20 [+0.02, +0.39]  Kakuna  +2.33 [-0.16, +4.90]  d  +2.13 99 % [-1.98, +6.35] not contradicted
+  n1p_F      in-house  -1.02 [-1.61, -0.43]  predicted  -0.56 [-0.92, -0.18]  Kakuna  +0.55 [-0.97, +2.03]  d  +1.11 99 % [-1.56, +3.63] not contradicted
+  x60t_F     in-house  -0.94 [-1.41, -0.47]  predicted  -0.51 [-0.82, -0.19]  Kakuna  -0.23 [-1.41, +0.97]  d  +0.28 99 % [-1.82, +2.34] not contradicted
+  slope_z3a: +1.026 [+0.740, +1.269] POSITIVE; logit +0.964 [+0.693, +1.207]
+  slope_z3b: +0.970 [+0.457, +1.445] POSITIVE; logit +0.960 [+0.451, +1.434]
+  lead d1_U    +0.65 in-house pp, Welch 90 % [+0.04, +1.25] (4.5 df) WITHIN-1PP
+  lead d3_U    +0.37 in-house pp, Welch 90 % [-0.36, +1.11] (4.3 df) WITHIN-1PP
+  lead n1p_F   -1.02 in-house pp, Welch 90 % [-1.54, -0.50] (6.1 df) BETWEEN
+  lead x60t_F  -0.94 in-house pp, Welch 90 % [-1.33, -0.55] (13.7 df) WITHIN-1PP
+  C0 here minus G1's legs: max |difference| 0.01 in-house pp

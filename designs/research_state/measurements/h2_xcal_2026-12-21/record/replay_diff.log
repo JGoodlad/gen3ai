@@ -1,0 +1,3 @@
+count fields: ['aborted', 'd', 'l', 'w'] | pairs fields: ['counts', 'n_pairs', 'voided']
+/home/goodlad/gen3ai_archive/g1_refcal/_ledger: rows under an H2 key 168; pairs a row {500: 168}; requests {'refcal_forum72': 56, 'refcal_heldout72_hpfix': 56, 'refcal_p72': 56}; equal rows 159; same-pairs rows that differ 9, |score difference| pp [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+/home/goodlad/dev/gen3ai/models/_ledger: rows under an H2 key 7; pairs a row {2: 7}; requests {'refcal_rehearsal_forum72': 7}; equal rows 0; same-pairs rows that differ 0, |score difference| pp []

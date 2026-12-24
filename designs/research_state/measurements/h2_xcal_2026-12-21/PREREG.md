@@ -1,5 +1,7 @@
 # H2 XCAL — is the fixed-reference cross's prediction contradicted by a banked Kakuna contrast outside the files it was calibrated on: PRE-REGISTRATION (2026-12-21)
 
+**READ 2026-12-24: `NOT-CONTRADICTED`, `slope_z3a` `POSITIVE` (§17). The absence of a gross failure on six contrasts, not a calibration.** §0 to §16 are as registered and amended.
+
 **Status: REGISTERED 2026-12-21, full tier, BLIND TO Z3: before Z3's second record exists and before any game of
 its own.** When this file was written Z3a's record was sealed and unopened (written at 22:22 PST on 2026-12-20)
 and Z3b was playing with no record (§2). NOTHING IS LAUNCHED by this file: its games wait for the orchestrator's
@@ -666,3 +668,82 @@ cells, each exactly 2 pairs, none twice, none outside the plan, one regime, one 
 "$PY" $REG/play_tail.py --leg forum72 --part pass1|pass2 --cells N --work-dir $W/tail_<part>_forum72 \
     --ledger-root $LR --cpus <the trainer cores>          # engine 2; engine 1's commands are Amendment 2's
 ```
+
+## 17. The result (2026-12-24; §0 to §16 are as registered and amended)
+
+**`NOT-CONTRADICTED`; `slope_z3a` `POSITIVE`.** `decide` ran ONCE, on the orchestrator's word, on the three complete
+legs and Z3's two records, after `make_files.py --check` and `selfcheck` (each exit 0)
+([`record/verdict.json`](record/verdict.json), [`record/decide.log`](record/decide.log)). All six contrasts are
+READ; none is contradicted; none is at a boundary.
+
+| contrast | in-house C (90 %) | predicted p = `b_S` × C | banked Kakuna K (90 %) | d = K − p | 99 % interval of d |
+|---|---|---:|---|---:|---|
+| `breadth_F` | −1.50 [−2.01, −0.99] | −0.82 | −1.13 [−2.33, +0.04] | −0.31 | [−2.55, +1.75] |
+| `width_U` | −1.74 [−2.17, −1.32] | −0.95 | −0.52 [−1.50, +0.46] | +0.43 | [−1.76, +2.42] |
+| `d1_U` | +0.65 [+0.32, +0.96] | +0.35 | +2.10 [−0.44, +4.61] | +1.74 | [−2.27, +5.92] |
+| `d3_U` | +0.37 [+0.04, +0.70] | +0.20 | +2.33 [−0.16, +4.90] | +2.13 | [−1.98, +6.35] |
+| `n1p_F` | −1.02 [−1.61, −0.43] | −0.56 | +0.55 [−0.97, +2.03] | +1.11 | [−1.56, +3.63] |
+| `x60t_F` | −0.94 [−1.41, −0.47] | −0.51 | −0.23 [−1.41, +0.97] | +0.28 | [−1.82, +2.34] |
+
+In-house values are in-house pp, files fixed, game noise; K, p and d are Kakuna pp. `b_S` = +0.545 [+0.293, +0.724]
+(G1's, regenerated and checked).
+
+**What it is, and is not.** Six tests at 99 % call a cross exactly as good as G1 measured about one time in sixteen
+(0.060 to 0.064, §7), and this read can see a cross that is off by 4 Kakuna pp on the four tightest contrasts and by
+6 on `d1_U` or `d3_U`; it cannot see 2 (§8: a 2 pp discrepancy is caught 9 to 48 times in 100 depending on the
+contrast). So this is the absence of a gross failure on six contrasts. Nothing here says the cross is unbiased.
+
+**The secondary labels (§7).**
+
+- **`slope_z3a` `POSITIVE`:** across Z3a's twelve 50M files on F, +1.026 Kakuna pp per in-house pp, 90 %
+  [+0.740, +1.269]. REPORTED beside it: logit scale +0.964 [+0.693, +1.207]; across Z3b's six 100M files on U +0.970
+  [+0.457, +1.445]. These files score 26 to 36 % in-house at 50M and 39 to 43 % at 100M, far below the range `b_S` was
+  fitted on, and both slopes are steeper than `b_S`; the registration reads the sign only.
+- **The four levers' in-house leads over C0** (90 % Welch over files): `d1_U` +0.65 [+0.04, +1.25] `WITHIN-1PP`;
+  `d3_U` +0.37 [−0.36, +1.11] `WITHIN-1PP`; `n1p_F` −1.02 [−1.54, −0.50] `BETWEEN`; `x60t_F` −0.94 [−1.33, −0.55]
+  `WITHIN-1PP`. Not all four are `WITHIN-1PP` and none is `LEAD-RESOLVED-2PP`, so **PR-1′ stays where the backlog
+  has it**: it is neither answered on the cross nor registered for an arm.
+
+**What it licenses (§7, the first row, literally).** The cross may be REGISTERED as the gate of a fork lever in a
+from-scratch family (a fork of G4's kind), the gate's own rule fixed by that registration, which must state that
+this read is the absence of a gross failure (it passes a cross 2 pp off on `breadth_F` about two times in three)
+and not a calibration. G3's closure of team breadth in fork form stands on a meter that has since answered to six
+team and capacity contrasts without a contradiction. G1's licence for recipe, dose and team forks of the swap
+family is unchanged, so H1's and COOL's gates (recipe levers of that family) stand as registered; no rule of
+theirs changes, and this read adds no power to them.
+
+**Never licensed** (§7, unchanged): a goal claim or an adoption; a change to any banked verdict (the four levers',
+BOUNDARY-1's, G1's, G3's) or to Z3's labels; any change to G4's decision rule; "the cross is calibrated".
+
+**REPORTED, deciding nothing.**
+
+- Every lever's d is positive (+0.28 to +2.13) and no interval excludes 0. The four are not four tests: `d1_U`
+  and `d3_U` share C0's Kakuna cells, as do `n1p_F` and `x60t_F` (§4), and no d is pooled with another.
+- N1-P's and X60-T's finals are BEHIND C0 in-house on F with intervals that exclude 0 (−1.02 and −0.94 in-house
+  pp), where their banked Kakuna reads are +0.55 and −0.23 with intervals that hold 0.
+- Z3's own classes for its two contrasts: both `SPANS-ZERO` (Z3's interval, with its seed term). The Welch
+  interval of their in-house side over files: `breadth_F` [−4.91, +1.91], `width_U` [−4.06, +0.58].
+
+**How it was played (Amendments 1 to 3).** On the CPU, every cell (`played_on`: cpu / eager, 343 + 168 + 168 rows);
+each leg as two plays into its one request, the wide rows first; two engines, on different legs and then on
+disjoint cells of `forum72`. 679 cells, 679,000 games, each cell one row of exactly 500 pairs, none voided, one
+regime a leg. **No leg was stopped, resumed or replayed**, and the box did not reboot, so Amendment 3's rule was
+never used. Counted start 2026-12-22 07:40 PST, last read 2026-12-24 03:34 PST
+([`record/legs_status.txt`](record/legs_status.txt); the engine scripts are in [`record/`](record/)).
+
+**Which cells were NOT fresh (schedule seed 0; checked by key and by row, [`record/replay_check.json`](record/replay_check.json),
+[`record/replay_diff.log`](record/replay_diff.log)).** Every ledger root on the box was scanned for a row of an H2
+row file against a reference.
+
+- **C0's 168 cells (8 files × 7 references × 3 panels) repeat G1's**, same files, panel and seed: 159 rows are
+  identical (pair counts, wins, losses and draws, the batch's seed base) and 9 differ by one game in 1,000
+  (0.1 pp), G1 on the card against the CPU here. Each C0 file's score on U equals G1's to 0.01 in-house pp. So the
+  CONTROL of `d1_U`, `d3_U`, `n1p_F` and `x60t_F` was known from G1's committed record before it was played, as
+  §5 anticipated and Amendment 1 disclosed; one draw of game luck in those cells is shared with G1.
+- **The other 511 cells are fresh:** no row of the BOUNDARY-1 50M or 100M files or of a D1, D3, N1-P or X60-T
+  final against a reference exists in any other root, under any seed or team source. The only other rows found
+  are G1's 2-pair rehearsal of `c0_s3501` on `forum72` in `models/_ledger` (7 rows).
+
+**Hazards that stand.** §14 items 2 to 10 as written. Amendment 2's residual (forward-pass numerics between the
+two plays of a leg; `width_U`, `breadth_F` and `slope_z3a` compare files of different plays) is disclosed, not
+measured. The Landlock lane on the play processes was confirmed indirectly (`NoNewPrivs`, no driver descriptor).

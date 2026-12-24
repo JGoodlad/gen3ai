@@ -37086,3 +37086,70 @@ View: `STATUS.md` (§2), `EXPERIMENT_BACKLOG.md` (§1 row COOL).
 Tag: **COOL · AMENDMENT 0 · the CPU smoke of the cosine at pin `9e97cad5` PASSES: end rate exactly 1e-6, logged one rollout end late, a periodic-checkpoint restart sound, a crash-save restart at 0.51 of the cosine and caught · launch driver built and rehearsed · Kakuna spec at unit seeds 940–979, `check-spec` exit 0 · no banked run at the pin holds a crash save · no rule changes · not launched**
 
 ---
+
+### 2026-12-24 · VERDICT · **H2 XCAL reads `NOT-CONTRADICTED`, `slope_z3a` `POSITIVE`: G1's fixed-reference cross is not contradicted at 99 % by any of six banked Kakuna contrasts it was never fitted on (Z3's `breadth_F` and `width_U`; D1, D3, N1-P and X60-T against C0), the absence of a gross failure and not a calibration; played on the CPU as two plays a leg under three amendments written before the games they govern; C0's 168 cells repeated G1's**
+
+**The read** ([`measurements/h2_xcal_2026-12-21/PREREG.md`](measurements/h2_xcal_2026-12-21/PREREG.md) §17, record in
+its `record/`; registered blind to Z3 on 2026-12-21, `865f610ca`). 49 banked files against G1's seven references at
+pin `15136b61`, each row on the panels of its own banked Kakuna contrast: 679 cells × 500 mirrored pairs, 679,000
+games. `decide` ran once, on the orchestrator's word, after `make_files.py --check` and `selfcheck`.
+
+| contrast | in-house (90 %) | predicted | banked Kakuna (90 %) | d | 99 % of d |
+|---|---|---:|---|---:|---|
+| `breadth_F` | −1.50 [−2.01, −0.99] | −0.82 | −1.13 [−2.33, +0.04] | −0.31 | [−2.55, +1.75] |
+| `width_U` | −1.74 [−2.17, −1.32] | −0.95 | −0.52 [−1.50, +0.46] | +0.43 | [−1.76, +2.42] |
+| `d1_U` | +0.65 [+0.32, +0.96] | +0.35 | +2.10 [−0.44, +4.61] | +1.74 | [−2.27, +5.92] |
+| `d3_U` | +0.37 [+0.04, +0.70] | +0.20 | +2.33 [−0.16, +4.90] | +2.13 | [−1.98, +6.35] |
+| `n1p_F` | −1.02 [−1.61, −0.43] | −0.56 | +0.55 [−0.97, +2.03] | +1.11 | [−1.56, +3.63] |
+| `x60t_F` | −0.94 [−1.41, −0.47] | −0.51 | −0.23 [−1.41, +0.97] | +0.28 | [−1.82, +2.34] |
+
+d = the banked Kakuna contrast − G1's slope (+0.545) × the in-house contrast, files fixed, the proxy's file scatter
+(0.598 pp a file) carried; in-house in in-house pp, the rest in Kakuna pp. No 99 % interval excludes 0.
+
+**What the class is worth.** Six tests at 99 % call a cross exactly as good as G1 measured about one time in sixteen
+(0.060 to 0.064), and the read sees a cross off by 4 Kakuna pp on the four tightest contrasts and by 6 on D1 or D3;
+a 2 pp discrepancy is caught 9 to 48 times in 100. It is the absence of a gross failure, never "calibrated".
+
+**Secondary labels.** `slope_z3a` `POSITIVE`: +1.026 Kakuna pp per in-house pp across Z3a's twelve 50M files on F,
+90 % [+0.740, +1.269] (logit +0.964 [+0.693, +1.207]; Z3b's six files on U +0.970 [+0.457, +1.445]). The four
+levers' in-house leads over C0 (90 % Welch): D1 +0.65 [+0.04, +1.25] `WITHIN-1PP`; D3 +0.37 [−0.36, +1.11]
+`WITHIN-1PP`; N1-P −1.02 [−1.54, −0.50] `BETWEEN`; X60-T −0.94 [−1.33, −0.55] `WITHIN-1PP`. Not all four within
+1 pp and none resolved at +2: **PR-1′ stays where the backlog has it.**
+
+**Licensed (the registration's first row):** the cross may be REGISTERED as the gate of a fork lever in a
+from-scratch family (a fork of G4's kind), that registration fixing its own rule and stating that this read is the
+absence of a gross failure (it passes a cross 2 pp off on `breadth_F` about two times in three). G3's closure of
+team breadth in fork form stands on a meter that has since answered to six team and capacity contrasts without a
+contradiction. G1's licence for recipe, dose and team forks of the swap family is unchanged: H1's and COOL's gates
+stand as registered, with no rule changed and no power added. **Never licensed:** a goal claim or an adoption; a
+change to any banked verdict or to Z3's labels; a change to G4's rule; "the cross is calibrated".
+
+**REPORTED.** All four levers' d are positive (+0.28 to +2.13), none resolved, and they are two pairs that share
+C0's Kakuna cells, not four tests. N1-P's and X60-T's finals are behind C0 in-house on F (intervals exclude 0)
+where their banked Kakuna reads hold 0. Both out-of-family slopes are steeper than G1's, on files scoring 26 to
+43 % in-house, below the range the slope was fitted on.
+
+**How it was played, and the three amendments (each landed before the games it governs).** Amendment 1
+(`27f5d1848`): the CPU, one venue a leg, since the card is faulted. Amendment 2 (`04d68b57a`): the play pin serves
+two architectures an engine and every H2 leg holds three (the references with the P\* forks; BOUNDARY-1 narrow;
+BOUNDARY-1 wide), so a leg is two plays into its one request, the wide rows first (`play_wide.py`), then the
+registered `drive`, which reads once; the first rehearsal had refused before any game. Amendment 3 (`ab89ad705`):
+`forum72` on the CPU by two engines on disjoint cells (`play_tail.py`) and a reboot rule by cell count, never
+used. Every cell is one CPU row of exactly 500 pairs; no leg was stopped, resumed or replayed; 44 hours of wall
+time on two engines.
+
+**Not fresh, by key and by row** (`record/replay_check.json`): C0's 168 cells repeat G1's on schedule seed 0 (159
+rows identical, 9 one game in 1,000 apart, the card against the CPU), so the control of the four lever contrasts
+was known from G1's record before it was played, as the registration anticipated. The other 511 cells have no
+earlier row in any ledger root on the box.
+
+**UNVERIFIED / hazards.** Forward-pass numerics between the two plays of a leg (`width_U`, `breadth_F` and
+`slope_z3a` compare files of different plays): argued from the pin's code and AVG's replay, not measured. The file
+scatter is G1's estimate, not these files'. The CPU lane on the play processes was confirmed indirectly.
+
+View: `STATUS.md` (§2, §3 item 8, §4), `UNDERSTANDING.md` (§4.16, §6), `EXPERIMENT_BACKLOG.md` (§1 row H2),
+`designs/tools/refcal_tools.md`.
+
+Tag: **H2 XCAL · VERDICT · `NOT-CONTRADICTED`, `slope_z3a` `POSITIVE` (+1.03 [+0.74, +1.27]) · six banked contrasts, no 99 % interval of d excludes 0 (d −0.31 to +2.13 Kakuna pp) · absence of a gross failure, false-alarm rate about 1 in 16, sees 4 pp not 2 · leads: D1 and D3 `WITHIN-1PP`, N1-P `BETWEEN` (−1.02), X60-T `WITHIN-1PP` (−0.94); PR-1′ unchanged · the cross may be registered as a gate in a from-scratch family; H1's and COOL's gates unchanged · CPU, two plays a leg, two engines, no leg stopped or replayed · C0's cells repeated G1's**
+
+---

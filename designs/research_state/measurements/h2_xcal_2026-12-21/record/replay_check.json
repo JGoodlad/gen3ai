@@ -1,0 +1,141 @@
+{
+ "h2_rows": 679,
+ "row_fields": [
+  "commit",
+  "compute",
+  "counts",
+  "flags",
+  "opponent",
+  "pairs",
+  "player",
+  "provenance",
+  "purpose",
+  "regime",
+  "request",
+  "row_id",
+  "run",
+  "schema",
+  "seed",
+  "supersedes",
+  "t_end",
+  "t_start",
+  "teams",
+  "ts"
+ ],
+ "roots": {
+  "/home/goodlad/dev/gen3ai/models/_ledger": {
+   "rows_with_an_h2_cell_key": 7,
+   "of_which_equal_rows": 0,
+   "by_family": {
+    "c0": 7
+   },
+   "differing_cells": [
+    [
+     "c0_s3501",
+     "x67_s6701",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3501",
+     "x67_s6702",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3501",
+     "x67_s6703",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3501",
+     "x70_s7331",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3501",
+     "x70_s7332",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3501",
+     "x70_s7333",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3501",
+     "x70_s7334",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ]
+   ],
+   "rows_of_h2_files_under_another_seed_or_team_source": 0
+  },
+  "/home/goodlad/gen3ai_archive/g1_refcal/_ledger": {
+   "rows_with_an_h2_cell_key": 168,
+   "of_which_equal_rows": 159,
+   "by_family": {
+    "c0": 168
+   },
+   "differing_cells": [
+    [
+     "c0_s3501",
+     "x70_s7334",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3503",
+     "x67_s6702",
+     "registered panel forum72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3505",
+     "x67_s6702",
+     "registered panel heldout72_hpfix (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 f7604f01a330b48821fa5bb4f3d5c07dd773b1b6f5fdf11f1ae99713abd5c36a): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3501",
+     "x67_s6701",
+     "registered panel p72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 e59d2f4843c01659112f3edd1c2c33baa340604b622a44c5500baedd9e974795): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3503",
+     "x67_s6703",
+     "registered panel p72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 e59d2f4843c01659112f3edd1c2c33baa340604b622a44c5500baedd9e974795): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3503",
+     "x70_s7334",
+     "registered panel p72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 e59d2f4843c01659112f3edd1c2c33baa340604b622a44c5500baedd9e974795): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3504",
+     "x67_s6701",
+     "registered panel p72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 e59d2f4843c01659112f3edd1c2c33baa340604b622a44c5500baedd9e974795): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3505",
+     "x67_s6701",
+     "registered panel p72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 e59d2f4843c01659112f3edd1c2c33baa340604b622a44c5500baedd9e974795): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ],
+    [
+     "c0_s3508",
+     "x70_s7332",
+     "registered panel p72 (gen3_heldout_panels_v1; 72 teams, gen3_team_set_digest_v1 e59d2f4843c01659112f3edd1c2c33baa340604b622a44c5500baedd9e974795): both sides draw from the panel (gen3_h2h_panel_draw_v1: uniform Gen3Teambuilder draw per (game key, side), no bias)"
+    ]
+   ],
+   "rows_of_h2_files_under_another_seed_or_team_source": 56
+  }
+ },
+ "roots_scanned": [
+  "/home/goodlad/dev/gen3ai/models/_ledger",
+  "/home/goodlad/gen3ai_archive/avg_2026-12-22/_ledger",
+  "/home/goodlad/gen3ai_archive/buckets_2026-12-18/runs/_ledger",
+  "/home/goodlad/gen3ai_archive/g1_refcal/_ledger",
+  "/home/goodlad/gen3ai_archive/g3_sixes/_ledger",
+  "/home/goodlad/gen3ai_archive/h2_xcal/_ledger",
+  "/home/goodlad/gen3ai_archive/h2_xcal/reh2_e1/_ledger",
+  "/home/goodlad/gen3ai_archive/h2_xcal/reh2_e2/_ledger",
+  "/home/goodlad/gen3ai_archive/h2_xcal/reh3/_ledger",
+  "/home/goodlad/gen3ai_archive/perf_phase_2026-10-10/runs/_ledger",
+  "/home/goodlad/gen3ai_archive/x14_ab_runs/_ledger",
+  "/home/goodlad/gen3ai_archive/x14_ab_runs_2026-10-21/_ledger"
+ ]
+}

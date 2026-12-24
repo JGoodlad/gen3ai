@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,089-line file. **The ledger itself is append-only and is never edited by this**;
+37,156-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1096 headings · 1041 dated · 2026-08-01 → 2026-12-22 · ledger 37,089 lines.**
+**1097 headings · 1042 dated · 2026-08-01 → 2026-12-24 · ledger 37,156 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1116,3 +1116,4 @@ rename.
   - `L36929` · `2026-12-22` · AMENDMENT · **H1 OPP-T PREREG Amendment 2 (before any gate game; no H1 result read): the gate cross is played on schedule seed 1, both arms, because on seed 0 its three control files would have replayed G3's games cell for cell; the cross's schedule seed is now a field of each registration, 0 for every registration that has played; no rule, bar, file or class changes; fork 3's resume will be Amendment 3**
   - `L36967` · `2026-12-22` · REGISTRATION · **COOL, the nominated finals + 20M with the learning rate decayed from its current value (6.98e-5) to 1e-6 by a cosine, against X76's banked round-1 finals, gated by G1's fixed-reference cross on schedule seed 2 before its Kakuna read (full tier; blind: before any training step and any game; licensed, weakly, by AVG's `COOL-LICENSED` and H1's Amendment 1)**
   - `L37037` · `2026-12-22` · AMENDMENT · **COOL PREREG Amendment 0 (before any training step of a COOL fork; no rule changes): a CPU smoke of the cosine at the swap's pin PASSES on real processes (the logged rate follows the cosine to exactly 1e-6, one rollout end late; a restart from a periodic checkpoint reproduces it; a restart from a crash save runs at 0.51 of it and all three guards catch it), the launch driver with a check at every start is built and rehearsed, and the Kakuna spec passes `check-spec` at the read pin; no banked run at that pin holds a crash save**
+  - `L37090` · `2026-12-24` · VERDICT · **H2 XCAL reads `NOT-CONTRADICTED`, `slope_z3a` `POSITIVE`: G1's fixed-reference cross is not contradicted at 99 % by any of six banked Kakuna contrasts it was never fitted on (Z3's `breadth_F` and `width_U`; D1, D3, N1-P and X60-T against C0), the absence of a gross failure and not a calibration; played on the CPU as two plays a leg under three amendments written before the games they govern; C0's 168 cells repeated G1's**

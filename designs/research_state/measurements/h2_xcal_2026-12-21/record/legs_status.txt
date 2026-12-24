@@ -1,0 +1,30 @@
+2026-12-22 07:11:57 rehearsal forum72 exit 0
+2026-12-22 07:18:36 CORRECTION: the line 'rehearsal forum72 exit 0' above is wrong (a shell slip printed date's status); the rehearsal drive exited 4: play-many refused at its pre-flight, CellArchMismatch, three architectures in one engine (the pin's MAX_GROUPS = 2). No batch was recorded in either rehearsal root. HELD for the orchestrator; no counted game exists.
+2026-12-22 07:40:24 COUNTED START (Amendments 1 and 2 on main at 04d68b57a; no counted row exists): engine 1 heldout72_hpfix, engine 2 p72
+2026-12-22 07:40:24 engine1 START pid 4188453 code 04d68b57a legs: heldout72_hpfix p72
+2026-12-22 07:40:24 engine1 heldout72_hpfix pass 1 starts
+2026-12-22 07:40:24 engine2 START p72 pid 4188454 on 0-4,8-12 code 04d68b57a
+2026-12-22 07:40:24 engine2 p72 pass 1 starts
+2026-12-22 10:33:40 engine1 heldout72_hpfix pass 1 exit 0
+2026-12-22 10:33:40 engine1 heldout72_hpfix drive starts
+2026-12-22 10:40:12 engine2 p72 pass 1 exit 0
+2026-12-22 10:40:12 engine2 p72 drive starts
+2026-12-23 03:00:45 engine1 heldout72_hpfix drive exit 0
+2026-12-23 03:00:45 engine1 p72 is held by another engine or a surviving play: not started
+2026-12-23 03:00:45 engine1 END exit 1; counted legs: 1
+2026-12-23 03:00:53 chain1 forum72: engine 1 start 1
+2026-12-23 03:00:53 engine1 START pid 375372 code 04d68b57a legs: forum72
+2026-12-23 03:00:53 engine1 forum72 pass 1 starts
+2026-12-23 03:55:28 engine2 p72 engine exit 0
+2026-12-23 03:57:34 engine2 START forum72 tail pid 395717 on 0-4,8-12 code ab89ad705
+2026-12-23 03:57:34 engine2 forum72 tail of pass1 starts: the last 25 cells
+2026-12-23 07:41:21 engine2 forum72 tail of pass1 exit 0
+2026-12-23 08:48:57 engine1 forum72 pass 1 exit 0
+2026-12-23 08:48:57 engine1 forum72 drive starts
+2026-12-23 08:49:03 engine2 forum72 tail of pass2 starts: the last 131 cells
+2026-12-24 00:46:01 engine2 forum72 tail of pass2 exit 0
+2026-12-24 00:46:01 engine2 forum72 tail engine done
+2026-12-24 00:46:01 chain2 forum72: engine 2 chain ends, exit 0
+2026-12-24 03:34:42 engine1 forum72 drive exit 0
+2026-12-24 03:34:42 engine1 END exit 0; counted legs: 3
+2026-12-24 03:34:42 chain1 forum72: engine 1 chain ends, exit 0
