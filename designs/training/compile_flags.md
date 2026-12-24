@@ -5,7 +5,7 @@ gate and the in-run canary, the compile caches, and the offline CPU opponent com
 keeps the hazards and points here. The dated incidents, measurements and superseded designs behind these rules are in
 `designs/research_state/claude_md_archive/training_compile_flags_history.md` (2026-10-25) and
 `designs/research_state/claude_md_archive/training_compile_flags_history_2026-12-24.md`, each under the same headings; a
-section's "History:" line points at both. A figure in that archive is history, not a claim about the present.
+section's "History:" line means whichever of the two holds its heading (a heading newer than 2026-10-25 is only in the second). A figure in that archive is history, not a claim about the present.
 
 ---
 
@@ -27,7 +27,7 @@ The contract (pinned by `compile_extractor_test.py`, `extractor_compiles_test.py
 - **Speed floor `_MIN_COMPILE_SPEEDUP = 1.05`**: timed against eager at load (both arms warmed identically, then ALTERNATED, the verdict a median) and REVERTED below the floor. The measurement is the fix, never the floor: lowering it widens a broken instrument.
 - **Failures are loud, never fatal to the caller**: `DISABLED`, `REVERTED` and a mid-run `FELL BACK to eager` go through `_compile_warn`; `_eager_fallback_on_error` routes every grad-ENABLED call to eager (the prober backprops through this extractor). There is no strict variant. The warm-up observation carries `observation` AND a float32 `action_mask` (dynamo guards on a dict's key set and dtype); validation is paid once per process (`_COMPILE_VALIDATED`).
 - **A decision-level parity check runs before the compile is installed** (`opponent_parity.check_opponent_parity`, once per DISTINCT WEIGHTS per process; a failure is never cached). **A miss RAISES the learner gate's typed error** (`CompileTrainerError` / `VacuousCompileParityError`) after uninstalling the compile: a timing miss costs throughput, a parity miss is a WRONG opponent. Any other exception from the check takes the warn / fall-back path; a policy without the Gen3 heads is refused.
-- **Its cache is hermetic** (`ensure_hermetic_cache`, below). **BLAS threads are pinned** for any process that runs CPU forwards beside others: `train_rl_agent.py` sets `OMP_NUM_THREADS` / `MKL_NUM_THREADS` / `OPENBLAS_NUM_THREADS` to 1 at import and `launcher/child.py` exports them (unpinned, N workers spawn N x cores threads); `src/main/thread_pinning_test.py` pins it.
+- **Its cache is hermetic** (`ensure_hermetic_cache`, below). **BLAS threads are pinned** for any process that runs CPU forwards beside others: `train_rl_agent.py` sets `OMP_NUM_THREADS` / `MKL_NUM_THREADS` / `OPENBLAS_NUM_THREADS` to 1 at import and `launcher/child.py` exports the first two (unpinned, N workers spawn N x cores threads); `src/main/thread_pinning_test.py` pins it.
 
 The extractor's device x grad compile matrix is owned by `extractor_compiles_test.py` (Inductor's CPU backend emits C++, its CUDA
 backend Triton, so a green CPU cell says nothing about a CUDA cell): CPU forward compiles (the offline opponent); CPU
@@ -661,7 +661,7 @@ History: archive, same heading.
 
 ### Slice-2-only refusals: the per-parameter rule on single-row-carried parameters (2026-10-29)
 
-Six of the seven production-lineage disagreements at M = 0.72 reproduced on slice 2 and none on slice 1, on parameters one to three golden rows carry (`edge_bias.s1/c2_map`, `flat_intent_head.hidden`, `hp_type_belief_head`, `nature_head`): the fp32 function's own half-ulp dither moves those gradients by about the compiled distance while eager bf16 sits 5-50x below that null, and CUDA's compiled bf16 reads 0.09-0.55 of the null's maximum (CONDITIONING; a real numerics difference is RULED OUT at these 5 states). The read is `../research_state/measurements/canary_slice2_2026-10-29/README.md`. **Relocation amplifies at 1.2**: row 9 (A -3.2) relocated to rho 9.37 carries 100 % of `nature_head`'s gradient, so a `--canary-shift-max 0.3` resume raises a lineage's exposure to this pattern; it is not a remedy for a per-parameter refusal.
+Six of the seven production-lineage disagreements at M = 0.72 reproduced on slice 2 and none on slice 1 (the per-parameter rule, the clip margin and eager's own drift). Each refusing parameter's gradient is carried by one to three golden rows (`edge_bias.s1/c2_map`, `flat_intent_head.hidden`, `hp_type_belief_head`; stage 2's `nature_head` is the same pattern): the fp32 function's own half-ulp dither moves those gradients by about the compiled distance while eager bf16 sits 5-50x below that null, and CUDA's compiled bf16 reads 0.09-0.55 of the null's maximum (CONDITIONING; a real numerics difference is RULED OUT at these 5 states). The read is `../research_state/measurements/canary_slice2_2026-10-29/README.md`. **Relocation amplifies at 1.2**: row 9 (A -3.2) relocated to rho 9.37 carries 100 % of `nature_head`'s gradient, so a `--canary-shift-max 0.3` resume raises a lineage's exposure to this pattern; it is not a remedy for a per-parameter refusal.
 
 **THE FIX: the per-parameter dither null (`gen3_canary_param_null_v1`, 2026-10-30; `agents/model/canary_param_null.py`;
 new pins only).** In the canary, a judged parameter p's bf16 bar is
