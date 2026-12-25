@@ -1,0 +1,49 @@
+== config_diff_first_save
+  run_dir: control '/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7383' -> H1 '/home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383'
+  run_name: control 'rb_x76_swapdose_s7383' -> H1 'rb_h1_oppt_s7383'
+  self_play_temp: control '1.0' -> H1 '0.5'
+CONFIG-DIFF OK: 210 keys compared; the only differences are run_name, run_dir and the lever (self_play_temp 1.0 -> 0.5); _explicit_flags holds the flag on both sides and both recorded matchup hashes are the pin's own
+exit 0
+
+== config_diff_final
+  _recipe_record_inherited: control "[['t2_buckets', None, 'parent metadata.json:cli_args'], ['max_lr', None, 'parent metadata.json:cli_args'], ['anneal_lr_start_steps', None, 'parent metadata.json:cli_args'], ['vf_coef', 0.5, 'model_config.json']]" -> H1 "[['t2_buckets', None, 'metadata.json:cli_args'], ['max_lr', None, 'metadata.json:cli_args'], ['anneal_lr_start_steps', None, 'metadata.json:cli_args'], ['vf_coef', 0.5, 'model_config.json']]"
+  _recipe_record_role: control 'fork' -> H1 'restart'
+  model: control '/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/final_model.zip' -> H1 '/home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383/checkpoints/checkpoint_479000119_steps.zip'
+  run_dir: control '/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7383' -> H1 '/home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383'
+  run_name: control 'rb_x76_swapdose_s7383' -> H1 'rb_h1_oppt_s7383'
+  self_play_temp: control '1.0' -> H1 '0.5'
+CONFIG-DIFF FAIL: the differing keys are ['_recipe_record_inherited', '_recipe_record_role', 'model', 'run_dir', 'run_name', 'self_play_temp'], not exactly ['run_dir', 'run_name', 'self_play_temp']
+exit 1
+
+== lever_record_first_save
+  the pin's code on the recorded args: {"draw": {"freq": [0.6, 0.25, 0.1, 0.05], "grid": 100000, "illegal_drawn": 0, "max_abs_vs_policy": 0.0, "max_abs_vs_sharpened": 0.0}, "other_policy_routes": [], "pool_route_temps": [1.0], "pool_routes_stochastic": true, "pool_slots": 24, "server_force_greedy": false, "server_sampling": "keyed", "server_temps": {"pool": 1.0}}
+  the pin's code on the recorded args: {"draw": {"freq": [0.82759, 0.14367, 0.02299, 0.00575], "grid": 100000, "illegal_drawn": 0, "max_abs_vs_policy": 0.22759000000000007, "max_abs_vs_sharpened": 8.160919540228795e-06}, "other_policy_routes": [], "pool_route_temps": [0.5], "pool_routes_stochastic": true, "pool_slots": 24, "server_force_greedy": false, "server_sampling": "keyed", "server_temps": {"pool": 0.5}}
+LEVER-GUARD OK: the fork's record shows the pool opponents sampling at 0.5 and the control's at 1.0; the flag's other consumers are off on both sides; the pin's own plan, server table and keyed draw agree
+exit 0
+
+== lever_record_final
+  the pin's code on the recorded args: {"draw": {"freq": [0.6, 0.25, 0.1, 0.05], "grid": 100000, "illegal_drawn": 0, "max_abs_vs_policy": 0.0, "max_abs_vs_sharpened": 0.0}, "other_policy_routes": [], "pool_route_temps": [1.0], "pool_routes_stochastic": true, "pool_slots": 24, "server_force_greedy": false, "server_sampling": "keyed", "server_temps": {"pool": 1.0}}
+  the pin's code on the recorded args: {"draw": {"freq": [0.82759, 0.14367, 0.02299, 0.00575], "grid": 100000, "illegal_drawn": 0, "max_abs_vs_policy": 0.22759000000000007, "max_abs_vs_sharpened": 8.160919540228795e-06}, "other_policy_routes": [], "pool_route_temps": [0.5], "pool_routes_stochastic": true, "pool_slots": 24, "server_force_greedy": false, "server_sampling": "keyed", "server_temps": {"pool": 0.5}}
+LEVER-GUARD OK: the fork's record shows the pool opponents sampling at 0.5 and the control's at 1.0; the flag's other consumers are off on both sides; the pin's own plan, server table and keyed draw agree
+exit 0
+
+== lever_starts
+  child 3497025: its argv carries --self-play-temp 0.5 once
+  1 child start(s), 1 restored-knob line(s), none listing self_play_temp=
+LEVER-GUARD OK: every start of the training process was handed --self-play-temp 0.5
+exit 0
+
+== lever_starts_resume
+  child 8019: its argv carries --self-play-temp 0.5 once
+  1 child start(s), 1 restored-knob line(s), none listing self_play_temp=
+LEVER-GUARD OK: every start of the training process was handed --self-play-temp 0.5
+exit 0
+
+== lever_starts_resume_refused1
+  child 6366: its argv carries --self-play-temp 0.5 once
+  1 child start(s), 1 restored-knob line(s), none listing self_play_temp=
+LEVER-GUARD OK: every start of the training process was handed --self-play-temp 0.5
+exit 0
+
+== K9(b), main.x35.batch.k9b_read
+{"ceilings":{"judged_max":0.001,"p99":0.0001},"fires":[],"fork_step":460062946,"max_after_fork":{"judged_max":0.00030553340911865234,"p99":5.051612970419228e-05},"near_ceiling":[],"overlap":false,"overlap_evidence":[],"read_at":"2026-12-25T01:43:56+00:00","reasons":[],"required_family":"behaviour","rows_after_fork":{"judged_max":210,"p99":210},"run":"rb_h1_oppt_s7383","schema":"x35_k9b_arm_end_v1","verdict":"PASS"}

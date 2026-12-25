@@ -848,3 +848,123 @@ and no win figure of an H1 fork was read for it.
    has taken that number: **the resume of fork 3 will be Amendment 3**, and the files amendment (`archive`, `arm`,
    `slots`) follows it under whatever number is next. Wherever the handoff notes say "Amendment 2" for the resume,
    read "Amendment 3".
+
+### Amendment 3 (2026-12-24): fork 3's GPU fault and its resume, the half-dose leg dropped, and one panel fact, all before any gate game
+
+Written after fork 3 ended (17:43:39 PST on 2026-12-24) and **before any game of either meter**: the gate's ledger
+root does not exist and the cross tool has refused every plan until this commit. It changes no statistic, floor,
+class, bar, pair count, panel, reference, seed or row of §9's table. The rulings are the ORCHESTRATOR's (session
+gen3ai-42); agent `h1-opp-t` executed them and wrote this.
+
+1. **The fault** (the ledger's INCIDENT entry of 2026-12-21). The GPU's firmware stopped answering while fork 3
+   trained: first kernel line 17:12:54 PST, the last heartbeat at about 17:11:45. The launcher detected it, killed the
+   child without a save and exited 10 after 18,682 s, at step 479,731,908, 268,262 short of the target. Only a reboot
+   resets this card; the owner rebooted at 17:19:47 on 2026-12-24. Until then nothing of H1 ran.
+2. **The resume** (ruling of 2026-12-21: approved, from the last clean checkpoint, as the equivalent of a launcher
+   restart, §5.3). The launch's own argv with `--model` set to `checkpoints/checkpoint_479000119_steps.zip`
+   ([`record_training/argv_h1_s7383_resume.txt`](record_training/argv_h1_s7383_resume.txt)). That file was written at
+   17:00:14, before the fault; its sha256 is in
+   [`record_training/resume_checkpoint_sha256.txt`](record_training/resume_checkpoint_sha256.txt). **The 731,789 steps
+   trained past it were lost and trained again.** No pool snapshot and no in-loop evaluation was written between the
+   checkpoint and the fault, so the resumed run met the pool it had at the checkpoint.
+   - **The first start was refused and trained nothing.** The reboot had brought the login screen back onto the card,
+     and the trainer refuses a run while a display process holds it
+     ([`record_training/refused_start_s7383.txt`](record_training/refused_start_s7383.txt)). The launcher exited 3 after
+     15 s; `metadata.json` and the checkpoint were byte for byte unchanged. The agent stopped `gdm.service` (the run SOP's
+     own launch step, §1 item 0b) and launched the same argv again; the desktop is still off, and on the orchestrator's
+     word stays off after this read, for the card's next run. The dry run had exited 0 with the display named only as an advisory.
+   - **The second start is the resume:** launcher exit 0 after 1,226 s, one child start, final step 480,088,940. Both
+     child argvs were read from the kernel and carry `--self-play-temp 0.5` once
+     ([`record_training/childargv_s7383.txt`](record_training/childargv_s7383.txt)).
+   - **How fork 3 now differs from its control, named:** the control's three forks, and forks 1 and 2 here, each ran
+     in one start. Fork 3 ran in two, so its last 1.09M steps began from a saved checkpoint, with new environments and
+     a new random stream. The pairs' final steps:
+
+     | lineage | `opt` final | `ctl` final | `opt` − `ctl` | share of the 20M dose |
+     |---|---:|---:|---:|---:|
+     | 1 (s7381) | 480,051,802 | 480,052,004 | −202 | 0.001 % |
+     | 2 (s7382) | 480,026,094 | 480,025,390 | +704 | 0.004 % |
+     | 3 (s7383) | 480,088,940 | 480,026,231 | +62,709 | 0.31 % |
+
+     No line of this file, of `h1_rule.py`, of `make_files.py` or of the cross's entry limits the step gap of a pair (a
+     file must be at or past 480,000,170, and its newest checkpoint within 98,304 steps of its final): all three pass.
+   - **Launcher wall, all starts:** 56,365 s before the reboot + 15 s + 1,226 s = **57,606 s = 16.00 GPU-h** of the 19.0.
+3. **The config guard FAILed on fork 3's final, on keys the resume itself writes, and the orchestrator ruled.**
+   `config_diff.py metadata` (its rule is exact on three keys, written for a fork of one launch) printed six:
+
+   | key | control | fork 3 |
+   |---|---|---|
+   | `run_dir`, `run_name`, `self_play_temp` | | the registered three |
+   | `model` | the parent's `final_model.zip` | its own `checkpoint_479000119_steps.zip` |
+   | `_recipe_record_role` | `fork` | `restart` |
+   | `_recipe_record_inherited` | four knobs, three with the source `parent metadata.json:cli_args` | the same four knobs at the same values, the source `metadata.json:cli_args` |
+
+   Fork 3's record from before the resume holds the control's value for all three, and passed this guard at its first
+   save. At the pin the last two are written from the launch's role (`src/main/train/recipe_surface.py`, lines
+   464 and 465). No recipe value differs. **Ruling (2026-12-24, before any gate game, on
+   configuration records alone):** for fork 3's final only, `model`, `_recipe_record_role` and
+   `_recipe_record_inherited` are accepted at exactly the values above; every other key as registered. Fork 3 is not
+   VOID. The orchestrator checked it independently: X76's own s7383 run, since restarted, carries the same role and
+   source labels in its record, so they are what a restart writes and not a recipe change. The guard's
+   rule and code are unchanged, and its FAIL is on record in
+   [`record_training/guards_s7383.txt`](record_training/guards_s7383.txt).
+4. **The half-dose leg is DROPPED** (§6.1 and §10 let the orchestrator drop it, first when the queue behind this read is
+   waiting; ruling of 2026-12-21, when H2 XCAL's legs were queued on the card). H2 has since been played on the CPU and
+   the card's next work is COOL; the drop stands. `arm-half` was not run and `files_half.json` keeps three rows, so its
+   legs stay unplayable. The pool leg is played.
+5. **H2's reading changes nothing here.** H2 XCAL read `NOT-CONTRADICTED` on 2026-12-24 (its PREREG §17): no gross
+   failure of this cross on six contrasts outside its fit. §6 and §9 stand as registered.
+6. **home72 holds one team under two file names** (`dbbfac7bd5` and `63eda9d8d491d6a4`), and
+   [`read_spec_kakuna.json`](read_spec_kakuna.json) declares no `team_aliases`. If Kakuna is played, the rule's team
+   clustering counts that team as two. Only the INTERVAL of `opt_home` is touched, by about 0.08 pp a side as measured on
+   Z12; not the net's point, whose sign decides `opt_net`, and nothing on U. The spec is not changed.
+7. **Numbering.** Amendment 1's item 5 and Amendment 2's item 9 reserve this number for the resume. The files
+   amendment is Amendment 4, below, in the same commit.
+
+### Amendment 4 (2026-12-24, the files amendment of §5.4): the three forks ended; their finals are FIXED before any game
+
+It completes [`files.json`](files.json) and fills the Kakuna slots. It changes no rule, bar, seed, panel or pair count.
+
+1. **The three forks** ([`record_training/driver.status.txt`](record_training/driver.status.txt)):
+
+   | fork | launched (PST) | launcher wall | final step (control's) | `final_model.zip` sha256 (archive copy) |
+   |---|---|---:|---:|---|
+   | `rb_h1_oppt_s7381` | 12-21 01:34 | 18,917 s | 480,051,802 (480,052,004) | `5fb36afb49d7fcfcf2c1950ea531b83c77e5e0fe791812d7497049325b0313a6` |
+   | `rb_h1_oppt_s7382` | 12-21 06:51 | 18,766 s | 480,026,094 (480,025,390) | `e8dfeabd7e8208d44265c2bed689af7c011e6f0c369f6fb462021c5146f6dc3d` |
+   | `rb_h1_oppt_s7383` | 12-21 12:05, resumed 12-24 17:23 | 18,682 + 15 + 1,226 s | 480,088,940 (480,026,231) | `906519df01e92bca5ceab6f1c8de01953d3dfde8d155d4c2bff096d25106902f` |
+
+   **57,606 s = 16.00 GPU-h of launcher wall** (§10 priced ≈ 15.8; the hard stop is 19.0).
+2. **§5.3's guards** ([`record_training/`](record_training/): `guards_s7381.txt`, `guards_s7382.txt`,
+   `guards_s7383.txt`): launcher exit 0 at each fork's end; the newest checkpoint 51,795 / 26,040 / 88,837 steps before
+   the final (the bound is 98,304); the recorded pin `9e97cad5` and the parent at §3's sha256; the magnet line, greedy
+   sentinels and no void string on every start that trained; `ent_coef` 0.0, `magnet_kl_coef` 0.05,
+   `final_model.magnet.pt` beside the final; the trunk fp32; **the effective-lever guard OK on all three records and on
+   every start**; **K9(b) PASS on all three** (judged max 3.0e-4 / 3.1e-4 / 3.1e-4 against 1e-3; p99 4.0e-5 / 4.4e-5 /
+   5.1e-5 against 1e-4; 203 / 203 / 210 rows, fork 3's holding the steps trained twice); the config guard OK on forks
+   1 and 2 at the first save and the final, and on fork 3 at the first save, with its final under Amendment 3's item 3.
+   No fork is VOID.
+3. **`make_files.py archive`:** each fork's four files copied to
+   `/home/goodlad/gen3ai_archive/h1_opp_t/finals/rb_h1_oppt_s738N/` with a `finals.json`, hashed before and after. For
+   forks 1 and 2 the four hashes equal the record the boundary step wrote before thinning. Fork 3 is not thinned.
+4. **`make_files.py arm`:** [`files.json`](files.json) (sha256 `6ecb141427956184286f089120eb5b3534925de61a0b28a96cb1802193eb243e`) holds six
+   rows and seven references; `make_files.py check` re-hashed all 13; `python -m main.refcal.cross load-check
+   --registration h1_opp_t` loaded all 13 in the play tool at pin `15136b61` on the CPU
+   ([`load_check_15136b61.log`](load_check_15136b61.log)); `h1_rule.py selfcheck` PASS; `python -m main.deals check`
+   finds no deal shared with another registration.
+5. **`make_files.py slots`:** the three Kakuna slots under `/home/goodlad/gen3ai_archive/h1_opp_t/kakuna_slots/` hold
+   the finals at the manifest's sha256. No Kakuna game is played unless the gate reads `AHEAD`.
+6. **`config_diff.py` is left byte for byte as registered**, its docstring included. The docstring still names
+   `config_diff_test.py` and `config_guard_rehearsal.log`; the files are
+   [`h1_config_diff_test.py`](h1_config_diff_test.py) and [`guard_rehearsal.log`](guard_rehearsal.log).
+7. **Disclosures of the training window.**
+   - The card sat idle from 00:14 to 01:34 PST on 12-21 while this registration was written, about 90 s and 48 s at the
+     two fork boundaries, and from the fault to the reboot.
+   - An untracked `premise_k1.json` lay in the main checkout for a few minutes at about 00:04 on 12-21 (moved out).
+   - `main`'s routine gate carried one collection error from 01:34 to 02:50 on 12-21 (Amendment 0, item 5).
+   - A worktree bootstrap ran for about 40 s at 16:47 on 12-21, at nice 19 but not pinned to the agent cores, while
+     fork 3 trained.
+   - In-loop evaluation lines were seen on 12-21: one of the control's and about a dozen of fork 3's (Amendment 1, item
+     4). They are pool-team telemetry, not a meter here. None was read on 12-24.
+   - The driver has no stop of its own for a single launch past 7.0 h; the longest took 5.3 h.
+   - No rehearsal of the cross was played (§7 allows one and does not require it). The first leg is the first play of a
+     schedule seed other than 0 on real files (Amendment 2, item 8).

@@ -1,0 +1,23 @@
+2026-12-21 01:34:36 H1W: ARMED: pin 9e97cad5, trainer cores 0-4,8-12, registration /home/goodlad/dev/gen3ai/designs/research_state/measurements/h1_opp_t_2026-12-21
+2026-12-21 01:34:42 H1W: START s7381: python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7381 --run-name rb_h1_oppt_s7381 --self-play-temp 0.5
+2026-12-21 06:49:59 H1W: END s7381: launcher exit 0 after 18917 s (cumulative 18917 s); recorded step 480051802
+2026-12-21 06:50:02 H1W: GUARDS s7381: CONFIG-DIFF OK, LEVER-GUARD OK on the record and on 1 start(s)
+2026-12-21 06:50:03 H1W: BOUNDARY s7381: final at step 480051802, newest checkpoint 480000007; final_model.zip sha256 5fb36afb49d7fcfcf2c1950ea531b83c77e5e0fe791812d7497049325b0313a6 recorded BEFORE thinning (/home/goodlad/gen3ai_archive/h1_opp_t/boundary_s7381.sha_before.txt)
+2026-12-21 06:51:01 H1W: BOUNDARY s7381: the grooming tool's plan exited 0 on try 3, 58 s after the first
+2026-12-21 06:51:19 H1W: BOUNDARY s7381: APPLIED: 18 zips removed, 18 magnet sidecars removed, 0 snapshot-pool files removed, 0.99 GiB freed by allocation; 25 kept files sha-checked before and after; log /home/goodlad/gen3ai_archive/retention_thin/thin_rb_h1_oppt_s7381_20261221T065119.json
+2026-12-21 06:51:19 H1W: BOUNDARY s7381: the four kept files hash as before; free disk now 173.5 GiB
+2026-12-21 06:51:27 H1W: START s7382: python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7382 --run-name rb_h1_oppt_s7382 --self-play-temp 0.5
+2026-12-21 12:04:13 H1W: END s7382: launcher exit 0 after 18766 s (cumulative 37683 s); recorded step 480026094
+2026-12-21 12:04:16 H1W: GUARDS s7382: CONFIG-DIFF OK, LEVER-GUARD OK on the record and on 1 start(s)
+2026-12-21 12:04:17 H1W: BOUNDARY s7382: final at step 480026094, newest checkpoint 480000054; final_model.zip sha256 e8dfeabd7e8208d44265c2bed689af7c011e6f0c369f6fb462021c5146f6dc3d recorded BEFORE thinning (/home/goodlad/gen3ai_archive/h1_opp_t/boundary_s7382.sha_before.txt)
+2026-12-21 12:04:35 H1W: BOUNDARY s7382: the grooming tool's plan exited 0 on try 1, 18 s after the first
+2026-12-21 12:04:54 H1W: BOUNDARY s7382: APPLIED: 18 zips removed, 18 magnet sidecars removed, 0 snapshot-pool files removed, 1.04 GiB freed by allocation; 25 kept files sha-checked before and after; log /home/goodlad/gen3ai_archive/retention_thin/thin_rb_h1_oppt_s7382_20261221T120454.json
+2026-12-21 12:04:54 H1W: BOUNDARY s7382: the four kept files hash as before; free disk now 169.5 GiB
+2026-12-21 12:05:01 H1W: START s7383: python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7383 --run-name rb_h1_oppt_s7383 --self-play-temp 0.5
+2026-12-21 17:16:23 H1W: END s7383: launcher exit 10 after 18682 s (cumulative 56365 s); recorded step 460062946
+2026-12-21 17:16:23 H1W: HOLD: s7383: the launcher exited 10
+2026-12-24 17:21:30 H1W: RESUME s7383 on cores 0-4,8-12: python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383/checkpoints/checkpoint_479000119_steps.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7383 --run-name rb_h1_oppt_s7383 --self-play-temp 0.5
+2026-12-24 17:21:45 H1W: END resume s7383: launcher exit 3 after 15 s (cumulative 56380 s); recorded step 460062946; final ABSENT
+2026-12-24 17:23:09 H1W: NOTE: the first resume start was REFUSED by the desktop-GPU guard (gnome-shell, the login greeter; no step trained, run record unchanged); gdm.service stopped by SOP section 1 0b; relaunching
+2026-12-24 17:23:13 H1W: RESUME s7383 on cores 0-4,8-12: python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_h1_oppt_s7383/checkpoints/checkpoint_479000119_steps.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7383 --run-name rb_h1_oppt_s7383 --self-play-temp 0.5
+2026-12-24 17:43:39 H1W: END resume s7383: launcher exit 0 after 1226 s (cumulative 57606 s); recorded step 480088940; final present

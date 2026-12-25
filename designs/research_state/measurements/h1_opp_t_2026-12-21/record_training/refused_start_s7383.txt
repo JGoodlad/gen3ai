@@ -1,0 +1,7 @@
+[17:21:42] 🛑 Fatal config error — will NOT restart — saved crashes/restart_err_20261224_172142_b89b81.txt
+🛑 [DesktopGpu] FATAL: this run will not start — the GPU is not clean.
+[DesktopGpu] desktop GPU : ✗ REFUSED — the desktop holds the training GPU: gnome-shell (pid 2869, type G, 172 MiB on GPU 0 NVIDIA GeForce RTX 3080 Ti) (~172 MiB in all).
+[DesktopGpu]               That VRAM is gone for the run's whole life (gnome-shell held 811 MiB of 12 GiB, ~40 % of the N=256 headroom).
+[DesktopGpu]               FIX:     sudo systemctl stop gdm.service     (passwordless via /etc/sudoers.d/gen3ai-gpu once the owner has installed it)
+[DesktopGpu]               RESTORE: sudo systemctl start gdm.service   (or reboot) when the run is done.
+[DesktopGpu]               Dev / short runs only: --allow-desktop-gpu (recorded in metadata.json).
