@@ -7470,6 +7470,16 @@
    "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
    "test_blob": "4bc426c3a2b02d5634fa92245a5f9cf8869eddac"
   },
+  "src/utils/static_gates_test.py::test_the_no_parse_shortcut_answers_exactly_what_the_parse_answers_over_the_whole_tree": {
+   "status": "pass",
+   "commit": "babc7a9ce9e81a5d432b288300f9aceb31fd5553",
+   "at": "2026-12-25T08:55:24Z",
+   "duration_s": 3.16,
+   "contention": 1.78,
+   "detail": "",
+   "base": "babc7a9ce9e81a5d432b288300f9aceb31fd5553",
+   "test_blob": "394a8564254461970efe86bf911000b0c9099a45"
+  },
   "src/utils/team_corpora/d3_setmut_test.py::test_the_committed_corpus_reproduces_from_the_pool_and_the_priors": {
    "status": "pass",
    "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
@@ -7531,5 +7541,5 @@
    "test_blob": "179dc093d86717686b27c086dead0ca05f4936e0"
   }
  },
- "last_written": "2026-12-25T05:03:19Z"
+ "last_written": "2026-12-25T08:55:24Z"
 }

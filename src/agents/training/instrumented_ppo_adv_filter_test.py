@@ -12,12 +12,15 @@ What each group pins, and what its revert does:
   means over the micro-batches TRAINED, never diluted by dropped rows; explained variance and `signal/*` stay
   over the whole rollout), how many optimizer steps were taken (the dose block's count), that the buffer's
   arrays are byte-identical afterwards and the selection is released.
-* OFF IS TODAY — at 1.0 the K9 golden update reproduces its recorded bytes and nothing of the filter runs.
+* OFF IS TODAY — at 1.0 nothing of the filter runs and R1 receives the buffer's own advantages (the update's bytes
+  on that default path are `learner_golden_test.py`'s).
 * THE COMPILE GATE'S INPUTS — a filtered run's R1 static and the advantage the gate hands it describe the same
   function as the unfiltered R1 on the same rows.
 * THE REFUSALS — a fraction out of range, a shape with no full accumulation group, the overlap's weights.
 """
 from __future__ import annotations
+
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -111,9 +114,15 @@ def _golden():
 
 
 @pytest.fixture(scope="module")
-def golden_buffer():
-    """The K9 golden's buffer (64 real labelled rows), read-only for the tests that share it."""
-    return _golden().rollout_buffer
+def golden_model():
+    """ONE K9 golden learner with its buffer loaded (64 real labelled rows), READ-ONLY for the tests that share it:
+    a learner build is seconds, and a test that only reads does not need its own."""
+    return _golden()
+
+
+@pytest.fixture(scope="module")
+def golden_buffer(golden_model):
+    return golden_model.rollout_buffer
 
 
 def _serve(buf, batch, epochs, seed):
@@ -275,6 +284,19 @@ def test_a_filtered_update_trains_the_kept_rows_only_and_hands_r1_undistorted_in
         assert log[f"train/approx_kl_epoch_{e}"] == pytest.approx(float(np.mean([np.float32(c["kl"]) for c in chunk])),
                                                                  rel=1e-6)
     assert np.isfinite(log["train/approx_kl"]) and log["train/approx_kl"] > 0.0
+    # THE KL->LR CONTROLLER folds `train/approx_kl` into its EMA. Under the filter that tag is the last pass's mean
+    # over the rows trained (asserted above), and the controller takes it unchanged: no dilution by dropped rows
+    # (which would read half of it at K = 0.5 and RAISE the rate), no missing reading.
+    from unittest.mock import MagicMock
+
+    from agents.training.adaptive_lr_callback import TwoPhaseLRCallback
+    cb = TwoPhaseLRCallback(initial_lr=3e-4, total_steps=100, anneal_start_steps=90, anneal_min_lr=1e-6,
+                            ema_alpha=0.2, cooldown_rollouts=0, verbose=0)
+    cb.model = MagicMock()
+    cb.model.logger.name_to_value = {"train/approx_kl": log["train/approx_kl"]}
+    cb._current_lr = 3e-4
+    cb._adapt_lr_from_kl()
+    assert cb._kl_ema == log["train/approx_kl"]
 
     # statistics that describe the ROLLOUT stay over every row
     from stable_baselines3.common.utils import explained_variance
@@ -299,42 +321,26 @@ def test_a_filtered_update_trains_the_kept_rows_only_and_hands_r1_undistorted_in
     assert model._n_updates == n_updates + model.n_epochs
 
 
-def test_the_kl_controller_reads_the_filtered_updates_own_kl(monkeypatch):
-    """The KL->LR controller folds `train/approx_kl` into its EMA. Under the filter that tag is the last pass's
-    mean over the rows trained (the test above), and the controller takes it unchanged: no dilution by dropped
-    rows (which would read a quarter of it at k = 0.25 and RAISE the rate), no missing reading."""
-    from unittest.mock import MagicMock
-
-    from agents.training.adaptive_lr_callback import TwoPhaseLRCallback
-
-    model, spy, *_ = _filtered_update(monkeypatch, fraction=0.5, accum=2)
-    kl = model.logger.name_to_value["train/approx_kl"]
-    cb = TwoPhaseLRCallback(initial_lr=3e-4, total_steps=100, anneal_start_steps=90, anneal_min_lr=1e-6,
-                            ema_alpha=0.2, cooldown_rollouts=0, verbose=0)
-    cb.model = MagicMock()
-    cb.model.logger.name_to_value = {"train/approx_kl": kl}
-    cb._current_lr = 3e-4
-    cb._adapt_lr_from_kl()
-    assert cb._kl_ema == kl
-    assert spy.steps == model.n_epochs * 1, "32 kept rows at 16 x 2 are one full accumulation group per pass"
-
-
-def test_off_is_todays_update_byte_for_byte_and_runs_nothing_of_the_filter(monkeypatch):
-    from agents.training import learner_golden as LG
-
-    model = LG.build_learner()
+def test_off_runs_nothing_of_the_filter_and_hands_r1_the_buffers_own_advantages(golden_model, monkeypatch):
+    """At 1.0 (the default) no part of the filter runs: no selection, no subset, R1 normalises per micro-batch and
+    receives the buffer's own advantage tensor, and the dose block is the unfiltered one. That the update's BYTES
+    are today's is `learner_golden_test.py`'s claim on this same default path (it builds this learner and trains
+    it); this test does not repeat that update."""
+    model = golden_model
     assert model.adv_filter_fraction == 1.0 and not AF.on(model)
-    assert AF.prepare(model) is None
-    st = model._micro_static(model._resolve_fold_flags())
-    assert st.normalize_advantage is True
+
     def boom(*_a, **_k):
         raise AssertionError("the selection ran with the filter off")
     monkeypatch.setattr(AF, "select", boom)
-    diffs, _now = LG.check(model)
-    assert not diffs, "the golden update moved with the filter OFF:\n  " + "\n  ".join(diffs)
-    assert model.rollout_buffer.row_subset is None
+    assert AF.prepare(model) is None and model.rollout_buffer.row_subset is None
+    AF.release(model)
+    assert not hasattr(model, "_adv_filter_selection")
+    assert model._micro_static(model._resolve_fold_flags()).normalize_advantage is True
+    sample = SimpleNamespace(advantages=torch.arange(4.0), is_weights=None)
+    assert model._micro_advantages(sample) is sample.advantages
     assert not any(k.startswith("adv_filter/") for k in model.logger.name_to_value)
-    assert "adv_filter_fraction" not in dose.dose_block(model)
+    block = dose.dose_block(model)
+    assert "adv_filter_fraction" not in block and "trained_rows_per_update" not in block
 
 
 # ------------------------------------------------------------------------------------------ the compile gate

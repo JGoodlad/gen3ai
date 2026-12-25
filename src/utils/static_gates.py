@@ -33,8 +33,22 @@ NUMBER_WORDS = {
 
 
 def declares_static(path: Path) -> bool:
-    """Does the file's module-level ``pytestmark`` assignment include ``pytest.mark.static``?"""
-    tree = ast.parse(path.read_text())
+    """Does the file's module-level ``pytestmark`` assignment include ``pytest.mark.static``?
+
+    A file that does must spell both ``pytestmark`` and ``static`` somewhere, so one that lacks either is answered
+    without a parse. That is an exact shortcut, not a heuristic (`static_gates_test.py` compares it with the bare
+    parse over the whole tree), and it is the difference between parsing ~1,100 test files and ~40: the inventory
+    took 2.0 s of CPU and was scanned twice by one ship-gate self-test, which put that test at the gate's 8 s bar
+    on a busy box (2026-12-25)."""
+    text = path.read_text()
+    if "pytestmark" not in text or "static" not in text:
+        return False
+    return _declares_static_by_parse(text)
+
+
+def _declares_static_by_parse(text: str) -> bool:
+    """`declares_static`'s definition, on the file's text: the AST of the module-level ``pytestmark`` assignment."""
+    tree = ast.parse(text)
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "pytestmark" for t in node.targets):
             if "pytest.mark.static" in ast.unparse(node.value):

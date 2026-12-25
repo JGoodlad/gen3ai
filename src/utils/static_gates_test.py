@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from utils.paths import repo_path
 from utils.static_gates import NUMBER_WORDS, declares_static, number_word, static_gate_files, stray_static_marks
 
@@ -35,6 +37,32 @@ def test_the_scanner_has_teeth(tmp_path):
     no = tmp_path / "c_test.py"
     no.write_text("import pytest\n# pytest.mark.static is a tier\nX = 'pytest.mark.static'\n")
     assert declares_static(yes) and declares_static(also) and not declares_static(no)
+
+
+def test_the_no_parse_shortcut_keeps_the_parses_answer_on_constructed_files(tmp_path):
+    """`declares_static` skips the parse for a file that spells no ``pytestmark`` or no ``static``. A declaration
+    written with odd spacing (which only the parse can read) is still found, and the two skipped shapes are files
+    the parse answers False for. Fails if the shortcut is tightened into a heuristic on the marker's spelling."""
+    from utils import static_gates as G
+
+    odd = tmp_path / "odd_gate_test.py"
+    odd.write_text("import pytest\npytestmark = [pytest . mark\n              . static]\n")
+    assert declares_static(odd) and G._declares_static_by_parse(odd.read_text())
+    for text in ("import pytest\npytestmark = pytest.mark.slow\n",            # no `static` at all: not parsed
+                 "import pytest\nX = pytest.mark.static\n"):                  # no `pytestmark` at all: not parsed
+        p = tmp_path / "n_test.py"
+        p.write_text(text)
+        assert not declares_static(p) and not G._declares_static_by_parse(text)
+
+
+@pytest.mark.slow          # parses every test file in the tree (~2 s of CPU): the cost the shortcut removed
+def test_the_no_parse_shortcut_answers_exactly_what_the_parse_answers_over_the_whole_tree():
+    from utils import static_gates as G
+    from utils.paths import src_path
+
+    files = sorted(src_path().rglob("*_test.py"))
+    differ = [str(p) for p in files if declares_static(p) != G._declares_static_by_parse(p.read_text())]
+    assert len(files) > 500 and not differ, differ
 
 
 def test_tier_budget_guard_declares_exactly_the_inventory():
