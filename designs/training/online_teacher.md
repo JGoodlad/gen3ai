@@ -5,7 +5,9 @@ collector's side, the stop measure), the five flags, `python -m main.online_teac
 teacher's seams in the collector, the buffer, the startup fit check, `train()`'s eager tail and the lineage block.
 Built for GROW-1 ([`../research_state/reviews/scale_and_architecture_2026-12-24.md`](../research_state/reviews/scale_and_architecture_2026-12-24.md) §3.5).
 **OFF by default. Never run on the GPU, never registered, never launched** (built on the CPU, 2026-12-24). The second
-half of the staged form, the annealed anchor, is [`magnet_kl.md`](magnet_kl.md) §10.
+half of the staged form, the annealed anchor, is [`magnet_kl.md`](magnet_kl.md) §10. The experiment's DRAFT
+registration, its CPU smoke's record and the GPU sizing cells are in
+[`../research_state/measurements/grow1_2026-12-24/DRAFT.md`](../research_state/measurements/grow1_2026-12-24/DRAFT.md).
 
 ```
 stage A, a FRESH student:   --online-teacher <zip> --online-teacher-sha256 <hex>          phase 1, distillation
@@ -246,5 +248,8 @@ minus teacher (the review's §3.5).
   the fold on the compiled R1 route (R1's outputs carry a gradient there by AOTAutograd's contract; the fold raises
   if they do not), the cost of the per-micro-batch host reads.
 - How many steps a student needs, at which batch recipe and rate: no measurement exists.
-- The opponent pool across the hand-over: a fork seeds its pool from the parent's directory
-  (`self_play_and_pool.md`); a pool that starts from distillation-phase snapshots has not been run.
+- The opponent pool across the hand-over. MEASURED in the CPU smoke: a fork of a distilled run whose pool is empty
+  is REFUSED at startup (`self_play_and_pool.md` "A FORK starts POOLLESS") unless it types `--allow-empty-pool` or
+  its pool is seeded. What a long distillation promotes into its own pool has not been run.
+- How fast the copy closes. The smoke's 28,000 steps (224 optimizer steps) took the first-pass KL from 1.50 to 1.28
+  nats and agreement from 12 % to 29 %, flat over its last four rollouts: a direction, not a rate.

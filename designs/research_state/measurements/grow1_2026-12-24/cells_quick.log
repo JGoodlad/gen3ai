@@ -1,0 +1,21 @@
+[grow1 cells] commit f61cce479e5927ff2f296aba59d6cf7561d448a3 quick=1 cpus 5-7,13-15 start 2026-12-25 05:18:32
+[grow1 cells] d256 rc=0 wall_s=17 end 2026-12-25 05:18:49
+[grow1 cells] d384 rc=0 wall_s=17 end 2026-12-25 05:19:06
+[grow1 cells] dplain256 rc=0 wall_s=6 end 2026-12-25 05:19:12
+[grow1 cells] ppo256 rc=0 wall_s=18 end 2026-12-25 05:19:30
+[grow1 cells] collect256 rc=0 wall_s=107 end 2026-12-25 05:21:17
+[grow1 cells] QUEUE DONE 2026-12-25 05:21:17
+d256       status ok  distill True  trained parameters 6,258,079  rows 32  micro-batch 16 x accum 2  passes of the recipe 2  gate SKIPPED (cpu)  calls [('warm', 1, 5.11), ('timed', 1, 0.64), ('timed', 2, 1.24), ('diag', 1, 5.09)]
+           argv: --arch production --d-model 256 --trunk-ffn-dim 512 --grad-accum-steps 1 --n-epochs 2
+d384       status ok  distill True  trained parameters 11,610,911  rows 32  micro-batch 16 x accum 2  passes of the recipe 2  gate SKIPPED (cpu)  calls [('warm', 1, 6.3), ('timed', 1, 0.81), ('timed', 2, 1.15), ('diag', 1, 4.3)]
+           argv: --arch production --d-model 384 --trunk-ffn-dim 768 --grad-accum-steps 1 --n-epochs 2
+dplain256  status ok  distill True  trained parameters 3,870,564  rows 32  micro-batch 16 x accum 2  passes of the recipe 2  gate SKIPPED (cpu)  calls [('warm', 1, 0.83), ('timed', 1, 0.19), ('timed', 2, 0.36), ('diag', 1, 0.82)]
+           argv: --arch production --ent-coef 0.0125 --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --grad-accum-steps 1 --n-epochs 2
+ppo256     status ok  distill False  trained parameters 6,258,079  rows 32  micro-batch 16 x accum 2  passes of the recipe 10  gate SKIPPED (cpu)  calls [('warm', 1, 5.15), ('timed', 1, 0.65), ('timed', 3, 1.85), ('diag', 1, 4.8)]
+           argv: --arch production --d-model 256 --trunk-ffn-dim 512
+collect256 status ok  rollouts 2  env steps/s 5.551159852444829
+           trainer argv tail: cpu --no-compile-trainer --run-dir /tmp/claude-1000/-home-goodlad-dev-gen3ai/4b7f33cf-798a-4092-8287-751835e7f926/scratchpad/grow1/cells_final/collect256/scratch/collect_run --steps 128 --eval-freq 1000000000000 --checkpoint-every-steps 1280 --seed 2601
+           🎓 [TEACHER] --online-teacher /tmp/claude-1000/-home-goodlad-dev-gen3ai/4b7f33cf-798a-4092-8287-751835e7f926/scratchpad/grow1/cells_final/collect256/teacher_fixture/final_model.zip (sha256 add8e1d9cf3cea23…, step 1000, 2,609,183 pa
+           🦀 [RUST ENV] TEACHER slot 31 (--online-teacher, GROW-1): one slot of the teacher's architecture at the full bucket 8; it serves every row of the filled buffer once per rollout
+           teacher/forward_ms logged: ['514']
+QUICK=1: the CODE PATH on the CPU at tiny shapes (32 rows, micro-batch 16); every number above is meaningless as a cost.

@@ -1,0 +1,89 @@
+{
+  "refusal": "--online-teacher /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip: it was trained under observation semantics 151 (config v161) and this code reads observations at 168: 6 marker(s) moved since (162, 163, 165, 166, 167, 168; `OBS_SEMANTICS_HISTORY`). Under this code the file is not the function that was trained and measured. Run the student at the teacher's pin, or pass --online-teacher-obs-gap accept to distil the function this code reads (the gap is then recorded in the run's lineage)",
+  "refused_without_consent": true,
+  "served": {
+    "illegal_entries_all_zero": true,
+    "legal_entries": 6927,
+    "max_abs_dlogp_vs_eager_reference": 0.0,
+    "max_abs_dvalue_vs_eager_reference": 0.0,
+    "rows": 1024,
+    "rows_sum_to_one": true,
+    "slot_groups": [
+      [
+        "trainee0",
+        1
+      ],
+      [
+        "teacher1",
+        1
+      ]
+    ],
+    "value_max": 0.999887228012085,
+    "value_min": 8.547502511646599e-05
+  },
+  "start": {
+    "agree": 0.1210317462682724,
+    "decided_rows": 1008,
+    "kl_teacher_student": 1.4991562075883849,
+    "value_abs_err": 0.25358158301496303
+  },
+  "state_dict_keys": {
+    "shared": 391,
+    "student": 391,
+    "teacher": 1113
+  },
+  "student": {
+    "d_model": 256,
+    "parameters": 3870564,
+    "trunk_layers": 3,
+    "trunk_precision": "bf16"
+  },
+  "student_argv": "designs/research_state/measurements/plain1_2026-12-24/argv_plain1_s5301.txt",
+  "teacher": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip",
+  "teacher_record": {
+    "arch_signature": "gen3_mon_tied_gain_v1",
+    "config_version": 161,
+    "d_model": 128,
+    "loss": "policy_coef * KL(teacher || student) over legal actions + value_coef * BCE(student win probability, teacher win probability); R1's policy-gradient, entropy and outcome terms cancelled",
+    "num_timesteps": 460088622,
+    "obs_semantics_gap": {
+      "changes": [
+        {
+          "reason": "the damage operator reads a consumed item as no item (a Knocked-Off or stolen Choice Band no longer reads as held), the Destiny Bond / Grudge / Rage / Endure / Snatch / Helping Hand cells and Mean Look's trapped flag now clear when their effect ends, and the lock-in and recharge counters end when Showdown's do",
+          "version": 162
+        },
+        {
+          "reason": "the opponent's Hidden Power type belief reads a Ghost under Foresight or Odor Sleuth as hit by Fighting (no immunity), where it read every Ghost as immune",
+          "version": 163
+        },
+        {
+          "reason": "the damage operator reads our mon's HP as an exact integer (a fixed-damage move that equals our current HP now KOs, where an fp32 rounding read it as surviving) and truncates a heal as Showdown does",
+          "version": 165
+        },
+        {
+          "reason": "our mon's stats read an EV that is not a multiple of 4 as the game does (floor of EV / 4), the opponent's EV belief starts from stat-effective EVs, and Leech Seed drains (and heals) Showdown's integer amount, floor(max HP / 8) capped at the HP left, where it read an expected 1/8",
+          "version": 166
+        },
+        {
+          "reason": "our mon's stats truncate the nature as the game does (a boosted stat read up to 0.9 of a point high) and our Shedinja has 1 max HP; our end-of-turn amounts are Showdown's integers, applied in the game's residual order (Leech Seed drains the HP left after Leftovers; a heal at full HP is wasted)",
+          "version": 167
+        },
+        {
+          "reason": "the opponent's max HP is a belief from the species' Smogon spreads (a Skarmory is usually 334 HP, where every opponent read as carrying no HP EVs, 271): damage fractions against their mon are lower, a KO on their mon is a probability over their plausible max HP, and their end-of-turn amounts follow the game's integer rule in expectation",
+          "version": 168
+        }
+      ],
+      "current": 168,
+      "trained": 151
+    },
+    "parameters": 2609183,
+    "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip",
+    "policy_coef": 1.0,
+    "served_precision": "fp32",
+    "sha256": "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18",
+    "trained_trunk_precision": "fp32",
+    "trunk_layers": 3,
+    "value_coef": 0.5
+  },
+  "teacher_sha256": "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18"
+}

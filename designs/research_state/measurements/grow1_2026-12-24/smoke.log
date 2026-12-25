@@ -1,0 +1,46 @@
+ok      the teacher file still hashes to what the driver gave the runs (/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip)
+ok      stage A reached step 28,441 over a SIGKILL, a restart and an extension
+ok      stage A's lineage: role fresh, no fork parent
+ok      its lineage names the teacher by file and bytes (sha256 8638213219123338…)
+ok      teacher 2,609,183 parameters, student 3,870,564: two architectures
+ok      the teacher is 128 wide (our design); the student is 256 wide and plain
+ok      the lineage records the accepted semantics gap: trained at marker 151 (config v161), read at 168, six markers named
+ok      precisions recorded: the teacher served fp32, the student trains at bf16
+ok      the last process of stage A (the restart) still held the teacher flags
+ok      the launcher's restart argv carries --model and the run's own teacher flags
+ok      stage A's first process was SIGKILLed at its 3rd update
+ok      both processes of stage A printed the [TEACHER] line (the restart re-read and re-hashed the file)
+ok      both declared T2's teacher slot and no magnet slot
+ok      teacher/heldout_kl has 6 points, teacher/heldout_agree 6
+ok      THE KL FALLS: first-pass KL(teacher ‖ student), untrained 1.499 nats (pair check) -> 1.359 at step 8,210 -> 1.282 over the last two readings (every point: [1.359, 1.245, 1.279, 1.281, 1.273, 1.292])
+ok      first-pass agreement rises: untrained 0.121 -> 0.233 -> 0.292 over the last two readings (every point: [0.233, 0.248, 0.273, 0.269, 0.291, 0.293])
+ok      the critic closes on the teacher's win probability: 0.2901 -> 0.1429 (every point: [0.29, 0.157, 0.136, 0.168, 0.149, 0.137])
+ok      teacher/policy_kl is logged (6 points)
+ok      teacher/value_kl is logged (6 points)
+ok      teacher/heldout_rows is logged (6 points)
+ok      teacher/forward_ms is logged (7 points)
+ok      the student's and the teacher's Brier on real outcomes are logged on the same updates
+ok      PPO's own scalars are still scored in stage A, and no magnet scalar exists
+ok      stage A played its own games (rust_env/games_ended)
+ok      the three offline reads ran on stage A (status, handover, agree)
+ok      the extension typed no lever flag: the teacher's flags came back from the run's own record and it kept distilling
+ok      agree on forum72: 2 games, 140 decisions of the student, 139 decided
+ok      stage B reached step 40,964 over a crash save, a restart and an extension
+ok      stage B's lineage: a fork of stage A's final as it stood at step 16,119 (its recorded sha256 is that file's; stage A's later extension replaced the file)
+ok      stage B recorded NO teacher: the fork did not inherit the flag
+ok      its cli_args hold no teacher flag
+ok      its last process (the extension, which typed neither) still held --magnet-kl-coef 1 --magnet-anneal-steps 14000
+ok      no process of stage B loaded a teacher or declared its slot
+ok      stage B's first process stopped by the leak guard after its 2nd update, exit 6, its crash save committed
+ok      the fork anchored at the distilled checkpoint (step 16,119) at weight 1
+ok      the restart read the anchor from the crash save's own sidecar, set at the same step, and resumed mid-anneal (weight 0.413857 at age 8,206)
+ok      train/magnet_coef is max(0, 1 - age / 14000) at a rollout's end, for every update: [(24325, 0.7069), (32545, 0.1211), (36862, 0.0), (36862, 0.0)]
+ok      the weight only falls, takes values strictly between 0 and 1, and ends at exactly 0: the anneal was crossed IN a process (the term folded at weight 0)
+ok      the crash save was written between two weights of the anneal
+ok      the extension STARTED past the anneal: no magnet slot, plain PPO; the two earlier processes had the slot
+ok      train/magnet_kl stops at step 36,862; the extension's updates after it log PPO alone
+ok      no teacher scalar exists in stage B
+ok      the expired anchor is still saved beside stage B's final (a fork of it never re-anchors)
+ok      one engine plays stage B's final against the teacher: legal games end to end
+ok      the driver ran every step
+SMOKE-CHECK: OK
