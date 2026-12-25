@@ -1,0 +1,4 @@
+[19:40:48] ✅ Child PID 333810 started
+[19:40:50] ⚖️  [EVAL REGIME] eval sentinels GREEDY + symmetric teams (--eval-sentinel-greedy, source=inherited); promote_threshold=0.55 (source=inherited)
+[19:41:13] ▶️ Resuming TwoPhaseLR Phase 2 (cosine) at LR 6.98e-05, step 460,088,622 (handoff=6.98e-05, target=1.00e-06 at 480,000,170)
+[19:41:13] 🧲 [MAGNET] --magnet-kl-coef 0.05: loss += 0.05 · KL(π ‖ π_mag) over the legal actions, beside the entropy bonus (ent_coef 0; the KL's own entropy part adds 0.05 to that weight). The magnet: sidecar /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.magnet.pt, set at step 459,695,521 (age 393,101); refreshed at the first update boundary at or after 2,000,000 steps of age (--magnet-refresh-steps).

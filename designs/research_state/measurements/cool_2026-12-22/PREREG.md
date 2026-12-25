@@ -843,3 +843,52 @@ any tool or spec in this directory. `read_spec_kakuna.json` keeps its sha256 (`5
 seven references equal `files.json`); it is re-run immediately before fork 1. Still open: G1 (the orchestrator's GO),
 G2 (H1's gate read, H2 read; H1's second round first if H1 reads `AHEAD`), G5 (the lease), G6 at the launch, G7 (a
 dry run that exits 0 with the card visible), G8 (free disk; 161 GiB free on 2026-12-24 against 21.13 GiB required).
+
+### Amendment 2 (2026-12-24): §5.3's cosine, no-handoff and controller counts read the child's log, during fork 1 and before its end
+
+Written while fork 1 (`rb_cool_s7381`, started 19:40:43 PST on 2026-12-24) trains, **before its end, before forks 2
+and 3 and before any game of either meter.** It moves where three of §5.3's registered counts are READ; it changes no
+expected number, no guard of §4.3 or §4.4, no VOID condition, nothing of §5.4, §6, §8 or §9.
+
+**1. What happened.** At fork 1's first save (`checkpoint_461000100`, 19:59:11) `launch_driver.sh first-save 1` ran
+§5.3's guards. `config_diff.py metadata` read `CONFIG-DIFF OK` over 210 keys; `lever_guard.py record`, `curve` (every
+logged rate on the registered cosine from 6.9770e-05) and `starts` each read `LEVER-GUARD OK`. The driver's count of
+§5.3's lines then FAILED: "0 '[TwoPhaseLR] Phase 2 (cosine)' line(s) for 1 start(s); 0 'No persisted handoff_lr on
+resume' line(s)". **The FAIL was false.** At this pin the trainer prints its `[TwoPhaseLR]` lines into its own output,
+which main's launcher writes to the run's `launcher_child.full.log`; the launcher's log relays none of them (it prints
+its own "▶️ Resuming TwoPhaseLR Phase 2 (cosine) at LR 6.98e-05 … (handoff=6.98e-05, …)"). Counted in the two files:
+the launcher log holds 1 child start, 0 cosine, 0 no-handoff and 0 `[AdaptiveLR]` lines; `launcher_child.full.log`
+holds exactly 1 `[TwoPhaseLR] Phase 2 (cosine)` line, exactly 1 "No persisted handoff_lr on resume; using optimizer LR
+6.98e-05 as cosine start." and 0 `[AdaptiveLR]`. So the registered facts held; the check read the wrong file. This is
+**Amendment 0's UNVERIFIED item 8(b)**: the smoke ran without a launcher and the driver's rehearsal used a stand-in
+launcher log that carried the trainer's lines. §5.3 lists no count FAIL as a stop, so fork 1 trained on.
+
+**2. The ruling** (the orchestrator, session gen3ai-42, 2026-12-24, who re-counted the two files itself). Fork 1 is not
+VOID. It was made **from log COUNTS and config records alone: no evaluation or win text of any run was read.**
+
+- The `[TwoPhaseLR] Phase 2 (cosine)`, "No persisted handoff_lr on resume" and `[AdaptiveLR]` counts read the run's
+  `launcher_child.full.log`; `[AdaptiveLR]` = 0 stays required in the launcher log as well. **The expected numbers do
+  not change:** one cosine line a start, exactly one no-handoff line a fork, no controller line. The start, magnet,
+  evaluation-regime and void-string counts stay on the launcher log.
+- **A missing or empty child log is a FAIL, never a zero that passes.**
+- **Across a restart the child log is appended, not truncated** (main's `src/main/launcher/child.py`,
+  `_RotatingChildLog`: opened with mode `"a"`). It ROTATES at 64 MiB to `.1` … `.7`, deleting what was at `.7`, so
+  the count reads every generation, oldest first, and a `.7` is a FAIL (a generation may be gone). The launcher that
+  writes it is main's at launch, not the pin's.
+
+**3. The fix** ([`launch_driver.sh`](launch_driver.sh) `count_problems`, a `child_cat` helper; pinned by
+[`cool_driver_counts_test.py`](cool_driver_counts_test.py)). Its fixtures are fork 1's REAL counted lines
+([`counts_fixture_s7381_launcher.log`](counts_fixture_s7381_launcher.log),
+[`counts_fixture_s7381_child.log`](counts_fixture_s7381_child.log); no evaluation or win line). They read as
+registered; a planted second no-handoff line, a planted `[AdaptiveLR]` line in the child log, the same in the launcher
+log, a missing and an empty child log, a `.7` generation and a second start without its cosine line each HOLD; the
+generations are read oldest first. Run on fork 1's live logs with the fixed driver: "1 start(s), 1 cosine line(s) and
+1 no-handoff line(s) in the child log, 0 + 0 controller line(s)", no problem. No other line of the driver changed.
+
+**4. The running driver is not touched.** The driver started at 19:40:37 (process group 333327) holds the old
+`launch_driver.sh` open as its script (`/proc/333327/fd/255`); a git checkout writes a changed file as a NEW inode and
+leaves an open one alone (checked before landing, and on this path after). It will HOLD at fork 1's end on the old
+count. Then the fixed driver is started under the same lease: it SKIPs fork 1 (its final at the target), runs fork 1's
+end guards (`guards 1 final`) on the fixed count, and goes on to the boundary step and fork 2. The card's gap is the
+minutes between the HOLD and the restart. The fixed driver counts launcher wall from zero, so the agent adds
+fork 1's launcher wall to it for §10's 19.0 GPU-h hard stop.

@@ -80,25 +80,41 @@ watch_starts() {
   done
 }
 
-# §5.3's COUNTS in fork N's launcher log (never its text): prints the problems, one a line; none = the counts are as registered
+# the child's own output, every generation in order (Amendment 2): main's launcher appends the child's output to
+# <run>/launcher_child.full.log across restarts (child.py `_RotatingChildLog`, open "a") and rotates it at 64 MiB to
+# .1 … .7, deleting what was at .7. So the generations are read oldest first, and a .7 is a problem (a generation may be gone).
+child_cat() { local g; for g in 7 6 5 4 3 2 1; do [ -f "$1.$g" ] && cat "$1.$g"; done; cat "$1"; }
+
+# §5.3's COUNTS (never the text): prints the problems, one a line; none = the counts are as registered. Amendment 2:
+# the cosine, no-handoff and controller lines are the CHILD's and are counted in the run's launcher_child.full.log
+# (the launcher log relays none of them); [AdaptiveLR] = 0 is required in BOTH logs; the start, magnet, evaluation-
+# regime and void-string counts stay on the launcher log. A missing or empty child log is a problem, never a zero.
 count_problems() {
-  local L="$W/launch_s738$1.launcher.log" starts phase2 adaptive nohandoff magnet regime s
+  local L="$W/launch_s738$1.launcher.log" C="$MODELS/rb_cool_s738$1/launcher_child.full.log"
+  local starts phase2=0 adaptive=0 adaptive_l nohandoff=0 magnet regime s
   starts=$(grep -c 'Child PID [0-9][0-9]* started' "$L")
-  phase2=$(grep -c -F '[TwoPhaseLR] Phase 2 (cosine)' "$L")
-  adaptive=$(grep -c -F '[AdaptiveLR]' "$L")
-  nohandoff=$(grep -c -F 'No persisted handoff_lr on resume' "$L")
+  if [ -s "$C" ]; then
+    [ ! -e "$C.7" ] || echo "the child log has rotated to its last generation ($C.7): a generation may be deleted, so a count can be short"
+    phase2=$(child_cat "$C" | grep -c -F '[TwoPhaseLR] Phase 2 (cosine)')
+    adaptive=$(child_cat "$C" | grep -c -F '[AdaptiveLR]')
+    nohandoff=$(child_cat "$C" | grep -c -F 'No persisted handoff_lr on resume')
+  else
+    echo "the child log $C is missing or empty: the cosine, no-handoff and controller counts cannot be read"
+  fi
+  adaptive_l=$(grep -c -F '[AdaptiveLR]' "$L")
   magnet=$(grep -c -F 'beside the entropy bonus (ent_coef 0;' "$L")
   regime=$(grep -c -F '[EVAL REGIME] eval sentinels GREEDY + symmetric teams' "$L")
+  [ "$adaptive_l" = 0 ] || echo "$adaptive_l '[AdaptiveLR]' line(s) in the launcher log: the KL controller adjusted the rate"
   [ "$starts" -ge 1 ] || echo "no child start in the launcher log"
   [ "$magnet" -ge "$starts" ] || echo "$magnet magnet line(s) 'beside the entropy bonus (ent_coef 0;' for $starts start(s)"
   [ "$regime" -ge "$starts" ] || echo "$regime '[EVAL REGIME] eval sentinels GREEDY + symmetric teams' line(s) for $starts start(s)"
-  [ "$phase2" = "$starts" ] || echo "$phase2 '[TwoPhaseLR] Phase 2 (cosine)' line(s) for $starts start(s)"
-  [ "$adaptive" = 0 ] || echo "$adaptive '[AdaptiveLR]' line(s): the KL controller adjusted the rate"
-  [ "$nohandoff" = 1 ] || echo "$nohandoff 'No persisted handoff_lr on resume' line(s), not exactly one (the first start's): a restart re-seeded the cosine"
+  [ "$phase2" = "$starts" ] || echo "$phase2 '[TwoPhaseLR] Phase 2 (cosine)' line(s) in the child log for $starts start(s)"
+  [ "$adaptive" = 0 ] || echo "$adaptive '[AdaptiveLR]' line(s) in the child log: the KL controller adjusted the rate"
+  [ "$nohandoff" = 1 ] || echo "$nohandoff 'No persisted handoff_lr on resume' line(s) in the child log, not exactly one (the first start's): a restart re-seeded the cosine"
   for s in 'ent_coef   | 0.05 ' 'ent_coef   | 0.1 ' 'ent_coef   | 0.0125 ' '[ModelVersion] FATAL'; do
     [ "$(grep -c -F -- "$s" "$L")" = 0 ] || echo "a void string is in the launcher log: '$s'"
   done
-  echo "counts: $starts start(s), $phase2 cosine line(s), $adaptive controller line(s), $nohandoff no-handoff line(s)" >&2
+  echo "counts: $starts start(s), $phase2 cosine line(s) and $nohandoff no-handoff line(s) in the child log, $adaptive + $adaptive_l controller line(s) (child + launcher)" >&2
 }
 
 # guards N <first_save|final>: the record guards of fork N; a FAIL is a HOLD
