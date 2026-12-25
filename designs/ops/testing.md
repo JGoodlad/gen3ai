@@ -170,6 +170,24 @@ the guard is removed; the hang itself is reproduced there on purpose):
 Node), which resets a caught handler; no code under `src/agents`, `src/main/train` or `src/utils/rust_env` forks a
 pool (read from the code, not from a traced run).
 
+### A long-lived process stays under 1,024 descriptors, and nothing breaks when it does not (2026-12-25)
+
+This box's descriptor limit is 524,288, so a process can pass 1,024 open descriptors with no symptom, until one call
+that cannot take a high-numbered one meets it. A ship gate went red that way on 2026-12-24 (two unrelated tests, in
+whichever pytest worker had accumulated the most).
+
+- **The leak.** The eval ledger's index kept one idle SQLite "keeper" connection per database path for the life of
+  the process: 4 descriptors each, never closed. A census of the routine tier (descriptors open before a test
+  file's first test and after its last, per worker) read 2,009 left open across three workers, 1,966 of them
+  keepers, and one worker at 1,034; `refcal/cross_test.py` alone left 344 on deleted temp ledgers. The table is
+  bounded at its source (`eval_ledger/incremental.py`: a deleted or replaced database's keeper is closed, at most 16
+  stay, least recently used first; `eval_ledger/keepers_test.py`). The five largest growers, re-run in one worker,
+  now peak at descriptor 77.
+- **What else leaks** is small and not fixed: launcher tests leave `launcher_child*.log` handles (2 to 10 a file), a
+  few tests leave pipes; about 60 descriptors in a whole run.
+- **A live trainer** held 67 descriptors five hours into its run (27 GPU device files, 21 pipes, one keeper), the
+  same 84 minutes apart: it is nowhere near the limit.
+
 ### A stand-in process whose ARGV a test reads: wait for the argv, never for a clock (`utils.proc_argv_testing`, 2026-11-16)
 
 `Popen` returns an instant before the kernel publishes the new argv: `/proc/<pid>/cmdline` reads `''` right after

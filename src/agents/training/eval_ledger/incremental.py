@@ -190,8 +190,43 @@ def refreshed(cur: Cursor, rel: str, st: "os.stat_result") -> Cursor:
 #: One idle "keeper" connection per (process, database): while any connection is open, closing another does NOT
 #: checkpoint the WAL — without it every operation's connection would be the last, and each close would fsync the
 #: database (~10 ms on this box's NVMe: as much as the append itself). The WAL is checkpointed every 1,000 pages instead.
+#: THE KEEPERS ARE BOUNDED (2026-12-25). Each holds the database, its WAL and its shared-memory file open (4
+#: descriptors), and the table used to grow by one per database path for the life of the process: a pytest worker
+#: that touched 86 temporary ledgers in one test file held 344 descriptors on DELETED files, enough workers' worth of
+#: which took a ship gate past ``select``'s 1,024 (`utils.fd_wait`). Two rules, applied when a keeper is added:
+#: a keeper whose database is gone or was replaced is closed, and at most `MAX_KEEPERS` stay, the least recently
+#: used closed first. Closing a keeper costs only what it was saving: the next last-close of that database
+#: checkpoints its WAL. The dict is in use order (a `connect` moves its database to the end).
 _KEEPERS: Dict[Tuple[int, str], Tuple[int, sqlite3.Connection]] = {}
 _KEEPERS_GUARD = threading.Lock()
+MAX_KEEPERS = 16
+
+
+def _close_quietly(conn: sqlite3.Connection) -> None:
+    try:
+        conn.close()
+    except sqlite3.Error:
+        pass
+
+
+def _prune_keepers(keep: Tuple[int, str]) -> None:
+    """Under `_KEEPERS_GUARD`: close this process's keepers whose database file is gone or replaced, then the least
+    recently used ones beyond `MAX_KEEPERS`. ``keep`` (the one just used) is never closed. Another process's entries
+    (a fork inherited them) are left alone: a connection is not closed across a fork."""
+    pid = os.getpid()
+    for key in [k for k in _KEEPERS if k[0] == pid and k != keep]:
+        ino, conn = _KEEPERS[key]
+        try:
+            same = os.stat(key[1]).st_ino == ino
+        except OSError:
+            same = False
+        if not same:
+            del _KEEPERS[key]
+            _close_quietly(conn)
+    mine = [k for k in _KEEPERS if k[0] == pid]
+    for key in mine[:max(0, len(mine) - MAX_KEEPERS)]:
+        if key != keep:
+            _close_quietly(_KEEPERS.pop(key)[1])
 
 
 def connect(path: Path, *, create: bool) -> sqlite3.Connection:
@@ -207,13 +242,16 @@ def connect(path: Path, *, create: bool) -> sqlite3.Connection:
         conn.execute("PRAGMA synchronous=NORMAL")
         key, ino = (os.getpid(), str(path)), os.stat(path).st_ino
         with _KEEPERS_GUARD:
-            held = _KEEPERS.get(key)
+            held = _KEEPERS.pop(key, None)
             if held is None or held[0] != ino:                  # none yet, or the file was replaced under it
                 if held is not None:
                     held[1].close()
                 keeper = sqlite3.connect(str(path), timeout=BUSY_S, isolation_level=None, check_same_thread=False)
                 keeper.execute("SELECT count(*) FROM sqlite_master").fetchall()    # open the file, take a shm slot
                 _KEEPERS[key] = (ino, keeper)
+                _prune_keepers(key)                             # a new keeper: the table stays bounded
+            else:
+                _KEEPERS[key] = held                            # the most recently used, at the end
     except sqlite3.DatabaseError:
         conn.close()
         raise
