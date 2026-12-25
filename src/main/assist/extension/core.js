@@ -9,7 +9,7 @@ import * as models from './models.js';
 import { holdPorts } from './ports.js';
 import * as store from './store.js';
 import { toID } from './team.js';
-import { actualKey, guessOptions, modelOnOptions, tally, topKey } from './versus.js';
+import { actualKey, guessOptions, modelOnOptions, ourSide, tally, topKey } from './versus.js';
 
 const CATALOGUE_EVERY_MS = 10 * 60 * 1000;
 const RETRY_EVERY_MS = 3000;
@@ -196,6 +196,9 @@ async function sessionOf(b, account) {
 		b.resumed = { page: saved.page, seq: saved.seq };
 		b.guess = saved.guess || null;
 		b.pred = saved.pred || null;
+		b.mine = saved.mine || null;
+		b.chose = saved.chose || null;
+		b.last = saved.last || null;
 	}
 	return b.session;
 }
@@ -245,13 +248,16 @@ async function settle(b) {
 	const d = s.decision;
 	if (d && (!b.answer || b.answer.id !== d.id)) {
 		b.answer = null;
-		await score(b, d);
+		if (b.scored !== d.id) {          // once a decision: a second try at the network must not wipe the turn before
+			b.scored = d.id;
+			await score(b, d);
+		}
 		if (d.frame.turn >= tables.turn_limit) {
 			b.note = `Turn ${tables.turn_limit}: the network never trained past this point, so there is no advice.`;
 			stopAutoplay(b.page, b.note);
 		} else await ask(b, d);
 	}
-	if (s.team) await store.put('battles', b.key, { at: b.at, page: b.page.id, seq: b.seq, session: s.save(), guess: b.guess, pred: b.pred });
+	if (s.team) await store.put('battles', b.key, { at: b.at, page: b.page.id, seq: b.seq, session: s.save(), guess: b.guess, pred: b.pred, mine: b.mine, chose: b.chose, last: b.last });
 	await autoplay(b);
 }
 
@@ -267,12 +273,16 @@ async function ask(b, d) {
 		const options = forced ? [] : guessOptions(decoder, slots);
 		const mons = decoder.mons(out, slots);
 		const ms = Math.round(performance.now() - t);
-		const numbers = await calc.position(b.key, b.session, mons, b.edits);
+		const numbers = await calc.position(b.key, b.session, mons, b.edits, (intent || []).filter((r) => r.kind === 'move').map((r) => r.id));
 		if (b.session.decision?.id !== d.id) return;
 		b.note = null;
 		b.answer = { id: d.id, backend: be.kind, model: { name: be.model.name, id: be.model.id, best: be.model.best, sha256 },
 			ms, forced, intent, options, win: out.win_prob[0],
 			team: decoder.expectedTeam(out, slots), mons, pick: decoder.pick(out, d.frame, b.session.request), calc: numbers };
+		// what we picked here, kept to set beside what the player then chooses (the "last turn" line)
+		const top = b.answer.pick[0];
+		b.mine = { id: d.id, turn: d.frame.turn, top: top ? { token: top.token, label: top.label.replace(/^Switch to /, 'switch to '), p: top.p } : null,
+			labels: Object.fromEntries(b.answer.pick.map((r) => [r.token, r.label.replace(/^Switch to /, 'switch to ')])) };
 		if (options.length) {
 			const probs = modelOnOptions(options, intent);
 			b.pred = { id: d.id, turn: d.frame.turn, options, probs };
@@ -287,8 +297,12 @@ async function ask(b, d) {
 /** The reader's label names what they chose in the window the previous decision opened. */
 async function score(b, d) {
 	const p = b.pred;
-	b.last = null;
+	// the turn before, for the panel: our side (our pick, the player's choice) whenever a pick was shown, and theirs below
+	const ours = ourSide(b.mine, b.chose);
+	b.last = ours ? { turn: b.mine.turn, theirs: null, ours } : null;
 	b.pred = null;
+	b.mine = null;
+	b.chose = null;
 	if (!p) return;
 	const actual = actualKey(p.options, d.label);
 	const text = d.label?.kind === 0 ? `used ${decoder.moveName(toID(d.label.move_id))}`
@@ -298,8 +312,8 @@ async function score(b, d) {
 	const rec = { at: new Date().toISOString(), battle: b.key, turn: p.turn, guess, model_top: topKey(p.probs),
 		model_p_actual: p.probs[actual], actual, actual_text: text, options: p.options.map((o) => o.key) };
 	const label = (k) => p.options.find((o) => o.key === k)?.label ?? k;
-	b.last = { turn: p.turn, text, guess: guess && label(guess), guessHit: guess === actual, model: label(rec.model_top),
-		modelHit: rec.model_top === actual, modelP: rec.model_p_actual };
+	b.last = { turn: p.turn, ours, theirs: { text, guess: guess && label(guess), guessHit: guess === actual, model: label(rec.model_top),
+		modelHit: rec.model_top === actual, modelP: rec.model_p_actual } };
 	records.push(rec);
 	await store.add('guesses', rec);
 }
@@ -411,7 +425,10 @@ function onEvent(page, ev, seq) {
 	const b = battles.get(keyOf(conn.host, room));
 	if (b && b.page === page && b.c === ev.c) {
 		queue(b, async () => {
-			b.session?.onSent(body, ev.auto);
+			const s = b.session;
+			s?.onSent(body, ev.auto);
+			// the choice the page sent for the open decision (an /undo takes it back): set beside our pick on the next turn
+			b.chose = s?.choice && s.decision ? { id: s.decision.id, token: s.choice.token, text: s.choice.text } : null;
 		});
 	}
 }

@@ -289,6 +289,49 @@ def test_the_damage_numbers_are_showdowns_own(reader_wasm):
     assert not thin, f"the fuzz no longer reaches (seen, wanted): {thin}"
 
 
+#: What the whole-hit check must have met, at least this often in its 3,000 cases (seed 20261226).
+HIT_MUST_SEE = {"damage": 1500, "fixed": 120, "ohko": 60, "immune": 80, "fails": 80, "  with a Substitute up": 900, "  with the Substitute broken": 450,
+                "  with the Substitute held": 280, "  with a multi-hit move through a Substitute": 50, "  with hits after the Substitute broke": 20,
+                "  with a fixed amount into a Substitute": 50, "  with a one-hit KO into a Substitute": 25, "  with a KO": 250, "  with a crit": 300,
+                "status move stopped by the Substitute": 60, "status move past the Substitute": 120}
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_a_whole_hit_in_showdowns_simulator_ends_where_the_numbers_say(reader_wasm):
+    """What ``getDamage`` cannot see (a Substitute, each hit of a multi-hit move, False Swipe, the gates before the damage):
+    the move is used in ``deps/pokemon-showdown``'s simulator with every die named, and the calculation must say where the
+    target ends, its HP and what is left of its Substitute, to the point; a status move, whether a Substitute stops it."""
+    r = subprocess.run(["node", str(HERE / "e2e" / "hit_fuzz.mjs"), f"--wasm={reader_wasm}", f"--data={repo_path('data', 'pokemon')}", "--seed=20261226",
+                        "--cases=3000", "--show=3"], capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
+    rep = json.loads(r.stdout[:r.stdout.index("\n}") + 2])
+    assert rep["failed"] == 0 and rep["compared"] >= 2800
+    thin = {k: (rep["seen"].get(k, 0), n) for k, n in HIT_MUST_SEE.items() if rep["seen"].get(k, 0) < n}
+    assert not thin, f"the whole-hit check no longer reaches (seen, wanted): {thin}"
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_the_defects_seen_in_real_games_stay_fixed(reader_wasm, tmp_path):
+    """``testdata/cases``: each defect a real game showed, as a short battle recorded from the simulator (``e2e/make_case.mjs``)
+    and what the panel must say at the decision where it went wrong: a KO through a Substitute, a Hidden Power answered
+    for one believed type, an Explosion with no number."""
+    (tmp_path / "sets.json").write_text(json.dumps(tables.build_sets()))
+    out = json.loads(node(str(HERE / "js_tests" / "cases.mjs"), reader_wasm, str(repo_path("data", "pokemon")), str(tmp_path / "sets.json")).splitlines()[-1])
+    assert out["failed"] == 0 and out["cases"] >= 3
+    assert out["facts"]["substitute, assumed"]["earthquake"]["text"] == "breaks its Substitute"
+    assert out["facts"]["hidden_power"]["headline"]["text"].startswith("Grass 4×")
+
+
+def test_the_recorded_cases_are_what_their_scripts_record(tmp_path):
+    """Each ``testdata/cases/NAME.json`` is exactly what ``e2e/make_case.mjs`` records from ``e2e/cases/NAME.json`` today."""
+    scripts = sorted((HERE / "e2e" / "cases").glob("*.json"))
+    assert len(scripts) >= 3
+    for spec in scripts:
+        assert node(str(HERE / "e2e" / "make_case.mjs"), str(spec)).strip() == (HERE / "testdata" / "cases" / spec.name).read_text().strip(), spec.name
+
+
 @pytest.mark.slow
 @pytest.mark.integration
 def test_every_recorded_hit_is_one_of_the_rolls_shown_for_the_true_set(reader_wasm):

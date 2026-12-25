@@ -7,12 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(path.join(process.cwd(), 'x.js'));
 const { chromium } = require('playwright');
+// ASSIST_EXT: the add-on to load (the unzipped zip, to test what is shipped). ASSIST_CHROME_ARGS: more Chromium flags (a proxy
+// in front of the browser lets a test serve the demo's fixed ports from ports of its own).
 export const EXT = process.env.ASSIST_EXT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../extension');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function browser({ profile, ext = EXT, headless = true, viewport = { width: 1500, height: 900 }, args = [], video = null }) {
 	const ctx = await chromium.launchPersistentContext(profile, { channel: 'chromium', headless, viewport, ...(video ? { recordVideo: { dir: video, size: viewport } } : {}),
-		args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, ...args] });
+		args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, ...args, ...(process.env.ASSIST_CHROME_ARGS || '').split(' ').filter(Boolean)] });
 	const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 20000 });
 	return { ctx, id: new URL(sw.url()).host, close: () => ctx.close() };
 }
@@ -62,8 +64,9 @@ export async function challenge(p, { opponent, team }) {
 }
 
 /** A scripted opponent of our own (`bot.py`), stopped with this process. */
-export async function startBot({ port, name, games = 1, seed = 1, python = process.env.PY || 'python3' }) {
-	const c = spawn(python, ['-m', 'main.assist.e2e.bot', '--port', port, '--name', name, '--games', games, '--seed', seed].map(String), { stdio: ['ignore', 'pipe', 'inherit'] });
+export async function startBot({ port, name, games = 1, seed = 1, team = null, script = null, python = process.env.PY || 'python3' }) {
+	const c = spawn(python, ['-m', 'main.assist.e2e.bot', '--port', port, '--name', name, '--games', games, '--seed', seed, ...(team ? ['--team', team] : []),
+		...(script ? ['--script', script] : [])].map(String), { stdio: ['ignore', 'pipe', 'inherit'] });
 	const out = [];
 	c.stdout.on('data', (d) => out.push(...String(d).split('\n').filter(Boolean)));
 	process.on('exit', () => c.kill());

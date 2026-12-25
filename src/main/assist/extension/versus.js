@@ -54,6 +54,18 @@ export function actualKey(options, label) {
 	return null;
 }
 
+/**
+ * Our side of the turn before: what our first pick was and what the player then chose.
+ * mine   {id, top: {token, label, p}, labels: {token: label}}: the picks shown at that decision (null: none were)
+ * chose  {id, token, text}: the choice the page sent for it (null: none was seen)
+ * -> {pick, pickP, chose, same}, or null when no pick was shown. `same` only says the two were the same choice.
+ */
+export function ourSide(mine, chose) {
+	if (!mine?.top) return null;
+	const made = chose && chose.id === mine.id && chose.token ? chose : null;
+	return { pick: mine.top.label, pickP: mine.top.p, chose: made ? (mine.labels[made.token] ?? made.text) : null, same: !!made && made.token === mine.top.token };
+}
+
 export const topKey = (p) => Object.entries(p).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
 export function tally(records) {

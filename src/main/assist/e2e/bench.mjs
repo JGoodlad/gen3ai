@@ -3,6 +3,7 @@
 // the public server (its client page is loaded for its static files only, as in `lib.mjs`).
 //   node bench.mjs --port=9741 --url=http://127.0.0.1:9381 --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE
 //                  [--backend=box|browser] [--games=1] [--turns=60] [--pick=last] [--height=1000] [--at=1,2,4,7,11,16]
+//                  [--scene=trap --trap=FILE] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES]
 // The battles are played BY THE HARNESS, as a person would: it reads the panel's first pick and sends that choice through
 // the page's own client. The add-on itself must never send one: every /choose frame on the socket is counted against
 // the harness's own sends. Each decision is checked for numbers, timed, and some are photographed.
@@ -57,14 +58,79 @@ if (BACKEND === 'browser') await until(async () => /In this browser \(/.test(awa
 const version = await cfg.page.evaluate(() => chrome.runtime.getManifest().version);
 
 const frames = [];
+const received = [];
 const p = await showdown(b, { port: o.port, name: `bench${tag}`, before: (q) => q.on('websocket', (ws) => {
 	ws.on('framesent', (f) => frames.push(String(f.payload)));
+	ws.on('framereceived', (f) => received.push(String(f.payload)));
 }) });
 let failed = 0;
+
+// SCENE trap (--scene=trap --trap=FILE): our active is held by their ability (Magnet Pull on a Steel type, Arena Trap on a
+// grounded one), which the request only hints at ("maybeTrapped"). The harness clicks a switch as a person would; the
+// server refuses it and sends the request again, corrected. The add-on must give fresh advice for the same turn, with the
+// switches gone: no stop, no halt, nothing left over from before. FILE: {case: {ours, theirs}} packed teams, leads first.
+if (o.scene === 'trap') {
+	const cases = JSON.parse(fs.readFileSync(o.trap));
+	for (const [name, teams2] of Object.entries(cases)) {
+		const bot = await startBot({ port: o.port, name: `tbot${tag}${name}`, games: 1, seed: 1, team: teams2.theirs });
+		const before = await battleRooms(p);
+		await challenge(p, { opponent: `tbot${tag}${name}`, team: teams2.ours });
+		const room = await until(async () => (await battleRooms(p)).find((r) => !before.includes(r)), 60000, 'a battle to start');
+		await p.evaluate((r) => window.app.focusRoom(r), room);
+		const first = await until(async () => {
+			const x = await look(p);
+			return x && x.room === room && x.id && x.rows > 0 && x;
+		}, 120000, 'advice at the first decision');
+		const req = () => p.evaluate((r) => {
+			const q = window.app.rooms[r].request;
+			return q ? { rqid: q.rqid, maybeTrapped: !!q.active?.[0]?.maybeTrapped, trapped: !!q.active?.[0]?.trapped } : null;
+		}, room);
+		const q1 = await req();
+		const at = received.length;
+		await p.screenshot({ path: `${o.shots}/trap_${name}_before.png` });
+		// the person's click: a switch to the second Pokemon
+		await p.evaluate(({ r, q }) => window.app.send(`/choose switch 2|${q}`, r), { r: room, q: q1.rqid });
+		const refusal = await until(() => received.slice(at).find((f) => f.includes(room) && /\|error\|/.test(f)), 15000, 'the server\'s refusal').catch(() => null);
+		// fresh advice for the same turn: a new decision of the panel, or the same one redrawn, with no switch among our picks
+		const after = await until(async () => {
+			const x = await look(p);
+			const q = await req();
+			return x && q?.trapped && x.rows > 0 && !x.tokens.some((t) => t.startsWith('switch')) && x;
+		}, 20000, 'advice without the switches').catch(async (e) => ({ timeout: e.message, ...(await look(p)) }));
+		const q2 = await req();
+		await sleep(600);
+		await p.screenshot({ path: `${o.shots}/trap_${name}_after.png` });
+		// and the battle goes on: a move is played, and the next turn is advised
+		let next = null;
+		if (!after.timeout) {
+			await p.evaluate(({ r, t, q }) => window.app.send(`/choose ${t}|${q}`, r), { r: room, t: after.tokens[0], q: q2.rqid });
+			next = await until(async () => {
+				const x = await look(p);
+				return x && x.room === room && ((x.id && x.id !== after.id && x.rows > 0) || OVER.test(x.text) || BAD.test(x.text)) && x;
+			}, 60000, 'advice on the next turn').catch((e) => ({ timeout: e.message }));
+		}
+		bot.stop();
+		const errors = p.errors.filter((e) => !/AbortError: The play|NotAllowedError|NotSupportedError/.test(e));
+		const r = { scenario: `trap ${name}`, backend: BACKEND, version, room, request: q1, refusal: refusal ? /\|error\|[^\n"]*/.exec(refusal)?.[0] : null, corrected: q2,
+			before: { id: first.id, switches: first.tokens.filter((t) => t.startsWith('switch')).length, picks: first.tokens.length },
+			sentByTheAddOn: frames.filter((f) => f.includes(`${room}|/choose `)).length - 2,       // the harness sent two choices: the switch and the move
+			after: after.timeout ? { timeout: after.timeout, text: (after.text || '').replace(/\s+/g, ' ').slice(0, 300) } : { id: after.id, switches: 0, picks: after.tokens.length, sameDecision: after.id === first.id },
+			next: next?.timeout ? { timeout: next.timeout } : next ? { id: next.id, bad: BAD.test(next.text) } : null, pageErrors: errors.slice(0, 3) };
+		r.ok = !!refusal && q1.maybeTrapped && !q1.trapped && q2?.trapped && !after.timeout && !!next && !next.timeout && !next.bad && !errors.length && r.sentByTheAddOn === 0;
+		failed += !r.ok;
+		say(r);
+	}
+	await b.close();
+	process.exit(failed ? 1 : 0);
+}
+
 for (let g = 0; g < Number(o.games || 1); g++) {
-	const bot = await startBot({ port: o.port, name: `bbot${tag}${g}`, games: 1, seed: g + 1 });
+	// (--pair=FILE --case=NAME: both teams from FILE's {NAME: {ours, theirs, script?}} instead of the pool's, leads first;
+	// `script`: the opponent's first choices)
+	const pair = o.pair ? JSON.parse(fs.readFileSync(o.pair))[o.case] : null;
+	const bot = await startBot({ port: o.port, name: `bbot${tag}${g}`, games: 1, seed: g + 1, team: pair?.theirs, script: pair?.script });
 	const before = await battleRooms(p);
-	await challenge(p, { opponent: `bbot${tag}${g}`, team: teams[g % teams.length] });
+	await challenge(p, { opponent: `bbot${tag}${g}`, team: pair?.ours || teams[g % teams.length] });
 	const room = await until(async () => (await battleRooms(p)).find((r) => !before.includes(r)), 60000, 'a battle to start');
 	await p.evaluate((r) => window.app.focusRoom(r), room);
 	const game = { scenario: 'play', game: g, room, backend: BACKEND, version, decisions: 0, withNumbers: 0, withSpeed: 0, withGrid: 0, forced: 0, autoplayButton: 0, notCalculated: {}, ms: [], sent: 0, problems: [] };
@@ -118,7 +184,10 @@ for (let g = 0; g < Number(o.games || 1); g++) {
 			await p.setViewportSize({ width: 1500, height: Number(o.height || 1000) });
 			await sleep(400);
 		}
-		if (SHOTS.has(n) || (forced && game.forced === 1)) {
+		// (--shot=WORDS: also photograph the first decision whose panel says these words, e.g. "its Substitute")
+		const said = o.shot && !game.said && v.text.includes(o.shot.replace(/_/g, ' '));
+		if (said) game.said = n;
+		if (SHOTS.has(n) || (forced && game.forced === 1) || said) {
 			await sleep(700);                // let the client's picture catch up with the turn
 			await p.screenshot({ path: `${o.shots}/bench_${BACKEND}_g${g}_d${n}${forced ? '_forced' : ''}.png` });
 			const x = await look(p);

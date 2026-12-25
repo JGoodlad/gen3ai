@@ -104,6 +104,13 @@ pub struct Mon {
     pub transformed: bool,
     pub stockpile: u8,
     pub happiness: u8,
+    /// What is left of its Substitute, lowest and highest (the same when it is known to the point); `None`: no Substitute.
+    pub substitute: Option<(u32, u32)>,
+    /// False for an opponent, whose happiness is never shown: Return and Frustration are then answered at full power.
+    pub happiness_known: bool,
+    /// The lowest HP an opponent's percent bar allows, when that is less than `hp` (the highest). What gets stronger as
+    /// its user's HP falls (Flail, Reversal, a Torrent / Blaze / Overgrow / Swarm boost) is answered for this HP.
+    pub hp_low: Option<u32>,
     /// Hidden Power's type and power for this Pokemon, when its IVs are known.
     pub hidden_power: Option<(Type, u16)>,
 }
@@ -170,6 +177,8 @@ pub enum Kind {
     /// A one-hit knockout when it lands.
     Ohko,
     Damage(Dmg),
+    /// Something standing in front of the target stops the move outright (a status move into a Substitute).
+    Blocked(String),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -179,11 +188,14 @@ pub struct Outcome {
     pub accuracy: Option<f64>,
     /// What the number assumes, in words.
     pub notes: Vec<String>,
+    /// The target's Substitute takes this move (what is left of it, lowest and highest): the damage is done to IT, a hit
+    /// that breaks it carries nothing over, and the Pokemon behind it is not touched by that hit.
+    pub sub: Option<(u32, u32)>,
 }
 
 impl Outcome {
     fn of(kind: Kind) -> Outcome {
-        Outcome { kind, accuracy: None, notes: Vec::new() }
+        Outcome { kind, accuracy: None, notes: Vec::new(), sub: None }
     }
     fn not(why: &str) -> Outcome {
         Outcome::of(Kind::NotCalculated(why.to_string()))
@@ -326,7 +338,7 @@ fn context(att: &Mon, def: &Mon, field: &Field, bp: u16, move_type: Option<Type>
             }
         }
     }
-    let in_pinch = 3 * att.hp <= att.max_hp();
+    let in_pinch = 3 * att.hp_low.unwrap_or(att.hp) <= att.max_hp();
     if let (Some(mt), Some(m)) = (move_type, a_mod) {
         if m.fold == DmgFold::BasePower && m.pinch && in_pinch && m.types.contains(&mt) {
             bp_mods.push(BpMod::Chain(m.num, m.den));
@@ -437,9 +449,44 @@ fn crit_in(att: &Mon, def: &Mon, base: u8, dex: &Dex) -> u32 {
     CRIT_MULT[r.min(5) as usize]
 }
 
+/// The moves a gen 3 Substitute does not stop (`flags.bypasssub` in Showdown's gen 3 data; `e2e/hit_fuzz.mjs` holds the
+/// list equal to the simulator's behaviour).
+const BYPASS_SUB: [&str; 23] = [
+    "attract", "conversion2", "destinybond", "disable", "encore", "foresight", "grudge", "haze", "helpinghand", "imprison", "mimic", "odorsleuth",
+    "psychup", "roar", "roleplay", "sketch", "skillswap", "snatch", "spite", "taunt", "tickle", "torment", "transform",
+];
+
+/// Whether a move is aimed at the opposing Pokemon itself (not at its user, a side or the whole field).
+fn aimed_at_foe(target: &str) -> bool {
+    matches!(target, "normal" | "any" | "allAdjacentFoes" | "allAdjacent" | "randomNormal" | "scripted")
+}
+
 /// What `att`'s move does to `def`. Both are taken to be on the field (a Pokemon that is about to switch in is
 /// described as it will be once in).
+///
+/// A Substitute in front of `def` (gen 3's `onTryPrimaryHit`): every move aimed at the Pokemon that is not on the
+/// bypass list goes to the Substitute. A damaging one does its damage to it (`Outcome::sub`); one that does no damage
+/// by itself fails.
 pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> Outcome {
+    let mut out = damage_bare(att, def, move_id, field, dex);
+    let id = move_key(move_id);
+    let Some(sub) = def.substitute else { return out };
+    // (Curse is aimed at the foe only when a Ghost uses it: anyone else's is aimed at its user)
+    let aimed = dex.moves(&id).map(|m| aimed_at_foe(&m.target)).unwrap_or(false) && (id != "curse" || att.types.contains(&Type::Ghost));
+    if !aimed || BYPASS_SUB.contains(&id.as_str()) || id == "whirlwind" {
+        return out;
+    }
+    match out.kind {
+        Kind::Status => out.kind = Kind::Blocked("its Substitute".into()),
+        // (it drains nothing from a Substitute: the simulator fails it there)
+        Kind::Damage(_) if id == "dreameater" => out.kind = Kind::Fails("the target is behind a Substitute".into()),
+        Kind::Damage(_) | Kind::Fixed(_) | Kind::FixedRange(_) | Kind::Ohko if !matches!(id.as_str(), "futuresight" | "doomdesire") => out.sub = Some(sub),
+        _ => {}
+    }
+    out
+}
+
+fn damage_bare(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> Outcome {
     let id = move_key(move_id);
     let typed_hp = id.starts_with("hiddenpower") && id.len() > "hiddenpower".len();
     let Some(md) = dex.moves(&id) else { return Outcome::not("a move the simulator does not know") };
@@ -567,10 +614,21 @@ pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> 
         }
     }
     // helpers.rs variable_bp
+    if matches!(id.as_str(), "return" | "frustration") && !att.happiness_known {
+        notes.push("assumes full power: its happiness is not shown".into());
+    }
+    if matches!(id.as_str(), "flail" | "reversal") && att.hp_low.is_some() {
+        notes.push("for the lowest HP its bar allows".into());
+    }
+    let happiness = match (att.happiness_known, id.as_str()) {
+        (false, "return") => 255,
+        (false, "frustration") => 0,
+        _ => att.happiness as u32,
+    };
     let var = match id.as_str() {
-        "return" => Some((((att.happiness as u32) * 10 / 25).max(1)) as u16),
-        "frustration" => Some(((((255 - att.happiness as u32) * 10) / 25).max(1)) as u16),
-        "flail" | "reversal" => Some(match ((48 * att.hp) / att.max_hp().max(1)).max(1) {
+        "return" => Some(((happiness * 10 / 25).max(1)) as u16),
+        "frustration" => Some((((255 - happiness) * 10 / 25).max(1)) as u16),
+        "flail" | "reversal" => Some(match ((48 * att.hp_low.unwrap_or(att.hp)) / att.max_hp().max(1)).max(1) {
             0..=1 => 200,
             2..=4 => 150,
             5..=9 => 100,
@@ -605,7 +663,7 @@ pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> 
         return Outcome::of(Kind::Status);
     }
 
-    let mut out = Outcome { kind: Kind::Status, accuracy: None, notes };
+    let mut out = Outcome { kind: Kind::Status, accuracy: None, notes, sub: None };
     // Thunder: never misses in rain, 50 in sun
     let (never_miss, accuracy) = match (id.as_str(), weather) {
         ("thunder", Some(Wx::Rain)) => (true, md.accuracy),
@@ -684,7 +742,9 @@ pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> 
         None => 1.0,
     };
     if ctx.immune {
-        out.kind = Kind::Immune(ability(dex, &def.ability).map(|a| a.name.clone()).unwrap_or_default());
+        // (Water Absorb and Volt Absorb do more than stop it: they heal a quarter of their holder's HP)
+        let name = ability(dex, &def.ability).map(|a| a.name.clone()).unwrap_or_default();
+        out.kind = Kind::Immune(if matches!(def.ability.as_str(), "waterabsorb" | "voltabsorb") { format!("{name}, which heals it") } else { name });
         return out;
     }
     if eff == 0.0 {
@@ -703,6 +763,11 @@ pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> 
         ctx.crit = true;
         calc_damage(&ctx, dex).rolls
     });
+    // Color Change turns its holder into the move's type after the first hit, so the later hits of a multi-hit move
+    // meet another type (found by the whole-hit check: Icicle Spear into Kecleon)
+    if md.multihit.is_some() && def.ability == "colorchange" && move_type.map_or(false, |t| def.types != [t]) {
+        return Outcome::not("Color Change turns it into the move's type after the first hit");
+    }
     let hits = match md.multihit {
         None => Hits::One,
         Some(MultiHit::Fixed(n)) => Hits::Fixed(n),
@@ -717,44 +782,104 @@ pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> 
 }
 
 // ------------------------------------------------------------------------------------------------ knock-outs
-/// `a + b` for two independent damage distributions (damage -> probability), totals capped at `cap`.
-fn add(a: &[(u32, f64)], b: &[(u32, f64)], cap: u32) -> Vec<(u32, f64)> {
-    let mut out: std::collections::BTreeMap<u32, f64> = std::collections::BTreeMap::new();
-    for (x, p) in a {
-        for (y, q) in b {
-            *out.entry((x + y).min(cap)).or_insert(0.0) += p * q;
-        }
+/// One hit's possible amounts, each equally likely, and how many hits one use makes. `None`: no damage to speak of.
+/// A one-hit KO is "all the HP the target has" (`hp`).
+pub fn per_hit(kind: &Kind, hp: u32) -> Option<(Vec<u32>, Hits)> {
+    match kind {
+        Kind::Damage(d) => Some((d.rolls.iter().map(|r| *r as u32).collect(), d.hits.clone())),
+        Kind::Fixed(n) => Some((vec![*n], Hits::One)),
+        Kind::FixedRange(v) => Some((v.clone(), Hits::One)),
+        Kind::Ohko => Some((vec![hp], Hits::One)),
+        _ => None,
     }
-    out.into_iter().collect()
 }
 
-/// The damage of one use that hits, no hit a crit, capped at `cap`.
-fn one_use(rolls: &[u16; 16], hits: &Hits, cap: u32) -> Vec<(u32, f64)> {
-    let hit: Vec<(u32, f64)> = add(&[(0, 1.0)], &rolls.map(|r| (r as u32, 1.0 / 16.0)), cap);
-    let mut total: std::collections::BTreeMap<u32, f64> = std::collections::BTreeMap::new();
-    for (n, p) in hits.odds() {
-        let mut d = vec![(0u32, 1.0)];
-        for _ in 0..n {
-            d = add(&d, &hit, cap);
-        }
-        for (x, q) in d {
-            *total.entry(x).or_insert(0.0) += p * q;
-        }
+/// One hit of `v` on (what is left of the Substitute, the damage done to the Pokemon so far): gen 3's rule. A hit on a
+/// Substitute stops there, whatever its size; `spare` (False Swipe) never takes the last HP.
+fn land(sub: u32, dealt: u32, v: u32, hp: u32, spare: bool) -> (u32, u32) {
+    if dealt >= hp {
+        (sub, dealt)
+    } else if sub > 0 {
+        (sub.saturating_sub(v), dealt)
+    } else if spare {
+        (0, (dealt + v).min(hp - 1))
+    } else {
+        (0, (dealt + v).min(hp))
     }
-    total.into_iter().collect()
 }
 
-/// The chance that `uses` uses in a row (every one hitting, none a crit, nothing healed in between) take `hp`.
-pub fn ko_chance(rolls: &[u16; 16], hits: &Hits, hp: u32, uses: u32) -> f64 {
+/// Where `uses` uses in a row leave (the Substitute, the damage done), each use hitting, none a crit: state -> chance.
+fn after(vals: &[u32], hits: &Hits, hp: u32, sub: u32, uses: u32, spare: bool) -> std::collections::BTreeMap<(u32, u32), f64> {
+    use std::collections::BTreeMap;
+    let mut d: BTreeMap<(u32, u32), f64> = BTreeMap::new();
+    d.insert((sub, 0), 1.0);
+    let each = 1.0 / vals.len() as f64;
+    for _ in 0..uses {
+        let mut total: BTreeMap<(u32, u32), f64> = BTreeMap::new();
+        for (n, p) in hits.odds() {
+            let mut cur = d.clone();
+            for _ in 0..n {
+                let mut next: BTreeMap<(u32, u32), f64> = BTreeMap::new();
+                for ((s, done), q) in &cur {
+                    for v in vals {
+                        *next.entry(land(*s, *done, *v, hp, spare)).or_insert(0.0) += q * each;
+                    }
+                }
+                cur = next;
+            }
+            for (k, q) in cur {
+                *total.entry(k).or_insert(0.0) += p * q;
+            }
+        }
+        d = total;
+    }
+    d
+}
+
+/// The chance that `uses` uses in a row (every one hitting, none a crit, nothing healed in between) take `hp`, through
+/// a Substitute with `sub` HP left (0: none).
+pub fn ko_chance_of(vals: &[u32], hits: &Hits, hp: u32, uses: u32, sub: u32, spare: bool) -> f64 {
     if hp == 0 {
         return 1.0;
     }
-    let one = one_use(rolls, hits, hp);
-    let mut d = vec![(0u32, 1.0)];
-    for _ in 0..uses {
-        d = add(&d, &one, hp);
+    // (`+ 0.0`: an empty sum is -0.0, which would print as "-0")
+    after(vals, hits, hp, sub, uses, spare).iter().filter(|((_, done), _)| *done >= hp).map(|(_, p)| p).sum::<f64>() + 0.0
+}
+
+/// The same for sixteen rolls and no Substitute.
+#[cfg(test)]
+pub fn ko_chance(rolls: &[u16; 16], hits: &Hits, hp: u32, uses: u32) -> f64 {
+    ko_chance_of(&rolls.map(|r| r as u32), hits, hp, uses, 0, false)
+}
+
+/// One use against a Substitute with `sub` HP left: the chance it breaks, and the least and most left of it when it holds.
+pub fn sub_after(vals: &[u32], hits: &Hits, hp: u32, sub: u32) -> (f64, Option<(u32, u32)>) {
+    let d = after(vals, hits, hp, sub, 1, false);
+    let broke: f64 = d.iter().filter(|((s, _), _)| *s == 0).map(|(_, p)| p).sum::<f64>() + 0.0;
+    let left: Vec<u32> = d.keys().map(|(s, _)| *s).filter(|s| *s > 0).collect();
+    (broke, left.iter().min().zip(left.iter().max()).map(|(a, b)| (*a, *b)))
+}
+
+/// One use with every die named, for the check against the simulator: the roll (its index among a hit's amounts), whether
+/// every hit is a crit, and how many hits a 2-to-5 move makes. -> (the Pokemon's HP after, its Substitute's HP after).
+pub fn strike(out: &Outcome, hp: u32, sub: u32, roll: usize, crit: bool, hits: u8, spare: bool) -> Option<(u32, u32)> {
+    let (mut vals, count) = per_hit(&out.kind, hp)?;
+    // (a target that cannot be crit takes the plain rolls whatever the dice say)
+    if let (Kind::Damage(Dmg { crit_rolls: Some(c), .. }), true) = (&out.kind, crit) {
+        vals = c.iter().map(|r| *r as u32).collect();
     }
-    d.iter().filter(|(x, _)| *x >= hp).map(|(_, p)| p).sum()
+    let n = match count {
+        Hits::One => 1,
+        Hits::Fixed(n) => n,
+        Hits::TwoToFive => hits,
+    };
+    let v = vals[roll.min(vals.len() - 1)];
+    let (mut s, mut done) = (if out.sub.is_some() { sub } else { 0 }, 0);
+    for _ in 0..n {
+        // (a one-hit KO takes "the HP it has": after the Substitute is gone there is no second hit to take it)
+        (s, done) = land(s, done, v, hp, spare);
+    }
+    Some((hp - done, s))
 }
 
 // ------------------------------------------------------------------------------------------------ speed

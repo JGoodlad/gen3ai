@@ -13,7 +13,7 @@ import { calcStats } from './team.js';
 const STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
 const FLAT = { spreads: [['Hardy', [84, 84, 84, 84, 84, 84], 0]], items: [], abilities: [], none: true };
 /** A move the network gives at least this much is answered as "likely". */
-export const LIKELY_MOVE = 0.2;
+export const LIKELY_MOVE = 0.1;
 export const LIKELY_ITEM = 0.1;
 
 /** How far a spread's stat may sit from the network's believed one before it counts against it: one "sigma", relative.
@@ -92,20 +92,33 @@ export function assume(tables, sets, card, edit = {}) {
 	};
 }
 
-/** The moves of theirs to answer for beyond the ones shown: what the network finds likely. */
-export function likelyMoves(card) {
-	const typed = (id) => (id === 'hiddenpower' && card.hpType ? `hiddenpower${card.hpType.toLowerCase()}` : id);
-	const out = card.guesses.filter((g) => g.p >= LIKELY_MOVE).slice(0, card.open + 1).map((g) => typed(g.id));
-	// a Hidden Power they have shown, with the type the network believes it has
-	if (card.hpType && card.seen.some((m) => m.id === 'hiddenpower')) out.push(typed('hiddenpower'));
-	return out;
+const HP_TYPES = ['Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel', 'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark'];
+/** Moves that are answered for whenever the species is known to run them at all: one use can end the Pokemon it hits. */
+const ALWAYS = ['explosion', 'selfdestruct'];
+
+/**
+ * The moves of theirs to answer for beyond the ones shown: every move the network gives a tenth or more, the ones it
+ * names as candidates for this turn (`extra`), and Explosion / Self-Destruct when Smogon lists them for the species.
+ * A number costs nothing to work out; a dangerous move with no number does.
+ */
+export function likelyMoves(card, extra = [], usual = []) {
+	const bare = (id) => (id.startsWith('hiddenpower') ? 'hiddenpower' : id);
+	const out = [...card.guesses.filter((g) => g.p >= LIKELY_MOVE).map((g) => g.id), ...extra, ...(card.open > 0 ? usual.filter((id) => ALWAYS.includes(id)) : [])].map(bare);
+	return [...new Set(out)].filter((id) => id && !card.seen.some((m) => bare(m.id) === id));
+}
+
+/** The types their Hidden Power may have, with the network's probability for each: every one it gives a real chance,
+ *  or all sixteen when it says nothing. The type is never shown, so a believed type is never taken as the type. */
+export function hiddenPowerTypes(card) {
+	const types = card.hpTypes?.length ? card.hpTypes : HP_TYPES.map((type) => ({ type, p: 1 / HP_TYPES.length }));
+	return types.map((t) => [t.type.toLowerCase(), t.p]);
 }
 
 export class Calc {
 	/** open: async (q, ops) => a reader with `.calc(question)` (the WebAssembly one), or null when this add-on has none. */
 	constructor(tables, open, loadSets) {
 		Object.assign(this, { tables, open, loadSets });
-		this.readers = new Map();        // battle key -> {reader, applied} | {dead}
+		this.readers = new Map();        // battle key -> {reader, applied, asked} | {dead}
 		this.sets = null;
 	}
 
@@ -116,16 +129,16 @@ export class Calc {
 		const ops = session.ops;
 		// a session that was rebuilt from a shorter list (it never is today) would not be a continuation: start again
 		if (!r || r.applied > ops.length) {
+			const asked = r?.asked || null;
 			if (r) this.close(key);
-			const reader = await this.open({ room: session.room, side: session.side, name: session.name, team: session.team }, ops.slice());
-			r = { reader, applied: ops.length };
+			r = { reader: await this.open({ room: session.room, side: session.side, name: session.name, team: session.team }, []), applied: 0, asked };
 			this.readers.set(key, r);
-			return r.reader;
 		}
+		// each write goes in with the sets last assumed, so that the damage a Substitute took can be worked out as it happens
 		for (; r.applied < ops.length; r.applied++) {
 			const op = ops[r.applied];
 			if (op.c !== undefined) await r.reader.choose(op.c);
-			else await r.reader.feed(op.w);
+			else await r.reader.feedCalc(op.w, r.asked);
 		}
 		return r.reader;
 	}
@@ -138,21 +151,25 @@ export class Calc {
 
 	/**
 	 * The numbers for the open decision. `cards`: the decoder's cards of their revealed Pokemon; `edits`: species id ->
-	 * what the player set. Never throws: `{error}` says why there are no numbers.
+	 * what the player set; `expected`: the ids of the moves the network expects of their active Pokemon this turn.
+	 * Never throws: `{error}` says why there are no numbers.
 	 */
-	async position(key, session, cards, edits = {}) {
+	async position(key, session, cards, edits = {}, expected = []) {
 		if (!this.open) return { error: 'This copy of the add-on was packed without the damage calculation.' };
 		try {
 			this.sets ??= await this.loadSets();
-			const question = { sets: {}, moves: {} };
+			const question = { sets: {}, moves: {}, hp_types: {} };
 			const shown = {};
 			for (const c of cards) {
 				const a = assume(this.tables, this.sets, c, edits[c.id]);
 				question.sets[c.id] = a.question;
 				shown[c.id] = a.shown;
-				question.moves[c.id] = likelyMoves(c);
+				// (`expected`: the moves the network names as candidates for this turn, which are their active Pokemon's)
+				question.moves[c.id] = likelyMoves(c, c.active ? expected : [], this.tables.usage_moves[c.id] || []);
+				question.hp_types[c.id] = hiddenPowerTypes(c);
 			}
 			const reader = await this.reader(key, session);
+			this.readers.get(key).asked = question;
 			const t = performance.now();
 			const r = await reader.calc(question);
 			if (r.error) return { error: `No damage numbers this turn: ${r.error}` };

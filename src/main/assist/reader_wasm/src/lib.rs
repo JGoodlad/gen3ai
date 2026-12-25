@@ -8,6 +8,7 @@
 //! `ar_damage` answers one explicit question.
 mod board;
 mod calc;
+mod states;
 mod wire;
 
 use pokesim::json::Json;
@@ -17,6 +18,8 @@ use pokesim::trackers::clock::ClockConfig;
 static mut READER: Option<SideReader> = None;
 // our own team as it was sent: the calculation reads its IVs (Hidden Power) and happiness
 static mut TEAM: Vec<pokesim::team::PokemonSet> = Vec::new();
+// what is left of each side's Substitute (`board::SubLeft`), followed only by `ar_feed_calc`
+static mut SUBS: Option<board::Subs> = None;
 static mut OUT: Vec<u8> = Vec::new();
 static mut ARG: Vec<u8> = Vec::new();
 
@@ -79,6 +82,7 @@ pub extern "C" fn ar_open(len: usize) -> u32 {
         #[allow(static_mut_refs)]
         unsafe {
             TEAM = pokesim::team::unpack(team, dex)?;
+            SUBS = None;
         }
         Ok(Vec::new())
     })())
@@ -143,8 +147,8 @@ pub extern "C" fn ar_calc(len: usize) -> u32 {
             let br = &v.stream(r.side()).ok_or("no reading for our side")?.board_reading;
             let q = Json::parse(arg(len)?).map_err(|e| format!("calc: {e}"))?;
             #[allow(static_mut_refs)]
-            let team = unsafe { &TEAM };
-            board::position(br, team, &q, pokesim::trackers::dex())
+            let (team, subs) = unsafe { (&TEAM, SUBS.unwrap_or([None, None])) };
+            board::position(br, team, &q, &subs, pokesim::trackers::dex())
         })();
         Ok(match answer {
             Ok(s) => s.into_bytes(),
@@ -155,5 +159,46 @@ pub extern "C" fn ar_calc(len: usize) -> u32 {
                 o.into_bytes()
             }
         })
+    })())
+}
+
+/// One write for the reader that serves the damage numbers: `{"lines":[…],"sets":{…}?}`. The same reading as `ar_feed`,
+/// taken a line at a time so that what each hit did to a Substitute can be followed (`board::note_line`); `sets` are
+/// the sets the caller assumes, as for `ar_calc`. The answer is empty: this reader's frames are not used.
+#[no_mangle]
+pub extern "C" fn ar_feed_calc(len: usize) -> u32 {
+    done((|| {
+        let v = Json::parse(arg(len)?).map_err(|e| format!("feed: {e}"))?;
+        let lines = v.get("lines").and_then(|x| x.as_array()).ok_or("feed: no lines")?;
+        let lines = lines.iter().map(|x| x.as_str().ok_or("feed: a line that is no string")).collect::<Result<Vec<&str>, _>>()?;
+        let request = v.get("sets").filter(|x| !x.is_null()).map(|_| &v);
+        let dex = pokesim::trackers::dex();
+        #[allow(static_mut_refs)]
+        let (team, subs) = unsafe { (&TEAM, SUBS.get_or_insert([None, None])) };
+        let mut pending = [board::Pending::default(); 2];
+        let side = state().0.as_ref().ok_or("feed before open")?.side();
+        for (i, line) in lines.iter().enumerate() {
+            if let Some(br) = state().0.as_ref().and_then(|r| r.version()).and_then(|v| v.stream(side)).map(|s| &s.board_reading) {
+                board::note_line(line, br, team, request, subs, &mut pending, dex);
+            }
+            // a request must end its write: it goes in with the line before it
+            if line.starts_with("|request|") {
+                continue;
+            }
+            let mut write = vec![*line];
+            if let Some(next) = lines.get(i + 1).filter(|l| l.starts_with("|request|")) {
+                write.push(next);
+            }
+            let r = state().0.as_mut().ok_or("feed before open")?;
+            r.advance(&write, &mut Vec::new())?;
+            if let Some(br) = r.version().and_then(|v| v.stream(side)).map(|s| &s.board_reading) {
+                board::settle_subs(br, subs);
+            }
+        }
+        // a write that is a request alone
+        if lines.len() == 1 && lines[0].starts_with("|request|") {
+            state().0.as_mut().ok_or("feed before open")?.advance(&lines, &mut Vec::new())?;
+        }
+        Ok(Vec::new())
     })())
 }

@@ -37,6 +37,8 @@ async function open() {
 	});
 	return p;
 }
+/** The panel's buttons: Autoplay must exist in the Watch scene and nowhere else. */
+const autoplayButton = (p) => p.evaluate(() => [...(document.getElementById('gen3ai-panel')?.shadowRoot?.querySelectorAll('button') || [])].some((x) => /autoplay/i.test(x.textContent)));
 const room = (p) => p.evaluate(() => Object.keys(window.app.rooms).find((r) => r.startsWith('battle-')));
 /** Click one of the client's own buttons, the way a person does. */
 const click = (p, i) => until(() => p.evaluate((n) => {
@@ -85,6 +87,7 @@ const scenes = {
 				return (OVER.test(x.text) || (/What we'd do/.test(x.text) && x.id && x.id !== done)) && x;
 			}, 60000, 'the next turn');
 			if (OVER.test(v.text)) return { turns, end: v.text.slice(0, 90) };
+			if (await autoplayButton(p)) throw new Error('an Autoplay button outside the Watch scene');
 			if (turns === 4) await p.screenshot({ path: `${o.shots}/demo_play.png` });
 			if (turns === 6) {
 				await p.reload({ waitUntil: 'domcontentloaded' });       // someone always presses reload
@@ -106,6 +109,7 @@ const scenes = {
 				return (OVER.test(x.text) || /What do you expect/.test(x.text) || (/What we'd do/.test(x.text) && !/Shown after/.test(x.text) && x.id && x.id !== done)) && x;
 			}, 60000, 'the next turn');
 			if (OVER.test(v.text)) return { guesses, tally: /You: \d+ right\s+Computer: \d+ right/.exec(v.text)?.[0], end: v.text.slice(0, 90) };
+			if (await autoplayButton(p)) throw new Error('an Autoplay button outside the Watch scene');
 			if (/What do you expect/.test(v.text)) {
 				if (guesses === 2) await p.screenshot({ path: `${o.shots}/demo_guess.png` });
 				await p.evaluate((i) => {

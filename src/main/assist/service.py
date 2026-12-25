@@ -16,7 +16,6 @@ What each route does:
     /v1/infer            one observation row -> the named arrays of ``main.assist.readout``
     /v1/model/file       one browser file of a catalogue model
     /v1/halt             a refusal met by the extension's own (in-browser) reader, recorded as a T28 halt
-    /v1/autoplay         may autoplay choose in this battle? (``main.assist.autoplay``)
 
 A reader refusal records the T28 halt exactly as ``main.live`` does, and while a halt is active no reader opens.
 """
@@ -287,7 +286,6 @@ class Service:
             "/v1/hello": self.hello, "/v1/reader/open": self.reader_open, "/v1/reader/feed": self.reader_feed,
             "/v1/reader/choose": self.reader_choose, "/v1/reader/label": self.reader_label,
             "/v1/reader/close": self.reader_close, "/v1/infer": self.infer, "/v1/halt": self.halt,
-            "/v1/autoplay": self.autoplay,
         }
 
     # the T28 halt ------------------------------------------------------------------------------------------------
@@ -434,13 +432,6 @@ class Service:
                         offending_lines=_lines(body.get("offending") or []), stream=_lines(body.get("stream") or []))
         print(f"[assist] the in-browser reader refused {room}: {reason}; halt recorded in {p}", file=sys.stderr, flush=True)
         return {"halt": self.halt_state()}
-
-    def autoplay(self, body: Dict[str, Any]) -> Dict[str, Any]:
-        from main.assist.autoplay import autoplay_verdict
-        host = _str(body, "host", 300)
-        ok, why = autoplay_verdict(host=host, private=f"{host}:{body.get('port')}" in self.private, battle_format=_str(body, "format", 60),
-                                   account=_str(body, "account", 60))
-        return {"allowed": ok, "why": why}
 
     def file_of(self, body: Dict[str, Any]) -> Path:
         m = self._model(body)

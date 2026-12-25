@@ -102,7 +102,7 @@ for (const op of s.ops) {
 				else out.outside.push({ turn: r.turn, line: ln, crit: before.crit, after: before.after, rolls, pct: m.pct, range: m.range?.pct });
 			}
 		}
-		await reader.feed([ln]);
+		await reader.feedCalc([ln], question);
 	}
 }
 console.log(JSON.stringify(out));

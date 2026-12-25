@@ -104,6 +104,9 @@ pub fn mon(v: &Json, dex: &Dex) -> Result<Mon, String> {
         transformed: has("transform"),
         stockpile: v.int_or("stockpile", 0).clamp(0, 3) as u8,
         happiness: v.int_or("happiness", 255).clamp(0, 255) as u8,
+        happiness_known: true,
+        hp_low: None,
+        substitute: v.get("substitute").and_then(|x| x.as_f64()).filter(|x| *x >= 1.0).map(|x| (x as u32, x as u32)),
         hidden_power,
     })
 }
@@ -159,6 +162,10 @@ pub fn outcome_fields(out: &Outcome, o: &mut String) {
             o.push(']');
         }
         Kind::Ohko => o.push_str("\"kind\":\"ohko\""),
+        Kind::Blocked(why) => {
+            o.push_str("\"kind\":\"blocked\",\"why\":");
+            esc(why, o);
+        }
         Kind::Damage(d) => {
             o.push_str("\"kind\":\"damage\",\"rolls\":");
             rolls(&d.rolls, o);
@@ -202,9 +209,19 @@ pub fn damage(req: &Json, dex: &Dex) -> Result<String, String> {
     let att = mon(req.get("attacker").ok_or("no attacker")?, dex)?;
     let def = mon(req.get("defender").ok_or("no defender")?, dex)?;
     let f = field(req.get("field"))?;
-    let out = calc::damage(&att, &def, req.str_at("move").ok_or("no move")?, &f, dex);
+    let id = req.str_at("move").ok_or("no move")?;
+    let out = calc::damage(&att, &def, id, &f, dex);
     let mut o = String::from("{");
     outcome_fields(&out, &mut o);
+    o.push_str(&format!(",\"through_sub\":{}", out.sub.is_some()));
+    // `force`: one use with every die named -> where it leaves the target (`e2e/hit_fuzz.mjs` plays the same in the simulator)
+    if let Some(force) = req.get("force") {
+        let sub = def.substitute.map(|s| s.1).unwrap_or(0);
+        match calc::strike(&out, def.hp, sub, force.int_or("roll", 0).max(0) as usize, force.bool_or("crit", false), force.int_or("hits", 2).clamp(1, 5) as u8, calc::move_key(id) == "falseswipe") {
+            Some((hp, s)) => o.push_str(&format!(",\"result\":{{\"hp\":{hp},\"sub\":{s}}}")),
+            None => o.push_str(&format!(",\"result\":{{\"hp\":{},\"sub\":{sub}}}", def.hp)),
+        }
+    }
     o.push_str(&format!(",\"speed\":[{},{}]}}", calc::speed(&att, &def, &f, dex), calc::speed(&def, &att, &f, dex)));
     Ok(o)
 }

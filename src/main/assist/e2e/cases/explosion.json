@@ -1,0 +1,5 @@
+{"note": "Their Metagross uses Explosion on our Tyranitar: 1.2.0 had no number for it on screen. A move that can end the Pokemon it hits is always answered for and always shown.",
+ "seed": [9, 10, 11, 12],
+ "ours": "Tyranitar||leftovers|sandstream|dragondance,earthquake,rockslide,doubleedge|Adamant|184,104,,,,220|||||]Zapdos||leftovers|pressure|thunderwave,toxic,thunderbolt,hiddenpowerice|Adamant|216,,,136,,156||,,,,,30|||",
+ "theirs": "Metagross||leftovers|clearbody|earthquake,thunderpunch,hiddenpowergrass,explosion|Rash|168,,16,252,,72||,30,,30,,|||]Gengar||leftovers|levitate|willowisp,icepunch,thunderbolt,explosion|Timid|4,,,252,,252|||||",
+ "turns": [["move 1", "move 2"], ["move 3", "move 4"]]}

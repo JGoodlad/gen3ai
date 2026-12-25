@@ -1,14 +1,15 @@
 // The browser proof (README.md "For developers"). One Chromium, our own Showdown server, our own scripted opponents.
-//   node proof.mjs --port=9721 --url=… --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE [--only=a,b] [--games=20]
+//   node proof.mjs --port=9721 --url=… --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE [--only=a,b]
 // --backend=browser|box (default browser); --stopbox=PID stops the box once the model is stored.
-// Scenarios: autoplay (N whole games), advise (a whole game clicked by hand), reload (mid-battle), two (battles at once),
-// guess (guess-first mode). Each prints one JSON line; any page error, dead battle or missing advice fails it.
+// Scenarios: advise (a whole game clicked by hand), reload (mid-battle), guess (guess-first mode), and by name only: halt,
+// catalogue. Each prints one JSON line; any page error, dead battle or missing advice fails it. The add-on never plays
+// a move here (`bench.mjs` holds that check, and the whole games).
 import fs from 'node:fs';
-import { battleRooms, browser, challenge, clickPanel, configure, panel, showdown, sleep, startBot, until } from './lib.mjs';
+import { battleRooms, browser, challenge, configure, panel, showdown, sleep, startBot, until } from './lib.mjs';
 
 const o = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
 const teams = JSON.parse(fs.readFileSync(o.teams));
-const want = o.only ? o.only.split(',') : ['autoplay', 'advise', 'reload', 'two', 'guess'];
+const want = o.only ? o.only.split(',') : ['advise', 'reload', 'guess'];
 const tag = Date.now().toString(36).slice(-6);
 let nBot = 0;
 let failed = 0;
@@ -126,112 +127,6 @@ const run = {
 		await p.close();
 	},
 
-	// the newer Showdown client, whose socket lives in a worker
-	async newclient() {
-		const bot = await newBot();
-		const name = `asu${tag}n`;
-		const origin = `https://localhost--${o.port}.psim.us`;
-		await b.ctx.grantPermissions(['local-network-access'], { origin });
-		const p = await b.ctx.newPage();
-		p.errors = [];
-		p.on('pageerror', (e) => p.errors.push(String(e)));
-		await p.route(/google-analytics|googletagmanager|intergient|venatus|doubleclick|googlesyndication|amazon-adsystem|action\.php|\/api\/login/, (r) => r.abort());
-		await p.goto(`${origin}/newclient`, { waitUntil: 'domcontentloaded' });
-		await p.waitForFunction(() => window.PS?.connection?.connected && window.PS.user?.userid, null, { timeout: 60000 });
-		await p.evaluate((n) => window.PS.send(`/trn ${n},0,`), name);
-		await p.waitForFunction((n) => window.PS.user.name === n, name, { timeout: 20000 });
-		const how = await p.evaluate(() => (window.PS.connection.worker ? 'worker' : 'page'));
-		await p.evaluate(({ o: opp, t }) => {
-			window.PS.send(`/utm ${t}`);
-			window.PS.send(`/challenge ${opp}, gen3ou`);
-		}, { o: bot.name, t: teams[9] });
-		await until(async () => (await view(p)).rows, 60000, `advice (${(await view(p)).text.slice(0, 200)})`);
-		await p.screenshot({ path: `${o.shots}/newclient.png` });
-		await clickPanel(p, 'Autoplay');
-		const v = await until(async () => {
-			const x = await view(p);
-			return (OVER.test(x.text) || BAD.test(x.text)) && x;
-		}, 300000, 'the game to end');
-		bot.stop();
-		say({ scenario: 'newclient', backend: BACKEND, socket: how, ok: OVER.test(v.text), end: v.text.slice(0, 120), errors: p.errors.slice(0, 3) });
-		await p.close();
-	},
-
-	// A server that is not this machine counts as public: the rules are shown once, advice works, autoplay is refused.
-	// (Our own server under its network address; the real public site is never logged in to.)
-	async public() {
-		const bot = await newBot();
-		const name = `asu${tag}p`;
-		const p = await showdown(b, { port: o.port, name, before: (q) => q.route(/oldclient\/client\.js/, async (r) => {
-			const res = await r.fetch();
-			await r.fulfill({ response: res, body: (await res.text()).replace("'ws://' + Config.server.host", `'ws://${o.lan}'`) });
-		}) });
-		await challenge(p, { opponent: bot.name, team: teams[7] });
-		await newRoom(p, []);
-		let v = await until(async () => {
-			const x = await view(p);
-			return /Before you use this/.test(x.text) && x;
-		}, 60000, 'the rules');
-		await p.screenshot({ path: `${o.shots}/public_rules.png` });
-		const hidden = !v.rows && /ghosting/.test(v.text);
-		await clickPanel(p, 'I have read this');
-		v = await until(async () => {
-			const x = await view(p);
-			return x.rows && x;
-		}, 30000, 'advice after the rules');
-		await clickPanel(p, 'Autoplay');
-		v = await until(async () => {
-			const x = await view(p);
-			return /Autoplay is off/.test(x.text) && x;
-		}, 30000, 'the refusal');
-		await p.screenshot({ path: `${o.shots}/public_refused.png` });
-		const sent = await p.evaluate(() => window.app.curRoom.choice?.waiting || false);
-		await p.reload({ waitUntil: 'domcontentloaded' });
-		bot.stop();
-		say({ scenario: 'public', ok: hidden && !v.auto && v.rows > 0 && !sent && /responsibility/.test(v.text), refusal: /Autoplay is off[^\n]*/.exec(v.text)[0].slice(0, 400) });
-		await p.close();
-	},
-
-	async autoplay() {
-		const games = Number(o.games || 20);
-		const bot = await newBot(games);
-		const name = `asu${tag}a`;
-		const frames = [];
-		const p = await showdown(b, { port: o.port, name, before: (q) => tap(q, frames) });
-		const res = [];
-		let left = await battleRooms(p);
-		for (let g = 0; g < games; g++) {
-			const t0 = Date.now();
-			await challenge(p, { opponent: bot.name, team: teams[g % teams.length] });
-			const room = await newRoom(p, left);
-			left = await battleRooms(p);
-			// from the second game on autoplay is already running, and may be done before this script looks
-			await until(async () => {
-				const x = await view(p);
-				return x.room === room && (x.rows || OVER.test(x.text));
-			}, 60000, 'the first advice');
-			if (g === 0) await clickPanel(p, 'Autoplay');
-			let v;
-			let shot = false;
-			await until(async () => {
-				v = await view(p);
-				if (!shot && /Turn (1\d|2\d)/.test(v.text) && v.rows) {
-					shot = true;
-					await p.screenshot({ path: `${o.shots}/autoplay_${BACKEND}.png` });
-				}
-				return v.room === room && (OVER.test(v.text) || BAD.test(v.text));
-			}, 400000, `game ${g + 1} to end`, 100);
-			res.push({ room, over: OVER.test(v.text), won: v.text.includes(`${name} won.`), turn: Number(/Turn (\d+)/.exec(v.text)?.[1]), s: Math.round((Date.now() - t0) / 100) / 10,
-				...(OVER.test(v.text) ? {} : { text: v.text.slice(0, 300) }) });
-			if (!OVER.test(v.text)) break;
-		}
-		bot.stop();
-		if (o.frames) fs.writeFileSync(o.frames, JSON.stringify({ name, frames }));
-		say({ scenario: 'autoplay', backend: BACKEND, ok: res.length === games && res.every((r) => r.over) && !pageErrors(p).length, games: res.length,
-			won: res.filter((r) => r.won).length, turns: res.reduce((s, r) => s + (r.turn || 0), 0), errors: pageErrors(p), res });
-		await p.close();
-	},
-
 	// the player clicks the client's own buttons; the add-on only advises
 	async advise({ reload = false, guess = false, name: label = 'advise' } = {}) {
 		const bot = await newBot();
@@ -308,39 +203,6 @@ const run = {
 	},
 	reload() { return this.advise({ reload: true, name: 'reload' }); },
 	guess() { return this.advise({ guess: true, name: 'guess' }); },
-
-	async two() {
-		const bots = [await newBot(), await newBot()];
-		const name = `asu${tag}t`;
-		const p = await showdown(b, { port: o.port, name });
-		await challenge(p, { opponent: bots[0].name, team: teams[5] });
-		const r1 = await newRoom(p, []);
-		await challenge(p, { opponent: bots[1].name, team: teams[6] });
-		const r2 = await newRoom(p, [r1]);
-		const text = {};
-		for (const r of [r1, r2]) {
-			await show(p, r);
-			await until(async () => {
-				const v = await view(p);
-				return v.rows && v.text.includes(r === r1 ? bots[0].name : bots[1].name);
-			}, 60000, `advice in ${r}`);
-			text[r] = (await view(p)).text;
-		}
-		await p.screenshot({ path: `${o.shots}/two.png` });
-		const own = text[r1].includes(bots[0].name) && text[r2].includes(bots[1].name);
-		await clickPanel(p, 'Autoplay');
-		const end = {};
-		for (const r of [r1, r2]) {
-			await show(p, r);
-			end[r] = await until(async () => {
-				const v = await view(p);
-				return v.text.includes(r === r1 ? bots[0].name : bots[1].name) && (OVER.test(v.text) || BAD.test(v.text)) && v.text;
-			}, 400000, `${r} to end`);
-		}
-		bots.forEach((x) => x.stop());
-		say({ scenario: 'two', backend: BACKEND, ok: own && [r1, r2].every((r) => OVER.test(end[r])) && !pageErrors(p).length, rooms: [r1, r2], end: Object.values(end).map((x) => x.slice(0, 120)), errors: pageErrors(p) });
-		await p.close();
-	},
 };
 try {
 	for (const s of want) {

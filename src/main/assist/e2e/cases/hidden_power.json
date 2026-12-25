@@ -1,0 +1,5 @@
+{"note": "Their Metagross uses Hidden Power (Grass) on our Swampert: 1.2.0 answered only for the one type the network leaned to, and was far too low. The type is never shown: the answer must cover every likely type and name the worst.",
+ "seed": [5, 6, 7, 8],
+ "ours": "Swampert||leftovers|torrent|curse,earthquake,hydropump,icebeam|Quiet|240,,,252,,16|||||]Zapdos||leftovers|pressure|thunderwave,toxic,thunderbolt,hiddenpowerice|Adamant|216,,,136,,156||,,,,,30|||",
+ "theirs": "Metagross||leftovers|clearbody|earthquake,thunderpunch,hiddenpowergrass,explosion|Rash|168,,16,252,,72||,30,,30,,|||]Gengar||leftovers|levitate|willowisp,icepunch,thunderbolt,explosion|Timid|4,,,252,,252|||||",
+ "turns": [["move 1", "move 2"], ["move 2", "move 3"]]}

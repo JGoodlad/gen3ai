@@ -23,6 +23,8 @@ button.stop { background: #b3261e; border-color: #e0554b; color: #fff; font-weig
 .fold { background: none; border: 0; border-radius: 0; color: #8ab8ff; padding: 1px 0; font-size: 11.5px; }
 .fold:hover { background: none; text-decoration: underline; }
 .sub.tight .more { flex-basis: auto; }
+.lt { font-size: 11.5px; color: #c3cad4; padding: 6px 0 5px; border-bottom: 1px solid #262b33; }
+.lt div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .names { padding: 1px 0; } .names .dim { display: inline-block; min-width: 54px; }
 section { padding: 9px 0 8px; border-bottom: 1px solid #262b33; }
 section:last-child { border-bottom: 0; }
@@ -75,6 +77,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 .sub .ko { color: #ffb86b; font-weight: 650; } .sub .ko.sure { color: #ff8f7d; }
 .sub .more { color: #8b95a3; flex-basis: 100%; font-size: 11px; }
 .spd { font-size: 12px; color: #d5dbe3; padding: 0 0 6px; } .spd small { display: block; color: #8b95a3; font-size: 11px; }
+.spd.st { color: #e3c58a; margin-top: -3px; }
 .grid { display: grid; gap: 2px 8px; font-size: 11.5px; margin-top: 3px; font-variant-numeric: tabular-nums; }
 .grid .h { color: #8b95a3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grid .h.r, .grid .c { text-align: right; white-space: nowrap; overflow: hidden; } .grid .c.hot, .cap .hot { color: #ffb86b; } .grid .c.ko, .cap .ko { color: #ff8f7d; font-weight: 650; }
@@ -85,8 +88,9 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 	/** How many rows the part that never scrolls shows before "show more", by how much window there is. */
 	const ROWS = { roomy: { pick: 5, theirs: 5 }, normal: { pick: 3, theirs: 3 }, tight: { pick: 2, theirs: 2 }, tiny: { pick: 2, theirs: 1 } };
 	const sameMove = (a, b) => a === b || (a.startsWith('hiddenpower') && b.startsWith('hiddenpower'));
-	const damaging = (m) => ['damage', 'fixed', 'fixed_range', 'ohko'].includes(m.kind);
-	const worst = (moves) => moves.filter(damaging).sort((a, b) => (b.kind === 'ohko') - (a.kind === 'ohko') || (b.pct?.[1] ?? 0) - (a.pct?.[1] ?? 0))[0];
+	const most = (m) => (m.kind === 'ohko' ? 1000 : Math.max(N.leading(m)?.[1] ?? 0, m.types_range?.pct[1] ?? 0));
+	const damaging = (m) => ['damage', 'fixed', 'fixed_range', 'ohko'].includes(m.kind) || (m.kind === 'immune' && N.unsure(m));
+	const worst = (moves) => moves.filter(damaging).sort((a, b) => most(b) - most(a))[0];
 	const h = (tag, props, ...kids) => {
 		const e = document.createElement(tag);
 		for (const [k, v] of Object.entries(props || {})) {
@@ -205,7 +209,18 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const room = innerHeight - (this.el.getBoundingClientRect().top || 56) - 16 - 40 - 34 - (v.public ? 40 : 0);
 			// roomy and normal leave the scrolling part below a fair share; a short window gets the few-line form, and a very
 			// short one (under about 450px of window) the fewest rows
-			this.dense = room >= 900 ? 'roomy' : room >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
+			const fits = room >= 900 ? 'roomy' : room >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
+			// ... and what has to go in it: a turn with more to say (a Substitute, moves that can KO, a Hidden Power's types) is
+			// drawn again one step more compact until it fits, so that it never needs scrolling
+			const steps = ['roomy', 'normal', 'tight', 'tiny'];
+			for (let at = steps.indexOf(fits); ; at++) {
+				this.dense = steps[at];
+				if (this.paint(v, room, scroll) || at === steps.length - 1) break;
+			}
+		}
+
+		/** Draw the panel at the density set; true when the part that never scrolls fits its room. */
+		paint(v, room, scroll) {
 			this.pinned = [];
 			const below = this.body(v);
 			this.el.classList.toggle('min', this.min);
@@ -231,6 +246,8 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				this.sw('Simple view', 'simple', v.simple), this.sw('Guess first', 'guess', v.guessFirst)),
 			].filter(Boolean));
 			this.el.querySelector('.body').scrollTop = scroll;
+			const now = this.el.querySelector('.now');
+			return !now || now.scrollHeight <= now.clientHeight + 1;
 		}
 
 		sw(label, key, on) {
@@ -262,7 +279,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				return out;
 			}
 			if (v.simple) return [...out, ...this.simple(v)];
-			this.pinned = [this.ours(v), this.expected(v)];
+			this.pinned = [this.lastTurn(v), this.ours(v), this.expected(v)];
 			out.push(this.team(v), this.sets(v), this.versus(v),
 				h('div', { class: 'note' }, 'Damage, KO chances and speed are arithmetic for the set shown. Everything else is the model\'s belief, not fact: it is surest, and most often wrong, about teams unlike the ones it trained on.'));
 			return out;
@@ -335,8 +352,14 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				}
 				return null;
 			};
+			// A move of theirs that can KO what is out now (or is an Explosion) is shown whatever its rank: never behind "show more"
+			const listed = (m) => rows.some((r) => r.kind === 'move' && sameMove(m.id, r.id));
+			const risks = !c || !hitsMe || !me ? [] : hitsMe.moves.filter((m) => N.danger(m) && !listed(m)).sort((a, b) => most(b) - most(a));
+			const chance = (m) => v.intent.find((r) => r.kind === 'move' && sameMove(m.id, r.id))?.p;
 			return section(title, `${pct(1 - sw)} a move, ${pct(sw)} a switch`,
 				rows.map((r, i) => [bar(r.seen ? '' : 'guess', r.label, r.p, r.kind.startsWith('other') ? null : r.seen ? null : tag('guess'), i === 0), under(r)]),
+				risks.slice(0, { roomy: 3, normal: 3, tight: 2, tiny: 1 }[this.dense]).map((m) => [bar(m.src === 'seen' ? '' : 'guess', m.name.replace(/^(Hidden Power) .*/, '$1'), chance(m) ?? 0, tag(chance(m) === undefined ? 'not expected, can KO' : 'can KO')),
+					this.line(m, `your ${me.species}`)]),
 				(rest > 0.005 || hidden > 0 || this.more.intent) && h('div', { class: 'dim' }, rest > 0.005 ? `everything else ${pct(rest)} ` : null,
 					(hidden > 0 || this.more.intent) && this.fold('intent', hidden > 0 ? `show ${hidden} more` : 'show fewer')),
 				mine && h('div', { class: 'last' }, `You expect: ${mine}`),
@@ -349,6 +372,24 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				this.more[key] = !this.more[key];
 				this.draw();
 			} }, label);
+		}
+
+		/**
+		 * The turn before, in two lines: what they did against what the network expected, and what you chose against our
+		 * pick. It states what happened; it does not say which choice was better.
+		 */
+		lastTurn(v) {
+			const l = v.last;
+			if (!l || (!l.theirs && !l.ours)) return null;
+			const t = l.theirs;
+			const o = l.ours;
+			const theirs = t && [`They ${t.text}`, t.modelHit ? `as the network expected (${pct(t.modelP)})` : `the network expected ${t.model} (gave this ${pct(t.modelP)})`];
+			const ours = o && (o.chose ? [`You chose ${o.chose}`, o.same ? 'our pick too' : `our pick was ${o.pick} (${pct(o.pickP)})`] : [`Our pick was ${o.pick} (${pct(o.pickP)})`, 'your choice was not seen']);
+			const row = (x, cls) => x && h('div', { title: x.join(': ') }, x[0], h('span', { class: 'dim' }, ' · '), h('span', { class: cls }, x[1]));
+			// a very short window: one line (the other is one hover away)
+			const lines = this.dense === 'tiny' ? [row(ours || theirs, ours ? '' : t.modelHit ? 'hit' : 'miss')] : [row(theirs, t?.modelHit ? 'hit' : 'miss'), row(ours, '')];
+			return h('div', { class: 'lt', title: `Turn ${l.turn}. ${[theirs, ours].filter(Boolean).map((x) => x.join(': ')).join('. ')}.` },
+				h('span', { class: 'dim', style: 'float:right;padding-left:8px' }, `turn ${l.turn}`), lines);
 		}
 
 		/** The battle's damage numbers, when there are any this turn. */
@@ -364,7 +405,8 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			// in a short window: one line, with the range over the sets and the chance to hit; the rest is in the tooltip
 			const more = tight ? N.brief(m) : N.detail(m);
 			return h('div', { class: `sub ${top.tone}${tight ? ' tight' : ''}`, title: N.full(m, who) },
-				lead && h('span', { class: 'dim' }, lead), h('b', {}, top.text), top.tone === 'dmg' && !tight && h('span', { class: 'dim' }, `to ${who}`),
+				lead && h('span', { class: 'dim' }, lead), h('b', {}, top.text), top.tone === 'dmg' && !tight && !m.sub && h('span', { class: 'dim' }, `to ${who}`),
+				top.over && !tight && h('span', { class: 'dim' }, top.over),
 				top.ko && h('span', { class: `ko${top.ko === 'KO' ? ' sure' : ''}` }, top.ko),
 				more.length > 0 && h('span', { class: 'more' }, more.join(' · ')));
 		}
@@ -386,9 +428,10 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				const m = x.moves[i];
 				const top = N.headline(m);
 				// a cell is narrow: whole percents, and colour for what matters (the tooltip has every figure)
-				const cls = top.tone !== 'dmg' ? 'dim' : m.ko?.one >= 0.5 || m.kind === 'ohko' ? 'ko' : m.ko?.two >= 0.5 || (m.pct?.[1] ?? 0) >= 50 ? 'hot' : '';
+				const lead = m.types_range && m.types?.length > 1 ? [N.leading(m)[0], Math.max(N.leading(m)[1], m.types_range.pct[1])] : N.leading(m);
+				const cls = top.tone !== 'dmg' ? 'dim' : N.danger(m) ? 'ko' : m.ko?.two >= 0.5 || (lead?.[1] ?? 0) >= 50 ? 'hot' : '';
 				const whole = ([lo, hi]) => (Math.round(lo) === Math.round(hi) ? `${Math.round(lo)}` : `${Math.round(lo)}–${Math.round(hi)}`);
-				const text = top.tone === 'dmg' ? (m.kind === 'ohko' ? 'OHKO' : whole(m.pct)) : top.tone === 'none' ? '0' : top.tone === 'unknown' ? '?' : '–';
+				const text = top.tone === 'dmg' ? (m.kind === 'ohko' ? 'OHKO' : whole(lead)) : top.tone === 'none' ? '0' : top.tone === 'unknown' ? '?' : '–';
 				return h('div', { class: `c ${cls}`, title: N.full(m, x.to.replace(/^p[12]: /, '')) }, text);
 			};
 			const who = (x) => c.us.find((m) => m.key === x.to)?.species || x.to;
@@ -396,7 +439,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			if (!open && this.dense === 'tiny') return null;                   // a very short window: one click on "show more" brings it
 			if (!open) return h('div', { class: 'cap' }, this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`));
 			return [h('div', { class: 'cap', title: 'Percent of your Pokémon\'s full HP, without a crit. A switch-in takes Spikes first. Purple columns are moves they have not shown. Hover a number for the rest.' },
-				this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`), ', % of full HP (', h('span', { class: 'hot' }, 'a likely 2HKO'), ', ', h('span', { class: 'ko' }, 'a likely KO'), ')'),
+				this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`), ', % of full HP over the likely sets (', h('span', { class: 'hot' }, 'half or a 2HKO'), ', ', h('span', { class: 'ko' }, 'can KO'), ')'),
 			h('div', { class: 'grid', style: `grid-template-columns: minmax(0, 1.25fr) repeat(${cols.length}, minmax(0, 1fr))` },
 				h('div', { class: 'h' }), cols.map(({ m }) => h('div', { class: `h r${m.src === 'seen' ? '' : ' maybe'}`, title: `${m.name}${m.src === 'seen' ? '' : ' (not shown yet)'}` }, short(m.name))),
 				rows.map((x) => [h('div', { class: 'h', title: x.spikes ? `takes ${x.spikes} HP from Spikes coming in` : '' }, who(x)), cols.map((col) => cell(x, col))]))];
@@ -485,8 +528,14 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const sp = c?.speed && foe ? N.speed(c.speed, 'they', foe.spread.src === 'edited') : null;
 			const most = Math.min(5, v.pick.length);
 			const shown = this.more.pick || v.forced ? most : Math.min(most, ROWS[this.dense].pick);
+			// what stands between a move and its target right now, or stops a Pokemon moving: said in words (`states.rs`)
+			const me = c?.us.find((m) => m.active && !m.fainted);
+			const state = (who, m) => m && [m.sub && `${who} Substitute up${m.sub[0] === m.sub[2] ? ', untouched' : ''} (${m.sub[0] === m.sub[1] ? m.sub[0] : `${m.sub[0]} to ${m.sub[1]}`} of ${m.sub[2]} HP)`,
+				...(m.said || []).map((t) => `${who === 'their' ? 'They' : 'You'}: ${t}`)].filter(Boolean);
+			const states = [...(state('their', foe) || []), ...(state('your', me) || [])];
 			return section('Our pick', `we win ${pct(v.win)} (estimate)`,
 				sp && h('div', { class: 'spd', title: [sp.text, ...sp.detail].join('\n') }, sp.short),
+				states.length > 0 && h('div', { class: 'spd st', title: states.join('\n') }, states.join(' · ')),
 				v.pick.slice(0, shown).map((r, i) => {
 					const row = bar('mine', r.label, r.p, null, i === 0);
 					row.dataset.token = r.token;         // which choice this row is (the test bench plays it by hand)
@@ -500,7 +549,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 
 		versus(v) {
 			const t = v.tally;
-			const l = v.last;
+			const l = v.last?.theirs && { ...v.last.theirs, turn: v.last.turn };
 			if (!t.turns && !v.guessFirst) return null;
 			if (v.simple) {
 				return section('Who guesses better', null, h('div', { class: 'why' }, t.guessed ? `After ${t.guessed} guesses in this ${v.ours ? 'game' : 'browser'}:` : 'Counted after each turn you guess.'),

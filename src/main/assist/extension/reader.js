@@ -164,6 +164,11 @@ export async function loadReader(wasmBytes, dataFiles) {
 			label: async () => ({ label: JSON.parse(call('ar_label')) }),
 			/** The damage and speed numbers of the position read so far (`reader_wasm/src/board.rs`). */
 			calc: async (sets) => JSON.parse(call('ar_calc', JSON.stringify(sets))),
+			/** One write for a reader that serves those numbers only: the same reading, a line at a time, so that what each hit
+			 *  did to a Substitute is followed. `sets`: the question last asked of `calc` (null before the first). */
+			feedCalc: async (lines, sets = null) => {
+				call('ar_feed_calc', JSON.stringify({ ...(sets || {}), lines }));
+			},
 			close: async () => close(),
 			replayed: { frame: null, at: null, label: null },
 		};

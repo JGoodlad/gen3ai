@@ -13,7 +13,6 @@ import pytest
 
 from main.assist import catalogue as C
 from main.assist import service as S
-from main.assist.autoplay import autoplay_verdict
 from main.live import halt as H
 from main.live.reader import ReaderRefusal
 
@@ -303,64 +302,6 @@ def test_infer_answers_named_arrays_and_refuses_an_unknown_model(svc):
     assert r["outputs"]["intent_live"]["dtype"] == "i4"
     with pytest.raises(S.ApiError):
         svc.infer({"model": "other", "row": row, "mask": [1] * 11})
-
-
-# -- autoplay -----------------------------------------------------------------------------------------------------------
-@pytest.fixture
-def ladder_files(tmp_path, monkeypatch):
-    import datetime as dt
-
-    from main import ladder_guard as G
-    monkeypatch.setenv(H.HALT_ENV, str(tmp_path / "halt.json"))
-    monkeypatch.setenv(G.APPROVAL_ENV, str(tmp_path / "approval.json"))
-    monkeypatch.setenv(G.DRIFT_ENV, str(tmp_path / "drift.json"))
-    now = dt.datetime.now(dt.timezone.utc)
-
-    def write(*, account: Optional[str] = None, registered: bool = True, drift: bool = False) -> None:
-        if account is not None:
-            (tmp_path / "approval.json").write_text(json.dumps({"purpose": "a test", "bot_registered": registered, "account": account,
-                                                                "expires": (now + dt.timedelta(hours=2)).isoformat()}))
-        if drift:
-            (tmp_path / "drift.json").write_text(json.dumps({"time": now.isoformat(), "status": "green", "format": "gen3ou"}))
-    return write
-
-
-def verdict(host: str = "sim3.psim.us", account: str = "OurBot") -> Any:
-    return autoplay_verdict(host=host, battle_format="gen3ou", account=account)
-
-
-@pytest.mark.parametrize("human", [True, False])
-def test_public_autoplay_needs_a_registered_account_and_a_green_drift_scan(ladder_files, monkeypatch, human):
-    from main import ladder_guard as G
-    if human:                                       # a person's own session is asked for the registration too
-        monkeypatch.setattr(G, "agent_session_reasons", lambda environ=None: [])
-    assert not verdict()[0]
-    ladder_files(drift=True)
-    ok, why = verdict()
-    assert not ok and "registered bot" in why
-    ladder_files(account="OurBot", registered=False)
-    ok, why = verdict()
-    assert not ok and "registered bot" in why
-    ladder_files(account="SomeoneElse")
-    assert not verdict()[0]
-    ladder_files(account="OurBot")
-    assert verdict()[0]
-    assert not verdict(account="")[0]
-
-
-def test_public_autoplay_without_the_drift_scan_is_refused(ladder_files):
-    ladder_files(account="OurBot")
-    ok, why = verdict()
-    assert not ok and "drift" in why
-
-
-def test_a_local_server_is_free_and_a_halt_stops_even_that(ladder_files):
-    for host in ("localhost", "127.0.0.1", "[::1]"):
-        assert verdict(host)[0]
-    assert not verdict("localhost.evil.example")[0]
-    H.record_halt(reason="x", entry_point="test")
-    ok, why = verdict("localhost")
-    assert not ok and "HALTED" in why
 
 
 # -- the catalogue -------------------------------------------------------------------------------------------------------

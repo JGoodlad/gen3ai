@@ -3,43 +3,88 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import '../extension/numbers.js';
-import { assume, likelyMoves, likeliestSpread } from '../extension/calc.js';
+import { assume, hiddenPowerTypes, likelyMoves, likeliestSpread } from '../extension/calc.js';
 import { Decoder } from '../extension/decode.js';
 import { calcStats } from '../extension/team.js';
+import { ourSide } from '../extension/versus.js';
 
 const N = globalThis.Gen3Numbers;
 const tables = JSON.parse(fs.readFileSync(new URL('../extension/tables.json', import.meta.url)));
 const dmg = (o) => ({ kind: 'damage', name: 'Earthquake', pct: [31.2, 36.9], dmg: [125, 148], hp: 401, max_hp: 401, crit_pct: [62.3, 73.8], crit_in: 16, acc: 100, priority: 0, notes: [], ko: { one: 0, two: 0 }, ...o });
 
 test('a move\'s line: the damage, then a KO only when there is one, each stated on its own', () => {
-	assert.deepEqual(N.headline(dmg({})), { text: '31.2–36.9%', ko: '', tone: 'dmg' });
+	assert.deepEqual(N.headline(dmg({})), { text: '31.2–36.9%', ko: '', tone: 'dmg', over: null });
 	assert.equal(N.headline(dmg({ ko: { one: 0, two: 0.87109375 } })).ko, '2HKO 87%');
 	assert.equal(N.headline(dmg({ ko: { one: 0, two: 1 } })).ko, '2HKO');
 	assert.equal(N.headline(dmg({ ko: { one: 0.4375, two: 1 } })).ko, 'KO 44%');
 	assert.equal(N.headline(dmg({ pct: [104, 122.6], ko: { one: 1, two: 1 } })).text, '104–123%');
 	assert.equal(N.headline(dmg({ ko: { one: 1, two: 1 } })).ko, 'KO');
-	assert.deepEqual(N.headline({ kind: 'immune', why: 'Levitate' }), { text: 'no effect (Levitate)', ko: '', tone: 'none' });
+	// their HP is a percent bar: the chance is for the highest HP it allows, and says "at least" (ours is exact: nothing extra)
+	assert.equal(N.headline(dmg({ hp_exact: false, ko: { one: 0.4375, two: 1 } })).ko, 'KO at least 44%');
+	assert.equal(N.headline(dmg({ hp_exact: false, ko: { one: 0, two: 0.87109375 } })).ko, '2HKO at least 87%');
+	assert.equal(N.headline(dmg({ hp_exact: false, ko: { one: 1, two: 1 } })).ko, 'KO');
+	assert.equal(N.headline(dmg({ hp_exact: true, ko: { one: 0.4375, two: 1 } })).ko, 'KO 44%');
+	assert.match(N.full(dmg({ hp_exact: false, ko: { one: 0.4375, two: 1 } }), 'Blissey'), /highest HP that bar allows \(401 of 401 with this set\), so it is at least this/);
+	assert.deepEqual(N.headline({ kind: 'immune', why: 'Levitate' }), { text: 'no effect (Levitate)', ko: '', tone: 'none', over: null });
 	assert.equal(N.headline({ kind: 'not_calculated', why: 'its power is drawn at random' }).tone, 'unknown');
 	assert.equal(N.headline({ kind: 'not_calculated', why: 'its power is drawn at random' }).text, 'not calculated: its power is drawn at random');
 	assert.equal(N.headline({ kind: 'status' }).text, '');
 	assert.equal(N.headline({ kind: 'fixed', pct: [24.9, 24.9], ko: { one: 0, two: 0 } }).text, '24.9%');
 });
 
-test('crits, accuracy and the range over sets are never folded into the headline', () => {
-	const d = N.detail(dmg({ acc: 85, range: { pct: [28.1, 41], ko_one: [0, 0.0625], sets: 24, no_damage: 0 }, ko: { one: 0, two: 0.3, crit: 0.25 } }));
-	assert.deepEqual(d, ['28.1–41% over 24 likely sets, KO 0% to 6%', 'crit (1 in 16): 62.3–73.8%, KO 25%', '85% to hit']);
+test('a figure that leans on an assumed set leads with the range over the likely sets; the likeliest set follows', () => {
+	const wide = dmg({ acc: 85, range: { pct: [28.1, 41], ko_one: [0, 0.0625], sets: 24, no_damage: 0 }, ko: { one: 0, two: 0.3, crit: 0.25 } });
+	assert.deepEqual(N.headline(wide), { text: '28.1–41%', ko: 'KO 0% to 6%', tone: 'dmg', over: 'over 24 likely sets' });
+	assert.deepEqual(N.detail(wide), ['likeliest set 31.2–36.9%, 2HKO 30%', 'crit (1 in 16): 62.3–73.8%, KO 25%', '85% to hit']);
+	assert.deepEqual(N.leading(wide), [28.1, 41]);
+	// every likely set agrees (or there is one set): the figure stands alone, and nothing is repeated
+	const one = dmg({ range: { pct: [31.2, 36.9], ko_one: [0, 0], sets: 12, no_damage: 0 } });
+	assert.deepEqual([N.headline(one).text, N.headline(one).over, N.detail(one)], ['31.2–36.9%', null, ['crit (1 in 16): 62.3–73.8%']]);
+	assert.equal(N.headline(dmg({ range: { pct: [28, 99.7], ko_one: [1, 1], sets: 9, no_damage: 0 }, ko: { one: 1, two: 1 } })).ko, 'KO');
+	assert.equal(N.headline(dmg({ range: { pct: [28, 61], ko_one: [0, 0], sets: 9, no_damage: 0 }, ko: { one: 0, two: 0.9 } })).ko, '');
+	assert.equal(N.headline(dmg({ hp_exact: false, range: { pct: [28, 61], ko_one: [0.25, 0.25], sets: 9, no_damage: 0 }, ko: { one: 0.25, two: 1 } })).ko, 'KO at least 25%');
+	// crits and the chance to hit are stated on their own, never folded into either figure
 	assert.deepEqual(N.detail(dmg({ crit_pct: undefined, crit_in: 0 })), ['cannot crit']);
-	// a short window gets the range over the sets and the chance to hit in a few words; a crit is one hover away, never blended in
-	assert.deepEqual(N.brief(dmg({ acc: 85, priority: 1, range: { pct: [28.1, 41], ko_one: [0, 0.0625], sets: 24, no_damage: 0 } })), ['sets 28.1–41%', '85% to hit', 'priority +1']);
-	assert.deepEqual(N.brief(dmg({ range: { pct: [31.2, 36.9], ko_one: [0, 0], sets: 12, no_damage: 0 } })), []);
 	assert.deepEqual(N.detail(dmg({ hits: [2, 5], priority: 1, notes: ['always leaves 1 HP'] })).slice(0, 1), ['2 to 5 hits, total shown']);
 	assert.ok(N.detail(dmg({ priority: -3 })).includes('moves late (priority -3)'));
+	// an ability only some likely sets have (Levitate): the likeliest set takes nothing, the others up to 61%
+	const lev = { kind: 'immune', why: 'Levitate', acc: 100, notes: [], range: { pct: [0, 61], ko_one: [0, 0], sets: 6, no_damage: 3 } };
+	assert.deepEqual(N.headline(lev), { text: 'up to 61%', ko: '', tone: 'dmg', over: 'no effect on the likeliest set (Levitate); over 6 likely sets' });
+	assert.deepEqual(N.detail(lev), ['no damage on 3 of the sets']);
 	assert.deepEqual(N.detail({ kind: 'immune', why: 'its type', acc: 100, notes: [], range: { pct: [0, 0], ko_one: [0, 0], sets: 6, no_damage: 6 } }), []);
-	// a range that says nothing the headline does not (Seismic Toss into our own Pokemon) is not repeated
+	// a range that says nothing the figure does not (Seismic Toss into our own Pokemon) is not shown
 	const toss = { kind: 'fixed', pct: [25.8, 25.8], acc: 100, priority: 0, notes: [], ko: { one: 0, two: 1 }, range: { pct: [25.8, 25.8], ko_one: [0, 0], sets: 12, no_damage: 0 } };
-	assert.deepEqual(N.detail(toss), []);
-	assert.equal(N.detail({ ...toss, range: { ...toss.range, pct: [22.1, 31] } }).length, 1);
-	assert.match(N.detail({ kind: 'immune', why: 'Levitate', acc: 100, notes: [], range: { pct: [0, 61], ko_one: [0, 0], sets: 6, no_damage: 3 } })[0], /0–61% over 6 likely sets, none on 3/);
+	assert.deepEqual([N.headline(toss).text, N.headline(toss).over, N.detail(toss)], ['25.8%', null, []]);
+	// a short window: the likeliest set and the chance to hit in a few words; a crit is one hover away, never blended in
+	assert.deepEqual(N.brief({ ...wide, priority: 1 }), ['likeliest 31.2–36.9%', '85% to hit', 'priority +1']);
+	assert.deepEqual(N.brief(one), []);
+});
+
+// The defect in 1.2.0: their Hidden Power into our Swampert was answered only for the type the network leaned to; it can be Grass.
+test('their Hidden Power leads with the type that does the most, by name, and the likeliest type follows', () => {
+	const hp = dmg({ id: 'hiddenpower', name: 'Hidden Power Grass', pct: [60.1, 71.3], eff: 4, ko: { one: 0, two: 1 }, range: { pct: [55, 75.1], ko_one: [0, 0.3], sets: 12, no_damage: 0 },
+		types: [{ type: 'Grass', p: 0.12, kind: 'damage', eff: 4, pct: [60.1, 71.3], ko_one: [0, 0.3] }, { type: 'Rock', p: 0.55, kind: 'damage', eff: 1, pct: [5.7, 7], ko_one: [0, 0] },
+			{ type: 'Electric', p: 0.08, kind: 'immune', eff: 0, pct: null, ko_one: [0, 0] }],
+		types_range: { pct: [0, 75.1], ko_one: [0, 0.3] } });
+	assert.equal(N.headline(hp).text, 'Grass 4×: 55–75.1%');
+	assert.equal(N.headline(hp).ko, 'KO 0% to 30%');
+	assert.deepEqual(N.detail(hp).slice(0, 3), ['likeliest type Rock (55%): 5.7–7%', 'all 3 likely types: 0–75.1%', 'likeliest set 60.1–71.3%, 2HKO']);
+	assert.deepEqual(N.brief(hp).slice(0, 2), ['all types 0–75.1%', 'likeliest 60.1–71.3%']);
+	assert.match(N.full(hp, 'Swampert'), /Its type is never shown\. By type: Grass 12%: 60\.1–71\.3%; Rock 55%: 5\.7–7%; Electric 8%: no effect\./);
+	assert.ok(N.danger(hp));
+	// when the worst type is also the likeliest, it says so instead of repeating it
+	const same = { ...hp, types: [{ ...hp.types[0], p: 0.7 }, hp.types[1]] };
+	assert.equal(N.detail(same)[0], 'Grass is also the likeliest type (70%)');
+});
+
+test('a move of theirs that can end what it hits is a danger, whatever its rank', () => {
+	assert.ok(N.danger(dmg({ id: 'explosion' })));                                               // an Explosion, always
+	assert.ok(N.danger(dmg({ ko: { one: 0.06, two: 1 } })));                                     // a KO on the likeliest set
+	assert.ok(N.danger(dmg({ range: { pct: [30, 99], ko_one: [0, 0.4], sets: 9, no_damage: 0 } })));   // or on some likely set (Choice Band)
+	assert.ok(N.danger({ kind: 'ohko', id: 'fissure' }));
+	assert.ok(!N.danger(dmg({})));
+	assert.ok(!N.danger({ kind: 'immune', why: 'its type', id: 'explosion', range: { pct: [0, 0], ko_one: [0, 0], sets: 6, no_damage: 6 } }));
+	assert.ok(!N.danger({ kind: 'status', id: 'toxic' }));
 });
 
 test('who moves first: a plain answer only when every likely spread agrees', () => {
@@ -98,10 +143,17 @@ test('the default spread is the Smogon spread most consistent with the network\'
 	assert.ok(none.shown.noData && none.question.spreads.length === 1);
 });
 
-test('their likely moves: what the network gives a fifth or more, and a shown Hidden Power with its believed type', () => {
-	const card = { open: 2, hpType: 'Grass', seen: [{ id: 'hiddenpower' }, { id: 'earthquake' }], guesses: [{ id: 'rockslide', p: 0.6 }, { id: 'hiddenpower', p: 0.3 }, { id: 'toxic', p: 0.25 }, { id: 'rest', p: 0.21 }, { id: 'curse', p: 0.1 }] };
-	assert.deepEqual(likelyMoves(card), ['rockslide', 'hiddenpowergrass', 'toxic', 'hiddenpowergrass']);
-	assert.deepEqual(likelyMoves({ ...card, hpType: null, seen: [] }), ['rockslide', 'hiddenpower', 'toxic']);
+test('their moves to answer for: every one the network gives a tenth, its candidates for this turn, and a usual Explosion', () => {
+	const card = { open: 2, hpType: 'Grass', seen: [{ id: 'hiddenpower' }, { id: 'earthquake' }], guesses: [{ id: 'rockslide', p: 0.6 }, { id: 'hiddenpower', p: 0.3 }, { id: 'toxic', p: 0.25 }, { id: 'rest', p: 0.11 }, { id: 'curse', p: 0.09 }] };
+	assert.deepEqual(likelyMoves(card), ['rockslide', 'toxic', 'rest']);
+	assert.deepEqual(likelyMoves(card, ['earthquake', 'meteormash', 'hiddenpowergrass']), ['rockslide', 'toxic', 'rest', 'meteormash']);
+	// Explosion and Self-Destruct are answered for whenever Smogon lists them for the species (the defect in 1.2.0: no number for an Explosion)
+	assert.deepEqual(likelyMoves(card, [], ['meteormash', 'explosion', 'selfdestruct']), ['rockslide', 'toxic', 'rest', 'explosion', 'selfdestruct']);
+	assert.deepEqual(likelyMoves({ ...card, open: 0, guesses: [] }, [], ['explosion']), []);       // all four moves shown: nothing more to answer for
+	// the types their Hidden Power may have: the ones the network gives a real chance, or all sixteen when it says nothing
+	assert.deepEqual(hiddenPowerTypes({ hpTypes: [{ type: 'Rock', p: 0.55 }, { type: 'Grass', p: 0.12 }] }), [['rock', 0.55], ['grass', 0.12]]);
+	assert.equal(hiddenPowerTypes({ hpTypes: [] }).length, 16);
+	assert.equal(hiddenPowerTypes({}).length, 16);
 });
 
 // The defect seen in 1.1.0: "Our pick" said "Hidden Power Ice 70" while "Their sets" said "Hidden Power Ice".
@@ -116,4 +168,16 @@ test('our own Hidden Power is named without its power, as everywhere else in the
 	const pick = d.pick({ logp }, frame, request);
 	assert.deepEqual(pick.map((r) => r.label), ['Hidden Power Ice', 'Return 102', 'Switch to Swampert (Nick)']);
 	assert.deepEqual(pick.map((r) => [r.id, r.nick]), [['hiddenpowerice', null], ['return', null], [null, 'Nick']]);
+});
+
+test('our side of the turn before: our pick, what the player chose, and only whether they were the same', () => {
+	const mine = { id: 'battle-gen3ou-1#6', turn: 21, top: { token: 'move surf', label: 'Surf', p: 0.7 }, labels: { 'move surf': 'Surf', 'move icebeam': 'Ice Beam', 'switch Skarm': 'switch to Skarmory (Skarm)' } };
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'move surf', text: 'move 1' }), { pick: 'Surf', pickP: 0.7, chose: 'Surf', same: true });
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'switch Skarm', text: 'switch 3' }), { pick: 'Surf', pickP: 0.7, chose: 'switch to Skarmory (Skarm)', same: false });
+	// a choice for another decision, or one the reader could not name, is not this turn's
+	assert.equal(ourSide(mine, { id: 'battle-gen3ou-1#5', token: 'move surf', text: 'move 1' }).chose, null);
+	assert.equal(ourSide(mine, { id: mine.id, token: null, text: 'move 9' }).chose, null);
+	assert.equal(ourSide(mine, null).chose, null);
+	assert.equal(ourSide(null, { id: mine.id, token: 'move surf' }), null);
+	assert.equal(ourSide({ ...mine, top: null }, null), null);
 });

@@ -64,8 +64,10 @@ test('our pick and their expected action, with damage, KO chance and speed, are 
 		assert.match(t, /Our pick/);
 		assert.match(t, /What they will do this turn/);
 		assert.ok(t.indexOf('Our pick') < t.indexOf('What they will do this turn'), 'our pick comes first');
-		assert.match(t, /Surf.*46\.1–54\.5%.*2HKO 50%/s, `${dense}: our first pick with its damage and KO chance`);
-		assert.match(t, /Earthquake.*31\.2–36\.9%/s, `${dense}: their first expected move with its damage`);
+		// (the fixture's likely sets disagree, so each line leads with the range over them and the likeliest set follows)
+		assert.match(t, /Surf.*43\.1–58\.5%.*likeliest (set )?46\.1–54\.5%/s, `${dense}: our first pick with its damage`);
+		assert.match(t, /Earthquake.*28\.2–40\.9%.*likeliest (set )?31\.2–36\.9%/s, `${dense}: their first expected move with its damage`);
+		if (dense !== 'tight' && dense !== 'tiny') assert.match(t, /Surf.*over 12 likely sets.*likeliest set 46\.1–54\.5%, 2HKO 50%/s);
 		assert.match(t, /Speed unsure: 219 vs 158 \(158–243 likely\); 20% of usual spreads outspeed you/);
 		assert.doesNotMatch(body.text, /Our pick|What they will do this turn/);
 		assert.match(body.text, /Their team.*Their sets/s);
@@ -77,7 +79,7 @@ test('our pick and their expected action, with damage, KO chance and speed, are 
 	assert.equal(tight.all('mine').length, 2);
 	assert.deepEqual([tiny.all('mine').length, tiny.all('row').length - tiny.all('mine').length], [2, 1]);
 	assert.match(tight.text, /show 2 more/);
-	assert.match(tight.text, /sets 43\.1–58\.5%/);
+	assert.match(tight.text, /likeliest 46\.1–54\.5%/);
 	assert.doesNotMatch(tight.text, /crit/);
 	assert.match(roomy.text, /crit \(1 in 16\)/);
 	const opened = draw(view(), 'tight');
@@ -87,6 +89,49 @@ test('our pick and their expected action, with damage, KO chance and speed, are 
 	const again = new El('div');
 	again.append(...opened.p.pinned.flat(4).filter(Boolean));
 	assert.equal(again.all('mine').length, 4);
+});
+
+// The defect in 1.2.0: their Explosion took 55% of our Tyranitar and had no number on screen.
+test('a move of theirs that can KO what is out is shown whatever its rank, never behind "show more"', () => {
+	const v = view();
+	const boom = move('explosion', 'Explosion', [88.1, 103.9], { src: 'likely', ko: { one: 0.19, two: 1 }, range: { pct: [80, 151], ko_one: [0, 1], sets: 12, no_damage: 0 } });
+	v.calc.in[0].moves.push(boom);
+	for (const dense of ['normal', 'tight', 'tiny']) {
+		const t = draw(v, dense).now.text;
+		assert.match(t, /Explosion.*not expected, can KO.*80–151%.*KO 0% to 100%/s, dense);
+	}
+	// the network names it among this turn's candidates, low down: it is shown with that chance, not twice
+	v.intent.push({ kind: 'move', id: 'explosion', label: 'Explosion', seen: false, p: 0.02 });
+	const tight = draw(v, 'tight').now;
+	assert.match(tight.text, /Explosion.*can KO/s);
+	assert.equal(tight.text.split('Explosion').length - 1, 1);
+	assert.doesNotMatch(tight.text, /not expected/);
+	// a move that cannot KO stays in its place, folded with the rest
+	assert.doesNotMatch(draw(view(), 'tight').now.text, /can KO/);
+});
+
+test('the turn before stays on screen: what they did against what was expected, what you chose against our pick', () => {
+	const last = { turn: 21, theirs: { text: 'used Earthquake', model: 'Earthquake', modelHit: true, modelP: 0.4, guess: null, guessHit: false },
+		ours: { pick: 'Surf', pickP: 0.7, chose: 'Ice Beam', same: false } };
+	for (const dense of ['roomy', 'normal', 'tight']) {
+		const t = draw(view({ last }), dense).now.all('lt')[0].text;
+		assert.match(t, /turn 21/);
+		assert.match(t, /They used Earthquake · as the network expected \(40%\)/);
+		assert.match(t, /You chose Ice Beam · our pick was Surf \(70%\)/);
+		assert.doesNotMatch(t, /better|should|mistake|wrong/i);                   // it states what happened, never which was better
+	}
+	const now = draw(view({ last }), 'normal').now;
+	assert.ok(now.text.indexOf('You chose Ice Beam') < now.text.indexOf('Our pick'), 'above our pick, in the part that never scrolls');
+	const missed = { ...last, theirs: { ...last.theirs, text: 'switched to Skarmory', modelHit: false, modelP: 0.08 }, ours: { ...last.ours, chose: 'Surf', same: true } };
+	const t = draw(view({ last: missed })).now.all('lt')[0].text;
+	assert.match(t, /They switched to Skarmory · the network expected Earthquake \(gave this 8%\)/);
+	assert.match(t, /You chose Surf · our pick too/);
+	// they had no choice (we replaced a fainted Pokemon): our side alone; a choice the add-on did not see says so
+	assert.match(draw(view({ last: { turn: 5, theirs: null, ours: { pick: 'switch to Skarmory', pickP: 0.9, chose: null, same: false } } })).now.all('lt')[0].text,
+		/Our pick was switch to Skarmory \(90%\) · your choice was not seen/);
+	assert.equal(draw(view({ last: null })).now.all('lt').length, 0);
+	assert.equal(draw(view({ last })).now.all('lt')[0].kids.filter((k) => k.tag === 'div').length, 2);
+	assert.equal(draw(view({ last }), 'tiny').now.all('lt')[0].kids.filter((k) => k.tag === 'div').length, 1);
 });
 
 test('replacing a fainted Pokemon: every switch is listed with the worst hit it would take', () => {

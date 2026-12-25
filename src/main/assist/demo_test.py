@@ -149,7 +149,7 @@ def test_only_a_server_on_this_box_counts_as_private(tmp_path, monkeypatch):
     monkeypatch.setattr(S, "catalogue_key", lambda: ())
     svc = S.Service("m", [], engine=object(), private_ports=(9721,), own_hosts=("127.0.0.1", "192.0.2.7"))
     assert svc.hello({})["private"] == ["127.0.0.1:9721", "192.0.2.7:9721"]
-    ask = lambda host, port: svc.autoplay({"host": host, "port": port, "format": "gen3ou", "account": "Our Network 1"})["allowed"]  # noqa: E731
+    ask = lambda host, port: f"{host}:{port}" in svc.hello({})["private"]  # noqa: E731 - the add-on's own rule (core.js isOurs): the whole name, exactly
     assert ask("192.0.2.7", "9721")
     for host, port in (("sim3.psim.us", "9721"), ("sim3.psim.us", "443"), ("192.0.2.7", "443"), ("192.0.2.8", "9721"), ("192.0.2.7", None)):
         assert not ask(host, port), (host, port)
@@ -175,7 +175,7 @@ def test_this_boxes_own_names_count_as_private_and_nothing_that_looks_like_them(
     hosts = S.own_hosts("192.0.2.7")
     assert hosts == ("127.0.0.1", "192.0.2.7", "goodlad-desktop", "goodlad-desktop.local")
     svc = S.Service("m", [], engine=object(), private_ports=(9721,), own_hosts=hosts)
-    ask = lambda host, port: svc.autoplay({"host": host, "port": port, "format": "gen3ou", "account": "Our Network 1"})["allowed"]  # noqa: E731
+    ask = lambda host, port: f"{host}:{port}" in svc.hello({})["private"]  # noqa: E731 - the add-on's own rule (core.js isOurs): the whole name, exactly
     for host in ("goodlad-desktop.local", "goodlad-desktop", "192.0.2.7", "127.0.0.1"):
         assert f"{host}:9721" in svc.hello({})["private"] and ask(host, "9721"), host
     refused = (("sim3.psim.us", "9721"), ("sim3.psim.us", "443"), ("sim3.psim.us", "8000"),                # a public server, any port

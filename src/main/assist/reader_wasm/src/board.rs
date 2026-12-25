@@ -5,6 +5,7 @@
 //! know, the opponent's nature, EVs, and an item or ability not yet shown, comes in from the caller as the sets to
 //! assume; every number that leans on one is answered twice, for the first set and as the range over all of them.
 use crate::calc::{self, Field, Hits, Kind, Mon, Outcome, St, Wx};
+use crate::states;
 use crate::wire::{esc, outcome_fields, stats_of};
 use pokesim::dex::{to_id, Dex, Type};
 use pokesim::json::Json;
@@ -13,6 +14,32 @@ use pokesim::present::mon::{PMon, BOOST_KEYS};
 use pokesim::present::BoardReading;
 use pokesim::state::{hidden_power_bp, hidden_power_type};
 use pokesim::team::PokemonSet;
+
+/// What a side's Substitute has taken since it was made, as far as the lines say. The reading says WHETHER a Substitute
+/// is up; it does not hold how much of one is left, because the server never shows it. That is worked out here from
+/// each hit it took: the damage that hit could have done, lowest and highest.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SubLeft {
+    /// The damage it has taken: at least, at most.
+    pub taken: (u32, u32),
+    /// It took a hit whose damage could not be worked out: only "at least 1 HP left" is known from below.
+    pub unknown: bool,
+    pub hits: u32,
+}
+
+impl SubLeft {
+    /// What is left of a Substitute made by a Pokemon with `max` HP: lowest, highest (it stands, so at least 1).
+    pub fn left(&self, max: u32) -> (u32, u32) {
+        let full = (max / 4).max(1);
+        let hi = full.saturating_sub(self.taken.0).max(1);
+        let lo = if self.unknown { 1 } else { full.saturating_sub(self.taken.1).max(1) };
+        (lo.min(hi), hi)
+    }
+}
+
+/// Both sides' Substitutes: index 0 ours, 1 theirs. `None`: no ledger (the lines were not followed): a Substitute the
+/// reading shows is then taken as anything from 1 HP to whole.
+pub type Subs = [Option<SubLeft>; 2];
 
 /// Most assumed sets one Pokemon is answered over (spreads x items x abilities, the likeliest first).
 const MAX_SETS: usize = 96;
@@ -62,6 +89,9 @@ fn common(m: &PMon, stats: [u16; 6], hp: u32, item: String, ability: String) -> 
         transformed: m.transformed(),
         stockpile: (1..=3u8).rev().find(|n| has(m, &format!("STOCKPILE{n}"))).unwrap_or(has(m, "STOCKPILE") as u8),
         happiness: 255,
+        happiness_known: true,
+        hp_low: None,
+        substitute: None,
         hidden_power: None,
     })
 }
@@ -170,6 +200,10 @@ fn theirs(m: &PMon, a: &Assumed, dex: &Dex) -> Result<Theirs, String> {
                 let stats = stats_of(&m.species, level, nature, *evs, a.ivs, dex)?;
                 let mut mon = common(m, stats, hp_from_percent(pct, stats[0] as u32), item.clone(), ability.clone())?;
                 mon.happiness = a.happiness;
+                mon.happiness_known = false;
+                // the lowest HP that still shows as this percent (the bar rounds up)
+                let low = if pct >= 100 { mon.hp } else { ((stats[0] as u32 * pct.saturating_sub(1)) / 100 + 1).min(mon.hp) };
+                mon.hp_low = (low < mon.hp).then_some(low);
                 if a.ivs != [31; 6] {
                     mon.hidden_power = Type::from_name(hidden_power_type(&a.ivs)).map(|t| (t, hidden_power_bp(&a.ivs) as u16));
                 }
@@ -203,16 +237,17 @@ fn span(out: &Outcome) -> Option<((u32, u32), Option<(u32, u32)>)> {
     }
 }
 
-/// The chance one use (or two) takes `hp`, given that it hits and is not a crit.
+/// The chance one use (or two) takes `hp`, given that it hits and is not a crit: through the target's Substitute when
+/// one is up (taken at the most that can be left of it, so the chance is a floor).
 fn ko(out: &Outcome, hp: u32, uses: u32) -> Option<f64> {
     match &out.kind {
-        Kind::Damage(d) if out.notes.iter().any(|n| n.starts_with("always leaves 1 HP")) => Some(if hp == 0 { 1.0 } else { let _ = d; 0.0 }),
-        Kind::Damage(d) => Some(calc::ko_chance(&d.rolls, &d.hits, hp, uses)),
-        Kind::Fixed(n) => Some(if n * uses >= hp { 1.0 } else { 0.0 }),
-        Kind::FixedRange(v) if uses == 1 => Some(v.iter().filter(|x| **x >= hp).count() as f64 / v.len() as f64),
-        Kind::Ohko => Some(1.0),
-        Kind::Immune(_) | Kind::Fails(_) | Kind::Status => Some(0.0),
-        _ => None,
+        Kind::Immune(_) | Kind::Fails(_) | Kind::Status | Kind::Blocked(_) => Some(0.0),
+        Kind::NotCalculated(_) => None,
+        kind => {
+            let (vals, hits) = calc::per_hit(kind, hp)?;
+            let spare = out.notes.iter().any(|n| n.starts_with("always leaves 1 HP"));
+            Some(calc::ko_chance_of(&vals, &hits, hp, uses, out.sub.map(|s| s.1).unwrap_or(0), spare))
+        }
     }
 }
 
@@ -228,12 +263,27 @@ fn pair(a: f64, b: f64) -> String {
     format!("[{a},{b}]")
 }
 
+/// One move, answered: its JSON fields (no braces), the most it can do to the default pairing in percent of full HP
+/// (-1: nothing), the percent range and the one-use KO range over every pairing in `all`.
+struct Answer {
+    fields: String,
+    worst: f64,
+    pct: Option<(f64, f64)>,
+    ko_one: (f64, f64),
+    kind: &'static str,
+    eff: f64,
+    line: Option<String>,
+}
+
 /// One move's line: the default pairing's outcome, and the range over every pairing in `all`.
-fn move_json(id: &str, src: &str, dex: &Dex, all: &[(&Mon, &Mon)], field_of: &dyn Fn(&Mon, &Mon) -> Field, o: &mut String) {
+/// `hp_exact`: the target's HP is known to the point (ours, or theirs at full HP); otherwise it is the highest HP its
+/// percent bar allows, so a KO chance is "at least" the one given.
+fn answer(id: &str, src: &str, dex: &Dex, all: &[(&Mon, &Mon)], hp_exact: bool, field_of: &dyn Fn(&Mon, &Mon) -> Field) -> Answer {
+    let mut o = String::new();
     let (att, def) = all[0];
     let out = calc::damage(att, def, id, &field_of(att, def), dex);
-    o.push_str("{\"id\":");
-    esc(&calc::move_key(id), o);
+    o.push_str("\"id\":");
+    esc(&calc::move_key(id), &mut o);
     o.push_str(",\"name\":");
     let key = calc::move_key(id);
     let name = dex.moves(&key).map(|m| m.display_name().to_string()).unwrap_or(key.clone());
@@ -241,31 +291,54 @@ fn move_json(id: &str, src: &str, dex: &Dex, all: &[(&Mon, &Mon)], field_of: &dy
         (Kind::Damage(d), true) => d.move_type.map(|t| format!("{name} {}", crate::wire::type_name(t))),
         _ => None,
     };
-    esc(&typed.unwrap_or(name), o);
+    esc(&typed.unwrap_or(name), &mut o);
     o.push_str(",\"src\":");
-    esc(src, o);
-    o.push_str(&format!(",\"priority\":{},", dex.moves(&calc::move_key(id)).map(|m| m.priority).unwrap_or(0)));
-    outcome_fields(&out, o);
+    esc(src, &mut o);
+    o.push_str(&format!(",\"priority\":{},", dex.moves(&key).map(|m| m.priority).unwrap_or(0)));
+    outcome_fields(&out, &mut o);
     let max = def.max_hp();
+    let mut worst = -1.0;
+    let mut line = None;
     if let Some(((lo, hi), crit)) = span(&out) {
+        worst = pct(hi, max);
+        line = Some(pair(pct(lo, max), pct(hi, max)));
         o.push_str(&format!(",\"dmg\":[{lo},{hi}],\"pct\":{}", pair(pct(lo, max), pct(hi, max))));
         if let Some((cl, ch)) = crit {
             o.push_str(&format!(",\"crit_pct\":{}", pair(pct(cl, max), pct(ch, max))));
         }
     }
-    o.push_str(&format!(",\"hp\":{},\"max_hp\":{max}", def.hp));
+    if matches!(out.kind, Kind::Ohko) {
+        worst = 100.0;
+    }
+    // a KO chance through a Substitute rests on what is left of it: a floor unless that is known to the point
+    let hp_exact = hp_exact && out.sub.map(|(lo, hi)| lo == hi).unwrap_or(true);
+    o.push_str(&format!(",\"hp\":{},\"max_hp\":{max},\"hp_exact\":{hp_exact}", def.hp));
+    if let (Some((lo, hi)), Some((vals, hits))) = (out.sub, calc::per_hit(&out.kind, def.hp)) {
+        // one use against the most and the least that can be left of it: the chance it breaks, and what stays if it holds
+        let (least, left_hi) = calc::sub_after(&vals, &hits, def.hp, hi);
+        let (most, left_lo) = calc::sub_after(&vals, &hits, def.hp, lo);
+        let left = match (left_lo, left_hi) {
+            (Some(a), Some(b)) => format!("[{},{}]", a.0.min(b.0), a.1.max(b.1)),
+            (Some(a), None) | (None, Some(a)) => format!("[{},{}]", a.0, a.1),
+            (None, None) => "null".to_string(),
+        };
+        o.push_str(&format!(",\"sub\":{{\"hp\":[{lo},{hi}],\"full\":{},\"breaks\":{},\"left\":{left}}}", (max / 4).max(1), pair(least, most)));
+    }
+    let mut ko_one = (0.0, 0.0);
     if let Some(one) = ko(&out, def.hp, 1) {
+        ko_one = (one, one);
         o.push_str(&format!(",\"ko\":{{\"one\":{one}"));
         if let Some(two) = ko(&out, def.hp, 2) {
             o.push_str(&format!(",\"two\":{two}"));
         }
         if let Kind::Damage(d) = &out.kind {
             if let (Some(c), Hits::One) = (&d.crit_rolls, &d.hits) {
-                o.push_str(&format!(",\"crit\":{}", calc::ko_chance(c, &d.hits, def.hp, 1)));
+                o.push_str(&format!(",\"crit\":{}", calc::ko_chance_of(&c.map(|r| r as u32), &d.hits, def.hp, 1, out.sub.map(|s| s.1).unwrap_or(0), false)));
             }
         }
         o.push('}');
     }
+    let mut range = None;
     if all.len() > 1 {
         let (mut lo, mut hi, mut klo, mut khi, mut n, mut none) = (f64::MAX, 0.0f64, 1.0f64, 0.0f64, 0, 0);
         for (a, d) in all {
@@ -290,9 +363,75 @@ fn move_json(id: &str, src: &str, dex: &Dex, all: &[(&Mon, &Mon)], field_of: &dy
         }
         if lo <= hi {
             o.push_str(&format!(",\"range\":{{\"pct\":{},\"ko_one\":{},\"sets\":{n},\"no_damage\":{none}}}", pair(lo, hi), pair(klo, khi)));
+            range = Some((lo, hi));
+            ko_one = (klo, khi);
         }
     }
+    let kind = match &out.kind {
+        Kind::Damage(_) => "damage",
+        Kind::Immune(_) => "immune",
+        Kind::Fails(_) => "fails",
+        Kind::NotCalculated(_) => "not_calculated",
+        Kind::Status => "status",
+        Kind::Blocked(_) => "blocked",
+        _ => "fixed",
+    };
+    let eff = match &out.kind {
+        Kind::Damage(d) => d.effectiveness,
+        Kind::Immune(_) => 0.0,
+        _ => 1.0,
+    };
+    let pct = range.or(span(&out).map(|((l, h), _)| (pct(l, max), pct(h, max))));
+    Answer { fields: o, worst, pct, ko_one, kind, eff, line }
+}
+
+fn move_json(id: &str, src: &str, dex: &Dex, all: &[(&Mon, &Mon)], hp_exact: bool, field_of: &dyn Fn(&Mon, &Mon) -> Field, o: &mut String) {
+    o.push('{');
+    o.push_str(&answer(id, src, dex, all, hp_exact, field_of).fields);
     o.push('}');
+}
+
+/// An opponent's Hidden Power. Its type is never shown, so it is answered for every type the caller gives a real chance
+/// (`types`: (type name, probability)): the move's own line is the type that does the MOST to this target, and
+/// `types` lists each one, the worst first, with `types_range` over all of them and every set.
+fn hidden_power_json(types: &[(String, f64)], src: &str, dex: &Dex, all: &[(&Mon, &Mon)], hp_exact: bool, field_of: &dyn Fn(&Mon, &Mon) -> Field, o: &mut String) {
+    let mut answers: Vec<(String, f64, Answer)> = Vec::new();
+    for (t, p) in types {
+        let Some(ty) = Type::from_name(t) else { continue };
+        let name = crate::wire::type_name(ty);
+        let a = answer(&format!("hiddenpower{}", name.to_ascii_lowercase()), src, dex, all, hp_exact, field_of);
+        answers.push((name, *p, a));
+    }
+    if answers.is_empty() {
+        move_json("hiddenpower", src, dex, all, hp_exact, field_of, o);
+        return;
+    }
+    // the worst for this target first; between equals, the likelier
+    answers.sort_by(|x, y| y.2.worst.partial_cmp(&x.2.worst).unwrap_or(std::cmp::Ordering::Equal).then(y.1.partial_cmp(&x.1).unwrap_or(std::cmp::Ordering::Equal)));
+    let (mut lo, mut hi, mut klo, mut khi) = (f64::MAX, 0.0f64, 1.0f64, 0.0f64);
+    for (_, _, a) in &answers {
+        match a.pct {
+            Some((l, h)) => {
+                lo = lo.min(l);
+                hi = hi.max(h);
+            }
+            None => lo = 0.0,
+        }
+        klo = klo.min(a.ko_one.0);
+        khi = khi.max(a.ko_one.1);
+    }
+    o.push('{');
+    o.push_str(&answers[0].2.fields);
+    o.push_str(",\"types\":[");
+    for (i, (name, p, a)) in answers.iter().enumerate() {
+        if i > 0 {
+            o.push(',');
+        }
+        o.push_str("{\"type\":");
+        esc(name, o);
+        o.push_str(&format!(",\"p\":{p},\"kind\":\"{}\",\"eff\":{},\"pct\":{},\"ko_one\":{}}}", a.kind, a.eff, a.line.clone().unwrap_or("null".into()), pair(a.ko_one.0, a.ko_one.1)));
+    }
+    o.push_str(&format!("],\"types_range\":{{\"pct\":{},\"ko_one\":{}}}}}", pair(if lo <= hi { lo } else { 0.0 }, hi), pair(klo, khi)));
 }
 
 // ------------------------------------------------------------------------------------------------ the whole position
@@ -309,6 +448,22 @@ fn boosts_json(m: &Mon, o: &mut String) {
         }
     }
     o.push('}');
+}
+
+/// `,"sub":[lo,hi,full]` for a Substitute that is up, and `,"said":[…]`: the temporary states the panel states in words.
+fn said_json(p: &PMon, m: &Mon, o: &mut String) {
+    if let Some((lo, hi)) = m.substitute {
+        o.push_str(&format!(",\"sub\":[{lo},{hi},{}]", (m.max_hp() / 4).max(1)));
+    }
+    o.push_str(",\"said\":[");
+    let lines = if p.active && !p.fainted() { states::said(p) } else { Vec::new() };
+    for (i, t) in lines.iter().enumerate() {
+        if i > 0 {
+            o.push(',');
+        }
+        esc(t, o);
+    }
+    o.push(']');
 }
 
 fn named(dex_name: Option<&str>, id: &str, src: &str, o: &mut String) {
@@ -333,22 +488,31 @@ fn side(br: &BoardReading, i: usize, name: &str) -> u32 {
     br.side_conditions[i].iter().find(|(n, _)| *n == name).map(|(_, v)| *v).unwrap_or(0)
 }
 
-/// `request`: `{"sets":{species id: {spreads:[{nature,evs,w}],items:[ids],abilities:[ids],ivs?,src?}},"moves":{species id:[ids]}}`.
-pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, dex: &Dex) -> Result<String, String> {
+/// `request`: `{"sets":{species id: {spreads:[{nature,evs,w}],items:[ids],abilities:[ids],ivs?,src?}},"moves":{species id:[ids]},
+/// "hp_types":{species id:[[type, probability]]}}`.
+pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, subs: &Subs, dex: &Dex) -> Result<String, String> {
     let weather = br.weather.id.as_deref().and_then(Wx::of);
     // the screens of the side being hit: index 0 is ours
     let field_for = |defender_is_ours: bool| -> Field {
         let i = if defender_is_ours { 0 } else { 1 };
         Field { weather, reflect: side(br, i, "REFLECT") > 0, light_screen: side(br, i, "LIGHT_SCREEN") > 0 }
     };
+    // a Substitute the reading shows on a Pokemon that is out: what is left of it, from the ledger (none: 1 HP to whole)
+    let behind = |m: &PMon, i: usize, max: u32| -> Option<(u32, u32)> { (m.active && has(m, "SUBSTITUTE")).then(|| subs[i].unwrap_or(SubLeft { unknown: true, ..SubLeft::default() }).left(max)) };
     let mut us: Vec<(String, &PMon, Mon)> = Vec::new();
     for (key, m) in &br.team {
-        us.push((key.clone(), m, ours(m, team)?));
+        let mut mon = ours(m, team)?;
+        mon.substitute = behind(m, 0, mon.max_hp());
+        us.push((key.clone(), m, mon));
     }
     let mut them: Vec<(&PMon, Theirs)> = Vec::new();
     for (_, m) in &br.opp {
         let a = assumed(request.get("sets").and_then(|s| s.get(&to_id(&m.species))))?;
-        them.push((m, theirs(m, &a, dex)?));
+        let mut t = theirs(m, &a, dex)?;
+        for (mon, _) in t.sets.iter_mut() {
+            mon.substitute = behind(m, 1, mon.max_hp());
+        }
+        them.push((m, t));
     }
     let our_active = us.iter().find(|(_, p, _)| p.active && !p.fainted());
     let their_active = them.iter().find(|(p, _)| p.active && !p.fainted());
@@ -380,6 +544,7 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, dex: &De
         }
         o.push_str(&format!(",\"spikes\":{},\"boosts\":", if p.active { 0 } else { spikes(layers[0], m) }));
         boosts_json(m, &mut o);
+        said_json(p, m, &mut o);
         o.push('}');
     }
     o.push_str("],\"them\":[");
@@ -408,7 +573,9 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, dex: &De
         esc(&t.nature, &mut o);
         o.push_str(&format!(",\"evs\":[{}],\"src\":", t.evs.map(|e| e.to_string()).join(",")));
         esc(&t.src[0], &mut o);
-        o.push_str(&format!("}},\"stats\":[{}],\"sets\":{}}}", m.stats.map(|s| s.to_string()).join(","), t.sets.len()));
+        o.push_str(&format!("}},\"stats\":[{}],\"sets\":{}", m.stats.map(|s| s.to_string()).join(","), t.sets.len()));
+        said_json(p, m, &mut o);
+        o.push('}');
     }
     o.push_str("],\"out\":[");
     // ---- our active's moves into each of theirs that is seen and standing
@@ -430,7 +597,8 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, dex: &De
                 if i > 0 {
                     o.push(',');
                 }
-                move_json(&mv.id, "ours", dex, &all, &|_, _| field_for(false), &mut o);
+                // their HP is a percent bar: exact only at full HP
+                move_json(&mv.id, "ours", dex, &all, q.current_hp() >= q.max_hp(), &|_, _| field_for(false), &mut o);
             }
             o.push_str("]}");
         }
@@ -451,6 +619,21 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, dex: &De
                 }
             }
         }
+        // their Hidden Power's possible types, when the caller gave them: then a believed type is not taken as known
+        let hp_types: Vec<(String, f64)> = request
+            .get("hp_types")
+            .and_then(|m| m.get(&t.sets[0].0.species))
+            .and_then(|x| x.as_array())
+            .map(|a| a.iter().filter_map(|e| e.as_array()).filter_map(|e| Some((e.first()?.as_str()?.to_string(), e.get(1)?.as_f64()?))).collect())
+            .unwrap_or_default();
+        if !hp_types.is_empty() && t.sets[0].0.hidden_power.is_none() {
+            for (k, _) in ids.iter_mut() {
+                if k.starts_with("hiddenpower") {
+                    *k = "hiddenpower".to_string();
+                }
+            }
+            ids.dedup_by(|a, b| a.0 == "hiddenpower" && b.0 == "hiddenpower");
+        }
         let mut first = true;
         let mut order: Vec<&(String, &PMon, Mon)> = us.iter().filter(|(_, p, _)| !p.fainted()).collect();
         order.sort_by_key(|(_, p, _)| !p.active);
@@ -470,7 +653,11 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, dex: &De
                 if i > 0 {
                     o.push(',');
                 }
-                move_json(id, src, dex, &all, &|_, _| field_for(true), &mut o);
+                if id.starts_with("hiddenpower") && !hp_types.is_empty() {
+                    hidden_power_json(&hp_types, src, dex, &all, true, &|_, _| field_for(true), &mut o);
+                } else {
+                    move_json(id, src, dex, &all, true, &|_, _| field_for(true), &mut o);
+                }
             }
             o.push_str("]}");
         }
@@ -519,4 +706,107 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, dex: &De
     }
     o.push('}');
     Ok(o)
+}
+
+// ------------------------------------------------------------------------------------------------ the Substitute's ledger
+/// What is waiting on a side's Substitute: the move that is in the air at it, as the damage one of its hits can do.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Pending {
+    /// (least, most) without a crit, and with one; `None`: the damage could not be worked out.
+    rolls: Option<((u32, u32), (u32, u32))>,
+    crit: bool,
+    live: bool,
+}
+
+fn side_of(br: &BoardReading, ident: &str) -> Option<usize> {
+    let ours = if br.role == 0 { "p1" } else { "p2" };
+    match ident.get(..2) {
+        Some(p) if p == ours => Some(0),
+        Some("p1") | Some("p2") => Some(1),
+        _ => None,
+    }
+}
+
+/// The damage one hit of `name`, used by side `from`'s active Pokemon, can do to the other side's: (least, most) without
+/// a crit and with one. The Substitute itself is left out: this is what lands ON it.
+fn one_hit(br: &BoardReading, team: &[PokemonSet], request: Option<&Json>, from: usize, name: &str, dex: &Dex) -> Option<((u32, u32), (u32, u32))> {
+    let request = request?;
+    let mine = br.team.iter().map(|(_, m)| m).find(|m| m.active && !m.fainted())?;
+    let foe = br.opp.iter().map(|(_, m)| m).find(|m| m.active && !m.fainted())?;
+    let me = ours(mine, team).ok()?;
+    let a = assumed(request.get("sets").and_then(|s| s.get(&to_id(&foe.species)))).ok()?;
+    let them = theirs(foe, &a, dex).ok()?.sets.into_iter().next()?.0;
+    let weather = br.weather.id.as_deref().and_then(Wx::of);
+    let (att, def, def_side) = if from == 0 { (&me, &them, 1) } else { (&them, &me, 0) };
+    let field = Field { weather, reflect: side(br, def_side, "REFLECT") > 0, light_screen: side(br, def_side, "LIGHT_SCREEN") > 0 };
+    // a Hidden Power of theirs whose type is not known cannot be put a number on
+    let out = calc::damage(att, def, name, &field, dex);
+    let (vals, _) = calc::per_hit(&out.kind, def.hp)?;
+    let plain = (*vals.iter().min()?, *vals.iter().max()?);
+    let crit = match &out.kind {
+        Kind::Damage(d) => d.crit_rolls.map(|c| (c[15] as u32, c[0] as u32)).unwrap_or(plain),
+        _ => plain,
+    };
+    Some((plain, crit))
+}
+
+/// One battle line, seen BEFORE the reader takes it: what it means for the Substitutes' ledger. `request`: the sets the
+/// caller assumes (as for `position`), without which a hit's damage is unknown.
+pub fn note_line(line: &str, br: &BoardReading, team: &[PokemonSet], request: Option<&Json>, subs: &mut Subs, pending: &mut [Pending; 2], dex: &Dex) {
+    let p: Vec<&str> = line.split('|').collect();
+    let (Some(kw), Some(who)) = (p.get(1), p.get(2)) else { return };
+    match *kw {
+        "move" => {
+            *pending = [Pending::default(); 2];
+            let (Some(from), Some(to)) = (side_of(br, who), p.get(4).and_then(|t| side_of(br, t))) else { return };
+            if from != to && subs[to].is_some() {
+                pending[to] = Pending { rolls: one_hit(br, team, request, from, p.get(3).unwrap_or(&""), dex), crit: false, live: true };
+            }
+        }
+        "-crit" => {
+            if let Some(i) = side_of(br, who) {
+                pending[i].crit = true;
+            }
+        }
+        "-start" if p.get(3).map(|x| x.trim_start_matches("move: ")) == Some("Substitute") => {
+            if let Some(i) = side_of(br, who) {
+                subs[i] = Some(SubLeft::default());
+            }
+        }
+        "-end" if p.get(3).map(|x| x.trim_start_matches("move: ")) == Some("Substitute") => {
+            if let Some(i) = side_of(br, who) {
+                subs[i] = None;
+                pending[i].crit = false;
+            }
+        }
+        "-activate" if p.get(3).map(|x| x.trim_start_matches("move: ")) == Some("Substitute") && p.get(4) == Some(&"[damage]") => {
+            // it took a hit and stands: by that hit's least and most
+            let Some(i) = side_of(br, who) else { return };
+            let Some(sub) = subs[i].as_mut() else { return };
+            sub.hits += 1;
+            match (pending[i].live, pending[i].rolls) {
+                (true, Some((plain, crit))) => {
+                    let (lo, hi) = if pending[i].crit { crit } else { plain };
+                    sub.taken = (sub.taken.0 + lo, sub.taken.1 + hi);
+                }
+                _ => sub.unknown = true,
+            }
+            pending[i].crit = false;
+        }
+        _ => {}
+    }
+}
+
+/// After the reader took a line: the reading is the authority on WHETHER a Substitute is up (a switch drops it, a
+/// Baton Pass carries it).
+pub fn settle_subs(br: &BoardReading, subs: &mut Subs) {
+    for (i, mons) in [&br.team, &br.opp].iter().enumerate() {
+        let up = mons.iter().any(|(_, m)| m.active && !m.fainted() && has(m, "SUBSTITUTE"));
+        match (up, subs[i]) {
+            (false, Some(_)) => subs[i] = None,
+            // one the ledger did not see being made (the lines began after it): anything from 1 HP to whole
+            (true, None) => subs[i] = Some(SubLeft { unknown: true, ..SubLeft::default() }),
+            _ => {}
+        }
+    }
 }

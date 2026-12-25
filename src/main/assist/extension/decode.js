@@ -15,6 +15,8 @@ export function decodeArrays(outputs) {
 }
 
 const HP = 237;   // the untyped Hidden Power's move number
+/** A Hidden Power type the network gives at least this much is one the damage numbers must cover. */
+export const HP_TYPE_FLOOR = 0.03;
 
 export class Decoder {
 	constructor(tables) {
@@ -112,12 +114,14 @@ export class Decoder {
 			const seen = s.seen.map((n) => ({ id: moveKey(this.moveId(n)), name: n === HP && hpRow.types[0].p >= 0.5
 				? `Hidden Power (${hpRow.types[0].type}?)` : this.move(n) }));
 			const hpType = hpRow.types[0].p >= 0.5 ? hpRow.types[0].type : null;
+			// every type the network gives its Hidden Power a real chance of (the type is never shown in gen 3)
+			const hpTypes = hpRow.types.filter((t) => t.p >= HP_TYPE_FLOOR).map((t) => ({ type: t.type, p: t.p }));
 			const open = 4 - seen.length;
 			const guesses = open > 0 ? belief.filter((m) => !seenKeys.has(m.num) && m.p >= 0.1).slice(0, 6)
 				.map((m) => ({ id: m.id, name: label(m), p: m.p })) : [];
 			const [atk, def, spa, spd, spe] = out.spread.subarray(s.slot * 5, s.slot * 5 + 5);
 			return {
-				slot: s.slot, id: s.id, species: s.species, active: s.active, fainted: s.hp <= 0, seen, open, guesses, hpType,
+				slot: s.slot, id: s.id, species: s.species, active: s.active, fainted: s.hp <= 0, seen, open, guesses, hpType, hpTypes,
 				item: s.item ? { seen: true, name: this.item(s.item.num), used: s.item.used }
 					: { seen: false, guesses: this.top(out.item_p, s.slot, 3).map((r) => ({ id: (this.t.items[r.num] || [])[0], name: this.item(r.num), p: r.p })) },
 				nature: this.top(out.nature_p, s.slot, 2).map((r) => ({ name: this.t.natures[r.num] || `#${r.num}`, p: r.p })),

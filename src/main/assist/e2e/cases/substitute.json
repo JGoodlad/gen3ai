@@ -1,0 +1,5 @@
+{"note": "Their Magneton has an untouched Substitute up: 1.2.0 said our Earthquake was a KO. A move hits the Substitute: it can break it, it cannot KO through it; a status move is stopped; what is left of a damaged one is a range.",
+ "seed": [11, 22, 33, 44],
+ "ours": "Swampert||leftovers|torrent|earthquake,icebeam,toxic,protect|Relaxed|252,,216,,40,|||||]Skarmory||leftovers|keeneye|spikes,drillpeck,roar,toxic|Impish|252,,252,,4,|||||",
+ "theirs": "Magneton||leftovers|magnetpull|substitute,thunderbolt,hiddenpowerice,toxic|Timid|4,,,252,,252||,2,,30,,|||]Snorlax||leftovers|immunity|bodyslam,curse,rest,earthquake|Careful|252,,,,252,4|||||",
+ "turns": [["move 4", "move 1"], ["move 2", "move 4"], ["move 3", "move 4"], ["move 2", "move 4"], ["move 1", "move 2"]]}
