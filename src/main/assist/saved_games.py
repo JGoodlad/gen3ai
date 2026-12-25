@@ -2,7 +2,7 @@
 
 One file per game, ``<game id>.jsonl`` in :func:`games_dir`: JSON Lines, append-only. A line is a PIECE HEADER (it has
 ``"piece"``) followed by that piece's events, exactly ``bytes`` bytes whose sha256 the header states; each header names
-the piece before it by hash. ``README.md`` ("Saved games") is the format's description; :func:`read_game` is the way in.
+the piece before it by hash. This folder's ``README.md`` describes the format, under its heading on saved games; :func:`read_game` is the way in.
 
 The browser replaces the opponent's name and nicknames before it stores anything. This module checks again before it
 writes (:func:`why_not`): a piece holding a chat line, a keyword outside :data:`KEEP`, a room id, or the other seat
@@ -11,6 +11,7 @@ under any name but :data:`OPPONENT` or a species is refused whole, and nothing o
 The rules (which lines are kept, which are dropped and as what) live here once; ``tables.json`` carries them to the
 add-on (``extension/save.js``).
 """
+import gzip
 import hashlib
 import hmac
 import json
@@ -66,8 +67,10 @@ IDENT = re.compile(r"^(\[of\] )?(p[12])([a-c]?): (.*)$")
 ROOM_ID = re.compile(r"battle-[a-z0-9]+-[0-9]+")
 GAME_ID = re.compile(r"^[0-9a-f]{20}$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
-EVENTS = frozenset({"head", "in", "out", "advice", "screen", "decision", "end", "gap"})
-HEAD_KEYS = frozenset({"seq", "k", "t", "where", "side", "name", "rated", "format", "team", "versions", "backend",
+#: ``shown``: what the panel was drawn from. ``mark`` and ``note`` are RESERVED (the owner's own tap on an override, and a
+#: typed reason for one): they may follow ``end``, so a game's file can grow after the battle is over.
+EVENTS = frozenset({"head", "in", "out", "advice", "shown", "screen", "decision", "end", "gap", "mark", "note"})
+HEAD_KEYS = frozenset({"seq", "k", "t", "v", "model", "where", "side", "name", "rated", "format", "team", "versions", "backend",
                        "joined_at_turn", "settings", "rejoin"})
 
 
@@ -103,7 +106,7 @@ def room_key(token: str, server: str, room: str) -> str:
 def find(root: Path, token: str, room: str, server: str = "public") -> List[Path]:
     """The saved games of the room id a player typed (``battle-gen3ou-12345``), by name."""
     key = room_key(token, server, room.strip().lstrip(">"))
-    return sorted(root.glob(f"{key}*.jsonl"))
+    return sorted([*root.glob(f"{key}*.jsonl"), *root.glob(f"{key}*.jsonl.gz")])
 
 
 class SaveError(Exception):
@@ -217,9 +220,14 @@ def _scan(data: bytes) -> Tuple[List[Dict[str, Any]], int, Optional[str]]:
     return heads, pos, None
 
 
+def read_bytes(path: Path) -> bytes:
+    """A game's file as its JSON Lines: a finished game is kept gzipped (``.jsonl.gz``), one still going is not."""
+    return gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
+
+
 def read_game(path: Path) -> Dict[str, Any]:
     """One saved game, every hash and the chain verified: ``{"game", "pieces": [header], "events": [event]}``."""
-    data = path.read_bytes()
+    data = read_bytes(path)
     heads, end, bad = _scan(data)
     if bad is not None:
         raise ValueError(f"{path.name}: {bad} after piece {len(heads) - 1} (byte {end})")
@@ -231,7 +239,7 @@ def read_game(path: Path) -> Dict[str, Any]:
         pos = nl + 1 + h["bytes"]
     if [e["seq"] for e in events] != list(range(len(events))):
         raise ValueError(f"{path.name}: the events are not numbered 0 .. {len(events) - 1}")
-    return {"game": heads[0]["game"] if heads else path.stem, "pieces": heads, "events": events}
+    return {"game": heads[0]["game"] if heads else path.name.split(".")[0], "pieces": heads, "events": events}
 
 
 class Saver:
@@ -244,7 +252,7 @@ class Saver:
         self._species: Optional[FrozenSet[str]] = None
 
     def used(self) -> int:
-        return sum(p.stat().st_size for p in self.root.glob("*.jsonl")) if self.root.is_dir() else 0
+        return sum(p.stat().st_size for p in self.root.glob("*.jsonl*")) if self.root.is_dir() else 0
 
     def save(self, req: Dict[str, Any]) -> Dict[str, Any]:
         game, k, sha, prev, body = req.get("game"), req.get("piece"), req.get("sha256"), req.get("prev"), req.get("body")
@@ -262,8 +270,8 @@ class Saver:
             return self._save(game, k, sha, prev, raw, req.get("turn"))
 
     def _save(self, game: str, k: int, sha: str, prev: Optional[str], raw: bytes, turn: Any) -> Dict[str, Any]:
-        path = self.root / f"{game}.jsonl"
-        data = path.read_bytes() if path.exists() else b""
+        path, packed = self.root / f"{game}.jsonl", self.root / f"{game}.jsonl.gz"
+        data = read_bytes(packed) if packed.exists() else path.read_bytes() if path.exists() else b""
         heads, end, bad = _scan(data)
         if bad == "damaged":
             raise SaveError(500, "damaged", f"the saved file of game {game} is damaged after piece {len(heads) - 1}; nothing was changed")
@@ -297,18 +305,161 @@ class Saver:
         why = why_not(events, head["side"], head["name"], self._species)
         if why is not None:
             raise SaveError(422, "names", f"{why}; nothing was written")
-        if self.used() - (len(data) - end) + len(raw) > self.cap:
+        if self.used() + len(raw) > self.cap:
             raise SaveError(507, "full", f"the saved games fill their {self.cap / (1 << 30):g} GB; nothing was written")
         line = json.dumps({"piece": k, "format": FORMAT, "v": VERSION, "game": game, "turn": turn if isinstance(turn, int) else None,
                            "first_seq": first, "events": len(events), "bytes": len(raw), "sha256": sha, "prev": prev,
                            "received": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, separators=(",", ":")).encode() + b"\n"
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
-        try:
-            os.ftruncate(fd, end)                   # a crash in the middle of an append left a short tail: it goes
-            os.lseek(fd, end, os.SEEK_SET)
-            os.write(fd, line + raw)
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+        over = any(e.get("k") == "end" for e in events)
+        if over or packed.exists():
+            # the battle is over: the game is kept gzipped from here on, written whole and swapped in (what follows an end,
+            # a mark or a note of the owner's, is rare and small)
+            tmp = self.root / f".{game}.tmp"
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            try:
+                os.write(fd, gzip.compress(data[:end] + line + raw, mtime=0))
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            os.replace(tmp, packed)
+            path.unlink(missing_ok=True)
+        else:
+            fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+            try:
+                os.ftruncate(fd, end)               # a crash in the middle of an append left a short tail: it goes
+                os.lseek(fd, end, os.SEEK_SET)
+                os.write(fd, line + raw)
+                os.fsync(fd)
+            finally:
+                os.close(fd)
         return {"game": game, "piece": k, "sha256": sha, "next": k + 1}
+
+
+# -- a saved turn in words --------------------------------------------------------------------------------------------
+def _who(ident: str) -> str:
+    m = IDENT.match(ident)
+    return f"{m.group(2)} {m.group(4)}" if m else ident
+
+
+def _bare(tag: str) -> str:
+    return tag.replace("[", "").replace("]", "")
+
+
+def line_in_words(line: str) -> str:
+    """One protocol line as a reader would say it; a line with no wording here is given as it is."""
+    f = line.split("|")[1:]
+    kw, a = (f[0], f[1:]) if f else ("", [])
+    w = _who
+    try:
+        if kw == "move":
+            return f"{w(a[0])} used {a[1]}" + (f" ({', '.join(_bare(x) for x in a[3:])})" if a[3:] else "")
+        if kw in ("switch", "drag"):
+            return f"{w(a[0])} ({a[1].split(',')[0]}) {'came in' if kw == 'switch' else 'was dragged in'} at {a[2]}"
+        if kw in ("-damage", "-heal"):
+            return f"  {w(a[0])} {'went down' if kw == '-damage' else 'went up'} to {a[1]}" + (f" ({_bare(a[2])})" if a[2:] else "")
+        if kw == "faint":
+            return f"{w(a[0])} fainted"
+        if kw == "cant":
+            return f"{w(a[0])} could not move ({a[1]})"
+        if kw in ("-status", "-curestatus"):
+            return f"  {w(a[0])} {'is now' if kw == '-status' else 'is no longer'} {a[1]}"
+        if kw in ("-boost", "-unboost"):
+            return f"  {w(a[0])}: {a[1]} {'+' if kw == '-boost' else '-'}{a[2]}"
+        if kw in ("-crit", "-supereffective", "-resisted", "-immune", "-miss", "-fail"):
+            return f"  ({ {'-crit': 'a critical hit', '-supereffective': 'super effective', '-resisted': 'not very effective', '-immune': 'no effect', '-miss': 'it missed', '-fail': 'it failed'}[kw]})"
+        if kw in ("-start", "-end", "-activate", "-sidestart", "-sideend", "-weather", "-item", "-enditem", "-ability"):
+            return f"  {kw[1:]}: {', '.join(w(x) for x in a)}"
+        if kw == "turn":
+            return f"-- turn {a[0]} begins"
+        if kw in ("win", "tie"):
+            return f"== {a[0]} won" if kw == "win" else "== a tie"
+        if kw in ("", "t:", "upkeep", "request"):
+            return ""
+    except IndexError:
+        pass
+    return line
+
+
+def turns(game: Dict[str, Any]) -> List[int]:
+    """The turns a saved game holds anything of (0: before the first)."""
+    return sorted({t for t, _ in _by_turn(game)})
+
+
+def _by_turn(game: Dict[str, Any]) -> List[Tuple[int, Dict[str, Any]]]:
+    out, turn = [], 0
+    for e in game["events"]:
+        out.append((e["turn"] if e["k"] == "decision" else turn, e))        # (a decision is summed up once its turn has gone on)
+        if e["k"] == "in" and not e.get("rejoin"):
+            for ln in e["lines"]:
+                if ln.startswith("|turn|"):
+                    turn = int(ln.split("|")[2])
+    return out
+
+
+def describe_turn(game: Dict[str, Any], turn: int) -> str:
+    """One turn of a saved game (:func:`read_game`) in words: what was asked of us, what the add-on answered and showed,
+    what the owner sent and what became of it, and what then happened. For a person, and for tools that build on it."""
+    us = next((e["side"] for e in game["events"] if e["k"] == "head"), "p1")
+    out = [f"Turn {turn}"]
+    for t, e in _by_turn(game):
+        if t != turn:
+            continue
+        k = e["k"]
+        if k == "in":
+            for ln in e["lines"]:
+                if ln.startswith("|request|"):
+                    q = json.loads(ln[9:] or "null") or {}
+                    if q.get("wait"):
+                        out.append(f"  request {q.get('rqid')}: wait for the other side")
+                        continue
+                    mons = q.get("side", {}).get("pokemon", [])
+                    act = next((m for m in mons if m.get("active")), None)
+                    moves = [m["move"] + (" (disabled)" if m.get("disabled") else "") for m in (q.get("active") or [{}])[0].get("moves", [])]
+                    out.append(f"  request {q.get('rqid')}{' (a forced switch)' if q.get('forceSwitch') else ''}: "
+                               + (f"{act['details'].split(',')[0]} at {act['condition']}" if act else "nobody out")
+                               + (f"; moves: {', '.join(moves)}" if moves else "")
+                               + f"; bench: {', '.join(m['details'].split(',')[0] + ' ' + m['condition'] for m in mons if not m.get('active'))}")
+                else:
+                    said = line_in_words(ln)
+                    if said:
+                        out.append("    " + said.replace(f"{us} ", "our ").replace(f"{'p2' if us == 'p1' else 'p1'} ", "their "))
+            for d in e.get("dropped", []):
+                out.append(f"    (a {d['kind']} line, not saved)")
+        elif k == "advice":
+            if e["status"] != "ok":
+                out.append(f"  the add-on had no advice ({e['status']}): {e.get('why')}")
+            else:
+                top = sorted(e["probs"].items(), key=lambda kv: -kv[1])[:3]
+                out.append(f"  the add-on's pick: {', '.join(f'{tok} {p:.0%}' for tok, p in top)}; win estimate {e['win']:.0%}; "
+                           f"model {e['model']['name']} (sha256 {e['model']['sha256'][:12]})")
+        elif k == "shown":
+            v = e["view"]
+            n = sum(1 for m in ((v.get("calc") or {}).get("moves") or []) if isinstance(m, dict))
+            out.append(f"  the panel was drawn ({'guess first: the pick hidden' if v.get('hidden') else 'the pick shown'}"
+                       + (f", {n} of our moves with numbers" if n else "") + ")")
+        elif k == "screen":
+            out.append(f"  our pick {'can' if e['pick_visible'] else 'cannot'} be seen (panel {e['panel']}, guess first {e['guess_first']})")
+        elif k == "out":
+            out.append(f"  you sent: {e['text']}")
+        elif k == "decision":
+            for c in e["choices"]:
+                out.append(f"  choice {c['text']}: {c['outcome']}" + (f" = {c['token']}" if c["token"] else ""))
+            if e.get("seen"):
+                ms = e.get("pick_visible_ms_before_choice")
+                out.append(f"  you chose {e['final'] or e['final_text']}"
+                           + ("" if e["agreed"] is None else ", the add-on's pick" if e["agreed"] else f", not the add-on's pick ({e['pick']})")
+                           + ("" if ms is None else f"; the pick had been on screen {ms / 1000:.1f} s"))
+            elif e.get("inferred"):
+                out.append(f"  your choice was not seen; the battle shows {e['inferred']} (read from its lines, not a click)")
+            else:
+                out.append("  your choice was not seen")
+        elif k == "gap":
+            out.append(f"  (a gap in the record: {e['why']})")
+        elif k == "end":
+            out.append(f"  the game ended: {e['result']}, {e['turns']} turns, {e['decisions']} decisions")
+        elif k == "head":
+            m = e.get("model") or {}
+            out.append(f"  saved by add-on {e['versions'].get('addon')} ({e['backend']}, {e['where']}); model {m.get('name')} sha256 {str(m.get('sha256'))[:12]}; "
+                       f"reader {e['versions'].get('reader_build')}; we are {e['side']} ({e['name']})")
+    return "\n".join(out)

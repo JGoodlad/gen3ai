@@ -64,9 +64,9 @@ export async function challenge(p, { opponent, team }) {
 }
 
 /** A scripted opponent of our own (`bot.py`), stopped with this process. */
-export async function startBot({ port, name, games = 1, seed = 1, team = null, script = null, python = process.env.PY || 'python3' }) {
+export async function startBot({ port, name, games = 1, seed = 1, team = null, script = null, challenge: who = null, python = process.env.PY || 'python3' }) {
 	const c = spawn(python, ['-m', 'main.assist.e2e.bot', '--port', port, '--name', name, '--games', games, '--seed', seed, ...(team ? ['--team', team] : []),
-		...(script ? ['--script', script] : [])].map(String), { stdio: ['ignore', 'pipe', 'inherit'] });
+		...(script ? ['--script', script] : []), ...(who ? ['--challenge', who] : [])].map(String), { stdio: ['ignore', 'pipe', 'inherit'] });
 	const out = [];
 	c.stdout.on('data', (d) => out.push(...String(d).split('\n').filter(Boolean)));
 	process.on('exit', () => c.kill());

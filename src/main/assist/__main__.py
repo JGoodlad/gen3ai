@@ -78,6 +78,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("room", nargs="?", default=None, help="with `game`: the room id of the battle")
     ap.add_argument("--server", default="public", metavar="HOST:PORT", help="with `game`: the Showdown server the battle was "
                     "on when it was one of ours (default: the public one)")
+    ap.add_argument("--turn", type=int, default=None, help="with `game`: print that turn in words (-1: every turn)")
     ap.add_argument("--save-cap-gb", type=float, default=None, help="how much the saved games may fill (default 5)")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--lan", action="store_true", help="listen on this box's network address too (default: 127.0.0.1 "
@@ -103,6 +104,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         found = find(games_dir(), load_token(), a.room, a.server)
         for p in found:
             print(p)
+            if a.turn is not None:
+                from main.assist.saved_games import describe_turn, read_game, turns
+                game = read_game(p)
+                for t in (turns(game) if a.turn < 0 else [a.turn]):
+                    print(describe_turn(game, t))
         if not found:
             print(f"no saved game of that room in {games_dir()}", file=sys.stderr)
         return 0 if found else 1

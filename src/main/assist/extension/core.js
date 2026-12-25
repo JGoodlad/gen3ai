@@ -22,6 +22,7 @@ const SAVE_EVERY_MS = 60 * 1000;
 const ready = holdPorts(chrome.runtime.onConnect);      // first of all: everything below takes a moment
 
 const tables = await (await fetch('tables.json')).json();
+const ADDON = (await (await fetch('manifest.json')).json()).version;     // (this page has no chrome.runtime.getManifest)
 const decoder = new Decoder(tables);
 const skip = new Set(tables.room_skip);
 const pages = new Set();
@@ -79,11 +80,14 @@ setSaving();
 /** Whose battle this is and where, asked by the saver when it writes. Never the room's id beyond the saver's keyed hash. */
 const factsOf = (b) => () => {
 	const s = b.session;
-	return { side: s?.side || null, name: s?.name || null, playing: s?.playing ?? null, ended: !!s?.ended, watch: !!b.page.mode?.watch || !!b.page.auto,
+	// (`settled`: the session has got as far as its first request, where it learns which team is ours, or has given up)
+	return { side: s?.side || null, name: s?.name || null, playing: s?.playing ?? null, ended: !!s?.ended, settled: !!(s?.team || s?.dead || s?.ended), watch: !!b.page.mode?.watch || !!b.page.auto,
 		server: isOurs(b) ? `${b.host}:${b.port}` : 'public', where: b.page.mode ? 'demo' : isOurs(b) ? 'local' : 'public', room: b.room, rated: s?.rated ?? null, format: FORMAT,
 		team: s?.team || null, backend: b.backend || kind(),
-		versions: { addon: chrome.runtime.getManifest().version, reader_build: own?.reader_build || null, sets: own?.sets || null, commit: own?.commit || null,
-			box_reader_build: box.hello?.reader_build || null },
+		model: b.answer?.model ? { id: b.answer.model.id, name: b.answer.model.name, sha256: b.answer.model.sha256 } : lastModel,
+		// (the calculation is part of this add-on's WebAssembly reader, so it is that build; `sets`: the Smogon sets it assumes from)
+		versions: { addon: ADDON, format: 1, reader_build: own?.reader_build || null, calc_build: own?.reader_build || null, sets: own?.sets || null,
+			commit: own?.commit || null, box_reader_build: box.hello?.reader_build || null },
 		settings: { simple: b.page.mode?.simple ?? cfg.simple, guess_first: guessFirst(b) } };
 };
 
@@ -122,8 +126,10 @@ async function chosenModel() {
 	if (!cat) return null;
 	const id = cfg.model === 'best' ? cat.best : cfg.model;
 	const m = cat.models.find((x) => x.id === id);
+	lastModel = m ? { id: m.id, name: m.name, sha256: m.sha256 } : null;
 	return m ? { ...m, best: m.id === cat.best } : null;
 }
+let lastModel = null;        // the model in use when last asked, for a saved game's head
 
 const kind = () => (cfg.backend === 'browser' && own ? 'browser' : 'box');
 
@@ -250,7 +256,6 @@ async function sessionOf(b, account) {
 		b.guess = saved.guess || null;
 		b.pred = saved.pred || null;
 		b.mine = saved.mine || null;
-		b.chose = saved.chose || null;
 		b.last = saved.last || null;
 	}
 	return b.session;
@@ -319,7 +324,7 @@ async function settle(b) {
 			stopAutoplay(b.page, b.note);
 		} else await ask(b, d);
 	}
-	if (s.team) await store.put('battles', b.key, { at: b.at, page: b.page.id, seq: b.seq, session: s.save(), guess: b.guess, pred: b.pred, mine: b.mine, chose: b.chose, last: b.last });
+	if (s.team) await store.put('battles', b.key, { at: b.at, page: b.page.id, seq: b.seq, session: s.save(), guess: b.guess, pred: b.pred, mine: b.mine, last: b.last });
 	await autoplay(b);
 }
 
@@ -367,11 +372,11 @@ async function ask(b, d) {
 async function score(b, d) {
 	const p = b.pred;
 	// the turn before, for the panel: our side (our pick, the player's choice) whenever a pick was shown, and theirs below
-	const ours = ourSide(b.mine, b.chose);
+	// (what we did comes from the session at the moment the decision closed: the choice the page sent, or what the battle shows)
+	const ours = ourSide(b.mine, b.session.lastChoice());
 	b.last = ours ? { turn: b.mine.turn, theirs: null, ours } : null;
 	b.pred = null;
 	b.mine = null;
-	b.chose = null;
 	if (!p) return;
 	const actual = actualKey(p.options, d.label);
 	const text = d.label?.kind === 0 ? `used ${decoder.moveName(toID(d.label.move_id))}`
@@ -458,8 +463,15 @@ function tellStatus(page) {
 }
 
 function push(b, reading = false) {
+	const v = view(b, reading);
+	if (v.status === 'ready' && b.session?.decision) {
+		// what the panel is drawn from, without who is playing: the saved game keeps what the owner was shown
+		// (`id` names the decision by its room: the request id says which decision it is)
+		const { room, id: _i, account, opponent, tally: _t, box: _b, halt: _h, rules: _r, saving: _s, autoplay: _a, public: _p, ours: _o, ...drawn } = v;
+		saver.shown(b.key, factsOf(b), { at: Date.now(), rqid: b.session.decision.frame.rqid, view: drawn });
+	}
 	try {
-		b.page.port.postMessage({ t: 'view', view: view(b, reading) });
+		b.page.port.postMessage({ t: 'view', view: v });
 	} catch { /* the tab has closed */ }
 }
 
@@ -491,16 +503,15 @@ function onEvent(page, ev, seq) {
 		}
 		return;
 	}
+	// (a choice counts from whichever tab or socket of this browser sent it: it is the player's, and the server takes it)
 	const b = battles.get(keyOf(conn.host, room));
-	if (b && b.page === page && b.c === ev.c) {
+	if (b) {
 		queue(b, async () => {
 			const s = b.session;
 			const before = s?.choice;
 			s?.onSent(body, ev.auto);
 			saver.out(b.key, factsOf(b), { page: page.id, pseq: seq, at: ev.at ?? Date.now(), c: ev.c, text: body, auto: !!ev.auto,
 				token: s?.choice && s.choice !== before ? s.choice.token : null });
-			// the choice the page sent for the open decision (an /undo takes it back): set beside our pick on the next turn
-			b.chose = s?.choice && s.decision ? { id: s.decision.id, token: s.choice.token, text: s.choice.text } : null;
 		});
 	}
 }

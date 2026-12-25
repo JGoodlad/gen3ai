@@ -9,6 +9,8 @@
 //     a chain of its own.
 // The rules (which lines are kept) are `tables.json`'s `save`, written by `saved_games.rules()`.
 
+import { choiceToken, inferChoice, inferredToken } from './session.js';
+
 const IDENT = /^(\[of\] )?(p[12])([a-c]?): (.*)$/;
 const enc = new TextEncoder();
 const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -132,8 +134,9 @@ export class Redactor {
  *  only watched, or whose reader was refused. Only a battle that has ended, or whose tab is gone, does not count. */
 export const liveCount = (battles, pages) => [...battles].filter((b) => pages.has(b.page) && !b.session?.ended).length;
 
+const ROOM_ID = /battle-[a-z0-9]+-[0-9]+/;
 const pad = (k) => String(k).padStart(6, '0');
-const UNDO = /^\/(choose\s+)?undo\b/;
+const UNDO = /^\/(choose\s+)?undo\b/;                 // the older client: `/undo`; the newer one: `/undo |<request id>`
 const IDLE_MS = 10 * 60 * 1000;
 const KEEP_OPEN_MS = 7 * 24 * 3600 * 1000;
 const KEEP_DONE_MS = 30 * 24 * 3600 * 1000;
@@ -201,6 +204,9 @@ export class Saver {
 	/** The add-on's answer for a request, or that it has none: {at, rqid, status, why, model, frame, out, probs, win, pick, ms}. */
 	advice(key, info, m) { this.add(key, info, { k: 'advice', ...m }); }
 
+	/** What the panel is drawn from for the open decision: {at, rqid, view}. Said at every draw; saved when it changed. */
+	shown(key, info, m) { this.add(key, info, { k: 'shown', ...m }); }
+
 	/** Whether our pick can be seen right now: {at, rqid, pick_visible, panel, guess_first}. */
 	screen(key, info, m) { this.add(key, info, { k: 'screen', ...m }); }
 
@@ -240,6 +246,7 @@ export class Saver {
 			return;
 		}
 		if (!f.side || f.playing !== true || !f.name) return;
+		if (!g.st && f.settled === false) return;       // the head waits for the first request: by then the team we sent is known
 		if (!g.st) {
 			let t0 = null;
 			for (const it of g.held) {
@@ -256,7 +263,7 @@ export class Saver {
 				g.held = [];
 				return;
 			}
-			g.st = (await this.store.get(`open:${id}`)) || { id, seq: 0, k: 0, prev: null, events: [], bytes: 0, turn: 0, pieceTurn: 0, pages: {}, dec: null,
+			g.st = (await this.store.get(`open:${id}`)) || { id, side: f.side, seq: 0, k: 0, prev: null, events: [], bytes: 0, turn: 0, pieceTurn: 0, pages: {}, dec: null,
 				decisions: 0, ended: false, gap: null, advised: null, screen: null };
 			g.red = new Redactor(this.rules, f.side, f.name);
 		}
@@ -275,6 +282,8 @@ export class Saver {
 	async emit(g, ev) {
 		const st = g.st;
 		let line = `${JSON.stringify({ seq: st.seq, ...ev })}\n`;
+		// the last guard: nothing shaped like a room's id is stored, whatever handed it over (the box would refuse the piece)
+		if (ROOM_ID.test(line)) line = `${JSON.stringify({ seq: st.seq, k: 'gap', t: ev.t, why: `an event that held a room id (${ev.k})`, from_t: ev.t, to_t: ev.t })}\n`;
 		let n = size(line);
 		if (n > this.rules.max_piece) {
 			line = `${JSON.stringify({ seq: st.seq, k: 'gap', t: ev.t, why: `an event too large to save (${ev.k})`, from_t: ev.t, to_t: ev.t })}\n`;
@@ -289,7 +298,7 @@ export class Saver {
 
 	head(g, f, t, rejoin, first) {
 		const turns = first.filter((ln) => ln.startsWith('|turn|')).map((ln) => Number(ln.split('|')[2]));
-		const ev = { k: 'head', t, where: f.where, side: f.side, name: f.name, rated: f.rated ?? null, format: f.format, team: f.team ? { packed: f.team, from: 'utm' } : null,
+		const ev = { k: 'head', t, v: 1, where: f.where, side: f.side, name: f.name, model: f.model ?? null, rated: f.rated ?? null, format: f.format, team: f.team ? { packed: f.team, from: 'utm' } : null,
 			versions: f.versions, backend: f.backend, joined_at_turn: rejoin ? g.st.turn : Math.max(0, ...turns), settings: f.settings };
 		if (rejoin) ev.rejoin = true;
 		return this.emit(g, ev);
@@ -329,6 +338,14 @@ export class Saver {
 		else if (it.k === 'out') await this.sent_(g, it);
 		else if (it.k === 'advice') await this.advised(g, it);
 		else if (it.k === 'screen') await this.seen(g, it);
+		else if (it.k === 'shown') {
+			// the data the panel was drawn from (picks, damage lines with the sets they assume, warnings): what the owner saw,
+			// which a later calculation could not work out again. Only when it differs from the last one saved.
+			const drawn = JSON.stringify([it.rqid, it.view]);
+			if (drawn === g.drawn) return false;
+			g.drawn = drawn;
+			await this.emit(g, { k: 'shown', t: it.at, rqid: it.rqid ?? null, view: it.view });
+		}
 		mark();
 		return true;
 	}
@@ -346,6 +363,8 @@ export class Saver {
 		let cut = rejoin;
 		for (const ln of r.lines) {
 			const p = ln.split('|');
+			// (what the battle shows after a decision opened: a choice the page never sent is read from here)
+			if (st.dec && !rejoin && p[1] !== 'request' && st.dec.acted.length < 400) st.dec.acted.push(ln);
 			if (p[1] === 'turn') {
 				if (!rejoin) await this.decided(g, it.at);       // the turn went on: whatever was chosen stood
 				st.turn = Math.max(st.turn, Number(p[2]) || 0);
@@ -362,7 +381,9 @@ export class Saver {
 				if (q.wait) await this.decided(g, it.at);
 				else if (!st.dec || st.dec.rqid !== q.rqid) {
 					await this.decided(g, it.at);
-					st.dec = { rqid: q.rqid, request_seq: seq, turn: st.turn, advice_seq: null, pick: null, choices: [], on: false, since: 0, ms: 0, guess_first: null };
+					st.dec = { rqid: q.rqid, request_seq: seq, turn: st.turn, advice_seq: null, pick: null, choices: [], on: false, since: 0, ms: 0, guess_first: null,
+						tokens: null, acted: [],
+						req: { side: { pokemon: (q.side?.pokemon || []).map((x) => ({ ident: x.ident })) }, active: q.active ? [{ moves: (q.active[0]?.moves || []).map((x) => ({ id: x.id })) }] : undefined } };
 				}
 			} else if ((p[1] === 'win' || p[1] === 'tie') && !st.ended) {
 				await this.decided(g, it.at);
@@ -404,21 +425,23 @@ export class Saver {
 			Object.assign(ev, { frame: it.frame, out: Object.fromEntries(Object.entries(it.out).map(([k, v]) => [k, packArray(v)])), probs: it.probs, win: it.win, pick: it.pick, ms: it.ms });
 		}
 		const seq = await this.emit(g, ev);
-		if (st.dec && st.dec.rqid === it.rqid && it.status === 'ok') Object.assign(st.dec, { advice_seq: seq, pick: it.pick });
+		if (st.dec && st.dec.rqid === it.rqid && it.status === 'ok') Object.assign(st.dec, { advice_seq: seq, pick: it.pick, tokens: it.frame?.tokens || null });
 	}
 
 	async seen(g, it) {
 		const st = g.st;
-		const now = JSON.stringify([it.rqid, it.pick_visible, it.panel, it.guess_first]);
+		const now = JSON.stringify([it.rqid, it.pick_visible, it.panel, it.guess_first, it.outline ?? null]);
 		if (st.screen === now) return;
 		st.screen = now;
-		await this.emit(g, { k: 'screen', t: it.at, rqid: it.rqid ?? null, pick_visible: !!it.pick_visible, panel: it.panel, guess_first: it.guess_first });
+		// (`outline`: whether the pick was outlined on the client's own buttons; null until the add-on can do that)
+		await this.emit(g, { k: 'screen', t: it.at, rqid: it.rqid ?? null, pick_visible: !!it.pick_visible, panel: it.panel, guess_first: it.guess_first, outline: it.outline ?? null });
 		const d = st.dec;
 		if (!d || d.rqid !== it.rqid) return;
 		if (d.on && !it.pick_visible) d.ms += Math.max(0, it.at - d.since);
 		else if (!d.on && it.pick_visible) d.since = it.at;
 		d.on = !!it.pick_visible;
 		d.guess_first = it.guess_first;
+		d.outline = it.outline ?? null;
 	}
 
 	/** The open decision is over: the summary of it (derived from the events before it). */
@@ -430,10 +453,20 @@ export class Saver {
 		st.decisions++;
 		const stood = d.choices.findLast((x) => !x.outcome);
 		if (stood) stood.outcome = 'stood';
+		// the reader's own tokens (the strings of `advice.frame.tokens`): a choice sent before its frame was here is named now
+		if (d.tokens) {
+			for (const c of d.choices) {
+				if (c.token === null) c.token = choiceToken(c.text.replace(/^\/(choose\s+)?/, '').split('|')[0].trim(), d.tokens, d.req);
+			}
+		}
+		// No choice of the page's stood (the timer chose, or the page was not listening): what the battle then showed our
+		// side do, as `inferred`. It is never `final`, and never counts as agreement.
+		const inferred = stood || !d.tokens ? null : inferredToken(inferChoice(d.acted, st.side), Object.values(d.tokens));
 		await this.emit(g, { k: 'decision', t, rqid: d.rqid, turn: d.turn, request_seq: d.request_seq, advice_seq: d.advice_seq,
 			choices: d.choices.map(({ seq, text, token, outcome }) => ({ seq, text, token, outcome })),
-			final: stood ? stood.token : null, final_text: stood ? stood.text : null, pick: d.pick, agreed: stood?.token && d.pick ? stood.token === d.pick : null,
-			pick_visible_at_choice: stood ? stood.pick_visible : null, pick_visible_ms_before_choice: stood ? stood.pick_visible_ms : null, guess_first: d.guess_first });
+			seen: !!stood, final: stood ? stood.token : null, final_text: stood ? stood.text : null, inferred, pick: d.pick,
+			agreed: stood?.token && d.pick ? stood.token === d.pick : null, agreed_inferred: inferred && d.pick ? inferred === d.pick : null,
+			pick_visible_at_choice: stood ? stood.pick_visible : null, pick_visible_ms_before_choice: stood ? stood.pick_visible_ms : null, guess_first: d.guess_first, outline: d.outline ?? null });
 	}
 
 	/** Close the open piece: hashed, stored, and offered to the box. */

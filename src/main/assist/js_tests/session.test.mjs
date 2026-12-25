@@ -34,7 +34,8 @@ class FakeReader {
 		if (!q || q.wait) return null;
 		assert.equal(op.w.at(-1), r, 'a request must end its write');
 		const moves = q.active ? q.active[0].moves.map((m, i) => [6 + i, `move ${m.id}`]) : [];
-		return JSON.stringify({ frame: { dtype: '<f4', shape: [1], b64: 'AAAAAA==' }, mask: Array(11).fill(1), tokens: Object.fromEntries(moves), turn: 1, rqid: q.rqid, n: this.n++ });
+		const switches = q.side.pokemon.map((p, i) => [i, `switch ${p.ident.replace(/^p[12]: /, '')}`]).filter(([i]) => !q.side.pokemon[i].active && !q.side.pokemon[i].condition.endsWith(' fnt'));
+		return JSON.stringify({ frame: { dtype: '<f4', shape: [1], b64: 'AAAAAA==' }, mask: Array(11).fill(1), tokens: Object.fromEntries([...switches, ...moves]), turn: 1, rqid: q.rqid, n: this.n++ });
 	}
 	async feed(w) {
 		if (this.world.down) throw new Unreachable('down');
@@ -100,6 +101,107 @@ test('a choice for an older request is not this one\'s', async () => {
 	s.onSent(`/choose move 1|${s.rqid}`);
 	s.onSent('/undo');
 	assert.equal(s.choice, null);
+});
+
+test('every way a client words a choice names the same thing, the newer client\'s way of taking one back included', async () => {
+	const { s } = make();
+	await playTo(s, 1);
+	const moves = s.request.active[0].moves;
+	const bench = s.request.side.pokemon.findIndex((p) => !p.active);
+	const name = s.request.side.pokemon[bench].ident.replace(/^p[12]: /, '');
+	const R = s.rqid;
+	for (const [sent, token] of [
+		[`/choose move 2|${R}`, `move ${moves[1].id}`], ['/choose move 2', `move ${moves[1].id}`], ['/move 2', `move ${moves[1].id}`], [`/move 2|${R}`, `move ${moves[1].id}`],
+		[`/choose move ${moves[1].id}|${R}`, `move ${moves[1].id}`], [`/move ${moves[1].move}`, `move ${moves[1].id}`], [`/choose move ${moves[1].move}|${R}`, `move ${moves[1].id}`],
+		[`/choose switch ${bench + 1}|${R}`, `switch ${name}`], [`/switch ${bench + 1}`, `switch ${name}`], [`/switch ${name}`, `switch ${name}`], [`/choose switch ${name.toLowerCase()}|${R}`, `switch ${name}`],
+	]) {
+		s.choice = null;
+		s.onSent(sent);
+		assert.equal(s.choice?.token, token, sent);
+	}
+	// taking it back: the older client's `/undo`, the newer one's `/undo |<request id>`; one for another request is not ours to act on
+	for (const [undo, left] of [['/undo', null], [`/undo |${R}`, null], [`/undo |${R - 2}`, `move ${moves[0].id}`]]) {
+		s.onSent(`/choose move 1|${R}`);
+		s.onSent(undo);
+		assert.equal(s.choice?.token ?? null, left, undo);
+	}
+	// a change of mind: the later one stands; one that names nothing legal is kept as sent, with no token
+	s.onSent(`/choose move 1|${R}`);
+	s.onSent(`/choose switch ${bench + 1}|${R}`);
+	assert.equal(s.choice.token, `switch ${name}`);
+	s.onSent(`/choose move 9|${R}`);
+	assert.deepEqual([s.choice.token, s.choice.text], [null, 'move 9']);
+});
+
+test('a choice sent before its frame is here is kept, and named when the frame comes', async () => {
+	// (before 1.2.2, with no decision open the choice was dropped, and the next turn said "not seen")
+	// 1. the add-on restarted in the middle of a battle (an update, then the page's reload): the reader is rebuilt a moment later
+	const first = make();
+	const log = await playTo(first.s, 3);
+	const saved = structuredClone(first.s.save());
+	for (const how of ['clicked before the reader was back', 'chosen before the reload: the server says so again']) {
+		const { s, world } = make({ saved: structuredClone(saved) });
+		assert.equal(s.decision, null);
+		if (how.startsWith('clicked')) s.onSent(`/choose move 1|${s.rqid}`);
+		else {
+			await s.onMessage(init(log));
+			await s.onMessage([`|request|${s.requestText}`, '|sentchoice|move 1']);
+		}
+		assert.deepEqual([s.choice?.token, s.choice?.text], [null, 'move 1'], how);
+		assert.equal(await s.retry(), true);
+		const token = `move ${s.request.active[0].moves[0].id}`;
+		assert.equal(s.choice.token, token, how);
+		const id = s.decision.id;
+		await s.onMessage(['|move|p1a: X|Y']);
+		assert.deepEqual(world.reader.ops.at(-2), { c: token }, 'and the reader is told before the next write');
+		assert.deepEqual(s.lastChoice(), { id, token, text: 'move 1', inferred: false });
+	}
+	// 2. the box did not answer when the request came
+	const { s, world } = make();
+	await playTo(s, 2);
+	s.onSent(`/choose ${rec.decisions[1].token}|${s.rqid}`);
+	world.down = true;
+	for (let i = rec.decisions[1].after; i < rec.decisions[2].after; i++) await s.onMessage(rec.messages[i]);
+	assert.ok(s.lost && !s.decision);
+	s.onSent(`/choose move 1|${s.rqid}`);
+	assert.deepEqual([s.choice.token, s.choice.text], [null, 'move 1']);
+	world.down = false;
+	assert.equal(await s.retry(), true);
+	assert.equal(s.choice.token, `move ${s.request.active[0].moves[0].id}`);
+	// a choice that says no request id, with no decision open, cannot be placed, and is not guessed at
+	const lone = make({ saved: structuredClone(saved) }).s;
+	lone.onSent('/move 1');
+	assert.equal(lone.choice, null);
+});
+
+test('a choice the page never sent is read from the battle, marked, and never passed off as a click', async () => {
+	const turn = async (lines) => {
+		const { s } = make();
+		await playTo(s, 1);
+		const id = s.decision.id;
+		const q = s.request;
+		await s.onMessage(typeof lines === 'function' ? lines(q) : lines);
+		return { last: s.lastChoice(), id, q };
+	};
+	const name = (q) => q.side.pokemon.find((p) => !p.active).ident.replace(/^p[12]: /, '');
+	// our move, whoever went first
+	let r = await turn((q) => ['|', '|move|p2a: Foe|Tackle|p1a: X', '|-damage|p1a: X|90/100', `|move|p1a: X|${q.active[0].moves[2].move}|p2a: Foe`, '|turn|2']);
+	assert.deepEqual(r.last, { id: r.id, token: `move ${r.q.active[0].moves[2].id}`, text: null, inferred: true });
+	// our switch
+	r = await turn((q) => ['|', `|switch|p1a: ${name(q)}|Whatever, M|100/100`, '|move|p2a: Foe|Tackle|p1a: X', '|turn|2']);
+	assert.deepEqual(r.last, { id: r.id, token: `switch ${name(r.q)}`, text: null, inferred: true });
+	// it could not move, fainted first, or was dragged out: the battle does not say what was chosen, and nothing is made up
+	for (const lines of [['|', '|cant|p1a: X|slp', '|turn|2'], ['|', '|move|p2a: Foe|Tackle|p1a: X', '|faint|p1a: X'], ['|', '|move|p2a: Foe|Roar|p1a: X', '|drag|p1a: Z|Whatever|100/100', '|turn|2']]) {
+		r = await turn(lines);
+		assert.deepEqual(r.last, { id: r.id, token: null, text: null, inferred: false }, lines[1]);
+	}
+	// a choice that WAS seen is never overruled by what the battle shows (a move that called another, a miss, ...)
+	const { s } = make();
+	await playTo(s, 1);
+	s.onSent(`/choose move 1|${s.rqid}`);
+	const q = s.request;
+	await s.onMessage(['|', `|move|p1a: X|${q.active[0].moves[3].move}|p2a: Foe`, '|turn|2']);
+	assert.deepEqual([s.lastChoice().token, s.lastChoice().inferred], [`move ${q.active[0].moves[0].id}`, false]);
 });
 
 test('a line the reader refuses ends the advice and carries the evidence', async () => {

@@ -233,3 +233,55 @@ def test_the_record_option_refuses_outside_a_test_run():
     r = subprocess.run([sys.executable, "-m", "main.assist", "--record", "/tmp/never-made-by-this-test", "--port", "9399"], capture_output=True, text=True,
                        timeout=120, env=env)
     assert r.returncode == 2 and "test runs" in r.stderr and not Path("/tmp/never-made-by-this-test").exists()
+
+
+def test_a_finished_game_is_kept_gzipped_and_still_takes_what_follows_its_end(tmp_path):
+    """The file stays JSON Lines with hashed pieces; once the battle is over it is gzipped whole (the standard library
+    reads it), and what the owner adds later (a mark, a typed reason: reserved kinds) still appends."""
+    sv = G.Saver(tmp_path)
+    a = sv.save(first())
+    end = piece(1, [lines(2, "|win|Us Two"), {"seq": 3, "k": "end", "t": 9, "result": "win", "turns": 1, "decisions": 0}], prev=a["sha256"])
+    sv.save(end)
+    assert [p.name for p in tmp_path.iterdir()] == [f"{GAME}.jsonl.gz"]
+    f = tmp_path / f"{GAME}.jsonl.gz"
+    import gzip
+    plain = gzip.decompress(f.read_bytes())
+    assert plain.count(b'"piece":') == 2 and G.read_game(f)["events"][-1]["k"] == "end" and stat.S_IMODE(f.stat().st_mode) == 0o600
+    was = f.read_bytes()
+    assert sv.save(end)["next"] == 2 and sv.save(first())["next"] == 2 and f.read_bytes() == was, "said again: nothing is written"
+    later = piece(2, [{"seq": 4, "k": "mark", "t": 10, "rqid": 2, "value": "unsure"}, {"seq": 5, "k": "note", "t": 11, "rqid": 2, "text": "typed by the owner"}], prev=end["sha256"])
+    assert sv.save(later)["next"] == 3 and [e["k"] for e in G.read_game(f)["events"]][-3:] == ["end", "mark", "note"]
+    assert [p.name for p in tmp_path.iterdir()] == [f"{GAME}.jsonl.gz"]
+    assert G.find(tmp_path, "k" * 40, "battle-gen3ou-1") == []
+
+
+def test_a_saved_turn_reads_in_words():
+    """``describe_turn`` (the base of ``python -m main.assist game ROOM --turn N`` and of later tools): what was asked, what
+    the add-on answered, what the owner sent and what became of it, what happened. A choice that was not seen says so."""
+    request = "|request|" + json.dumps({"rqid": 2, "active": [{"moves": [{"move": "Surf", "id": "surf"}, {"move": "Toxic", "id": "toxic", "disabled": True}]}],
+                                        "side": {"name": "Us Two", "pokemon": [{"ident": "p1: Bob", "details": "Swampert, M", "condition": "300/404", "active": True},
+                                                                              {"ident": "p1: Skarmory", "details": "Skarmory, F", "condition": "334/334", "active": False}]}})
+    decision = {"k": "decision", "t": 7, "rqid": 2, "turn": 1, "request_seq": 2, "advice_seq": 3, "choices": [], "seen": False, "final": None, "final_text": None,
+                "inferred": "move surf", "pick": "move surf", "agreed": None, "agreed_inferred": True, "pick_visible_at_choice": None, "pick_visible_ms_before_choice": None,
+                "guess_first": "off"}
+    seen = {**decision, "rqid": 4, "turn": 2, "choices": [{"seq": 9, "text": "/choose switch 2|4", "token": "switch Skarmory", "outcome": "stood"}], "seen": True,
+            "final": "switch Skarmory", "final_text": "/choose switch 2|4", "inferred": None, "agreed": False, "agreed_inferred": None, "pick_visible_ms_before_choice": 3200}
+    events = [HEAD, lines(1, *FIRST), lines(2, request),
+              {"k": "advice", "t": 5, "rqid": 2, "status": "ok", "why": None, "model": {"id": "m", "name": "X74", "sha256": "ab" * 32}, "probs": {"move surf": 0.87, "switch Skarmory": 0.11},
+               "win": 0.48, "pick": "move surf"},
+              lines(4, "|", "|move|p1a: Bob|Surf|p2a: Skarmory", "|-damage|p2a: Skarmory|61/100", "|move|p2a: Skarmory|Spikes|p1a: Bob", "|-sidestart|p1: Us Two|Spikes", "|upkeep", "|turn|2"),
+              decision, lines(6, request.replace('"rqid": 2', '"rqid": 4')), {"k": "advice", "t": 8, "rqid": 4, "status": "unreachable", "why": "the box did not answer"},
+              {"k": "out", "t": 9, "text": "/choose switch 2|4", "rqid": 4}, lines(9, "|", "|switch|p1a: Skarmory|Skarmory, F|334/334", "|turn|3"), seen]
+    game = {"game": GAME, "pieces": [], "events": [{**e, "seq": i} for i, e in enumerate(events)]}
+    assert G.turns(game) == [0, 1, 2]
+    one = G.describe_turn(game, 1)
+    for part in ("Turn 1", "request 2: Swampert at 300/404; moves: Surf, Toxic (disabled); bench: Skarmory 334/334",
+                 "the add-on's pick: move surf 87%, switch Skarmory 11%; win estimate 48%; model X74 (sha256 abababababab)",
+                 "our Bob used Surf", "their Skarmory went down to 61/100", "their Skarmory used Spikes", "-- turn 2 begins",
+                 "your choice was not seen; the battle shows move surf (read from its lines, not a click)"):
+        assert part in one, part
+    assert "you chose" not in one, "a choice that was not seen is never said to have been made, or to agree"
+    two = G.describe_turn(game, 2)
+    for part in ("the add-on had no advice (unreachable): the box did not answer", "you sent: /choose switch 2|4", "choice /choose switch 2|4: stood = switch Skarmory",
+                 "you chose switch Skarmory, not the add-on's pick (move surf); the pick had been on screen 3.2 s", "our Skarmory (Skarmory) came in at 334/334"):
+        assert part in two, part

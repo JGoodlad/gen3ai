@@ -42,6 +42,7 @@ const TURNS = [
 	{ mine: 'move 4', theirs: 'move 1', bad: 'move 9' },           // a refused choice; their Heal Bell (an identity with no position)
 	{ mine: 'move 3', theirs: 'move 3' },                          // our Roar drags one of theirs in
 	{ mine: 'move 2', theirs: 'move 1' },
+	{ mine: 'move 2', theirs: 'move 1', unseen: true },             // a choice the page never sent (the timer's): read from the battle, and marked
 ];
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -80,7 +81,8 @@ async function play({ name, nicks }) {
 			streams.omniscient.write(`>p1 ${t.bad}`);
 			await settle();
 		}
-		events.push({ out: `/choose ${t.mine}|${rqid()}`, sim: t.mine });
+		if (t.unseen) events.push({ sim: t.mine });
+		else events.push({ out: `/choose ${t.mine}|${rqid()}`, sim: t.mine });
 		streams.omniscient.write(`>p1 ${t.mine}`);
 		streams.omniscient.write(`>p2 ${t.theirs}`);
 		await settle();
@@ -103,6 +105,18 @@ function tokenOf(choice, request) {
 	const [what, n] = choice.split(' ');
 	if (what === 'move') return `move ${request.active[0].moves[Number(n) - 1]?.id}`;
 	return `switch ${request.side.pokemon[Number(n) - 1].details.split(',')[0]}`;
+}
+
+/** The tokens of a frame for this request, as the reader gives them: action index -> token. */
+function tokensOf(request) {
+	const out = {};
+	(request.side.pokemon || []).forEach((p, i) => {
+		if (!p.active && !p.condition.endsWith(' fnt')) out[i] = `switch ${p.ident.replace(/^p[12]: /, '')}`;
+	});
+	(request.active?.[0]?.moves || []).forEach((m, i) => {
+		out[6 + i] = `move ${m.id}`;
+	});
+	return out;
 }
 
 /** Record one playthrough; -> {store: what this browser holds while the box is away, pieces: what the box is sent, events}. */
@@ -134,18 +148,15 @@ async function record(events) {
 				request = JSON.parse(rq.slice(9));
 				if (!request.wait) {
 					saver.advice('b', info, { at: at + 50, rqid: request.rqid, status: 'ok', why: null, model: { id: 'm', name: 'M', sha256: 'f'.repeat(64) },
-						frame: { b64: 'AAAA', mask: [1, 1], tokens: ['move toxic', 'switch Skarmory'], turn: 1, rqid: request.rqid, n: 1 }, out: { win_prob: new Float32Array([0.5]), logp: new Float32Array([-1, -2]) },
+						frame: { b64: 'AAAA', mask: [1, 1], tokens: tokensOf(request), turn: 1, rqid: request.rqid, n: 1 }, out: { win_prob: new Float32Array([0.5]), logp: new Float32Array([-1, -2]) },
 						probs: { 'move toxic': 0.6 }, win: 0.5, pick: 'move toxic', ms: 12 });
 					saver.screen('b', info, { at: at + 60, rqid: request.rqid, pick_visible: true, panel: 'full', guess_first: 'off' });
 				}
 			}
 			saver.poke('b', info);
-		} else {
-			let token = null;
-			try {
-				token = ev.out.startsWith('/choose ') ? tokenOf(ev.out.slice(8).split('|')[0], request) : null;
-			} catch { /* a choice that names nothing */ }
-			saver.out('b', info, { page: 'page-1', pseq: ++pseq, at, c: 1, text: ev.out, auto: false, token: token?.includes('undefined') ? null : token });
+		} else if (ev.out) {
+			// (no token is handed over: the saver names each choice itself, from the request and the frame's tokens)
+			saver.out('b', info, { page: 'page-1', pseq: ++pseq, at, c: 1, text: ev.out, auto: false, token: null });
 		}
 	}
 	await saver.games.get('b').chain;
@@ -199,7 +210,8 @@ checks.seq_runs_on = saved.every((e, i) => e.seq === i);
 checks.pieces = runs.hostile.pieces.map((p) => [p.piece, p.turn]);
 checks.dropped = kinds('in').flatMap((e) => e.dropped || []).map((d) => d.kind).sort().join(' ');
 checks.divider_kept = kinds('in').some((e) => e.lines.includes('|'));
-checks.decisions = kinds('decision').map((d) => ({ turn: d.turn, choices: d.choices.map((c) => `${c.text} ${c.outcome}`), final: d.final, agreed: d.agreed, ms: d.pick_visible_ms_before_choice }));
+checks.decisions = kinds('decision').map((d) => ({ turn: d.turn, choices: d.choices.map((c) => `${c.text} ${c.outcome}`), seen: d.seen, final: d.final, inferred: d.inferred, agreed: d.agreed,
+	agreed_inferred: d.agreed_inferred, ms: d.pick_visible_ms_before_choice }));
 checks.end = kinds('end')[0] || null;
 checks.head = kinds('head').map((h) => ({ ...h, team: !!h.team }));
 checks.kept = {
@@ -228,9 +240,9 @@ const choices = (events) => {
 	return out;
 };
 const original = await frames(open, choices(runs.hostile.events));
-const stood = new Set(kinds('decision').flatMap((d) => d.choices.filter((c) => c.outcome === 'stood').map((c) => c.seq)));
-const replayed = await frames(open, saved.filter((e) => e.k === 'in' || (e.k === 'out' && stood.has(e.seq)))
-	.map((e) => (e.k === 'in' ? { lines: e.lines } : { choose: kinds('decision').flatMap((d) => d.choices).find((c) => c.seq === e.seq).token })));
+// (the saved game alone says what to tell the reader: each decision's final choice, or the one read from the battle, after its request)
+const told = new Map(kinds('decision').map((d) => [d.request_seq, d.final ?? d.inferred]));
+const replayed = await frames(open, saved.filter((e) => e.k === 'in').flatMap((e) => (told.get(e.seq) ? [{ lines: e.lines }, { choose: told.get(e.seq) }] : [{ lines: e.lines }])));
 checks.frames = original.length;
 checks.same_frames_from_the_saved_lines = original.length >= TURNS.length && JSON.stringify(original) === JSON.stringify(replayed);
 console.log(JSON.stringify({ checks, pieces: runs.hostile.pieces, plain: runs.plain.pieces, marked: runs.marked.pieces, marks, token: TOKEN, room: ROOM }));

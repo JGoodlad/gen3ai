@@ -28,12 +28,13 @@
 	/** The range a line leads with: over the likely sets when they disagree, else the one set's. */
 	const leading = (m) => (unsure(m) ? m.range.pct : m.pct);
 
-	/** The KO chance over the likely sets: "KO", "KO 0% to 44%", or "" when no likely set gives one. */
+	/** The KO chance over the likely sets: "KO", "KO: depends on their set, up to 44%", or "" when no likely set gives one. */
 	function koOver(m) {
 		const [lo, hi] = m.range.ko_one;
 		if (sure(lo)) return 'KO';
 		if (hi <= 0) return '';
-		return pct(lo) === pct(hi) ? `KO ${m.hp_exact === false ? 'at least ' : ''}${pct(lo)}` : `KO ${pct(lo)} to ${pct(hi)}`;
+		if (pct(lo) === pct(hi)) return `KO ${m.hp_exact === false ? 'at least ' : ''}${pct(lo)}`;
+		return lo <= 0 ? `KO: depends on their set, up to ${pct(hi)}` : `KO: depends on their set, ${pct(lo)} to ${pct(hi)}`;
 	}
 
 	/**

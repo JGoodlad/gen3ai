@@ -63,7 +63,9 @@ export function actualKey(options, label) {
 export function ourSide(mine, chose) {
 	if (!mine?.top) return null;
 	const made = chose && chose.id === mine.id && chose.token ? chose : null;
-	return { pick: mine.top.label, pickP: mine.top.p, chose: made ? (mine.labels[made.token] ?? made.text) : null, same: !!made && made.token === mine.top.token };
+	// `inferred`: the click itself was not seen, and the choice is read from what the battle then showed
+	return { pick: mine.top.label, pickP: mine.top.p, chose: made ? (mine.labels[made.token] ?? made.text ?? made.token) : null, same: !!made && made.token === mine.top.token,
+		inferred: !!made?.inferred };
 }
 
 export const topKey = (p) => Object.entries(p).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;

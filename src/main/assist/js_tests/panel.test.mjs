@@ -98,7 +98,7 @@ test('a move of theirs that can KO what is out is shown whatever its rank, never
 	v.calc.in[0].moves.push(boom);
 	for (const dense of ['normal', 'tight', 'tiny']) {
 		const t = draw(v, dense).now.text;
-		assert.match(t, /Explosion.*not expected, can KO.*80–151%.*KO 0% to 100%/s, dense);
+		assert.match(t, /Explosion.*not expected, can KO.*80–151%.*KO(: depends on their set,)? up to 100%/s, dense);
 	}
 	// the network names it among this turn's candidates, low down: it is shown with that chance, not twice
 	v.intent.push({ kind: 'move', id: 'explosion', label: 'Explosion', seen: false, p: 0.02 });
@@ -116,19 +116,22 @@ test('the turn before stays on screen: what they did against what was expected, 
 	for (const dense of ['roomy', 'normal', 'tight']) {
 		const t = draw(view({ last }), dense).now.all('lt')[0].text;
 		assert.match(t, /turn 21/);
-		assert.match(t, /They used Earthquake · as the network expected \(40%\)/);
-		assert.match(t, /You chose Ice Beam · our pick was Surf \(70%\)/);
+		assert.match(t, /They used Earthquake · as expected \(40%\)/);
+		assert.match(t, /You chose Ice Beam · our pick: Surf \(70%\)/);
 		assert.doesNotMatch(t, /better|should|mistake|wrong/i);                   // it states what happened, never which was better
 	}
 	const now = draw(view({ last }), 'normal').now;
 	assert.ok(now.text.indexOf('You chose Ice Beam') < now.text.indexOf('Our pick'), 'above our pick, in the part that never scrolls');
 	const missed = { ...last, theirs: { ...last.theirs, text: 'switched to Skarmory', modelHit: false, modelP: 0.08 }, ours: { ...last.ours, chose: 'Surf', same: true } };
 	const t = draw(view({ last: missed })).now.all('lt')[0].text;
-	assert.match(t, /They switched to Skarmory · the network expected Earthquake \(gave this 8%\)/);
+	assert.match(t, /They switched to Skarmory · expected: Earthquake \(gave this 8%\)/);
 	assert.match(t, /You chose Surf · our pick too/);
 	// they had no choice (we replaced a fainted Pokemon): our side alone; a choice the add-on did not see says so
 	assert.match(draw(view({ last: { turn: 5, theirs: null, ours: { pick: 'switch to Skarmory', pickP: 0.9, chose: null, same: false } } })).now.all('lt')[0].text,
-		/Our pick was switch to Skarmory \(90%\) · your choice was not seen/);
+		/Our pick: switch to Skarmory \(90%\) · your choice was not seen/);
+	// a choice the page never sent, read from the battle's own lines: said, and marked as read from there
+	assert.match(draw(view({ last: { turn: 5, theirs: null, ours: { pick: 'switch to Gengar', pickP: 0.6, chose: 'switch to Gengar', same: true, inferred: true } } })).now.all('lt')[0].text,
+		/You chose switch to Gengar · our pick too \(read from the battle: the click was not seen\)/);
 	assert.equal(draw(view({ last: null })).now.all('lt').length, 0);
 	assert.equal(draw(view({ last })).now.all('lt')[0].kids.filter((k) => k.tag === 'div').length, 2);
 	assert.equal(draw(view({ last }), 'tiny').now.all('lt')[0].kids.filter((k) => k.tag === 'div').length, 1);

@@ -24,7 +24,7 @@ button.stop { background: #b3261e; border-color: #e0554b; color: #fff; font-weig
 .fold:hover { background: none; text-decoration: underline; }
 .sub.tight .more { flex-basis: auto; }
 .lt { font-size: 11.5px; color: #c3cad4; padding: 6px 0 5px; border-bottom: 1px solid #262b33; }
-.lt div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt div { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .names { padding: 1px 0; } .names .dim { display: inline-block; min-width: 54px; }
 section { padding: 9px 0 8px; border-bottom: 1px solid #262b33; }
 section:last-child { border-bottom: 0; }
@@ -386,9 +386,13 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			if (!l || (!l.theirs && !l.ours)) return null;
 			const t = l.theirs;
 			const o = l.ours;
-			const theirs = t && [`They ${t.text}`, t.modelHit ? `as the network expected (${pct(t.modelP)})` : `the network expected ${t.model} (gave this ${pct(t.modelP)})`];
-			const ours = o && (o.chose ? [`You chose ${o.chose}`, o.same ? 'our pick too' : `our pick was ${o.pick} (${pct(o.pickP)})`] : [`Our pick was ${o.pick} (${pct(o.pickP)})`, 'your choice was not seen']);
-			const row = (x, cls) => x && h('div', { title: x.join(': ') }, x[0], h('span', { class: 'dim' }, ' · '), h('span', { class: cls }, x[1]));
+			// short, and allowed a second line: the half that matters is the second one ("expected …")
+			const theirs = t && [`They ${t.text}`, t.modelHit ? `as expected (${pct(t.modelP)})` : `expected: ${t.model} (gave this ${pct(t.modelP)})`];
+			const how = o?.inferred ? ' (read from the battle: the click was not seen)' : '';
+			const ours = o && (o.chose ? [`You chose ${o.chose}`, `${o.same ? 'our pick too' : `our pick: ${o.pick} (${pct(o.pickP)})`}${how}`] : [`Our pick: ${o.pick} (${pct(o.pickP)})`, 'your choice was not seen']);
+			// (a second line where there is room for one; in a short window one line, the rest a hover away)
+			const one = this.dense === 'tiny' || this.dense === 'tight' ? 'display:block;white-space:nowrap;text-overflow:ellipsis' : null;
+			const row = (x, cls) => x && h('div', { title: x.join(': '), style: one }, x[0], h('span', { class: 'dim' }, ' · '), h('span', { class: cls }, x[1]));
 			// a very short window: one line (the other is one hover away)
 			const lines = this.dense === 'tiny' ? [row(ours || theirs, ours ? '' : t.modelHit ? 'hit' : 'miss')] : [row(theirs, t?.modelHit ? 'hit' : 'miss'), row(ours, '')];
 			return h('div', { class: 'lt', title: `Turn ${l.turn}. ${[theirs, ours].filter(Boolean).map((x) => x.join(': ')).join('. ')}.` },
@@ -410,7 +414,8 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			return h('div', { class: `sub ${top.tone}${tight ? ' tight' : ''}`, title: N.full(m, who) },
 				lead && h('span', { class: 'dim' }, lead), h('b', {}, top.text), top.tone === 'dmg' && !tight && !m.sub && h('span', { class: 'dim' }, `to ${who}`),
 				top.over && !tight && h('span', { class: 'dim' }, top.over),
-				top.ko && h('span', { class: `ko${top.ko === 'KO' ? ' sure' : ''}` }, top.ko),
+				// (a short window gets the short form: "KO up to 69%"; the full words are a hover away)
+				top.ko && h('span', { class: `ko${top.ko === 'KO' ? ' sure' : ''}`, title: top.ko }, tight ? top.ko.replace('KO: depends on their set, ', 'KO ') : top.ko),
 				more.length > 0 && h('span', { class: 'more' }, more.join(' · ')));
 		}
 
@@ -486,6 +491,11 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const spe = Math.round(m.stats.spe);
 			const c = this.numbers(v);
 			const set = c?.them.find((x) => x.id === m.id);
+			// an item the battle showed that the network is not told about (one its item list does not hold: an e-Reader berry):
+			// the reading knows it, so it is printed as shown, never a guess in its place
+			const held = !m.item.seen && set?.item.src === 'known' && set.item.id
+				? [h('span', { class: 'seen', title: 'Shown in the battle. The network is not told what this item is.' },
+					set.item.name === set.item.id ? set.item.id.replace(/^(.)(.*?)(berry)?$/, (_, a, b, berry) => a.toUpperCase() + b + (berry ? ' Berry' : '')) : set.item.name)] : null;
 			const mine = c?.us.find((x) => x.active && !x.fainted);
 			const hits = !m.active && !m.fainted && mine ? (c.out.find((x) => x.to === m.id)?.moves || []).filter(damaging) : [];
 			const sp = m.active && c?.speed ? N.speed(c.speed, 'they', set?.spread.src === 'edited') : null;
@@ -496,7 +506,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 					h('span', { class: 'who' }, m.species), m.active && tag('active'), h('span', { class: 'brief' }, open ? null : brief), h('span', { class: 'dim' }, open ? '–' : '+')),
 				open && h('dl', { class: 'kv' },
 					h('dt', {}, 'Moves'), h('dd', {}, join([...seen, ...maybe]), !seen.length && !maybe.length && 'no guess above 10%'),
-					h('dt', {}, 'Item'), h('dd', {}, item.length ? item : 'no guess above 5%'),
+					h('dt', {}, 'Item'), h('dd', {}, held || (item.length ? item : 'no guess above 5%')),
 					h('dt', {}, 'Nature'), h('dd', {}, join(m.nature.filter((x) => x.p >= 0.1).map((x) => h('span', { class: 'maybe' }, `${x.name} ${pct(x.p)}`)))),
 					h('dt', {}, 'Speed'), h('dd', { title: `believed at level 100: Atk ${Math.round(m.stats.atk)}, Def ${Math.round(m.stats.def)}, SpA ${Math.round(m.stats.spa)}, SpD ${Math.round(m.stats.spd)}, Spe ${spe}` },
 						h('span', { class: 'maybe' }, `about ${spe}`), m.range && h('span', { class: 'dim' }, ` (can be ${m.range.spe[0]} to ${m.range.spe[1]})`)),
@@ -537,7 +547,8 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				...(m.said || []).map((t) => `${who === 'their' ? 'They' : 'You'}: ${t}`)].filter(Boolean);
 			const states = [...(state('their', foe) || []), ...(state('your', me) || [])];
 			return section('Our pick', `we win ${pct(v.win)} (estimate)`,
-				sp && h('div', { class: 'spd', title: [sp.text, ...sp.detail].join('\n') }, sp.short),
+				// (in the shortest window the speed keeps to one line; the whole of it is a hover away)
+				sp && h('div', { class: 'spd', title: [sp.text, ...sp.detail].join('\n'), style: this.dense === 'tiny' ? 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis' : null }, sp.short),
 				states.length > 0 && h('div', { class: 'spd st', title: states.join('\n') }, states.join(' · ')),
 				v.pick.slice(0, shown).map((r, i) => {
 					const row = bar('mine', r.label, r.p, null, i === 0);

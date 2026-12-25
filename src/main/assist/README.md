@@ -78,7 +78,7 @@ relatives of this network, never from this exact file.
 | **Other states** | One line under the speed says what else stands in the way or stops a Pokemon moving this turn: a recharge turn, Destiny Bond, confusion, infatuation, sleep, freeze, paralysis, a two-turn move, Lock-On, Bide | `reader_wasm/src/states.rs` lists every temporary state the simulator holds and what the numbers do about it (in the numbers, said beside them, over before a choice is made, or nothing to do with a hit); a test fails when the simulator names one it does not |
 | **Numbers** (in "Their sets") | The one set the "likeliest set" figures use: nature, EVs, item, ability, each marked shown / assumed / set by you | The default spread is the usual one that best fits what the network believes about that Pokemon (Smogon's usage, times the network's probability for the nature, times the fit to its five believed stats; the network says nothing about HP). IVs are taken as 31; Return and Frustration at full power; a Hidden Power at power 70 |
 | **Who moves first** | Your Speed against theirs, with stat stages and paralysis counted | A plain answer only when every likely spread agrees; otherwise the share of the usual spreads that outspeed you. Quick Claw and priority moves are named beside it, never folded in |
-| **Last turn** | Two lines above "Our pick": what they did against what the network expected, and what you chose against our pick | It states what happened. It does not say which choice was better |
+| **Last turn** | Two lines above "Our pick": what they did against what the network expected, and what you chose against our pick | It states what happened. It does not say which choice was better. A choice the add-on did not see sent (the timer's) is read from the battle and says so; when the battle does not show it either, "your choice was not seen" |
 | **What they will do this turn** | One probability for each move and switch it can name, summing to 100 %, before either side moves. It predicts their choice, so a move that then fails (asleep, flinched) still counts. Nothing is shown when you are replacing a fainted Pokemon: they have no choice then | Against people rated 1500+, the first choice was right 34 % of the time (39 % against copies of itself). It is weakest on switches. Treat it as "worth considering", not "will happen" |
 | **Their team** | The Pokemon seen, and the network's guess at the unseen ones as a ranking in two words ("likely": it gives them half or more; "possible": 15 % or more), never as a percentage | Good when their team resembles our training teams (hits 0.71 to 0.76). On other teams it is no better than usage statistics (0.15 to 0.37) **and far too sure of itself**: it said 99 % and was wrong often enough that the number is no longer printed. No calibration measured on unfamiliar teams exists to correct it with |
 | **Moves** | For each Pokemon seen, the chance each unseen move is in its set | 0.63 to 0.70 of the guesses right on familiar teams, 0.43 to 0.55 on others |
@@ -110,6 +110,45 @@ The settings page lists what the box publishes, and what this browser holds: **D
 A download is kept only if its hash is the one the box announced, and is checked again when it is used. **Best available** follows the `best` entry of
 [`catalogue.json`](catalogue.json), which is set by hand; the add-on checks for a change at start, every 10 minutes and on the button. No
 training run ever adds itself. Today "best" is X74's round-4 final, the *nominated* candidate: it is not an adopted baseline.
+
+## Saved games
+
+Every battle you play yourself is saved to your box, turn by turn, so that a game can be studied afterwards: the battle's
+messages exactly as the page received them, each request, every choice your client sent (also the ones you took back,
+changed, or had refused), what the network answered at each decision (its input row and every output array, the model's
+id and sha256), what the panel was drawn from, and whether our pick was on screen and for how long before you chose.
+
+| | |
+|---|---|
+| **Where** | On the box only: `~/.cache/gen3ai/chrome_addon/owner_games/<game id>.jsonl` while the battle runs, `.jsonl.gz` once it is over. Folder 700, files 600; outside this repo, outside `models/`, outside everything the prober serves (a test holds all three) |
+| **Never written** | The other player's name (it becomes `Opponent`), the nicknames they typed (each becomes its species), their avatar, chat, joins and leaves, timer talk, room HTML, private messages, and the room's id. The browser replaces them before it stores anything; the box checks again and refuses a piece that still holds one, writing nothing of it. Kept lines are an allowlist (`saved_games.KEEP`): a line of a kind nobody classified is dropped with a marker, never kept by default |
+| **Which battles** | Only ones you hold a seat in, on the public site or the demo (`head.where` says which). A battle you watch is never saved, nor the demo's Watch scene (those choices are not yours) |
+| **The switch** | Settings, "Save my games to my box": on by default, and active only when a box address and token are set. The panel's foot says quietly "saving". Off stops recording at once |
+| **Browser first** | Each event is stored in the add-on's own store the moment it happens; at every turn the piece is closed, hashed and sent. A piece leaves the browser only when the box answers with the same sha256. With the box away, pieces wait (64 MB at most; then recording pauses and the panel says so; nothing held is dropped) |
+| **A save that fails** | Never delays or stops advice: the battle does not wait for it, and no error of it reaches the battle |
+| **Delete** | One game: delete its file. All: empty the folder. The pieces still waiting in a browser: the settings page's button. Nothing else holds a copy |
+| **Find a game** | `python -m main.assist game battle-gen3ou-12345` prints its file (the room id is never stored: the file's name starts with a hash of it keyed by the box's token). `--turn 12` prints that turn in words (`saved_games.describe_turn`), `--turn -1` every turn |
+
+**On the box.** The service saves at `/v1/save`. A second, tiny process does nothing else, so games are kept while the main
+service is down or being updated: `python -m main.assist save --port 9372 --lan` (no model, no reader; the same token; 127.0.0.1
+and the home address only; every other route answers 404). The add-on tries port 9372 on the box's host first, then the box's own
+address. `--save-cap-gb` bounds the folder (default 5); a full folder refuses and the panel says so.
+
+**The format** (`gen3ai-owner-game`, version 1; `saved_games.read_game` verifies and reads it). JSON Lines. A line is a piece
+header (`piece`, `turn`, `events`, `bytes`, `sha256`, `prev`: the hash of the piece before) followed by that piece's events, one
+a line, numbered by `seq` from 0 over the whole game:
+
+| `k` | What |
+|---|---|
+| `head` | our seat and name, where, rated, the packed team as the client sent it (or `null`: never a guess), the model (id, sha256), the versions (add-on, format, reader and calculation build, sets, the box's reader), the settings. Again after a reload (`rejoin`) |
+| `in` | one server message: `lines` (the kept lines in order, the bare divider line included), `n` (how many it had), `dropped` (`{at, kind}` for each line not kept, so the grouping can be rebuilt), `t`, `conn` |
+| `out` | one thing the client sent: `text` exactly (`/choose move 2\|38`, `/undo`), `rqid` |
+| `advice` | the add-on's answer for a request: `frame` (the reader's row as its exact little-endian bytes in base64, mask, `tokens`), `out` (every array the network returned: `{dtype, n, b64}`), `probs`, `win`, `pick`, the model; or why there is none |
+| `shown` | what the panel was drawn from (picks, expected moves, damage lines with the sets they assume, warnings), each time it changed |
+| `screen` | whether our pick could be seen (panel open, tab in front, guess-first not hiding it); `outline` is reserved for marks on the client's own buttons |
+| `decision` | a summary, derivable from the events before it: `choices` (each `stood`, `changed`, `cancelled` or `refused`), `seen` (a choice of the client's stood), `final` (its token), `pick`, `agreed`, how long the pick had been visible. `final` and every `token` are the reader's own tokens, the strings of `advice.frame.tokens` (`move thunderbolt`, `switch Flygon`). When no choice was seen (the timer chose, the page was not listening) `final` is `null` and `agreed` is `null`, never agreement; what the battle's own lines then show our side doing is `inferred`, marked as that |
+| `end`, `gap` | the result; a stretch that was not recorded and why |
+| `mark`, `note` | reserved: your own tap on a decision, your own typed reason. They may follow `end` |
 
 ## The add-on never plays for you
 
@@ -182,6 +221,13 @@ so a failure there cannot stop or halt the advice. Its proofs, all run by `exten
 - `js_tests/hits.mjs`: a recorded battle read line by line; with the opponent's true set entered, every hit that followed must be
   one of the rolls shown (`testdata/battle_opponent.txt` is that battle's other team). `e2e/scorecard.mjs` does the same over a
   folder of recorded battles, and counts how often a hit is inside, above or below the default set's range and the range over sets.
+- `js_tests/save.mjs`, `js_tests/save.test.mjs`, `saved_games_test.py`: the saved games. One battle played in the simulator
+  under three namings of the other player (a species' name that is part of our own, a move's name, regex characters, marked
+  strings) must store the same bytes whoever they were, hold no marked string or room id in the browser's store or on the box,
+  and read to the same frames as the lines it came from; the box refuses each kind of line that names them; a failed save
+  never reaches a battle; the update helper (`background.js`: one outside sender, one question, two values) is told nothing else.
+- `js_tests/session.test.mjs` holds every way a client words a choice (the newer client takes one back with `/undo |<request id>`),
+  a choice sent before its request's frame is here (it is kept and named when the frame comes), and a choice read from the battle.
 - `js_tests/cases.mjs` over `testdata/cases/`: every defect a real game showed, as a short battle recorded from the simulator
   (`e2e/make_case.mjs` from the scripts in `e2e/cases/`) with what the panel must say where it went wrong. A new defect gets a new case.
 - `js_tests/numbers.test.mjs`, `js_tests/panel.test.mjs`, `js_tests/hook.test.mjs`: the words, the assumed sets, what the part of the

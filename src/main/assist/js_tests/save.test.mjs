@@ -176,6 +176,23 @@ test('when the browser holds as much as it may, nothing more is recorded, nothin
 	assert.deepEqual(ev[2], { seq: 2, k: 'gap', t: 7, why: 'local cap reached', from_t: 2, to_t: 7 });
 });
 
+test('nothing shaped like a room id is stored, whatever hands it over', async () => {
+	const sent = [];
+	const { saver } = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	saver.in('b', facts(), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT.slice(0, -1) });
+	saver.in('b', facts(), { page: 'p', pseq: 2, at: 2, c: 1, lines: request(2) });
+	saver.shown('b', facts(), { at: 3, rqid: 2, view: { status: 'ready', id: 'battle-gen3ou-77#0', pick: [] } });
+	saver.shown('b', facts(), { at: 4, rqid: 2, view: { status: 'ready', pick: [{ token: 'move surf', p: 0.9 }] } });
+	saver.shown('b', facts(), { at: 5, rqid: 2, view: { status: 'ready', pick: [{ token: 'move surf', p: 0.9 }] } });
+	saver.in('b', facts(), { page: 'p', pseq: 3, at: 6, c: 1, lines: TURN(2) });
+	await done(saver);
+	const ev = eventsOf(sent);
+	assert.deepEqual(ev.map((e) => e.k), ['head', 'in', 'in', 'gap', 'shown', 'in', 'decision']);
+	assert.equal(ev[3].why, 'an event that held a room id (shown)');
+	assert.deepEqual(ev[4].view.pick, [{ token: 'move surf', p: 0.9 }], 'what the panel was drawn from, once: the same view again is not saved again');
+	assert.ok(!JSON.stringify(sent).includes('battle-gen3ou-77'));
+});
+
 test('only the owner\'s own games: nothing of a watched battle, of the demo\'s Watch scene, or with saving off', async () => {
 	for (const [what, f, cfg] of [['watched', facts({ playing: false, side: null }), {}], ['the Watch scene', facts({ watch: true }), {}], ['off', facts(), { on: false, token: TOKEN }],
 		['no token', facts(), { on: true, token: '' }]]) {

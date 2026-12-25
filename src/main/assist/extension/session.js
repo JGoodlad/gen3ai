@@ -46,6 +46,50 @@ export function parseFrame(raw) {
 	return { row, mask: o.mask, tokens: o.tokens, turn: o.turn, rqid: o.rqid, n: o.n, raw, b64: o.frame.b64 };
 }
 
+/**
+ * The reader's own token for what a client sent (`move 2`, `switch 4`, `move earthquake`), or null when it names none of
+ * the legal ones. `tokens`: the frame's (action index -> token); `request`: the request it answers.
+ */
+export function choiceToken(what, tokens, request) {
+	const all = Object.values(tokens);
+	if (all.includes(what)) return what;
+	const m = /^(move|switch)\s+(\S.*)$/.exec(what.split(',')[0].trim());
+	if (!m) return null;
+	const arg = m[2].trim();
+	if (m[1] === 'switch') {
+		const mon = /^\d+$/.test(arg) ? request?.side?.pokemon?.[Number(arg) - 1] : null;
+		const name = mon ? mon.ident.replace(/^p[12][a-c]?: /, '') : arg;
+		return all.find((t) => t === `switch ${name}`) ?? all.find((t) => t.startsWith('switch ') && toID(t.slice(7)) === toID(name)) ?? null;
+	}
+	const moves = request?.active?.[0]?.moves || [];
+	const first = arg.split(' ')[0];
+	const slot = /^\d+$/.test(first) ? Number(first) - 1 : moves.findIndex((x) => moveKey(x.id) === moveKey(arg));
+	return tokens[6 + slot] ?? all.find((t) => t.startsWith('move ') && moveKey(t.slice(5)) === moveKey(arg)) ?? null;
+}
+
+/**
+ * What our side did, read from the battle's own lines after a decision: the first thing our active Pokemon did.
+ * {kind: 'move', id} | {kind: 'switch', name} | null when the lines do not say (it could not move, or fainted first).
+ * A switch the server forced after a faint answers a later request, and is that request's.
+ */
+export function inferChoice(lines, side) {
+	for (const ln of lines) {
+		const p = ln.split('|');
+		if (!p[2]?.startsWith(`${side}a: `)) continue;
+		if (p[1] === 'move') return { kind: 'move', id: toID(p[3] || '') };
+		if (p[1] === 'switch') return { kind: 'switch', name: p[2].slice(5) };
+		if (p[1] === 'cant' || p[1] === 'faint' || p[1] === 'drag') return null;
+	}
+	return null;
+}
+
+/** The token of a choice read from the battle, among the tokens that were legal. */
+export function inferredToken(found, tokens) {
+	if (!found) return null;
+	if (found.kind === 'switch') return tokens.find((t) => t === `switch ${found.name}`) ?? null;
+	return tokens.find((t) => t.startsWith('move ') && moveKey(t.slice(5)) === moveKey(found.id)) ?? null;
+}
+
 export class BattleSession {
 	/**
 	 * room      the battle's room id
@@ -194,7 +238,8 @@ export class BattleSession {
 				this.resync = null;
 				if (missed.length) await this.write(missed, true);
 				const sent = lines.find((ln) => keyword(ln) === 'sentchoice');
-				if (sent) this.onSent(`/choose ${sent.slice('|sentchoice|'.length)}`);
+				// (the server says what we had chosen for the request it sends again: it is this request's, frame or no frame yet)
+				if (sent) this.onSent(`/choose ${sent.slice('|sentchoice|'.length)}|${this.rqid ?? ''}`);
 				return;
 			}
 			if (this.resync) {
@@ -252,7 +297,17 @@ export class BattleSession {
 	/** One write to the reader. `logged`: a rejoin already set the room log to the server's whole log. */
 	async write(battle, logged = false) {
 		this.started = true;
+		const open = this.decision;
+		const chosen = this.choice;
 		for (const ln of battle) this.note(ln, logged);
+		if (battle.some((ln) => !PASSIVE.has(keyword(ln)))) {
+			// the battle went on: what we chose at the decision that was open stands, and the lines from here show what we did
+			if (open) {
+				this.closed = { id: open.id, token: chosen?.token ?? null, text: chosen?.text ?? null, tokens: Object.values(open.frame.tokens) };
+				this.acted = [];
+			}
+			if (this.acted && this.acted.length < 400) this.acted.push(...battle);
+		}
 		if (this.side === null) {
 			this.held.push(...battle);
 			return;
@@ -334,6 +389,25 @@ export class BattleSession {
 		this.decisions = frame.n + 1;
 		const { label } = await this.reader.label();
 		this.decision = { frame, label, id: `${this.room}#${frame.n}`, noted: false };
+		this.nameChoice();
+	}
+
+	/** A choice that was sent before this request's frame was here (`onSent`) is named now that it is. */
+	nameChoice() {
+		const c = this.choice;
+		if (c && c.token === null && this.decision && c.rqid === this.rqid) c.token = this.tokenOf(c.text);
+	}
+
+	/**
+	 * What we did at the decision that closed last: {id, token, text, inferred}. The choice the page sent; failing that
+	 * (it was never seen: a timer's choice, a page that was not listening), what the battle's own lines show, marked.
+	 */
+	lastChoice() {
+		const c = this.closed;
+		if (!c) return null;
+		if (c.token) return { id: c.id, token: c.token, text: c.text, inferred: false };
+		const token = inferredToken(inferChoice(this.acted || [], this.side), c.tokens);
+		return { id: c.id, token, text: c.text, inferred: token !== null };
 	}
 
 	/** Open a reader that has read every operation so far; the open decision (if any) comes back with it. */
@@ -350,6 +424,7 @@ export class BattleSession {
 		this.decisions = f.n + 1;
 		if (later.some((op) => op.w && op.w.some((ln) => !PASSIVE.has(keyword(ln))))) return;
 		this.decision = { frame: f, label, id: `${this.room}#${f.n}`, noted: later.some((op) => op.c !== undefined) };
+		this.nameChoice();
 	}
 
 	/** Called on a timer while the reader is unreachable. True when the battle is readable again. */
@@ -374,32 +449,25 @@ export class BattleSession {
 
 	/** Something the page sent in this room (the player's click, or autoplay's own send). */
 	onSent(body, auto = false) {
-		if (/^\/undo\b/.test(body)) {
-			this.choice = null;
+		// the older client takes a choice back with `/undo`, the newer one with `/undo |<request id>`
+		const undo = /^\/(?:choose\s+)?undo\b[^|]*(?:\|(\d+))?/.exec(body);
+		if (undo) {
+			if (!undo[1] || this.rqid === null || Number(undo[1]) === this.rqid) this.choice = null;
 			return;
 		}
 		const m = /^\/(?:choose|move|switch)\s+(.*)$/s.exec(body);
-		if (!m || !this.decision) return;
+		if (!m) return;
 		const verb = /^\/(move|switch)\s/.exec(body);
 		const [what, rqid] = (verb ? `${verb[1]} ${m[1]}` : m[1]).split('|');
 		if (rqid && this.rqid !== null && Number(rqid) !== this.rqid) return;
-		this.choice = { token: this.tokenOf(what.trim()), text: what.trim(), rqid: this.rqid, auto };
+		// With no frame for this request yet (the reader is being rebuilt after a reload, or the box did not answer) the
+		// choice is still the player's: it is kept as it was sent, and named when the frame comes (`nameChoice`). Only a
+		// choice that says no request id, with no decision open, cannot be placed.
+		if (!this.decision && !rqid) return;
+		this.choice = { token: this.decision ? this.tokenOf(what.trim()) : null, text: what.trim(), rqid: this.rqid, auto };
 	}
 
-	/** The reader's own token for a click (`move 2`, `switch 4`), or null when it names none of the legal ones. */
 	tokenOf(what) {
-		const { tokens } = this.decision.frame;
-		const all = Object.values(tokens);
-		if (all.includes(what)) return what;
-		const m = /^(move|switch)\s+(.+)$/.exec(what);
-		if (!m) return null;
-		if (m[1] === 'switch') {
-			const mon = /^\d+$/.test(m[2]) ? this.request.side.pokemon[Number(m[2]) - 1] : null;
-			const name = mon ? mon.ident.replace(/^p[12][a-c]?: /, '') : m[2];
-			return all.find((t) => t === `switch ${name}`) ?? null;
-		}
-		const moves = this.request.active?.[0]?.moves || [];
-		const slot = /^\d+$/.test(m[2]) ? Number(m[2]) - 1 : moves.findIndex((x) => moveKey(x.id) === moveKey(m[2]));
-		return tokens[6 + slot] ?? all.find((t) => t.startsWith('move ')) ?? null;
+		return choiceToken(what, this.decision.frame.tokens, this.request);
 	}
 }

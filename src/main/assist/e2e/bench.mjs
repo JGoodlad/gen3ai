@@ -34,6 +34,7 @@ const look = (p) => p.evaluate(() => {
 		room: el.dataset.room, id: el.dataset.decision, text: el.innerText, rows: r.querySelectorAll('.mine .n').length,
 		buttons: [...r.querySelectorAll('button')].map((b) => b.textContent.trim()), tokens: [...r.querySelectorAll('.mine[data-token]')].map((x) => x.dataset.token),
 		subs: r.querySelectorAll('.sub').length, dmg: r.querySelectorAll('.sub.dmg').length, unknown: [...r.querySelectorAll('.sub.unknown')].map((x) => x.innerText),
+		saving: [r.querySelector('.foot .sv')?.className.replace('sv ', '') || null, r.querySelector('.foot .sv')?.title || null],
 		grid: r.querySelectorAll('.grid .c').length, speed: r.querySelector('.spd')?.innerText || null, noNumbers: /No damage numbers/.test(el.innerText),
 		seen: /all six seen/.test(el.innerText) ? 6 : Number(/(\d) seen,/.exec(el.innerText)?.[1] ?? 0), open: r.querySelectorAll('.mon .kv').length,
 		percentInTeam: /%/.test([...r.querySelectorAll('section')].find((x) => /^Their team/.test(x.innerText))?.innerText || ''),
@@ -128,10 +129,16 @@ for (let g = 0; g < Number(o.games || 1); g++) {
 	// (--pair=FILE --case=NAME: both teams from FILE's {NAME: {ours, theirs, script?}} instead of the pool's, leads first;
 	// `script`: the opponent's first choices)
 	const pair = o.pair ? JSON.parse(fs.readFileSync(o.pair))[o.case] : null;
-	const bot = await startBot({ port: o.port, name: `bbot${tag}${g}`, games: 1, seed: g + 1, team: pair?.theirs, script: pair?.script });
+	// (--seat=p2: the bot challenges and the page accepts, so the page plays seat p2, as a ladder game gives it half the time)
+	const second = o.seat === 'p2';
 	const before = await battleRooms(p);
-	await challenge(p, { opponent: `bbot${tag}${g}`, team: pair?.ours || teams[g % teams.length] });
-	const room = await until(async () => (await battleRooms(p)).find((r) => !before.includes(r)), 60000, 'a battle to start');
+	if (second) await p.evaluate((t) => window.app.send(`/utm ${t}`), pair?.ours || teams[g % teams.length]);
+	const bot = await startBot({ port: o.port, name: `bbot${tag}${g}`, games: 1, seed: g + 1, team: pair?.theirs, script: pair?.script, challenge: second ? `bench${tag}` : null });
+	if (!second) await challenge(p, { opponent: `bbot${tag}${g}`, team: pair?.ours || teams[g % teams.length] });
+	const room = await until(async () => {
+		if (second) await p.evaluate((x) => window.app.send(`/accept ${x}`), `bbot${tag}${g}`);
+		return (await battleRooms(p)).find((r) => !before.includes(r));
+	}, 60000, 'a battle to start');
 	await p.evaluate((r) => window.app.focusRoom(r), room);
 	const game = { scenario: 'play', game: g, room, backend: BACKEND, version, decisions: 0, withNumbers: 0, withSpeed: 0, withGrid: 0, forced: 0, autoplayButton: 0, notCalculated: {}, ms: [], sent: 0, problems: [] };
 	let last = null;
@@ -161,6 +168,12 @@ for (let g = 0; g < Number(o.games || 1); g++) {
 		game.autoplayButton += v.buttons.some((t) => /autoplay/i.test(t));
 		for (const u of v.unknown) game.notCalculated[u.replace(/\s+/g, ' ')] = (game.notCalculated[u.replace(/\s+/g, ' ')] || 0) + 1;
 		if (v.noNumbers) game.problems.push(`decision ${n}: ${/No damage numbers[^\n]*/.exec(v.text)[0]}`);
+		// standing: a battle of our own is being saved, and the panel says so (a problem once a game)
+		game.saving = v.saving[0];
+		if (!['saving', 'saved', 'waiting'].includes(v.saving[0]) && !game.saveSaid) {
+			game.saveSaid = true;
+			game.problems.push(`decision ${n}: the game is not being saved (${v.saving[0]}: ${v.saving[1]})`);
+		}
 		if (v.width !== 350) game.problems.push(`the panel is ${v.width}px wide`);
 		// STANDING: our pick and their expected action are on screen without scrolling, at every decision
 		const bad = (x) => (!x.now ? 'no pinned part' : !x.now.fits ? `the pinned part does not fit (${x.now.height} of ${x.now.window}px)` : x.now.picks < 1 ? 'no pick in the pinned part'

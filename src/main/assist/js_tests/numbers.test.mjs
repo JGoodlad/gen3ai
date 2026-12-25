@@ -34,7 +34,7 @@ test('a move\'s line: the damage, then a KO only when there is one, each stated 
 
 test('a figure that leans on an assumed set leads with the range over the likely sets; the likeliest set follows', () => {
 	const wide = dmg({ acc: 85, range: { pct: [28.1, 41], ko_one: [0, 0.0625], sets: 24, no_damage: 0 }, ko: { one: 0, two: 0.3, crit: 0.25 } });
-	assert.deepEqual(N.headline(wide), { text: '28.1–41%', ko: 'KO 0% to 6%', tone: 'dmg', over: 'over 24 likely sets' });
+	assert.deepEqual(N.headline(wide), { text: '28.1–41%', ko: 'KO: depends on their set, up to 6%', tone: 'dmg', over: 'over 24 likely sets' });
 	assert.deepEqual(N.detail(wide), ['likeliest set 31.2–36.9%, 2HKO 30%', 'crit (1 in 16): 62.3–73.8%, KO 25%', '85% to hit']);
 	assert.deepEqual(N.leading(wide), [28.1, 41]);
 	// every likely set agrees (or there is one set): the figure stands alone, and nothing is repeated
@@ -67,7 +67,7 @@ test('their Hidden Power leads with the type that does the most, by name, and th
 			{ type: 'Electric', p: 0.08, kind: 'immune', eff: 0, pct: null, ko_one: [0, 0] }],
 		types_range: { pct: [0, 75.1], ko_one: [0, 0.3] } });
 	assert.equal(N.headline(hp).text, 'Grass 4×: 55–75.1%');
-	assert.equal(N.headline(hp).ko, 'KO 0% to 30%');
+	assert.equal(N.headline(hp).ko, 'KO: depends on their set, up to 30%');
 	assert.deepEqual(N.detail(hp).slice(0, 3), ['likeliest type Rock (55%): 5.7–7%', 'all 3 likely types: 0–75.1%', 'likeliest set 60.1–71.3%, 2HKO']);
 	assert.deepEqual(N.brief(hp).slice(0, 2), ['all types 0–75.1%', 'likeliest 60.1–71.3%']);
 	assert.match(N.full(hp, 'Swampert'), /Its type is never shown\. By type: Grass 12%: 60\.1–71\.3%; Rock 55%: 5\.7–7%; Electric 8%: no effect\./);
@@ -172,8 +172,10 @@ test('our own Hidden Power is named without its power, as everywhere else in the
 
 test('our side of the turn before: our pick, what the player chose, and only whether they were the same', () => {
 	const mine = { id: 'battle-gen3ou-1#6', turn: 21, top: { token: 'move surf', label: 'Surf', p: 0.7 }, labels: { 'move surf': 'Surf', 'move icebeam': 'Ice Beam', 'switch Skarm': 'switch to Skarmory (Skarm)' } };
-	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'move surf', text: 'move 1' }), { pick: 'Surf', pickP: 0.7, chose: 'Surf', same: true });
-	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'switch Skarm', text: 'switch 3' }), { pick: 'Surf', pickP: 0.7, chose: 'switch to Skarmory (Skarm)', same: false });
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'move surf', text: 'move 1' }), { pick: 'Surf', pickP: 0.7, chose: 'Surf', same: true, inferred: false });
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'switch Skarm', text: 'switch 3' }), { pick: 'Surf', pickP: 0.7, chose: 'switch to Skarmory (Skarm)', same: false, inferred: false });
+	// a choice read from the battle (the click was not seen) is marked, and is never passed off as a click
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'move surf', text: null, inferred: true }), { pick: 'Surf', pickP: 0.7, chose: 'Surf', same: true, inferred: true });
 	// a choice for another decision, or one the reader could not name, is not this turn's
 	assert.equal(ourSide(mine, { id: 'battle-gen3ou-1#5', token: 'move surf', text: 'move 1' }).chose, null);
 	assert.equal(ourSide(mine, { id: mine.id, token: null, text: 'move 9' }).chose, null);

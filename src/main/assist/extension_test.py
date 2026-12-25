@@ -350,6 +350,10 @@ def test_a_saved_game_holds_nothing_of_the_other_player_in_the_browser_or_on_the
     assert [d["choices"] for d in c["decisions"][:4]] == [["/choose move 3|2 stood"], ["/choose move 1|4 cancelled", "/choose switch 2|4 stood"],
                                                           ["/choose move 1|6 stood"], ["/choose move 9|8 refused", "/choose move 4|8 stood"]]
     assert [d["final"] for d in c["decisions"][:4]] == ["move toxic", "switch Skarmory", "move spikes", "move toxic"]
+    # a choice the page never sent (the timer's): not seen, never agreement; what the battle then showed is beside it, marked
+    unseen = c["decisions"][6]
+    assert unseen == {"turn": 7, "choices": [], "seen": False, "final": None, "inferred": "move drillpeck", "agreed": None, "agreed_inferred": False, "ms": None}
+    assert all(d["seen"] and d["inferred"] is None for d in c["decisions"][:6])
     assert [p[0] for p in c["pieces"]] == list(range(len(c["pieces"]))) and [p[1] for p in c["pieces"]] == sorted(p[1] for p in c["pieces"])
     # the box: each piece once, the file whole, and none of the marks in its bytes
     for name in ("pieces", "marked"):
@@ -359,7 +363,8 @@ def test_a_saved_game_holds_nothing_of_the_other_player_in_the_browser_or_on_the
         (f,) = (tmp_path / name).iterdir()
         got = G.read_game(f)
         assert len(got["pieces"]) == len(out[name]) and got["events"][0]["k"] == "head" and got["events"][-1]["k"] == "end"
-        raw = f.read_text()
+        raw = G.read_bytes(f).decode()
+        assert f.name.endswith(".jsonl.gz"), "a finished game is kept gzipped"
         assert not [m for m in out["marks"] if m in raw or m.lower() in raw.lower()], "a marked name, nickname or the room id is on the box"
         assert f.name.startswith(G.room_key(out["token"], "public", out["room"])) and G.find(tmp_path / name, out["token"], out["room"]) == [f]
 

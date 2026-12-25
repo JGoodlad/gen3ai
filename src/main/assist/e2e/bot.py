@@ -39,7 +39,8 @@ async def run(a: argparse.Namespace) -> None:
     print("ready", flush=True)
     try:
         for i in range(a.games):
-            r = (await c.accept(None, 1))[0]
+            # (--challenge NAME: the bot challenges, so NAME plays seat p2: the seat a ladder game gives half the time)
+            r = (await (c.challenge(a.challenge, 1) if a.challenge else c.accept(None, 1)))[0]
             print(f"game {i + 1}: {r}", flush=True)
     finally:
         await c.close()
@@ -52,5 +53,6 @@ if __name__ == "__main__":
     p.add_argument("--games", type=int, default=1)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--team", default=None, help="a packed team to use in every game (default: a seeded pick from the pool); its first Pokemon leads")
+    p.add_argument("--challenge", default=None, help="challenge this user instead of waiting to be challenged")
     p.add_argument("--script", default=None, help="its first choices, comma-separated, as the reader names them (move substitute,move thunderwave)")
     asyncio.run(run(p.parse_args()))
