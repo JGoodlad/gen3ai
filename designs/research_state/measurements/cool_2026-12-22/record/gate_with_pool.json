@@ -1,0 +1,101 @@
+{
+ "schema": "cool_gate_v1",
+ "prereg": "designs/research_state/measurements/cool_2026-12-22/PREREG.md",
+ "rows": [
+  "ctl_s7381",
+  "ctl_s7382",
+  "ctl_s7383",
+  "cool_s7381",
+  "cool_s7382",
+  "cool_s7383"
+ ],
+ "references": [
+  "x67_s6701",
+  "x67_s6702",
+  "x67_s6703",
+  "x70_s7331",
+  "x70_s7332",
+  "x70_s7333",
+  "x70_s7334"
+ ],
+ "legs": [
+  "forum72",
+  "heldout72_hpfix",
+  "p72"
+ ],
+ "inconclusive": [],
+ "H_pp": {
+  "ctl_s7381": 52.84761904761905,
+  "ctl_s7382": 54.01190476190476,
+  "ctl_s7383": 53.98571428571429,
+  "cool_s7381": 54.8,
+  "cool_s7382": 55.36428571428572,
+  "cool_s7383": 55.25714285714286
+ },
+ "game_noise_var_pp2": {
+  "ctl_s7381": 0.10088449006857252,
+  "ctl_s7382": 0.09930158502946937,
+  "ctl_s7383": 0.0987297951912896,
+  "cool_s7381": 0.10105167250600976,
+  "cool_s7382": 0.09891496144215868,
+  "cool_s7383": 0.09803468615235006
+ },
+ "d_pp": {
+  "s7381": 1.952380952380949,
+  "s7382": 1.3523809523809618,
+  "s7383": 1.2714285714285722
+ },
+ "D_pp": 1.5253968253968277,
+ "s2_pp2": 0.13837490551775938,
+ "v_game_pp2": 0.06632413226553889,
+ "v_floor_pp2": 0.23299079893220553,
+ "v_pp2": 0.23299079893220553,
+ "se_pp": 0.48269120453164,
+ "lo_pp": 0.7314404469253851,
+ "hi_pp": 2.3193532038682703,
+ "half_width_pp": 0.7939563784714426,
+ "level": 0.9,
+ "class": "AHEAD",
+ "at_boundary": false,
+ "labels": [],
+ "reported": {
+  "student_t_2df": {
+   "lo_pp": 0.8982795737911311,
+   "hi_pp": 2.1525140770025244
+  },
+  "game_noise_only_half_width_pp": 0.4236069190884244,
+  "pair_redraw_bootstrap": {
+   "lo_pp": 1.1063492063492102,
+   "hi_pp": 1.9547619047618978,
+   "draws": 10000,
+   "seed": 20261222
+  },
+  "per_panel_D_pp": {
+   "forum72": 1.3666666666666647,
+   "heldout72_hpfix": 1.5428571428571445,
+   "p72": 1.666666666666669
+  },
+  "converted_by_b_S_kakuna_pp": {
+   "point": 0.8318678520923094,
+   "range_of_interval_products": [
+    0.2145709934032475,
+    1.6799038976254437
+   ],
+   "note": "D times G1's slope b_S: a description of what the gate predicts for cool_U, never a class"
+  },
+  "pool": {
+   "d_pp": {
+    "s7381": 0.3571428571428612,
+    "s7382": 1.4571428571428555,
+    "s7383": 1.0714285714285694
+   },
+   "D_pp": 0.961904761904762,
+   "lo_pp": -0.04690134750351871,
+   "hi_pp": 1.9707108713130428,
+   "s2_pp2": 0.3114965986394523,
+   "labels": [],
+   "note": "the same statistic on pool teams (7 cells a file): the in-house price on familiar teams; REPORTED, with the gate's class words unused"
+  }
+ },
+ "next": "PLAY-KAKUNA"
+}

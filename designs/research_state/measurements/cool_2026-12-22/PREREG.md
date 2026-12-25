@@ -945,3 +945,52 @@ argv of each start, the boundary hashes of forks 1 and 2, and each fork's `final
    - No evaluation or win text of any fork was read. The only status lines a word filter matched are the boundary
      step's count of snapshot-pool files removed (0).
    - No rehearsal of the cross was played (§7 allows one and does not require it).
+
+## 15. The gate (2026-12-25): `AHEAD`; the Kakuna read is next, not before 2026-12-27 11:00
+
+**The gate reads `AHEAD`: D = +1.53 pp [+0.73, +2.32] (90 %), all three pairs positive. The registered next step is the
+Kakuna read (§8).** This is a lead on the in-house score on unfamiliar teams. It is not a Kakuna gain, and it is not a
+claim that this schedule beats the usual controller in general (§9's "never licensed"). The label is §9's and waits for
+the Kakuna read. The record is [`record/`](record/): the four legs' `report.json`, `gate.json` (the registered class,
+written once from the three U legs before the pool leg began), `gate_with_pool.json` (the same class, D, interval and
+pairs, with the REPORTED pool block), the status lines, and the two scripts that ran them.
+
+- **What was played.** §7 item 2 in its order, after Amendment 3 landed (`6f69daaaa`): `make_files.py check` (13 files
+  equal the manifest), `cool_rule.py selfcheck` (PASS), `python -m main.refcal.cross load-check --registration cool`
+  (all 13 load at pin `15136b61`, on the CPU). Then the three U legs on the card at pin `15136b61` from the clean
+  checkout, both arms on schedule seed 2, 42 cells × 500 mirrored pairs each, 126,000 games, every cell whole, three
+  distinct regimes (`0c972bc06eab468f`, `04c74bb478c5f351`, `88f0de6fbb7e15a9`), one venue (cuda, graph); 10:53 to 12:07
+  PST (1,487 + 1,436 + 1,514 s). Then the pool leg, 42,000 games (1,628 s, regime `adfdbee824c9eb0a`, ended 12:34:23).
+  One look a leg; no leg was resumed or replayed. Blind: no cell, row mean or grand mean was read before `cool_rule.py
+  gate` had written its file at 12:07:15.
+- **The statistic.** H in pp, 21 cells a file:
+
+  | lineage | `ctl` (X76 round 1) | `cool` (the COOL fork) | d_N |
+  |---|---:|---:|---:|
+  | 1 (s7381) | 52.85 | 54.80 | +1.95 |
+  | 2 (s7382) | 54.01 | 55.36 | +1.35 |
+  | 3 (s7383) | 53.99 | 55.26 | +1.27 |
+
+  D = +1.525; s² = 0.138 pp², so s² / 3 = 0.046 is under the floor 0.233 and the floor ran (no `SAMPLE-WIDER`); the
+  game-noise variance V_GAME 0.066 pp²; SE 0.483, half-width 0.79 pp; no end at the boundary.
+- **REPORTED, deciding nothing.** The Student-t interval on 2 df: [+0.90, +2.15]. The pair-redraw bootstrap (files fixed,
+  10,000 draws, seed 20261222): [+1.11, +1.95]. D by panel: `forum72` +1.37, `heldout72_hpfix` +1.54, `p72` +1.67. D × G1's
+  slope b_S: about +0.83 Kakuna pp (the products of the interval ends run +0.21 to +1.68): what the gate predicts for
+  `cool_U`, never a class (§9's proxy line is read only after the Kakuna read). **The pool leg** (familiar teams, 7 cells
+  a file): D = +0.96 pp [−0.05, +1.97], pairs +0.36 / +1.46 / +1.07.
+- **The control was played fresh.** On seed 2 the control's cells are new games beside the forks' (§6.1). Its H here
+  (52.85 / 54.01 / 53.99) is a different draw from its H in H1's gate on seed 1 (53.72 / 53.32 / 54.58); the gate reads
+  only the pairs' differences.
+- **Cost.** Training 15.10 GPU-h (Amendment 3), the cross 1.68 GPU-h (6,065 s), **16.78 GPU-h in all**; no hard stop was
+  reached. The lease was released at 12:34:24 PST and read FREE.
+
+**The Kakuna read: ready, and held by the orchestrator's ruling.** The orchestrator approved it in principle on
+2026-12-25 and set its start no earlier than Sunday 2026-12-27 11:00, because of the owner's demo and its service on the
+agent cores; it will name the start and the number of units at once. Nothing of §8 changes. Re-checked on 2026-12-25 on the CPU,
+after the gate: the unit seeds by §8.1's rule are still **940–979** (no committed spec names one, no archived cell carries
+one; [`record/unit_seeds_check_2026-12-25.log`](record/unit_seeds_check_2026-12-25.log)); `python -m main.reads
+check-spec` from the clean checkout at the read pin exits 0 with `play_path_differs_at_head: 0`, its output identical to
+the registered [`check_spec_at_pin.txt`](check_spec_at_pin.txt), the checkout clean before and after
+([`record/check_spec_at_pin_2026-12-25.txt`](record/check_spec_at_pin_2026-12-25.txt)); the three slots hold the
+manifest's sha256 with their marker (Amendment 3, item 6). The swap's pin checkout (`pin_9e97cad5`) and the read pin's
+checkout are kept until the Kakuna read is over.

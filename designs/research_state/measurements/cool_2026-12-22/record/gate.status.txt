@@ -1,0 +1,15 @@
+2026-12-25 10:53:17 COOLX: START cool leg forum72
+2026-12-25 11:18:04 COOLX: END cool leg forum72: drive exit 0 after 1487 s
+2026-12-25 11:18:04 COOLX: START cool leg heldout72_hpfix
+2026-12-25 11:42:00 COOLX: END cool leg heldout72_hpfix: drive exit 0 after 1436 s
+2026-12-25 11:42:00 COOLX: START cool leg p72
+2026-12-25 12:07:14 COOLX: END cool leg p72: drive exit 0 after 1514 s
+2026-12-25 12:07:14 COOLX: LEGS COMPLETE: cool forum72 heldout72_hpfix p72
+2026-12-25 12:07:15 COOLC: GATE READ: exit 0
+2026-12-25 12:07:15 COOLX: START cool leg pool
+2026-12-25 12:34:23 COOLX: END cool leg pool: drive exit 0 after 1628 s
+2026-12-25 12:34:23 COOLX: LEGS COMPLETE: cool pool
+2026-12-25 12:34:24 COOLC: GATE WITH POOL READ: exit 0
+2026-12-25 12:34:24 COOLC: SECOND GATE: class, D and interval SAME as gate.json
+2026-12-25 12:34:24 COOLC: LEASE RELEASE: exit 0; status FREE: /home/goodlad/.claude/jobs/gpu.lock (no lease, no hold
+2026-12-25 12:34:24 COOLC: CHAIN COMPLETE

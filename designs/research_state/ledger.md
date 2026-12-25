@@ -37302,3 +37302,49 @@ repair, or a tenth of the critic's skill gone) and a raw error of 10 points; fro
 **Cost.** About 17.5 GPU-h, hard cap 22. Proposed on the card before PLAIN-1.
 
 Tag: **X78 · REGISTRATION · full tier, blind · three filtered fresh runs at `57f25b6f` against BOUNDARY-1's C · one look at 50M on U, equal GPU time decides, equal steps bounds · critic guard · cap 22 GPU-h · not launched**
+
+### 2026-12-25 · READ · **COOL's gate reads `AHEAD`: on G1's fixed-reference cross on unfamiliar teams, the three forks of the nominated finals trained +20M with the learning rate decayed by a cosine from 6.98e-5 to 1e-6 lead X76's round-1 control (the usual KL controller) by D = +1.53 in-house pp [+0.73, +2.32] (90 %), pairs +1.95 / +1.35 / +1.27; the registered next step is the Kakuna read, approved in principle and held until 2026-12-27 11:00 at the earliest. A lead on the in-house score on unfamiliar teams: not a Kakuna gain, and not a claim that this schedule beats the controller in general**
+
+**The registration** ([`measurements/cool_2026-12-22/PREREG.md`](measurements/cool_2026-12-22/PREREG.md), full tier,
+blind; Amendments 0 to 3, each landed before the step or game it governs). The record is
+[`measurements/cool_2026-12-22/record/`](measurements/cool_2026-12-22/record/) and the PREREG's §15; the training
+window's is `record_training/` and Amendment 3.
+
+**What ran.** Three forks of X74's round-4 finals (`rb_cool_s7381` / `s7382` / `s7383`), 460M to 480,000,170 steps, at
+the swap's own pin `9e97cad5`, with two flags typed that the control did not type: `--anneal-lr-start-steps 460000000
+--anneal-min-lr 1e-6` (at that pin the cosine replaces the KL controller from the first update, handed the optimizer's
+saved rate 6.977e-5). The control is X76's banked round-1 finals: the same parents, seeds, target and pin. One start a
+fork; every guard OK at each start, first save and final, and the logged rate on the registered cosine at every wake;
+no fork VOID. The first driver's line counts read the wrong log at fork 1's first save, a false FAIL ruled on before
+fork 1 ended (Amendment 2); no expected number changed.
+
+**The gate** (`cool_rule.py gate`, run once on the three U legs before the pool leg). Six files against G1's seven
+references on `forum72`, `heldout72_hpfix` and `p72`, 500 mirrored pairs a cell, 126,000 games on the card at pin
+`15136b61`, **both arms on schedule seed 2** (the control played fresh beside the forks), every cell whole, three
+regimes, one venue, blind until the third leg was read. H, the mean of a file's 21 cells: control 52.85 / 54.01 / 53.99,
+forks 54.80 / 55.36 / 55.26. **D = +1.53 pp [+0.73, +2.32] (90 %)**; the registered floor ran (the pairs' sample
+variance over 3 is 0.046 pp² against 0.233), half-width 0.79 pp. **Class `AHEAD`: the Kakuna read is the next step.**
+
+**REPORTED, deciding nothing.** The Student-t interval on 2 df [+0.90, +2.15]; the pair-redraw bootstrap with the files
+fixed [+1.11, +1.95]; D by panel: forum +1.37, held-out +1.54, procedural +1.67; D at G1's slope: about +0.83 Kakuna pp
+(interval products +0.21 to +1.68), a prediction for the Kakuna read and never a result. On pool teams (42,000 games,
+7 cells a file) D = +0.96 pp [−0.05, +1.97], pairs +0.36 / +1.46 / +1.07.
+
+**What it says, in the registration's words.** `AHEAD` on the in-house score on unfamiliar teams. It is NOT a Kakuna
+gain; the label (§9: `CANDIDATE`, `PRICE-TOO-HIGH` or `NOT-A-CANDIDATE`) waits for the Kakuna read. Never licensed,
+whatever the label: adoption or a baseline move; "a cosine beats the KL controller" as a recipe claim (three lineages of
+one ancestor, one schedule, one floor, one length); a ranking of the three forks; a claim that the noise reading of
+AVG is right (`AHEAD` is consistent with it and does not isolate it). The power table put P(`AHEAD`) at about 0.87 to
+1.00 for a true lead of +1.5 pp and a false `AHEAD` at 0 under 4 % while forks spread no more than the floor.
+
+**The Kakuna read.** Approved in principle by the orchestrator, not before Sunday 2026-12-27 11:00 (the owner's demo and
+its service own the agent cores until then); it names the start and the units at once. Ready: unit seeds 940–979
+re-checked free, `check-spec` exit 0 at the read pin (output identical to the registered one), the three slots at the
+manifest's sha256. About 19,200 games on the CPU.
+
+**Cost.** 16.78 GPU-h (training 15.10, the four legs 1.68) against a priced ≈ 17.4. The lease was released at 12:34:24
+PST.
+
+View: `STATUS.md` (§2).
+
+Tag: **COOL · READ · gate `AHEAD`, D = +1.53 pp [+0.73, +2.32] (90 %; pairs +1.95 / +1.35 / +1.27; half-width 0.79 pp) on G1's cross on U, schedule seed 2, 126,000 games · in-house on unfamiliar teams, not a Kakuna gain · Kakuna read next, held to 2026-12-27 11:00 · pool leg REPORTED +0.96 pp [−0.05, +1.97] · 16.78 GPU-h · adopts nothing**
