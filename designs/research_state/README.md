@@ -104,7 +104,11 @@ view is wrong**: fix the view.
   `next_card_2026-12-22.md`, the card after H1 and H2; `search_on_finals_2026-12-22.md`, the leak-honest search on
   the nominated finals (a load check and a design draft). Outside-view reviews (a dated snapshot of public sources,
   no measurement of its own): `sota_review_2026-12-24.md`, whether anything is stronger than ours in Gen 3 OU (a
-  bots-only Gen 3 OU ladder now exists; three head-to-heads; five ranked training choices).
+  bots-only Gen 3 OU ladder now exists; three head-to-heads; five ranked training choices);
+  `scale_and_architecture_2026-12-24.md`, whether network depth limits us, whether we are over-specialised and
+  whether to start a mega run (the other agents' architectures and training scale beside ours, entity or not; our
+  games counted from the run records, 10.57M for a nominated final; every specialised part with its cost and what
+  it bought; four plans priced; two tests proposed, PLAIN-1 and GROW-1). Its counts of our own runs are measurements.
 - **[learning_notes/](learning_notes/)**: concept notes a probe spun off. Several carry STATUS BANNERS marking
   which claims a later verdict refuted: read the banner first.
 - **[memory_archive/](memory_archive/)**: agent memories retired from the index, verbatim.
