@@ -73,6 +73,7 @@ RECORDED_ROWS: Tuple[RecipeRow, ...] = (
     _row("adaptive_batch_max_accum", "the loop's upper clamp on K"),
     _row("adaptive_batch_every", "rollouts between K moves"),
     _row("opp_belief_moves_weight", "moves BCE weight inside the belief aux term"),
+    _row("magnet_anneal_steps", "the annealed anchor's length (partner of the `--magnet-kl-coef` field): dropped, a restart would hold the anchor at full weight"),
     # --- the self-play schedule (the recipe's `--self-play` ROW is the on/off; these shape the ramp)
     _row("self_play_temp", "sampling temperature of self-play training opponents"),
     _row("self_play_start_wr", "win_rate_vs_bots at which self-play ramps in"),

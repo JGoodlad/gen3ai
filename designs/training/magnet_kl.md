@@ -1,7 +1,8 @@
-# Training — THE TRAILING MAGNET (`--magnet-kl-coef`, `gen3_magnet_kl_v1`)
+# Training — THE TRAILING MAGNET (`--magnet-kl-coef`, `gen3_magnet_kl_v1`) and THE ANNEALED ANCHOR (`--magnet-anneal-steps`)
 
 **Owner of:** `src/agents/training/magnet.py` (the term, the magnet's state, the sidecar, the collector's side), the
-two flags, and the magnet's seams in the collector, the checkpoint commit and R1. Experiment CE-3d / X35-A4, task T56.
+three flags, and the magnet's seams in the collector, the checkpoint commit, R1 and `train()`'s eager tail. §10 is the
+annealed anchor (GROW-1's hand-over from a distilled checkpoint to PPO; OFF by default, never run). Experiment CE-3d / X35-A4, task T56.
 **OFF by default.** Its screen is READ, PASS
 ([`../research_state/measurements/ce3d_magnet_screen_2026-11-11/PREREG.md`](../research_state/measurements/ce3d_magnet_screen_2026-11-11/PREREG.md) §16):
 three forks of P\* with the magnet IN PLACE OF the entropy bonus (`--ent-coef 0 --magnet-kl-coef 0.05`, §2's swap),
@@ -112,7 +113,8 @@ learner just stepped to, and T2's magnet slot is reloaded with them (`magnet@<st
   `n_envs × n_steps`. A refresh therefore lands up to one rollout after the nominal step.
 - **A restart can delay one refresh by one rollout.** The last update of a process has no boundary after it. A
   refresh due exactly there waits for the first boundary of the next process.
-- A static magnet (R-NaD's anchor, or "P\* forever" on a fork) is a cadence the run never reaches.
+- A static magnet (R-NaD's anchor, or "P\* forever" on a fork) is a cadence the run never reaches. An ANNEALED anchor
+  (§10) is static by rule: `Magnet.due` is never true while an anneal is declared.
 
 ## 6. The state, the sidecar, a resume and a fork
 
@@ -152,6 +154,7 @@ learner at the backport pin, and the play-pin row of PREREG §4.3.
 | β > 0 and no column in the buffer | a run that would train without its regulariser | `MagnetError` in `PPO._magnet_args`, `ValueError` in `micro_step` |
 | β > 0 and the startup dry update has nothing to serve its fixture's column (no magnet, no collector, no slot) | the fit check would measure an update without the term | `FillInputMissing` in `update_fit.provide_fill_inputs`, before `train()` |
 | β < 0, or a cadence ≤ 0 | not a regulariser | the parser |
+| `--magnet-anneal-steps` > 0 with β = 0, or an anneal < 0 | an anneal scales a term that must exist | `combination_checks` `magnet_anneal_needs_magnet_kl`, the parser, and `MagnetError` in `magnet.attach` |
 
 ## 8. Telemetry
 
@@ -161,6 +164,8 @@ learner at the backport pin, and the play-pin row of PREREG §4.3.
 | `magnet/age_steps` | `magnet.fill` | env steps since the magnet was set, at this fill |
 | `magnet/refreshes` | `magnet.fill` | refreshes this process has made |
 | `magnet/forward_ms` | `magnet.fill` | wall time of the magnet's pass over the buffer |
+
+| `train/magnet_coef` | `ppo.train` | the weight in force for the update, β · w; only with `--magnet-anneal-steps` (§10) |
 
 None is emitted with the magnet off. `train/magnet_kl` rising toward the cadence and dropping at a refresh is the
 expected saw-tooth; a flat ≈ 0 between refreshes means the policy is not moving.
@@ -182,3 +187,55 @@ expected saw-tooth; a flat ≈ 0 between refreshes means the policy is not movin
 - `agents/training/update_fit_test.py`: the dry update with β > 0 trains with the term on a served column and
   restores exactly; with nothing to serve it, it refuses by name before `train()`; `check_update_fits`' CUDA branch
   is driven on the CPU learner with the lever on.
+- `agents/training/magnet_anneal_test.py` (§10): the weight against hand values; an annealed anchor is never due; the
+  phase changes at the right step (active at age N − 1, expired at age N, the expired anchor still saved and never
+  re-seeded by a resume or a fork); the update at weight w is the constant-coefficient β · w update and not the β
+  one; at age 0 nothing is folded; weight 0 in the crossing process and in the next process is the recorded fp32
+  golden bit for bit; the refusals; the flag's class.
+- `agents/training/rust_rollout/magnet_integration_test.py` (`slow`): an annealed anchor's slot is never reloaded
+  across update boundaries past the refresh cadence; a process that starts past the anneal declares no magnet slot
+  and fills no column.
+
+## 10. The annealed anchor (`--magnet-anneal-steps N`, `gen3_magnet_anneal_v1`)
+
+**OFF by default (0), never run on the GPU.** Built for GROW-1's stage B
+([`../research_state/reviews/scale_and_architecture_2026-12-24.md`](../research_state/reviews/scale_and_architecture_2026-12-24.md) §3.5;
+the staged form Loxias describes: PPO with a KL anchor to the distilled checkpoint annealed 1 → 0, then plain PPO).
+
+```
+loss += β · w · mean over rows of KL(π_θ(·|s) ‖ π_anchor(·|s))      w = max(0, 1 − age / N)
+```
+
+- **The anchor is the magnet, static.** `age` is `num_timesteps` minus the step the magnet was set at. On a fork of
+  a file with no sidecar (a distilled run has no magnet) §6 seeds the magnet at the loaded weights and the loaded
+  step, so the anneal starts at weight β on the distilled checkpoint. While an anneal is declared the magnet is never
+  refreshed and `--magnet-refresh-steps` is unused.
+- **Direction.** The magnet's: KL(π ‖ π_anchor), the learner's expectation. §2 holds with β · w for β: at weight 1 the
+  term carries a full entropy-bonus gradient beside its pull, and both vanish together.
+- **The weight is saved state.** `w` is a function of the env step and the magnet's `step`, which the sidecar holds
+  (§6). It is read once per `train()`, at the step the fill ended on, so every micro-batch of an update has one
+  weight and a resume lands on the weight the uninterrupted run had.
+- **Where it is applied.** R1 folds β · KL at its DECLARED β, a compile-time constant (`check_r1_declared` refuses a
+  coefficient that moved). `train()` adds `(w − 1) ·` R1's own magnet term in the eager tail
+  (`ppo_step.md`, fold 9), with no forward of its own. R1's program, its compile key and the gate fixture are those
+  of a constant β. At `w = 1` nothing is folded.
+- **The end.** At age ≥ N the weight is exactly 0.0. The process that crosses it keeps the slot and the column and
+  folds the term at weight 0: the term's cotangent is exactly 0, so its gradients are plain PPO's bit for bit. The
+  NEXT process start finds the anchor expired (`Magnet.active` False): no T2 slot, no column, R1's coefficient 0
+  (`magnet.effective_coef`), no fill input for the startup fit check. Both make the same update
+  (`magnet_anneal_test.py`). The expired anchor stays the run's state and its sidecar is written with every
+  checkpoint, so a resume of the run is not refused (§6's lost-sidecar rule) and a fork of that checkpoint does not
+  re-anchor. A fork of a snapshot or a `best_model` file carries no sidecar and DOES seed a new anchor at full weight
+  (§6's fork row): type `--magnet-kl-coef 0` on such a fork to continue plain.
+- **Records.** `--magnet-anneal-steps` is a RECORDED run flag (`main/train/launch_flags.py`): a restart and a fork
+  restore it from the source run's `metadata.json` unless it is typed, beside the inherited β.
+- **What reads the declared β, not β · w:** the grad-balance and per-term noise probes re-run R1, so during an
+  anneal their `magnet` share is the term at β. `train/magnet_kl` is the KL before any weight.
+- **Cost.** A fold on R1's loss makes `train()` take the full K9(c) loss check with its own host read on every
+  micro-batch while 0 < w < 1 or w = 0 in-process (`ppo.train`: `loss is not _mo.loss`), where a plain update defers
+  that read to the optimizer step. **UNVERIFIED on the GPU:** its cost, and the fold on the compiled R1 route
+  (R1's term is an output of the compiled program; the CPU tests run R1 eager).
+- **With the advantage filter** (`--adv-filter-fraction`, `ppo_step.md` "The advantage filter"): allowed. The filter
+  chooses the rows the buffer serves and the anchor's column is gathered with them, so the term is taken over the
+  kept rows, as the filter puts every loss term on them; `w` does not depend on the selection
+  (`magnet_anneal_test.py`).

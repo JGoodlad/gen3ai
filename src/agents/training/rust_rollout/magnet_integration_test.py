@@ -12,6 +12,10 @@ a perturbed fresh production policy, p2 a seeded random policy) — `agents.trai
   same column bit for bit — and a collector whose slot was not handed the magnet does not;
 * **a whole ``learn()``** with the lever ON trains through refreshes under ``fatal`` K9(b), records
   ``train/magnet_kl`` and ``magnet/*``, and is a different learner from the flag-OFF golden;
+* **the annealed anchor** (`--magnet-anneal-steps`, `gen3_magnet_anneal_v1`): a whole ``learn()`` across the end of
+  the anneal never reloads the anchor's slot, records the weight it applied at each update (a function of the env
+  step alone, exactly 0 from the end on) and still fills the column; a process that STARTS past the end declares no
+  magnet slot, fills no column and trains;
 * **the startup fit check's dry update** (`update_fit.dry_update`, before any rollout, in the launch's order) trains
   WITH the magnet: its fixture's column is served by the real T2 magnet slot, and the learner, the live buffer and
   the first real rollout after it are what they would have been.
@@ -45,16 +49,21 @@ def spaces():
     return TK.production_spaces()
 
 
-def _setup(spaces, *, refresh: int, seed: int = 11, n_epochs: int = 1, attach: Any = None):
+def _setup(spaces, *, refresh: int, seed: int = 11, n_epochs: int = 1, attach: Any = None, beta: float = BETA,
+           anneal: int = 0):
     """A magnet run's learner and collector, in the order a launch builds them: the model, `attach` (``attach`` runs
-    in its place when given: the resume), then the env's startup (which declares T2's magnet slot)."""
+    in its place when given: the resume), then the env's startup (which declares T2's magnet slot iff the learner's
+    magnet is ACTIVE, as `rust_env_setup` declares it)."""
     _args, obs, act = spaces
-    decl = RustEnvDecl(n_envs=N, threads=2, front="ffi", profile="selfcheck", n_steps=N_STEPS, micro_batch=N_STEPS,
-                       device="cpu", backend="eager", run_seed=seed, gamma=1.0, gae_lambda=0.8, magnet=True)
-    env = RustVecEnv(n_envs=N, observation_space=obs, action_space=act,
-                     build=lambda m: TK.collector_for(m, obs, decl=decl))
+
+    def build(m):
+        decl = RustEnvDecl(n_envs=N, threads=2, front="ffi", profile="selfcheck", n_steps=N_STEPS, micro_batch=N_STEPS,
+                           device="cpu", backend="eager", run_seed=seed, gamma=1.0, gae_lambda=0.8,
+                           magnet=M.is_active(m))
+        return TK.collector_for(m, obs, decl=decl)
+    env = RustVecEnv(n_envs=N, observation_space=obs, action_space=act, build=build)
     model = TK.fresh_model(env, n_steps=N_STEPS, batch_size=N_STEPS, n_epochs=n_epochs)
-    model.magnet_kl_coef, model.magnet_refresh_steps = BETA, int(refresh)
+    model.magnet_kl_coef, model.magnet_refresh_steps, model.magnet_anneal_steps = float(beta), int(refresh), int(anneal)
     if attach is None:
         M.attach(model, model_path=None, same_run=False, saved_coef=0.0, say=lambda _m: None)
     else:
@@ -319,3 +328,85 @@ def test_the_startup_dry_update_trains_with_the_column_T2s_magnet_slot_serves_an
         np.testing.assert_allclose(r0["at_action"][cur], r0["mu"][cur], atol=1e-5)
     finally:
         env.close()
+
+
+# ------------------------------------------------------------------------------- the annealed anchor (§10)
+def test_an_annealed_anchor_is_static_its_weight_follows_the_env_step_and_ends_at_exactly_zero(spaces):
+    """β = 1, the anneal 6 rollouts of buffer rows long, a refresh cadence of ONE rollout (which a trailing magnet
+    would obey at every boundary). Fails on revert: the slot is reloaded at each boundary, the anchor follows the
+    policy, and no weight is recorded."""
+    anneal = 6 * ROLLOUT
+    env, model, col = _setup(spaces, refresh=ROLLOUT, beta=1.0, anneal=anneal, n_epochs=1)
+    model.behaviour_check = "fatal"
+    fills: List[int] = []
+    loads: List[Any] = []
+    real_fill, real_load = col._fill, col.svc.load
+
+    def fill(m, callback, snap):
+        fills.append(int(m.num_timesteps))
+        return real_fill(m, callback, snap)
+
+    def load(slot, policy, model_id):
+        loads.append((int(slot), str(model_id)))
+        return real_load(slot, policy, model_id)
+    col._fill, col.svc.load = fill, load
+    try:
+        mag = model._magnet
+        theta0 = {k: v.clone() for k, v in mag.state.items()}
+        dumps = TK.record_dumps(model)
+        model.learn(total_timesteps=10 * ROLLOUT)
+        coefs = [d[M.TAG_COEF] for d in dumps if M.TAG_COEF in d]
+        assert len(coefs) == len(fills) >= 4
+        # the weight each update applied is max(0, 1 - age / N) at the step its fill ended on: saved state alone
+        assert coefs == [max(0.0, 1.0 - t / anneal) if t < anneal else 0.0 for t in fills]
+        assert 0.0 < coefs[0] < 1.0 and coefs[-1] == 0.0 and sum(0.0 < c < 1.0 for c in coefs) >= 2
+        assert coefs == sorted(coefs, reverse=True)
+        assert sum(t >= anneal for t in fills) >= 1            # an update ran in-process PAST the end, at weight 0
+        # static: never refreshed, never reloaded, still the initial weights
+        assert (mag.step, mag.refreshes) == (0, 0)
+        assert [m for s, m in loads if s == col.magnet_slot] == []
+        assert all(th.equal(mag.state[k], theta0[k]) for k in theta0) and not mag.equals(model.policy)
+        assert mag.active and mag.expired(int(model.num_timesteps))      # this process keeps its declared program
+        assert model.rollout_buffer.magnet_logp is not None
+        kls = [d[M.TAG_KL] for d in dumps if M.TAG_KL in d]
+        assert len(kls) == len(coefs) and all(np.isfinite(k) for k in kls) and kls[-1] > 1e-6   # drifted off the anchor
+    finally:
+        env.close()
+
+
+def test_a_process_that_starts_past_the_anneal_declares_no_magnet_slot_and_trains_plain(spaces, tmp_path):
+    """The NEXT process of the run above: its checkpoint's sidecar holds the anchor set at step 0; at a step past the
+    anneal `attach` builds it inactive, the collector declares no magnet slot, the fill writes no column, and
+    ``learn()`` trains with no magnet term and no magnet meter. The anchor is still committed with the checkpoint."""
+    from main.train.run_io import commit_checkpoint
+    anneal = 3 * ROLLOUT
+    env, model, col = _setup(spaces, refresh=ROLLOUT, beta=1.0, anneal=anneal)     # the run's first process, briefly
+    try:
+        slots_with_anchor = len(col.svc._slots)
+        assert col.magnet_slot is not None
+        model.num_timesteps = anneal + 7                                           # "trained" past the end
+        zip_path = str(tmp_path / "checkpoints" / f"checkpoint_{anneal + 7}_steps.zip")
+        final = commit_checkpoint(model, str(tmp_path), zip_path, sidecars=lambda _zip: None,
+                                  pointer=lambda d, rel: None)
+        assert os.path.isfile(M.sidecar_path(final))
+    finally:
+        env.close()
+    said: List[str] = []
+
+    def resume(m):
+        m.num_timesteps = anneal + 7
+        M.attach(m, model_path=final, same_run=True, saved_coef=1.0, say=said.append)
+    env2, model2, col2 = _setup(spaces, refresh=ROLLOUT, beta=1.0, anneal=anneal, attach=resume)
+    try:
+        assert "past its anneal" in said[-1]
+        assert model2._magnet is not None and not model2._magnet.active and model2._magnet.step == 0
+        assert col2.magnet_slot is None and len(col2.svc._slots) == slots_with_anchor - 1
+        dumps = TK.record_dumps(model2)
+        model2.learn(total_timesteps=2 * ROLLOUT, reset_num_timesteps=False)
+        assert int(model2._n_updates) >= 1 and model2.rollout_buffer.magnet_logp is None
+        assert not any(M.TAG_KL in d or M.TAG_COEF in d or M.TAG_AGE in d for d in dumps)
+        again = commit_checkpoint(model2, str(tmp_path), str(tmp_path / "checkpoints" / "checkpoint_next_steps.zip"),
+                                  sidecars=lambda _zip: None, pointer=lambda d, rel: None)
+        assert os.path.isfile(M.sidecar_path(again))                               # the expired anchor is still saved
+    finally:
+        env2.close()

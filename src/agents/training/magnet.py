@@ -38,6 +38,19 @@ SIDECAR, ``<checkpoint>.magnet.pt``, written by `run_io.commit_checkpoint` betwe
 resumable checkpoint of a magnet run carries its magnet. A `--model` launch reads it (`attach`): a same-run resume of a
 run that recorded the magnet ON refuses a checkpoint without one; a FORK (or a run that turns the lever on) seeds the
 magnet from the loaded weights at the loaded step, and says so.
+
+THE ANNEALED ANCHOR (`--magnet-anneal-steps N`, `gen3_magnet_anneal_v1`; 0 = OFF, the default). With an anneal the
+magnet is a STATIC anchor: it is never refreshed, and the term's weight is ``β · w`` with
+
+    w = max(0, 1 − age / N)        age = env steps since the magnet was set (`Magnet.step`, in the sidecar)
+
+a pure function of saved state, so a resume lands on the same weight. It is GROW-1's hand-over: a fork of a
+distilled checkpoint seeds its magnet at that checkpoint, so PPO starts anchored at weight β and is plain PPO from age
+N on. R1 keeps the DECLARED β (its compiled program never changes); `train()` folds ``(w − 1) ·`` R1's own magnet term
+onto R1's loss in the eager tail (`anneal_weight`), with no forward of its own. At age ≥ N the weight is exactly 0: the
+process that crosses it keeps the slot and the column and folds the term at weight 0; the NEXT process start finds the
+magnet EXPIRED (`Magnet.active` False) and declares no slot, no column and no term. The expired magnet stays the
+run's state (its sidecar is still written), so a resume or a fork of that checkpoint never re-anchors.
 """
 from __future__ import annotations
 
@@ -63,6 +76,8 @@ TAG_KL = "train/magnet_kl"
 TAG_AGE = "magnet/age_steps"
 TAG_FORWARD_MS = "magnet/forward_ms"
 TAG_REFRESHES = "magnet/refreshes"
+#: The annealed anchor's weight in force for the update, ``β · w`` (`ppo.train`; recorded only with an anneal declared).
+TAG_COEF = "train/magnet_coef"
 
 
 def refresh_count(points: Sequence[Tuple[int, float]]) -> int:
@@ -134,22 +149,46 @@ class Magnet:
 
     # @startup_builder: built ONCE, by `attach`, before the collector and the freeze; `refresh` copies in place.
     @startup_builder
-    def __init__(self, policy: Any, *, step: int, refresh_steps: int, origin: str) -> None:
+    def __init__(self, policy: Any, *, step: int, refresh_steps: int, origin: str, anneal_steps: int = 0) -> None:
         if int(refresh_steps) <= 0:
             raise MagnetError(f"--magnet-refresh-steps must be positive, not {refresh_steps}")
+        if int(anneal_steps) < 0:
+            raise MagnetError(f"--magnet-anneal-steps must be >= 0 (0 = no anneal), not {anneal_steps}")
         self.state: Dict[str, th.Tensor] = {k: v.detach().to("cpu", copy=True) for k, v in _served(policy).items()}
         self.step = int(step)
         self.refresh_steps = int(refresh_steps)
         self.origin = str(origin)
         self.refreshes = 0
+        #: `--magnet-anneal-steps` (0 = no anneal: the trailing magnet). The RUN's resolved flag, never a sidecar's.
+        self.anneal_steps = int(anneal_steps)
+        #: False iff the anneal had ALREADY finished when this process started (`attach`): no slot, no column, no term.
+        #: Decided once, at startup: a process that crosses the end keeps its declared program and folds weight 0.
+        self.active = True
 
     # ---- the cadence: total env steps, never a call count
     def age(self, num_timesteps: int) -> int:
         return int(num_timesteps) - self.step
 
     def due(self, num_timesteps: int) -> bool:
-        """True at the first update boundary at or after ``refresh_steps`` env steps since the magnet was set."""
-        return self.age(num_timesteps) >= self.refresh_steps
+        """True at the first update boundary at or after ``refresh_steps`` env steps since the magnet was set. Never
+        under an anneal: an annealed anchor is static."""
+        return self.anneal_steps <= 0 and self.age(num_timesteps) >= self.refresh_steps
+
+    # ---- the anneal (`gen3_magnet_anneal_v1`)
+    def weight(self, num_timesteps: int) -> float:
+        """The anneal's multiplier on β at ``num_timesteps``: 1.0 with no anneal, else ``max(0, 1 − age / N)`` —
+        exactly 1.0 at age 0 and exactly 0.0 at every age ≥ N (an age below 0 cannot happen: `attach` refuses a
+        sidecar set after its checkpoint)."""
+        if self.anneal_steps <= 0:
+            return 1.0
+        age = self.age(num_timesteps)
+        if age >= self.anneal_steps:
+            return 0.0
+        return 1.0 - max(0, age) / float(self.anneal_steps)
+
+    def expired(self, num_timesteps: int) -> bool:
+        """The anneal is declared and has finished: the term's weight is 0 from here on."""
+        return self.anneal_steps > 0 and self.age(num_timesteps) >= self.anneal_steps
 
     def refresh(self, policy: Any, num_timesteps: int) -> None:
         """The magnet becomes ``policy``'s current weights (an in-place host copy: nothing is allocated)."""
@@ -207,16 +246,18 @@ class Magnet:
         return atomic_write(path, lambda tmp: th.save(payload, tmp))
 
     @classmethod
-    def load(cls, path: "str | os.PathLike[str]", policy: Any, *, refresh_steps: int) -> "Magnet":
+    def load(cls, path: "str | os.PathLike[str]", policy: Any, *, refresh_steps: int,
+             anneal_steps: int = 0) -> "Magnet":
         """The magnet a checkpoint's sidecar holds, checked against ``policy``'s served weights key by key. The
-        cadence is the RUN's (`refresh_steps`, the resolved flag), never the sidecar's record of the old one."""
+        cadence and the anneal are the RUN's (the resolved flags), never the sidecar's record of the old ones."""
         try:
             payload = th.load(os.fspath(path), map_location="cpu", weights_only=True)
         except Exception as exc:
             raise MagnetError(f"the magnet sidecar {os.fspath(path)} cannot be read: {exc}") from exc
         if not isinstance(payload, dict) or payload.get("format") != SIDECAR_FORMAT or "state" not in payload:
             raise MagnetError(f"the magnet sidecar {os.fspath(path)} is not a format-{SIDECAR_FORMAT} magnet")
-        mag = cls(policy, step=int(payload["step"]), refresh_steps=refresh_steps, origin=f"sidecar {os.fspath(path)}")
+        mag = cls(policy, step=int(payload["step"]), refresh_steps=refresh_steps, origin=f"sidecar {os.fspath(path)}",
+                  anneal_steps=anneal_steps)
         state = payload["state"]
         mag._check_keys(state, f"sidecar {os.fspath(path)}")
         with th.no_grad():
@@ -234,6 +275,31 @@ def save_sidecar(model: Any, zip_path: "str | os.PathLike[str]") -> Optional[str
     return mag.save(sidecar_path(zip_path))
 
 
+def is_active(model: Any) -> bool:
+    """The run's magnet TERM is in force this process: a magnet is held and its anneal had not finished at startup.
+    THE predicate of the T2 slot, the buffer column, R1's coefficient and the fit check's fill input."""
+    mag: Optional[Magnet] = getattr(model, "_magnet", None)
+    return mag is not None and bool(mag.active)
+
+
+def effective_coef(model: Any) -> float:
+    """R1's magnet coefficient for this process: the declared β, or 0.0 when the run's annealed anchor had EXPIRED at
+    startup (`attach` built it inactive). A learner that holds no magnet object (a unit test's hand-built buffer
+    column) reads the declared β, as it always did."""
+    coef = float(getattr(model, "magnet_kl_coef", 0.0) or 0.0)
+    mag: Optional[Magnet] = getattr(model, "_magnet", None)
+    return 0.0 if (mag is not None and not mag.active) else coef
+
+
+def anneal_weight(model: Any) -> float:
+    """The annealed anchor's multiplier ``w`` on R1's magnet term for the update at ``model.num_timesteps``; 1.0 with
+    no magnet, no anneal or an inactive magnet (then there is no term to scale). Read ONCE per `train()`."""
+    mag: Optional[Magnet] = getattr(model, "_magnet", None)
+    if mag is None or not mag.active:
+        return 1.0
+    return mag.weight(int(getattr(model, "num_timesteps", 0) or 0))
+
+
 def attach(model: Any, *, model_path: Optional[str], same_run: bool, saved_coef: float,
            say: Any = print) -> Optional[Magnet]:
     """Build the run's magnet at STARTUP (after the load and `apply_training_hparams`, before the collector) and hold
@@ -247,16 +313,22 @@ def attach(model: Any, *, model_path: Optional[str], same_run: bool, saved_coef:
       missing one is a lost file, and re-seeding would silently change the regulariser mid-run.
     """
     coef = float(getattr(model, "magnet_kl_coef", 0.0) or 0.0)
+    anneal = int(getattr(model, "magnet_anneal_steps", 0) or 0)
     if coef < 0.0:
         raise MagnetError(f"--magnet-kl-coef must be >= 0, not {coef}")
+    if anneal < 0:
+        raise MagnetError(f"--magnet-anneal-steps must be >= 0 (0 = no anneal), not {anneal}")
     if coef == 0.0:
+        if anneal > 0:
+            raise MagnetError(f"--magnet-anneal-steps {anneal:,} with --magnet-kl-coef 0: there is no anchor to "
+                              f"anneal (pass --magnet-kl-coef, the weight the anneal starts from)")
         model._magnet = None
         return None
     refresh = int(getattr(model, "magnet_refresh_steps", None) or REFRESH_STEPS_DEFAULT)
     step = int(getattr(model, "num_timesteps", 0) or 0)
     side = sidecar_path(model_path) if model_path else None
     if side is not None and os.path.exists(side):
-        mag = Magnet.load(side, model.policy, refresh_steps=refresh)
+        mag = Magnet.load(side, model.policy, refresh_steps=refresh, anneal_steps=anneal)
         if mag.step > step:
             raise MagnetError(f"the magnet sidecar {side} was set at step {mag.step:,}, after the checkpoint's own "
                               f"step {step:,}: it is not this checkpoint's")
@@ -267,9 +339,23 @@ def attach(model: Any, *, model_path: Optional[str], same_run: bool, saved_coef:
             f"so the file was lost; resuming would silently restart the magnet at the current weights. Restore the "
             f"sidecar, resume from a checkpoint that has one, or FORK the checkpoint (a fork seeds a new magnet).")
     else:
-        mag = Magnet(model.policy, step=step, refresh_steps=refresh,
+        mag = Magnet(model.policy, step=step, refresh_steps=refresh, anneal_steps=anneal,
                      origin=("the initial weights" if not model_path else f"the loaded weights of {model_path}"))
     model._magnet = mag
+    if anneal > 0:
+        mag.active = not mag.expired(step)
+        if not mag.active:
+            say(f"🧲 [MAGNET] --magnet-kl-coef {coef:g} --magnet-anneal-steps {anneal:,}: the anchor ({mag.origin}, set "
+                f"at step {mag.step:,}) is {mag.age(step):,} steps old, past its anneal: its weight is 0 from here on. "
+                f"No term, no T2 slot and no buffer column this process: plain PPO. The anchor stays the run's state "
+                f"(its sidecar is written with every checkpoint), so a resume or a fork never re-anchors.")
+            return mag
+        say(f"🧲 [MAGNET] --magnet-kl-coef {coef:g} --magnet-anneal-steps {anneal:,}: loss += {coef:g} · w · KL(π ‖ "
+            f"π_anchor) over the legal actions, w = max(0, 1 − age / {anneal:,}), now {mag.weight(step):.6f} (age "
+            f"{mag.age(step):,}). The anchor: {mag.origin}, set at step {mag.step:,}; STATIC (an annealed anchor is "
+            f"never refreshed; --magnet-refresh-steps is unused). Beside the entropy bonus (ent_coef "
+            f"{float(getattr(model, 'ent_coef', 0.0)):g}; the KL's own entropy part adds {coef:g} · w to that weight).")
+        return mag
     say(f"🧲 [MAGNET] --magnet-kl-coef {coef:g}: loss += {coef:g} · KL(π ‖ π_mag) over the legal actions, beside the "
         f"entropy bonus (ent_coef {float(getattr(model, 'ent_coef', 0.0)):g}; the KL's own entropy part adds {coef:g} "
         f"to that weight). The magnet: {mag.origin}, set at step {mag.step:,} (age {mag.age(step):,}); refreshed at "

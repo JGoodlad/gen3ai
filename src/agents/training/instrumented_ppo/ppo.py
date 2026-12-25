@@ -81,7 +81,9 @@ from agents.training.instrumented_ppo.ridealong_terms import (RideAlongAccumulat
 from agents.training.instrumented_ppo.rollout_probes import RolloutProbes
 from agents.training.instrumented_ppo.train_setup import TrainSetup
 from agents.training.magnet import MagnetError as _MagnetError
+from agents.training.magnet import TAG_COEF as _MAGNET_TAG_COEF
 from agents.training.magnet import TAG_KL as _MAGNET_TAG_KL
+from agents.training.magnet import anneal_weight as _magnet_anneal_weight
 from agents.training.instrumented_ppo.value_terms import ValueTerms
 from agents.training.rank_metrics import rank_probe_from_stash
 from agents.training.instrumented_ppo.device_batches import install as _devb_install
@@ -251,8 +253,13 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
              move belief, spread belief, nature/EV, HP-type, item belief, move-latent
           3. (3a) the WIN-PROB BCE — the last R1 term
 
-        The declared EAGER TAIL after R1 folds NO loss term: what follows (the ride-along heads'
-        update, the capacity probes, the rank probe) READS the extractor STASHES that this
+        The declared EAGER TAIL after R1 runs NO forward of its own. Its one loss fold is
+        (3b) THE ANNEALED ANCHOR's weight (`gen3_magnet_anneal_v1`, `agents.training.magnet`): with
+        `--magnet-anneal-steps` declared, `(w − 1) ·` R1's OWN magnet term is added to R1's loss
+        right after the R1 call, so the term's weight is β · w while R1 keeps its declared β. It
+        reads R1's output and nothing else; with no anneal (w = 1) nothing is folded and `loss` IS
+        R1's loss. Everything else in the tail (the ride-along heads' update, the capacity probes,
+        the rank probe) READS the extractor STASHES that this
         minibatch's `evaluate_actions` forward left behind (`last_win_prob_logits`,
         `last_value_pooled`, …) and writes no `.grad` into the policy. Any future tail fold that
         runs its OWN extractor forward would CLOBBER those stashes, so it must follow every
@@ -388,6 +395,9 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
             check_r1_declared(self, _micro_st)
         # +MAGNET (gen3_magnet_kl_v1): each micro-batch's KL(π ‖ π_mag); empty (and no tag) with the magnet off
         magnet_kls: list[float] = []
+        # +ANNEALED ANCHOR (gen3_magnet_anneal_v1): the anchor's multiplier w for THIS update, read once — a pure
+        # function of the env step and the magnet's saved step; exactly 1.0 with no anneal (then nothing is folded)
+        _anchor_w = _magnet_anneal_weight(self)
         _ppo_lists = {"pg_losses": pg_losses, "clip_fractions": clip_fractions,
                       "value_losses": value_losses, "entropy_losses": entropy_losses,
                       "vf_clip_fractions": vf_clip_fractions, "magnet_kl": magnet_kls}
@@ -447,6 +457,11 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
                 values = _mo.values
                 advantages = _mo.advantages
                 loss = _mo.loss
+                # +ANNEALED ANCHOR (3b, gen3_magnet_anneal_v1): R1 folded β · KL(π ‖ π_anchor) at its DECLARED β; the
+                # anneal's weight is applied here, on R1's own term (no forward, no stash read): the loss carries
+                # β · w · KL. w == 1.0 (no anneal, or age 0) folds nothing and `loss` stays R1's own tensor.
+                if _anchor_w != 1.0 and "magnet" in _mo.terms:
+                    loss = loss + (_anchor_w - 1.0) * _mo.terms["magnet"]
                 # The ride-along readers' stash, built OUTSIDE the region.
                 if _mo.logp is not None:
                     self.policy._last_pi_distribution = _MaskedPi(_mo.logp, _mo.masks_bool)
@@ -728,6 +743,8 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
         self.logger.record("train/clip_fraction", np.mean(clip_fractions))
         if magnet_kls:                  # +MAGNET: the update's mean KL(π ‖ π_mag) (every epoch's micro-batches)
             self.logger.record(_MAGNET_TAG_KL, float(np.mean(magnet_kls)))
+            if int(getattr(self, "magnet_anneal_steps", 0) or 0) > 0:   # +ANNEALED ANCHOR: the weight in force, β · w
+                self.logger.record(_MAGNET_TAG_COEF, float(_micro_st.magnet_coef) * float(_anchor_w))
         # +PER-EPOCH (gen3_ppo_per_epoch_diag_v1): `train/approx_kl` above is the LAST epoch's mean
         # (stock SB3 resets its list per epoch) while `train/clip_fraction` pools EVERY epoch — the
         # per-epoch series is what shows how the policy drifts across the n_epochs passes.

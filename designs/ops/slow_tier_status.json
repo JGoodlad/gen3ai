@@ -3787,75 +3787,95 @@
    "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
    "test_blob": "60bd84a544a7624cae240045705dc5fbfd179773"
   },
+  "src/agents/training/rust_rollout/magnet_integration_test.py::test_a_process_that_starts_past_the_anneal_declares_no_magnet_slot_and_trains_plain": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 29.75,
+   "contention": 1.99,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
+  },
   "src/agents/training/rust_rollout/magnet_integration_test.py::test_a_whole_learn_with_the_magnet_trains_through_refreshes_and_records_its_meters": {
    "status": "pass",
-   "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "at": "2026-12-24T15:29:48Z",
-   "duration_s": 45.29,
-   "contention": 1.01,
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 97.71,
+   "contention": 2.22,
    "detail": "",
-   "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "test_blob": "175d85266664c2a89bdd25cf0abc28fe41cf968b"
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
+  },
+  "src/agents/training/rust_rollout/magnet_integration_test.py::test_an_annealed_anchor_is_static_its_weight_follows_the_env_step_and_ends_at_exactly_zero": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 101.42,
+   "contention": 1.97,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
   },
   "src/agents/training/rust_rollout/magnet_integration_test.py::test_the_column_is_the_magnets_log_probs_over_the_LEGAL_actions": {
    "status": "pass",
-   "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "at": "2026-12-24T15:29:48Z",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
    "duration_s": 0.0,
-   "contention": 1.38,
+   "contention": 1.59,
    "detail": "",
-   "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "test_blob": "175d85266664c2a89bdd25cf0abc28fe41cf968b"
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
   },
   "src/agents/training/rust_rollout/magnet_integration_test.py::test_the_magnet_is_FROZEN_between_refreshes": {
    "status": "pass",
-   "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "at": "2026-12-24T15:29:48Z",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
    "duration_s": 0.0,
-   "contention": 1.25,
+   "contention": 1.51,
    "detail": "",
-   "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "test_blob": "175d85266664c2a89bdd25cf0abc28fe41cf968b"
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
   },
   "src/agents/training/rust_rollout/magnet_integration_test.py::test_the_magnet_refreshes_at_the_first_boundary_at_or_after_the_cadence": {
    "status": "pass",
-   "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "at": "2026-12-24T15:29:48Z",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
    "duration_s": 0.0,
-   "contention": 1.25,
+   "contention": 1.77,
    "detail": "",
-   "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "test_blob": "175d85266664c2a89bdd25cf0abc28fe41cf968b"
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
   },
   "src/agents/training/rust_rollout/magnet_integration_test.py::test_the_magnet_slot_is_the_last_T2_slot_and_never_the_trainees": {
    "status": "pass",
-   "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "at": "2026-12-24T15:29:48Z",
-   "duration_s": 16.73,
-   "contention": 1.01,
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 49.24,
+   "contention": 2.52,
    "detail": "",
-   "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "test_blob": "175d85266664c2a89bdd25cf0abc28fe41cf968b"
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
   },
   "src/agents/training/rust_rollout/magnet_integration_test.py::test_the_magnet_survives_a_resume_into_a_new_learner_and_collector": {
    "status": "pass",
-   "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "at": "2026-12-24T15:29:48Z",
-   "duration_s": 4.66,
-   "contention": 1.01,
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 10.79,
+   "contention": 2.16,
    "detail": "",
-   "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "test_blob": "175d85266664c2a89bdd25cf0abc28fe41cf968b"
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
   },
   "src/agents/training/rust_rollout/magnet_integration_test.py::test_the_startup_dry_update_trains_with_the_column_T2s_magnet_slot_serves_and_leaves_the_run_alone": {
    "status": "pass",
-   "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "at": "2026-12-24T15:29:48Z",
-   "duration_s": 9.85,
-   "contention": 1.01,
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 23.68,
+   "contention": 2.52,
    "detail": "",
-   "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "test_blob": "175d85266664c2a89bdd25cf0abc28fe41cf968b"
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
   },
   "src/agents/training/rust_rollout/overlap_integration_test.py::test_a_whole_learn_with_overlap_trains_through_overlapped_updates_and_is_deterministic": {
    "status": "pass",
@@ -7541,5 +7561,5 @@
    "test_blob": "179dc093d86717686b27c086dead0ca05f4936e0"
   }
  },
- "last_written": "2026-12-25T08:55:24Z"
+ "last_written": "2026-12-25T11:29:55Z"
 }

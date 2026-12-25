@@ -225,6 +225,7 @@ ARGVS: dict[str, list[str]] = {
     "adv_filter_needs_a_shape_it_can_filter": [
         "--adv-filter-fraction", "0.25", "--n-envs", "256", "--n-steps", "384", "--batch-size", "2048",
         "--grad-accum-steps", "32"],
+    "magnet_anneal_needs_magnet_kl": ["--magnet-anneal-steps", "10000000"],
     # T6 SPRT promotion
     "promotion_sprt_needs_self_play": ["--promotion-sprt"],
     "promotion_sprt_ignores_the_threshold": ["--promotion-sprt", "--self-play", "--promote-threshold", "0.6"],

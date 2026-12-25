@@ -17,6 +17,7 @@ import dataclasses
 
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
+from agents.training.magnet import is_active as _magnet_is_active
 from main.launcher.ipc import emit as _emit
 
 
@@ -262,8 +263,9 @@ def build_rust_vec_env(args: Any, *, mappings: Any, trainee_teambuilder: Any, op
             trainee_slots=int(args.trainee_slots), policy_seed=run_seed, fork=fork_decl_from_args(args),
             oracle_reveal=str(getattr(args, "oracle_reveal", None) or "off"),
             overlap=bool(getattr(args, "overlap_collect", False)),
-            # CE-3d: the learner's attached magnet (`agents.training.magnet.attach`, before this startup) declares the slot
-            magnet=getattr(model, "_magnet", None) is not None)
+            # CE-3d: the learner's attached magnet (`agents.training.magnet.attach`, before this startup) declares the
+            # slot, unless it is an annealed anchor whose anneal had finished at startup (`gen3_magnet_anneal_v1`)
+            magnet=_magnet_is_active(model))
         sources = OpponentSources(self_play_fraction=float(self_play_fraction))
         if plan.pool_slots and snapshot_dir is not None:
             # device="cpu" (gen3_declared_slot_load_v1): a pool snapshot is only a WEIGHT SOURCE that T2 copies

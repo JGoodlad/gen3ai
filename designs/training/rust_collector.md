@@ -340,7 +340,9 @@ when the architecture matches, so they reuse its compiled buckets; `col.extra_sl
 The TRAILING MAGNET's slot (`--magnet-kl-coef` > 0, OFF by default) is declared last, after eval's, in the trainee's
 group at the trainee's full bucket. `_fill` serves every row of the filled buffer through it once and writes
 `RolloutBuffer.magnet_logp`; `after_update` reloads it with the learner's weights when the cadence is due. The magnet
-is refused with `--fork-fraction` and with `--overlap-collect`. Detail: `designs/training/magnet_kl.md` §4, §5, §7.
+is refused with `--fork-fraction` and with `--overlap-collect`. An ANNEALED anchor (`--magnet-anneal-steps`) is never
+reloaded, and one whose anneal had finished when the process started declares no slot. Detail:
+`designs/training/magnet_kl.md` §4, §5, §7, §10.
 
 **Every slot serves the SAME full forward — an opponent slot computes a V nothing reads, and that is measured to be
 free.** A policy-only forward for the non-trainee slots (`ServiceSpec.value_slots`, a module without the critic tower,

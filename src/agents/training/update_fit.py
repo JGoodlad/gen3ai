@@ -314,7 +314,10 @@ class FillInput:
 
 
 def _magnet_on(model: Any) -> bool:
-    return float(getattr(model, "magnet_kl_coef", 0.0) or 0.0) > 0.0
+    """The magnet TERM is in force this process (`magnet.effective_coef`: an annealed anchor that had expired at
+    startup has no term, no slot and no column to fill)."""
+    from agents.training.magnet import effective_coef
+    return effective_coef(model) > 0.0
 
 
 def _provide_magnet_column(model: Any, buf: Any) -> None:

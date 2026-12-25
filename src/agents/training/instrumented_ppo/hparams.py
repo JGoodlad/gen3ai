@@ -120,6 +120,10 @@ class PpoHyperparameters:
     # no buffer column). Training-only, recorded (config v170) and `_resolve`-inherited.
     magnet_kl_coef: float = 0.0
     magnet_refresh_steps: int = 2_000_000
+    # gen3_magnet_anneal_v1 (`--magnet-anneal-steps`): N > 0 makes the magnet a STATIC anchor whose weight is
+    # β · max(0, 1 − age / N), age in env steps since the magnet was set. 0 = OFF (the trailing magnet, unchanged).
+    # Training-only; a RECORDED run flag (`launch_flags.RECORDED_ROWS`), restored on a restart and a fork.
+    magnet_anneal_steps: int = 0
     # gen3_intent_label_bot_weight_v1: per-sample weight on the opponent-intent label rows whose
     # opponent was a heuristic BOT (`opp_class == 0`); every other class stays 1.0. 1.0 = OFF and the
     # loss is bit-identical (the unweighted reduction is taken unchanged). Training-only,

@@ -23,6 +23,7 @@ from agents.training.instrumented_ppo.noise_scale_terms import (
     per_term_enabled,
 )
 from agents.training.instrumented_ppo.signal_metrics import advantage_density_metrics
+from agents.training.magnet import effective_coef as _magnet_effective_coef
 
 
 def _overlap_decoupled(model: Any) -> bool:
@@ -286,7 +287,8 @@ class TrainSetup:
             intent_coef=float(getattr(self, "opp_intent_coef", 0.0)),
             bot_label_weight=float(getattr(self, "intent_label_bot_weight", 1.0)),
             win_prob_on=bool(f.win_prob_on),
-            magnet_coef=float(getattr(self, "magnet_kl_coef", 0.0) or 0.0),
+            # the declared β; 0.0 when the run's annealed anchor had expired at startup (`magnet.effective_coef`)
+            magnet_coef=_magnet_effective_coef(self),
         )
 
     def _micro_advantages(self, rollout_data: Any) -> Any:

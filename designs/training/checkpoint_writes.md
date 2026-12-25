@@ -39,7 +39,8 @@ Every path that saves a resumable zip runs the same steps; an exception anywhere
 
 1. the zip, `atomic_save_model`;
 2. when the run holds a trailing magnet (`--magnet-kl-coef` > 0), the magnet's sidecar `<ckpt>.magnet.pt`, atomic
-   (`designs/training/magnet_kl.md` §6: a resume of such a run refuses a checkpoint without one);
+   (`designs/training/magnet_kl.md` §6: a resume of such a run refuses a checkpoint without one; an annealed anchor
+   past its anneal is still written, §10);
 3. what sits beside the zip, each write atomic: first `run_snapshot`, when the save also refreshes the run-level
    `model_config.json` and `metadata.json` (`save_model_snapshot`: the interrupted save and the final); then
    `sidecars`, the zip's own `<ckpt>.json` and `snapshot_history` entry. `sidecars` is a REQUIRED argument and every

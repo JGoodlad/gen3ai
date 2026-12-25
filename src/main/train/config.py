@@ -775,7 +775,15 @@ def resolve_config(args, parser) -> ResolvedRunConfig:
         parser.error("--magnet-kl-coef must be >= 0 (0 = off)")
     if not int(args.magnet_refresh_steps) > 0:
         parser.error("--magnet-refresh-steps must be a positive number of env steps")
-    if args.magnet_kl_coef > 0.0:
+    if int(getattr(args, "magnet_anneal_steps", 0) or 0) < 0:
+        parser.error("--magnet-anneal-steps must be >= 0 env steps (0 = no anneal)")
+    _anneal = int(getattr(args, "magnet_anneal_steps", 0) or 0)
+    if args.magnet_kl_coef > 0.0 and _anneal > 0:
+        emit(f"🧲 [MAGNET] --magnet-kl-coef {args.magnet_kl_coef:g}, --magnet-anneal-steps {_anneal:,}: loss += β · w · "
+             f"KL(π ‖ π_anchor) over the legal actions, w falling linearly from 1 to 0 over {_anneal:,} env steps of "
+             f"the anchor's age; the anchor is STATIC (never refreshed), served by one extra T2 slot until a process "
+             f"starts past the anneal (`agents.training.magnet`)")
+    elif args.magnet_kl_coef > 0.0:
         emit(f"🧲 [MAGNET] --magnet-kl-coef {args.magnet_kl_coef:g}, --magnet-refresh-steps "
              f"{int(args.magnet_refresh_steps):,}: loss += β · KL(π ‖ π_mag) over the legal actions; the magnet is a "
              f"frozen copy of the policy served by one extra T2 slot (`agents.training.magnet`)")

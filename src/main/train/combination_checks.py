@@ -670,6 +670,15 @@ COMBINATION_CHECKS: Tuple[CombinationCheck, ...] = (
         lambda a: _adv_filter_shape_error(a) is not None,
         lambda a: str(_adv_filter_shape_error(a)),
         exit_style="fatal_config"),
+
+    # ---- THE ANNEALED ANCHOR (gen3_magnet_anneal_v1): an anneal scales a term that must exist ----------------------
+    # `magnet.attach` raises the same at startup; this is the copy `main.checkargs` and `--dry-run` can see.
+    CombinationCheck(
+        "magnet_anneal_needs_magnet_kl", ("magnet_anneal_steps", "magnet_kl_coef"),
+        lambda a: int(_val(a, "magnet_anneal_steps", 0) or 0) > 0 and not _positive(_val(a, "magnet_kl_coef", 0.0)),
+        lambda a: (f"--magnet-anneal-steps {int(_val(a, 'magnet_anneal_steps', 0))} needs --magnet-kl-coef > 0: the "
+                   "anneal scales the anchor's KL term from that weight down to 0, and at 0 there is no anchor"),
+        exit_style="fatal_config"),
 )
 
 

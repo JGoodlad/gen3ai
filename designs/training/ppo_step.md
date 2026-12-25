@@ -337,9 +337,14 @@ Per minibatch (1 to 3a inside R1):
 6. (retired — search-teacher AWR and OPD were deleted with the search teacher, config v133)
 7. (retired — the TD-consistency auxiliary was deleted, P11c; the numbering is unchanged)
 8. (retired — the counterfactual block (cf-winprob, cf-evidential, cf-twin, cf-shadow, q-winprob) was deleted with the cf training half, config v134; the numbering is unchanged)
+9. (3b, the eager tail's first line after the R1 call) THE ANNEALED ANCHOR's weight (`--magnet-anneal-steps`, OFF by
+   default): `(w − 1) ·` R1's own magnet term, so the loss carries `β · w · KL(π‖π_anchor)` while R1 keeps its
+   declared β and its compiled program. It reads R1's output only and runs no forward; at `w = 1` nothing is folded
+   and `loss` is R1's own tensor. `designs/training/magnet_kl.md` §10 owns it.
 
 **No flag combination reorders these.** Each term is guarded by its own `if <x>_on:`; a term that
-is off contributes nothing and moves no one. **A tail fold that runs its OWN extractor
+is off contributes nothing and moves no one. **A tail fold may read R1's OUTPUTS** (`MicroOut`: its terms, its
+masked log-probabilities); that needs no forward and disturbs no stash. **A tail fold that runs its OWN extractor
 forward CLOBBERS the minibatch's stashes** (`last_win_prob_logits`, `last_spread_belief`, …)
 that steps 2-4 read. Moving a stash-reading fold below such a fold does not crash — it silently scores
 the wrong states. `instrumented_ppo_hub_contract_test.py` pins R1's order and that the R1 call

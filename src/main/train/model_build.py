@@ -87,6 +87,7 @@ _TRAINING_HPARAMS: "tuple[tuple[str, str | None], ...]" = (
     # gen3_magnet_kl_v1 — the trailing magnet (`agents.training.magnet`): β and the refresh cadence.
     ("magnet_kl_coef",                _F0_OPT),  # 0.0 = OFF and bit-identical
     ("magnet_refresh_steps",          _PLAIN_OPT),   # inert at 0.0
+    ("magnet_anneal_steps",           _PLAIN_OPT),   # gen3_magnet_anneal_v1: 0 = no anneal (the class default)
     ("opp_intent_coef",               _F0_OPT),
     # gen3_adv_filter_v1 — the advantage filter (`instrumented_ppo.adv_filter`): the fraction of each rollout's rows
     # an update trains on. A namespace without the dest (a hand-built one) keeps the class default 1.0 = OFF.

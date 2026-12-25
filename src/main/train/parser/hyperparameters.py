@@ -208,6 +208,17 @@ def add_hyperparameter_flags(parser: argparse.ArgumentParser) -> None:
                              "the current weights at the first update boundary at or after N steps since it was last "
                              "set. UNSET resolves to 2,000,000. Must be > 0; inert while --magnet-kl-coef is 0. "
                              "Recorded and INHERITED like --magnet-kl-coef. Logged as magnet/age_steps.")
+    parser.add_argument("--magnet-anneal-steps", "--magnet_anneal_steps", dest="magnet_anneal_steps",
+                        type=int, default=0, metavar="N",
+                        help="ANNEAL the magnet into a static ANCHOR (gen3_magnet_anneal_v1; GROW-1's hand-over from "
+                             "a distilled checkpoint to PPO): the term's weight is BETA * max(0, 1 - age / N), age = "
+                             "env steps since the magnet was set, and the magnet is never refreshed "
+                             "(--magnet-refresh-steps is unused). On a FORK the magnet is seeded at the loaded "
+                             "checkpoint, so PPO starts anchored to it at weight BETA (--magnet-kl-coef) and is plain "
+                             "PPO from age N on: the process that crosses N folds the term at weight 0, the next "
+                             "process start declares no slot, column or term. 0 = OFF (the trailing magnet, "
+                             "unchanged). Needs --magnet-kl-coef > 0. A RECORDED run flag: a restart and a fork "
+                             "restore it from the source run unless typed. Logged as train/magnet_coef.")
     parser.add_argument("--diagnostics-every", "--diagnostics_every", dest="diagnostics_every",
                         type=int, default=None,
                         help="Run the OPTIONAL learner telemetry on every Nth PPO update only "
