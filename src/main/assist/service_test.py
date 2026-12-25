@@ -247,6 +247,55 @@ def test_the_oldest_reader_makes_room(svc):
     assert ei.value.code == "gone"
 
 
+def test_the_open_battles_are_counted_and_only_counted(svc, monkeypatch):
+    """What an update waits on: readers held now. Open adds one, close takes it away, and a battle nobody has touched for
+    OPEN_IDLE_S (a tab closed mid-game) stops counting without being closed."""
+    assert svc.hello({})["open_battles"] == 0 == svc.pool.open_count()
+    a = svc.reader_open({"room": "battle-gen3ou-secretroom", "side": "p1", "name": "SecretAccount", "team": "t"})["sid"]
+    b = svc.reader_open({"room": "battle-gen3ou-otherroom", "side": "p2", "name": "SecretAccount", "team": "t"})["sid"]
+    svc.reader_feed({"sid": a, "n": 1, "lines": ["|secretline|x"]})
+    hello = svc.hello({})
+    assert hello["open_battles"] == 2 and type(hello["open_battles"]) is int
+    said = json.dumps(hello).lower()
+    assert not any(x in said for x in ("secretroom", "otherroom", "secretaccount", "secretline", a, b))
+    svc.pool.get(b).touched -= S.OPEN_IDLE_S + 1
+    assert svc.hello({})["open_battles"] == 1 and not FakeReader.made[1].closed, "idle: not counted, and not closed either"
+    svc.reader_feed({"sid": b, "n": 1, "lines": ["|turn|2"]})
+    assert svc.hello({})["open_battles"] == 2, "a battle that goes on counts again"
+    svc.reader_close({"sid": a})
+    assert svc.hello({})["open_battles"] == 1
+    svc.reader_close({"sid": b})
+    assert svc.hello({})["open_battles"] == 0
+
+
+def test_status_says_how_many_battles_are_open_and_never_the_token(svc, tmp_path, monkeypatch, capfd):
+    from main.assist import __main__ as M
+    monkeypatch.setenv("GEN3AI_ASSIST_TOKEN_FILE", str(tmp_path / "token"))
+    assert M.main(["status", "--port", "1"]) == 2, "no token file: nothing has run, and none is made"
+    assert not (tmp_path / "token").exists()
+    (tmp_path / "token").write_text(TOKEN + "\n")
+    srv = S.AssistServer(svc, host="127.0.0.1", port=0, token=TOKEN, origin=ORIGIN)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    port = str(srv.server_address[1])
+    try:
+        assert M.main(["status", "--port", port]) == 0
+        sid = svc.reader_open({"room": "battle-gen3ou-secretroom", "side": "p1", "name": "SecretAccount", "team": "t"})["sid"]
+        assert M.main(["status", "--port", port]) == 3
+        svc.reader_close({"sid": sid})
+        assert M.main(["status", "--port", port]) == 0
+        (tmp_path / "token").write_text("w" * 40 + "\n")
+        assert M.main(["status", "--port", port]) == 2, "the route keeps its token"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        t.join(10)
+    assert M.main(["status", "--port", port]) == 2, "nothing listens"
+    out, err = capfd.readouterr()
+    assert out.splitlines() == ["open battles: 0", "open battles: 1", "open battles: 0"]
+    assert TOKEN not in out + err and "w" * 40 not in out + err and "secret" not in (out + err).lower()
+
+
 def test_infer_answers_named_arrays_and_refuses_an_unknown_model(svc):
     row = base64.b64encode(np.asarray([1.5, 2.5, 3], "<f4").tobytes()).decode()
     r = svc.infer({"model": "m1", "row": row, "mask": [1] * 11})

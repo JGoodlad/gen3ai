@@ -5,4 +5,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PY="${GEN3AI_PYTHON:-$HOME/miniconda3/envs/gen3ai_torch28/bin/python3}"
 export PYTHONPATH="$ROOT/src" CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}"
-exec nice -n 5 "$PY" -m main.assist.demo "$@"
+# Nice 0, on purpose: a person is waiting on every request, so the add-on outranks training (owner, 2026-12-25). It still
+# keeps to the agent cores while a run is live (keep_off_the_trainer in src/main/assist/__main__.py).
+exec nice -n 0 "$PY" -m main.assist.demo "$@"

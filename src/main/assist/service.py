@@ -7,7 +7,7 @@ filesystem. It binds 127.0.0.1 unless it was started with ``--lan``.
 
 What each route does:
 
-    /v1/hello            what this box is: the catalogue, the reader build, the live-play halt
+    /v1/hello            what this box is: the catalogue, the reader build, the live-play halt, how many battles are open
     /v1/reader/open      one battle's ``LiveReader`` (the reader ``main.live`` plays through), with what it had read, if any
     /v1/reader/feed      one server message's battle lines -> the decision's frame, or a refusal
     /v1/reader/choose    the choice sent for the open decision
@@ -52,6 +52,9 @@ MAX_BODY = 4 << 20
 #: Live battles held at once; one more drops the least recently used reader.
 MAX_READERS = 16
 MAX_LOADED_MODELS = 2
+#: A held reader counts as an OPEN battle while it was fed or answered this recently. Nothing is closed at this age: it is
+#: only what `open_battles` counts, so a tab closed in the middle of a battle does not hold an update back for ever.
+OPEN_IDLE_S = 1800.0
 SOCKET_TIMEOUT_S = 75
 
 
@@ -154,6 +157,13 @@ class ReaderPool:
         if s is not None:
             self._end(s)
 
+    def open_count(self) -> int:
+        """Battles open NOW: readers this pool holds (opened, not closed, not dropped for a 17th) that were fed or
+        answered within :data:`OPEN_IDLE_S`. A number and nothing else."""
+        now = time.monotonic()
+        with self._lock:
+            return sum(1 for s in self._by_id.values() if now - s.touched <= OPEN_IDLE_S)
+
     def close_all(self) -> None:
         with self._lock:
             sids = list(self._by_id)
@@ -219,6 +229,42 @@ def reader_build() -> str:
     """The commit this checkout's reader is built from (what a halt marker names too)."""
     from utils.git import get_git_hash
     return get_git_hash()
+
+
+# -- this box's own names -----------------------------------------------------------------------------------------------
+_HOSTNAME = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*")
+
+
+def _hostname_forms() -> List[str]:
+    """The machine's own name as a browser can type it, lower case: the name itself, its first label (what a router's DNS
+    or Windows name lookup answers to) and ``<first label>.local`` (mDNS: what a Mac or a phone uses). No lookup is made."""
+    name = socket.gethostname().strip().lower()
+    if not _HOSTNAME.fullmatch(name) or name == "localhost":
+        return []
+    short = name.split(".")[0]
+    return list(dict.fromkeys((name, short, short + ".local")))
+
+
+def own_hosts(lan: Optional[str]) -> Tuple[str, ...]:
+    """Every name a browser on the home network can address THIS box by: the ONE list behind ``Service.private``.
+
+    The loopback address, the network address the caller found (``lan_address()``), the hostname forms above, and the
+    fully qualified name only when it is this machine's name inside a domain (first label equal) AND every address it
+    resolves to here is the loopback or ``lan``. Each is compared whole and in lower case; nothing comes from a request,
+    and there is no wildcard and no suffix match, so a public server or a look-alike name can never be on the list.
+    Called once at start: the qualified name costs one resolver lookup."""
+    names = _hostname_forms()
+    out = ["127.0.0.1"] + ([lan] if lan else []) + names
+    if names:
+        try:
+            fqdn = socket.getfqdn().strip().lower()
+            if _HOSTNAME.fullmatch(fqdn) and fqdn.startswith(names[0].split(".")[0] + ".") and fqdn not in out:
+                addrs = socket.gethostbyname_ex(fqdn)[2]
+                if addrs and all(a == lan or ipaddress.ip_address(a).is_loopback for a in addrs):
+                    out.append(fqdn)
+        except (OSError, ValueError):       # no such name, or no resolver: the name is not vouched for, so it is left out
+            pass
+    return tuple(out)
 
 
 class Service:
@@ -289,7 +335,8 @@ class Service:
     def hello(self, body: Dict[str, Any]) -> Dict[str, Any]:
         self.follow_catalogue()
         return {"service": "gen3ai-assist", "api": 1, "catalogue_error": self.catalogue_error, "reader_build": self.build, "best": self.best,
-                "models": [m.public() for m in self.models.values()], "halt": self.halt_state(), "private": self.private}
+                "models": [m.public() for m in self.models.values()], "halt": self.halt_state(), "private": self.private,
+                "open_battles": self.pool.open_count()}
 
     def reader_open(self, body: Dict[str, Any]) -> Dict[str, Any]:
         self._refuse_if_halted()
@@ -407,7 +454,7 @@ class Service:
 def host_ok(host: str) -> bool:
     """A Host header that names this box directly. A DNS name that was pointed here (rebinding) is refused."""
     name = re.sub(r":\d+$", "", host.strip()).strip("[]").lower()
-    if name in ("localhost", socket.gethostname().lower(), socket.gethostname().lower() + ".local"):
+    if name == "localhost" or name in _hostname_forms():
         return True
     try:
         ipaddress.ip_address(name)

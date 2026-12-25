@@ -3,6 +3,7 @@
     python -m main.assist                  # 127.0.0.1:9371 only
     python -m main.assist --lan            # also reachable from the home network
     python -m main.assist token            # print the token the extension needs (--rotate makes a new one)
+    python -m main.assist status           # "open battles: N" of the running service: exit 0 none, 3 some, 2 no answer
 """
 from __future__ import annotations
 
@@ -39,11 +40,39 @@ def keep_off_the_trainer() -> Optional[str]:
     return core_split.format_cpus(ids)
 
 
+def status(port: int) -> int:
+    """Ask the service running on this machine how many battles are open (a count; the token is read here and never
+    shown). Exit 0: none, so a restart interrupts nobody. 3: some. 2: no service answered."""
+    import http.client
+    import json
+    from main.assist.service import load_token, token_path
+    try:
+        if not token_path().exists():
+            raise OSError("this box has no token yet, so no service has run")
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        try:
+            c.request("POST", "/v1/hello", "{}", {"Authorization": f"Bearer {load_token()}", "Content-Type": "application/json"})
+            r = c.getresponse()
+            body = r.read()
+        finally:
+            c.close()
+        if r.status != 200:
+            raise OSError(f"it answered status {r.status}")
+        n = json.loads(body).get("open_battles")
+        if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+            raise OSError("it does not say how many battles are open (an older service: restart it)")
+    except (OSError, ValueError, http.client.HTTPException) as exc:
+        print(f"no answer from the service on 127.0.0.1:{port}: {exc}", file=sys.stderr)
+        return 2
+    print(f"open battles: {n}")
+    return 3 if n else 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     from main.assist.service import DEFAULT_PORT, EXTENSION_ID, AssistServer, ReaderPool, Service, load_token, token_path
     ap = argparse.ArgumentParser(prog="python -m main.assist", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", nargs="?", choices=("serve", "token"), default="serve")
+    ap.add_argument("cmd", nargs="?", choices=("serve", "token", "status"), default="serve")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--lan", action="store_true", help="listen on this box's network address too (default: 127.0.0.1 "
                     "only); anyone on the network can then reach the port, and the token is what stops them")
@@ -55,6 +84,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if a.cmd == "token":
         print(load_token(rotate=a.rotate))
         return 0
+    if a.cmd == "status":
+        return status(a.port)
     os.environ["CUDA_VISIBLE_DEVICES"] = ""      # play never touches the GPU
     cores = keep_off_the_trainer()
     if cores:

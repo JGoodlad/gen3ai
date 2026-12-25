@@ -153,3 +153,69 @@ def test_only_a_server_on_this_box_counts_as_private(tmp_path, monkeypatch):
     assert ask("192.0.2.7", "9721")
     for host, port in (("sim3.psim.us", "9721"), ("sim3.psim.us", "443"), ("192.0.2.7", "443"), ("192.0.2.8", "9721"), ("192.0.2.7", None)):
         assert not ask(host, port), (host, port)
+
+
+def _this_box(monkeypatch, hostname: str, fqdn: str, resolves: Dict[str, List[str]]) -> None:
+    """A made-up machine: no test here reads this one's name or asks its resolver."""
+    def lookup(name: str) -> Any:
+        if name not in resolves:
+            raise OSError("unknown host")
+        return name, [], resolves[name]
+    monkeypatch.setattr(S.socket, "gethostname", lambda: hostname)
+    monkeypatch.setattr(S.socket, "getfqdn", lambda *a: fqdn)
+    monkeypatch.setattr(S.socket, "gethostbyname_ex", lookup)
+
+
+def test_this_boxes_own_names_count_as_private_and_nothing_that_looks_like_them(tmp_path, monkeypatch):
+    """The owner opens the demo as http://goodlad-desktop.local:9722/: the page's websocket then names the box that way."""
+    from main.live import halt as H
+    monkeypatch.setenv(H.HALT_ENV, str(tmp_path / "halt.json"))
+    monkeypatch.setattr(S, "catalogue_key", lambda: ())
+    _this_box(monkeypatch, "Goodlad-Desktop", "goodlad-desktop", {})
+    hosts = S.own_hosts("192.0.2.7")
+    assert hosts == ("127.0.0.1", "192.0.2.7", "goodlad-desktop", "goodlad-desktop.local")
+    svc = S.Service("m", [], engine=object(), private_ports=(9721,), own_hosts=hosts)
+    ask = lambda host, port: svc.autoplay({"host": host, "port": port, "format": "gen3ou", "account": "Our Network 1"})["allowed"]  # noqa: E731
+    for host in ("goodlad-desktop.local", "goodlad-desktop", "192.0.2.7", "127.0.0.1"):
+        assert f"{host}:9721" in svc.hello({})["private"] and ask(host, "9721"), host
+    refused = (("sim3.psim.us", "9721"), ("sim3.psim.us", "443"), ("sim3.psim.us", "8000"),                # a public server, any port
+               ("goodlad-desktop.local.evil.example", "9721"), ("xgoodlad-desktop.local", "9721"),        # look-alikes
+               ("goodlad-desktop.localx", "9721"), ("evil.goodlad-desktop.local", "9721"), ("goodlad-desktop.local.", "9721"),
+               ("goodlad-desktop.example", "9721"), ("local", "9721"), ("", "9721"), ("*", "9721"), ("*.local", "9721"),
+               ("192.0.2.8", "9721"), ("192.0.2.70", "9721"),                                              # another LAN address
+               ("goodlad-desktop.local", None), ("goodlad-desktop.local", ""), ("192.0.2.7", None),       # no port
+               ("goodlad-desktop.local", "443"), ("goodlad-desktop.local", "97210"), ("goodlad-desktop.local:9721", "9721"))
+    for host, port in refused:
+        assert not ask(host, port), (host, port)
+        assert f"{host}:{port}" not in svc.hello({})["private"], (host, port)
+
+
+@pytest.mark.parametrize("hostname, fqdn, resolves, lan, want", [
+    # a router that gives the box a name in its own domain, and the name leads back to this box: it is this box's own
+    ("box", "box.lan", {"box.lan": ["192.0.2.7"]}, "192.0.2.7", ("127.0.0.1", "192.0.2.7", "box", "box.local", "box.lan")),
+    ("box", "box.lan", {"box.lan": ["127.0.1.1"]}, "192.0.2.7", ("127.0.0.1", "192.0.2.7", "box", "box.local", "box.lan")),
+    # ... and the same name when it leads anywhere else, or nowhere, or is not this box's name at all, is not
+    ("box", "box.lan", {"box.lan": ["192.0.2.7", "203.0.113.5"]}, "192.0.2.7", ("127.0.0.1", "192.0.2.7", "box", "box.local")),
+    ("box", "box.lan", {"box.lan": ["192.0.2.7"]}, None, ("127.0.0.1", "box", "box.local")),
+    ("box", "box.lan", {}, "192.0.2.7", ("127.0.0.1", "192.0.2.7", "box", "box.local")),
+    ("box", "sim3.psim.us", {"sim3.psim.us": ["192.0.2.7"]}, "192.0.2.7", ("127.0.0.1", "192.0.2.7", "box", "box.local")),
+    ("box", "boxy.lan", {"boxy.lan": ["192.0.2.7"]}, "192.0.2.7", ("127.0.0.1", "192.0.2.7", "box", "box.local")),
+    ("box", "localhost", {"localhost": ["127.0.0.1"]}, "192.0.2.7", ("127.0.0.1", "192.0.2.7", "box", "box.local")),
+    # a machine named with its domain: the mDNS name is the first label's
+    ("Box.Example.COM", "box.example.com", {"box.example.com": ["192.0.2.7"]}, "192.0.2.7", ("127.0.0.1", "192.0.2.7", "box.example.com", "box", "box.local")),
+    ("box.local", "box.local", {}, None, ("127.0.0.1", "box.local", "box")),
+    # no usable name: the addresses alone, never a wildcard or an empty name
+    ("", "", {}, "192.0.2.7", ("127.0.0.1", "192.0.2.7")),
+    ("localhost", "localhost", {}, None, ("127.0.0.1",)),
+    ("*", "*.lan", {"*.lan": ["192.0.2.7"]}, "192.0.2.7", ("127.0.0.1", "192.0.2.7")),
+    ("bad name", "bad name.lan", {}, None, ("127.0.0.1",)),
+])
+def test_the_names_of_this_box_are_its_addresses_and_its_own_hostname_forms(monkeypatch, hostname, fqdn, resolves, lan, want):
+    _this_box(monkeypatch, hostname, fqdn, resolves)
+    assert S.own_hosts(lan) == want
+
+
+def test_the_demo_gives_the_service_this_boxes_own_names():
+    """The demo builds its service's list with the one function, so a name is never added in a second place."""
+    import inspect
+    assert "own_hosts=own_hosts(ip)" in inspect.getsource(D.main)

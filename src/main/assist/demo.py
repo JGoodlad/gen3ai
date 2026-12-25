@@ -307,7 +307,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"[demo] a training run is live: the demo stays on cores {cores}", flush=True)
     from main.anchors.server import ShowdownServer
     from main.assist.catalogue import load_catalogue
-    from main.assist.service import DEFAULT_PORT, EXTENSION_ID, AssistServer, Service, load_token
+    from main.assist.service import DEFAULT_PORT, EXTENSION_ID, AssistServer, Service, load_token, own_hosts
     from main.live.halt import refuse_if_halted
     from main.live.policy import ModelPolicy
     from main.live.reader import live_reader_argv
@@ -345,7 +345,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         server.start()
         pidfile.write_text(str(server.pid))
         say("3/6 starting the add-on's service")
-        svc = Service(best, models, private_ports=(SERVER_PORT,), own_hosts=("127.0.0.1", ip))
+        svc = Service(best, models, private_ports=(SERVER_PORT,), own_hosts=own_hosts(ip))
         svc.engine.readout(best)
         for h in ("127.0.0.1", ip):
             srv = AssistServer(svc, host=h, port=port, token=load_token(), origin=f"chrome-extension://{EXTENSION_ID}")

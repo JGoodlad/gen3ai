@@ -15,8 +15,9 @@ Both ends are key-only — no password auth possible from outside.
 | 6007 | Model architecture viewer | `model.g5d.io` | `gen3ai-model-viewer.service` + tunnel ingress |
 | 6008 | Prober web views | `prober.g5d.io` | `gen3ai-prober-web.service` + tunnel ingress |
 | 1080 | SOCKS5 proxy | — | `proxy-tunnel` |
+| 9371 | Chrome add-on's service | — (home network only: binds `127.0.0.1` and the LAN address, token on every request, never a tunnel) | `gen3ai-assist.service` (off: `systemctl --user disable --now gen3ai-assist.service`) |
 
-Every origin binds `127.0.0.1`, so a Cloudflare tunnel entry is the only way anything becomes
+Every tunnelled origin binds `127.0.0.1`, so a Cloudflare tunnel entry is the only way anything becomes
 publicly reachable. Ports **8000** and **8001** are RESERVED (refused in code by `play.py`, `main.anchors` and
 `utils.bridge.ws_frontend`; training runs in-process and listens on nothing) and are not tunnelled; an
 agent needing its own Showdown server binds a `9XXX` port and stops it by its PID.

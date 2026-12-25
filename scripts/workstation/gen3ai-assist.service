@@ -1,0 +1,104 @@
+# Reference copy of ~/.config/systemd/user/gen3ai-assist.service
+#
+# The Chrome add-on's box half (src/main/assist/README.md), always on: the same service
+# `scripts/assist.sh --lan` starts by hand. It starts with the machine, restarts after a crash,
+# is reachable from the home network only, and every request needs the token.
+#
+# WHAT IT BINDS: exactly two sockets on port 9371, 127.0.0.1 and this box's home-network address
+# (the address of the interface the default route uses, src/main/assist/__main__.py lan_address).
+# Never 0.0.0.0 and never every interface. No tunnel entry exists for it and none may be added:
+# never forward the port to the internet.
+#
+# NO SECRET IS IN THIS FILE and none may be put here: a unit file is world-readable and
+# `systemctl cat` prints it. The service reads its own token file (mode 0600, under
+# ~/.local/state/gen3ai/) by itself; `scripts/assist.sh token` prints the token for the add-on.
+#
+# Install:
+#   cp scripts/workstation/gen3ai-assist.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now gen3ai-assist.service
+#
+# Starting at BOOT (before anyone logs in) needs lingering for this user. Check, without changing it:
+#   loginctl show-user goodlad -p Linger          # must print Linger=yes (it did on 2026-12-25)
+# With Linger=no the unit starts only at the first login and stops at the last logout
+# (`loginctl enable-linger goodlad` is the owner's to run).
+#
+# Turn it OFF (stops it now, and it stays off across reboots):
+#   systemctl --user disable --now gen3ai-assist.service
+# Turn it back ON:
+#   systemctl --user enable --now gen3ai-assist.service
+#
+# BEFORE A DEMO: scripts/assist_demo.sh starts this same service itself on this same port and
+# refuses to start while the port is taken. Stop the unit first, start it again afterwards:
+#   systemctl --user stop gen3ai-assist.service      # then the demo; afterwards: systemctl --user start gen3ai-assist.service
+#
+# UPDATES ARE BY HAND. Nothing restarts this unit when main moves: it has no revision watchdog, no
+# timer and no path unit (unlike the prober's gen3ai-prober-web-watchdog), because a restart in the
+# middle of a battle takes the advice away for a moment. It restarts only after a crash, or by hand.
+# After landing a change, wait until no battle is open, then restart:
+#   cd ~/dev/gen3ai && while scripts/assist.sh status; [ $? -eq 3 ]; do sleep 30; done; systemctl --user restart gen3ai-assist.service
+# `scripts/assist.sh status` prints "open battles: N" and exits 0 with none open, 3 with some, 2 when
+# the service does not answer (the loop above then restarts it at once). A battle is open while the
+# service holds its reader and it was fed within the last 30 minutes (service.py OPEN_IDLE_S), so a
+# tab closed in the middle of a game holds an update back for at most that long.
+
+[Unit]
+Description=Gen3AI Chrome add-on service (home network only, port 9371)
+# The user manager has no network-online.target of its own, so nothing here can wait for the
+# network. If the box has no network address yet when this starts (boot, before DHCP answers),
+# `--lan` refuses with exit 2 and Restart below tries again until the address is there: it never
+# falls back to this machine only, and never to every interface. The address is read once, at
+# start: if the box's address CHANGES later, restart the unit.
+#
+# systemd's default start-rate limit (5 starts / 10 s) puts a unit into `failed` and STOPS
+# restarting it. 0 disables the limit; the backoff below stops a spin.
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=/home/goodlad/dev/gen3ai
+Environment=HOME=/home/goodlad
+Environment=PYTHONPATH=/home/goodlad/dev/gen3ai/src
+# As scripts/assist.sh sets them: play never touches the GPU, and two threads for the forward.
+Environment=CUDA_VISIBLE_DEVICES=
+Environment=OMP_NUM_THREADS=2
+
+# CONFINED TO THE AGENT CORES, ALWAYS (root CLAUDE.md rule 5b). The service's own
+# keep_off_the_trainer() confines it only if a training run is live at the moment it STARTS; this
+# one starts at boot, usually before any run, and would then sit on every core for a run launched
+# later. The list is read from the split's one owner at every start (designs/ops/core_split.md),
+# never typed here; the reader children inherit it. A start that cannot read the split FAILS
+# (taskset refuses an empty list) and systemd retries: it never falls back to every core. A split
+# change reaches this process at its next restart. (`$$` is systemd's spelling of a literal `$`.)
+ExecStart=/bin/sh -c 'exec taskset -c \
+    "$$(/home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m utils.core_split agent-cpus)" \
+    /home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3 -m main.assist --lan --port 9371'
+
+# A stop is a SIGTERM: the service closes its sockets and its readers and exits 0 within a second.
+TimeoutStopSec=30
+
+# `always`, not `on-failure`: the only clean exit this service has is a SIGTERM, and a
+# `systemctl stop` (or disable --now) is never restarted under either setting; `always` also brings
+# it back when something other than systemd ended it cleanly. A taken port (a demo is running) or a
+# missing network address fails the start, and the backoff retries: 5 s at first, 2 min at most.
+Restart=always
+RestartSec=5
+RestartSteps=6
+RestartMaxDelaySec=2min
+
+# MEASURED 2026-12-25 (python -m main.assist on the agent cores, a recorded battle replayed 9 times
+# with and without a CPU load): 0.86 GB peak RSS in normal use (the best model loaded, one battle
+# open). The worst case the code allows is 1.19 GB: both catalogue models loaded (1.00 GB peak) and
+# the full pool of 16 readers open (0.19 GB of reader children, in this cgroup too). 2G is 1.7 times
+# that worst case, and small enough that a leak OOMs this cgroup, and restarts it, long before it
+# could push a box that is training into a global OOM. MemorySwapMax=0 is what makes that true:
+# with swap allowed the cgroup swaps instead of OOMing.
+MemoryMax=2G
+MemorySwapMax=0
+
+# Nice 0, explicitly: a person is waiting on every request, so the add-on outranks training's
+# batch neighbours on the agent cores (owner, 2026-12-25). Measured with a nice-19 busy loop on
+# every agent CPU: a decision costs 83 ms at the median (54 ms with the cores idle).
+Nice=0
+
+[Install]
+WantedBy=default.target
