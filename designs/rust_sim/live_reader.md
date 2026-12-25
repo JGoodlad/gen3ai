@@ -79,8 +79,10 @@ into `ReaderRefusal`, and the client turns that into a T28 halt.
 3. **Lines before our side is known are held** and fed with the first write after the `|player|pN|<our name>|` line
    names our seat.
 4. **After `|win|` / `|tie`** nothing more is read: the battle is over and no decision can follow (master sends the
-   bare `|` + `|win|X` as its own message after a `|-message|X forfeited.`; no `|request|null`, `|raw|` or `|deinit`
-   arrived in a 6 s window).
+   bare `|` + `|win|X` as its own message after a `|-message|X forfeited.`). What does arrive afterwards, measured on
+   master `54ec6f08` over 260 battles: `|deinit` and `|l|` after almost every game, and, when our choice crossed the
+   opponent's forfeit, `|error|[Invalid choice] Can't do anything: The game is over`. That last line BEFORE `|win|`
+   would be a refusal; after it, it is not read.
 5. **The `rqid`** is the server's (injected into the request JSON; `ws_frontend.md` "The rqid"); the frame carries it
    and the client echoes it in `/choose <token>|<rqid>`. The training wire's frames carry `null`.
 
@@ -128,5 +130,13 @@ per bot without a rebuild); the identity against the deleted Python-bot client:
   after a rejoin could not be the training rows. The client ends the run (`ConnectionLost`, a crash — not a T28 halt).
   The Chrome add-on does rejoin, because its reader outlives the page: it accepts the server's log only when the log begins
   with exactly what was read, and at most one round (this seat's `rqid` + 2) passed; anything else ends the advice.
-- **Server-originated battle lines** reach the reader as protocol: `|-message|X forfeited.` (cosmetic), the turn-500
-  `|bigerror|` countdown (ignored, as in training), a reconnect's `|player|pN|name|avatar|` (never on our path).
+- **Server-originated battle lines** reach the reader as protocol: `|-message|X forfeited.` and `|-message|X lost due
+  to inactivity.` (cosmetic), the turn-500 `|bigerror|` countdown (ignored, as in training), a reconnect's
+  `|player|pN|name|avatar|` (never on our path), and `|error|[Unavailable choice] Can't switch: The active Pokémon is
+  trapped` (Arena Trap, Shadow Tag, Magnet Pull or Imprison met by the choice we sent): it is fed as its own
+  message, the corrected `|request|` follows, and the decision is taken again. The timer's five `|inactive|` texts
+  are dropped by `ROOM_SKIP`.
+- **A local Showdown server is not silent.** Started as `master_series.start_master` starts it, master's server (and,
+  by the same code, the pinned one) tries the public site by itself: the ladder-season fetch and the login server's
+  statistics report (`pokemonshowdown.com`, `play.pokemonshowdown.com`) and the Tor exit list. The 2026-12-25
+  acceptance run refused all 62 attempts in-process with a preload; nothing in the repo does.

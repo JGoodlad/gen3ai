@@ -90,6 +90,29 @@ comparisons), the Perish and Stockpile counts; weather,
 hazards, screens and each screen's turns left. The reader holds no Substitute HP and no hidden-length clock, so
 those are yes-or-no comparisons.
 
+### The acceptance run: the add-on on a local server running master `54ec6f08`
+
+The owner's test ("host it locally that is sufficient"). Nothing connected to the public site: the page was the
+client copy cached on the box (fetched 2026-12-24), Chromium resolved nothing but loopback, and the server's own
+outbound attempts were refused (below).
+
+- **Browser** (headless Chromium, the packaged add-on 1.1.0, one game at a time): 21 games, all finished; advice
+  was never withheld, no halt, no page error but the client's audio, no outside request. Box mode (the fixed Rust
+  reader): 11 watch games on Autoplay, one played by clicks with a mid-game reload, one guess game. In-browser mode
+  (the zip's OLD WebAssembly reader): 6 watch, one play, one guess; none of these games printed Mirror Move, Assist,
+  Metronome or Nature Power, so they do not show the old reader safe.
+- **Without a browser** (`main.live.master_series` and a timer / forfeit driver): 260 battles, 12,870 of our decisions
+  in the two series, 179,034 lines fed to the reader, 0 refusals, 0 halts; 719 of 719 pool teams valid under
+  master's validator. Seen: Explosion 230, Self-Destruct 20, Baton Pass 41, forfeits 6, `|inactive|` 158, a loss to
+  inactivity, one tie, the trapped-switch refusal 17 times. Not seen: a sleep or freeze clause message (the
+  generated games and the replays cover them), a one-hit-KO move (banned), a rated game, chat, spectators, a reconnect.
+- **FINDING: a local server phones out.** See `designs/rust_sim/live_reader.md` "Limits": 62 attempts over 6 server
+  starts, all refused by the run's own preload. The pinned server carries the same code.
+
+**The limit of all of it:** this is what master's CODE prints. The commit the public site runs is not visible; the
+newest change that public replays can confirm is the called-move tag of 2026-11-10 (the e-Reader berries of
+2026-12-22 have not appeared in a banked or scanned replay).
+
 ## 2026-10-09 — `--mode ladder` allowed for users, at concurrency 1, never for our agents without the owner
 
 Owner: "Yes, allow mode ladder, just never for our agents without my explicit approval, and we would only ever do it
