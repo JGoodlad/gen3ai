@@ -12,7 +12,9 @@ spec, FAILING on any new or removed ban or clause:
   Boost Passer / Speed Pass boosting effects, Accuracy Trap's trapping list — compared as LISTS — and the
   board-state clauses (Sleep Clause Mod, Freeze Clause Mod) and the OHKO Clause compared as TEXT against the
   pinned engine's, because the op / move-resolution rules restate their mechanics (a changed body means
-  "re-verify `status_rules`", not a list edit).
+  "re-verify `status_rules`", not a list edit). A body that was read and found behaviour-equal is recorded by
+  its sha256 in ``format_spec.REVIEWED_CLAUSE_BODIES`` and passes; any other body fails, and a reviewed entry
+  whose clause equals the pin again fails as stale.
 
 A committed snapshot of master's files (``src/main/format_drift_snapshot/``, excerpts of the two large files,
 ``MANIFEST.json`` naming the commit) makes the check offline and deterministic for tests;
@@ -58,7 +60,7 @@ TEXT_CLAUSES: Tuple[str, ...] = ("sleepclausemod", "freezeclausemod", "ohkoclaus
 #: Every ``data/rulesets.ts`` block the snapshot excerpts (the two groups above + the rules the spec cites).
 EXCERPT_BLOCKS: Tuple[str, ...] = LIST_CLAUSES + TEXT_CLAUSES + (
     "standardag", "standard", "obtainable", "speciesclause", "nicknameclause", "switchpriorityclausemod",
-    "endlessbattleclause", "hppercentagemod", "cancelmod", "beatupnicknamesmod")
+    "endlessbattleclause", "hppercentagemod", "cancelmod", "beatupnicknamesmod", "versioncamouflageclausemod")
 
 _STR = re.compile(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"")
 
@@ -214,13 +216,32 @@ class Diff:
         if self.kind == "missing":
             return f"{self.key}: not found in the tree (the clause body changed shape)"
         return (f"{self.key}: its body differs from the pinned engine's — the op / move-resolution rules "
-                f"(agents/model/status_rules.py) restate this mechanic; re-verify them against it")
+                f"(agents/model/status_rules.py) restate this mechanic; re-verify them against it (a body found "
+                f"behaviour-equal is recorded in format_spec.REVIEWED_CLAUSE_BODIES)")
+
+
+def clause_sha256(text: str) -> str:
+    """The sha256 ``format_spec.REVIEWED_CLAUSE_BODIES`` records: of a ``clause_text`` body, as UTF-8."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _pinned_text(pinned_text: Optional[Dict[str, str]]) -> Dict[str, str]:
+    return read_facts(PINNED_ROOT).clause_text if pinned_text is None else pinned_text
+
+
+def stale_reviews(facts: FormatFacts, pinned_text: Optional[Dict[str, str]] = None) -> List[str]:
+    """The ``REVIEWED_CLAUSE_BODIES`` keys a MASTER tree no longer needs: its clause equals the pinned engine's
+    again (or the key is no text clause at all). Never asked of the pinned tree, which equals itself."""
+    pin = _pinned_text(pinned_text)
+    return sorted(k for k in fs.REVIEWED_CLAUSE_BODIES
+                  if k not in TEXT_CLAUSES or facts.clause_text.get(k) == pin.get(k))
 
 
 def compare(facts: FormatFacts, spec: Optional[fs.FormatSpec] = None,
             pinned_text: Optional[Dict[str, str]] = None) -> List[Diff]:
     """Every difference between a tree's ``facts`` and the spec (empty = no drift). ``pinned_text``: the
-    pinned engine's normalised clause bodies for the TEXT comparison (default: read ``deps/pokemon-showdown``)."""
+    pinned engine's normalised clause bodies for the TEXT comparison (default: read ``deps/pokemon-showdown``);
+    a text clause passes when its body equals the pin's or hashes to its ``REVIEWED_CLAUSE_BODIES`` entry."""
     spec = spec or fs.active()
     exp, obs = expected(spec), _observed(facts)
     out: List[Diff] = []
@@ -232,9 +253,11 @@ def compare(facts: FormatFacts, spec: Optional[fs.FormatSpec] = None,
         assert isinstance(want, frozenset)
         out += [Diff(key, "new", x) for x in sorted(got - want)]
         out += [Diff(key, "removed", x) for x in sorted(want - got)]
-    if pinned_text is None:
-        pinned_text = read_facts(PINNED_ROOT).clause_text
-    out += [Diff(key, "text", "") for key in TEXT_CLAUSES if facts.clause_text.get(key) != pinned_text.get(key)]
+    pin = _pinned_text(pinned_text)
+    for key in TEXT_CLAUSES:
+        body, reviewed = facts.clause_text.get(key), fs.REVIEWED_CLAUSE_BODIES.get(key)
+        if body != pin.get(key) and not (body is not None and reviewed and clause_sha256(body) == reviewed.sha256):
+            out.append(Diff(key, "text", ""))
     return out
 
 
@@ -280,7 +303,9 @@ def check(root: Path, spec: Optional[fs.FormatSpec] = None, label: str = "", pin
     """Print the comparison of ``root`` with the spec; 0 = clean, 1 = drift. ``pinned``: ``root`` is the
     pinned engine, which may (and must) differ by exactly :data:`format_spec.PINNED_DIFFERENCES`."""
     try:
-        diffs = compare(read_facts(root), spec)
+        facts = read_facts(root)
+        diffs = compare(facts, spec)
+        stale_reviewed = [] if pinned else stale_reviews(facts)
     except FormatParseError as exc:
         print(f"[format] ✗ {label or root}: could not parse the format files: {exc}")
         return 1
@@ -290,12 +315,15 @@ def check(root: Path, spec: Optional[fs.FormatSpec] = None, label: str = "", pin
             if any(d.key == key and d.item == item for d in diffs):
                 print(f"[format]   declared pin gap: {key} {item!r} — {fs.PINNED_DIFFERENCES[(key, item)]}")
         diffs, stale = pinned_gaps(diffs)
-    if diffs or stale:
+    if diffs or stale or stale_reviewed:
         print(f"[format] ✗ FORMAT DRIFT vs agents.gen3_data.format_spec ({label or root}):")
         for d in diffs:
             print(f"     {d}")
         for key, item in stale:
             print(f"     {key}: the declared pin gap {item!r} is GONE — delete it from PINNED_DIFFERENCES")
+        for key in stale_reviewed:
+            print(f"     {key}: its body equals the pinned engine's again — the reviewed entry is STALE, delete "
+                  f"it from REVIEWED_CLAUSE_BODIES")
         print("[format]   fix: update agents/gen3_data/format_spec.py (each entry with its source), give any "
               "new rule its ONE story (designs/endstate/design_format_spec.md), refresh the snapshot.")
         return 1

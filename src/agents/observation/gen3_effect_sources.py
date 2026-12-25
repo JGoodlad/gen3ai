@@ -397,6 +397,64 @@ def scan_emissions(showdown_root: Path) -> List[Emission]:
     return [e for e in kept if e.target.strip() not in ("''", '""')]  # poke-env: `target != ""`
 
 
+@dataclass(frozen=True)
+class Span:
+    """One piece of Showdown source a gen3 battle EXECUTES: a handler (or data key) of a gen3-legal entry in the
+    layer of the mod chain the gen3 Dex takes it from, or a whole ``sim/`` / ``scripts.ts`` / ``rulesets.ts`` file."""
+    file: str    # relative to the Showdown root
+    kind: str    # moves | abilities | items | conditions | scripts | rulesets | sim
+    entry: str   # the data entry id ('' for a whole file)
+    key: str     # the entry's key (``onHit``, ``condition.onStart``; '' for a whole file)
+    line: int    # the span's first line
+    text: str
+
+
+def split_args(src: str, start: int) -> Tuple[List[str], int]:
+    """:func:`_split_args`, for the drift scan's source census (``main.live.source_census``)."""
+    return _split_args(src, start)
+
+
+def literal(expr: str) -> Optional[str]:
+    """:func:`_literal`, for the drift scan's source census."""
+    return _literal(expr)
+
+
+def reachable_spans(showdown_root: Path) -> List[Span]:
+    """Every span of source the gen3 format executes, by the SAME reachability rule as :func:`scan_emissions`
+    (a gen3-legal entry, the layer the gen3 Dex resolves each key from, the gen-gated conditions dropped) —
+    plus, whole, the files that rule cannot key: ``sim/*.ts`` and each layer's ``scripts.ts`` / ``rulesets.ts``
+    (a superset: their gen guards are code). The drift scan's source census reads message kinds, tags and
+    texts off these, and hashes them, so an upstream change to anything gen3 runs is NAMED."""
+    legal = _gen3_legal()
+    out: List[Span] = []
+    for p in sorted((showdown_root / "sim").glob("*.ts")):
+        out.append(Span(f"sim/{p.name}", "sim", "", "", 1, p.read_text(encoding="utf-8", errors="replace")))
+    for kind in ("scripts", "rulesets"):
+        for rel in [f"data/mods/{m}/{kind}.ts" for m in GEN3_MOD_CHAIN] + [f"data/{kind}.ts"]:
+            path = showdown_root / rel
+            if path.exists():
+                out.append(Span(rel, kind, "", "", 1, path.read_text(encoding="utf-8", errors="replace")))
+    for kind in ("moves", "abilities", "items", "conditions"):
+        rels = [f"data/mods/{m}/{kind}.ts" for m in GEN3_MOD_CHAIN] + [f"data/{kind}.ts"]
+        texts = [(showdown_root / rel).read_text(encoding="utf-8", errors="replace")
+                 if (showdown_root / rel).exists() else "" for rel in rels]
+        parsed = [_parse_entries(t) for t in texts]
+        for idx, rel in enumerate(rels):
+            for eid, ent in sorted(parsed[idx].items()):
+                if ent.null or (kind in legal and eid not in legal[kind]):
+                    continue
+                if kind == "conditions" and eid in GEN_GATED_CONDITIONS:
+                    continue
+                layers = [p.get(eid) for p in parsed]
+                spans = [(k, s, e) for k, (s, e) in ent.keys.items() if k != "condition" or not ent.cond_keys]
+                spans += [(f"condition.{k}", s, e) for k, (s, e) in ent.cond_keys.items()]
+                for key, start, end in spans:
+                    if _effective(layers, idx, start + 1):
+                        out.append(Span(rel, kind, eid, key, texts[idx].count("\n", 0, start + 1) + 1,
+                                        texts[idx][start:end]))
+    return out
+
+
 class UnresolvedDynamicEffect(Exception):
     """A computed effect argument is not in :data:`DYNAMIC_EFFECT_EXPANSIONS`."""
 

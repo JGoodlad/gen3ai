@@ -13,7 +13,7 @@ endpoint — no account, no websocket, no rules exposure — and its logs are th
 carries, minus the ``|request|`` frames.
 
 Since P6 of the poke-env retirement (2026-10-08) every check runs on the RUST stack (the Python battle layer it used
-to replay through — ``battle_event.classify``, ``Gen3Battle``, ``gen3_effects`` — is the client nobody runs). Four
+to replay through — ``battle_event.classify``, ``Gen3Battle``, ``gen3_effects`` — is the client nobody runs). Six
 checks, all run:
 
 * **read** (keyword + structural) — each replay is read from BOTH seats by the live reader (``main.live.replay_scan``'s
@@ -27,20 +27,36 @@ checks, all run:
   sparse shallow clone of master is kept under ``--cache``. ``--no-effects`` skips it (offline);
 * **format spec** — the same master checkout's gen3ou entry, gen-3 ``Standard``, Uber tier and clause bodies against
   ``agents.gen3_data.format_spec`` (``main.format_drift``): a ban or clause the ladder added or dropped since the
-  spec was written FAILS (``--no-format-spec`` skips it).
+  spec was written FAILS (``--no-format-spec`` skips it);
+* **source census** — every message kind, tag, text and move caller the gen 3 source can print, and a fingerprint
+  of every handler gen 3 executes, against the census of the last master commit that was REVIEWED
+  (``main.live.source_census``): a keyword the reader does not know, a caller it refuses in either tag form, or any
+  difference from the baseline FAILS, so a changed rule is reported even when every replay still reads
+  (``--no-census`` skips it);
+* **generated games** — master's own simulator, built from the same clone with the pinned ``esbuild`` (no package is
+  installed), plays ``--sim-games`` gen3ou games on random legal teams; the reader reads each from both seats as a
+  live client would, every ``|request|`` included, and its reading is compared with the simulator's truth
+  (``main.live.sim_scan``; ``--sim-games 0`` skips it).
 
 Run::
 
     python src/main/ladder_drift_scan.py --n 60
     python src/main/ladder_drift_scan.py --n 200 --format gen3ou --cache /tmp/psreplays
+    python src/main/ladder_drift_scan.py --weekly          # the regular check (scripts/ops/ladder_drift_weekly.sh)
 
 Exit 0 = clean, exit 1 = drift found (with the offending lines named).
+
+**The regular check** (``--weekly``; ``designs/ops/ladder_drift_weekly.md``): the same six checks on 60 replays and
+200 generated games, the whole output and each check's verdict written to ``--report`` (default
+``~/.local/state/gen3ai/ladder_drift_weekly.json``, with the readable text beside it as ``.txt``). It can REVOKE the
+ladder's green and never grants one: a green stays a deliberate act before a session.
 
 **It is also the ladder's gate (owner ruling 2026-10-09).** The result is recorded in ``~/.local/state/gen3ai/
 ladder_drift_green.json`` (``main.ladder_guard``): ``play.py --mode ladder`` refuses unless the LATEST record is a green
 from the last ``DRIFT_MAX_AGE_DAYS`` days. Only a FULL scan (a fresh download, a freshly pulled Showdown master, all
-four checks, at least ``DRIFT_MIN_REPLAYS`` replays — no ``--offline`` / ``--showdown`` / ``--no-effects`` /
-``--no-format-spec``) records a green; any scan that finds drift records it, which revokes an earlier green.
+six checks, at least ``DRIFT_MIN_REPLAYS`` replays — no ``--offline`` / ``--showdown`` / ``--no-effects`` /
+``--no-format-spec`` / ``--no-census`` / ``--sim-games 0`` / ``--weekly``) records a green; any scan that finds drift
+records it, which revokes an earlier green.
 
 The bulk corpus read (P4 gate (b), 376,410
 replays) is ``python -m main.live.replay_scan``; this script is the pre-session check on a fresh download.
@@ -55,11 +71,15 @@ import os
 import subprocess
 import sys
 import time
-from typing import List
+from typing import List, Optional
 
 SEARCH_URL = "https://replay.pokemonshowdown.com/search.json"
 LOG_URL = "https://replay.pokemonshowdown.com/{id}.log"
 USER_AGENT = "gen3ai-ladder-drift-scan"
+#: How many games master's simulator plays through the reader in a scan (about 15 s; ``--sim-games``).
+SIM_GAMES = 200
+#: The regular check's report (``--weekly``); ``--report`` overrides.
+WEEKLY_REPORT = "~/.local/state/gen3ai/ladder_drift_weekly.json"
 
 def _fetch(url: str, timeout: int = 30) -> str:
     """GET via curl. Deliberately not `requests`/`urllib`: the archive 403s a bare
@@ -107,18 +127,19 @@ def download_logs(ids: List[str], cache_dir: str, pause: float = 0.25) -> List[s
 
 
 SHOWDOWN_GIT = "https://github.com/smogon/pokemon-showdown.git"
+SPARSE_DIRS = ("sim", "data", "config", "lib", "server")
 
 
 def fetch_showdown_master(dest: str) -> str:
-    """A sparse, shallow checkout of Showdown master (sim/, data/, config/) at ``dest`` — the
+    """A sparse, shallow checkout of Showdown master (:data:`SPARSE_DIRS`) at ``dest`` — the
     code the PUBLIC server runs — refreshed if it already exists. Returns the resolved commit."""
     if os.path.isdir(os.path.join(dest, ".git")):
         subprocess.run(["git", "-C", dest, "pull", "-q", "--depth", "1"], check=True)
     else:
         subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse",
                         SHOWDOWN_GIT, dest], check=True)
-        subprocess.run(["git", "-C", dest, "sparse-checkout", "set", "sim", "data", "config"],
-                       check=True)
+    # `lib` for the generated-game check's build, `server` for the battle room's own lines (the source census)
+    subprocess.run(["git", "-C", dest, "sparse-checkout", "set", *SPARSE_DIRS], check=True)
     return subprocess.run(["git", "-C", dest, "rev-parse", "HEAD"], capture_output=True,
                           text=True, check=True).stdout.strip()
 
@@ -128,6 +149,25 @@ def effects_source_check(showdown_root: str) -> int:
     from main.live import effect_scan
 
     return effect_scan.check(showdown_root)
+
+
+def census_check(showdown_root: str) -> int:
+    """The SOURCE CENSUS check (``main.live.source_census``)."""
+    from main.live import source_census
+
+    return source_census.check(showdown_root, label=f"Showdown at {showdown_root}")[0]
+
+
+def sim_check(showdown_root: str, n_games: int, out_dir: str) -> int:
+    """The GENERATED GAMES check (``main.live.sim_scan``): ``n_games`` on ``showdown_root``'s own simulator."""
+    from pathlib import Path
+
+    from main.live import sim_scan
+
+    summary = sim_scan.run(Path(showdown_root), Path(out_dir), n=n_games, seed=int(time.time()) % 100000, teams=None,
+                           n_teams=60, max_turns=300, label=f"Showdown at {showdown_root}")
+    sim_scan.report(summary)
+    return 0 if summary["verdict"] == "PASS" else 1
 
 
 def scan(paths: List[str]) -> int:
@@ -197,7 +237,7 @@ def scan(paths: List[str]) -> int:
     return 1 if bad else 0
 
 
-def main() -> int:
+def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--format", default="gen3ou", help="Showdown format id")
     ap.add_argument("--n", type=int, default=60, help="how many replays to scan")
@@ -212,11 +252,81 @@ def main() -> int:
                     help="skip the encoder (source) check")
     ap.add_argument("--no-format-spec", action="store_true",
                     help="skip the FORMAT-SPEC check (gen3ou's bans / clauses vs agents.gen3_data.format_spec)")
-    args = ap.parse_args()
+    ap.add_argument("--no-census", action="store_true",
+                    help="skip the SOURCE CENSUS check (message kinds, tags, texts and gen 3's code vs the baseline)")
+    ap.add_argument("--sim-games", type=int, default=SIM_GAMES,
+                    help="how many games master's own simulator plays through the reader (0 skips the check)")
+    ap.add_argument("--weekly", action="store_true",
+                    help="the regular check: every check, 60 replays, a report file; it can revoke the ladder's "
+                         "green and never grants one")
+    ap.add_argument("--report", default=None,
+                    help="write the whole output and each check's verdict to this JSON file (and a .txt beside it); "
+                         f"--weekly defaults it to {WEEKLY_REPORT}")
+    args = ap.parse_args(argv)
+    if args.weekly:
+        args.n = min(args.n, 60)
+        args.report = args.report or os.path.expanduser(WEEKLY_REPORT)
+    if not args.report:
+        return _run(args, {})
+    verdicts: dict = {}
+    tee = _Tee(sys.stdout)
+    sys.stdout = tee
+    rc = 3
+    try:
+        rc = _run(args, verdicts)
+    finally:
+        sys.stdout = tee.stream
+        write_report(args.report, rc, verdicts, tee.text())
+    return rc
 
-    effects_rc = format_rc = 0
+
+class _Tee:
+    """``sys.stdout`` that also keeps what was printed (the report's text)."""
+
+    def __init__(self, stream) -> None:
+        self.stream = stream
+        self._kept: List[str] = []
+
+    def write(self, text: str) -> int:
+        self._kept.append(text)
+        return self.stream.write(text)
+
+    def flush(self) -> None:
+        self.stream.flush()
+
+    def text(self) -> str:
+        return "".join(self._kept)
+
+
+def write_report(path: str, rc: int, verdicts: dict, text: str) -> None:
+    """The regular check's report: ``path`` (JSON: when, the master commit, each check's verdict, the overall one,
+    the full text) and the text alone beside it as ``.txt``. Written atomically; the previous report is replaced
+    (the ladder gate's own record keeps the last drift)."""
+    import datetime as _dt
+
+    from utils.git import get_git_hash
+    rec = {"schema": "gen3_ladder_drift_report_v1",
+           "time": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+           "commit": get_git_hash(), "showdown_master": verdicts.pop("showdown_master", None),
+           "verdict": {0: "clean", 1: "DRIFT", 2: "no replays"}.get(rc, "the scan did not finish"), "exit": rc,
+           "checks": verdicts, "text": text}
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    for target, body in ((path, json.dumps(rec, indent=1, sort_keys=True) + "\n"),
+                         (os.path.splitext(path)[0] + ".txt", f"{rec['time']}  {rec['verdict']}\n\n{text}")):
+        tmp = f"{target}.tmp{os.getpid()}"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(body)
+        os.replace(tmp, target)
+    print(f"[drift] report: {path}")
+
+
+def _run(args, verdicts: dict) -> int:
+    """The scan itself; fills ``verdicts`` (check → 0 clean / 1 findings / None skipped)."""
+    effects_rc = format_rc = census_rc = sim_rc = 0
+    verdicts.update({"encoder_source": None, "format_spec": None, "source_census": None, "generated_games": None,
+                     "read_and_encoder_replayed": None})
     master_commit = None  # the Showdown master commit this scan refreshed (None: a user-named / cached checkout)
-    if not (args.no_effects and args.no_format_spec):
+    if not (args.no_effects and args.no_format_spec and args.no_census and args.sim_games <= 0):
         root = args.showdown
         if root is None:
             root = os.path.join(args.cache, "showdown-master")
@@ -227,16 +337,21 @@ def main() -> int:
             if not args.offline:
                 master_commit = fetch_showdown_master(root)
                 print(f"[drift] Showdown master @ {master_commit}")
+        verdicts["showdown_master"] = master_commit
         if not args.no_effects:
-            effects_rc = effects_source_check(root)
+            effects_rc = verdicts["encoder_source"] = effects_source_check(root)
+        if not args.no_census:
+            census_rc = verdicts["source_census"] = census_check(root)
+        if args.sim_games > 0:
+            sim_rc = verdicts["generated_games"] = sim_check(root, args.sim_games, os.path.join(args.cache, "sim_games"))
         if not args.no_format_spec:
             # the FORMAT-SPEC check: a new / removed ban or clause on the ladder's gen3ou FAILS
             # (design_format_spec.md §7; offline twin: `python -m main.format_drift check`)
             from pathlib import Path
 
             from main import format_drift
-            format_rc = format_drift.check(Path(root), label=f"Showdown at {root}")
-    effects_rc = max(effects_rc, format_rc)
+            format_rc = verdicts["format_spec"] = format_drift.check(Path(root), label=f"Showdown at {root}")
+    effects_rc = max(effects_rc, format_rc, census_rc, sim_rc)
 
     if args.offline:
         paths = sorted(
@@ -250,7 +365,8 @@ def main() -> int:
     if not paths:
         print("[drift] no replays to scan (network blocked? empty cache?)", file=sys.stderr)
         return 2
-    rc = max(scan(paths), effects_rc)
+    verdicts["read_and_encoder_replayed"] = scan(paths)
+    rc = max(verdicts["read_and_encoder_replayed"], effects_rc)
     record_result(rc, args, n_replays=len(paths), master_commit=master_commit)
     return rc
 
@@ -262,16 +378,21 @@ def record_result(rc: int, args, *, n_replays: int, master_commit) -> None:
     recorded from any scan, so it revokes an earlier green."""
     from main import ladder_guard
 
-    full = bool(master_commit) and not (args.offline or args.no_effects or args.no_format_spec)
+    full = bool(master_commit) and not (args.offline or args.no_effects or args.no_format_spec or args.no_census
+                                         or args.sim_games <= 0 or args.weekly)
     checks = ["read", "encoder_replayed"] + ([] if args.no_effects else ["encoder_source"]) + (
-        [] if args.no_format_spec else ["format_spec"])
+        [] if args.no_format_spec else ["format_spec"]) + ([] if args.no_census else ["source_census"]) + (
+        [] if args.sim_games <= 0 else ["generated_games"])
     rec = ladder_guard.record_drift_result(rc, battle_format=args.format, n_replays=n_replays, full=full,
                                            showdown_commit=master_commit, checks=checks)
     path = ladder_guard.drift_path()
     if rec is None:
         why = ("not a verdict" if rc not in (0, 1) else
+               "the regular check never grants a green (run the scan without --weekly before a session)"
+               if args.weekly else
                f"a PARTIAL scan is not evidence of a fresh pass (needs: no --offline / --showdown / --no-effects / "
-               f"--no-format-spec, a fresh download and at least {ladder_guard.DRIFT_MIN_REPLAYS} replays)")
+               f"--no-format-spec / --no-census / --sim-games 0, a fresh download and at least "
+               f"{ladder_guard.DRIFT_MIN_REPLAYS} replays)")
         print(f"[drift] ladder gate record NOT written: {why}")
     else:
         print(f"[drift] ladder gate record: {rec['status'].upper()} ({rec['time']}) -> {path}")

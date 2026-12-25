@@ -184,6 +184,17 @@ fn handle(reader: &mut Option<SideReader>, line: &str, out: &mut impl Write) -> 
             reply(out, b"__OK__\n");
             Ok(())
         }
+        "VIEW" => {
+            // The DRIFT SCAN's truth check (never on the live path): the side's CURRENT reading as
+            // `OneSidedView::json`, which `main.live.sim_scan` compares with a simulator's own state.
+            // A failure to present is reported, and does NOT fail the reader (the read itself succeeded).
+            let r = reader.as_ref().ok_or(("command", "VIEW before OPEN".to_string()))?;
+            let v = r.version().ok_or(("command", "VIEW on a failed reader".to_string()))?;
+            let s = v.stream(r.side()).ok_or(("view", "the side has no stream yet".to_string()))?;
+            let view = pokesim::present::present(&s.board_reading).map_err(|e| ("view", e.message().to_string()))?;
+            reply(out, format!("__VIEW__ {}\n", view.json()).as_bytes());
+            Ok(())
+        }
         "CLOSE" => {
             *reader = None;
             reply(out, b"__OK__\n");

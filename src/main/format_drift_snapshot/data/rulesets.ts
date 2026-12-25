@@ -2,7 +2,7 @@
 	evasionitemsclause: {
 		effectType: 'ValidatorRule',
 		name: 'Evasion Items Clause',
-		desc: "Bans items that lower the accuracy of moves used against the user",
+		desc: "Bans items that lower the accuracy of moves used against the holder",
 		banlist: ['Bright Powder', 'Lax Incense'],
 		onBegin() {
 			this.add('rule', 'Evasion Items Clause: Evasion items are banned');
@@ -11,7 +11,7 @@
 	evasionmovesclause: {
 		effectType: 'ValidatorRule',
 		name: 'Evasion Moves Clause',
-		desc: "Bans moves that consistently raise the user's evasion when used",
+		desc: "Bans moves that can raise the user's evasiveness",
 		banlist: ['Acupressure', 'Minimize', 'Double Team'],
 		onBegin() {
 			this.add('rule', 'Evasion Moves Clause: Evasion moves are banned');
@@ -20,7 +20,7 @@
 	oneboostpasserclause: {
 		effectType: 'ValidatorRule',
 		name: 'One Boost Passer Clause',
-		desc: "Stops teams from having a Pok&eacute;mon with Baton Pass that has multiple ways to boost its stats, and no more than one Baton Passer may be able to boost its stats",
+		desc: "Stops teams from having a Pokemon with Baton Pass that has multiple ways to boost its stats, and no more than one Baton Passer may be able to boost its stats",
 		onBegin() {
 			this.add('rule', 'One Boost Passer Clause: Limit one Baton Passer that has a way to boost its stats');
 		},
@@ -58,7 +58,7 @@
 	speedpassclause: {
 		effectType: 'ValidatorRule',
 		name: 'Speed Pass Clause',
-		desc: "Stops teams from having a Pok&eacute;mon with Baton Pass that can boost its Speed",
+		desc: "Stops teams from having a Pokemon with Baton Pass that can boost its Speed",
 		onBegin() {
 			this.add('rule', 'Baton Pass Stat Clause: No Baton Passer may have a way to boost its Speed');
 		},
@@ -89,7 +89,7 @@
 	accuracytrapclause: {
 		effectType: 'ValidatorRule',
 		name: 'Accuracy Trap Clause',
-		desc: "Bans guaranteed accuracy-dropping moves when used with a trapping move/ability on the same Pok&eacute;mon",
+		desc: "Bans guaranteed accuracy-dropping moves on Pokemon that also have a trapping move or Ability",
 		onValidateSet(set, format, setHas, teamHas) {
 			const trapping = [
 				'arenatrap', 'magnetpull', 'shadowtag', 'block', 'meanlook', 'spiderweb', 'anchorshot', 'jawlock', 'octolock', 'spiritshackle', 'thousandwaves',
@@ -110,8 +110,7 @@
 	sleepclausemod: {
 		effectType: 'Rule',
 		name: 'Sleep Clause Mod',
-		desc: "Prevents players from putting more than one of their opponent's Pok&eacute;mon to sleep at a time, and bans Mega Gengar from using Hypnosis",
-		banlist: ['Hypnosis + Gengarite'],
+		desc: "Prevents players from putting more than one of their opponent's Pokemon to sleep at a time",
 		onBegin() {
 			this.add('rule', 'Sleep Clause Mod: Limit one foe put to sleep');
 		},
@@ -124,7 +123,7 @@
 					if (pokemon.hp && pokemon.status === 'slp') {
 						if (!pokemon.statusState.source?.isAlly(pokemon)) {
 							this.add('-message', 'Sleep Clause Mod activated.');
-							this.hint("Sleep Clause Mod prevents players from putting more than one of their opponent's Pokémon to sleep at a time");
+							this.hint("Sleep Clause Mod prevents players from putting more than one of their opponent's Pokemon to sleep at a time");
 							return false;
 						}
 					}
@@ -135,7 +134,7 @@
 	freezeclausemod: {
 		effectType: 'Rule',
 		name: 'Freeze Clause Mod',
-		desc: "Prevents players from freezing more than one of their opponent's Pok&eacute;mon at a time",
+		desc: "Prevents players from freezing more than one of their opponent's Pokemon at a time",
 		onBegin() {
 			this.add('rule', 'Freeze Clause Mod: Limit one foe frozen');
 		},
@@ -156,19 +155,10 @@
 	ohkoclause: {
 		effectType: 'ValidatorRule',
 		name: 'OHKO Clause',
-		desc: "Bans all OHKO moves, such as Fissure",
+		desc: "Bans all OHKO moves",
+		banlist: ['Fissure', 'Guillotine', 'Horn Drill', 'Sheer Cold'],
 		onBegin() {
 			this.add('rule', 'OHKO Clause: OHKO moves are banned');
-		},
-		onValidateSet(set) {
-			const problems: string[] = [];
-			if (set.moves) {
-				for (const moveId of set.moves) {
-					const move = this.dex.moves.get(moveId);
-					if (move.ohko) problems.push(move.name + ' is banned by OHKO Clause.');
-				}
-			}
-			return problems;
 		},
 	},
 	standardag: {
@@ -191,7 +181,7 @@
 	obtainable: {
 		effectType: 'ValidatorRule',
 		name: 'Obtainable',
-		desc: "Makes sure the team is possible to obtain in-game.",
+		desc: "Makes sure the team is possible to obtain in-game",
 		ruleset: ['Obtainable Moves', 'Obtainable Abilities', 'Obtainable Formes', 'EV Limit = Auto', 'Obtainable Misc'],
 		banlist: ['Unreleased', 'Unobtainable', 'Nonexistent'],
 		// Mostly hardcoded in team-validator.ts
@@ -244,16 +234,16 @@
 	speciesclause: {
 		effectType: 'ValidatorRule',
 		name: 'Species Clause',
-		desc: "Prevents teams from having more than one Pok&eacute;mon from the same species",
+		desc: "Prevents teams from having more than one Pokemon from the same species",
 		onBegin() {
-			this.add('rule', 'Species Clause: Limit one of each Pokémon');
+			this.add('rule', 'Species Clause: Limit one of each Pokemon');
 		},
 		onValidateTeam(team, format) {
 			const speciesTable = new Set<number>();
 			for (const set of team) {
 				const species = this.dex.species.get(set.species);
 				if (speciesTable.has(species.num)) {
-					return [`You are limited to one of each Pokémon by Species Clause.`, `(You have more than one ${species.baseSpecies})`];
+					return [`You are limited to one of each Pokemon by Species Clause.`, `(You have more than one ${species.baseSpecies})`];
 				}
 				speciesTable.add(species.num);
 			}
@@ -262,7 +252,7 @@
 	nicknameclause: {
 		effectType: 'ValidatorRule',
 		name: 'Nickname Clause',
-		desc: "Prevents teams from having more than one Pok&eacute;mon with the same nickname",
+		desc: "Prevents teams from having more than one Pokemon with the same nickname",
 		onValidateTeam(team, format) {
 			const nameTable = new Set<string>();
 			for (const set of team) {
@@ -270,7 +260,7 @@
 				if (name) {
 					if (name === this.dex.species.get(set.species).baseSpecies) continue;
 					if (nameTable.has(name)) {
-						return [`Your Pokémon must have different nicknames.`, `(You have more than one ${name})`];
+						return [`Your Pokemon must have different nicknames.`, `(You have more than one ${name})`];
 					}
 					nameTable.add(name);
 				}
@@ -282,9 +272,9 @@
 	switchpriorityclausemod: {
 		effectType: 'Rule',
 		name: 'Switch Priority Clause Mod',
-		desc: "Makes a faster Pokémon switch first when double-switching, unlike in Emerald link battles, where player 1's Pokémon would switch first",
+		desc: "Makes a faster Pokemon switch first when double-switching",
 		onBegin() {
-			this.add('rule', 'Switch Priority Clause Mod: Faster Pokémon switch first');
+			this.add('rule', 'Switch Priority Clause Mod: Faster Pokemon switch first');
 		},
 	},
 	endlessbattleclause: {
@@ -299,7 +289,7 @@
 	hppercentagemod: {
 		effectType: 'Rule',
 		name: 'HP Percentage Mod',
-		desc: "Shows the HP of Pok&eacute;mon in percentages",
+		desc: "Shows the HP of Pokemon in percentages",
 		onBegin() {
 			this.add('rule', 'HP Percentage Mod: HP is shown in percentages');
 			this.reportPercentages = true;
@@ -316,7 +306,7 @@
 	beatupnicknamesmod: {
 		effectType: 'Rule',
 		name: 'Beat Up Nicknames Mod',
-		desc: "Prevents Beat Up from revealing any party members, enforcing gameplay that assumes optimal Pok&eacute;mon nicknaming strategies.",
+		desc: "Prevents Beat Up from revealing the names of party members",
 		onBegin() {
 			if (this.gen <= 4) {
 				this.add('rule', `Beat Up Nicknames Mod: Beat Up will not reveal any party members`);
@@ -324,4 +314,13 @@
 		},
 		// https://www.smogon.com/forums/posts/8992145/
 		// hardcoded in data/mods/gen3/moves.ts, data/mods/gen4/moves.ts
+	},
+	versioncamouflageclausemod: {
+		effectType: 'Rule',
+		name: 'Version Camouflage Clause Mod',
+		desc: "Reveals the Deoxys forme when it is sent in battle and the e-Reader berry when consumed",
+		// Hardcoded into effect, cannot be disabled.
+		onBegin() {
+			this.add('rule', 'Version Camouflage Clause Mod: Reveals the Deoxys forme and the e-Reader berry when used in battle.');
+		},
 	},

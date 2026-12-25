@@ -25,7 +25,8 @@ on). Our engine is pinned (``deps/pokemon-showdown`` @ :data:`PINNED_COMMIT`), a
 entry says so (:attr:`Ban.on_pinned`, :data:`PINNED_DIFFERENCES`): a pool team the pinned engine plays may
 still be illegal on the ladder, which is exactly what team validation reports. ``main.format_drift``
 compares this spec against master (a committed snapshot, offline; ``ladder_drift_scan`` re-runs it
-against a fresh clone) and FAILS on any new or removed ban or clause.
+against a fresh clone) and FAILS on any new or removed ban or clause, and on a board-state clause body that
+is neither the pinned engine's nor a reviewed one (:data:`REVIEWED_CLAUSE_BODIES`).
 
 Poke-env-free (``src/poke_env_import_gate_test.py``); ids are Showdown ids (lowercase alphanumerics).
 """
@@ -40,7 +41,7 @@ FORMAT_ID = "gen3ou"
 #: ``deps/pokemon-showdown``'s commit — the engine every training / eval game runs.
 PINNED_COMMIT = "e0551883ff8c676937a39ae8f4d6c0caf9de1613"
 #: The Showdown master commit the committed drift snapshot was taken at (``main/format_drift_snapshot/``).
-MASTER_SNAPSHOT_COMMIT = "c046106cbe075931b1ff8d8b800ff5be47a85f96"
+MASTER_SNAPSHOT_COMMIT = "54ec6f0868122a11932f820f89494ad6acb0f733"
 _M = f"master@{MASTER_SNAPSHOT_COMMIT[:8]}"
 
 
@@ -92,11 +93,11 @@ class Rule:
 
 
 # --------------------------------------------------------------------------------------------------
-# The bans. Sources: the format's banlist line (pinned `config/formats.ts:4421`; master `:4699`), the
+# The bans. Sources: the format's banlist line (pinned `config/formats.ts:4421`; master `:4768`), the
 # clause banlists in `data/rulesets.ts`, and the Uber entries of `data/mods/gen3/formats-data.ts`.
 # --------------------------------------------------------------------------------------------------
 _FMT = "pinned:config/formats.ts:4421"
-_FMT_M = f"{_M}:config/formats.ts:4699"
+_FMT_M = f"{_M}:config/formats.ts:4768"
 
 #: The gen-3 Uber tier (pinned `data/mods/gen3/formats-data.ts`, each entry's line; identical on master).
 UBER_SPECIES: Tuple[Tuple[str, int], ...] = (
@@ -123,8 +124,9 @@ FORMAT_COMBO_BANS: Tuple[Ban, ...] = (
     Ban("combo", "Baton Pass + Spider Web", ("batonpass", "spiderweb"), "banlist", _FMT),
 )
 
-#: OHKO Clause bans every move with the `ohko` flag (`data/rulesets.ts:921-937`, `onValidateSet`); the
-#: gen-3-legal ones, each `ohko:` line in pinned `data/moves.ts` (verified by `format_spec_test`).
+#: OHKO Clause bans every move with the `ohko` flag (pinned `data/rulesets.ts:921-937`, `onValidateSet`; master
+#: names the same four in a `banlist`, `:926`, :data:`REVIEWED_CLAUSE_BODIES`); the gen-3-legal ones, each
+#: `ohko:` line in pinned `data/moves.ts` (verified by `format_spec_test`).
 OHKO_BANS: Tuple[Ban, ...] = tuple(
     Ban("move", name, (to_id(name),), "OHKO Clause", f"pinned:data/moves.ts:{line} (ohko)")
     for name, line in (("Fissure", 5522), ("Guillotine", 8008), ("Horn Drill", 8986), ("Sheer Cold", 16209)))
@@ -154,8 +156,8 @@ ABILITY_LOCKED_BANS: Tuple[Ban, ...] = tuple(
 # --------------------------------------------------------------------------------------------------
 # The team-building clauses' own lists (verbatim from the clause bodies; the drift check compares them).
 # --------------------------------------------------------------------------------------------------
-#: One Boost Passer Clause's `boostingEffects` — MASTER's list (`data/rulesets.ts:1164-1168` @ master), which
-#: added `recycle` (line 1167) since the pin; the pinned list lacks it (:data:`PINNED_DIFFERENCES`).
+#: One Boost Passer Clause's `boostingEffects` — MASTER's list (`data/rulesets.ts:1146-1150` @ master), which
+#: added `recycle` (line 1149) since the pin; the pinned list lacks it (:data:`PINNED_DIFFERENCES`).
 ONE_BOOST_PASSER_EFFECTS: FrozenSet[str] = frozenset({
     "acidarmor", "agility", "amnesia", "apicotberry", "barrier", "bellydrum", "bulkup", "calmmind",
     "cosmicpower", "curse", "defensecurl", "dragondance", "ganlonberry", "growth", "harden", "howl",
@@ -180,21 +182,21 @@ ACCURACY_TRAP_ACCURACY_MOVES: FrozenSet[str] = frozenset({
 # --------------------------------------------------------------------------------------------------
 _R = "pinned:data/rulesets.ts"
 RULES: Tuple[Rule, ...] = (
-    # --- the format entry itself (pinned config/formats.ts:4418-4422; master :4695-4700) ---
+    # --- the format entry itself (pinned config/formats.ts:4418-4422; master :4764-4769) ---
     Rule("Banlist entities", "format", Story.PRIOR_ZERO,
          "A banned species / item / move / ability (or a move banned for one species) can never be on a legal "
          "team, so the model's prior gives it nothing.",
-         "pinned:config/formats.ts:4421; master:config/formats.ts:4699", FORMAT_BANS),
+         "pinned:config/formats.ts:4421; master:config/formats.ts:4768", FORMAT_BANS),
     Rule("Banlist combos", "format", Story.TEAM_BUILDING,
          "Baton Pass with a trapping move on ONE set: each part is legal alone, so no prior changes; the "
          "validator rejects the set and the model sees only legal teams. (The belief's per-move marginals can "
          "still put a little mass on the illegal pair: a stated limitation, design_format_spec.md §8.)",
-         "pinned:config/formats.ts:4421; master:config/formats.ts:4699", FORMAT_COMBO_BANS),
+         "pinned:config/formats.ts:4421; master:config/formats.ts:4768", FORMAT_COMBO_BANS),
     Rule("Standard", "format", Story.RULESET,
          "A ruleset (its parts are listed below, each with its own story).", "pinned:data/mods/gen3/rulesets.ts:2-10"),
     Rule("One Boost Passer Clause", "format", Story.TEAM_BUILDING,
          "Limits Baton Passers with a boost; a team property the validator enforces. The model sees a legal "
-         "team and needs nothing more.", f"{_R}:1156-1193 (master adds `recycle`, :1167)"),
+         "team and needs nothing more.", f"{_R}:1156-1193 (master adds `recycle`, :1149)"),
     Rule("Accuracy Trap Clause", "format", Story.TEAM_BUILDING,
          "A per-set combination (trapper + a guaranteed accuracy drop); validator-enforced, nothing for the "
          "model.", f"{_R}:986-1004"),
@@ -227,6 +229,11 @@ RULES: Tuple[Rule, ...] = (
          f"{_R}:957-965", EVASION_ITEM_BANS),
     Rule("Evasion Moves Clause", "Standard", Story.PRIOR_ZERO, "Reduces to banned moves: prior 0.",
          f"{_R}:966-974", EVASION_MOVE_BANS),
+    Rule("Version Camouflage Clause Mod", "Standard", Story.COSMETIC,
+         "Master-only (absent from the pinned engine). Its body only prints a `|rule|` line (an `onBegin`, no "
+         "battle handler); the two things it names reach a reader anyway: every Deoxys forme is banned here as "
+         "Uber, and an eaten berry is announced by its own `-enditem` line.",
+         f"{_M}:data/rulesets.ts:1424-1432; {_M}:data/mods/gen3/rulesets.ts:8"),
     # --- Standard AG, gen-4 mod (data/mods/gen4/rulesets.ts:2-7) ---
     Rule("Obtainable", "Standard AG", Story.PRIOR_ZERO,
          "Learnset / ability / forme legality. The move prior already gives an unlearnable move the ILLEGAL "
@@ -250,11 +257,42 @@ RULES: Tuple[Rule, ...] = (
 #: until the entry is deleted).
 PINNED_DIFFERENCES: Dict[Tuple[str, str], str] = {
     ("format_banlist", "Quick Claw"):
-        "Quick Claw is on master's gen3ou banlist (config/formats.ts:4699) and absent from the pinned one "
+        "Quick Claw is on master's gen3ou banlist (config/formats.ts:4768) and absent from the pinned one "
         "(:4421): a pool team holding it PLAYS in training and is ILLEGAL on the ladder.",
     ("oneboostpasserclause.boostingEffects", "recycle"):
-        "master's One Boost Passer Clause counts `recycle` as a boosting effect (data/rulesets.ts:1167); the "
+        "master's One Boost Passer Clause counts `recycle` as a boosting effect (data/rulesets.ts:1149); the "
         "pinned list lacks it.",
+    ("standard", "Version Camouflage Clause Mod"):
+        "master's gen-3 Standard includes Version Camouflage Clause Mod (data/mods/gen3/rulesets.ts:8; body "
+        "data/rulesets.ts:1424-1432, an onBegin that prints a rule line); the pinned engine has no such rule.",
+}
+
+
+@dataclass(frozen=True)
+class ReviewedBody:
+    """A master clause body that differs from the pinned engine's as TEXT and was READ and found to block the
+    same things: ``sha256`` of the whitespace-collapsed body (``main.format_drift.read_facts(...).clause_text``),
+    ``why`` it is behaviour-equal, the ``reviewed`` date."""
+    sha256: str
+    why: str
+    reviewed: str
+
+
+#: ``clause key → the reviewed master body``. ``main.format_drift`` passes a text clause whose body equals the
+#: pinned engine's OR hashes to the entry here; any other body fails ("re-verify"), and an entry whose clause
+#: equals the pin again fails as STALE until it is deleted (a pin bump that catches up).
+REVIEWED_CLAUSE_BODIES: Dict[str, ReviewedBody] = {
+    "sleepclausemod": ReviewedBody(
+        "b141bb2b83e1c808545193e795b60cd2bc52eb47f9b083ac3548d03a1247937d",
+        "Only the `desc` and the hint spell Pokemon without the accent, and the Mega Gengar sentence with its "
+        "`banlist: ['Hypnosis + Gengarite']` (a gen 6 item) is gone; `onSetStatus` is unchanged.", "2026-12-25"),
+    "freezeclausemod": ReviewedBody(
+        "d407faff537bcac6faf198c9cd27282803870af91f061935a13ff43ba49a5175",
+        "Only the `desc` spells Pokemon without the accent; `onSetStatus` is unchanged.", "2026-12-25"),
+    "ohkoclause": ReviewedBody(
+        "27dc08e8befe0af84579185adeea01662e26788e16b00411b0b8d57591a9099b",
+        "The `onValidateSet` loop over `move.ohko` became `banlist: ['Fissure', 'Guillotine', 'Horn Drill', "
+        "'Sheer Cold']`, exactly gen 3's four OHKO moves (:data:`OHKO_BANS`).", "2026-12-25"),
 }
 
 

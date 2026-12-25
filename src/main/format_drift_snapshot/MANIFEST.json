@@ -1,17 +1,17 @@
 {
-  "commit": "c046106cbe075931b1ff8d8b800ff5be47a85f96",
+  "commit": "54ec6f0868122a11932f820f89494ad6acb0f733",
   "files": {
     "config/formats.ts": {
       "excerpt": true,
-      "sha256_full": "a042cf99140a39a4bd610bb3de90da1137403a47709bc9d849a411e452a9468e"
+      "sha256_full": "dd1b545984acfd34bd2a09e096c0165073fe0bd2a247d0723bdc8a5a9411c51b"
     },
     "data/mods/gen3/formats-data.ts": {
       "excerpt": false,
-      "sha256_full": "8376707c9ac32221a46a4d0964400c3e9c7f6cc2b1e07041ab8f42aacf84a1e4"
+      "sha256_full": "314873af8fb062623d7cf3f19334448fb30e265cc42a18908ef0d4b6385622d6"
     },
     "data/mods/gen3/rulesets.ts": {
       "excerpt": false,
-      "sha256_full": "e80804da4125c3d6a48de497ee4b6c6a1c9cd5d75483d38dbc5885bca8c9350f"
+      "sha256_full": "a15ed11f4f80b828752d63abd5bf5ba5b4351ecf138af1a0bab8369088315ffb"
     },
     "data/mods/gen4/rulesets.ts": {
       "excerpt": false,
@@ -19,7 +19,7 @@
     },
     "data/rulesets.ts": {
       "excerpt": true,
-      "sha256_full": "ec02d9a93f6d2fc7238bae31f2f1ec8518d331610d6167d48422ccfb5ef6aa12"
+      "sha256_full": "a9a92a0fef49cc77b57ce490de8d343a11afcf3bde43860ccc31b3905ebda5bb"
     }
   },
   "source": "smogon/pokemon-showdown"

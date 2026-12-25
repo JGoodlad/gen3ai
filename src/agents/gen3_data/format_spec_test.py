@@ -38,11 +38,13 @@ def test_every_rule_has_exactly_one_story_a_reason_and_a_source():
 
 def test_the_rule_table_is_the_pinned_rule_closure():
     """Every rule gen3ou's ruleset reaches (format entry → gen 3 Standard → gen 4 Standard AG) is declared, and
-    nothing else is (the two banlist pseudo-rules apart)."""
+    nothing else is (the two banlist pseudo-rules and the declared MASTER-only rules apart)."""
     facts = format_drift.read_facts(PS)
     named = set(facts.format_ruleset) | set(facts.standard) | set(facts.standard_ag)
     declared = {r.name for r in fs.RULES} - {"Banlist entities", "Banlist combos"}
-    assert declared == named
+    master_only = {item for key, item in fs.PINNED_DIFFERENCES if key in ("format_ruleset", "standard", "standard_ag")}
+    assert master_only == {"Version Camouflage Clause Mod"}
+    assert declared - named == master_only and named <= declared
     by_parent = {r.name: r.parent for r in fs.RULES}
     assert all(by_parent[n] == "format" for n in facts.format_ruleset)
     assert all(by_parent[n] == "Standard" for n in facts.standard)
@@ -140,6 +142,34 @@ def test_pinned_differences_are_master_only_bans():
     qc = next(b for b in fs.GEN3OU.bans if b.ids == ("quickclaw",))
     assert not qc.on_pinned and fs.MASTER_SNAPSHOT_COMMIT[:8] in qc.source
     assert all(b.on_pinned for b in fs.GEN3OU.bans if b.ids != ("quickclaw",))
+
+
+def test_version_camouflage_clause_mod_is_cosmetic_and_master_only():
+    """The rule master added to gen 3's Standard: COSMETIC because its body only prints a rule line. The
+    committed master excerpt must keep showing exactly that (an `onBegin`, no other handler)."""
+    r = fs.GEN3OU.rule("versioncamouflageclausemod")
+    assert (r.parent, r.story, r.bans) == ("Standard", fs.Story.COSMETIC, ())
+    assert fs.MASTER_SNAPSHOT_COMMIT[:8] in r.source and "pinned:" not in r.source
+    assert ("standard", r.name) in fs.PINNED_DIFFERENCES
+    snap = format_drift.SNAPSHOT_DIR
+    assert r.name in format_drift.read_facts(snap).standard
+    body = format_drift.top_block((snap / format_drift.BASE_RULESETS).read_text(encoding="utf-8"), r.id)
+    assert body is not None and f"name: '{r.name}'" in body
+    assert re.findall(r"^\t\t(\w+)\(", body, re.M) == ["onBegin"]
+    assert format_drift.top_block(_text("data/rulesets.ts"), r.id) is None          # the pin has no such rule
+    assert all(f"deoxys{f}" in fs.GEN3OU.banned_species for f in ("", "attack", "defense", "speed"))
+
+
+def test_reviewed_clause_bodies_are_well_formed_and_the_ohko_one_names_the_ohko_bans():
+    assert set(fs.REVIEWED_CLAUSE_BODIES) <= set(format_drift.TEXT_CLAUSES)
+    for key, rb in fs.REVIEWED_CLAUSE_BODIES.items():
+        assert re.fullmatch(r"[0-9a-f]{64}", rb.sha256), key
+        assert rb.why.strip() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", rb.reviewed), key
+    # the OHKO review's claim: master's banlist is exactly the gen-3 OHKO moves (re-derived from the dex above)
+    snap = (format_drift.SNAPSHOT_DIR / format_drift.BASE_RULESETS).read_text(encoding="utf-8")
+    body = format_drift.top_block(snap, "ohkoclause")
+    assert body is not None and "onValidate" not in body
+    assert sorted(format_drift._bracket_list(body, "banlist") or []) == sorted(b.name for b in fs.OHKO_BANS)
 
 
 def test_without_rule_moves_the_board_state_readers(monkeypatch):

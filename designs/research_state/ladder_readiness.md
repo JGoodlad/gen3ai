@@ -14,6 +14,81 @@ would win it.
 
 ---
 
+## 2026-12-25 — the public server's gen 3 against the pin: what changed, what the reader reads, what it cannot
+
+The public server runs Showdown master; everything of ours (simulator, model, training rows) is the pin
+`e0551883` (2026-05-09). This section is the record of master `54ec6f08` (2026-12-24) against the pin for a gen 3 OU
+singles battle. The regular check that keeps it current is `designs/ops/ladder_drift_weekly.md`.
+
+**How it was measured.** (1) The scan on the 200 newest public replays. (2) A source review of the 574 upstream
+commits, each claim checked by running the same scripted battle on both simulators, plus 5,300 differential fuzz
+battles (same teams and policy on both). (3) `main.live.sim_scan`: each simulator plays random legal teams and the
+live reader reads every game from both seats as a client would, its reading compared with the simulator's state at
+every decision. (4) The source census (`main.live.source_census`): every keyword, tag, text and handler gen 3
+executes, pin against master. Frequencies below are the share of the 406,590 banked public gen3ou replays (to
+2026-12-22) in which the trigger appears at all.
+
+### What the reader was taught (five fixes, none a training-input change)
+
+| what master does | what the reader did | fix |
+|---|---|---|
+| names a calling move in full: `[from] move: Sleep Talk` (2026-11-10) | REFUSED Mirror Move and Assist, and a move called by a called move | `1f748aaea` |
+| charges the CALLER one more PP when the called move is aimed at a Pressure Pokemon (2026-10-01) | read the opponent's caller PP one too high per such call | `0b0b83c28` |
+| lets a knocked-off Pokemon take a new item and strips it at every switch-in, with only a hint (2026-10-09) | kept the item for the rest of the battle | `897682bed` |
+| allows six e-Reader berries (2026-12-22) | the ENCODER refused every decision once a Pokemon held one | `d0c83d6d4` (encoded as an item of unknown identity; the view keeps the name) |
+| still writes Magic Coat, Snatch and Pursuit bare | would have refused their full-name spelling | `a57f3d702` (hardening) |
+
+### The rules that differ (the simulator, the damage view and the model are still the pin's)
+
+| rule | the pin | master | games with the trigger | the damage view | the model's advice |
+|---|---|---|---|---|---|
+| Pressure and a called move (`9b5c760fc`) | Sleep Talk, Metronome etc. pay no extra PP | the caller pays one more PP per call aimed at a Pressure Pokemon | called moves: 3.75 %; it bites when the target is Zapdos, Suicune, Raikou, Aerodactyl, Dusclops or Moltres | none | expects Sleep Talk to last twice as long against Pressure: PP-stall lines are misjudged |
+| Knock Off (`41898849e`) | a knocked-off Pokemon can never hold an item again; Trick into it fails | it can take one (Trick, Thief, Covet) and loses it at each switch-in; no hint on the Knock Off itself | Knock Off: 4.30 %; the new-item case: 16 games (0.004 %) | wrong only through the item that now exists (a tricked Choice Band) | expects the Pokemon to stay item-less and Trick into it to fail |
+| Encore (`477b52cd0`) | lasts one turn longer when its user moved after the target | no extra turn | Encore: 0.78 % | none | expects one more locked turn (setting up on an encored foe) |
+| White Herb (`437926906`) | restores after the holder's move when a switch-in Intimidate lowered it | restores at once, before the move | White Herb used: 0.44 % (the Intimidate case is a part of it) | that turn's physical hit is at +0, the view says -1 | minor |
+| two replacements after a double KO (`437926906`) | both switch lines, then Spikes and abilities in Speed order | each switch-in takes Spikes and fires its weather ability at once; Intimidate and Trace after both | Explosion or Self-Destruct: 45.3 %; a double KO is a part of it; the STATE differs only when a replacement dies to Spikes | only through that Intimidate | negligible |
+| Pursuit KO into Destiny Bond, pursuer the last Pokemon (`437926906`) | the game ends at once | the target's replacement enters first (Spikes can make it a tie) | Pursuit on a switch: 3.51 %; this case: not seen | none | none in practice |
+| e-Reader berries (`7a11af514`) | not items | six legal held items: cure poison / burn / freeze / confusion / attraction, restore lowered stats | 0 games named one (the corpus ends on the day it landed) | a cured burn or a restored Attack is not modelled | never saw them; told "item unknown" |
+| Quick Claw (`80a26ec25`) | legal | banned in gen 3 OU | — | none | opponents no longer carry it (`format_spec` already says so) |
+| the random-number stream (`437926906`, `477b52cd0`) | — | tie-break draws happen at other moments | — | none | none; it matters only for seed-for-seed parity of a future port |
+
+Message-only changes, all read: the recoil line lost `[of]` (8.67 % of games); lead abilities announce by ability
+priority at turn 0; Destiny Bond and Grudge announce before the faint line; a Future Sight or Doom Desire KO faints
+after `|upkeep|`; the Pursuit hint moved after the faint line; the silent Attract-end line moved; Hyper Cutter's
+`-fail` names the stat by id; one new `|rule|` line (Version Camouflage Clause Mod); "Pokémon" became "Pokemon" in two
+rule lines and the Sleep Clause hint; a default forfeit reads "was made to forfeit". Checked and unchanged: the request
+JSON (fields, order, force-switch sequencing), Truant, sleep turns, every recoil and Struggle number, Future Sight
+against Protect and Endure, what the Sleep and Freeze clauses block.
+
+### Where the reading is wrong on BOTH engines (found by the truth comparison; not drift, not changed)
+
+Fixing one changes what the network is fed. Each is excluded from `sim_scan`'s comparison by an exact rule
+(`KNOWN_GAPS`).
+
+| gap | games with the trigger |
+|---|---|
+| Skill Swap / Role Play: the swap with an unseen ability is not applied, and an announced swapped ability is kept after a switch | 0.050 % / 0.002 % |
+| Transform: the copy's ability is never named, so a copied Pressure is not charged | Transform: 0.32 % (a Pressure target is a part of it) |
+| Snatch stealing from a Pressure Pokemon costs one more PP | a move snatched: 0.043 % |
+| Grudge empties the move that knocked its user out; the reading keeps the PP | 0.014 % |
+| Stockpile is never ended by Spit Up or Swallow | 0.003 % |
+| Sketch's permanent replacement is not read | Sketch used: 0.004 % |
+| an item used inside the Thief or Covet that announces it (a stolen White Herb) is read as held | 1 game |
+| Destiny Bond or Rage outlives a turn its holder lost to sleep, paralysis or a flinch | Destiny Bond: 3.37 %, Rage: 0.007 % (the lost turn is a part of it; 4 of about 390,000 decisions in random play) |
+
+### What was compared and found equal (reader against simulator, both seats)
+
+Pin: 5,000 games, 742,490 decisions. Master `54ec6f08`: 5,000 games, 741,076 decisions (1,500 of them with teams built
+from master's own item list). No refusal; every non-wait request opened exactly one decision at the simulator's
+turn, the "[Unavailable choice]" refusal and its corrected request included (Arena Trap, Imprison); the reader's
+choices were the request's; and the reading equalled the simulator's state in: our HP, status, item, active, the
+active's PP and stat stages; their active's species, shown HP, status, stat stages, shown moves' PP, a revealed item
+or ability; their bench's shown HP, status and revealed item; each compared volatile up or not on both sides
+(Substitute among them: no disagreement; in the 7,000 games counted for it, it was up at 62,664 of 2,046,259
+comparisons), the Perish and Stockpile counts; weather,
+hazards, screens and each screen's turns left. The reader holds no Substitute HP and no hidden-length clock, so
+those are yes-or-no comparisons.
+
 ## 2026-10-09 — `--mode ladder` allowed for users, at concurrency 1, never for our agents without the owner
 
 Owner: "Yes, allow mode ladder, just never for our agents without my explicit approval, and we would only ever do it

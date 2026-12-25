@@ -245,6 +245,22 @@ class LiveReader:
             return str(obj.get("message"))
         raise ReaderRefusal(f"unexpected PROBE reply {ln[:200]!r}", "protocol")
 
+    def view(self) -> dict:
+        """The DRIFT SCAN's truth check (never the live path): the side's current reading as the Rust
+        ``OneSidedView`` JSON. A failure to present raises :class:`ReaderRefusal` of kind ``view`` and does not
+        fail the reader."""
+        self._alive()
+        self._send("VIEW")
+        ln = self._read()
+        if ln.startswith("__VIEW__ "):
+            return json.loads(ln[len("__VIEW__ "):])
+        if ln.startswith("__ERR__ "):
+            obj = json.loads(ln[len("__ERR__ "):])
+            if obj.get("kind") != "view":
+                self._dead = obj.get("message", ln)
+            raise ReaderRefusal(obj.get("message", ln), obj.get("kind", "reader"))
+        raise ReaderRefusal(f"unexpected VIEW reply {ln[:200]!r}", "protocol")
+
     def close(self) -> None:
         if self._proc is not None and self._proc.poll() is None:
             try:

@@ -90,8 +90,9 @@ halt, one battle at a time) and the owner's approval file names the account as a
 ## Showdown's rules
 
 From [Initial policy on bots](https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/), a Smogon announcement of
-2026-10-09 with staff updates to 2026-10-20, read on 2026-12-24. The panel shows the parts about advice once, the first time
-it opens on the public site; the decision is yours.
+2026-10-09 with staff updates to 2026-10-20, re-read with both rules pages on 2026-12-25: the thread is closed with the same
+four posts, registration is still mandatory, and none of the pages mentions a bot ladder or private games. The panel shows
+the parts about advice once, the first time it opens on the public site; the decision is yours.
 
 - **Bots:** "we're creating a registry for people to register their bots, and this is mandatory. Running a bot without this
   is a bannable offense". Autoplay makes the account a bot. Registration, from the update of 2026-10-13: "typing `/ht` in chat
@@ -103,6 +104,12 @@ it opens on the public site; the decision is yours.
   outcome", and names "suspect reqs, usage stats, general laddering" as "the parts of the PS / Smogon ecosystem which by
   definition have to be human based". We read that as unwelcome; no rule we found forbids it by name.
 - Showdown's own [rules page](https://pokemonshowdown.com/rules) says "No cheating" and does not mention bots or outside help.
+- **What the server's code does** (Showdown master `54ec6f08`, 2026-12-24; the public site's deployed commit is not visible).
+  There is no separate bot ladder: a registered bot searches the format's own ladder and is paired only with players who
+  opted in. `server/ladders.ts:412-414` refuses a match that holds a bot and a non-bot player who has not opted in; `:99`
+  bars a bot from a suspect test's queue; `/allowbots` and `/blockbots` are the toggle (`server/chat-commands/core.ts:587-601`,
+  off by default, `server/users.ts:479`); an account is a bot when the login server says so (`server/users.ts:843-847`).
+  PR #12398, an opt-OUT setting, was closed unmerged on 2026-10-18; the opt-in landed on 2026-10-20 (`de1cf598c`).
 
 ## For developers
 

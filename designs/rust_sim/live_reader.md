@@ -52,6 +52,7 @@ its rows to the bridge's (`designs/research_state/measurements/pokeenv_p6_reader
 | `FEED [<line>, …]` — one WRITE: the lines one server message carried, battle protocol only | `__OBS__ pN {…}` when the write ended at a decision, then `__FED__ {"folded","decided","turn"}` |
 | `CHOOSE <token>` — the choice sent for the open decision | `__OK__` |
 | `PROBE` — the drift scan's encoder check (never the live path) | `__OK__`, or `__ERR__ {"kind":"probe",…}` (the reader stays alive) |
+| `VIEW` — the drift scan's truth check (never the live path): the side's current reading | `__VIEW__ <OneSidedView::json>`, or `__ERR__ {"kind":"view",…}` (the reader stays alive) |
 | `SPECDECIDE {"force":<bool>}` — X50 rung 1, OFFLINE, a reading OPENED WITHOUT a team: fold one synthesised `\|request\|` built from the reading (`side_reader::spectator_request`), marked `"spectator":true` so the board takes its LEGALITY only (no roster, HP, item, ability or PP write; `BoardReading::parse_spectator_request`); Struggle is the declared placeholder when nothing else is legal | `__OBS__ pN {…}` when it opened a decision, then `__FED__ {…,"placeholder"}`; refused on a reading with a team |
 | `LABEL` — the trackers' intent label at the latest decision (the window the previous one opened) | `__LABEL__ {"decisions","label":<IntentLabel>\|null}` |
 | `CLOSE` / `END` | `__OK__` / exit |
@@ -90,6 +91,7 @@ into `ReaderRefusal`, and the client turns that into a T28 halt.
 | (a) TWO ROADS, ONE ROW | `python -m main.live.two_roads` | live frames over a real websocket (`--server rust`) == `sim_bridge` core_obs frames of the replayed battle, byte for byte, every decision (rqid excluded and checked present) |
 | (b) the public replay corpus | `python -m main.live.replay_scan` | the corpus reads from both seats with zero refusals; the per-turn encoder probe finds no unclassified effect |
 | (c) a Node Showdown at MASTER | `main.live` client vs bots / itself on a local master server | real framing, real `rqid`, zero T28 halts |
+| (e) the reading against a simulator's TRUTH | `python -m main.live.sim_scan` (also a check of `src/main/ladder_drift_scan.py`) | on a built Showdown checkout's own simulator (the pin, or master), random legal teams, both seats: every request opens one decision, the reader's choices are the request's, and the reading equals the simulator's state (HP, status, item, PP, stages, volatiles up or not, hazards, screens and their clocks); what is not compared is declared (`LIMITS`, `KNOWN_GAPS`) |
 | (d) SHADOW (P4 only; the poke-env `RLPlayer` it ran against is deleted, T27 P6) | the poke-env `RLPlayer` + a shadow `LiveReader` on the same messages | poke-env's row / mask / action == the reader's, decision by decision |
 
 Results: `designs/research_state/measurements/pokeenv_p4_live_2026-10-07/`.
