@@ -157,6 +157,7 @@ class RustCollector:
         self.overlap: Any = None
         #: CE-3d's T2 magnet slot (``build_collector``, ``agents.training.magnet``); None = OFF
         self.magnet_slot: Optional[int] = None
+        self.teacher_slot: Optional[int] = None      # GROW-1 stage A (`agents.training.online_teacher`); None = OFF
         self.cur_route = np.zeros(self.n, dtype=np.int64)
         self.cur_model_id: List[Optional[str]] = [None] * self.n
 
@@ -456,6 +457,10 @@ class RustCollector:
             from agents.training import magnet as M
 
             M.fill(self.svc, self.magnet_slot, model)
+        if self.teacher_slot is not None:     # GROW-1 stage A: the teacher's log-probs and win probability of these rows
+            from agents.training import online_teacher as OT
+
+            OT.fill(self.svc, self.teacher_slot, model)
         self._record(model, snap)
         callback.on_rollout_end()
 

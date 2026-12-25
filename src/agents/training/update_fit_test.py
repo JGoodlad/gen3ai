@@ -503,8 +503,9 @@ def test_the_check_runs_the_dry_update_with_the_magnet_ON(monkeypatch):
 
 def _fill_sources():
     from agents.training import magnet as M
+    from agents.training import online_teacher as OT
     from agents.training.rust_rollout.collector import RustCollector
-    return {"RustCollector._fill": RustCollector._fill, "magnet.fill": M.fill}
+    return {"RustCollector._fill": RustCollector._fill, "magnet.fill": M.fill, "online_teacher.fill": OT.fill}
 
 
 def _model_writes_and_callees(fn):
@@ -535,6 +536,7 @@ _FILL_CALLEES = {
     "S.fill_complete": "the buffer's own arrays: the fixture's rows stand in for them",
     "self.overlap.proximal_logp": "reads the buffer; its result is `_overlap_prox`, written by `_fill`",
     "M.fill": "`rollout_buffer.magnet_logp` (parsed below) and the logger's `magnet/*` records",
+    "OT.fill": "`rollout_buffer.teacher_logp` / `teacher_value` (parsed below) and the logger's `teacher/forward_ms`",
     "self._record": "the logger only",
     "getattr": "a read",
 }
@@ -551,7 +553,8 @@ def test_every_write_of_the_collectors_fill_is_declared_to_the_dry_update():
         w, c = _model_writes_and_callees(fn)
         writes |= w
         callees |= c if name == "RustCollector._fill" else set()
-    assert writes >= {"_rust_fill", "_overlap_prox", "rollout_buffer.magnet_logp"}     # the parser sees them
+    assert writes >= {"_rust_fill", "_overlap_prox", "rollout_buffer.magnet_logp",       # the parser sees them
+                      "rollout_buffer.teacher_logp", "rollout_buffer.teacher_value"}
     provided = {i.writes for i in UF.FILL_INPUTS}
     declared = provided | set(UF.FILL_WRITES_TRAIN_DOES_NOT_REQUIRE)
     assert not provided & set(UF.FILL_WRITES_TRAIN_DOES_NOT_REQUIRE)

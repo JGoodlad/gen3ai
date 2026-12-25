@@ -363,8 +363,12 @@ def test_the_magnet_slot_is_declared_LAST_in_the_trainees_group_at_the_full_buck
     (eval consumes those positionally), popped off the ids it hands eval, and capped like the trainee's slot."""
     from agents.training.rust_rollout import build as B
     src = inspect.getsource(B.build_collector)
-    assert 'list(extra_slots) + ([("magnet", trainee_policy)] if decl.magnet else [])' in src
+    # the magnet's entry is the LAST term of the declared extra slots (after eval's and the online teacher's) ...
+    assert '+ ([("magnet", trainee_policy)] if decl.magnet else []))' in src
+    assert src.index("list(extra_slots)") < src.index('("teacher", teacher_policy)') < src.index('("magnet", trainee_policy)')
+    # ... so it is the FIRST id popped off the end, before the teacher's
     assert "extra_ids.pop() if decl.magnet else None" in src
+    assert src.index("extra_ids.pop() if decl.magnet else None") < src.index("extra_ids.pop() if decl.teacher else None")
     assert "decl.slot_bucket_caps(n_slots, full_bucket_slots)" in src
     assert "decl.lead_slots(trainee_slots)" in src                         # never a lead slot
     plan = SimpleNamespace(routes=lambda: [])

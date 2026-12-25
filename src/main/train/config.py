@@ -777,6 +777,10 @@ def resolve_config(args, parser) -> ResolvedRunConfig:
         parser.error("--magnet-refresh-steps must be a positive number of env steps")
     if int(getattr(args, "magnet_anneal_steps", 0) or 0) < 0:
         parser.error("--magnet-anneal-steps must be >= 0 env steps (0 = no anneal)")
+    for _otc in ("online_teacher_policy_coef", "online_teacher_value_coef"):
+        _v = getattr(args, _otc, None)
+        if _v is not None and not float(_v) >= 0.0:           # also refuses a NaN
+            parser.error(f"--{_otc.replace('_', '-')} must be >= 0")
     _anneal = int(getattr(args, "magnet_anneal_steps", 0) or 0)
     if args.magnet_kl_coef > 0.0 and _anneal > 0:
         emit(f"🧲 [MAGNET] --magnet-kl-coef {args.magnet_kl_coef:g}, --magnet-anneal-steps {_anneal:,}: loss += β · w · "

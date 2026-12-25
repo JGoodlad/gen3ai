@@ -22,7 +22,8 @@ X14's importance weights (``RolloutBuffer.is_weights``, `gen3_overlap_norm_then_
 array while a decoupled-PPO update holds them (`RolloutBuffer.flat_fields`): every mode gathers them like the rest
 and serves them as ``RolloutSamples.is_weights``; absent, every mode is exactly as it was. The magnet column
 (``RolloutBuffer.magnet_logp``, `gen3_magnet_kl_v1`) is the same kind of optional array, served as
-``RolloutSamples.magnet_logp``.
+``RolloutSamples.magnet_logp``, and the online teacher's two columns (`gen3_online_teacher_v1`) as
+``RolloutSamples.teacher_logp`` / ``teacher_value``.
 
 Only the learner's `RolloutBuffer` on a CUDA device is served (``force`` is the CPU test seam); anything
 else — a CPU buffer — keeps the host path untouched.
@@ -43,6 +44,9 @@ _FLAT = RolloutBuffer.FLAT
 _W = RolloutBuffer.IS_WEIGHTS
 #: The magnet's optional per-row array (`RolloutBuffer.flat_fields`): gathered only while present.
 _M = RolloutBuffer.MAGNET_LOGP
+#: The online teacher's two optional per-row arrays (`RolloutBuffer.flat_fields`): gathered only while present.
+_TL = RolloutBuffer.TEACHER_LOGP
+_TV = RolloutBuffer.TEACHER_VALUE
 
 
 def _servable(buffer: Any) -> bool:
@@ -88,6 +92,8 @@ class _DeviceGather:
             action_masks=f["action_masks"].index_select(0, idx).reshape(-1, self.buffer.mask_dims),
             is_weights=(f[_W].index_select(0, idx).flatten() if _W in f else None),
             magnet_logp=(f[_M].index_select(0, idx).reshape(-1, self.buffer.mask_dims) if _M in f else None),
+            teacher_logp=(f[_TL].index_select(0, idx).reshape(-1, self.buffer.mask_dims) if _TL in f else None),
+            teacher_value=(f[_TV].index_select(0, idx).flatten() if _TV in f else None),
         )
 
 
@@ -159,7 +165,9 @@ class _StagedGather:
             returns=f["returns"].flatten(),
             action_masks=f["action_masks"].reshape(-1, self.buffer.mask_dims),
             is_weights=(f[_W].flatten() if _W in f else None),
-            magnet_logp=(f[_M].reshape(-1, self.buffer.mask_dims) if _M in f else None))
+            magnet_logp=(f[_M].reshape(-1, self.buffer.mask_dims) if _M in f else None),
+            teacher_logp=(f[_TL].reshape(-1, self.buffer.mask_dims) if _TL in f else None),
+            teacher_value=(f[_TV].flatten() if _TV in f else None))
 
     def get(self, batch_size: Optional[int] = None) -> Iterator[Any]:
         """Installed as the buffer's `get`: the class's own generator (the permutation draw, the

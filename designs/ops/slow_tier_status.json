@@ -3106,6 +3106,16 @@
    "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
    "test_blob": "d816cfa3ee7c96f87eb912101b48c67a9063c578"
   },
+  "src/agents/training/online_teacher_test.py::test_ON_repeated_updates_drive_the_KL_down": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:55:47Z",
+   "duration_s": 13.52,
+   "contention": 2.16,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "c86e676669b202b3f16c5b3071b260fb43bbd2af"
+  },
   "src/agents/training/opponent_inference_load_test.py::test_SENTINEL_and_FOREIGN_opponent_loads_after_the_freeze_acquire_nothing": {
    "status": "pass",
    "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
@@ -3877,6 +3887,66 @@
    "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
    "test_blob": "9e9207553acde2ab550b439cc6b792da5602fcd3"
   },
+  "src/agents/training/rust_rollout/online_teacher_integration_test.py::test_a_restart_serves_the_same_columns_for_the_same_rows_and_another_file_is_refused": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 6.1,
+   "contention": 1.98,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "c2844c4251aa5e6f29aa0eb3884b7f2ba7cb8202"
+  },
+  "src/agents/training/rust_rollout/online_teacher_integration_test.py::test_a_whole_learn_distils_records_its_meters_and_never_moves_the_teacher": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 141.77,
+   "contention": 2.16,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "c2844c4251aa5e6f29aa0eb3884b7f2ba7cb8202"
+  },
+  "src/agents/training/rust_rollout/online_teacher_integration_test.py::test_nothing_is_ever_loaded_into_the_teacher_slot_after_startup": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 0.0,
+   "contention": 2.02,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "c2844c4251aa5e6f29aa0eb3884b7f2ba7cb8202"
+  },
+  "src/agents/training/rust_rollout/online_teacher_integration_test.py::test_the_columns_are_the_teachers_function_on_the_students_rows_legal_actions_only": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 0.0,
+   "contention": 2.04,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "c2844c4251aa5e6f29aa0eb3884b7f2ba7cb8202"
+  },
+  "src/agents/training/rust_rollout/online_teacher_integration_test.py::test_the_startup_dry_update_trains_with_the_served_teacher_columns_and_leaves_the_run_alone": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 9.47,
+   "contention": 2.22,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "c2844c4251aa5e6f29aa0eb3884b7f2ba7cb8202"
+  },
+  "src/agents/training/rust_rollout/online_teacher_integration_test.py::test_the_teacher_slot_is_the_last_T2_slot_in_a_group_of_its_own": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 28.42,
+   "contention": 2.63,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "c2844c4251aa5e6f29aa0eb3884b7f2ba7cb8202"
+  },
   "src/agents/training/rust_rollout/overlap_integration_test.py::test_a_whole_learn_with_overlap_trains_through_overlapped_updates_and_is_deterministic": {
    "status": "pass",
    "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
@@ -4119,13 +4189,13 @@
   },
   "src/agents/training/update_fit_test.py::test_a_dry_update_leaves_the_learner_bit_identical": {
    "status": "pass",
-   "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "at": "2026-12-24T14:26:09Z",
-   "duration_s": 12.88,
-   "contention": 1.0,
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 30.85,
+   "contention": 2.33,
    "detail": "",
-   "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
-   "test_blob": "4cc5463fb19e0fb075c596f44923e309ca25116e"
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "4a2d71d5a9ec04d267d8ef8d3ccf176aec04102e"
   },
   "src/main/anchors/anchors_integration_test.py::test_one_capped_real_game_against_metamon_smallrl": {
    "status": "pass",
@@ -5970,6 +6040,16 @@
    "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
    "test_blob": "d39cd9e550266ea8b7dc7826ee71c15356a715b3"
   },
+  "src/main/online_teacher_test.py::test_agree_reads_a_checkpoint_against_itself_as_full_agreement_on_a_held_out_panel": {
+   "status": "pass",
+   "commit": "104e9d33d6042ca16c48d548e1670e6675bcb962",
+   "at": "2026-12-25T10:00:47Z",
+   "duration_s": 29.59,
+   "contention": 2.16,
+   "detail": "",
+   "base": "69b4a34b0f3a1deb3206a1be3be5a300de622a98",
+   "test_blob": "14d621ce947084d267bb9afc0eefab8ba411c332"
+  },
   "src/main/ops/canary_dump_replay_test.py::test_the_eager_arms_and_the_canary_check_run_on_the_real_learner_cpu": {
    "status": "pass",
    "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
@@ -7561,5 +7641,5 @@
    "test_blob": "179dc093d86717686b27c086dead0ca05f4936e0"
   }
  },
- "last_written": "2026-12-25T11:29:55Z"
+ "last_written": "2026-12-25T11:30:05Z"
 }

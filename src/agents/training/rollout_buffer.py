@@ -36,6 +36,10 @@ THE CONTRACT ``train()`` and the K9 golden rest on (each property is load-bearin
   ``get()``'s env-major layout, a whole number of micro-batches), ``get()`` permutes THOSE rows instead of all of
   them: one ``np.random.permutation(len(row_subset))`` per call. No array is touched, so every served row carries
   its own advantage, return, value, log-prob, mask and observation exactly as stored.
+* **The teacher columns** (``teacher_logp``, ``teacher_value``, `gen3_online_teacher_v1`,
+  `agents.training.online_teacher`): ``None`` after every ``reset()``; under ``--online-teacher`` the collector's
+  fill writes the teacher's masked log-probabilities (the magnet column's layout) and its win probability
+  (``[buffer_size, n_envs]`` float32) of every row. Always written together; they ride ``get()`` the same way.
 * **Window GAE** (``compute_returns_and_advantage``, the fixed-window trigger's fill and the toy
   collector): sb3's arithmetic, step for step, with ``returns = advantages + values``. The complete-game
   fill computes its own per game (``store.game_gae``, the same operations) and writes the arrays.
@@ -69,6 +73,10 @@ class RolloutSamples(NamedTuple):
     #: The magnet's masked log-probabilities of these rows, ``[batch, n_actions]`` (`gen3_magnet_kl_v1`): None unless
     #: the collector filled ``RolloutBuffer.magnet_logp`` (`--magnet-kl-coef > 0`). Not one of sb3's fields.
     magnet_logp: Optional[th.Tensor] = None
+    #: The online teacher's masked log-probabilities ``[batch, n_actions]`` and win probability ``[batch]`` of these
+    #: rows (`gen3_online_teacher_v1`): None unless the collector filled them (`--online-teacher`). Not sb3 fields.
+    teacher_logp: Optional[th.Tensor] = None
+    teacher_value: Optional[th.Tensor] = None
 
 
 class RolloutBufferLayoutError(TypeError):
@@ -95,10 +103,15 @@ class RolloutBuffer:
     IS_WEIGHTS = "is_weights"
     #: The per-row array the magnet adds (module docstring); flattened only while present.
     MAGNET_LOGP = "magnet_logp"
+    #: The two per-row arrays the online teacher adds (`agents.training.online_teacher`); flattened only while present.
+    TEACHER_LOGP = "teacher_logp"
+    TEACHER_VALUE = "teacher_value"
 
     observations: Dict[str, np.ndarray]
     is_weights: Optional[np.ndarray]
     magnet_logp: Optional[np.ndarray]
+    teacher_logp: Optional[np.ndarray]
+    teacher_value: Optional[np.ndarray]
     #: The rows ``get()`` serves (module docstring); None = every row. Not a per-row array: never flattened. A
     #: class default too, so a buffer restored from an older pickle serves every row.
     row_subset: Optional[np.ndarray] = None
@@ -146,6 +159,8 @@ class RolloutBuffer:
         self.is_weights = None
         self.magnet_logp = None
         self.row_subset = None
+        self.teacher_logp = None
+        self.teacher_value = None
         self.generator_ready = False
         self.pos = 0
         self.full = False
@@ -154,7 +169,8 @@ class RolloutBuffer:
         """``FLAT``, plus ``is_weights`` while a decoupled-PPO update has written them and ``magnet_logp`` while
         the collector has filled it."""
         return (self.FLAT + ((self.IS_WEIGHTS,) if self.is_weights is not None else ())
-                + ((self.MAGNET_LOGP,) if self.magnet_logp is not None else ()))
+                + ((self.MAGNET_LOGP,) if self.magnet_logp is not None else ())
+                + ((self.TEACHER_LOGP, self.TEACHER_VALUE) if self.teacher_logp is not None else ()))
 
     def size(self) -> int:
         return self.buffer_size if self.full else self.pos
@@ -244,4 +260,8 @@ class RolloutBuffer:
                         else self.to_torch(self.is_weights[batch_inds].flatten())),
             magnet_logp=(None if self.magnet_logp is None
                          else self.to_torch(self.magnet_logp[batch_inds].reshape(-1, self.mask_dims))),
+            teacher_logp=(None if self.teacher_logp is None
+                          else self.to_torch(self.teacher_logp[batch_inds].reshape(-1, self.mask_dims))),
+            teacher_value=(None if self.teacher_logp is None
+                           else self.to_torch(self.teacher_value[batch_inds].flatten())),
         )

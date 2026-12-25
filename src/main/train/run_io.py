@@ -99,6 +99,13 @@ def _create_run_root(args, model_dir: str) -> str:
         return create_run_root(model_dir, resume=is_same_run_checkpoint(getattr(args, "model", None) or "", model_dir))
 
 
+def _teacher_hparams(model) -> dict:
+    """`metadata.json`'s ``online_teacher`` key: the run's frozen teacher (`agents.training.online_teacher`), present
+    ONLY on a run that distils (a run without one writes the hparams it always wrote)."""
+    teacher = getattr(model, "_online_teacher", None)
+    return {} if teacher is None else {"online_teacher": dict(teacher.record)}
+
+
 def _run_lineage(args, model_dir: str, *, model_path, fork_step) -> "dict | None":
     """THE LINEAGE SEAM — the immutable `lineage` block for THIS process, or None on a restart.
 
@@ -127,6 +134,14 @@ def _run_lineage(args, model_dir: str, *, model_path, fork_step) -> "dict | None
         # B-GROW (`main.train.grow_fork`): the fork's DECLARED growth — the fields (parent -> child), the optimizer rule,
         # and the fork-time gate's report (`agents.model.growth.apply_growth` ran before this block is built).
         block["grow"] = dict(args._grow_fork)
+    if block is not None and getattr(args, "_online_teacher_record", None):
+        # GROW-1 stage A (`agents.training.online_teacher.attach`): the run's frozen TEACHER, written once with the
+        # block. The role stays `fresh` (the student's weights have no parent); the teacher is a `teachers` entry of
+        # the block's own shape (its file hashed) plus the record of what was distilled and how.
+        from agents.training.lineage import describe_model
+        rec = dict(args._online_teacher_record)
+        block["teachers"] = [describe_model(rec["path"], hash_file=True).to_dict()]
+        block["online_teacher"] = rec
     if block is not None:
         # THE HUMAN-DATA SWITCH (`main.train.human_data_setup.lineage_keys`): this run's clause and its nearest
         # human-data ancestor, written once with the block, so a later resume or fork must type --human-data.
@@ -183,6 +198,7 @@ def _model_hparams(model) -> dict:
         "fork_crn": str(getattr(model, "fork_crn", 'dice_and_draws')),
         "magnet_kl_coef": float(getattr(model, "magnet_kl_coef", 0.0) or 0.0),
         "magnet_refresh_steps": int(getattr(model, "magnet_refresh_steps", 2_000_000) or 2_000_000),
+        **_teacher_hparams(model),
         "batch_size": model.batch_size,
         "grad_accum_steps": int(getattr(model, "grad_accum_steps", 1)),
         "n_steps": model.n_steps,

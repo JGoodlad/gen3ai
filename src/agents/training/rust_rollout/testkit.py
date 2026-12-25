@@ -302,9 +302,11 @@ def collector_for(model: Any, obs_space: Any, *, decl: Any, p2: Optional[Callabl
     tb = builder if builder is not None else pool_builder()
     ob = opp_builder if opp_builder is not None else tb
     plan = E.OpponentPlan(bots=("random",))
+    teacher = getattr(model, "_online_teacher", None) if getattr(decl, "teacher", False) else None
     return build_collector(decl, obs_space=obs_space, trainee_policy=model.policy, plan=plan,
                            sources=OpponentSources(), trainee_builder=tb, opponent_builder=ob,
-                           external_p2=p2 if p2 is not None else RandomP2(7), emit=lambda _m: None)
+                           external_p2=p2 if p2 is not None else RandomP2(7), emit=lambda _m: None,
+                           teacher_policy=None if teacher is None else teacher.policy)
 
 
 class NullCallback:

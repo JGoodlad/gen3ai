@@ -344,6 +344,12 @@ is refused with `--fork-fraction` and with `--overlap-collect`. An ANNEALED anch
 reloaded, and one whose anneal had finished when the process started declares no slot. Detail:
 `designs/training/magnet_kl.md` §4, §5, §7, §10.
 
+The ONLINE TEACHER's slot (`--online-teacher`, OFF by default) is declared after eval's, in a slot group of the
+teacher's own architecture, at the full bucket; the fill serves every row through it once and writes
+`RolloutBuffer.teacher_logp` and `teacher_value`. Nothing is ever loaded into it after startup (its template is the
+teacher). It is refused with the magnet, `--fork-fraction` and `--overlap-collect`. Detail:
+`designs/training/online_teacher.md` §4.
+
 **Every slot serves the SAME full forward — an opponent slot computes a V nothing reads, and that is measured to be
 free.** A policy-only forward for the non-trainee slots (`ServiceSpec.value_slots`, a module without the critic tower,
 the value arena NaN for those slots) was built, proven bit-identical on the policy outputs (CPU, CUDA eager, captured

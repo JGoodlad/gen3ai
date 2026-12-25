@@ -341,6 +341,10 @@ Per minibatch (1 to 3a inside R1):
    default): `(w − 1) ·` R1's own magnet term, so the loss carries `β · w · KL(π‖π_anchor)` while R1 keeps its
    declared β and its compiled program. It reads R1's output only and runs no forward; at `w = 1` nothing is folded
    and `loss` is R1's own tensor. `designs/training/magnet_kl.md` §10 owns it.
+10. (3c, right after it) THE ONLINE TEACHER's distillation (`--online-teacher`, OFF by default): R1's own
+   policy-gradient, entropy and win-prob (outcome) terms are subtracted from R1's loss (each then has a cotangent of
+   exactly 0: scored, not trained) and `c_pi · KL(π_T‖π_S) + c_v · BCE(p_S, p_T)` is added, from R1's masked
+   log-probabilities, R1's critic values and the buffer's two teacher columns. No forward, no stash read. `designs/training/online_teacher.md` owns it.
 
 **No flag combination reorders these.** Each term is guarded by its own `if <x>_on:`; a term that
 is off contributes nothing and moves no one. **A tail fold may read R1's OUTPUTS** (`MicroOut`: its terms, its

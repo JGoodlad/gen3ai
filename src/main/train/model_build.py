@@ -181,6 +181,20 @@ def _attach_magnet(model, args, model_dir, *, model_path) -> None:
                    saved_coef=float(getattr(args, "_magnet_saved_coef", 0.0) or 0.0), say=emit)
 
 
+def _attach_teacher(model, args, model_dir, *, model_path, current_version) -> None:
+    """GROW-1 stage A (`--online-teacher`): load the frozen teacher at STARTUP (`agents.training.online_teacher
+    .attach`), after the magnet and before the Rust env's startup (the collector declares T2's teacher slot iff the
+    learner holds a teacher). A same-run restart must meet the teacher the run recorded
+    (`online_teacher.check_recorded`). OFF: a no-op."""
+    from agents.training import online_teacher as _teacher
+    from main.train.fork_lr import is_same_run_checkpoint
+
+    same_run = bool(model_path) and is_same_run_checkpoint(model_path, model_dir)
+    _teacher.attach(model, args, current_version=current_version, model_path=model_path, same_run=same_run, say=emit)
+    if same_run:
+        _teacher.check_recorded(model, model_dir)
+
+
 def _start_rust_env(env, model) -> None:
     """M5 Lane G (the Rust env core): the Rust env's STARTUP (core, T2, arena) from the model's own
     policy and hyperparameters. It must run BEFORE `--compile-trainer`: T2 deep-copies the policy as its
@@ -529,6 +543,7 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
             reward_config.gamma = float(model.gamma)
         _ledger = _cuda_ledger.start(model.device)   # gen3_cuda_ledger_v1: where the card goes
         _attach_magnet(model, args, model_dir, model_path=model_path)   # CE-3d: BEFORE the collector declares its slots
+        _attach_teacher(model, args, model_dir, model_path=model_path, current_version=current_version)   # GROW-1 A
         _start_rust_env(env, model)   # M5 Lane G: BEFORE the trainer's compile step
         _ledger.mark("rust env core (T2 slots, staging, arena)")
         _maybe_compile_trainer(model, args)
@@ -695,6 +710,7 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
         _apply_human_init(model, args, version, emit=emit)
         _ledger = _cuda_ledger.start(model.device)   # gen3_cuda_ledger_v1: where the card goes
         _attach_magnet(model, args, model_dir, model_path=None)   # CE-3d: BEFORE the collector declares its slots
+        _attach_teacher(model, args, model_dir, model_path=None, current_version=version)   # GROW-1 stage A
         _start_rust_env(env, model)   # M5 Lane G: BEFORE the trainer's compile step
         _ledger.mark("rust env core (T2 slots, staging, arena)")
         _maybe_compile_trainer(model, args)

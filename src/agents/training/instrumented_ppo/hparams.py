@@ -209,7 +209,7 @@ class PpoHyperparameters:
                                                   "_rust_version", "_behaviour_probe_metrics", "_env_core_stamp",
                                                   "_behaviour_snapshot_metrics", "_overlap_prox",
                                                   "_adv_filter_selection",   # one update's row selection (adv_filter)
-                                                  "_magnet",
+                                                  "_magnet", "_online_teacher",
                                                   "_capacity_state",
                                                   "_vf_scale_announced", "_diagnostics_ran_in_process",
                                                   "collect_rollouts",

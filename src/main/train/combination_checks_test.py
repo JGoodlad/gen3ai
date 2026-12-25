@@ -226,6 +226,16 @@ ARGVS: dict[str, list[str]] = {
         "--adv-filter-fraction", "0.25", "--n-envs", "256", "--n-steps", "384", "--batch-size", "2048",
         "--grad-accum-steps", "32"],
     "magnet_anneal_needs_magnet_kl": ["--magnet-anneal-steps", "10000000"],
+    # the online teacher (gen3_online_teacher_v1): named by file AND bytes; alone among the buffer-column levers
+    "online_teacher_needs_sha256": ["--online-teacher", "/nowhere/teacher.zip"],
+    "online_teacher_vs_magnet_kl": ["--online-teacher", "/nowhere/teacher.zip", "--online-teacher-sha256", "0" * 64,
+                                    "--magnet-kl-coef", "1.0"],
+    "online_teacher_vs_fork_arm": ["--online-teacher", "/nowhere/teacher.zip", "--online-teacher-sha256", "0" * 64,
+                                   "--fork-fraction", "0.1"],
+    "online_teacher_vs_overlap_collect": ["--online-teacher", "/nowhere/teacher.zip", "--online-teacher-sha256",
+                                          "0" * 64, "--overlap-collect"],
+    "online_teacher_vs_adv_filter": ["--online-teacher", "/nowhere/teacher.zip", "--online-teacher-sha256", "0" * 64,
+                                     "--adv-filter-fraction", "0.25"],
     # T6 SPRT promotion
     "promotion_sprt_needs_self_play": ["--promotion-sprt"],
     "promotion_sprt_ignores_the_threshold": ["--promotion-sprt", "--self-play", "--promote-threshold", "0.6"],

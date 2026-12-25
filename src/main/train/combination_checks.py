@@ -679,6 +679,43 @@ COMBINATION_CHECKS: Tuple[CombinationCheck, ...] = (
         lambda a: (f"--magnet-anneal-steps {int(_val(a, 'magnet_anneal_steps', 0))} needs --magnet-kl-coef > 0: the "
                    "anneal scales the anchor's KL term from that weight down to 0, and at 0 there is no anchor"),
         exit_style="fatal_config"),
+
+    # ---- THE ONLINE TEACHER (gen3_online_teacher_v1, GROW-1 stage A) ------------------------------------------------
+    # `online_teacher.attach` / `RustEnvDecl.__post_init__` raise the same at startup; these are the launch-time
+    # copies `main.checkargs` and `--dry-run` can see. (A FORK with the flag is refused at startup only: the
+    # fork-or-restart question needs the run directory.)
+    CombinationCheck(
+        "online_teacher_needs_sha256", ("online_teacher", "online_teacher_sha256"),
+        lambda a: bool(_val(a, "online_teacher", None)) != bool(_val(a, "online_teacher_sha256", None)),
+        "--online-teacher and --online-teacher-sha256 go together: the teacher is named by its file AND its bytes "
+        "(pass both, or neither)",
+        exit_style="fatal_config"),
+    CombinationCheck(
+        "online_teacher_vs_magnet_kl", ("online_teacher", "magnet_kl_coef"),
+        lambda a: bool(_val(a, "online_teacher", None)) and _positive(_val(a, "magnet_kl_coef", 0.0)),
+        "--online-teacher cannot combine with --magnet-kl-coef > 0: the anchor is the phase AFTER distillation, on a "
+        "fork of the distilled checkpoint (which never inherits --online-teacher)",
+        exit_style="fatal_config"),
+    CombinationCheck(
+        "online_teacher_vs_fork_arm", ("online_teacher", "fork_fraction"),
+        lambda a: bool(_val(a, "online_teacher", None)) and _positive(_val(a, "fork_fraction", 0.0)),
+        "--online-teacher cannot combine with --fork-fraction > 0: the teacher's columns are served for the buffer's "
+        "PLAYED rows only, and the fork arm appends successor rows",
+        exit_style="fatal_config"),
+    CombinationCheck(
+        "online_teacher_vs_adv_filter", ("online_teacher", "adv_filter_fraction"),
+        lambda a: bool(_val(a, "online_teacher", None)) and _adv_filter_on(a),
+        lambda a: (f"--online-teacher cannot combine with --adv-filter-fraction {_adv_filter(a):g}: the filter keeps "
+                   "the rows with the largest absolute ADVANTAGE, and distillation trains no advantage term (every row "
+                   "carries a teacher target of its own); ranking by a quantity the phase does not train was never "
+                   "built or read. Filter the PPO phases, on the fork"),
+        exit_style="fatal_config"),
+    CombinationCheck(
+        "online_teacher_vs_overlap_collect", ("online_teacher", "overlap_collect"),
+        lambda a: bool(_val(a, "online_teacher", None)) and bool(_val(a, "overlap_collect", False)),
+        "--online-teacher cannot combine with --overlap-collect: the teacher's pass over the filled buffer runs on "
+        "the main thread at the fill, while the overlap's worker thread owns the T2 flush",
+        exit_style="fatal_config"),
 )
 
 

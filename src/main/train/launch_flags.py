@@ -95,6 +95,12 @@ RESTART_ONLY_ROWS: Tuple[RecipeRow, ...] = (
     _row("stable_opponent_mastered_wr", "win rate at which a stable opponent counts as mastered"),
     _row("stable_opponent_selfplay_share", "share of self-play episodes spent vs stable opponents"),
     _row("stable_opponent_pfsp", "dynamic stable-opponent selection"),
+    # --- GROW-1 stage A (gen3_online_teacher_v1): distillation is a phase of ONE run; its fork is the hand-over to PPO
+    _row("online_teacher", "the frozen teacher's zip: a restart must keep distilling, a fork must not start to"),
+    _row("online_teacher_sha256", "the teacher file's sha256, re-checked at every start"),
+    _row("online_teacher_policy_coef", "weight of KL(teacher || student)"),
+    _row("online_teacher_value_coef", "weight of the value term against the teacher's win probability"),
+    _row("online_teacher_obs_gap", "the consent to a teacher trained under older observation semantics"),
 )
 
 #: Every row `inherit_recorded_recipe` restores beyond `recipe_surface.ROWS`, in report order.

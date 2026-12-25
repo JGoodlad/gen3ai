@@ -417,6 +417,7 @@ collector's fill (`RustCollector._fill`), which writes more than the buffer's ar
 | the fill writes | read under | the dry update hands `train()` |
 |---|---|---|
 | `rollout_buffer.magnet_logp` | `--magnet-kl-coef` > 0 | the fill's OWN pass: T2's magnet slot serves the fixture's rows (`magnet.fill_column`). The update trains with the term; the pass is the demand's `fill_inputs` segment. Never skipped or zeroed |
+| `rollout_buffer.teacher_logp`, `rollout_buffer.teacher_value` | `--online-teacher` | the fill's OWN pass: T2's teacher slot serves the fixture's rows (`online_teacher.fill_columns`, one pass for both columns). The update trains with the two teacher terms. Never skipped or zeroed |
 | `_overlap_prox` | `--overlap-collect` | a stand-in: the fixture's own log-probs, an identity rewrite (w = 1) |
 
 - A lever that is on and whose input cannot be provided is `FillInputMissing` (FATAL_CONFIG) before `train()`, naming

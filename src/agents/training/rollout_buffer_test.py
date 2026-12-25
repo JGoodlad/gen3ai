@@ -92,10 +92,12 @@ def test_get_draws_the_same_permutation_and_serves_the_same_micro_batches(batch)
         ref = list(theirs.get(batch))
         assert len(mine) == len(ref)
         for m, r in zip(mine, ref):
-            # sb3's fields, in sb3's order, plus X14's optional `is_weights` and the magnet's optional column
-            # (both absent here: None)
-            assert isinstance(m, RolloutSamples) and m._fields == r._fields + ("is_weights", "magnet_logp")
+            # sb3's fields, in sb3's order, plus X14's optional `is_weights`, the magnet's optional column and the
+            # online teacher's two (all absent here: None)
+            assert isinstance(m, RolloutSamples) and m._fields == r._fields + (
+                "is_weights", "magnet_logp", "teacher_logp", "teacher_value")
             assert m.is_weights is None and m.magnet_logp is None
+            assert m.teacher_logp is None and m.teacher_value is None
             for f in r._fields:
                 if f == "observations":
                     assert m.observations.keys() == r.observations.keys()
@@ -141,6 +143,30 @@ def test_the_magnet_column_rides_get_beside_its_rows_and_reset_drops_it():
     assert seen == ours.buffer_size * ours.n_envs
     ours.reset()
     assert ours.magnet_logp is None and ours.flat_fields() == RolloutBuffer.FLAT
+
+
+def test_the_teacher_columns_ride_get_beside_their_rows_and_reset_drops_them():
+    """gen3_online_teacher_v1: the two columns the collector's fill writes (the magnet column's layout, and
+    ``[n_steps, n_envs]``) are flattened with the FLAT arrays and served ``[batch, n_actions]`` / ``[batch]``,
+    row-aligned (each is a function of the row's advantage); `reset()` clears both."""
+    ours, _ = _pair()
+    _fill([ours])
+    assert ours.teacher_logp is None and ours.teacher_value is None and ours.flat_fields() == RolloutBuffer.FLAT
+    ramp = np.arange(1, ours.mask_dims + 1, dtype=np.float32)
+    ours.teacher_logp = (ours.advantages[..., None] * ramp).astype(np.float32)
+    ours.teacher_value = (0.25 * ours.advantages).astype(np.float32)
+    assert ours.flat_fields() == RolloutBuffer.FLAT + ("teacher_logp", "teacher_value")
+    np.random.seed(5)
+    seen = 0
+    for s in ours.get(4):
+        assert s.teacher_logp.shape == (len(s.advantages), ours.mask_dims) and s.teacher_value.shape == s.advantages.shape
+        assert th.equal(s.teacher_logp, s.advantages[:, None] * th.as_tensor(ramp))
+        assert th.equal(s.teacher_value, 0.25 * s.advantages)
+        assert s.magnet_logp is None
+        seen += len(s.advantages)
+    assert seen == ours.buffer_size * ours.n_envs
+    ours.reset()
+    assert ours.teacher_logp is None and ours.teacher_value is None and ours.flat_fields() == RolloutBuffer.FLAT
 
 
 def test_reset_restores_the_unflattened_layout():

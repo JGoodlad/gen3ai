@@ -30,6 +30,7 @@ changes in the same commit as the code.
 | a supply guard (`FATAL_SUPPLY`) | `designs/training/supply_guards.md` |
 | the fork arm (`--fork-fraction`, OFF) | `designs/training/forks.md` |
 | the trailing magnet (`--magnet-kl-coef`, OFF), the annealed anchor (`--magnet-anneal-steps`, OFF) | `designs/training/magnet_kl.md` |
+| distilling a frozen teacher into a fresh student (`--online-teacher`, OFF) | `designs/training/online_teacher.md` |
 | the Rust collector, the env core, the keyed draw, cadences | `designs/training/rust_collector.md` |
 | `--compile-trainer`, compile regions, the sentinel / canary / cache, `--trunk-precision` | `designs/training/compile_flags.md` |
 | `stats.py`, `main.policy_drift`, other offline meters | `designs/training/offline_meters.md` |

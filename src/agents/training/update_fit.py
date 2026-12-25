@@ -296,6 +296,8 @@ def fixture_buffer(model: Any) -> Tuple[Any, str]:
     out.is_weights = None
     out.magnet_logp = None
     out.row_subset = None           # the advantage filter's selection belongs to the update that made it
+    out.teacher_logp = None
+    out.teacher_value = None
     out.full, out.pos, out.generator_ready = True, n_steps, False
     return out, fx.source
 
@@ -343,6 +345,37 @@ def _provide_magnet_column(model: Any, buf: Any) -> None:
     buf.magnet_logp = M.fill_column(svc, int(slot), buf)
 
 
+def _teacher_on(model: Any) -> bool:
+    from agents.training import online_teacher as OT
+    return OT.active(model) is not None
+
+
+def _provide_teacher_columns(model: Any, buf: Any) -> None:
+    """The fixture rows' two teacher columns, by the fill's own pass (`online_teacher.fill_columns`): T2's teacher
+    slot, whose template is the teacher `attach` loaded, serves the fixture's observations and masks. Both columns
+    are written by the one pass; a second call (the table's second row) finds them and serves nothing. The logger
+    gets no ``teacher/forward_ms`` (the collector's fact about a real fill)."""
+    from agents.training import online_teacher as OT
+
+    if buf.teacher_logp is not None and buf.teacher_value is not None:
+        return
+    col = getattr(model, "_rust_collector", None)
+    svc, slot = getattr(col, "svc", None), getattr(col, "teacher_slot", None)
+    missing = [what for what, absent in (
+        ("the learner holds no teacher (`online_teacher.attach` did not run)", OT.active(model) is None),
+        ("the learner holds no Rust collector (`model._rust_collector`)", col is None),
+        ("the collector declares no T2 teacher slot (`RustEnvDecl.teacher`)", col is not None and slot is None),
+        ("the collector holds no inference service", col is not None and svc is None)) if absent]
+    if missing:
+        raise FillInputMissing(
+            f"--online-teacher is on, but the update-fit check's dry update cannot fill its fixture rollout's teacher "
+            f"columns (`RolloutBuffer.teacher_logp` / `teacher_value`, written by the collector's fill through T2's "
+            f"teacher slot): {'; '.join(missing)}. The dry update never trains without the run's objective, so it "
+            f"refuses here, before `train()`. The launch order is `online_teacher.attach`, the Rust env's startup, "
+            f"then this check (`main.train.model_build`).")
+    buf.teacher_logp, buf.teacher_value = OT.fill_columns(svc, int(slot), buf)
+
+
 def _provide_overlap_prox(model: Any, buf: Any) -> None:
     model._overlap_prox = np.asarray(buf.log_probs, dtype=np.float64).copy()
 
@@ -355,6 +388,14 @@ FILL_INPUTS: Tuple[FillInput, ...] = (
         writes="rollout_buffer.magnet_logp", lever="--magnet-kl-coef", on=_magnet_on,
         provide=_provide_magnet_column, present=lambda model, buf: buf.magnet_logp is not None,
         how="the fill's own pass: T2's magnet slot serves the fixture's rows (`magnet.fill_column`)"),
+    FillInput(
+        writes="rollout_buffer.teacher_logp", lever="--online-teacher", on=_teacher_on,
+        provide=_provide_teacher_columns, present=lambda model, buf: buf.teacher_logp is not None,
+        how="the fill's own pass: T2's teacher slot serves the fixture's rows (`online_teacher.fill_columns`)"),
+    FillInput(
+        writes="rollout_buffer.teacher_value", lever="--online-teacher", on=_teacher_on,
+        provide=_provide_teacher_columns, present=lambda model, buf: buf.teacher_value is not None,
+        how="the same pass (it writes both columns)"),
     FillInput(
         # X14: only the overlap path reads it, and `preserved_learner` removes it
         writes="_overlap_prox", lever="--overlap-collect", on=lambda model: True,

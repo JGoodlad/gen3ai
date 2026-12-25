@@ -84,6 +84,7 @@ from agents.training.magnet import MagnetError as _MagnetError
 from agents.training.magnet import TAG_COEF as _MAGNET_TAG_COEF
 from agents.training.magnet import TAG_KL as _MAGNET_TAG_KL
 from agents.training.magnet import anneal_weight as _magnet_anneal_weight
+from agents.training import online_teacher as _online_teacher
 from agents.training.instrumented_ppo.value_terms import ValueTerms
 from agents.training.rank_metrics import rank_probe_from_stash
 from agents.training.instrumented_ppo.device_batches import install as _devb_install
@@ -253,12 +254,20 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
              move belief, spread belief, nature/EV, HP-type, item belief, move-latent
           3. (3a) the WIN-PROB BCE — the last R1 term
 
-        The declared EAGER TAIL after R1 runs NO forward of its own. Its one loss fold is
+        The declared EAGER TAIL after R1 runs NO forward of its own. Its two loss folds, both OFF by
+        default and both reading R1's OUTPUTS only, sit right after the R1 call:
         (3b) THE ANNEALED ANCHOR's weight (`gen3_magnet_anneal_v1`, `agents.training.magnet`): with
         `--magnet-anneal-steps` declared, `(w − 1) ·` R1's OWN magnet term is added to R1's loss
         right after the R1 call, so the term's weight is β · w while R1 keeps its declared β. It
         reads R1's output and nothing else; with no anneal (w = 1) nothing is folded and `loss` IS
-        R1's loss. Everything else in the tail (the ride-along heads' update, the capacity probes,
+        R1's loss.
+        (3c) THE ONLINE TEACHER (`gen3_online_teacher_v1`, `agents.training.online_teacher`; GROW-1
+        stage A): with `--online-teacher`, R1's own policy-gradient, entropy and win-prob (outcome)
+        terms are SUBTRACTED from R1's loss (each then carries a cotangent of exactly 0: scored, not
+        trained) and c_pi · KL(teacher ‖ student) + c_v · BCE(student win probability, teacher win
+        probability) are added, from R1's masked log-probabilities, R1's critic values and the
+        buffer's two teacher columns.
+        Everything else in the tail (the ride-along heads' update, the capacity probes,
         the rank probe) READS the extractor STASHES that this
         minibatch's `evaluate_actions` forward left behind (`last_win_prob_logits`,
         `last_value_pooled`, …) and writes no `.grad` into the policy. Any future tail fold that
@@ -398,6 +407,9 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
         # +ANNEALED ANCHOR (gen3_magnet_anneal_v1): the anchor's multiplier w for THIS update, read once — a pure
         # function of the env step and the magnet's saved step; exactly 1.0 with no anneal (then nothing is folded)
         _anchor_w = _magnet_anneal_weight(self)
+        # +ONLINE TEACHER (gen3_online_teacher_v1): the run's frozen teacher (None = OFF) and this update's meters
+        _teacher = _online_teacher.active(self)
+        _teacher_meters = _online_teacher.Meters() if _teacher is not None else None
         _ppo_lists = {"pg_losses": pg_losses, "clip_fractions": clip_fractions,
                       "value_losses": value_losses, "entropy_losses": entropy_losses,
                       "vf_clip_fractions": vf_clip_fractions, "magnet_kl": magnet_kls}
@@ -462,6 +474,15 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
                 # β · w · KL. w == 1.0 (no anneal, or age 0) folds nothing and `loss` stays R1's own tensor.
                 if _anchor_w != 1.0 and "magnet" in _mo.terms:
                     loss = loss + (_anchor_w - 1.0) * _mo.terms["magnet"]
+                # +ONLINE TEACHER (3c, gen3_online_teacher_v1): DISTILLATION. R1's policy-gradient, entropy and
+                # outcome terms leave the loss (cotangent exactly 0) and the two teacher terms join it, from R1's
+                # OUTPUTS (its masked log-probabilities, its critic values). No forward, no stash read or write.
+                # Its meters ride the next optimizer step's host read.
+                _teacher_terms: dict[str, th.Tensor] = {}
+                if _teacher is not None:
+                    _tf = _online_teacher.fold(_teacher, _mo, rollout_data)
+                    loss, _teacher_terms = _tf.loss, _tf.terms
+                    _hr.push(_tf.flat, _teacher_meters.reader(epoch))
                 # The ride-along readers' stash, built OUTSIDE the region.
                 if _mo.logp is not None:
                     self.policy._last_pi_distribution = _MaskedPi(_mo.logp, _mo.masks_bool)
@@ -567,7 +588,8 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
                 if loss is not _mo.loss or not _mfinite:
                     check_loss_finite(loss, {"policy": _policy_grad_term, "entropy": _ent_term,
                                              "value": _vf_term, **aux_probe_terms,
-                                             **{k: v for k, v in _mo.terms.items() if k == "magnet"}},
+                                             **{k: v for k, v in _mo.terms.items() if k == "magnet"},
+                                             **_teacher_terms},
                                       epoch=epoch, micro=len(pg_losses) - 1)
                 if _ph is not None: _ph("loss")
 
@@ -745,6 +767,8 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
             self.logger.record(_MAGNET_TAG_KL, float(np.mean(magnet_kls)))
             if int(getattr(self, "magnet_anneal_steps", 0) or 0) > 0:   # +ANNEALED ANCHOR: the weight in force, β · w
                 self.logger.record(_MAGNET_TAG_COEF, float(_micro_st.magnet_coef) * float(_anchor_w))
+        if _teacher_meters is not None:  # +ONLINE TEACHER: the update's `teacher/*` meters (held-out = the first pass)
+            _teacher_meters.record(self.logger)
         # +PER-EPOCH (gen3_ppo_per_epoch_diag_v1): `train/approx_kl` above is the LAST epoch's mean
         # (stock SB3 resets its list per epoch) while `train/clip_fraction` pools EVERY epoch — the
         # per-epoch series is what shows how the policy drifts across the n_epochs passes.

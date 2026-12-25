@@ -219,6 +219,42 @@ def add_hyperparameter_flags(parser: argparse.ArgumentParser) -> None:
                              "process start declares no slot, column or term. 0 = OFF (the trailing magnet, "
                              "unchanged). Needs --magnet-kl-coef > 0. A RECORDED run flag: a restart and a fork "
                              "restore it from the source run unless typed. Logged as train/magnet_coef.")
+    # --- gen3_online_teacher_v1 (GROW-1 stage A): ONLINE DISTILLATION of a frozen teacher of another architecture
+    #     into this run's (fresh) learner, on the learner's own games. `agents.training.online_teacher`,
+    #     designs/training/online_teacher.md. All five are RESTART-ONLY run flags: a same-run restart restores them
+    #     from the run's record, a fork never inherits them ---
+    parser.add_argument("--online-teacher", "--online_teacher", dest="online_teacher", type=str, default=None,
+                        metavar="ZIP",
+                        help="DISTIL this frozen checkpoint into the learner (gen3_online_teacher_v1; unset = OFF): "
+                             "the learner plays its own games and the loss is POLICY_COEF * KL(teacher || student) "
+                             "over each row's legal actions + VALUE_COEF * BCE(student win probability, teacher win "
+                             "probability) + the auxiliary terms; PPO's policy-gradient, entropy and outcome terms "
+                             "are scored, not trained. The teacher may have another trunk width, depth or token set; "
+                             "it must share the observation vector, the action count, the oracle-reveal mode and "
+                             "the win-prob critic. Name the .zip itself and give its --online-teacher-sha256. A "
+                             "FRESH run only (a fork is refused: hand a distilled checkpoint over to PPO by forking "
+                             "it WITHOUT this flag, with --magnet-kl-coef 1 --magnet-anneal-steps N). REFUSED with "
+                             "--magnet-kl-coef > 0, --fork-fraction > 0, --overlap-collect and "
+                             "--adv-filter-fraction < 1. One extra T2 slot "
+                             "serves the teacher once per rollout. Logged as teacher/*.")
+    parser.add_argument("--online-teacher-sha256", "--online_teacher_sha256", dest="online_teacher_sha256",
+                        type=str, default=None, metavar="HEX",
+                        help="The sha256 of the --online-teacher file (64 lowercase hex digits). REQUIRED with it: "
+                             "the file is re-hashed at every process start and a mismatch is FATAL_CONFIG, so a "
+                             "restart can never distil from another file.")
+    parser.add_argument("--online-teacher-policy-coef", "--online_teacher_policy_coef",
+                        dest="online_teacher_policy_coef", type=float, default=None, metavar="C",
+                        help="Weight of the policy term, KL(teacher || student). UNSET resolves to 1.0. Must be >= 0.")
+    parser.add_argument("--online-teacher-value-coef", "--online_teacher_value_coef",
+                        dest="online_teacher_value_coef", type=float, default=None, metavar="C",
+                        help="Weight of the value term, BCE(student win probability, teacher win probability). UNSET "
+                             "resolves to the run's --vf-coef. Must be >= 0.")
+    parser.add_argument("--online-teacher-obs-gap", "--online_teacher_obs_gap", dest="online_teacher_obs_gap",
+                        choices=["refuse", "accept"], default=None,
+                        help="What a teacher trained under OLDER observation semantics (OBS_SEMANTICS_HISTORY) does "
+                             "at load. UNSET = refuse: under this code such a file is not the function that was "
+                             "trained. 'accept' distils the function this code reads and records the gap (the "
+                             "trained marker, today's, every marker between) in the run's lineage.")
     parser.add_argument("--diagnostics-every", "--diagnostics_every", dest="diagnostics_every",
                         type=int, default=None,
                         help="Run the OPTIONAL learner telemetry on every Nth PPO update only "

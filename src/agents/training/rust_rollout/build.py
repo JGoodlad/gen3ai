@@ -101,6 +101,11 @@ class RustEnvDecl:
     #: declared after every other slot, holds the trailing MAGNET's weights and serves the filled buffer's rows once
     #: per rollout (``agents.training.magnet``). OFF declares no slot: the slot table is exactly as without it.
     magnet: bool = False
+    #: GROW-1 stage A (``--online-teacher``, gen3_online_teacher_v1; default OFF): ONE more T2 slot, declared after
+    #: every other slot but the magnet's, in a slot group of the TEACHER's architecture (the policy handed to
+    #: ``build_collector(teacher_policy=...)``), serves the filled buffer's rows once per rollout
+    #: (``agents.training.online_teacher``). OFF declares no slot: the slot table is exactly as without it.
+    teacher: bool = False
 
     def __post_init__(self) -> None:
         if self.front not in FRONTS:
@@ -116,6 +121,9 @@ class RustEnvDecl:
         validate_decl(overlap=bool(self.overlap), fork=self.fork, device=str(self.device), backend=str(self.backend))
         from agents.training.magnet import validate_decl as _magnet_validate
         _magnet_validate(magnet=bool(self.magnet), fork=self.fork, overlap=bool(self.overlap))
+        from agents.training.online_teacher import validate_decl as _teacher_validate
+        _teacher_validate(teacher=bool(self.teacher), magnet=bool(self.magnet), fork=self.fork,
+                          overlap=bool(self.overlap))
 
     @property
     def resolved_buckets(self) -> Tuple[int, ...]:
@@ -311,7 +319,7 @@ def build_collector(decl: RustEnvDecl, *, obs_space: Any, trainee_policy: Any, p
                     trainee_builder: Any, opponent_builder: Any, route_builders: Optional[Mapping[int, Any]] = None,
                     external_p2: Optional[Callable[..., np.ndarray]] = None, team_wr_tracking: bool = True,
                     emit: Callable[[str], None] = print, svc: Any = None,
-                    extra_slots: Sequence[Tuple[str, Any]] = ()) -> RustCollector:
+                    extra_slots: Sequence[Tuple[str, Any]] = (), teacher_policy: Any = None) -> RustCollector:
     """Acquire everything ``decl`` names and return the collector (``start()`` is the caller's). ``svc``: an
     already STARTED service with this plan's slot layout (a benchmark's arms share one; training builds
     its own)."""
@@ -323,6 +331,9 @@ def build_collector(decl: RustEnvDecl, *, obs_space: Any, trainee_policy: Any, p
     from utils.rust_env import protocol as P
     from utils.rust_env import columns as C
 
+    if bool(decl.teacher) != (teacher_policy is not None):
+        raise S.CollectorError("RustEnvDecl.teacher and build_collector(teacher_policy=...) must be declared together: "
+                               "a teacher slot needs the teacher's policy, and a policy without the slot serves nothing")
     n = int(decl.n_envs)
     fe = getattr(trainee_policy, "features_extractor", None)
     if fe is not None and "forward" in vars(fe):
@@ -347,12 +358,18 @@ def build_collector(decl: RustEnvDecl, *, obs_space: Any, trainee_policy: Any, p
         else:
             templates[int(r.slot)] = sources.exploiter
     # CE-3d: the magnet's slot is the LAST declared (after eval's), of the trainee's architecture and so of its group
-    declared_extra = list(extra_slots) + ([("magnet", trainee_policy)] if decl.magnet else [])
+    # GROW-1 stage A: the online teacher's slot follows eval's (its own architecture, so its own group unless it is
+    # the trainee's); `RustEnvDecl` refuses it beside the magnet, so at most one of the two trails the table
+    declared_extra = (list(extra_slots) + ([("teacher", teacher_policy)] if decl.teacher else [])
+                      + ([("magnet", trainee_policy)] if decl.magnet else []))
     groups, trainee_slots, extra_ids = slot_groups_with_extra(plan, templates, trainee_policy,
                                                               int(decl.trainee_slots), declared_extra)
     magnet_slot: Optional[int] = extra_ids.pop() if decl.magnet else None
-    # the magnet serves whole rollouts, so it captures the trainee's full bucket (never a lead slot: it plays no game)
-    full_bucket_slots = list(trainee_slots) + ([magnet_slot] if magnet_slot is not None else [])
+    teacher_slot: Optional[int] = extra_ids.pop() if decl.teacher else None
+    # the magnet and the teacher serve whole rollouts, so each captures the trainee's full bucket (never a lead slot:
+    # neither plays a game)
+    full_bucket_slots = (list(trainee_slots) + ([magnet_slot] if magnet_slot is not None else [])
+                         + ([teacher_slot] if teacher_slot is not None else []))
     n_slots = sum(g[1] for g in groups)
     lanes = int(decl.lanes) or (min(n_slots, 8) if str(decl.device).startswith("cuda") else 1)
     buckets = decl.resolved_buckets
@@ -431,6 +448,10 @@ def build_collector(decl: RustEnvDecl, *, obs_space: Any, trainee_policy: Any, p
     col.decl = decl
     col.extra_slots = extra_ids      # M5 Lane H: the declared eval slots (``extra_slots``' order)
     col.magnet_slot = magnet_slot    # CE-3d: T2's magnet slot (None = OFF); its weights are the caller's to load
+    col.teacher_slot = teacher_slot  # GROW-1 stage A: T2's teacher slot (None = OFF); the template IS the teacher
+    if teacher_slot is not None:
+        emit(f"🦀 [RUST ENV] TEACHER slot {teacher_slot} (--online-teacher, GROW-1): one slot of the teacher's "
+             f"architecture at the full bucket {buckets[-1]}; it serves every row of the filled buffer once per rollout")
     if magnet_slot is not None:
         emit(f"🦀 [RUST ENV] MAGNET slot {magnet_slot} (--magnet-kl-coef, CE-3d): one more slot of the trainee's group "
              f"at the full bucket {buckets[-1]}; it serves every row of the filled buffer once per rollout")

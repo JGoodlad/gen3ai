@@ -18,6 +18,7 @@ import dataclasses
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from agents.training.magnet import is_active as _magnet_is_active
+from agents.training.online_teacher import active as _online_teacher
 from main.launcher.ipc import emit as _emit
 
 
@@ -265,7 +266,9 @@ def build_rust_vec_env(args: Any, *, mappings: Any, trainee_teambuilder: Any, op
             overlap=bool(getattr(args, "overlap_collect", False)),
             # CE-3d: the learner's attached magnet (`agents.training.magnet.attach`, before this startup) declares the
             # slot, unless it is an annealed anchor whose anneal had finished at startup (`gen3_magnet_anneal_v1`)
-            magnet=_magnet_is_active(model))
+            magnet=_magnet_is_active(model),
+            # GROW-1 stage A: the learner's attached teacher (`agents.training.online_teacher.attach`) declares the slot
+            teacher=_online_teacher(model) is not None)
         sources = OpponentSources(self_play_fraction=float(self_play_fraction))
         if plan.pool_slots and snapshot_dir is not None:
             # device="cpu" (gen3_declared_slot_load_v1): a pool snapshot is only a WEIGHT SOURCE that T2 copies
@@ -302,7 +305,8 @@ def build_rust_vec_env(args: Any, *, mappings: Any, trainee_teambuilder: Any, op
                               trainee_builder=trainee_teambuilder, opponent_builder=opponent_teambuilder,
                               route_builders=route_builders,
                               team_wr_tracking=bool(getattr(args, "team_wr_tracking", True)), emit=emit,
-                              extra_slots=extra)
+                              extra_slots=extra,
+                              teacher_policy=getattr(_online_teacher(model), "policy", None))
         if col.magnet_slot is not None:   # CE-3d: a RESUMED magnet's weights go into its slot now (startup)
             from agents.training import magnet as _magnet
 

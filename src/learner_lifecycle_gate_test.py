@@ -109,6 +109,9 @@ STEP_MODULES: Dict[str, str] = {
     "agents/training/magnet.py": "the trailing magnet (--magnet-kl-coef): its reverse-KL term per minibatch (R1) and "
                                  "its T2 pass per fill; the magnet is a host copy of the weights, attached before "
                                  "the env's startup and re-copied at a refresh (no module, optimizer or buffer)",
+    "agents/training/online_teacher.py": "the online teacher (--online-teacher, GROW-1 stage A): its two terms per "
+                                         "minibatch (the eager tail's fold) and its T2 pass per fill; the teacher is "
+                                         "an inference-only model loaded before the collector (`@startup_builder`)",
     "agents/training/scaffolding.py": "`reliability_table`, the win-prob calibration read's statistic "
                                       "(`instrumented_ppo/calibration.py`), computed per update",
     "agents/training/rust_rollout/consistency.py": "the behaviour-policy consistency gate, per update",
