@@ -132,6 +132,29 @@ fn sleep_talk_reveals_its_called_move_in_both_forms() {
     assert_eq!(full, bare);
 }
 
+/// Magic Coat, Snatch and Pursuit are written bare by the pin AND by master (2026-12). Their
+/// full-name spelling, which no engine prints yet, is one reading with the bare one (it was a
+/// refusal): a reflected status move, a snatched move, and Pursuit's hit on a switch.
+#[test]
+fn a_full_name_magic_coat_snatch_or_pursuit_tag_reads_as_the_bare_one() {
+    let cases: &[&[&str]] = &[
+        &["|move|p2a: Clefable|Magic Coat|p2a: Clefable", "|-singleturn|p2a: Clefable|move: Magic Coat",
+          "|move|p2a: Clefable|Toxic|p1a: Suicune|[from] move: Magic Coat"],
+        &["|move|p2a: Clefable|Snatch|p2a: Clefable", "|-singleturn|p2a: Clefable|Snatch",
+          "|-activate|p2a: Clefable|move: Snatch|[of] p1a: Suicune", "|move|p2a: Clefable|Calm Mind|p2a: Clefable|[from] move: Snatch"],
+        &["|-activate|p1a: Suicune|move: Pursuit", "|move|p2a: Clefable|Pursuit|p1a: Suicune|[from] move: Pursuit"],
+    ];
+    for lines in cases {
+        let full = clefable(lines);
+        let bare_lines: Vec<String> = lines.iter().map(|l| l.replace("[from] move: ", "[from] ")).collect();
+        let bare = clefable(&bare_lines.iter().map(String::as_str).collect::<Vec<_>>());
+        assert_eq!(full, bare, "{lines:?}");
+    }
+    // Pursuit is the user's own move, revealed and charged (two PP: our Suicune has Pressure)
+    let m = clefable(&["|move|p2a: Clefable|Pursuit|p1a: Suicune|[from] move: Pursuit"]);
+    assert_eq!(moves(&m), vec![("pursuit".to_string(), 30, 32)]);
+}
+
 #[test]
 fn the_full_name_caller_predicate() {
     for (tag, bare) in [
@@ -139,6 +162,9 @@ fn the_full_name_caller_predicate() {
         ("[from]move: Assist", "[from] Assist"),
         ("[from] move: Nature Power", "[from] Nature Power"),
         ("[from] move: Mirror Move", "[from] Mirror Move"),
+        ("[from] move: Magic Coat", "[from] Magic Coat"),
+        ("[from] move: Snatch", "[from] Snatch"),
+        ("[from]move: Pursuit", "[from] Pursuit"),
     ] {
         assert_eq!(board_reading::gen3_caller_bare_tag(tag).as_deref(), Some(bare), "{tag}");
     }
@@ -150,8 +176,9 @@ fn the_full_name_caller_predicate() {
     for (tag, caller) in [("[from] move: Sleep Talk", "Sleep Talk"), ("[from]move: Mirror Move", "Mirror Move"), ("[from] move: Assist", "Assist")] {
         assert_eq!(board_reading::gen3_full_name_caller(tag), Some(caller), "{tag}");
     }
-    for tag in ["[from] Sleep Talk", "[from] Metronome", "[from] move: Copycat", "[from] Pursuit", "[from] lockedmove"] {
-        assert_eq!(board_reading::gen3_full_name_caller(tag), None, "{tag}");
+    for tag in ["[from] Sleep Talk", "[from] Metronome", "[from] move: Copycat", "[from] Pursuit", "[from] lockedmove",
+                "[from] move: Magic Coat", "[from] move: Snatch", "[from] move: Pursuit"] {
+        assert_eq!(board_reading::gen3_full_name_caller(tag), None, "{tag}: no Pressure rule rides this tag");
     }
 }
 

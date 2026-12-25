@@ -1120,23 +1120,25 @@ impl BoardReading {
             reveal = false;
             ev.pop();
         }
-        if matches!(last(&ev).as_str(), "[from] Pursuit" | "[from]Pursuit" | "[zeffect]") {
-            ev.pop();
-        }
         // `gen3_called_move_pressure_v1`: the caller this line names in MASTER's full-name form (read
         // before either rewrite below). Only that form carries master's Pressure rule (the charge
         // at the end of this function); the pinned engine's bare form never does.
         let master_caller = gen3_full_name_caller(&last(&ev));
-        if last(&ev) == "[from] Sleep Talk" {
-            *ev.last_mut().expect("nonempty") = "[from] move: Sleep Talk".into();
-        }
         // `gen3_called_move_tag_v2`: Showdown master's gen3 `useMoveInner` names the caller by its
         // FULL name (`[from] move: Metronome`, 2026-11) where the pinned engine and our simulator
         // write it bare (`[from] Metronome`). The full-name form of a gen3 caller is rewritten to
         // the bare form training reads, before the generic `[from] move:` branch below (which
-        // refused Mirror Move and Assist, and needed the caller in the moveset).
+        // refused Mirror Move and Assist, and needed the caller in the moveset). Magic Coat,
+        // Snatch and Pursuit are still written bare by master (2026-12); their full-name form is
+        // read the same, so a later "consistency" change upstream cannot refuse a Pursuit.
         if let Some(bare) = gen3_caller_bare_tag(&last(&ev)) {
             *ev.last_mut().expect("nonempty") = bare;
+        }
+        if matches!(last(&ev).as_str(), "[from] Pursuit" | "[from]Pursuit" | "[zeffect]") {
+            ev.pop();
+        }
+        if last(&ev) == "[from] Sleep Talk" {
+            *ev.last_mut().expect("nonempty") = "[from] move: Sleep Talk".into();
         }
         if last(&ev).starts_with("[anim]") {
             ev.pop();
@@ -1559,14 +1561,16 @@ pub fn is_gen3_bare_move_caller(tag: &str) -> bool {
 }
 
 /// `gen3_called_move_tag_v2`: the BARE form of a gen3 move-caller's FULL-NAME tag — `[from] move:
-/// Metronome` / `Assist` / `Nature Power` / `Mirror Move` (with or without the space after
-/// `[from]`) becomes `[from] <Caller>`, the form the pinned engine writes and the rest of the
-/// `|move|` reading classifies. `None` for every other tag: Sleep Talk keeps its own branch (its
-/// called move IS the user's own, so it is revealed), and a caller gen3 does not have (Copycat,
-/// Round, the Pledges) is left to the generic branch.
+/// Metronome` / `Assist` / `Nature Power` / `Mirror Move` / `Magic Coat` / `Snatch` / `Pursuit`
+/// (with or without the space after `[from]`) becomes `[from] <Caller>`, the form the pinned
+/// engine writes and the rest of the `|move|` reading classifies. `None` for every other tag:
+/// Sleep Talk keeps its own branch (its called move IS the user's own, so it is revealed), and a
+/// caller gen3 does not have (Copycat, Round, the Pledges) is left to the generic branch.
 pub fn gen3_caller_bare_tag(tag: &str) -> Option<String> {
-    let name = gen3_full_name_caller(tag).filter(|n| *n != "Sleep Talk")?;
-    Some(format!("[from] {name}"))
+    let rest = tag.strip_prefix("[from]")?;
+    let name = rest.strip_prefix(' ').unwrap_or(rest).strip_prefix("move: ")?;
+    matches!(name, "Metronome" | "Assist" | "Nature Power" | "Mirror Move" | "Magic Coat" | "Snatch" | "Pursuit")
+        .then(|| format!("[from] {name}"))
 }
 
 /// `gen3_called_move_pressure_v1`: the gen3 caller a tag names in MASTER's full-name form

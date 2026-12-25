@@ -145,7 +145,9 @@ Assist; the pin and our simulator write `[from] <Caller>`. `BoardReading::move_l
 form of the four callers whose called move is not the user's own to the bare form
 (`gen3_caller_bare_tag`) before the generic `[from] move:` branch, which refused Mirror Move and Assist
 and looked the caller up in the moveset (a refusal when the caller was itself called: Metronome -> Nature
-Power -> Swift); Sleep Talk keeps its branch (bare is rewritten to full, as before). ONE reading for both
+Power -> Swift); Sleep Talk keeps its branch (bare is rewritten to full, as before). Magic Coat, Snatch and
+Pursuit are still written bare by master; their full-name spelling, which no engine prints, is rewritten the same
+way, so an upstream change of those three cannot refuse a Pursuit (no Pressure rule rides them). ONE reading for both
 forms but for Pressure, below: `tests/called_move_tag_forms_test.rs` reads master's own streams
 (`harness/probe_called_move_tags.js`, one battle per caller, both seats) in both forms;
 `present::called_move_tests` pins the moveset.
