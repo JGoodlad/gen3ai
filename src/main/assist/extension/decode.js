@@ -138,7 +138,7 @@ export class Decoder {
 				const mon = mons.find((m) => m.ident.replace(/^p[12][a-c]?: /, '') === nick);
 				const sp = mon ? mon.details.split(',')[0] : nick;
 				label = `Switch to ${sp}${toID(sp) !== toID(nick) ? ` (${nick})` : ''}`;
-			} else if (idx < 10) label = moves[idx - 6]?.move || token.replace(/^move /, '');
+			} else if (idx < 10) label = (moves[idx - 6]?.move || token.replace(/^move /, '')).replace(/^(Hidden Power .*?) \d+$/, '$1');
 			else label = 'Struggle';
 			return { idx, token, label, kind: idx < 6 ? 'switch' : 'move', p: Math.exp(out.logp[idx]) };
 		});

@@ -130,6 +130,13 @@ async function browserBackend(model) {
 	};
 }
 
+/** Load the in-browser network when a Showdown tab opens, so that the first turn does not wait for it. */
+async function warm() {
+	if (kind() !== 'browser') return;
+	const m = await chosenModel();
+	if (m && kept[m.sha256]) await browser.network(tables, m.sha256).catch((e) => console.warn('the network did not load early', e));
+}
+
 async function backend() {
 	const model = await chosenModel();
 	if (!model) throw new BoxError('no_model', box.error || 'the chosen model is not in the catalogue', 0);
@@ -383,6 +390,7 @@ function onEvent(page, ev, seq) {
 	if (ev.t === 'conn') {
 		page.conns.set(ev.c, { host: ev.host.toLowerCase(), port: ev.port || '', account: null });
 		tellStatus(page);
+		warm();
 		return;
 	}
 	const conn = page.conns.get(ev.c);

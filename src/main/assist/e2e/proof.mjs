@@ -83,7 +83,7 @@ const run = {
 		const v1 = await shows(r1, /zzplanted/, 'the refusal');
 		await p.screenshot({ path: `${o.shots}/halt_${BACKEND}.png` });
 		const r2 = await start(1, [r1]);
-		const v2 = await shows(r2, /halted/, 'the next battle refused');
+		const v2 = await shows(r2, /All advice is off/, 'the next battle refused');
 		const marker = JSON.parse(fs.readFileSync(o.halt, 'utf8'));
 		fs.unlinkSync(o.halt);                                    // what `main.live.halt clear` does once the fix is in
 		await cfg.page.bringToFront();
