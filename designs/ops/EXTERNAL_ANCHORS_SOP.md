@@ -910,6 +910,14 @@ parity.** ⚠️ The team distribution in that campaign was ASYMMETRIC (we pinne
 and flags any residual asymmetry, so a rerun through the tool is not directly comparable to the
 0.388.
 
+**The pkmn.ai Arena's Foul Play, and a budget no busy core can weaken (2026-12-24).** The Arena's repository states its
+settings (`pkmn/ai`, `config/discord.yml`): upstream `8f541f80` plus the fork `scheibo/foul-play` branch `pkmn.ai`, 20 worlds
+a turn, 3 s a world on 10 cores, at most 1.85 M visits a world, 28 to 34 M visits a turn. That is 11 to 23 times the search of
+the cells above (one or two worlds at 1.4 M). The fork's engine patch takes a VISIT cap, so R1
+(`designs/research_state/measurements/foulplay_r1_2026-12-24/`, REGISTERED) plays it at exactly 1.6 M visits a world and voids a
+unit with one short world: H8's width meter becomes a setting. On this box a thread makes about 0.4 M visits a second, so a
+decision costs about 80 CPU-seconds and a game about 12 minutes of all six agent threads: plan by that, never by 88 s a game.
+
 ### X26 — `rb_x26_s2601` @ 161,000,169 (2026-10-17; the run was still live)
 
 1,080 games, our side greedy on the in-process Rust core slot, Metamon @ `0a00a759` on CPU, 20-game

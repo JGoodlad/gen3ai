@@ -37153,3 +37153,25 @@ View: `STATUS.md` (§2, §3 item 8, §4), `UNDERSTANDING.md` (§4.16, §6), `EXP
 Tag: **H2 XCAL · VERDICT · `NOT-CONTRADICTED`, `slope_z3a` `POSITIVE` (+1.03 [+0.74, +1.27]) · six banked contrasts, no 99 % interval of d excludes 0 (d −0.31 to +2.13 Kakuna pp) · absence of a gross failure, false-alarm rate about 1 in 16, sees 4 pp not 2 · leads: D1 and D3 `WITHIN-1PP`, N1-P `BETWEEN` (−1.02), X60-T `WITHIN-1PP` (−0.94); PR-1′ unchanged · the cross may be registered as a gate in a from-scratch family; H1's and COOL's gates unchanged · CPU, two plays a leg, two engines, no leg stopped or replayed · C0's cells repeated G1's**
 
 ---
+
+### 2026-12-24 · REGISTRATION · **R1, X74's three nominated 460M finals and P\* against the Foul Play the pkmn.ai Arena runs, at the Arena's search work, on forum72 (unfamiliar) and home72 (full tier; blind: before any counted game)**
+
+**The registration** ([`measurements/foulplay_r1_2026-12-24/PREREG.md`](measurements/foulplay_r1_2026-12-24/PREREG.md); R1 of
+[`reviews/sota_review_2026-12-24.md`](reviews/sota_review_2026-12-24.md) §5, on the orchestrator's dispatch). No game of a
+registered file was played for it.
+
+**The question.** Where do our best networks score against the one agent that is both on our box and on the Arena's
+Gen 3 OU ladder, beside the 62.7 to 76.9 % that the Arena's five stronger entries show against it?
+
+**What was found while preparing it.** The Arena's repository publishes the exact agent: upstream `8f541f80` plus the
+Arena's own fork, 20 sampled worlds a turn at 3 s each on ten cores with a cap of 1.85 M visits a world, 28 to 34 M visits a
+turn. That is 11 to 23 times the search of our banked Foul Play cells (one or two worlds at about 1.4 M), so the review's cost
+estimate (90 core-hours for 800 games) was low by about five times, and Kakuna's 0.490 was measured against a much
+lighter Foul Play.
+
+**The design.** 360 games: the finals 180 on forum72 and 90 on home72, P\* 60 and 30; unit seeds 5000 to 5089. The opponent
+is budgeted by VISITS (1.6 M a world, 20 worlds), not by time, so a busy core makes a game slower and never makes Foul Play
+weaker; a unit with one short world does not count. One look, team-clustered 95 % intervals, two labels a cell (against the
+band, against even). Half-width about 8 pp for the finals on forum72. Never an Arena rank, never "beats" an entrant.
+
+Tag: **R1 FOUL PLAY · REGISTRATION · full tier, blind · Arena agent `2006827f`, 1.6 M visits x 20 worlds, floor voids a unit · finals 180 + 90 games, P\* 60 + 30 · seeds 5000-5089 · one look, stop 2026-12-31 18:00 PST · adopts nothing**
