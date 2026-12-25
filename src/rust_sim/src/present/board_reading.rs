@@ -921,10 +921,12 @@ impl BoardReading {
             "-endability" => self.mon(&f(2)?.to_string())?.set_temporary_ability(None),
             "-enditem" => {
                 let (p, item) = (f(2)?.to_string(), f(3)?.to_string());
+                let knocked = sm.iter().skip(4).any(|t| t == "[from] move: Knock Off");
                 let m = self.mon(&p)?;
                 m.consumed_item = Some(item);
                 m.item = None;
                 m.item_public = true;
+                m.knocked_off |= knocked; // `gen3_knock_off_switch_in_v1` (`PMon::switch_in`)
             }
             "-fieldend" => self.field_end(f(2)?)?,
             "-fieldstart" => {

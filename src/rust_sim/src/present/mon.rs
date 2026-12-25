@@ -308,6 +308,9 @@ pub struct PMon {
     /// never a `|request|`.
     pub item_public: bool,
     pub ability_public: bool,
+    /// `gen3_knock_off_switch_in_v1`: Knock Off removed this Pokemon's item at some point in the
+    /// battle (the simulator's `itemKnockedOff`, never reset). See [`PMon::switch_in`].
+    pub knocked_off: bool,
     last_details: String,
     pub active: bool,
     pub revealed: bool,
@@ -345,6 +348,7 @@ impl PMon {
             item: Some(UNKNOWN_ITEM.to_string()),
             consumed_item: None,
             item_public: false,
+            knocked_off: false,
             ability_public: false,
             last_details: String::new(),
             active: false,
@@ -1011,7 +1015,18 @@ impl PMon {
     // ---------------------------------------------------------------- switching
 
     /// `Pokemon.switch_in(details)`.
+    ///
+    /// `gen3_knock_off_switch_in_v1`: on Showdown master (upstream `41898849e`, 2026-10-09) a Pokemon
+    /// that was ever hit by Knock Off CAN take a new item (Thief, Covet, Trick) and loses it, with
+    /// no `-enditem` line, every time it switches in (`sim/battle-actions.ts` `switchIn`: `if
+    /// (pokemon.itemKnockedOff && pokemon.item) pokemon.item = ''`; only a `-hint` precedes the
+    /// switch line). So a knocked-off Pokemon enters holding nothing. On the pinned engine such a
+    /// Pokemon can never take an item (`setItem` refuses), so it enters holding nothing there too:
+    /// the rule changes no reading of a pinned stream.
     pub fn switch_in(&mut self, details: Option<&str>) -> R<()> {
+        if self.knocked_off {
+            self.item = None;
+        }
         self.active = true;
         if let Some(d) = details {
             if !d.is_empty() {

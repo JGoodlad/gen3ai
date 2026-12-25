@@ -165,6 +165,16 @@ change (upstream 2026-11-10; first seen in our banked replays on 2026-11-13) car
 BARE form, so its opponent caller PP still reads one too high per called move aimed at the viewer's
 Pressure Pokemon. Our own PP is the request's and is right in every form.
 
+**Knock Off on master (`gen3_knock_off_switch_in_v1`, not a training-input change).** On master (upstream
+`41898849e`, 2026-10-09) a Pokemon that was ever hit by Knock Off can take a new item (Thief, Covet, Trick)
+and loses it at every switch-in with NO `-enditem` line: only `-hint|In Gens 3-4, Knock Off makes a Pokémon
+lose its held item every time it switches in.` precedes the switch. `PMon::knocked_off` is set by the
+`-enditem|…|[from] move: Knock Off` line and `PMon::switch_in` clears the item, so the reading follows the
+simulator without depending on the hint's wording. On the pin a knocked-off Pokemon can never take an item
+(`setItem` refuses), so it already enters holding nothing: the rule changes no pinned reading. Pin:
+`present::knock_off_tests` (a public replay's lines; 16 banked replays hold the hint). Found by
+`main.live.sim_scan` comparing the reading with master's simulator.
+
 **The live-reader reading fixes (`gen3_live_reader_reading_v1`, 2026-10-19, a TRAINING-INPUT
 change).** Five more places where the reading (poke-env's, mirrored) disagreed with a sim fact the
 stream establishes; each is fixed at its source and pinned on a REAL player stream of the pinned

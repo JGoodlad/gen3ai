@@ -68,4 +68,6 @@ mod tests;
 #[cfg(test)]
 mod called_move_tests;
 #[cfg(test)]
+mod knock_off_tests;
+#[cfg(test)]
 mod live_reader_reading_tests;
