@@ -34,6 +34,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from utils.stop_signals import default_in_child   # a forked worker ends on SIGTERM whatever its parent installed
 from main.human_data import textpass as T
 
 Shape = Tuple[Tuple[int, int, int], ...]      # per seen mon: (moves revealed, item revealed, ability revealed)
@@ -87,7 +88,7 @@ def reveal_profile(snap: str, n: int, workers: int, store: Path, registry: Path,
     pick = sorted(np.random.default_rng(seed).choice(len(items), size=min(n, len(items)), replace=False).tolist())
     shapes: collections.Counter = collections.Counter()
     cand = 0
-    with Pool(workers) as pool:
+    with Pool(workers, initializer=default_in_child) as pool:
         for got in pool.imap(_profile_job, [(snap, row["population"], str(corpus), list(items[i])) for i in pick],
                              chunksize=128):
             if got is None:

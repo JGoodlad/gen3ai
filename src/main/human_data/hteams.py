@@ -73,6 +73,7 @@ from multiprocessing import Pool
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
+from utils.stop_signals import default_in_child   # a forked worker ends on SIGTERM whatever its parent installed
 from main.human_data import rowset as RS
 from main.human_data import snapshots as S
 from main.human_data import textpass as T
@@ -241,7 +242,7 @@ def run_seats(root: Path, x59s: Path, workers: int, store: Path, registry: Path,
     cand = select_seats(keep, drop, counts)
     population = S.registry_row(SNAPSHOT, registry)["population"]
     seats: List[Dict[str, Any]] = []
-    with Pool(workers) as pool:
+    with Pool(workers, initializer=default_in_child) as pool:
         for r in pool.imap(_seat_job, [(SNAPSHOT, population, str(corpus), b) for b in cand], chunksize=32):
             b = r["b"]
             for s, v in sorted(r["verdict"].items()):
@@ -331,7 +332,7 @@ def run_complete(root: Path, workers: int, deadline: Optional[float], registry: 
     ident = {"commit": _commit(), "source_sha256": _source_sha256(), "row_source_sha256": RS.source_sha256(),
              "live_reader_sha256": _live_reader_sha()}
     t0 = time.time()
-    with Pool(workers) as pool:
+    with Pool(workers, initializer=default_in_child) as pool:
         for ci, chunk in enumerate(chunks):
             out = pdir / f"part_{ci:04d}.json.gz"
             if out.exists():
@@ -399,7 +400,7 @@ def run_fill_check(root: Path, x59s: Path, parts: Sequence[int], workers: int, r
     keep = {k["rel"]: k for k in _read_jsonl_gz(Path(x59s) / GRANDPARENT / "keep.jsonl.gz")}
     population = S.registry_row(SNAPSHOT, registry)["population"]
     out: Dict[str, Any] = {"schema": SCHEMA_WORK + ":fill_check", "parts": {}}
-    with Pool(workers) as pool:
+    with Pool(workers, initializer=default_in_child) as pool:
         for pi in parts:
             rec = json.loads((Path(x59s) / GRANDPARENT / "parts" / f"part_{pi:04d}.json").read_text())
             groups = [{"rel": rel, "sha": keep[rel]["sha"], "n": keep[rel]["n"],

@@ -24,6 +24,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
+from utils.stop_signals import default_in_child   # a forked worker ends on SIGTERM whatever its parent installed
+
 _READER = None
 
 
@@ -96,7 +98,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--exclude", default=None, help="a main.x50_r1.fr2_exclude list: its battles are skipped")
     a = ap.parse_args(argv)
     items, n_excluded, exclusion = select(trace_summaries(Path(a.run), a.min_step), a.exclude)
-    with Pool(a.workers) as pool:
+    with Pool(a.workers, initializer=default_in_child) as pool:
         res = pool.map(one, items, chunksize=8)
     c = collections.Counter(v for v, _ in res)
     if n_excluded:

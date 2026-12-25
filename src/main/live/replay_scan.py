@@ -33,6 +33,7 @@ from multiprocessing import Pool
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from utils.stop_signals import default_in_child   # a forked worker ends on SIGTERM whatever its parent installed
 from main.live.reader import LiveReader, ReaderRefusal, is_room_line, keyword
 
 #: A message normalized for grouping (digits and quoted payloads folded), so one root cause is one class.
@@ -165,7 +166,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     probe_fail: collections.Counter = collections.Counter()
     examples: Dict[str, Dict[str, Any]] = {}
     n_lines = n_probes = n_clean = 0
-    with Pool(a.workers) as pool, open(out / "findings.jsonl", "w") as fh:
+    with Pool(a.workers, initializer=default_in_child) as pool, open(out / "findings.jsonl", "w") as fh:
         for i, r in enumerate(pool.imap_unordered(_worker, ((f, seats, not a.no_probe) for f in files), chunksize=64)):
             n_lines += r["lines"]
             n_probes += r["probes"]

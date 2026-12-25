@@ -45,6 +45,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from utils.stop_signals import default_in_child   # a forked worker ends on SIGTERM whatever its parent installed
 from main.human_data import snapshots as S
 from main.human_data import textpass as T
 
@@ -207,7 +208,7 @@ def scan(snap: str, out: Path, workers: int, store: Path, registry: Path, corpus
     items = S.read_manifest(snap, store, registry)
     out.mkdir(parents=True, exist_ok=True)
     recs: List[Dict[str, Any]] = []
-    with Pool(workers) as pool:
+    with Pool(workers, initializer=default_in_child) as pool:
         for r in pool.imap(_scan_job, [(snap, row["population"], str(corpus), list(it)) for it in items],
                            chunksize=256):
             recs.append(r)
@@ -246,7 +247,7 @@ def scan(snap: str, out: Path, workers: int, store: Path, registry: Path, corpus
             c["drop:no_eligible_seat"] += 1
             continue
         cand.append({**r, "seats": seats})
-    with Pool(workers) as pool:
+    with Pool(workers, initializer=default_in_child) as pool:
         fits = {f["rel"]: f["fits"] for f in pool.imap(
             _panel_job, [(r["rel"], r["rec"]["reveals"]) for r in cand], chunksize=64)}
     keep: List[Dict[str, Any]] = []
@@ -442,7 +443,7 @@ def extract(out: Path, workers: int, deadline: Optional[float], store: Path, reg
     chunks = [keep[i:i + part_size] for i in range(0, len(keep), part_size)]
     meta = _code_identity()
     t0 = time.time()
-    with Pool(workers) as pool:
+    with Pool(workers, initializer=default_in_child) as pool:
         for ci, chunk in enumerate(chunks):
             name = f"part_{ci:04d}"
             if (pdir / f"{name}.json").exists():

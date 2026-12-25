@@ -138,6 +138,38 @@ child writes to a pipe the dead launcher no longer reads (`PYTHONUNBUFFERED=1`),
 `BrokenPipeError` and killed the watchdog thread first (measured: alive 12 s after the parent's death); the exit now
 runs in a `finally` (`watchdog_test.py`, the pipe case).
 
+### A stop-signal handler never outlives its test, and a fork pool never depends on one (`utils.stop_signals`, 2026-12-25)
+
+**The incident.** A routine-tier run stopped for an hour holding the gate lock. One pytest worker sat in
+`multiprocessing.Pool.__exit__` → `terminate` → `join` (`human_data/snapshots_test.py`), waiting for a forked pool
+worker that would never exit. Two things had to be true, and both were on main:
+
+1. **Handlers left installed.** A dozen tests call the trainer's `_setup_signal_handlers` in process and never put
+   back what was there (`checkpoint_commit_test`, `run_dir_gone_test`, `final_model_sidecar_test`,
+   `disk_guard_wiring_test`). The trainer's SIGTERM handler only RECORDS a stop request and returns. After such a
+   test the worker, and every process it forks, carries it.
+2. **A fork pool relies on SIGTERM.** `Pool.terminate` takes the task queue's read lock itself, never releases it,
+   then sends SIGTERM to the workers and joins them. A worker that is not already inside that lock blocks on it, and
+   SIGTERM is what ends it. With a handler that returns, the worker records the request and waits for ever. With
+   both pool workers idle it takes a lost race for the lock, which is why the same test order passed an hour
+   earlier.
+
+**The two guards** (each has a test in `src/utils/stop_signals_test.py` that FAILS, bounded by its own timeout, when
+the guard is removed; the hang itself is reproduced there on purpose):
+
+- The root conftest's autouse fixture `_no_stop_signal_handler_outlives_its_test` puts SIGTERM / SIGHUP / SIGINT /
+  SIGUSR1 / SIGUSR2 back after every test and NAMES the test that left one changed: a `SignalHandlersLeftWarning` in
+  pytest's warnings summary (13 tests on 2026-12-25). It is a warning, not a failure: a new polluter is visible in
+  the gate's output.
+- `utils.stop_signals.default_in_child` is the `initializer` of every production fork pool (the `human_data` tools,
+  `live/replay_scan`, `x50_r1`): a worker resets those signals to the default, so the pool's shutdown does not
+  depend on its parent's handlers. A `spawn` pool needs none. `stop_signals_test.py` scans `src/` and `tools/` and
+  refuses a fork pool without it.
+
+**The trainer is not exposed**: it sets the `spawn` start method and starts its children by `exec` (the Rust core,
+Node), which resets a caught handler; no code under `src/agents`, `src/main/train` or `src/utils/rust_env` forks a
+pool (read from the code, not from a traced run).
+
 ### A stand-in process whose ARGV a test reads: wait for the argv, never for a clock (`utils.proc_argv_testing`, 2026-11-16)
 
 `Popen` returns an instant before the kernel publishes the new argv: `/proc/<pid>/cmdline` reads `''` right after

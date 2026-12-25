@@ -36,6 +36,7 @@ from main.live.replay_scan import battle_lines
 from main.x50_r1 import extract as E
 from main.x50_r1 import spectate as S
 from main.x50_r1.points import PointError, decision_points
+from utils.stop_signals import default_in_child   # a forked worker ends on SIGTERM whatever its parent installed
 
 MANIFEST = "SPECTATOR_MANIFEST_2026-09-23.txt"
 FIELDS = ("rows", "mask", "label", "hp", "forced", "placeholder", "turn", "k", "battle", "seat", "mode",
@@ -474,7 +475,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if _matcher() is not None:
         from main.x50_r1.memory import NEAR
         meta["exclude_teams"] = {"manifest": str(EXCLUDE_TEAMS), "sha256": _matcher().sha256, "near": NEAR}
-    with Pool(a.workers) as pool:
+    with Pool(a.workers, initializer=default_in_child) as pool:
         for ci, chunk in enumerate(chunks):
             name = f"{prefix}_{ci:04d}"
             if (out / f"{name}.json").exists():

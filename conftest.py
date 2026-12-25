@@ -1103,6 +1103,20 @@ def _no_port_claim_outlives_its_test():
 
 
 @pytest.fixture(autouse=True)
+def _no_stop_signal_handler_outlives_its_test(request):
+    """A test that installs a stop-signal handler (the trainer's `_setup_signal_handlers`, called in process by a
+    dozen tests) used to leave it in the pytest worker for every later test, and for every process a later test
+    FORKED: a fork pool then never ended, because the trainer's SIGTERM handler only records the request
+    (2026-12-25: a routine run hung for an hour holding the gate lock; `utils.stop_signals`). Whatever a test did
+    to SIGTERM / SIGHUP / SIGINT / SIGUSR1 / SIGUSR2 is put back at its end, and the test is named in a
+    `SignalHandlersLeftWarning` (pytest's warnings summary): visible, not yet a failure."""
+    import utils.stop_signals as stop_signals
+    before = stop_signals.snapshot()
+    yield
+    stop_signals.restore_after_test(request.node.nodeid, before)
+
+
+@pytest.fixture(autouse=True)
 def _the_disk_guard_never_reads_the_real_free_space(monkeypatch):
     """No test reads the box's REAL free disk: `utils.disk_guard.free_bytes` (the seam every verdict and
     every in-run check reads) reports a roomy 10 TiB, so a launcher / trainer / dry-run test passes on a
