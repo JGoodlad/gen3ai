@@ -1,0 +1,87 @@
+|gametype|singles
+|player|p1|me||
+|player|p2|foe||
+|gen|3
+|tier|[Gen 3] Custom Game
+|rule|HP Percentage Mod: HP is shown in percentages
+|
+|teamsize|p1|1
+|teamsize|p2|1
+|start
+|switch|p1a: Clefable|Clefable, F|352/352
+|switch|p2a: Suicune|Suicune|362/362
+|-ability|p2a: Suicune|Pressure|[silent]
+|turn|1
+|request|{"active":[{"moves":[{"move":"Calm Mind","id":"calmmind","pp":32,"maxpp":32,"target":"self","disabled":false},{"move":"Rest","id":"rest","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Suicune","details":"Suicune","condition":"362/362","active":true,"stats":{"atk":207,"def":287,"spa":237,"spd":287,"spe":227},"moves":["calmmind","rest"],"baseAbility":"pressure","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Clefable|Metronome|p1a: Clefable
+|move|p1a: Clefable|Air Cutter|p2a: Suicune|[from] move: Metronome
+|-damage|p2a: Suicune|334/362
+|
+|upkeep
+|turn|2
+|request|{"active":[{"moves":[{"move":"Calm Mind","id":"calmmind","pp":31,"maxpp":32,"target":"self","disabled":false},{"move":"Rest","id":"rest","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Suicune","details":"Suicune","condition":"334/362","active":true,"stats":{"atk":207,"def":287,"spa":237,"spd":287,"spe":227},"moves":["calmmind","rest"],"baseAbility":"pressure","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Clefable|Metronome|p1a: Clefable
+|move|p1a: Clefable|Bounce||[from] move: Metronome|[still]
+|-prepare|p1a: Clefable|Bounce
+|
+|upkeep
+|turn|3
+|request|{"active":[{"moves":[{"move":"Calm Mind","id":"calmmind","pp":30,"maxpp":32,"target":"self","disabled":false},{"move":"Rest","id":"rest","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Suicune","details":"Suicune","condition":"334/362","active":true,"stats":{"atk":207,"def":287,"spa":237,"spd":287,"spe":227},"moves":["calmmind","rest"],"baseAbility":"pressure","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Clefable|Bounce|p2a: Suicune|[from] lockedmove
+|-damage|p2a: Suicune|285/362
+|-status|p2a: Suicune|par
+|
+|upkeep
+|turn|4
+|request|{"active":[{"moves":[{"move":"Calm Mind","id":"calmmind","pp":29,"maxpp":32,"target":"self","disabled":false},{"move":"Rest","id":"rest","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Suicune","details":"Suicune","condition":"285/362 par","active":true,"stats":{"atk":207,"def":287,"spa":237,"spd":287,"spe":227},"moves":["calmmind","rest"],"baseAbility":"pressure","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Clefable|Metronome|p1a: Clefable
+|move|p1a: Clefable|Withdraw|p1a: Clefable|[from] move: Metronome
+|-boost|p1a: Clefable|def|1
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|
+|upkeep
+|turn|5
+|request|{"active":[{"moves":[{"move":"Calm Mind","id":"calmmind","pp":28,"maxpp":32,"target":"self","disabled":false},{"move":"Rest","id":"rest","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Suicune","details":"Suicune","condition":"285/362 par","active":true,"stats":{"atk":207,"def":287,"spa":237,"spd":287,"spe":227},"moves":["calmmind","rest"],"baseAbility":"pressure","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Clefable|Metronome|p1a: Clefable
+|move|p1a: Clefable|Aerial Ace|p2a: Suicune|[from] move: Metronome
+|-damage|p2a: Suicune|249/362 par
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|
+|upkeep
+|turn|6
+|request|{"active":[{"moves":[{"move":"Calm Mind","id":"calmmind","pp":27,"maxpp":32,"target":"self","disabled":false},{"move":"Rest","id":"rest","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Suicune","details":"Suicune","condition":"249/362 par","active":true,"stats":{"atk":207,"def":287,"spa":237,"spd":287,"spe":227},"moves":["calmmind","rest"],"baseAbility":"pressure","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Clefable|Metronome|p1a: Clefable
+|move|p1a: Clefable|Brick Break|p2a: Suicune|[from] move: Metronome
+|-damage|p2a: Suicune|210/362 par
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|
+|upkeep
+|turn|7
+|request|{"active":[{"moves":[{"move":"Calm Mind","id":"calmmind","pp":26,"maxpp":32,"target":"self","disabled":false},{"move":"Rest","id":"rest","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Suicune","details":"Suicune","condition":"210/362 par","active":true,"stats":{"atk":207,"def":287,"spa":237,"spd":287,"spe":227},"moves":["calmmind","rest"],"baseAbility":"pressure","item":"","pokeball":"pokeball"}]}}

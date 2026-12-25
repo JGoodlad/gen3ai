@@ -67,6 +67,74 @@ fn a_called_move_is_neither_revealed_nor_charged() {
     }
 }
 
+/// `gen3_called_move_tag_v2`: Showdown master names the caller in full (`[from] move: Metronome`);
+/// the reading is the bare form's — only the CALLER is revealed, charged one PP on its own line.
+/// The Metronome lines are public gen3ou replays' (2026-11 and 2026-12, the mons renamed to this
+/// fixture's); Mirror Move, Assist and Nature Power are master's own simulator's
+/// (`harness/probe_called_move_tags.js`). Mirror Move and Assist were REFUSED before the fix.
+#[test]
+fn a_full_name_caller_tag_reads_as_the_bare_one() {
+    let cases: &[(&str, &str, u32)] = &[
+        ("Metronome", "|move|p2a: Clefable|Frustration|p1a: Suicune|[from] move: Metronome", 16),
+        ("Metronome", "|move|p2a: Clefable|Hail|p2a: Clefable|[from] move: Metronome", 16),
+        ("Metronome", "|move|p2a: Clefable|Bounce||[from] move: Metronome|[still]", 16),
+        ("Metronome", "|move|p2a: Clefable|Superpower|p1a: Suicune|[from] move: Metronome|[miss]", 16),
+        ("Mirror Move", "|move|p2a: Clefable|Body Slam|p1a: Suicune|[from] move: Mirror Move", 32),
+        ("Mirror Move", "|move|p2a: Clefable|Surf|p1a: Suicune|[from]move: Mirror Move|[miss]", 32),
+        ("Assist", "|move|p2a: Clefable|Ice Beam|p1a: Suicune|[from] move: Assist", 32),
+        ("Assist", "|move|p2a: Clefable|Roar||[from] move: Assist|[still]", 32),
+        ("Nature Power", "|move|p2a: Clefable|Swift|p1a: Suicune|[from] move: Nature Power", 32),
+    ];
+    for (caller, called, max_pp) in cases {
+        let caller_line = format!("|move|p2a: Clefable|{caller}|p2a: Clefable");
+        let full = clefable(&[&caller_line, called]);
+        let id = caller.to_lowercase().replace(' ', "");
+        assert_eq!(moves(&full), vec![(id, max_pp - 1, *max_pp)], "{called}");
+        let bare = clefable(&[&caller_line, &called.replace("[from] move: ", "[from] ").replace("[from]move: ", "[from] ")]);
+        assert_eq!(full, bare, "{called}: the two forms are one reading");
+    }
+}
+
+/// Metronome -> Nature Power -> Swift in master's form: the called Nature Power is not in the
+/// moveset, and the move IT calls must not look it up there (a KeyError refusal before the fix).
+#[test]
+fn a_nested_full_name_call_reveals_only_the_outer_caller() {
+    let m = clefable(&[
+        "|move|p2a: Clefable|Metronome|p2a: Clefable",
+        "|move|p2a: Clefable|Nature Power|p2a: Clefable|[from] move: Metronome",
+        "|move|p2a: Clefable|Swift|p1a: Suicune|[from] move: Nature Power",
+    ]);
+    assert_eq!(moves(&m), vec![("metronome".to_string(), 15, 16)]);
+}
+
+/// Sleep Talk's called move IS the user's own: revealed in both forms, and charged nothing.
+#[test]
+fn sleep_talk_reveals_its_called_move_in_both_forms() {
+    let read = |tag: &str| {
+        let called = format!("|move|p2a: Clefable|Thunderbolt|p1a: Suicune|{tag}");
+        clefable(&["|move|p2a: Clefable|Sleep Talk|p2a: Clefable", &called])
+    };
+    let (full, bare) = (read("[from] move: Sleep Talk"), read("[from] Sleep Talk"));
+    assert_eq!(moves(&full), vec![("sleeptalk".to_string(), 15, 16), ("thunderbolt".to_string(), 24, 24)]);
+    assert_eq!(full, bare);
+}
+
+#[test]
+fn the_full_name_caller_predicate() {
+    for (tag, bare) in [
+        ("[from] move: Metronome", "[from] Metronome"),
+        ("[from]move: Assist", "[from] Assist"),
+        ("[from] move: Nature Power", "[from] Nature Power"),
+        ("[from] move: Mirror Move", "[from] Mirror Move"),
+    ] {
+        assert_eq!(board_reading::gen3_caller_bare_tag(tag).as_deref(), Some(bare), "{tag}");
+    }
+    for tag in ["[from] move: Sleep Talk", "[from] Metronome", "[from] move: Copycat", "[from] move: Thief",
+                "[from] ability: Trace", "[from] lockedmove", "[from] Pursuit", "move: Metronome"] {
+        assert_eq!(board_reading::gen3_caller_bare_tag(tag), None, "{tag}");
+    }
+}
+
 /// Metronome -> Nature Power -> Swift: only the outer caller is the actor's own move.
 #[test]
 fn a_nested_call_reveals_only_the_outer_caller() {

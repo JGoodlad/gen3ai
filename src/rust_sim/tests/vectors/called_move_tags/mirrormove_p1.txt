@@ -1,0 +1,46 @@
+|gametype|singles
+|player|p1|me||
+|player|p2|foe||
+|gen|3
+|tier|[Gen 3] Custom Game
+|rule|HP Percentage Mod: HP is shown in percentages
+|
+|teamsize|p1|1
+|teamsize|p2|1
+|start
+|switch|p1a: Pidgeot|Pidgeot, M|328/328
+|switch|p2a: Snorlax|Snorlax, M|482/482
+|turn|1
+|request|{"active":[{"moves":[{"move":"Mirror Move","id":"mirrormove","pp":32,"maxpp":32,"target":"self","disabled":false},{"move":"Return 102","id":"return","pp":32,"maxpp":32,"target":"normal","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Pidgeot","details":"Pidgeot, M","condition":"328/328","active":true,"stats":{"atk":217,"def":207,"spa":197,"spd":197,"spe":239},"moves":["mirrormove","return102"],"baseAbility":"keeneye","item":"","pokeball":"pokeball"}]}}
+>choice move 2
+|
+|move|p1a: Pidgeot|Return|p2a: Snorlax
+|-damage|p2a: Snorlax|335/482
+|move|p2a: Snorlax|Body Slam|p1a: Pidgeot
+|-damage|p1a: Pidgeot|205/328
+|
+|upkeep
+|turn|2
+|request|{"active":[{"moves":[{"move":"Mirror Move","id":"mirrormove","pp":32,"maxpp":32,"target":"self","disabled":false},{"move":"Return 102","id":"return","pp":31,"maxpp":32,"target":"normal","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Pidgeot","details":"Pidgeot, M","condition":"205/328","active":true,"stats":{"atk":217,"def":207,"spa":197,"spd":197,"spe":239},"moves":["mirrormove","return102"],"baseAbility":"keeneye","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Pidgeot|Mirror Move|p1a: Pidgeot
+|move|p1a: Pidgeot|Body Slam|p2a: Snorlax|[from] move: Mirror Move
+|-damage|p2a: Snorlax|213/482
+|-status|p2a: Snorlax|par
+|move|p2a: Snorlax|Body Slam|p1a: Pidgeot
+|-damage|p1a: Pidgeot|63/328
+|
+|upkeep
+|turn|3
+|request|{"active":[{"moves":[{"move":"Mirror Move","id":"mirrormove","pp":31,"maxpp":32,"target":"self","disabled":false},{"move":"Return 102","id":"return","pp":31,"maxpp":32,"target":"normal","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Pidgeot","details":"Pidgeot, M","condition":"63/328","active":true,"stats":{"atk":217,"def":207,"spa":197,"spd":197,"spe":239},"moves":["mirrormove","return102"],"baseAbility":"keeneye","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Pidgeot|Mirror Move|p1a: Pidgeot
+|move|p1a: Pidgeot|Body Slam|p2a: Snorlax|[from] move: Mirror Move
+|-damage|p2a: Snorlax|96/482 par
+|move|p2a: Snorlax|Body Slam|p1a: Pidgeot
+|-damage|p1a: Pidgeot|0 fnt
+|faint|p1a: Pidgeot
+|
+|win|foe

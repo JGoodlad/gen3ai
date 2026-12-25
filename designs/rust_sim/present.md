@@ -138,6 +138,21 @@ pins: `poke_env/battle/called_move_reading_test.py` (23 fail on upstream), `pres
 Not a training-input change: every line it changes used to raise (or, for the `[still]` shape, only
 Metronome / Assist / Nature Power reach it — none is on a pool team or engine-playable).
 
+**The full-name caller tag (`gen3_called_move_tag_v2`, not a training-input change).** Showdown master's
+gen3 names the caller in full, `[from] move: <Caller>` (upstream `202b6b385`, 2026-11-10; on the public
+server from 2026-11-13 by our banked replays), for Sleep Talk, Metronome, Nature Power, Mirror Move and
+Assist; the pin and our simulator write `[from] <Caller>`. `BoardReading::move_line` rewrites the full-name
+form of the four callers whose called move is not the user's own to the bare form
+(`gen3_caller_bare_tag`) before the generic `[from] move:` branch, which refused Mirror Move and Assist
+and looked the caller up in the moveset (a refusal when the caller was itself called: Metronome -> Nature
+Power -> Swift); Sleep Talk keeps its branch (bare is rewritten to full, as before). ONE reading for both
+forms: `tests/called_move_tag_forms_test.rs` reads master's own streams (`harness/probe_called_move_tags.js`,
+one battle per caller, both seats) in both forms and holds every decision's frame byte-equal;
+`present::called_move_tests` pins the moveset. **The reading keeps the PINNED Pressure rule** (a called
+move costs the caller no extra PP); master charges the caller for Pressure since upstream `9b5c760fc`
+(2026-10-01), so on a master stream an opponent's caller PP reads one too high per called move aimed at
+our Pressure mon. Our own PP is the request's and is right.
+
 **The live-reader reading fixes (`gen3_live_reader_reading_v1`, 2026-10-19, a TRAINING-INPUT
 change).** Five more places where the reading (poke-env's, mirrored) disagreed with a sim fact the
 stream establishes; each is fixed at its source and pinned on a REAL player stream of the pinned

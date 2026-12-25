@@ -1,0 +1,41 @@
+|gametype|singles
+|player|p1|me||
+|player|p2|foe||
+|gen|3
+|tier|[Gen 3] Custom Game
+|rule|HP Percentage Mod: HP is shown in percentages
+|
+|teamsize|p1|1
+|teamsize|p2|1
+|start
+|switch|p1a: Clefable|Clefable, F|352/352
+|switch|p2a: Suicune|Suicune|362/362
+|turn|1
+|request|{"active":[{"moves":[{"move":"Metronome","id":"metronome","pp":16,"maxpp":16,"target":"self","disabled":false},{"move":"Soft-Boiled","id":"softboiled","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Clefable","details":"Clefable, F","condition":"352/352","active":true,"stats":{"atk":197,"def":203,"spa":227,"spd":237,"spe":177},"moves":["metronome","softboiled"],"baseAbility":"cutecharm","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Clefable|Metronome|p1a: Clefable
+|move|p1a: Clefable|Nature Power|p1a: Clefable|[from] move: Metronome
+|move|p1a: Clefable|Swift|p2a: Suicune|[from] move: Nature Power
+|-damage|p2a: Suicune|314/362
+|
+|upkeep
+|turn|2
+|request|{"active":[{"moves":[{"move":"Metronome","id":"metronome","pp":15,"maxpp":16,"target":"self","disabled":false},{"move":"Soft-Boiled","id":"softboiled","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Clefable","details":"Clefable, F","condition":"352/352","active":true,"stats":{"atk":197,"def":203,"spa":227,"spd":237,"spe":177},"moves":["metronome","softboiled"],"baseAbility":"cutecharm","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Clefable|Metronome|p1a: Clefable
+|move|p1a: Clefable|Overheat|p2a: Suicune|[from] move: Metronome
+|-resisted|p2a: Suicune
+|-damage|p2a: Suicune|292/362
+|-unboost|p1a: Clefable|spa|2
+|
+|upkeep
+|turn|3
+|request|{"active":[{"moves":[{"move":"Metronome","id":"metronome","pp":13,"maxpp":16,"target":"self","disabled":false},{"move":"Soft-Boiled","id":"softboiled","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Clefable","details":"Clefable, F","condition":"352/352","active":true,"stats":{"atk":197,"def":203,"spa":227,"spd":237,"spe":177},"moves":["metronome","softboiled"],"baseAbility":"cutecharm","item":"","pokeball":"pokeball"}]}}

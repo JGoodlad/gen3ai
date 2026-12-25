@@ -1,0 +1,46 @@
+|gametype|singles
+|player|p1|me||
+|player|p2|foe||
+|gen|3
+|tier|[Gen 3] Custom Game
+|rule|HP Percentage Mod: HP is shown in percentages
+|
+|teamsize|p1|1
+|teamsize|p2|1
+|start
+|switch|p1a: Pidgeot|Pidgeot, M|328/328
+|switch|p2a: Snorlax|Snorlax, M|482/482
+|turn|1
+|request|{"active":[{"moves":[{"move":"Body Slam","id":"bodyslam","pp":24,"maxpp":24,"target":"normal","disabled":false},{"move":"Curse","id":"curse","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Snorlax","details":"Snorlax, M","condition":"482/482","active":true,"stats":{"atk":277,"def":187,"spa":187,"spd":277,"spe":96},"moves":["bodyslam","curse"],"baseAbility":"immunity","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Pidgeot|Return|p2a: Snorlax
+|-damage|p2a: Snorlax|335/482
+|move|p2a: Snorlax|Body Slam|p1a: Pidgeot
+|-damage|p1a: Pidgeot|205/328
+|
+|upkeep
+|turn|2
+|request|{"active":[{"moves":[{"move":"Body Slam","id":"bodyslam","pp":23,"maxpp":24,"target":"normal","disabled":false},{"move":"Curse","id":"curse","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Snorlax","details":"Snorlax, M","condition":"335/482","active":true,"stats":{"atk":277,"def":187,"spa":187,"spd":277,"spe":96},"moves":["bodyslam","curse"],"baseAbility":"immunity","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Pidgeot|Mirror Move|p1a: Pidgeot
+|move|p1a: Pidgeot|Body Slam|p2a: Snorlax|[from] move: Mirror Move
+|-damage|p2a: Snorlax|213/482
+|-status|p2a: Snorlax|par
+|move|p2a: Snorlax|Body Slam|p1a: Pidgeot
+|-damage|p1a: Pidgeot|63/328
+|
+|upkeep
+|turn|3
+|request|{"active":[{"moves":[{"move":"Body Slam","id":"bodyslam","pp":22,"maxpp":24,"target":"normal","disabled":false},{"move":"Curse","id":"curse","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Snorlax","details":"Snorlax, M","condition":"213/482 par","active":true,"stats":{"atk":277,"def":187,"spa":187,"spd":277,"spe":96},"moves":["bodyslam","curse"],"baseAbility":"immunity","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Pidgeot|Mirror Move|p1a: Pidgeot
+|move|p1a: Pidgeot|Body Slam|p2a: Snorlax|[from] move: Mirror Move
+|-damage|p2a: Snorlax|96/482 par
+|move|p2a: Snorlax|Body Slam|p1a: Pidgeot
+|-damage|p1a: Pidgeot|0 fnt
+|faint|p1a: Pidgeot
+|
+|win|foe

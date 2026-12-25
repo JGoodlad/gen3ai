@@ -1,0 +1,50 @@
+|gametype|singles
+|player|p1|me||
+|player|p2|foe||
+|gen|3
+|tier|[Gen 3] Custom Game
+|rule|HP Percentage Mod: HP is shown in percentages
+|
+|teamsize|p1|1
+|teamsize|p2|1
+|start
+|switch|p1a: Ludicolo|Ludicolo, M|322/322
+|switch|p2a: Suicune|Suicune|362/362
+|turn|1
+|request|{"active":[{"moves":[{"move":"Nature Power","id":"naturepower","pp":32,"maxpp":32,"target":"self","disabled":false},{"move":"Rain Dance","id":"raindance","pp":8,"maxpp":8,"target":"all","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Ludicolo","details":"Ludicolo, M","condition":"322/322","active":true,"stats":{"atk":197,"def":197,"spa":237,"spd":257,"spe":197},"moves":["naturepower","raindance"],"baseAbility":"swiftswim","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Ludicolo|Nature Power|p1a: Ludicolo
+|move|p1a: Ludicolo|Swift|p2a: Suicune|[from] move: Nature Power
+|-damage|p2a: Suicune|327/362
+|
+|upkeep
+|turn|2
+|request|{"active":[{"moves":[{"move":"Nature Power","id":"naturepower","pp":30,"maxpp":32,"target":"self","disabled":false},{"move":"Rain Dance","id":"raindance","pp":8,"maxpp":8,"target":"all","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Ludicolo","details":"Ludicolo, M","condition":"322/322","active":true,"stats":{"atk":197,"def":197,"spa":237,"spd":257,"spe":197},"moves":["naturepower","raindance"],"baseAbility":"swiftswim","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Ludicolo|Nature Power|p1a: Ludicolo
+|move|p1a: Ludicolo|Swift|p2a: Suicune|[from] move: Nature Power
+|-damage|p2a: Suicune|294/362
+|
+|upkeep
+|turn|3
+|request|{"active":[{"moves":[{"move":"Nature Power","id":"naturepower","pp":28,"maxpp":32,"target":"self","disabled":false},{"move":"Rain Dance","id":"raindance","pp":8,"maxpp":8,"target":"all","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Ludicolo","details":"Ludicolo, M","condition":"322/322","active":true,"stats":{"atk":197,"def":197,"spa":237,"spd":257,"spe":197},"moves":["naturepower","raindance"],"baseAbility":"swiftswim","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Ludicolo|Nature Power|p1a: Ludicolo
+|move|p1a: Ludicolo|Swift|p2a: Suicune|[from] move: Nature Power
+|-damage|p2a: Suicune|260/362
+|
+|upkeep
+|turn|4
+|request|{"active":[{"moves":[{"move":"Nature Power","id":"naturepower","pp":26,"maxpp":32,"target":"self","disabled":false},{"move":"Rain Dance","id":"raindance","pp":8,"maxpp":8,"target":"all","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Ludicolo","details":"Ludicolo, M","condition":"322/322","active":true,"stats":{"atk":197,"def":197,"spa":237,"spd":257,"spe":197},"moves":["naturepower","raindance"],"baseAbility":"swiftswim","item":"","pokeball":"pokeball"}]}}

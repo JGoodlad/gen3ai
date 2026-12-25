@@ -1,0 +1,52 @@
+|gametype|singles
+|player|p1|me||
+|player|p2|foe||
+|gen|3
+|tier|[Gen 3] Custom Game
+|rule|HP Percentage Mod: HP is shown in percentages
+|
+|teamsize|p1|2
+|teamsize|p2|1
+|start
+|switch|p1a: Skitty|Skitty, F|262/262
+|switch|p2a: Suicune|Suicune|362/362
+|turn|1
+|request|{"active":[{"moves":[{"move":"Assist","id":"assist","pp":32,"maxpp":32,"target":"self","disabled":false},{"move":"Double-Edge","id":"doubleedge","pp":24,"maxpp":24,"target":"normal","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Skitty","details":"Skitty, F","condition":"262/262","active":true,"stats":{"atk":147,"def":147,"spa":127,"spd":127,"spe":157},"moves":["assist","doubleedge"],"baseAbility":"cutecharm","item":"","pokeball":"pokeball"},{"ident":"p1: Snorlax","details":"Snorlax, M","condition":"482/482","active":false,"stats":{"atk":277,"def":187,"spa":187,"spd":277,"spe":117},"moves":["bodyslam","earthquake","surf","icebeam"],"baseAbility":"immunity","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Skitty|Assist|p1a: Skitty
+|move|p1a: Skitty|Ice Beam|p2a: Suicune|[from] move: Assist
+|-resisted|p2a: Suicune
+|-damage|p2a: Suicune|352/362
+|
+|upkeep
+|turn|2
+|request|{"active":[{"moves":[{"move":"Assist","id":"assist","pp":30,"maxpp":32,"target":"self","disabled":false},{"move":"Double-Edge","id":"doubleedge","pp":24,"maxpp":24,"target":"normal","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Skitty","details":"Skitty, F","condition":"262/262","active":true,"stats":{"atk":147,"def":147,"spa":127,"spd":127,"spe":157},"moves":["assist","doubleedge"],"baseAbility":"cutecharm","item":"","pokeball":"pokeball"},{"ident":"p1: Snorlax","details":"Snorlax, M","condition":"482/482","active":false,"stats":{"atk":277,"def":187,"spa":187,"spd":277,"spe":117},"moves":["bodyslam","earthquake","surf","icebeam"],"baseAbility":"immunity","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Skitty|Assist|p1a: Skitty
+|move|p1a: Skitty|Earthquake|p2a: Suicune|[from] move: Assist
+|-damage|p2a: Suicune|308/362
+|
+|upkeep
+|turn|3
+|request|{"active":[{"moves":[{"move":"Assist","id":"assist","pp":28,"maxpp":32,"target":"self","disabled":false},{"move":"Double-Edge","id":"doubleedge","pp":24,"maxpp":24,"target":"normal","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Skitty","details":"Skitty, F","condition":"262/262","active":true,"stats":{"atk":147,"def":147,"spa":127,"spd":127,"spe":157},"moves":["assist","doubleedge"],"baseAbility":"cutecharm","item":"","pokeball":"pokeball"},{"ident":"p1: Snorlax","details":"Snorlax, M","condition":"482/482","active":false,"stats":{"atk":277,"def":187,"spa":187,"spd":277,"spe":117},"moves":["bodyslam","earthquake","surf","icebeam"],"baseAbility":"immunity","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p2a: Suicune|Calm Mind|p2a: Suicune
+|-boost|p2a: Suicune|spa|1
+|-boost|p2a: Suicune|spd|1
+|move|p1a: Skitty|Assist|p1a: Skitty
+|move|p1a: Skitty|Body Slam|p2a: Suicune|[from] move: Assist
+|-damage|p2a: Suicune|259/362
+|-status|p2a: Suicune|par
+|
+|upkeep
+|turn|4
+|request|{"active":[{"moves":[{"move":"Assist","id":"assist","pp":26,"maxpp":32,"target":"self","disabled":false},{"move":"Double-Edge","id":"doubleedge","pp":24,"maxpp":24,"target":"normal","disabled":false}]}],"side":{"name":"me","id":"p1","pokemon":[{"ident":"p1: Skitty","details":"Skitty, F","condition":"262/262","active":true,"stats":{"atk":147,"def":147,"spa":127,"spd":127,"spe":157},"moves":["assist","doubleedge"],"baseAbility":"cutecharm","item":"","pokeball":"pokeball"},{"ident":"p1: Snorlax","details":"Snorlax, M","condition":"482/482","active":false,"stats":{"atk":277,"def":187,"spa":187,"spd":277,"spe":117},"moves":["bodyslam","earthquake","surf","icebeam"],"baseAbility":"immunity","item":"","pokeball":"pokeball"}]}}

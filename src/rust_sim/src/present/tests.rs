@@ -278,5 +278,6 @@ fn v13_legality_comes_from_the_request() {
 fn a_line_poke_env_would_raise_on_is_refused() {
     let mut t = run(&base());
     assert!(t.feed(&Line::parse("|-boost|p2a: Zapdos|nonsense|1").unwrap()).is_err());
-    assert!(t.feed(&Line::parse("|move|p2a: Zapdos|Thunderbolt|p1a: Metagross|[from] move: Assist").unwrap()).is_err());
+    // a caller gen 3 does not have stays refused (Assist's full-name form is read: `gen3_called_move_tag_v2`)
+    assert!(t.feed(&Line::parse("|move|p2a: Zapdos|Thunderbolt|p1a: Metagross|[from] move: Me First").unwrap()).is_err());
 }

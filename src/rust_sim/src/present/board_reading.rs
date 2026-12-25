@@ -1124,6 +1124,14 @@ impl BoardReading {
         if last(&ev) == "[from] Sleep Talk" {
             *ev.last_mut().expect("nonempty") = "[from] move: Sleep Talk".into();
         }
+        // `gen3_called_move_tag_v2`: Showdown master's gen3 `useMoveInner` names the caller by its
+        // FULL name (`[from] move: Metronome`, 2026-11) where the pinned engine and our simulator
+        // write it bare (`[from] Metronome`). ONE reading for both: the full-name form of a gen3
+        // caller is rewritten to the bare form training reads, before the generic `[from] move:`
+        // branch below (which refused Mirror Move and Assist, and needed the caller in the moveset).
+        if let Some(bare) = gen3_caller_bare_tag(&last(&ev)) {
+            *ev.last_mut().expect("nonempty") = bare;
+        }
         if last(&ev).starts_with("[anim]") {
             ev.pop();
         }
@@ -1527,6 +1535,18 @@ pub fn is_gen3_bare_move_caller(tag: &str) -> bool {
     let Some(rest) = tag.strip_prefix("[from]") else { return false };
     let name = rest.strip_prefix(' ').unwrap_or(rest);
     matches!(name, "Metronome" | "Assist" | "Nature Power")
+}
+
+/// `gen3_called_move_tag_v2`: the BARE form of a gen3 move-caller's FULL-NAME tag — `[from] move:
+/// Metronome` / `Assist` / `Nature Power` / `Mirror Move` (with or without the space after
+/// `[from]`) becomes `[from] <Caller>`, the form the pinned engine writes and the rest of the
+/// `|move|` reading classifies. `None` for every other tag: Sleep Talk keeps its own branch (its
+/// called move IS the user's own, so it is revealed), and a caller gen3 does not have (Copycat,
+/// Round, the Pledges) is left to the generic branch.
+pub fn gen3_caller_bare_tag(tag: &str) -> Option<String> {
+    let rest = tag.strip_prefix("[from]")?;
+    let name = rest.strip_prefix(' ').unwrap_or(rest).strip_prefix("move: ")?;
+    matches!(name, "Metronome" | "Assist" | "Nature Power" | "Mirror Move").then(|| format!("[from] {name}"))
 }
 
 /// `_canonical_from_tail` (`gen3_called_move_reading_v1`): a multi-flag tail after the `[from]`
