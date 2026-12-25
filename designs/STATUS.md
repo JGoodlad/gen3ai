@@ -386,6 +386,13 @@ level with it (an interval that spans 0.50) and the nominated finals, not adopte
 ([`research_state/literature/sota_survey_2026-10-26.md`](research_state/literature/sota_survey_2026-10-26.md),
 `fd3a99b65`); its standing on unfamiliar teams is P\*'s, read before Z1.
 
+**The outside view moved on 2026-12-24**
+([`research_state/reviews/sota_review_2026-12-24.md`](research_state/reviews/sota_review_2026-12-24.md)): a bots-only
+Gen 3 OU ladder (the pkmn.ai Arena, since 2026-11-28) rates four agents well above Foul Play on human teams its
+organisers assign; none is Metamon and none has played us. Read "the state of the art" above as "ahead of Metamon":
+whether those four are ahead of us is UNMEASURED (the review's R1 to R3 are the reads that would say), and no number
+on this page moves.
+
 ## 6. Decisions waiting on the owner
 
 **Three items are open: item 10 (it blocks the card), then items 3 and 9.** Items keep their numbers so that other docs' citations (§6.2, §6.4, §6.5)
