@@ -38,7 +38,7 @@ teams. *Kakuna*: Metamon's strongest public model, the goal meter's opponent. *p
   15M. So "behind at 100M" is the expected result and **is not by itself evidence that there is no ceiling**: that is why the
   TREND carries a class of its own, and why `BEHIND` alone names nothing.
 - **It is a bundle.** The arm differs from C in physics, priors, seats, auxiliary losses, some information (§3.2) and width.
-  No outcome says which part mattered. The REPORTED cross against W (§5.3) removes width from that list.
+  No outcome says which part mattered (a `BEHIND` is attributed as Amendment 0 item 2 says). The REPORTED cross against W (§5.3) removes width from that list.
 - **A null (`NOT-SEPARATED`) cannot say** that the two networks are equal; that specialisation is worthless; that the
   simpler network may replace ours (nothing here can adopt it: "no worse by 2 pp" needs about ten runs a side, FRAME §8);
   anything about a larger plain network; anything past 100M steps; anything about Kakuna. More steps would not sharpen
@@ -245,7 +245,8 @@ holds no strength, so choosing a size from it is blind.
 
 ## 8. Outcomes: the exact words, and what each does
 
-**x**, **[a, b]** stand for the numbers on U; "level" is quoted at equal steps and at equal GPU time.
+**x**, **[a, b]** stand for the numbers on U; "level" is quoted at equal steps and at equal GPU time. **Each `BEHIND`
+sentence ends with Amendment 0 item 2's attribution.**
 
 | outcome | the sentence, and nothing stronger | what follows |
 |---|---|---|
@@ -301,7 +302,7 @@ closes by 4 pp a doubling reads `BEHIND-CLOSING` nine times in ten.
 At rho 1.25 the total is ≈ 77. Calendar: about three days of the card. Disk: the first launch asks 39 GiB (146 free today); the
 three runs write about 40 GB in all.
 
-## 11. Choices that change the question: the orchestrator's, before the GO
+## 11. Choices that change the question: the orchestrator's, before the GO (RULED 2026-12-24, Amendment 0: all as registered)
 
 - **C1. Should the plain arm keep `h` and `r`** (`--edge-bias-families h,r`: the pair tallies and the event pointers)? It builds at the pin
   (3,870,644 parameters). It would close the information gap of §3.2 (b) and (c), at the price of two hand-built relations no
@@ -341,4 +342,21 @@ three runs write about 40 GB in all.
 
 ## 14. Amendments
 
-None.
+### Amendment 0 (2026-12-24): the orchestrator's rulings on §11, and what a `BEHIND` is attributed to
+
+Before any training step, any game and the GPU profile. It changes words, not the arm, the rule, a bar, a look or a cost.
+
+1. **C1: families `h` and `r` stay OFF, as registered.** The question acted on is whether a plain network of the kind others
+   scale can beat ours at equal cost, and none of theirs has them.
+2. **The attribution, binding on every `BEHIND` outcome (added to §1's list and to all three `BEHIND` sentences of §8, word for
+   word):** "The deficit belongs to **the specialised bundle, including the information in `h` and `r`**; never to the physics or to
+   the priors alone." If a `BEHIND` leaves the information question worth asking, a plain arm that keeps `h` and `r` is a later,
+   separate arm under its own registration.
+3. **C2: unfamiliar teams (U) decide.** Accepted as registered.
+4. **C3: a null keeps our design for GROW-1.** Accepted as registered.
+5. **Accepted as registered:** no 200M leg on a null; on `BEHIND-CLOSING` the experiment stops and the next leg is the
+   orchestrator's decision.
+6. **No GO is given here.** The order on the card: COOL and its gate; the profile of §4, beside the throughput agent's cells;
+   then PLAIN-1, if the profile licenses it.
+7. **An operator's fact §6.1 left out:** a GPU lease expires after 12 hours unless it is taken with `--max-hours`. This experiment
+   needs about 70 (cap 80), so its lease is taken with `--max-hours 96`.
