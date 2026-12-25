@@ -534,9 +534,10 @@ def _r1_advantages(model: Any, b: R1Batch) -> torch.Tensor:
     run (X14 `--overlap-collect`; its static turns R1's normalisation off) — the same rows normalised the way
     ``train()`` hands them over at w = 1 (`overlap.decoupled_advantages`), so every gate judges R1 on the inputs a
     production update gives it (`gen3_overlap_norm_then_weight_v1`)."""
+    from agents.training.instrumented_ppo.adv_filter import gate_advantages
     from agents.training.rust_rollout.overlap import decoupled, decoupled_advantages
-    if not decoupled(model):
-        return b.advantages
+    if not decoupled(model):       # the batch's own, or a FILTERED run's (gen3_adv_filter_v1): normalised, as train() hands them
+        return gate_advantages(model, b.advantages)
     return decoupled_advantages(b.advantages, torch.ones_like(b.advantages), bool(model.normalize_advantage))
 
 

@@ -14,6 +14,7 @@ from typing import Any, NamedTuple
 
 from agents.model.critic_mode import is_winprob
 from agents.training.fork_arm import PG_MASK_KEY as FORK_PG_MASK_KEY
+import agents.training.instrumented_ppo.adv_filter as _adv_filter   # the MODULE path, never the hub
 from agents.training.grad_balance import shared_trunk_parameters
 from agents.training.instrumented_ppo.diagnostics_cadence import DiagnosticsPlan, mark_ran, plan_for
 from agents.training.instrumented_ppo.noise_scale_terms import (
@@ -134,6 +135,13 @@ class TrainSetup:
             return
         judge_snapshot(self, ov)
         proximal_transform(self)
+
+    def _adv_filter_prepare(self) -> None:
+        # +ADVANTAGE FILTER (`--adv-filter-fraction`, gen3_adv_filter_v1; `adv_filter.py`): a no-op at 1.0. Below
+        # 1.0, every update: rank the rollout's rows by |normalised advantage| and tell the buffer to serve the top
+        # fraction only. After K9(b), the label alignment and the overlap rewrite (each reads or refuses the whole
+        # buffer) and before any optimizer step; no buffer array is written.
+        _adv_filter.prepare(self)
 
     def _resolve_fold_flags(self) -> FoldFlags:
         """WHICH terms are live this call. Pure resolution."""
@@ -257,7 +265,11 @@ class TrainSetup:
             discrete=isinstance(self.action_space, spaces.Discrete),
             # X14 (gen3_overlap_norm_then_weight_v1): a DECOUPLED update normalises each micro-batch's RAW
             # advantage BEFORE weighting it (`_micro_advantages`), so R1's own normalisation is off there.
-            normalize_advantage=bool(self.normalize_advantage) and not _overlap_decoupled(self),
+            # The advantage filter (gen3_adv_filter_v1) hands R1 the advantage already normalised over the WHOLE
+            # rollout (`_micro_advantages`): normalising again inside a micro-batch of kept rows would divide by
+            # their spread, so R1's own normalisation is off there too.
+            normalize_advantage=(bool(self.normalize_advantage) and not _overlap_decoupled(self)
+                                 and not _adv_filter.on(self)),
             clip_range=clip_range, clip_range_vf=clip_vf, value_mode=value_mode,
             critic_winprob=bool(f.critic_winprob),
             vf_coef=float(self.vf_coef), ent_coef=float(self.ent_coef),
@@ -280,7 +292,16 @@ class TrainSetup:
     def _micro_advantages(self, rollout_data: Any) -> Any:
         """The advantage R1 receives for one micro-batch: the buffer's, untouched (a serial update — the SAME
         tensor), or under X14's decoupled PPO the raw advantage normalised FIRST and weighted by the rows'
-        truncated importance weights AFTER (`overlap.decoupled_advantages`; `gen3_overlap_norm_then_weight_v1`)."""
+        truncated importance weights AFTER (`overlap.decoupled_advantages`; `gen3_overlap_norm_then_weight_v1`),
+        or under the advantage filter the raw advantage normalised at the whole rollout's statistics."""
+        if _adv_filter.on(self):
+            # gen3_adv_filter_v1: the kept rows' raw advantage at the ROLLOUT's mean and std (`adv_filter.normalised`)
+            sel = getattr(self, "_adv_filter_selection", None)
+            if sel is None:
+                raise _adv_filter.AdvFilterError("a filtered micro-batch has no selection (`_adv_filter_prepare` "
+                                                 "makes it before the epoch loop)")
+            return (_adv_filter.normalised(rollout_data.advantages, sel) if bool(self.normalize_advantage)
+                    else rollout_data.advantages)
         if not _overlap_decoupled(self):
             return rollout_data.advantages
         from agents.training.rust_rollout.overlap import OverlapError, decoupled_advantages
