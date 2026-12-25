@@ -104,3 +104,19 @@ about other budgets, humans or the ladder. Teams, pairing, hardware and the othe
 
 One ledger entry (`READ`), a Result section here, STATUS and the anchors SOP's Foul Play table. If `BELOW-THE-BAND`, the
 review's R2 and its five untried training choices are the standing follow-ups; nothing is launched by this file.
+
+## Amendment 1 (2026-12-25, before the look; no outcome read): the stop moves to 2027-01-06 18:00 PST
+
+**What changes.** §5's stop, 2026-12-31 18:00 PST, becomes **2027-01-06 18:00 PST**. All 360 games stay, P\*'s included.
+
+**Why.** The first units average 84 decisions against the rehearsal's 69; the box is shared, so a unit takes about an hour, not
+24 minutes; and the read yields to other work by the orchestrator's ruling of 2026-12-24. At that pace one lane needs
+about 170 hours and the old stop left 160, less the pauses.
+
+**What was known.** Counts, visits and pace, from `r1.py status` and its event log: 6 of 180 units counted, none refused.
+Every console, summary and game row is unopened, so no outcome bears on the new date.
+
+**What does not change.** One look, at the end, on every counted unit; the counting rule, the floor, the statistic, the labels
+and their wording; the order of play. The orchestrator's option to drop P\*'s cells before the look stays, for the new stop.
+No tool holds the date (`decide --at-stop` is given by hand), so `r1.py` is unchanged and the playing checkout stays at
+`31ef3d6f9`; the units already counted stand.

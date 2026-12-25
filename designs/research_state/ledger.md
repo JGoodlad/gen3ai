@@ -37265,3 +37265,13 @@ edges. (ii) Production without its history tokens does not build unless edge fam
 three, ±2 mostly not. About 68 GPU-h to 100M, 34 if it stops at 50M, hard cap 80.
 
 Tag: **PLAIN-1 · REGISTRATION · full tier, blind · three fresh plain runs at `15136b61` against BOUNDARY-1's C · looks 50M and 100M on U, equal steps and equal GPU time · cap 80 GPU-h · not launched**
+
+### 2026-12-25 · AMENDMENT · **R1 FOUL PLAY PREREG Amendment 1 (before the look; no outcome read): the hard stop moves from 2026-12-31 18:00 to 2027-01-06 18:00 PST, all 360 games kept**
+
+[`measurements/foulplay_r1_2026-12-24/PREREG.md`](measurements/foulplay_r1_2026-12-24/PREREG.md), Amendment 1, on the
+orchestrator's ruling. The first units average 84 decisions against 69 in the rehearsal, the box is shared, and the read
+yields to other work, so one lane needs about 170 hours where 160 were left. 6 of 180 units had counted; only counts, visits
+and pace had been read. One look at the end on every counted unit, the floor, the statistic, the labels and P\*'s cells are
+unchanged; the option to drop P\* before the look stays, for the new stop.
+
+Tag: **R1 FOUL PLAY · AMENDMENT 1 · stop 2027-01-06 18:00 PST · before the look, blind · nothing else changes**
