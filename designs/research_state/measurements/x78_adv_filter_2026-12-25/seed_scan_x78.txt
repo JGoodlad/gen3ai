@@ -1,0 +1,2 @@
+seeds (5401, 5402, 5403, 5409) names ('rb_x78_s5401', 'rb_x78_s5402', 'rb_x78_s5403', 'rb_x78_s5409')
+{'roots': ['/home/goodlad/dev/gen3ai/models', '/home/goodlad/gen3ai_archive'], 'sidecars': 866, 'dirs': 4687, 'hits': [], 'own': []}

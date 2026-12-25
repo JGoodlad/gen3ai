@@ -1,0 +1,13 @@
+interval == main.b1.cross.simple_effect on 500 random 3 x 3 arrays
+D_gpu +8.000, D_steps +0.000, critic fails 0 -> FASTER, PER-GAME-NOT-SEPARATED
+D_gpu +8.000, D_steps -1.500, critic fails 0 -> FASTER, PER-GAME-NOT-SEPARATED
+D_gpu +8.000, D_steps -4.000, critic fails 0 -> FASTER-AT-THIS-LENGTH, LEARNS-LESS-PER-GAME
+D_gpu +1.000, D_steps -4.000, critic fails 0 -> NOT-SEPARATED, LEARNS-LESS-PER-GAME
+D_gpu -6.000, D_steps -10.000, critic fails 0 -> SLOWER, LEARNS-LESS-PER-GAME
+D_gpu +12.000, D_steps +3.000, critic fails 2 -> CRITIC-FAILED, PER-GAME-NOT-SEPARATED
+D_gpu +12.000, D_steps +3.000, critic fails 1 -> FASTER, PER-GAME-NOT-SEPARATED
+D_gpu +3.068, D_steps +0.000, critic fails 0 -> NOT-SEPARATED, PER-GAME-NOT-SEPARATED  (AT-BOUNDARY ['D_gpu lower: 0.003999999999998227 within 0.005 pp of 0.0'])
+D_gpu +3.070, D_steps +0.000, critic fails 0 -> FASTER, PER-GAME-NOT-SEPARATED
+D_gpu +8.000, D_steps -1.932, critic fails 0 -> FASTER-AT-THIS-LENGTH, PER-GAME-NOT-SEPARATED  (AT-BOUNDARY ['D_steps lower: -4.996000000000002 within 0.005 pp of -5.0'])
+a missing point is refused: gpu: exactly the points (30, 40, 50), got [30, 40]
+SELFCHECK OK

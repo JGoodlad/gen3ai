@@ -114,7 +114,7 @@
 | `--adaptive-batch-every` | 4 | 0 / 0 | a knob of the `--adaptive-batch` controller (X7) | **KEEP** |
 | `--checkpoint-every-steps` | — | 121 / 24 | the checkpoint cadence, an operator knob (`training_runbook.md`; typed by 121 recorded runs) | **KEEP** |
 | `--n-epochs` | 5 | 265 / 35 | `--arch production`: `recipe.fresh,recipe.fork.n_epochs` = `10` | **KEEP** |
-| `--adv-filter-fraction` | 1.0 | 0 / 0 | `--arch production`: `recipe.fresh.adv_filter_fraction` = `1.0` (OFF); a proposed experiment, **X78** (`EXPERIMENT_BACKLOG.md` TP-4; `gen3_adv_filter_v1`, `designs/training/ppo_step.md` "The advantage filter"): train each update on the top fraction of rows by absolute advantage; adopted or deleted on its learning read | **KEEP** |
+| `--adv-filter-fraction` | 1.0 | 0 / 0 | `--arch production`: `recipe.fresh.adv_filter_fraction` = `1.0` (OFF); a registered experiment, **X78** (2026-12-25, not launched; `EXPERIMENT_BACKLOG.md` §1; `gen3_adv_filter_v1`, `designs/training/ppo_step.md` "The advantage filter"): train each update on the top fraction of rows by absolute advantage; adopted or deleted on its learning read | **KEEP** |
 | `--lr` | 0.0003 | 264 / 34 | `--arch production`: `recipe.fresh.lr` = `0.0003` | **KEEP** |
 | `--fork-lr` | — | 46 / 30 | `--arch production`: `recipe.fork.fork_lr` = `5.6e-05` | **KEEP** |
 | `--grow` | — | 0 / 0 | B-GROW (`main.train.grow_fork`, `agents.model.growth`; `designs/model/versioning.md` "Declared growth at a fork"): a FORK's declared, function-preserving growth (`--grow trunk_layers=4`, `--grow trunk_ffn_by_kind=on`, `--grow trunk_ffn_dim=1024`) — X47 / X47b / X48 in `design_bot_ideas_screen.md`, N4 in `design_n4_capacity_screen.md` | **KEEP** |

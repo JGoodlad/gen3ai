@@ -1,0 +1,15 @@
+ok      the filtered run reached step 16,399 over a kill and a restart
+ok      its lineage is still FRESH
+ok      one pin entry, the arm's pin
+/home/goodlad/.cache/gen3ai/x78_smoke/models/rb_x78smoke: 3 filtered updates of 3; optimizer steps a pass 1
+ok      the lever guard over the kill and the restart (8 of 32 micro-batches of 128): every update filtered
+ok      main's launcher code hands the restart both of the lever's flags
+ok      the two unfiltered runs trained at two commits
+ok      the arm's pin recorded the filter OFF (1.0); BOUNDARY-1's pin has no such flag
+ok      with the filter OFF the two commits train the same network: 1649 weight and optimizer tensors after 8,205 steps, 0 differ, bit for bit
+ok      (and the comparison can fail: the filtered run's tensors differ)
+/home/goodlad/.cache/gen3ai/x78_smoke/models/rb_x78off_arm: 0 filtered updates of 1; optimizer steps a pass 1
+ok      the lever guard REFUSES an unfiltered run
+ok      one engine at BOUNDARY-1's pin plays the filtered final against a banked 50M control file
+ok      the value sidecar the critic guard reads is written by a filtered run (258 lines)
+SMOKE-CHECK: OK

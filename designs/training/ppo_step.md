@@ -147,7 +147,7 @@ it trained every row and logged a filter until this refusal existed). Also refus
 
 **Evidence.** `instrumented_ppo_adv_filter_test.py` (the selection; the buffer in every device-batch mode; a real
 filtered update on the golden rows: R1's inputs, the logged KL and clip fraction, the step count, the untouched
-buffer; OFF is the golden's bytes; the gate's inputs). CPU only: the GPU cell and the learning read (X78) have not run.
+buffer; OFF is the golden's bytes; the gate's inputs). CPU only: the learning read (X78, registered 2026-12-25) has not run.
 
 ## The optional-telemetry cadence (`--diagnostics-every N`, `gen3_diagnostics_cadence_v1`, config v124)
 

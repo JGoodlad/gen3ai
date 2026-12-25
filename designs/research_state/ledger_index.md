@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,278-line file. **The ledger itself is append-only and is never edited by this**;
+37,305-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1101 headings · 1046 dated · 2026-08-01 → 2026-12-25 · ledger 37,278 lines.**
+**1102 headings · 1047 dated · 2026-08-01 → 2026-12-25 · ledger 37,305 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1121,3 +1121,4 @@ rename.
   - `L37181` · `2026-12-24` · VERDICT · **H1 OPP-T ENDS: the gate reads `NOT-SEPARATED`, no lead or cost detected. On G1's fixed-reference cross on unfamiliar teams, the three forks of the nominated finals trained +20M against self-play pool opponents sampling at temperature 0.5 differ from X76's round-1 control (opponents at 1.0) by D = +0.01 pp [−0.78, +0.80] (90 %), pairs −0.16 / +0.72 / −0.52; no Kakuna game is played; label `NOT-AHEAD`: policy sharpness closes in fork form on the swap line from the data side too**
   - `L37235` · `2026-12-24` · REGISTRATION · **PLAIN-1, a plain entity transformer with our 32 history tokens (256 wide × 3 rounds, 3,870,564 parameters: no damage operator, no edges, no beliefs, no usage priors, no threat seats) from scratch, three seeds, against BOUNDARY-1's three banked production runs, at equal GPU hours and equal games (full tier; blind: before any training step, any game and its GPU profile)**
   - `L37269` · `2026-12-25` · AMENDMENT · **R1 FOUL PLAY PREREG Amendment 1 (before the look; no outcome read): the hard stop moves from 2026-12-31 18:00 to 2027-01-06 18:00 PST, all 360 games kept**
+  - `L37279` · `2026-12-25` · REGISTRATION · **X78, the advantage filter (`--adv-filter-fraction 0.25`: each update trains on the quarter of its rows with the largest absolute advantage) from scratch, three seeds to 50M steps, against BOUNDARY-1's three banked production runs, at equal GPU time and at equal steps, with a guard on the critic (full tier; blind: before any training step and any game)**

@@ -37275,3 +37275,30 @@ and pace had been read. One look at the end on every counted unit, the floor, th
 unchanged; the option to drop P\* before the look stays, for the new stop.
 
 Tag: **R1 FOUL PLAY · AMENDMENT 1 · stop 2027-01-06 18:00 PST · before the look, blind · nothing else changes**
+
+### 2026-12-25 · REGISTRATION · **X78, the advantage filter (`--adv-filter-fraction 0.25`: each update trains on the quarter of its rows with the largest absolute advantage) from scratch, three seeds to 50M steps, against BOUNDARY-1's three banked production runs, at equal GPU time and at equal steps, with a guard on the critic (full tier; blind: before any training step and any game)**
+
+**The registration** ([`measurements/x78_adv_filter_2026-12-25/PREREG.md`](measurements/x78_adv_filter_2026-12-25/PREREG.md); proposed by
+[`reviews/sota_review_2026-12-24.md`](reviews/sota_review_2026-12-24.md) §6.3 rank 1; written by agent `x78` on the orchestrator's
+dispatch). Nothing was trained but a CPU smoke in a scratch directory. No launch without the orchestrator's GO.
+
+**The form.** Fresh runs, not forks of the nominated finals: a +20M round there was worth +0.7 to +1.5 pp in-house, so a plateau
+cannot tell a learner that uses its games from one that wastes them. From scratch, a 1.85 times longer run was worth about 11 pp to C at
+every length to 300M (C's own banked ladders). The arm is C's command plus the filter and accumulation 8: every optimizer step C takes, on a
+quarter of its rows.
+
+**The control is banked, at a side pin.** The filter is not at C's pin, so the arm trains at `57f25b6f` (tag `x78-pin-57f25b6f`), C's pin
+plus that one commit. With the filter off the two commits train the same network bit for bit (1,649 tensors after 8,205 steps through the
+real trainer, CPU). The fresh-cell frame's §7 would have the arm buy its own control (+28.6 GPU-h): the departure is put to the orchestrator.
+
+**The rule.** The level against C at equal GPU time decides (the arm at 30, 40, 50M, C at about 0.54 of that); at equal steps a loss
+of 5 pp or more must be ruled out for `FASTER`. Half-width 3.1 pp. `FASTER`, `FASTER-AT-THIS-LENGTH`, `NOT-SEPARATED`, `SLOWER`, `CRITIC-FAILED`.
+
+**Found while preparing it: the filter must bend the critic.** It trains on the game's outcome and sees a position only when the outcome
+surprised it. On C's own games a value table trained that way settles 6.7 points from the truth on average (C's critic: 1.9), squeezed
+toward 0.5, with the order kept. So the guard, on held-out rows of the value sidecar, fails what two numbers cannot repair (error after the
+repair, or a tenth of the critic's skill gone) and a raw error of 10 points; from 5 points up a recalibration is owed.
+
+**Cost.** About 17.5 GPU-h, hard cap 22. Proposed on the card before PLAIN-1.
+
+Tag: **X78 · REGISTRATION · full tier, blind · three filtered fresh runs at `57f25b6f` against BOUNDARY-1's C · one look at 50M on U, equal GPU time decides, equal steps bounds · critic guard · cap 22 GPU-h · not launched**

@@ -1,0 +1,6 @@
+2026-12-25 06:17:10 X78W: REHEARSAL: main.launcher --restart-interval-hours 6 --pin-commit 57f25b6fcc9cd223d7a6a6d8051a3128039f5626 --arch production --ent-coef 0.0125 --behaviour-check warn --adv-filter-fraction 0.25 --grad-accum-steps 8 --checkpoint-every-steps 12288 --steps 16384 --seed 5401 --device cpu --debug --rollout-target-samples 4096 --batch-size 128 --n-epochs 2 --log-level periodic --run-name rb_x78_s5401
+2026-12-25 06:17:16 X78W: START-CHECK s5401: child 1524663 is a sound start
+2026-12-25 06:34:09 X78W: first_save_s5401: lever OK, counts: 1 start(s), 0 controller line(s) in the child log (REPORTED: the KL controller is live)
+2026-12-25 06:39:55 X78W: launcher exit 0, recorded step 16397, stopped by a guard: no
+2026-12-25 06:39:55 X78W: end_s5401: lever OK, counts: 1 start(s), 0 controller line(s) in the child log (REPORTED: the KL controller is live)
+2026-12-25 06:39:55 X78W: DRIVER-REHEARSAL OK

@@ -1,0 +1,52 @@
+== whole: exit 0
+X78W: ARMED: pin 57f25b6f, trainer cores 0, lease owner own, seeds 5401 5402 5403, 0 s already spent
+X78W: END s5401 (1): launcher exit 0 after 19000 s (all launches 19000 s); recorded step 50000040
+X78W: GUARDS s5401: faked; CRITIC OK: raw ECE 0.0200, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: END s5402 (1): launcher exit 0 after 19000 s (all launches 38000 s); recorded step 50000040
+X78W: GUARDS s5402: faked; CRITIC OK: raw ECE 0.0200, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: END s5403 (1): launcher exit 0 after 19000 s (all launches 57000 s); recorded step 50000040
+X78W: GUARDS s5403: faked; CRITIC OK: raw ECE 0.0200, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: LOOK: FASTER
+X78W: X78 COMPLETE: FASTER, 57000 s of launcher wall
+-- the same command again
+X78W: ARMED: pin 57f25b6f, trainer cores 0, lease owner own, seeds 5401 5402 5403, 57000 s already spent
+X78W: SKIP s5401: its final is at step 50000040
+X78W: SKIP s5402: its final is at step 50000040
+X78W: SKIP s5403: its final is at step 50000040
+X78W: X78 COMPLETE: FASTER, 57000 s of launcher wall
+== one_critic_fail: exit 0
+X78W: ARMED: pin 57f25b6f, trainer cores 0, lease owner own, seeds 5401 5402 5403, 0 s already spent
+X78W: END s5401 (1): launcher exit 0 after 19000 s (all launches 19000 s); recorded step 50000040
+X78W: GUARDS s5401: faked; CRITIC FAIL: raw ECE 0.1200, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: END s5402 (1): launcher exit 0 after 19000 s (all launches 38000 s); recorded step 50000040
+X78W: GUARDS s5402: faked; CRITIC OK: raw ECE 0.0300, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: END s5403 (1): launcher exit 0 after 19000 s (all launches 57000 s); recorded step 50000040
+X78W: GUARDS s5403: faked; CRITIC OK: raw ECE 0.0300, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: LOOK: NOT-SEPARATED
+X78W: X78 COMPLETE: NOT-SEPARATED, 57000 s of launcher wall
+== two_critic_fails: exit 0
+X78W: ARMED: pin 57f25b6f, trainer cores 0, lease owner own, seeds 5401 5402 5403, 0 s already spent
+X78W: END s5401 (1): launcher exit 0 after 19000 s (all launches 19000 s); recorded step 50000040
+X78W: GUARDS s5401: faked; CRITIC FAIL: raw ECE 0.1200, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: END s5402 (1): launcher exit 0 after 19000 s (all launches 38000 s); recorded step 50000040
+X78W: GUARDS s5402: faked; CRITIC FAIL: raw ECE 0.1300, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: X78 ENDS: CRITIC-FAILED (two runs fail the critic guard; no further run, no game)
+== too_slow: exit 1
+X78W: ARMED: pin 57f25b6f, trainer cores 0, lease owner own, seeds 5401 5402 5403, 0 s already spent
+X78W: END s5401 (1): launcher exit 0 after 30000 s (all launches 30000 s); recorded step 50000040
+X78W: GUARDS s5401: faked; CRITIC OK: raw ECE 0.0200, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: END s5402 (1): launcher exit 0 after 30000 s (all launches 60000 s); recorded step 50000040
+X78W: GUARDS s5402: faked; CRITIC OK: raw ECE 0.0200, recalibrated ECE 0.0040, recalibrated skill 0.2900
+X78W: HOLD: s5403: 60000 s of launcher wall are spent and a run takes 30000 s: past the cap of 70200 s
+== part 2: the watcher
+X78W: START-CHECK s5402: child N is a sound start
+X78W: the registered start: exit 0, stopped no
+X78W: VOID START s5402: child N (PROBLEM: start 1 does not carry the registered tokens in order); stopping the launcher's process group N
+X78W: a start without the filter: exit 143, stopped YES
+X78W: START-CHECK s5402: child N is a sound start
+X78W: a resume by ruling from its own checkpoint: exit 0, stopped no
+X78W: VOID START s5402: child N (PROBLEM: start 1: --adv-filter-fraction None, --grad-accum-steps 32); stopping the launcher's process group N
+X78W: a restart at the parent's accumulation: exit 143, stopped YES
+X78W: VOID START s5402: child N (PROBLEM: start 1 resumes final_model_exception.zip: a crash save, half an update in); stopping the launcher's process group N
+X78W: a restart from the crash save: exit 143, stopped YES
+FLOW-REHEARSAL ENDED

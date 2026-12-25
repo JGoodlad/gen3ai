@@ -1,0 +1,21 @@
+REFUSED: Refused: /tmp/claude-1000/-home-goodlad-dev-gen3ai/4b7f33cf-798a-4092-8287-751835e7f926/scratchpad/x78/look/decide/result/verdict.json exists: the look is decided once (recheck re-decides it)
+{"rho_runs": 0.6945661269902367, "rho_control_collection": 0.6884067481811524, "rho": 0.6945661269902367, "control_steps": {"30": 21000000, "40": 28000000, "50": 35000000}}
+gpu_30M    9 cells on heldout72_hpfix,forum72,p72: rows [30000217, 30000211, 30000146] columns [21000109, 21000085, 21000003]
+steps_30M  9 cells on heldout72_hpfix,forum72,p72: rows [30000217, 30000211, 30000146] columns [30000134, 30000181, 30000340]
+gpu_40M    9 cells on heldout72_hpfix,forum72,p72: rows [40000209, 40000007, 40000102] columns [28000147, 28000044, 28000093]
+steps_40M  9 cells on heldout72_hpfix,forum72,p72: rows [40000209, 40000007, 40000102] columns [40000127, 40000176, 40000152]
+gpu_50M    9 cells on heldout72_hpfix,forum72,p72: rows [50000311, 50000144, 50000092] columns [35000097, 35000026, 35000160]
+steps_50M  9 cells on home72,heldout72_hpfix,forum72,p72: rows [50000311, 50000144, 50000092] columns [50000412, 50000041, 50000220]
+yard       9 cells on heldout72_hpfix,forum72,p72: rows [50000412, 50000041, 50000220] columns [35000097, 35000026, 35000160]
+reported meters of one run: {'train/approx_kl': 0.0171, 'train/entropy_loss': -0.5084, 'train/learning_rate': 0.0003, 'games_per_1k_decisions': 25.2373}
+NOT-SEPARATED
+NOT-SEPARATED
+N                -1.54 [-4.99, +1.91]  == Q5-N's committed verdict
+home72           -2.57 [-6.79, +1.65]  == Q5-N's committed verdict
+U                -0.52 [-3.58, +2.55]  == Q5-N's committed verdict
+heldout72_hpfix  -1.73 [-5.02, +1.56]  == Q5-N's committed verdict
+forum72          -0.29 [-3.36, +2.77]  == Q5-N's committed verdict
+p72              +0.47 [-2.92, +3.86]  == Q5-N's committed verdict
+HF               -1.43 [-4.91, +2.05]  == Q5-N's committed verdict
+critic guard on the stand-in's runs: [('rb_q5n_s5201', 0.0099, 0.3045), ('rb_q5n_s5202', 0.01, 0.3057), ('rb_q5n_s5203', 0.011, 0.3122)]
+LOOK-REHEARSAL OK

@@ -1,0 +1,32 @@
+{
+ "schema": "gen3_b1_fresh_arm_v1",
+ "card": "x78",
+ "pin": "57f25b6fcc9cd223d7a6a6d8051a3128039f5626",
+ "banked_arm": "C",
+ "lever": [
+  "--adv-filter-fraction",
+  "0.25",
+  "--grad-accum-steps",
+  "8"
+ ],
+ "declared_keys": [
+  "adv_filter_fraction",
+  "grad_accum_steps"
+ ],
+ "fresh": [
+  {
+   "seed": 5401,
+   "run": "rb_x78_s5401"
+  },
+  {
+   "seed": 5402,
+   "run": "rb_x78_s5402"
+  },
+  {
+   "seed": 5403,
+   "run": "rb_x78_s5403"
+  }
+ ],
+ "prereg": "designs/research_state/measurements/x78_adv_filter_2026-12-25/PREREG.md",
+ "note": "X78: BOUNDARY-1's control recipe with each update on the top quarter of its rows by absolute advantage. The pin is C's launch pin plus the filter's one commit, off by default (PREREG section 3): main.b1.fresh's own loader refuses this file for that pin, and x78_look.py says how it is loaded. Spare seed 5409."
+}
