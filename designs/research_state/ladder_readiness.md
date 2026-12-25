@@ -18,7 +18,7 @@ would win it.
 
 The public server runs Showdown master; everything of ours (simulator, model, training rows) is the pin
 `e0551883` (2026-05-09). This section is the record of master `54ec6f08` (2026-12-24) against the pin for a gen 3 OU
-singles battle. The regular check that keeps it current is `designs/ops/ladder_drift_weekly.md`.
+singles battle. The regular check that keeps it current is `designs/ops/ladder_drift_regular.md`.
 
 **How it was measured.** (1) The scan on the 200 newest public replays. (2) A source review of the 574 upstream
 commits, each claim checked by running the same scripted battle on both simulators, plus 5,300 differential fuzz
@@ -63,7 +63,8 @@ against Protect and Endure, what the Sleep and Freeze clauses block.
 ### Where the reading is wrong on BOTH engines (found by the truth comparison; not drift, not changed)
 
 Fixing one changes what the network is fed. Each is excluded from `sim_scan`'s comparison by an exact rule
-(`KNOWN_GAPS`).
+(`KNOWN_GAPS`). None is worth a change to the inputs on its frequency (ruling, 2026-12-25); **Transform under
+Pressure and Stockpile are the candidates for the next time the inputs change.**
 
 | gap | games with the trigger |
 |---|---|

@@ -279,7 +279,7 @@ def test_a_corrupt_drift_record_refuses(env):
 
 
 def _scan_args(**kw):
-    base = dict(offline=False, no_effects=False, no_format_spec=False, no_census=False, sim_games=200, weekly=False,
+    base = dict(offline=False, no_effects=False, no_format_spec=False, no_census=False, sim_games=200, regular=False,
                 format="gen3ou")
     return argparse.Namespace(**{**base, **kw})
 
@@ -292,8 +292,8 @@ def _scan_args(**kw):
     (0, 200, {"no_format_spec": True}, "c" * 40, None),
     (0, 200, {"no_census": True}, "c" * 40, None),                       # a skipped check is not a full scan
     (0, 200, {"sim_games": 0}, "c" * 40, None),
-    (0, 200, {"weekly": True}, "c" * 40, None),                          # the regular check never GRANTS a green ...
-    (1, 60, {"weekly": True}, "c" * 40, "drift"),                        # ... and does revoke one
+    (0, 200, {"regular": True}, "c" * 40, None),                          # the regular check never GRANTS a green ...
+    (1, 60, {"regular": True}, "c" * 40, "drift"),                        # ... and does revoke one
     (0, 200, {}, None, None),                                            # a user-named / cached Showdown checkout
     (2, 200, {}, "c" * 40, None),                                        # no replays: not a verdict
     (1, 3, {"offline": True}, None, "drift"),                            # a drift finding is ALWAYS recorded
