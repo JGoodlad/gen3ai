@@ -892,3 +892,56 @@ count. Then the fixed driver is started under the same lease: it SKIPs fork 1 (i
 end guards (`guards 1 final`) on the fixed count, and goes on to the boundary step and fork 2. The card's gap is the
 minutes between the HOLD and the restart. The fixed driver counts launcher wall from zero, so the agent adds
 fork 1's launcher wall to it for §10's 19.0 GPU-h hard stop.
+
+### Amendment 3 (2026-12-25, the files amendment of §5.5): the three forks ended; their finals are FIXED before any game
+
+It completes [`files.json`](files.json) and fills the Kakuna slots. It changes no rule, bar, seed, panel or pair count.
+The record of the training window is [`record_training/`](record_training/): the driver's status lines
+(`driver.status.txt`), every guard log of every fork at its start, first save, wakes and final, the recorded child
+argv of each start, the boundary hashes of forks 1 and 2, and each fork's `finals.json`.
+
+1. **The three forks:**
+
+   | fork | launched (PST) | launcher wall | final step (control's) | newest checkpoint before the final | `final_model.zip` sha256 (archive copy) |
+   |---|---|---:|---:|---:|---|
+   | `rb_cool_s7381` | 12-24 19:40:43 | 18,325 s | 480,050,988 (480,052,004) | 50,785 steps | `f5dc1bc3cdeb59d4955c788658f5d7361efe819c85b56e1753b3774e787d9776` |
+   | `rb_cool_s7382` | 12-25 00:48:02 | 18,309 s | 480,025,362 (480,025,390) | 25,340 steps | `e5b30d0e439557ced529b075fd7e2ef9f366a4eee7646400cb575ec149b67055` |
+   | `rb_cool_s7383` | 12-25 05:54:10 | 17,709 s | 480,026,398 (480,026,231) | 26,289 steps | `08bc48559ba8e6c3a66f9d70c8c489b9472a0b17ed0d962fca6b052dc28bbed8` |
+
+   **54,343 s = 15.10 GPU-h of launcher wall** (§10 priced ≈ 15.8; the hard stop is 19.0). One start a fork: no
+   restart, no crash save, no resume. The longest launch took 5.09 h (the 7.0 h stop was checked by hand at every wake,
+   at most 56 minutes apart). The driver that finished counts 36,018 s, forks 2 and 3; fork 1's 18,325 s ran under the
+   first driver (Amendment 2, item 4), and the sum is the agent's.
+2. **§5.3's guards, at each fork's start, first save and final, and §4.4's `curve` at every wake: all OK.** On every
+   fork: CONFIG-DIFF OK over 210 keys (the only differences the run's name and directory, the schedule and the derived
+   keys that name it); the effective-lever guard OK on the record, on every start and on the logged rate (every logged
+   rate on the registered cosine from 6.9770e-05); the counts as registered, read as Amendment 2 rules: 1 start,
+   1 cosine line and 1 no-handoff line in the child log, 0 + 0 controller lines (child + launcher). The first driver's
+   two HOLD lines on fork 1 (its first save and its final) are the false FAIL of Amendment 2 and stand in
+   `driver.status.txt` as written; the fixed driver's fork-1 final guards read OK. **No fork is VOID.**
+3. **First-hour throughput** (steps per second between consecutive checkpoints, the best pair, X76's measure):
+   1,150 / 1,138 / 1,160 against X76 round 1's 1,107 to 1,117 and X76's later rounds' 1,169 to 1,190 on the same shape.
+   Within 5 % on every fork, so the Foul Play R1 read on the agent cores was never held.
+4. **`make_files.py archive`:** each fork's four files copied to
+   `/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s738N/` with a `finals.json`, hashed before and after. For forks 1
+   and 2 the four hashes equal the record the boundary step wrote before thinning; fork 3 is not thinned (§5.5's
+   boundary step runs after forks 1 and 2 only).
+5. **`make_files.py arm`:** [`files.json`](files.json) (sha256
+   `76bd03a2e281802d9adb08c41acc164c97a0af02905bacefa156a5d23741e7a6`) holds six rows and seven references;
+   `make_files.py check` re-hashed all 13 before this landed ("6 rows and 7 references re-hashed: all equal the
+   manifest"). §7 item 2's checks run in their order after it lands, under the lease: `make_files.py check`,
+   `cool_rule.py selfcheck`, `python -m main.refcal.cross load-check --registration cool`, then the three U legs.
+6. **`make_files.py slots`:** the three Kakuna slots under `/home/goodlad/gen3ai_archive/cool/kakuna_slots/` hold the
+   finals at the manifest's sha256. No Kakuna game is played unless the gate reads `AHEAD`, and then only on the
+   orchestrator's ruling (its order of 2026-12-25: the class is sent to it first, whatever it is).
+7. **Disclosures of the training window.**
+   - The card sat idle between forks: 114 s from fork 1's end to fork 2's start (13 s of it between the first driver's
+     HOLD and the fixed driver's start, the rest its guards and boundary), and 59 s from fork 2's end to fork 3's.
+   - CPU neighbours on the agent cores throughout: the Foul Play R1 read, the Chrome add-on demo, the PLAIN-1
+     registration agent and a throughput build agent; from about 07:00 on 12-25 the owner's demo on this machine. The
+     trainer kept its cores (item 3).
+   - Commits landed on `main` during the window (other registrations' and docs); none touched this folder after
+     Amendment 2 or the cross's registration entry.
+   - No evaluation or win text of any fork was read. The only status lines a word filter matched are the boundary
+     step's count of snapshot-pool files removed (0).
+   - No rehearsal of the cross was played (§7 allows one and does not require it).

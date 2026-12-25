@@ -1,0 +1,3 @@
+  child 1060140: the first start, --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/final_model.zip; both schedule flags typed once
+  1 child start(s), 0 restart(s)
+LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cosine's start

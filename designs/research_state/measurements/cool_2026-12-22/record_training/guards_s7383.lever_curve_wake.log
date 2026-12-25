@@ -1,0 +1,4 @@
+  196 train/learning_rate row(s), 197 train/lr_annealing row(s), 19 sidecar(s); first rate 6.9758e-05 at step 460,268,119, last 1.1854e-06 at step 479,436,830
+  REPORTED: KL per update, median by quarter: 0.0186, 0.0150, 0.0092, 0.0022; under the controller's lower band edge 0.005 in 44 of 196 updates
+LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far
+exit 0

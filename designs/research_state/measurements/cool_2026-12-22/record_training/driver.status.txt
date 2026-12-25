@@ -1,0 +1,43 @@
+2026-12-24 19:40:37 COOLW: ARMED: pin 9e97cad5, trainer cores 0-4,8-12, lease owner Training Oct, registration /home/goodlad/dev/gen3ai/designs/research_state/measurements/cool_2026-12-22
+2026-12-24 19:40:43 COOLW: START s7381: python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7381 --run-name rb_cool_s7381 --anneal-lr-start-steps 460000000 --anneal-min-lr 1e-6
+2026-12-24 19:40:49 COOLW: START-CHECK s7381: child 333810 is a sound start (LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cos)
+2026-12-24 20:00:18 COOLW: HOLD: guards s7381 (first_save): the launcher log's counts are not the registered ones: 0 '[TwoPhaseLR] Phase 2 (cosine)' line(s) for 1 start(s);0 'No persisted handoff_lr on resume' line(s), not exactly one (the first start's): a restart re-seeded the cosine;
+2026-12-24 20:46:46 COOLW: CURVE s7381: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-24 21:42:47 COOLW: CURVE s7381: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-24 22:38:33 COOLW: CURVE s7381: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-24 23:34:34 COOLW: CURVE s7381: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 00:30:36 COOLW: CURVE s7381: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 00:46:08 COOLW: END s7381: launcher exit 0 after 18325 s (cumulative 18325 s); recorded step 480050988
+2026-12-25 00:46:37 COOLW: HOLD: guards s7381 (final): the launcher log's counts are not the registered ones: 0 '[TwoPhaseLR] Phase 2 (cosine)' line(s) for 1 start(s);0 'No persisted handoff_lr on resume' line(s), not exactly one (the first start's): a restart re-seeded the cosine;
+2026-12-25 00:46:50 COOLW: ARMED: pin 9e97cad5, trainer cores 0-4,8-12, lease owner Training Oct, registration /home/goodlad/dev/gen3ai/designs/research_state/measurements/cool_2026-12-22
+2026-12-25 00:46:50 COOLW: SKIP s7381: its final is at step 480050988
+2026-12-25 00:47:16 COOLW: GUARDS s7381 (final): CONFIG-DIFF OK, LEVER-GUARD OK on the record, the logged rate and 1 start(s); counts: 1 start(s), 1 cosine line(s) and 1 no-handoff line(s) in the child log, 0 + 0 controller line(s) (child + launcher)
+2026-12-25 00:47:16 COOLW: BOUNDARY s7381: final at step 480050988, newest checkpoint 480000203; final_model.zip sha256 f5dc1bc3cdeb59d4955c788658f5d7361efe819c85b56e1753b3774e787d9776 recorded BEFORE thinning (/home/goodlad/gen3ai_archive/cool/boundary_s7381.sha_before.txt)
+2026-12-25 00:47:39 COOLW: BOUNDARY s7381: the grooming tool's plan exited 0 on try 1, 23 s after the first
+2026-12-25 00:47:57 COOLW: BOUNDARY s7381: APPLIED: 18 zips removed, 18 magnet sidecars removed, 0 snapshot-pool files removed, 1.04 GiB freed by allocation; 25 kept files sha-checked before and after; log /home/goodlad/gen3ai_archive/retention_thin/thin_rb_cool_s7381_20261225T004757.json
+2026-12-25 00:47:57 COOLW: BOUNDARY s7381: the four kept files hash as before; free disk now 142.3 GiB
+2026-12-25 00:48:02 COOLW: START s7382: python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7382 --run-name rb_cool_s7382 --anneal-lr-start-steps 460000000 --anneal-min-lr 1e-6
+2026-12-25 00:48:10 COOLW: START-CHECK s7382: child 1060140 is a sound start (LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cos)
+2026-12-25 01:08:33 COOLW: GUARDS s7382 (first_save): CONFIG-DIFF OK, LEVER-GUARD OK on the record, the logged rate and 1 start(s); counts: 1 start(s), 1 cosine line(s) and 1 no-handoff line(s) in the child log, 0 + 0 controller line(s) (child + launcher)
+2026-12-25 01:52:14 COOLW: CURVE s7382: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 02:48:30 COOLW: CURVE s7382: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 03:44:30 COOLW: CURVE s7382: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 04:40:30 COOLW: CURVE s7382: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 05:36:31 COOLW: CURVE s7382: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 05:53:11 COOLW: END s7382: launcher exit 0 after 18309 s (cumulative 18309 s); recorded step 480025362
+2026-12-25 05:53:34 COOLW: GUARDS s7382 (final): CONFIG-DIFF OK, LEVER-GUARD OK on the record, the logged rate and 1 start(s); counts: 1 start(s), 1 cosine line(s) and 1 no-handoff line(s) in the child log, 0 + 0 controller line(s) (child + launcher)
+2026-12-25 05:53:34 COOLW: BOUNDARY s7382: final at step 480025362, newest checkpoint 480000022; final_model.zip sha256 e5b30d0e439557ced529b075fd7e2ef9f366a4eee7646400cb575ec149b67055 recorded BEFORE thinning (/home/goodlad/gen3ai_archive/cool/boundary_s7382.sha_before.txt)
+2026-12-25 05:53:51 COOLW: BOUNDARY s7382: the grooming tool's plan exited 0 on try 1, 17 s after the first
+2026-12-25 05:54:06 COOLW: BOUNDARY s7382: APPLIED: 18 zips removed, 18 magnet sidecars removed, 0 snapshot-pool files removed, 1.09 GiB freed by allocation; 25 kept files sha-checked before and after; log /home/goodlad/gen3ai_archive/retention_thin/thin_rb_cool_s7382_20261225T055406.json
+2026-12-25 05:54:06 COOLW: BOUNDARY s7382: the four kept files hash as before; free disk now 142.4 GiB
+2026-12-25 05:54:10 COOLW: START s7383: python -m main.launcher --restart-interval-hours 24 --pin-commit 9e97cad5709da21a1f9d4d8846096c87eb17b1d0 --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7383 --run-name rb_cool_s7383 --anneal-lr-start-steps 460000000 --anneal-min-lr 1e-6
+2026-12-25 05:54:16 COOLW: START-CHECK s7383: child 1471898 is a sound start (LEVER-GUARD OK: every start was handed both schedule flags and every restart resumed a zip whose sidecar carries the cos)
+2026-12-25 06:13:44 COOLW: GUARDS s7383 (first_save): CONFIG-DIFF OK, LEVER-GUARD OK on the record, the logged rate and 1 start(s); counts: 1 start(s), 1 cosine line(s) and 1 no-handoff line(s) in the child log, 0 + 0 controller line(s) (child + launcher)
+2026-12-25 06:56:51 COOLW: CURVE s7383: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 07:52:27 COOLW: CURVE s7383: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 08:48:26 COOLW: CURVE s7383: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 09:44:30 COOLW: CURVE s7383: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 10:40:29 COOLW: CURVE s7383: exit 0 (LEVER-GUARD OK: every logged rate lies on the registered cosine from 6.9770e-05 so far)
+2026-12-25 10:49:19 COOLW: END s7383: launcher exit 0 after 17709 s (cumulative 36018 s); recorded step 480026398
+2026-12-25 10:49:44 COOLW: GUARDS s7383 (final): CONFIG-DIFF OK, LEVER-GUARD OK on the record, the logged rate and 1 start(s); counts: 1 start(s), 1 cosine line(s) and 1 no-handoff line(s) in the child log, 0 + 0 controller line(s) (child + launcher)
+2026-12-25 10:49:44 COOLW: COOL LAUNCHES COMPLETE: three forks ended at the target, 36018 s of launcher wall

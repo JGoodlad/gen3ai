@@ -1,0 +1,27 @@
+{
+ "schema": "x72_finals_v1",
+ "round": 1,
+ "seed": 7382,
+ "run": "rb_cool_s7382",
+ "step": 480025362,
+ "source_dir": "/home/goodlad/dev/gen3ai/models/rb_cool_s7382",
+ "archived_at": "2026-12-25T18:50:35+00:00",
+ "files": {
+  "final_model.zip": {
+   "sha256": "e5b30d0e439557ced529b075fd7e2ef9f366a4eee7646400cb575ec149b67055",
+   "bytes": 57379727
+  },
+  "final_model.magnet.pt": {
+   "sha256": "3f8c559d98b96e0e083b42a4b18c5761378e4a0ea6dbfaa7a7336cad9dec7307",
+   "bytes": 26962509
+  },
+  "model_config.json": {
+   "sha256": "20df5c419b84f2783d9c68ca55f4a93957f6a2353130617fd9ae8d533b06e2ab",
+   "bytes": 3189
+  },
+  "metadata.json": {
+   "sha256": "c1121136239d742b4d55c206e37375aea399ecc2100fcdb5c94cfb85ceba936c",
+   "bytes": 378848
+  }
+ }
+}
