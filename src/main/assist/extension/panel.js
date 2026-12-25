@@ -175,7 +175,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				v.public && h('div', { class: 'pub' }, 'Public server: following Showdown\'s rules on outside help and bots is your responsibility.'),
 				h('div', { class: 'body' }, this.body(v)),
 				h('div', { class: 'foot' }, h('span', { class: 'm', title: v.model ? `sha256 ${v.model.sha256 || ''}` : '' },
-					v.model ? `${v.model.name}, on the ${v.backend === 'box' ? 'box' : 'browser'}, ${v.ms} ms` : ''),
+					v.model ? `${v.model.name}, ${v.backend === 'box' ? 'on the box' : 'in this browser'}, ${v.ms} ms` : ''),
 				h('label', { class: 'sw' }, h('input', { type: 'checkbox', checked: v.guessFirst, onchange: (e) => this.on.guessFirst(e.target.checked) }), 'Guess first')),
 			].filter(Boolean));
 			this.el.querySelector('.body').scrollTop = scroll;
@@ -192,7 +192,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 		body(v) {
 			const out = [];
 			if (this.gone) return [h('div', { class: 'msg bad' }, this.gone)];
-			if (v.halt) out.push(h('div', { class: 'msg bad' }, `All advice is halted since ${v.halt.time}: the reader met input it could not read (${v.halt.reason}). It stays off until that is fixed.`));
+			if (v.halt) out.push(h('div', { class: 'msg bad' }, `All advice is off: the reader met a line it could not read, and wrong advice is worse than none. It comes back when that is fixed. (${v.halt.battle}, ${v.halt.time}: ${v.halt.reason})`));
 			if (this.autoWhy) out.push(h('div', { class: 'msg bad' }, this.autoWhy));
 			if (v.rules) {
 				out.push(this.rules());
@@ -200,7 +200,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			}
 			if (v.status !== 'ready') {
 				const bad = ['refused', 'dead', 'offline', 'note'].includes(v.status);
-				out.push(h('div', { class: `msg${bad ? ' bad' : ''}` }, v.reason || 'Reading the battle…'));
+				if (!(v.halt && v.status === 'refused')) out.push(h('div', { class: `msg${bad ? ' bad' : ''}` }, v.reason || 'Reading the battle…'));
 				if (v.status !== 'reading') out.push(this.versus(v));
 				return out;
 			}

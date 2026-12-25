@@ -1,8 +1,10 @@
 // The add-on's engine room: one page of its own that outlives every Showdown tab. It keeps each battle's reading, asks
 // the backend (the box, or the network in this browser) at each decision, and tells the tabs what to draw.
 import { Box, BoxError } from './box.js';
+import * as browser from './browser.js';
 import { Decoder } from './decode.js';
-import { BattleSession, keyword, splitRoom, Unreachable } from './session.js';
+import { BattleSession, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
+import * as models from './models.js';
 import * as store from './store.js';
 import { toID } from './team.js';
 import { actualKey, guessOptions, modelOnOptions, tally, topKey } from './versus.js';
@@ -35,6 +37,10 @@ const battles = new Map();
 let teams = (await store.get('kv', 'teams')) || [];
 let records = await store.all('guesses');
 let cfg = await store.settings();
+const own = await browser.about;                      // null: this add-on was packed without the in-browser backend
+let kept = await models.stored();
+let halted = (await store.get('kv', 'halt')) || null;  // a refusal of the in-browser reader
+let fetching = null;                                  // {name, got, total, error}
 const box = { client: null, hello: null, error: 'Not connected yet', at: 0 };
 
 // ---------------------------------------------------------------------------------------------- the backend
@@ -54,6 +60,9 @@ async function refreshCatalogue() {
 		box.error = null;
 		box.at = Date.now();
 		await store.put('kv', 'catalogue', { best: hello.best, models: hello.models, at: box.at });
+		// the box recorded our refusal and its halt has since been cleared: the fix is in
+		if (halted?.reported && !hello.halt) await setHalt(null);
+		if (kind() === 'browser') await fetchModel(await chosenModel());
 	} catch (e) {
 		if (client !== box.client) return;
 		box.error = e.message;
@@ -70,9 +79,71 @@ async function chosenModel() {
 	return m ? { ...m, best: m.id === cat.best } : null;
 }
 
+const kind = () => (cfg.backend === 'browser' && own ? 'browser' : 'box');
+
+async function setHalt(h) {
+	halted = h;
+	if (h) await store.put('kv', 'halt', h);
+	else await store.del('kv', 'halt');
+}
+
+/** What stops all advice: the box's halt, or this browser's own until the reader that refused is replaced. */
+function halt() {
+	if (box.hello?.halt) return box.hello.halt;
+	return halted && halted.reader_build === own?.reader_build ? halted : null;
+}
+
+/** Keep the chosen model in this browser, downloading it when it is not here yet. */
+async function fetchModel(m) {
+	if (!m || kept[m.sha256] || !box.client || (fetching && !fetching.error)) return;
+	fetching = { name: m.name, got: 0, total: m.browser?.files?.[0]?.size || 0, error: null };
+	tellOptions();
+	let told = 0;
+	try {
+		await models.download(box.client, m, (got, total) => {
+			fetching = { ...fetching, got, total };
+			if (Date.now() - told > 250) {
+				told = Date.now();
+				tellOptions();
+			}
+		});
+		kept = await models.stored();
+		fetching = null;
+	} catch (e) {
+		fetching = { ...fetching, error: e.message };
+	}
+	tellOptions();
+}
+
+async function browserBackend(model) {
+	if (!kept[model.sha256]) {
+		throw new BoxError('not_stored', fetching && !fetching.error ? `Downloading ${model.name}…`
+			: `${model.name} is not in this browser yet${fetching?.error ? ` (${fetching.error})` : ''}: open the add-on's settings.`, 0);
+	}
+	return {
+		kind: 'browser', model,
+		open: async (q, ops) => {
+			const h = halt();
+			if (h) throw new ReaderRefused(`live play is halted: ${h.reason}`, true);
+			return browser.openReader(tables, q, ops);
+		},
+		infer: async (frame) => {
+			const t = performance.now();
+			let run;
+			try {
+				run = await browser.network(tables, model.sha256);
+				return { out: await run(frame), ms: performance.now() - t, sha256: model.sha256 };
+			} catch (e) {
+				throw new BoxError('network_failed', `The network did not run in this browser: ${e.message}`, 0);
+			}
+		},
+	};
+}
+
 async function backend() {
 	const model = await chosenModel();
 	if (!model) throw new BoxError('no_model', box.error || 'the chosen model is not in the catalogue', 0);
+	if (kind() === 'browser') return browserBackend(model);
 	if (!box.client) throw new BoxError('no_box', box.error, 0);
 	return { kind: 'box', model, open: (q, ops) => box.client.openReader(q, ops), infer: (f) => box.client.infer(model.id, f) };
 }
@@ -154,7 +225,12 @@ async function settle(b) {
 	b.at = Date.now();
 	if (s.refused && !s.refused.recorded) {
 		s.refused.recorded = true;
-		await box.client?.halt(s.refused).catch((e) => console.error('halt not recorded on the box', e));
+		const reported = box.client ? await box.client.halt(s.refused).then(() => true, () => false) : false;
+		if (kind() === 'browser') {
+			await setHalt({ reason: s.refused.reason, battle: b.room, time: new Date().toISOString(), entry_point: 'the add-on', reader_build: own.reader_build,
+				reported, evidence: s.refused });
+		}
+		if (reported) await refreshCatalogue();
 	}
 	if (s.dead || s.ended) {
 		s.closeReader();
@@ -271,12 +347,12 @@ function view(b, reading = false) {
 	const s = b.session;
 	const a = b.answer;
 	const v = { room: b.room, account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !LOCAL.has(b.host),
-		rules: !LOCAL.has(b.host) && !cfg.rulesSeen, halt: box.hello?.halt || null, tally: tally(records), last: b.last, guessFirst: cfg.guessFirst, box: box.error, ended: !!s?.ended };
+		rules: !LOCAL.has(b.host) && !cfg.rulesSeen, halt: halt(), tally: tally(records), last: b.last, guessFirst: cfg.guessFirst, box: box.error, ended: !!s?.ended };
 	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead };
 	if (!s) return { ...v, status: 'reading' };
 	if (s.ended) return { ...v, status: 'ended', reason: s.winner === null ? 'The battle ended in a tie.' : `${s.winner} won.` };
 	if (s.playing === false) return { ...v, status: 'watching', reason: 'You are watching this battle, not playing it: no advice.' };
-	if (s.lost) return { ...v, status: 'offline', reason: b.note || box.error || 'Waiting for the box to answer again.' };
+	if (s.lost) return { ...v, status: 'offline', reason: s.lostWhy || 'Waiting for the box to answer again.' };
 	if (reading || b.busy > 0) return { ...v, status: 'reading' };
 	if (!s.decision) return { ...v, status: 'waiting', reason: s.started ? 'Waiting for the next turn.' : 'Waiting for the battle to start.' };
 	if (!a || a.id !== s.decision.id) return { ...v, status: b.note ? 'note' : 'reading', reason: b.note };
@@ -372,11 +448,19 @@ function onPage(port, said = []) {
 // ---------------------------------------------------------------------------------------------- the settings page
 async function optionsState() {
 	return { t: 'state', cfg, box: { hello: box.hello, error: box.error, at: box.at }, catalogue: (await store.get('kv', 'catalogue')) || null,
-		tally: tally(records), records: records.length, build: tables.reader_build || null };
+		tally: tally(records), backend: kind(), browser: !!own, kept, fetching, halt: halt() };
+}
+
+const settingsTabs = new Set();
+async function tellOptions() {
+	const st = await optionsState();
+	for (const p of settingsTabs) p.postMessage(st);
 }
 
 function onOptions(port, said = []) {
-	const reply = async () => port.postMessage(await optionsState());
+	const reply = tellOptions;
+	settingsTabs.add(port);
+	port.onDisconnect.addListener(() => settingsTabs.delete(port));
 	const hear = async (m) => {
 		try {
 			if (m.t === 'save') {
@@ -384,7 +468,16 @@ function onOptions(port, said = []) {
 				cfg = await store.settings();
 				if ('url' in m.patch || 'token' in m.patch) connectBox();
 				await refreshCatalogue();
+				if (kind() === 'browser') await fetchModel(await chosenModel());
 			} else if (m.t === 'check') await refreshCatalogue();
+			else if (m.t === 'download') {
+				fetching = null;
+				const cat = box.hello || (await store.get('kv', 'catalogue'));
+				await fetchModel(cat?.models.find((x) => x.id === m.id));
+			} else if (m.t === 'remove') {
+				await models.remove(m.sha256);
+				kept = await models.stored();
+			}
 			else if (m.t === 'export') port.postMessage({ t: 'export', records });
 			else if (m.t === 'clear') {
 				records = [];

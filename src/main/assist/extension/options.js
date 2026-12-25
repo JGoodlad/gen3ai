@@ -56,27 +56,44 @@ function hear(m) {
 
 const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
-function draw({ cfg, box, catalogue, tally }) {
+function draw({ cfg, box, catalogue, tally, backend, browser, kept, fetching, halt }) {
 	if (!filled) {
 		$('url').value = cfg.url;
 		$('token').value = cfg.token;
 		filled = true;
 	}
 	const h = box.hello;
-	$('status').replaceChildren(h ? el('span', { className: h.halt ? 'bad' : 'ok' }, h.halt ? `Connected, but advice is halted: ${h.halt.reason}` : 'Connected.')
+	$('where').hidden = !browser;
+	for (const k of ['browser', 'box']) $(`b-${k}`).checked = backend === k;
+	$('status').replaceChildren(halt ? el('span', { className: 'bad' }, `${h ? 'Connected, but' : ''} advice is halted: ${halt.reason}`)
+		: h ? el('span', { className: 'ok' }, 'Connected.')
 		: el('span', { className: cfg.url ? 'bad' : 'dim' }, box.error || 'Not connected.'));
 	$('checked').textContent = h?.catalogue_error ? `The box's catalogue was edited and cannot be used: ${h.catalogue_error}` : box.at ? `Last checked ${new Date(box.at).toLocaleTimeString()}; it also checks by itself every 10 minutes.` : '';
 	const cat = h || catalogue;
 	if (!cat) $('models').replaceChildren(el('p', { className: 'dim' }, 'Connect to the box to see its models.'));
 	else {
 		const best = cat.models.find((x) => x.id === cat.best);
-		const entry = (id, name, lines) => {
+		// what this browser holds of a model, and what can be done about it
+		const local = (x) => {
+			if (!browser) return null;
+			if (kept[x.sha256]) {
+				const rm = el('button', { type: 'button' }, 'Delete');
+				rm.addEventListener('click', () => core.postMessage({ t: 'remove', sha256: x.sha256 }));
+				return el('div', { className: 'dim' }, el('span', { className: 'ok' }, `In this browser (${mb(kept[x.sha256].size)}, checked). `), rm);
+			}
+			if (fetching?.name === x.name && !fetching.error) return el('div', { className: 'dim' }, `Downloading: ${mb(fetching.got)} of ${mb(fetching.total)}`);
+			if (!x.browser) return el('div', { className: 'dim' }, 'Not available for the browser; it runs on the box.');
+			const get = el('button', { type: 'button', disabled: !h }, `Download (${mb(x.browser.files[0].size)})`);
+			get.addEventListener('click', () => core.postMessage({ t: 'download', id: x.id }));
+			return el('div', { className: 'dim' }, get, fetching?.name === x.name ? el('span', { className: 'bad' }, ` ${fetching.error}`) : '');
+		};
+		const entry = (id, name, lines, extra = null) => {
 			const r = el('input', { type: 'radio', name: 'model', id: `m-${id}`, checked: cfg.model === id });
 			r.addEventListener('change', () => core.postMessage({ t: 'save', patch: { model: id } }));
-			return el('div', { className: 'model' }, r, el('label', { className: 'name', htmlFor: `m-${id}` }, name), ...lines.map((l) => el('div', { className: 'dim' }, l)));
+			return el('div', { className: 'model' }, r, el('label', { className: 'name', htmlFor: `m-${id}` }, name), ...lines.map((l) => el('div', { className: 'dim' }, l)), extra);
 		};
 		$('models').replaceChildren(entry('best', 'Best available', [`Follows the box: now ${best?.name}.`]),
-			...cat.models.map((x) => entry(x.id, x.name, [x.description, `${x.date}, ${mb(x.size)}, sha256 ${x.sha256.slice(0, 16)}…`])));
+			...cat.models.map((x) => entry(x.id, x.name, [x.description, `${x.date}, checkpoint sha256 ${x.sha256.slice(0, 16)}…`], local(x))));
 	}
 	$('tally').textContent = tally.turns
 		? `${tally.turns} turns scored. The model's first choice was right ${Math.round(100 * tally.model / tally.turns)}% of the time.`
@@ -90,6 +107,7 @@ $('box').addEventListener('submit', async (e) => {
 	$('status').textContent = 'Connecting…';
 	core.postMessage({ t: 'save', patch: { url, token: $('token').value.trim() } });
 });
+for (const k of ['browser', 'box']) $(`b-${k}`).addEventListener('change', () => core.postMessage({ t: 'save', patch: { backend: k } }));
 $('check').addEventListener('click', () => core.postMessage({ t: 'check' }));
 $('export').addEventListener('click', () => core.postMessage({ t: 'export' }));
 $('clear').addEventListener('click', () => {

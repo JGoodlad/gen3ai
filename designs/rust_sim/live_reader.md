@@ -41,7 +41,7 @@ its rows to the bridge's (`designs/research_state/measurements/pokeenv_p6_reader
 | the session | `src/rust_sim/src/bin/live_reader.rs` | a stdio process around one `SideReader` |
 | the pipe | `src/main/live/reader.py` (`LiveReader`, `Frame`, `ROOM_SKIP`) | spawn, `OPEN` / `FEED` / `CHOOSE`, every failure a `ReaderRefusal` |
 | the client | `src/main/live/client.py` (`LiveBattle`, `LiveClient`) | the websocket, the framing, the rules (T28) |
-| the Chrome add-on | `src/main/assist/extension/session.js` (its own framing, the same contract; `src/main/assist/README.md`) | a person's own browser battle, page reloads included |
+| the Chrome add-on | `src/main/assist/extension/session.js` (its own framing, the same contract; `src/main/assist/README.md`), over the box's `live_reader` or `SideReader` built for WebAssembly (`src/main/assist/reader_wasm/`) | a person's own browser battle, page reloads included |
 | the policy | `src/main/live/policy.py` | `ModelPolicy` (CPU, greedy or seeded T) / `RandomPolicy` |
 
 ## The protocol (stdin / stdout, one reply per command)

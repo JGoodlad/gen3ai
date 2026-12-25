@@ -4367,6 +4367,16 @@
    "base": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
    "test_blob": "ccd9751412e463a40fca54686d3ee912a57385a0"
   },
+  "src/main/assist/extension_test.py::test_the_browser_readers_rows_are_the_live_clients": {
+   "status": "pass",
+   "commit": "d1325a7c064c1546262c6ab24c4fb705436c272b",
+   "at": "2026-12-25T03:44:50Z",
+   "duration_s": 0.21,
+   "contention": 1.07,
+   "detail": "",
+   "base": "23a5e52b260da7748854a37c15edc61358e25bd1",
+   "test_blob": "ac1715283ee50ad8f8242421376c02c11095a1bd"
+  },
   "src/main/b1/arms_test.py::test_the_fresh_learners_have_the_registered_parameter_counts": {
    "status": "pass",
    "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",

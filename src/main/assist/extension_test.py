@@ -17,7 +17,7 @@ import pytest
 
 from main.assist import package, tables
 from main.assist import service as S
-from utils.paths import src_path
+from utils.paths import repo_path, src_path
 
 HERE = src_path("main", "assist")
 EXT = HERE / "extension"
@@ -31,7 +31,7 @@ def node(*args: str, stdin: str = "") -> str:
 
 def test_the_javascript_tests_pass():
     out = node("--test", *map(str, sorted((HERE / "js_tests").glob("*.test.mjs"))))
-    assert int(re.search(r"# pass (\d+)", out).group(1)) >= 12 and "# fail 0" in out
+    assert int(re.search(r"# pass (\d+)", out).group(1)) >= 17 and "# fail 0" in out
 
 
 def test_the_tables_are_what_the_repo_says():
@@ -65,9 +65,13 @@ def test_the_extension_never_starts_a_game_or_chats():
 
 def test_the_zip_holds_exactly_the_extension_and_rebuilds_the_same(tmp_path):
     a, b = tmp_path / "a.zip", tmp_path / "b.zip"
-    names = package.build(a)
-    package.build(b)
-    assert a.read_bytes() == b.read_bytes()
+    vendor = tmp_path / "vendor"
+    (vendor / "ort").mkdir(parents=True)
+    (vendor / "ort" / "x.wasm").write_bytes(b"w")
+    names = package.build(a, vendor)
+    package.build(b, vendor)
+    assert a.read_bytes() == b.read_bytes() and "gen3ai-addon/vendor/ort/x.wasm" in names
+    assert not [n for n in package.build(b, tmp_path / "none") if "vendor" in n]
     assert "gen3ai-addon/manifest.json" in names and not [n for n in names if "test" in n or n.endswith("package.json")]
     with zipfile.ZipFile(a) as z:
         m = json.loads(z.read("gen3ai-addon/manifest.json"))
@@ -186,3 +190,37 @@ def test_the_addons_rows_are_the_live_clients(tmp_path, monkeypatch):
     assert v["ok"] and v["decisions"] == len(rec["decisions"]), v
     flipped = [f.replace('"b64":"A', '"b64":"B', 1) if i == 3 else f for i, f in enumerate(out["frames"])]
     assert flipped == out["frames"] or not check_battle(rec["room"], rec["name"], rec["team"], rec["messages"], choices, flipped)["ok"]
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_the_browser_readers_rows_are_the_live_clients(tmp_path):
+    """The WASM build of the same Rust reader: every frame of the recorded battle byte for byte, and the same refusal."""
+    from main.assist.build_browser import build_reader
+    installed = subprocess.run(["rustup", "target", "list", "--installed"], capture_output=True, text=True, check=False).stdout
+    if "wasm32-wasip1" not in installed:
+        pytest.skip("needs `rustup target add wasm32-wasip1`")
+    build_reader(tmp_path / "reader.wasm")
+    rec = json.loads(gzip.decompress((HERE / "testdata" / "battle.json.gz").read_bytes()))
+    out = json.loads(node(str(HERE / "js_tests" / "wasm.mjs"), str(tmp_path / "reader.wasm"), str(repo_path("data", "pokemon")),
+                          stdin=json.dumps(rec)))
+    assert out["dead"] is None and out["frames"] == [d["raw"] for d in rec["decisions"]]
+    (kind, why), (again, _) = out["refusals"]
+    assert kind == again == "ReaderRefused" and "zzznotakeyword" in why
+
+
+def test_an_export_is_published_only_when_the_gate_passes():
+    from main.assist import export_onnx as X
+    good: Dict[str, Any] = {"rows": X.MIN_ROWS, "changed_best_action": [], "changed_integer_rows": [],
+                            "max_abs_difference": {"logp": 1e-5, "win_prob": 1e-6, "spread": 2e-4}}
+    assert X.verdict(good)
+    for bad in ({"rows": X.MIN_ROWS - 1}, {"changed_best_action": [7]}, {"changed_integer_rows": [7]},
+                {"max_abs_difference": {"logp": 2 * X.MAX_P, "spread": 0.0}}, {"max_abs_difference": {"logp": 0.0, "spread": 2 * X.MAX_STAT}}):
+        assert not X.verdict({**good, **bad}), bad
+
+
+def test_the_readouts_outputs_are_the_ones_the_extension_reads():
+    from main.assist.readout import OUTPUTS
+    js = (EXT / "network.js").read_text()
+    names = re.findall(r"'(\w+)'", js[js.index("["):js.index("]")])
+    assert names == [n for n, _ in OUTPUTS]

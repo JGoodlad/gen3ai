@@ -50,6 +50,11 @@ _NOT_OURS_TO_DECLARE = {
     # `main/visualize_arch.py` imports netron lazily inside one function: an optional dev tool, installed in the
     # shared env by hand (the twin pins it as a dev extra).
     "netron": "main/visualize_arch.py: optional, lazy",
+    # The Chrome add-on's exporter reads its tools from a directory of their own (`add_pylib`), so that the shared env a
+    # training run uses never gains them.
+    "onnx": "main/assist/export_onnx.py: its own directory, lazy",
+    "onnxruntime": "main/assist/export_onnx.py: its own directory, lazy",
+    "onnxscript": "main/assist/export_onnx.py: its own directory, lazy",
 }
 
 #: Skipped directories while scanning.

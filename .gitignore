@@ -35,6 +35,9 @@ replays/
 # at data/pokemon/gen3_smogon_stats.json IS tracked.
 data/pokemon/smogon_stats_monthly/
 
+# The Chrome add-on's built parts (`python -m main.assist.build_browser`): a dev symlink to the cache
+src/main/assist/extension/vendor
+
 # Scratch space — research scripts and probe outputs, always UNTRACKED (the main checkout
 # carries ~280 of them). A script a doc cites as a GATE graduates into the tree instead
 # (src/rust_sim/harness/ holds the node-vs-rust parity gates that used to live here).

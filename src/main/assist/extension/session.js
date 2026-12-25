@@ -70,6 +70,7 @@ export class BattleSession {
 		this.rated = null;
 		this.reader = null;
 		this.lost = false;       // the reader must be rebuilt before the next write
+		this.lostWhy = null;
 		this.dead = null;        // why there is no advice in this battle, for good
 		this.refused = null;     // the T28 refusal, when that is why
 		this.ended = false;
@@ -131,7 +132,10 @@ export class BattleSession {
 			else await this.onLines(lines);
 		} catch (e) {
 			if (e instanceof ReaderRefused) this.refuse(e, this.battleLines(lines));
-			else if (e instanceof Unreachable) this.lost = true;
+			else if (e instanceof Unreachable) {
+				this.lost = true;
+				this.lostWhy = e.message;
+			}
 			else throw e;
 		}
 	}
@@ -357,6 +361,7 @@ export class BattleSession {
 		} catch (e) {
 			if (e instanceof ReaderRefused) this.refuse(e, []);
 			else if (!(e instanceof Unreachable)) throw e;
+			this.lostWhy = e.message;
 			return false;
 		}
 	}

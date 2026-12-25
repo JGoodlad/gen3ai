@@ -1,5 +1,6 @@
-// The browser proof (README.md "How it was tested"). One Chromium, our own Showdown server, our own scripted opponents.
+// The browser proof (README.md "For developers"). One Chromium, our own Showdown server, our own scripted opponents.
 //   node proof.mjs --port=9721 --url=… --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE [--only=a,b] [--games=20]
+// --backend=browser|box (default browser); --stopbox=PID stops the box once the model is stored.
 // Scenarios: autoplay (N whole games), advise (a whole game clicked by hand), reload (mid-battle), two (battles at once),
 // guess (guess-first mode). Each prints one JSON line; any page error, dead battle or missing advice fails it.
 import fs from 'node:fs';
@@ -42,12 +43,118 @@ const b = await browser({ profile: o.profile, args: o.lan ? ['--allow-running-in
 const cfg = await configure(b, { url: o.url, token: fs.readFileSync(o.token, 'utf8').trim() });
 if (!/^Connected/.test(cfg.status)) throw new Error(`settings: ${cfg.status}`);
 await cfg.page.screenshot({ path: `${o.shots}/options.png`, fullPage: true });
-if (o.backend) {
-	await cfg.page.evaluate((v) => document.querySelector(`#b-${v}`).click(), o.backend);
-	await sleep(500);
+const BACKEND = o.backend || 'browser';
+await cfg.page.evaluate((v) => document.querySelector(`#b-${v}`).click(), BACKEND);
+await sleep(500);
+if (BACKEND === 'browser') {
+	const t = Date.now();
+	await until(async () => /In this browser \(/.test(await cfg.page.textContent('#models')), 120000, 'the model to be downloaded');
+	console.log(`model stored after ${Date.now() - t} ms`);
+	await cfg.page.screenshot({ path: `${o.shots}/options_browser.png`, fullPage: true });
+}
+if (o.stopbox) {
+	// the box goes away: everything after this is the browser alone
+	process.kill(Number(o.stopbox), 'SIGTERM');
+	await sleep(1500);
+	console.log(`box stopped: ${await fetch(o.url).then(() => 'STILL ANSWERS', () => 'no answer')}`);
 }
 
 const run = {
+	// A line the reader does not know (planted on the page's own socket) stops all advice, in the next battle too, until
+	// the box's halt is cleared. --halt=FILE is the service's $GEN3AI_LIVE_HALT_FILE, a test file of its own.
+	async halt() {
+		const bots = [await newBot(), await newBot(), await newBot()];
+		const p = await showdown(b, { port: o.port, name: `asu${tag}h` });
+		const start = async (i, seen) => {
+			await challenge(p, { opponent: bots[i].name, team: teams[10 + i] });
+			const room = await newRoom(p, seen);
+			await show(p, room);
+			return room;
+		};
+		const shows = (room, re, what) => until(async () => {
+			const x = await view(p);
+			return x.room === room && re.test(x.text) && x;
+		}, 60000, what);
+		const r1 = await start(0, []);
+		await until(async () => (await view(p)).rows, 60000, 'advice');
+		await p.evaluate((r) => window.app.socket.dispatchEvent(new MessageEvent('message', { data: `>${r}\n|zzplanted|p2a: X` })), r1);
+		const v1 = await shows(r1, /zzplanted/, 'the refusal');
+		await p.screenshot({ path: `${o.shots}/halt_${BACKEND}.png` });
+		const r2 = await start(1, [r1]);
+		const v2 = await shows(r2, /halted/, 'the next battle refused');
+		const marker = JSON.parse(fs.readFileSync(o.halt, 'utf8'));
+		fs.unlinkSync(o.halt);                                    // what `main.live.halt clear` does once the fix is in
+		await cfg.page.bringToFront();
+		await cfg.page.click('#check');
+		await until(async () => !/halted/.test(await cfg.page.textContent('#status')), 20000, 'the halt to clear');
+		await p.bringToFront();
+		const r3 = await start(2, [r1, r2]);
+		const v3 = await until(async () => {
+			const x = await view(p);
+			return x.room === r3 && x.rows && x;
+		}, 60000, 'advice after the clear');
+		bots.forEach((x) => x.stop());
+		say({ scenario: 'halt', backend: BACKEND, ok: !v1.rows && !v2.rows && v3.rows > 0 && marker.battle_id === r1 && marker.offending_lines.includes('|zzplanted|p2a: X'),
+			entry: marker.entry_point, lines: marker.stream_total_lines });
+		await p.close();
+	},
+
+	// "Best available" follows the box's hand-set file. --catalogue=FILE is the service's $GEN3AI_ASSIST_CATALOGUE.
+	async catalogue() {
+		const was = fs.readFileSync(o.catalogue, 'utf8');
+		const obj = JSON.parse(was);
+		const other = obj.models.find((m) => m.id !== obj.best);
+		fs.writeFileSync(o.catalogue, JSON.stringify({ ...obj, best: other.id }));
+		await cfg.page.bringToFront();
+		await cfg.page.click('#check');
+		const t = await until(async () => {
+			const x = await cfg.page.textContent('#models');
+			return x.includes(`now ${other.name}.`) && (BACKEND === 'box' || (x.match(/In this browser \(/g) || []).length === 2) && x;
+		}, 120000, 'the new best to arrive');
+		const bot = await newBot();
+		const p = await showdown(b, { port: o.port, name: `asu${tag}c` });
+		await challenge(p, { opponent: bot.name, team: teams[12] });
+		const v = await until(async () => {
+			const x = await view(p);
+			return x.rows && x;
+		}, 60000, 'advice from the new best');
+		fs.writeFileSync(o.catalogue, was);
+		bot.stop();
+		say({ scenario: 'catalogue', backend: BACKEND, ok: v.text.includes(`${other.name}, `) && !!t, now: other.name });
+		await p.close();
+	},
+
+	// the newer Showdown client, whose socket lives in a worker
+	async newclient() {
+		const bot = await newBot();
+		const name = `asu${tag}n`;
+		const origin = `https://localhost--${o.port}.psim.us`;
+		await b.ctx.grantPermissions(['local-network-access'], { origin });
+		const p = await b.ctx.newPage();
+		p.errors = [];
+		p.on('pageerror', (e) => p.errors.push(String(e)));
+		await p.route(/google-analytics|googletagmanager|intergient|venatus|doubleclick|googlesyndication|amazon-adsystem|action\.php|\/api\/login/, (r) => r.abort());
+		await p.goto(`${origin}/newclient`, { waitUntil: 'domcontentloaded' });
+		await p.waitForFunction(() => window.PS?.connection?.connected && window.PS.user?.userid, null, { timeout: 60000 });
+		await p.evaluate((n) => window.PS.send(`/trn ${n},0,`), name);
+		await p.waitForFunction((n) => window.PS.user.name === n, name, { timeout: 20000 });
+		const how = await p.evaluate(() => (window.PS.connection.worker ? 'worker' : 'page'));
+		await p.evaluate(({ o: opp, t }) => {
+			window.PS.send(`/utm ${t}`);
+			window.PS.send(`/challenge ${opp}, gen3ou`);
+		}, { o: bot.name, t: teams[9] });
+		await until(async () => (await view(p)).rows, 60000, `advice (${(await view(p)).text.slice(0, 200)})`);
+		await p.screenshot({ path: `${o.shots}/newclient.png` });
+		await clickPanel(p, 'Autoplay');
+		const v = await until(async () => {
+			const x = await view(p);
+			return (OVER.test(x.text) || BAD.test(x.text)) && x;
+		}, 300000, 'the game to end');
+		bot.stop();
+		say({ scenario: 'newclient', backend: BACKEND, socket: how, ok: OVER.test(v.text), end: v.text.slice(0, 120), errors: p.errors.slice(0, 3) });
+		await p.close();
+	},
+
 	// A server that is not this machine counts as public: the rules are shown once, advice works, autoplay is refused.
 	// (Our own server under its network address; the real public site is never logged in to.)
 	async public() {
@@ -108,7 +215,7 @@ const run = {
 				v = await view(p);
 				if (!shot && /Turn (1\d|2\d)/.test(v.text) && v.rows) {
 					shot = true;
-					await p.screenshot({ path: `${o.shots}/autoplay_${o.backend || 'box'}.png` });
+					await p.screenshot({ path: `${o.shots}/autoplay_${BACKEND}.png` });
 				}
 				return v.room === room && (OVER.test(v.text) || BAD.test(v.text));
 			}, 400000, `game ${g + 1} to end`, 100);
@@ -118,7 +225,7 @@ const run = {
 		}
 		bot.stop();
 		if (o.frames) fs.writeFileSync(o.frames, JSON.stringify({ name, frames }));
-		say({ scenario: 'autoplay', backend: o.backend || 'box', ok: res.length === games && res.every((r) => r.over) && !pageErrors(p).length, games: res.length,
+		say({ scenario: 'autoplay', backend: BACKEND, ok: res.length === games && res.every((r) => r.over) && !pageErrors(p).length, games: res.length,
 			won: res.filter((r) => r.won).length, turns: res.reduce((s, r) => s + (r.turn || 0), 0), errors: pageErrors(p), res });
 		await p.close();
 	},
@@ -192,7 +299,7 @@ const run = {
 		if (o.frames) fs.writeFileSync(`${o.frames}.${label}`, JSON.stringify({ name, frames }));
 		bot.stop();
 		// a click the server turned down (trapped) is clicked again, so clicks may exceed decisions; the add-on sent none itself
-		say({ scenario: label, backend: o.backend || 'box', ok: OVER.test(v.text) && sent === clicks && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || guesses > 3), room, advised, clicks, sent, reloads,
+		say({ scenario: label, backend: BACKEND, ok: OVER.test(v.text) && sent === clicks && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || guesses > 3), room, advised, clicks, sent, reloads,
 			guesses, end: v.text.slice(0, 260), last, errors: pageErrors(p) });
 		if (guess) await p.evaluate(() => document.getElementById('gen3ai-panel').shadowRoot.querySelector('.foot input').click());
 		await p.close();
@@ -229,7 +336,7 @@ const run = {
 			}, 400000, `${r} to end`);
 		}
 		bots.forEach((x) => x.stop());
-		say({ scenario: 'two', backend: o.backend || 'box', ok: own && [r1, r2].every((r) => OVER.test(end[r])) && !pageErrors(p).length, rooms: [r1, r2], end: Object.values(end).map((x) => x.slice(0, 120)), errors: pageErrors(p) });
+		say({ scenario: 'two', backend: BACKEND, ok: own && [r1, r2].every((r) => OVER.test(end[r])) && !pageErrors(p).length, rooms: [r1, r2], end: Object.values(end).map((x) => x.slice(0, 120)), errors: pageErrors(p) });
 		await p.close();
 	},
 };

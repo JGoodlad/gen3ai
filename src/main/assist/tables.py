@@ -22,6 +22,12 @@ USAGE_MOVES = 8
 
 
 
+#: The ``data/pokemon`` files the reader opens (the in-browser reader is handed exactly these).
+READER_DATA = ("gen3_species.json", "gen3_moves.json", "gen3_items.json", "gen3_abilities.json", "gen3_natures.json",
+               "gen3_type_chart.json", "gen3_learnset.json", "gen3_move_aliases.json", "gen3_ability_priors.json",
+               "gen3_hidden_power_priors.json")
+
+
 def _usage() -> Dict[str, List[str]]:
     """species id -> its most used gen3ou move ids (Hidden Power collapsed to one), Smogon usage only."""
     from agents.gen3_data import priors, species
@@ -80,6 +86,7 @@ def build_tables() -> Dict[str, Any]:
         "hp_types": [str(t).capitalize() for t in HP_TYPE_NAMES],
         "hp_nums": [int(n) for n in _hp_typed_nums()],
         "usage_moves": dict(sorted(_usage().items())),
+        "reader_data": list(READER_DATA),
         "room_skip": sorted(ROOM_SKIP),
         "turn_limit": int(DEFAULT_FORFEIT_TURN_LIMIT),
     }

@@ -1,8 +1,8 @@
 # The Chrome add-on
 
 A panel beside a gen 3 OU battle on Pokemon Showdown: what our network expects the opponent to do this turn, who is on
-their team, what sets they run, and what it would play. The box (this machine) reads the battle and runs the network;
-the laptop runs only Chrome.
+their team, what sets they run, and what it would play. The laptop needs only Chrome: the network runs inside the add-on,
+and the box (this machine) publishes the models it downloads.
 
 ## Install
 
@@ -21,8 +21,11 @@ the laptop runs only Chrome.
 2. In Chrome open `chrome://extensions`, switch on **Developer mode** (top right), press **Load unpacked** and choose the
    `gen3ai-addon` folder.
 3. The settings page opens. Enter the address the box printed (for example `http://192.168.0.80:9371`) and the token,
-   then **Save and connect**. It says "Connected." If Chrome or macOS asks whether to allow devices on the local network, allow it.
+   then **Save and connect**. It says "Connected." and downloads the best model (17 MB). If Chrome or macOS asks whether to allow devices on the local network, allow it.
 4. Reload any Showdown tab that was already open, log in as usual, and start a gen 3 OU battle. The panel appears with it.
+
+From then on battles work with the box switched off. Under **Where the network runs** you can have the box do the work
+instead; both give the same numbers.
 
 To update: copy the new zip over the same folder and press the reload arrow on the add-on's card in `chrome://extensions`.
 
@@ -52,11 +55,12 @@ stays in your browser; the settings page exports it as JSON.
 **"No advice in this battle"** appears when the add-on cannot be sure it read the battle as a live player would: it was not
 running when the battle started, it never saw your team being sent, or more than one turn passed during a reload. A
 reload on your own turn is fine. If the reader ever meets a line it does not know, all advice stops until the cause is
-fixed (`python -m main.live.halt status` on the box): it is better silent than wrong.
+fixed (`python -m main.live.halt status` on the box; in the browser, until the add-on is updated): better silent than wrong.
 
 ## Models
 
-The settings page lists what the box publishes. **Best available** follows the `best` entry of
+The settings page lists what the box publishes, and what this browser holds: **Download** and **Delete** are beside each.
+A download is kept only if its hash is the one the box announced, and is checked again when it is used. **Best available** follows the `best` entry of
 [`catalogue.json`](catalogue.json), which is set by hand; the add-on checks for a change at start, every 10 minutes and on the button. No
 training run ever adds itself. Today "best" is X74's round-4 final, the *nominated* candidate: it is not an adopted baseline.
 
@@ -91,6 +95,22 @@ One battle's logic lives once, in the extension (`session.js`: the framing of `s
 to a backend that supplies a reader (`openReader`) and a network (`infer`). `decode.js` turns the arrays of [`readout.py`](readout.py) into words with
 `tables.json`, which `python -m main.assist.tables --write` generates. `core.js` runs in one offscreen page that outlives every tab.
 The service's rules (token, origin, no path from a request) are the docstring of [`service.py`](service.py).
+
+**The in-browser backend** is the same Rust reader compiled to WebAssembly (`reader_wasm/`, `reader.js`) and the same readout
+exported to ONNX (`export_onnx.py`, `network.js`). Chrome forbids an add-on to download code, so the code travels in the zip and
+only networks are downloaded. To build it, once per change of the reader or the data:
+
+```bash
+rustup target add wasm32-wasip1                       # once
+python -m main.assist.build_browser                   # reader, data, onnxruntime-web -> ~/.cache/gen3ai/chrome_addon/vendor
+scripts/assist.sh zip                                 # the zip now holds them
+```
+
+A new catalogue model needs an export, which publishes only when its gate passes (the module's docstring has the bars):
+`python -m main.assist.export_onnx --model ID --rows DIR`, `DIR` holding the rows of real decisions. The export tools
+are not in the shared environment; put them in a directory of their own:
+`pip install --target ~/.cache/gen3ai/chrome_addon/pylib --no-deps onnxruntime==1.23.2 onnxscript==0.5.6 onnx-ir==0.1.12 flatbuffers onnx==1.21.0`.
+`e2e/wasm_parity.mjs` compares the WebAssembly reader with recorded live battles.
 
 The browser proof needs Playwright in a directory of its own (never the repo or the shared environment) and a local
 Showdown server: `e2e/proof.mjs` plays, `e2e/live_parity.py` and `e2e/parity.mjs` compare rows with `main.live.client`'s.

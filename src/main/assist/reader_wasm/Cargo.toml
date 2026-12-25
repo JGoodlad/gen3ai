@@ -1,0 +1,20 @@
+# The browser's reader: `pokesim::side_reader::SideReader` (the reader training and `main.live` use) behind five
+# exported functions, for `wasm32-wasip1`. Built by `python -m main.assist.build_browser`, never by the repo's gates.
+[package]
+name = "assist_reader"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pokesim = { path = "../../../rust_sim" }
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+strip = true
+
+[workspace]

@@ -23,7 +23,10 @@
 	</section>
 	<section id="where" hidden>
 		<h2>Where the network runs</h2>
-		<div id="backends"></div>
+		<div class="model"><input type="radio" name="backend" id="b-browser"><label class="name" for="b-browser">In this browser</label>
+			<div class="dim">The box is needed only to download a model. Then battles work without it.</div></div>
+		<div class="model"><input type="radio" name="backend" id="b-box"><label class="name" for="b-box">On the box</label>
+			<div class="dim">The box reads the battle and runs the network, so it must be on and reachable while you play.</div></div>
 	</section>
 	<section>
 		<h2>You versus the model</h2>
