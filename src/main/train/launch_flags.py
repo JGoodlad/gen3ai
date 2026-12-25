@@ -164,6 +164,7 @@ PER_LAUNCH: Dict[str, PerLaunch] = {
     "compile_trainer": PerLaunch(_HOST, "auto from the device at every start (cuda only; a typed value on cpu is refused)"),
     "learner_cudagraphs": PerLaunch(_HOST, "runtime perf lever, cuda only, parity-gated; not recorded in model_config.json"),
     "device_batch": PerLaunch(_HOST, "how micro-batches reach the card; bit-identical serving, memory and time only"),
+    "edge_bias_assembly": PerLaunch(_HOST, "how the learner assembles the edge bias; bit-identical in eager mode, gate-judged when compiled"),
     "grad_checkpointing": PerLaunch(_HOST, "bit-exact memory-for-time trade, sized to this card's VRAM"),
     "t2_backend": PerLaunch(_HOST, "inference backend: graph on cuda, eager on cpu"),
     "t2_lead_trainee": PerLaunch(_HOST, "T2 serving shape; decisions equal at fp32 tolerance (gated at startup)"),

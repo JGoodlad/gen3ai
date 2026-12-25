@@ -235,6 +235,17 @@ def add_hyperparameter_flags(parser: argparse.ArgumentParser) -> None:
                              "Every mode serves BIT-IDENTICAL micro-batches from the same permutation draw, so "
                              "learning is identical; only memory and time differ. Runtime-only: not recorded, "
                              "not inherited.")
+    parser.add_argument("--edge-bias-assembly", "--edge_bias_assembly", dest="edge_bias_assembly",
+                        choices=("slices", "blocks"), default=None,
+                        help="How the LEARNER builds the dense edge bias [B, 4, n, n] from its families' cells "
+                             "(gen3_edge_bias_assembly_v1; agents/model/edge_bias_assembly.py). 'slices' (DEFAULT): "
+                             "one in-place slice write per family and direction; each write's backward clones the "
+                             "whole bias gradient. 'blocks': the same sums in the same order, joined once with "
+                             "torch.cat, so the backward copies nothing full-size. Eager forward and gradients are "
+                             "BIT-IDENTICAL (the K9 learner golden passes under either); a compiled R1 may "
+                             "reassociate and is judged by its own gate. The learner only: T2, eval and snapshots "
+                             "build from a state dict and keep 'slices'. Runtime-only: not recorded, not inherited. "
+                             "CPU-measured; its GPU gain is UNMEASURED (designs/training/compile_flags.md).")
     parser.add_argument("--vf-coef", "--vf_coef", dest="vf_coef", type=float, default=0.5,
                         help="PPO value-loss coefficient (default 0.5, the SB3 default). Fixed for a "
                              "run's lifetime: it is recorded in model_config.json and resuming with a "

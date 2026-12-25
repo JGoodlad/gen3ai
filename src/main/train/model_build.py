@@ -145,6 +145,11 @@ def apply_training_hparams(model, args, *, mappings) -> None:
     # without the dest (the learner golden, a test) is fp32.
     from agents.model.trunk_precision import apply_run_precision
     apply_run_precision(model, getattr(args, "trunk_precision", None))
+    # gen3_edge_bias_assembly_v1 (`--edge-bias-assembly`): how the learner's `EdgeBias` delivers its families —
+    # set HERE for the same reason as the precision (the R1 compile traces the path it sees). Bit-identical in
+    # eager mode; a namespace without the dest keeps today's slice writes.
+    from agents.model.edge_bias_assembly import apply_run_assembly
+    apply_run_assembly(model, getattr(args, "edge_bias_assembly", None))
     # gen3_canary_shift_max_v1 (T37): the compile gate's / canary's CHECK-ONLY margin input — the RESOLVED flag (typed, else
     # the parent's recorded value, else None = the code's constant). Read only by `compile_regions.clip_margin_of`;
     # never by a loss, an optimizer or a bar, and never pickled (`_excluded_save_params`). A namespace without the dest is None.

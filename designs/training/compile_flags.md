@@ -100,10 +100,12 @@ the root `conftest.py` sets `GEN3AI_SHARED_COMPILE_CACHE=0` so no test touches t
 - every `TORCHINDUCTOR_*` / `TORCHDYNAMO_*` / `TORCH_COMPILE*` / `TRITON_*` / `PYTORCH_*` / `TORCH_CUDA_ARCH_LIST` /
   `INDUCTOR_*` variable except the two cache-dir ones (an environment knob can change codegen without changing the graph);
 - the run's compile surface: `extractor_arch.arch_toggles_from_args(args)` plus `COMPILE_ARG_KEYS` (batch size,
-  `compile_trainer`, `device`, `device_batch`, `grad_checkpointing`, `learner_cudagraphs`, the `t2_*` keys, `trunk_precision`).
+  `compile_trainer`, `device`, `device_batch`, `edge_bias_assembly`, `grad_checkpointing`, `learner_cudagraphs`, the `t2_*`
+  keys, `trunk_precision`).
   A new trainer flag named compile / precision / device / batch / T2 FAILS
   `test_every_compile_flag_is_keyed_or_declared_irrelevant` until keyed or declared irrelevant; a key added later enters
-  only when SET (`COMPILE_ARG_KEYS_WHEN_SET`: `t2_grouped_opponents`, `magnet_kl_coef`), so existing runs keep their key.
+  only when SET (`COMPILE_ARG_KEYS_WHEN_SET`: `t2_grouped_opponents`, `magnet_kl_coef`, `edge_bias_assembly`), so existing
+  runs keep their key.
   The compile REGIONS are code, named by the commit.
 - **A flag whose argv is inert on a `--model` launch is keyed at the value the learner HOLDS** (`EFFECTIVE_COMPILE_ARG_KEYS`:
   `batch_size`; `main.train.compile_surface`, `compile_surface_test.py`): the checkpoint zip's own `data` value there, the
@@ -786,6 +788,37 @@ keyed in the shared compile cache (`COMPILE_ARG_KEYS`). Refused (`FATAL_CONFIG`)
 `--no-compile-trainer` (`combination_checks`) and when an AUTO `--compile-trainer` resolved off (`lifecycle._maybe_compile_trainer`).
 
 History: archive, same heading.
+
+### Edge-bias block assembly (`--edge-bias-assembly {slices,blocks}`, `gen3_edge_bias_assembly_v1`, T42, 2026-12-24)
+
+**What it is.** `EdgeBias.forward` adds 17 families' cells into the dense attention bias `[B, 4, 64, 64]`. `slices` (the
+default) does one in-place slice write per family and direction; the backward of each is a `CopySlices` node that clones
+the whole bias gradient (134 MB at 2,048 rows). `blocks` queues the same writes in the same order and builds the bias once
+with `torch.cat` over row bands and column pieces (`team_transformer.assemble_blocks`); a piece is
+`base + m_1 + m_2 ...` in today's order, and `cat`'s backward hands each piece its slice of the gradient.
+
+**Who gets it.** The LEARNER's live policy only (`edge_bias_assembly.apply_run_assembly`, from `apply_training_hparams`,
+before the R1 compile). It is an attribute, not a parameter: T2, eval and every snapshot build from a state dict and keep
+`slices`, so served numerics do not move. PER-LAUNCH: not recorded, not inherited; it enters the compile key only when
+typed.
+
+**Equality (CPU, eager).** Bit-identical: random blocks, `EdgeBias` with every family on, and the K9 learner golden's
+whole production update and its fp32 opt-out under `blocks` (`edge_bias_assembly_test.py`). A compiled R1 may
+reassociate; the startup gate and the canary judge it as they judge any R1. A new family delivers through
+`_write_block(..., sink=sink)`; a direct `bias[...] = ...` brings a `CopySlices` back and fails that test.
+
+**Measured (CPU, eager, fp32, one thread; `python -m agents.model.edge_bias_assembly_benchmark`; the record is
+`designs/research_state/measurements/tput_2026-12-24/`).** At production's 2,048-row micro-batch, the thread's CPU
+time (the box at load 15 to 18, so the wall clock is beside it in the record): one micro-step's forward plus backward
+31.4 → 22.7 s (×0.72), its backward 18.1 → 9.1 s, its forward unchanged, `EdgeBias` alone 9.0 → 0.32 s. At 256 rows the
+micro-step reads ×0.95. A CPU Inductor compile of `EdgeBias` alone keeps 13 full-size buffers under `slices` (2 forward,
+11 backward, of the 48 eager copies) and 1 under `blocks`, and compiles in 11 s against 43 s.
+
+**The GPU is UNMEASURED.** The compiled R1 functionalises the slice writes and Inductor may already fuse them, so the
+GPU saving can be anywhere from nothing to about a tenth of the update (an ESTIMATE from the buffer count above). The
+cells that decide it are `u_base` and `u_blocks` of that record's `gpu_cells.sh` (the suite's update phase with and
+without the flag, about 6 minutes each). Adopt it only if `u_blocks` passes the R1 gate on the card and reads at least
+2 % under `u_base`; otherwise delete the flag.
 
 ### 🚨 The CPU Inductor tile2d codegen bug (`gen3_cpu_inductor_scalar_v1`, 2026-10-15) — torch 2.8.0; every CPU compile carries `cpp.simdlen = 1` (`inductor_compile.compile_on`)
 

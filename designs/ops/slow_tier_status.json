@@ -1665,6 +1665,16 @@
    "last_skipped_commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
    "last_skip_detail": ""
   },
+  "src/agents/model/edge_bias_assembly_test.py::test_blocks_compiles_as_one_static_graph_and_agrees_with_eager_slices": {
+   "status": "pass",
+   "commit": "3d96ebb5e494615d015eddee92a54cfc89d9aba4",
+   "at": "2026-12-25T05:03:19Z",
+   "duration_s": 27.73,
+   "contention": 3.44,
+   "detail": "",
+   "base": "3d96ebb5e494615d015eddee92a54cfc89d9aba4",
+   "test_blob": "92411865020286c110b9140a622c665ab7324210"
+  },
   "src/agents/model/edge_bias_test.py::test_biased_layer_compiles_fullgraph": {
    "status": "pass",
    "commit": "2a7b6d7192ae42249aa4dcc74c83239c58bc9dc7",
@@ -7511,5 +7521,5 @@
    "test_blob": "179dc093d86717686b27c086dead0ca05f4936e0"
   }
  },
- "last_written": "2026-12-24T15:29:48Z"
+ "last_written": "2026-12-25T05:03:19Z"
 }

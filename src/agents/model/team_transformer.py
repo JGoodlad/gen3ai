@@ -15,7 +15,7 @@ assert (TOKEN_TYPE_THEIR_SIDE, TOKEN_TYPE_FIELD) == (TOKEN_TYPE_OUR_SIDE + 1, TO
     "TeamTransformer.board_tokens reads the three board types as one consecutive arange"
 import torch
 from torch.utils.checkpoint import checkpoint
-from typing import Callable, Dict, Any, Optional, Tuple
+from typing import Callable, Dict, Any, List, Optional, Tuple
 from agents.observation.constants import (
     TEAM_SIZE,
     GLOBAL_ENV_DIM,
@@ -131,6 +131,63 @@ _EDGE_FAMILIES = {"d1": _EDGE_D1_CELL, "d2": _EDGE_D2_CELL, "d3": _EDGE_D3_CELL,
                   "h": _EDGE_H_CELL, "r": _EDGE_R_CELL}
 
 
+#: How `EdgeBias.forward` delivers the families into the dense bias (`gen3_edge_bias_assembly_v1`, T42).
+#: ``slices`` (the default, and what every state-dict build gets): one read-modify-write slice assignment per
+#: family and direction. ``blocks``: the same sums, in the same order, assembled by `assemble_blocks`.
+EDGE_BIAS_ASSEMBLIES: Tuple[str, ...] = ("slices", "blocks")
+
+_BlockWrite = Tuple[slice, slice, torch.Tensor]
+
+
+def assemble_blocks(bias: torch.Tensor, writes: "List[_BlockWrite]") -> torch.Tensor:
+    """``bias`` [B, H, n, n] with every ``(rows, cols, m)`` of ``writes`` added at its block, as ONE
+    concatenation instead of one in-place slice assignment per write (`gen3_edge_bias_assembly_v1`).
+
+    WHY. ``bias[:, :, rows, cols] = bias[:, :, rows, cols] + m`` is cheap forward (it touches the slice) but its
+    backward is a `CopySlices` node that clones the WHOLE ``[B, H, n, n]`` gradient: about 40 full-size copies per
+    micro-batch at production's 17 families (24 % of the CPU update's profiled time,
+    `designs/endstate/design_compute_efficiency.md` §1.2). Here the tokens are cut into row bands and column
+    pieces at the writes' own boundaries; a piece is ``base_piece + m_1 + m_2 ...`` over the writes that cover it,
+    IN THE ORDER GIVEN, and the pieces are joined with `torch.cat`, whose backward hands each piece its slice of
+    the gradient and copies nothing full-size.
+
+    EQUALITY. Each element is the same chain of fp32 additions the slice writes perform, in the same order, so the
+    result and every gradient are BIT-IDENTICAL to the slice path in eager mode (`edge_bias_assembly_test.py`); a
+    compiled graph may reassociate. Slices must be plain ``start:stop`` ranges (they are static Python ints, so
+    the function is a static-shape program)."""
+    n_r, n_c = int(bias.shape[-2]), int(bias.shape[-1])
+    norm: "List[_BlockWrite]" = []
+    for rows, cols, m in writes:
+        if rows.step not in (None, 1) or cols.step not in (None, 1) or None in (rows.start, rows.stop,
+                                                                                  cols.start, cols.stop):
+            raise ValueError(f"assemble_blocks needs plain start:stop slices, got {rows} x {cols}")
+        if not (0 <= rows.start < rows.stop <= n_r and 0 <= cols.start < cols.stop <= n_c):
+            raise ValueError(f"block {rows} x {cols} is outside the [{n_r}, {n_c}] bias")
+        shape = (rows.stop - rows.start, cols.stop - cols.start)
+        if tuple(m.shape[-2:]) != shape:        # a write the slice path would have broadcast
+            m = m.expand(*m.shape[:-2], *shape)
+        norm.append((rows, cols, m))
+    row_cuts = sorted({0, n_r} | {b for r, _c, _m in norm for b in (r.start, r.stop)})
+    bands: List[torch.Tensor] = []
+    for r0, r1 in zip(row_cuts[:-1], row_cuts[1:]):
+        live = [w for w in norm if w[0].start <= r0 and r1 <= w[0].stop]
+        if not live:
+            bands.append(bias[:, :, r0:r1, :])
+            continue
+        col_cuts = sorted({0, n_c} | {b for _r, c, _m in live for b in (c.start, c.stop)})
+        pieces: List[torch.Tensor] = []
+        for c0, c1 in zip(col_cuts[:-1], col_cuts[1:]):
+            cell = bias[:, :, r0:r1, c0:c1]
+            for r, c, m in live:
+                if c.start <= c0 and c1 <= c.stop:
+                    cell = cell + m[..., r0 - r.start:r1 - r.start, c0 - c.start:c1 - c.start]
+            if cell.dtype != bias.dtype:        # the slice path stores into `bias`, i.e. at its dtype
+                cell = cell.to(bias.dtype)
+            pieces.append(cell)
+        bands.append(torch.cat(pieces, dim=3))
+    return torch.cat(bands, dim=2)
+
+
 class EdgeBias(torch.nn.Module):
     """gen3_edge_bias_trunk_v1 (v55): computed physics as per-pair per-head attention-logit BIASES.
 
@@ -194,12 +251,21 @@ class EdgeBias(torch.nn.Module):
                 torch.nn.init.zeros_(lin.bias)
             setattr(self, f"{fam}_map", lin)
 
+    #: `EDGE_BIAS_ASSEMBLIES`. A plain attribute, not a buffer: the state dict is unchanged, and a policy built from
+    #: a state dict (T2, eval, every snapshot) is ``slices``. `edge_bias_assembly.set_assembly` sets the learner's.
+    assembly: str = "slices"
+
     def _write_block(self, bias: torch.Tensor, m: torch.Tensor,
-                     rows: slice, cols: slice) -> None:
+                     rows: slice, cols: slice, sink: "Optional[List[_BlockWrite]]" = None) -> None:
         """Add a family's mapped cells at (rows, cols) + the transpose block. `m` [B, R, C, 2H] —
-        the first head-set biases row→col attention, the second the reverse direction."""
+        the first head-set biases row→col attention, the second the reverse direction. With a ``sink``
+        (`assembly == "blocks"`) the two writes are QUEUED for `assemble_blocks`, in this order."""
         H = TRANSFORMER_N_HEADS
         m = m.permute(0, 3, 1, 2)                                              # [B,2H,R,C]
+        if sink is not None:
+            sink.append((rows, cols, m[:, :H]))
+            sink.append((cols, rows, m[:, H:].transpose(-1, -2)))
+            return
         bias[:, :, rows, cols] = bias[:, :, rows, cols] + m[:, :H]
         bias[:, :, cols, rows] = bias[:, :, cols, rows] + m[:, H:].transpose(-1, -2)
 
@@ -224,41 +290,46 @@ class EdgeBias(torch.nn.Module):
         FIELD. Legacy's three are all the one GLOBAL seat (byte-identical writes); under
         `--token-encoding static` they are seats 12 / 13 / 14 (gen3_static_board_v1). Returns `bias`."""
         H = TRANSFORMER_N_HEADS
+        if self.assembly not in EDGE_BIAS_ASSEMBLIES:
+            raise ValueError(f"EdgeBias.assembly must be one of {EDGE_BIAS_ASSEMBLIES}, got {self.assembly!r}")
+        # gen3_edge_bias_assembly_v1: None = today's in-place slice writes; a list = the same writes queued in
+        # the same order and delivered once by `assemble_blocks` at the end.
+        sink: "Optional[List[_BlockWrite]]" = [] if self.assembly == "blocks" else None
         s_our, s_opp, s_field = board_seats
         e3, e4 = base_seats, base_seats + 4
         our = slice(0, TEAM_SIZE)
         opp = slice(TEAM_SIZE, 2 * TEAM_SIZE)
         if self.d1_map is not None and cells.get("d1") is not None:
-            self._write_block(bias, self.d1_map(cells["d1"]), slice(e3, e3 + 4), opp)
+            self._write_block(bias, self.d1_map(cells["d1"]), slice(e3, e3 + 4), opp, sink=sink)
         if self.s1_map is not None and cells.get("s1") is not None:
-            self._write_block(bias, self.s1_map(cells["s1"]), slice(e3, e3 + 4), opp)
+            self._write_block(bias, self.s1_map(cells["s1"]), slice(e3, e3 + 4), opp, sink=sink)
         if self.c1_map is not None and cells.get("c1") is not None:
             # C1 rides the same (E3 seat, opp-mon) route as D1/S1 — a setup-move seat's edge to
             # mon j carries the post-boost CONSEQUENCE deltas instead of this-turn damage.
-            self._write_block(bias, self.c1_map(cells["c1"]), slice(e3, e3 + 4), opp)
+            self._write_block(bias, self.c1_map(cells["c1"]), slice(e3, e3 + 4), opp, sink=sink)
         if self.c3_map is not None and cells.get("c3") is not None:
             # C3: a recovery seat's edge to mon j carries the heal-vs-their-KO flip.
-            self._write_block(bias, self.c3_map(cells["c3"]), slice(e3, e3 + 4), opp)
+            self._write_block(bias, self.c3_map(cells["c3"]), slice(e3, e3 + 4), opp, sink=sink)
         if self.c2_map is not None and cells.get("c2") is not None:
             # C2: a status seat's edge to mon j carries what LANDING would do (behind S1's land).
-            self._write_block(bias, self.c2_map(cells["c2"]), slice(e3, e3 + 4), opp)
+            self._write_block(bias, self.c2_map(cells["c2"]), slice(e3, e3 + 4), opp, sink=sink)
         if self.c5_map is not None and cells.get("c5") is not None:
             # C5: the Baton-Pass seat's edge to OUR mon j — the receiver axis (the first family
             # on the (E3, our-mon) route; the transpose head-set answers "who wants the pass").
-            self._write_block(bias, self.c5_map(cells["c5"]), slice(e3, e3 + 4), our)
+            self._write_block(bias, self.c5_map(cells["c5"]), slice(e3, e3 + 4), our, sink=sink)
         if self.d3_map is not None and cells.get("d3") is not None:
             K = cells["d3"].shape[1]
-            self._write_block(bias, self.d3_map(cells["d3"]), slice(e4, e4 + K), our)
+            self._write_block(bias, self.d3_map(cells["d3"]), slice(e4, e4 + K), our, sink=sink)
         if self.s3_map is not None and cells.get("s3") is not None:
             K = cells["s3"].shape[1]
-            self._write_block(bias, self.s3_map(cells["s3"]), slice(e4, e4 + K), our)
+            self._write_block(bias, self.s3_map(cells["s3"]), slice(e4, e4 + K), our, sink=sink)
         if self.d4_map is not None and cells.get("d4") is not None:
             # D4 is the full mon↔mon block too (the active column arrives pre-zeroed by the kernel).
-            self._write_block(bias, self.d4_map(cells["d4"]), our, opp)
+            self._write_block(bias, self.d4_map(cells["d4"]), our, opp, sink=sink)
         if self.c4_map is not None and cells.get("c4") is not None:
             # C4 connects the Protect-family E3 seats to the GLOBAL seat (FIELD under static).
             self._write_block(bias, self.c4_map(cells["c4"][:, :, None, :]),
-                              slice(base_seats, base_seats + 4), slice(s_field, s_field + 1))
+                              slice(base_seats, base_seats + 4), slice(s_field, s_field + 1), sink=sink)
         if self.r_map is not None and cells.get("r") is not None:
             # R (Tier H-C): event-seat reference edges to the 12 live mon tokens. CONTRACT: the
             # event seats are the LAST N tokens (EventSeats joins the extra seam last — the
@@ -266,30 +337,30 @@ class EdgeBias(torch.nn.Module):
             n_tok = bias.shape[-1]
             N = cells["r"].shape[1]
             self._write_block(bias, self.r_map(cells["r"]),
-                              slice(n_tok - N, n_tok), slice(0, 2 * TEAM_SIZE))
+                              slice(n_tok - N, n_tok), slice(0, 2 * TEAM_SIZE), sink=sink)
         if self.g_map is not None and cells.get("g") is not None:
             # G rides the (mon, GLOBAL seat) route — schedule facts are board-level (FIELD under
             # static: the end-of-turn residual is a field phase).
             g_our, g_opp = cells["g"]
-            self._write_block(bias, self.g_map(g_our[:, :, None, :]), our, slice(s_field, s_field + 1))
-            self._write_block(bias, self.g_map(g_opp[:, :, None, :]), opp, slice(s_field, s_field + 1))
+            self._write_block(bias, self.g_map(g_our[:, :, None, :]), our, slice(s_field, s_field + 1), sink=sink)
+            self._write_block(bias, self.g_map(g_opp[:, :, None, :]), opp, slice(s_field, s_field + 1), sink=sink)
         if self.x_map is not None and cells.get("x") is not None:
             # X connects each mon to the GLOBAL seat (index 2·TEAM_SIZE) — under static to its OWN
             # side's token (the Spikes it switches into are that side's): entry/exit costs are
             # board-level facts, composable with every mon token through it.
             x_our, x_opp = cells["x"]
-            self._write_block(bias, self.x_map(x_our[:, :, None, :]), our, slice(s_our, s_our + 1))
-            self._write_block(bias, self.x_map(x_opp[:, :, None, :]), opp, slice(s_opp, s_opp + 1))
+            self._write_block(bias, self.x_map(x_our[:, :, None, :]), our, slice(s_our, s_our + 1), sink=sink)
+            self._write_block(bias, self.x_map(x_opp[:, :, None, :]), opp, slice(s_opp, s_opp + 1), sink=sink)
         if self.t_map is not None and cells.get("t") is not None:
             # T is mon↔mon like V (both directions ride the cell's two channels + the two head-sets).
-            self._write_block(bias, self.t_map(cells["t"]), our, opp)
+            self._write_block(bias, self.t_map(cells["t"]), our, opp, sink=sink)
         if self.v_map is not None and cells.get("v") is not None:
             # V is the full mon↔mon block — both endpoint sets are static contiguous slices.
-            self._write_block(bias, self.v_map(cells["v"]), our, opp)
+            self._write_block(bias, self.v_map(cells["v"]), our, opp, sink=sink)
         if self.h_map is not None and cells.get("h") is not None:
             # H (Tier H-A2) is mon↔mon like V/T — obs-fed pair-history tendencies; the two
             # head-sets let "j reads i's habits" and "i pressures j" bias independently.
-            self._write_block(bias, self.h_map(cells["h"]), our, opp)
+            self._write_block(bias, self.h_map(cells["h"]), our, opp, sink=sink)
         if self.d2_map is not None and cells.get("d2") is not None:
             # D2 is mon↔mon with a BATCH-VARYING column (the opp ACTIVE slot) — deliver via the
             # one-hot outer product instead of a static slice.
@@ -297,8 +368,12 @@ class EdgeBias(torch.nn.Module):
             m = self.d2_map(cells["d2"])                                       # [B,6,2H]
             m = m.permute(0, 2, 1)                                             # [B,2H,6]
             oh = opp_active_onehot[:, None, None, :]                           # [B,1,1,6] broadcast
-            bias[:, :, our, opp] = bias[:, :, our, opp] + m[:, :H, :, None] * oh
-            bias[:, :, opp, our] = bias[:, :, opp, our] + (m[:, H:, :, None] * oh).transpose(-1, -2)
+            if sink is not None:
+                sink.append((our, opp, m[:, :H, :, None] * oh))
+                sink.append((opp, our, (m[:, H:, :, None] * oh).transpose(-1, -2)))
+            else:
+                bias[:, :, our, opp] = bias[:, :, our, opp] + m[:, :H, :, None] * oh
+                bias[:, :, opp, our] = bias[:, :, opp, our] + (m[:, H:, :, None] * oh).transpose(-1, -2)
         if other_cells:
             # X5 fixed_mass (U3 part 3): OTHER_species' column — the SAME family map applied to OTHER's
             # tail-averaged cells, written at (the family's seats, the OTHER seat) + its transpose; zero
@@ -311,8 +386,8 @@ class EdgeBias(torch.nn.Module):
                 if lin is None or other_cells.get(fam) is None:
                     continue
                 rows = slice(e3, e3 + 4) if side == "e3" else our
-                self._write_block(bias, lin(other_cells[fam]) * live, rows, oc)
-        return bias
+                self._write_block(bias, lin(other_cells[fam]) * live, rows, oc, sink=sink)
+        return assemble_blocks(bias, sink) if sink else bias
 
 
 class TeamTransformer(torch.nn.Module):
