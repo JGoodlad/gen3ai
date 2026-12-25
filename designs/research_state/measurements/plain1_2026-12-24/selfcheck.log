@@ -1,0 +1,15 @@
+level interval == main.b1.cross.simple_effect on 500 random 3 x 3 arrays
+100M at the look +6.00 pp -> AHEAD
+100M at the look +0.00 pp -> NOT-SEPARATED
+100M at the look -8.00 pp -> BEHIND-NOT-CLOSING
+100M at the look -4.00 pp -> BEHIND-CLOSING
+100M at the look -3.50 pp -> BEHIND-TREND-OPEN
+100M at the look +6.00 pp -> NOT-SEPARATED
+100M at the look -8.00 pp -> NOT-SEPARATED
+ 50M at the look +9.00 pp -> CONTINUE
+ 50M at the look -12.00 pp -> STOP: BEHIND-NOT-CLOSING
+ 50M at the look -12.00 pp -> CONTINUE
+100M at the look +3.07 pp -> NOT-SEPARATED  (AT-BOUNDARY ['D_steps lower: 0.003999999999998227 within 0.005 pp of 0', 'D_gpu lower: 0.003999999999998227 within 0.005 pp of 0'])
+a straight line of slope +2 through -5 at 100M: slope 2, projection -1.8301
+a missing point is refused: 100M: the curve needs exactly the points (25, 35, 50, 70, 100), got [25, 50, 70, 100]
+SELFCHECK OK

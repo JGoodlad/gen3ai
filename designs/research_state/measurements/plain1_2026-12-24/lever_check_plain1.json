@@ -1,0 +1,1127 @@
+{
+ "ok": true,
+ "problems": [],
+ "declared_keys": [
+  "allow_nonproduction_arch",
+  "d_model",
+  "damage_matrices",
+  "damage_matrices_incoming",
+  "damage_matrices_outgoing",
+  "damage_op",
+  "damage_outgoing",
+  "damage_topk_k",
+  "edge_bias_families",
+  "entity_tail_seats",
+  "entity_topk_seats",
+  "hp_type_belief_coef",
+  "item_belief",
+  "item_belief_coef",
+  "mon_hazard_cost",
+  "move_belief_coef",
+  "move_belief_latent_coef",
+  "move_belief_mode",
+  "move_latent",
+  "move_prior_fusion",
+  "move_set_closure",
+  "op_believed_lean",
+  "op_drop_renders",
+  "opp_belief_aux_coef",
+  "opp_belief_cls_k",
+  "opp_intent_coef",
+  "species_prior_fusion",
+  "spread_belief",
+  "spread_belief_coef",
+  "spread_belief_nature",
+  "t0_species_prior",
+  "trunk_ffn_dim",
+  "unified_damage",
+  "unified_moves",
+  "value_entity_pool",
+  "value_entity_pool_full"
+ ],
+ "targets": {
+  "50000000": {
+   "control_argv": "--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --checkpoint-every-steps 1000000 --steps 50000000 --seed 5101 --device cuda --log-level periodic --run-name rb_b1c_s5101",
+   "runs": {
+    "rb_plain1_s5301": {
+     "argv": "--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5301 --device cuda --log-level periodic --run-name rb_plain1_s5301",
+     "diff": {
+      "allow_nonproduction_arch": [
+       false,
+       true
+      ],
+      "d_model": [
+       128,
+       256
+      ],
+      "damage_matrices": [
+       null,
+       "off"
+      ],
+      "damage_matrices_incoming": [
+       true,
+       false
+      ],
+      "damage_matrices_outgoing": [
+       true,
+       false
+      ],
+      "damage_op": [
+       true,
+       false
+      ],
+      "damage_outgoing": [
+       true,
+       false
+      ],
+      "damage_topk_k": [
+       6,
+       0
+      ],
+      "edge_bias_families": [
+       "d1,d2,d3,d4,s1,s3,v,t,x,g,c4,c1,c3,c2,c5,h,r",
+       "off"
+      ],
+      "entity_tail_seats": [
+       true,
+       false
+      ],
+      "entity_topk_seats": [
+       6,
+       0
+      ],
+      "hp_type_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "item_belief": [
+       true,
+       false
+      ],
+      "item_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "mon_hazard_cost": [
+       "on",
+       "off"
+      ],
+      "move_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_latent_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_mode": [
+       "both",
+       "off"
+      ],
+      "move_latent": [
+       true,
+       false
+      ],
+      "move_prior_fusion": [
+       true,
+       false
+      ],
+      "move_set_closure": [
+       "on",
+       "off"
+      ],
+      "op_believed_lean": [
+       true,
+       false
+      ],
+      "op_drop_renders": [
+       true,
+       false
+      ],
+      "opp_belief_aux_coef": [
+       0.05,
+       0.0
+      ],
+      "opp_belief_cls_k": [
+       6,
+       0
+      ],
+      "opp_intent_coef": [
+       0.05,
+       0.0
+      ],
+      "run_name": [
+       "rb_b1c_s5101",
+       "rb_plain1_s5301"
+      ],
+      "seed": [
+       5101,
+       5301
+      ],
+      "species_prior_fusion": [
+       true,
+       false
+      ],
+      "spread_belief": [
+       true,
+       false
+      ],
+      "spread_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "spread_belief_nature": [
+       true,
+       false
+      ],
+      "t0_species_prior": [
+       true,
+       false
+      ],
+      "trunk_ffn_dim": [
+       256,
+       512
+      ],
+      "unified_damage": [
+       "both",
+       "off"
+      ],
+      "unified_moves": [
+       "both",
+       "off"
+      ],
+      "value_entity_pool": [
+       true,
+       false
+      ],
+      "value_entity_pool_full": [
+       true,
+       false
+      ]
+     }
+    },
+    "rb_plain1_s5302": {
+     "argv": "--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5302 --device cuda --log-level periodic --run-name rb_plain1_s5302",
+     "diff": {
+      "allow_nonproduction_arch": [
+       false,
+       true
+      ],
+      "d_model": [
+       128,
+       256
+      ],
+      "damage_matrices": [
+       null,
+       "off"
+      ],
+      "damage_matrices_incoming": [
+       true,
+       false
+      ],
+      "damage_matrices_outgoing": [
+       true,
+       false
+      ],
+      "damage_op": [
+       true,
+       false
+      ],
+      "damage_outgoing": [
+       true,
+       false
+      ],
+      "damage_topk_k": [
+       6,
+       0
+      ],
+      "edge_bias_families": [
+       "d1,d2,d3,d4,s1,s3,v,t,x,g,c4,c1,c3,c2,c5,h,r",
+       "off"
+      ],
+      "entity_tail_seats": [
+       true,
+       false
+      ],
+      "entity_topk_seats": [
+       6,
+       0
+      ],
+      "hp_type_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "item_belief": [
+       true,
+       false
+      ],
+      "item_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "mon_hazard_cost": [
+       "on",
+       "off"
+      ],
+      "move_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_latent_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_mode": [
+       "both",
+       "off"
+      ],
+      "move_latent": [
+       true,
+       false
+      ],
+      "move_prior_fusion": [
+       true,
+       false
+      ],
+      "move_set_closure": [
+       "on",
+       "off"
+      ],
+      "op_believed_lean": [
+       true,
+       false
+      ],
+      "op_drop_renders": [
+       true,
+       false
+      ],
+      "opp_belief_aux_coef": [
+       0.05,
+       0.0
+      ],
+      "opp_belief_cls_k": [
+       6,
+       0
+      ],
+      "opp_intent_coef": [
+       0.05,
+       0.0
+      ],
+      "run_name": [
+       "rb_b1c_s5101",
+       "rb_plain1_s5302"
+      ],
+      "seed": [
+       5101,
+       5302
+      ],
+      "species_prior_fusion": [
+       true,
+       false
+      ],
+      "spread_belief": [
+       true,
+       false
+      ],
+      "spread_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "spread_belief_nature": [
+       true,
+       false
+      ],
+      "t0_species_prior": [
+       true,
+       false
+      ],
+      "trunk_ffn_dim": [
+       256,
+       512
+      ],
+      "unified_damage": [
+       "both",
+       "off"
+      ],
+      "unified_moves": [
+       "both",
+       "off"
+      ],
+      "value_entity_pool": [
+       true,
+       false
+      ],
+      "value_entity_pool_full": [
+       true,
+       false
+      ]
+     }
+    },
+    "rb_plain1_s5303": {
+     "argv": "--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5303 --device cuda --log-level periodic --run-name rb_plain1_s5303",
+     "diff": {
+      "allow_nonproduction_arch": [
+       false,
+       true
+      ],
+      "d_model": [
+       128,
+       256
+      ],
+      "damage_matrices": [
+       null,
+       "off"
+      ],
+      "damage_matrices_incoming": [
+       true,
+       false
+      ],
+      "damage_matrices_outgoing": [
+       true,
+       false
+      ],
+      "damage_op": [
+       true,
+       false
+      ],
+      "damage_outgoing": [
+       true,
+       false
+      ],
+      "damage_topk_k": [
+       6,
+       0
+      ],
+      "edge_bias_families": [
+       "d1,d2,d3,d4,s1,s3,v,t,x,g,c4,c1,c3,c2,c5,h,r",
+       "off"
+      ],
+      "entity_tail_seats": [
+       true,
+       false
+      ],
+      "entity_topk_seats": [
+       6,
+       0
+      ],
+      "hp_type_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "item_belief": [
+       true,
+       false
+      ],
+      "item_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "mon_hazard_cost": [
+       "on",
+       "off"
+      ],
+      "move_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_latent_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_mode": [
+       "both",
+       "off"
+      ],
+      "move_latent": [
+       true,
+       false
+      ],
+      "move_prior_fusion": [
+       true,
+       false
+      ],
+      "move_set_closure": [
+       "on",
+       "off"
+      ],
+      "op_believed_lean": [
+       true,
+       false
+      ],
+      "op_drop_renders": [
+       true,
+       false
+      ],
+      "opp_belief_aux_coef": [
+       0.05,
+       0.0
+      ],
+      "opp_belief_cls_k": [
+       6,
+       0
+      ],
+      "opp_intent_coef": [
+       0.05,
+       0.0
+      ],
+      "run_name": [
+       "rb_b1c_s5101",
+       "rb_plain1_s5303"
+      ],
+      "seed": [
+       5101,
+       5303
+      ],
+      "species_prior_fusion": [
+       true,
+       false
+      ],
+      "spread_belief": [
+       true,
+       false
+      ],
+      "spread_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "spread_belief_nature": [
+       true,
+       false
+      ],
+      "t0_species_prior": [
+       true,
+       false
+      ],
+      "trunk_ffn_dim": [
+       256,
+       512
+      ],
+      "unified_damage": [
+       "both",
+       "off"
+      ],
+      "unified_moves": [
+       "both",
+       "off"
+      ],
+      "value_entity_pool": [
+       true,
+       false
+      ],
+      "value_entity_pool_full": [
+       true,
+       false
+      ]
+     }
+    }
+   }
+  },
+  "100000000": {
+   "control_argv": "--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --checkpoint-every-steps 1000000 --steps 100000000 --seed 5101 --device cuda --log-level periodic --run-name rb_b1c_s5101",
+   "runs": {
+    "rb_plain1_s5301": {
+     "argv": "--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 100000000 --seed 5301 --device cuda --log-level periodic --run-name rb_plain1_s5301",
+     "diff": {
+      "allow_nonproduction_arch": [
+       false,
+       true
+      ],
+      "d_model": [
+       128,
+       256
+      ],
+      "damage_matrices": [
+       null,
+       "off"
+      ],
+      "damage_matrices_incoming": [
+       true,
+       false
+      ],
+      "damage_matrices_outgoing": [
+       true,
+       false
+      ],
+      "damage_op": [
+       true,
+       false
+      ],
+      "damage_outgoing": [
+       true,
+       false
+      ],
+      "damage_topk_k": [
+       6,
+       0
+      ],
+      "edge_bias_families": [
+       "d1,d2,d3,d4,s1,s3,v,t,x,g,c4,c1,c3,c2,c5,h,r",
+       "off"
+      ],
+      "entity_tail_seats": [
+       true,
+       false
+      ],
+      "entity_topk_seats": [
+       6,
+       0
+      ],
+      "hp_type_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "item_belief": [
+       true,
+       false
+      ],
+      "item_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "mon_hazard_cost": [
+       "on",
+       "off"
+      ],
+      "move_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_latent_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_mode": [
+       "both",
+       "off"
+      ],
+      "move_latent": [
+       true,
+       false
+      ],
+      "move_prior_fusion": [
+       true,
+       false
+      ],
+      "move_set_closure": [
+       "on",
+       "off"
+      ],
+      "op_believed_lean": [
+       true,
+       false
+      ],
+      "op_drop_renders": [
+       true,
+       false
+      ],
+      "opp_belief_aux_coef": [
+       0.05,
+       0.0
+      ],
+      "opp_belief_cls_k": [
+       6,
+       0
+      ],
+      "opp_intent_coef": [
+       0.05,
+       0.0
+      ],
+      "run_name": [
+       "rb_b1c_s5101",
+       "rb_plain1_s5301"
+      ],
+      "seed": [
+       5101,
+       5301
+      ],
+      "species_prior_fusion": [
+       true,
+       false
+      ],
+      "spread_belief": [
+       true,
+       false
+      ],
+      "spread_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "spread_belief_nature": [
+       true,
+       false
+      ],
+      "t0_species_prior": [
+       true,
+       false
+      ],
+      "trunk_ffn_dim": [
+       256,
+       512
+      ],
+      "unified_damage": [
+       "both",
+       "off"
+      ],
+      "unified_moves": [
+       "both",
+       "off"
+      ],
+      "value_entity_pool": [
+       true,
+       false
+      ],
+      "value_entity_pool_full": [
+       true,
+       false
+      ]
+     }
+    },
+    "rb_plain1_s5302": {
+     "argv": "--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 100000000 --seed 5302 --device cuda --log-level periodic --run-name rb_plain1_s5302",
+     "diff": {
+      "allow_nonproduction_arch": [
+       false,
+       true
+      ],
+      "d_model": [
+       128,
+       256
+      ],
+      "damage_matrices": [
+       null,
+       "off"
+      ],
+      "damage_matrices_incoming": [
+       true,
+       false
+      ],
+      "damage_matrices_outgoing": [
+       true,
+       false
+      ],
+      "damage_op": [
+       true,
+       false
+      ],
+      "damage_outgoing": [
+       true,
+       false
+      ],
+      "damage_topk_k": [
+       6,
+       0
+      ],
+      "edge_bias_families": [
+       "d1,d2,d3,d4,s1,s3,v,t,x,g,c4,c1,c3,c2,c5,h,r",
+       "off"
+      ],
+      "entity_tail_seats": [
+       true,
+       false
+      ],
+      "entity_topk_seats": [
+       6,
+       0
+      ],
+      "hp_type_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "item_belief": [
+       true,
+       false
+      ],
+      "item_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "mon_hazard_cost": [
+       "on",
+       "off"
+      ],
+      "move_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_latent_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_mode": [
+       "both",
+       "off"
+      ],
+      "move_latent": [
+       true,
+       false
+      ],
+      "move_prior_fusion": [
+       true,
+       false
+      ],
+      "move_set_closure": [
+       "on",
+       "off"
+      ],
+      "op_believed_lean": [
+       true,
+       false
+      ],
+      "op_drop_renders": [
+       true,
+       false
+      ],
+      "opp_belief_aux_coef": [
+       0.05,
+       0.0
+      ],
+      "opp_belief_cls_k": [
+       6,
+       0
+      ],
+      "opp_intent_coef": [
+       0.05,
+       0.0
+      ],
+      "run_name": [
+       "rb_b1c_s5101",
+       "rb_plain1_s5302"
+      ],
+      "seed": [
+       5101,
+       5302
+      ],
+      "species_prior_fusion": [
+       true,
+       false
+      ],
+      "spread_belief": [
+       true,
+       false
+      ],
+      "spread_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "spread_belief_nature": [
+       true,
+       false
+      ],
+      "t0_species_prior": [
+       true,
+       false
+      ],
+      "trunk_ffn_dim": [
+       256,
+       512
+      ],
+      "unified_damage": [
+       "both",
+       "off"
+      ],
+      "unified_moves": [
+       "both",
+       "off"
+      ],
+      "value_entity_pool": [
+       true,
+       false
+      ],
+      "value_entity_pool_full": [
+       true,
+       false
+      ]
+     }
+    },
+    "rb_plain1_s5303": {
+     "argv": "--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 100000000 --seed 5303 --device cuda --log-level periodic --run-name rb_plain1_s5303",
+     "diff": {
+      "allow_nonproduction_arch": [
+       false,
+       true
+      ],
+      "d_model": [
+       128,
+       256
+      ],
+      "damage_matrices": [
+       null,
+       "off"
+      ],
+      "damage_matrices_incoming": [
+       true,
+       false
+      ],
+      "damage_matrices_outgoing": [
+       true,
+       false
+      ],
+      "damage_op": [
+       true,
+       false
+      ],
+      "damage_outgoing": [
+       true,
+       false
+      ],
+      "damage_topk_k": [
+       6,
+       0
+      ],
+      "edge_bias_families": [
+       "d1,d2,d3,d4,s1,s3,v,t,x,g,c4,c1,c3,c2,c5,h,r",
+       "off"
+      ],
+      "entity_tail_seats": [
+       true,
+       false
+      ],
+      "entity_topk_seats": [
+       6,
+       0
+      ],
+      "hp_type_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "item_belief": [
+       true,
+       false
+      ],
+      "item_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "mon_hazard_cost": [
+       "on",
+       "off"
+      ],
+      "move_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_latent_coef": [
+       0.05,
+       0.0
+      ],
+      "move_belief_mode": [
+       "both",
+       "off"
+      ],
+      "move_latent": [
+       true,
+       false
+      ],
+      "move_prior_fusion": [
+       true,
+       false
+      ],
+      "move_set_closure": [
+       "on",
+       "off"
+      ],
+      "op_believed_lean": [
+       true,
+       false
+      ],
+      "op_drop_renders": [
+       true,
+       false
+      ],
+      "opp_belief_aux_coef": [
+       0.05,
+       0.0
+      ],
+      "opp_belief_cls_k": [
+       6,
+       0
+      ],
+      "opp_intent_coef": [
+       0.05,
+       0.0
+      ],
+      "run_name": [
+       "rb_b1c_s5101",
+       "rb_plain1_s5303"
+      ],
+      "seed": [
+       5101,
+       5303
+      ],
+      "species_prior_fusion": [
+       true,
+       false
+      ],
+      "spread_belief": [
+       true,
+       false
+      ],
+      "spread_belief_coef": [
+       0.05,
+       0.0
+      ],
+      "spread_belief_nature": [
+       true,
+       false
+      ],
+      "t0_species_prior": [
+       true,
+       false
+      ],
+      "trunk_ffn_dim": [
+       256,
+       512
+      ],
+      "unified_damage": [
+       "both",
+       "off"
+      ],
+      "unified_moves": [
+       "both",
+       "off"
+      ],
+      "value_entity_pool": [
+       true,
+       false
+      ],
+      "value_entity_pool_full": [
+       true,
+       false
+      ]
+     }
+    }
+   }
+  }
+ },
+ "expected": {
+  "rb_plain1_s5301": {
+   "allow_nonproduction_arch": true,
+   "d_model": 256,
+   "damage_matrices": "off",
+   "damage_matrices_incoming": false,
+   "damage_matrices_outgoing": false,
+   "damage_op": false,
+   "damage_outgoing": false,
+   "damage_topk_k": 0,
+   "edge_bias_families": "off",
+   "entity_tail_seats": false,
+   "entity_topk_seats": 0,
+   "hp_type_belief_coef": 0.0,
+   "item_belief": false,
+   "item_belief_coef": 0.0,
+   "mon_hazard_cost": "off",
+   "move_belief_coef": 0.0,
+   "move_belief_latent_coef": 0.0,
+   "move_belief_mode": "off",
+   "move_latent": false,
+   "move_prior_fusion": false,
+   "move_set_closure": "off",
+   "n_epochs": 10,
+   "op_believed_lean": false,
+   "op_drop_renders": false,
+   "opp_belief_aux_coef": 0.0,
+   "opp_belief_cls_k": 0,
+   "opp_intent_coef": 0.0,
+   "species_prior_fusion": false,
+   "spread_belief": false,
+   "spread_belief_coef": 0.0,
+   "spread_belief_nature": false,
+   "t0_species_prior": false,
+   "team_mix": null,
+   "team_mix_sides": null,
+   "trunk_ffn_dim": 512,
+   "unified_damage": "off",
+   "unified_moves": "off",
+   "value_entity_pool": false,
+   "value_entity_pool_full": false
+  },
+  "rb_plain1_s5302": {
+   "allow_nonproduction_arch": true,
+   "d_model": 256,
+   "damage_matrices": "off",
+   "damage_matrices_incoming": false,
+   "damage_matrices_outgoing": false,
+   "damage_op": false,
+   "damage_outgoing": false,
+   "damage_topk_k": 0,
+   "edge_bias_families": "off",
+   "entity_tail_seats": false,
+   "entity_topk_seats": 0,
+   "hp_type_belief_coef": 0.0,
+   "item_belief": false,
+   "item_belief_coef": 0.0,
+   "mon_hazard_cost": "off",
+   "move_belief_coef": 0.0,
+   "move_belief_latent_coef": 0.0,
+   "move_belief_mode": "off",
+   "move_latent": false,
+   "move_prior_fusion": false,
+   "move_set_closure": "off",
+   "n_epochs": 10,
+   "op_believed_lean": false,
+   "op_drop_renders": false,
+   "opp_belief_aux_coef": 0.0,
+   "opp_belief_cls_k": 0,
+   "opp_intent_coef": 0.0,
+   "species_prior_fusion": false,
+   "spread_belief": false,
+   "spread_belief_coef": 0.0,
+   "spread_belief_nature": false,
+   "t0_species_prior": false,
+   "team_mix": null,
+   "team_mix_sides": null,
+   "trunk_ffn_dim": 512,
+   "unified_damage": "off",
+   "unified_moves": "off",
+   "value_entity_pool": false,
+   "value_entity_pool_full": false
+  },
+  "rb_plain1_s5303": {
+   "allow_nonproduction_arch": true,
+   "d_model": 256,
+   "damage_matrices": "off",
+   "damage_matrices_incoming": false,
+   "damage_matrices_outgoing": false,
+   "damage_op": false,
+   "damage_outgoing": false,
+   "damage_topk_k": 0,
+   "edge_bias_families": "off",
+   "entity_tail_seats": false,
+   "entity_topk_seats": 0,
+   "hp_type_belief_coef": 0.0,
+   "item_belief": false,
+   "item_belief_coef": 0.0,
+   "mon_hazard_cost": "off",
+   "move_belief_coef": 0.0,
+   "move_belief_latent_coef": 0.0,
+   "move_belief_mode": "off",
+   "move_latent": false,
+   "move_prior_fusion": false,
+   "move_set_closure": "off",
+   "n_epochs": 10,
+   "op_believed_lean": false,
+   "op_drop_renders": false,
+   "opp_belief_aux_coef": 0.0,
+   "opp_belief_cls_k": 0,
+   "opp_intent_coef": 0.0,
+   "species_prior_fusion": false,
+   "spread_belief": false,
+   "spread_belief_coef": 0.0,
+   "spread_belief_nature": false,
+   "t0_species_prior": false,
+   "team_mix": null,
+   "team_mix_sides": null,
+   "trunk_ffn_dim": 512,
+   "unified_damage": "off",
+   "unified_moves": "off",
+   "value_entity_pool": false,
+   "value_entity_pool_full": false
+  }
+ },
+ "banked_levers": {
+  "d_model": 128,
+  "team_mix": null,
+  "team_mix_sides": null,
+  "trunk_ffn_dim": 256
+ }
+}

@@ -1319,6 +1319,11 @@ it, read `NOT-CONTRADICTED` the same day (§4.16).
 not launched, forks the same finals +20M with the learning rate decayed from 6.98e-5 to 1e-6 against the same control;
 its gate plays both arms on schedule seed 2. It is licensed by AVG (§3.1), weakly, and is the one recipe fork H1's verdict leaves open on this line.
 
+**Registered next: PLAIN-1** ([PREREG](measurements/plain1_2026-12-24/PREREG.md), 2026-12-24, blind, not launched): a plain entity
+transformer of our cost per step, from scratch, against BOUNDARY-1's three production runs at equal GPU hours and equal
+games. It asks what §4.9's toy could not: whether our specialisation is a head start or a ceiling against a plain network
+with capacity. In-house only.
+
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 
 | question | the read that answers it |

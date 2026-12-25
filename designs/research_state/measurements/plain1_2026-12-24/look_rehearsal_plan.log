@@ -1,0 +1,1 @@
+{"look": "50M", "rho": 1.403157102448906, "gpu_control_step": 71000000, "wide": "planned", "games": {"games_per_decision_ratio": 0.9777232743228219, "plain_games": [1273986, 1259443, 1246338], "control_games": [1264241, 1273605, 1334979], "control_step": null}}

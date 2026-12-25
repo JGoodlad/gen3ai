@@ -1,0 +1,15 @@
+ok      the run reached step 20,246 over a kill, a restart and the phase-2 form
+ok      its lineage is still FRESH with no fork parent
+ok      one pin entry (15136b61634b, torch 2.8.0+cu126)
+ok      after the restart and the phase-2 resume (which types no lever flag) the last process still ran the plain arm
+ok      model_config.json: 256 wide, history on, no damage operator
+/home/goodlad/.cache/gen3ai/plain1_smoke/models/rb_plain1smoke/checkpoints/checkpoint_12000_steps.zip: 141 tensors, 3,870,564 trained parameters
+ok      weights guard on checkpoint_12000_steps.zip: the plain network, finite
+/home/goodlad/.cache/gen3ai/plain1_smoke/models/rb_plain1smoke/final_model.zip: 141 tensors, 3,870,564 trained parameters
+ok      weights guard on final_model.zip: the plain network, finite
+/home/goodlad/dev/gen3ai/models/rb_b1c_s5101/checkpoints/checkpoint_50000412_steps.zip: 281 tensors, 2,609,183 trained parameters
+ok      the same guard REFUSES a production network (C's 50M file)
+ok      the scalars the looks read are logged by the plain arm: {'rust_env/games_ended': 5, 'rollout/collect_decisions': 5, 'lifecycle/update_wall_s': 0, 'rollout/collect_ms': 5, 'train/learning_rate': 4, 'train/approx_kl': 4}
+note     lifecycle/update_wall_s is written by the compile controller, so only on the card (agents/model/compile_control.py): the driver's PACE line at 2M reads it first
+ok      one engine at the pin plays the plain final against a banked 50M control file
+SMOKE-CHECK: OK

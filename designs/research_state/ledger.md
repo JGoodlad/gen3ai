@@ -37231,3 +37231,37 @@ View: `STATUS.md` (§2, §4), `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKL
 `endstate/design_learner_recipe.md` (§3.19), `designs/tools/refcal_tools.md`.
 
 Tag: **H1 OPP-T · VERDICT · gate `NOT-SEPARATED`, D = +0.01 pp [−0.78, +0.80] (90 %; pairs −0.16 / +0.72 / −0.52; half-width 0.79 pp) on G1's cross on U, schedule seed 1, 126,000 games · label `NOT-AHEAD`: no lead or cost detected, no Kakuna game; sharpness in fork form closes on the swap line · pool leg REPORTED −0.44 pp [−1.45, +0.57] · fork 3 resumed after the GPU fault, accepted by ruling before any game · 17.81 GPU-h · adopts nothing**
+
+### 2026-12-24 · REGISTRATION · **PLAIN-1, a plain entity transformer with our 32 history tokens (256 wide × 3 rounds, 3,870,564 parameters: no damage operator, no edges, no beliefs, no usage priors, no threat seats) from scratch, three seeds, against BOUNDARY-1's three banked production runs, at equal GPU hours and equal games (full tier; blind: before any training step, any game and its GPU profile)**
+
+**The registration** ([`measurements/plain1_2026-12-24/PREREG.md`](measurements/plain1_2026-12-24/PREREG.md); proposed by
+[`reviews/scale_and_architecture_2026-12-24.md`](reviews/scale_and_architecture_2026-12-24.md) §3.4; written by agent `plain1` on the
+orchestrator's dispatch). Nothing was trained but a CPU smoke in a scratch directory. No launch without the orchestrator's GO.
+
+**The question.** Is our hand-built specialisation a head start or a ceiling? The one plain network we trained was a quarter of our
+cost. This one spends our specialisation's cost on width.
+
+**The design.** Runs `rb_plain1_s5301`–`s5303` at BOUNDARY-1's pin `15136b61`, C's argv token for token plus the lever; the pin's
+own parser finds 36 keys that differ, all architecture switches, the two sizes and seven auxiliary coefficients, and no recipe key.
+Pin, epochs, learning-rate controller and trunk precision are shared. The control is not retrained: its files at 25M, 50M, 100M,
+115M and 130M pass the kit's guards today. A GPU profile runs first and licenses the launch only if the arm costs 0.80 to 1.25 of
+production a step. Looks at 50M and 100M steps on U, head to head, 3 × 3: the level at equal steps AND at equal GPU time, and the
+gap's slope per doubling over five fixed checkpoints, with a projection to 300M.
+
+**Outcomes:** `AHEAD`, `BEHIND-CLOSING`, `BEHIND-NOT-CLOSING` (the only one that can stop it at 50M), `BEHIND-TREND-OPEN`,
+`NOT-SEPARATED`. A null keeps our design as the default and says nothing about equality. Everything is in-house: H2's licence is
+for a fork's gate on the fixed-reference cross, and this is neither.
+
+**Where it departs from the review, by reason:** U decides instead of a view that is half our own teams; the trend is read over five
+checkpoints, because one checkpoint wobbles by about 1.2 pp (measured on C and W); no 200M leg on a null, because the noise is
+between runs; a reported cross against BOUNDARY-1's 256-wide production runs is added, the same trunk with the specialisation.
+
+**Found while preparing it.** (i) The review's "the arms differ in physics, priors and seats" is not complete: the plain arm also
+loses the whole-battle tallies per pair of Pokémon and the pointers from events to Pokémon, which production reads only through its
+edges. (ii) Production without its history tokens does not build unless edge family `r` goes too (the review's profile cell 5).
+(iii) BOUNDARY-1's launch-pin checkout has no Showdown dependency; its look-pin checkout has.
+
+**Reach and cost.** Level half-width 3.1 pp at best, slope 1.3 pp a doubling: a true ±6 pp is named about nine times in ten, ±4 two in
+three, ±2 mostly not. About 68 GPU-h to 100M, 34 if it stops at 50M, hard cap 80.
+
+Tag: **PLAIN-1 · REGISTRATION · full tier, blind · three fresh plain runs at `15136b61` against BOUNDARY-1's C · looks 50M and 100M on U, equal steps and equal GPU time · cap 80 GPU-h · not launched**

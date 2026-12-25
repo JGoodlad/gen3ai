@@ -1,0 +1,14 @@
+2026-12-24 20:47:47 PLAIN1W: REHEARSAL part 1: main.launcher --restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 4000 --steps 8000 --seed 5301 --device cpu --debug --rollout-target-samples 4096 --batch-size 256 --n-epochs 1 --log-level periodic --run-name rb_plain1_s5301
+2026-12-24 20:52:08 PLAIN1W: START-CHECK s5301: child 540115 is a sound start
+2026-12-24 20:57:51 PLAIN1W: FIRST-SAVE s5301: weights guard OK on checkpoint_4000_steps.zip
+2026-12-24 21:04:22 PLAIN1W: PACE s5301: PACE: 0 rows between 0.3M and 2M, too few to read
+2026-12-24 21:05:27 PLAIN1W: part 1: launcher exit 0, recorded step 8207, void marker no
+2026-12-24 21:05:27 PLAIN1W: VOID START s5302: child 554136 (PROBLEM: start 1 does not carry the registered tokens in order); stopping the launcher's process group 554132
+2026-12-24 21:05:27 PLAIN1W: part 2 s5302 phase 1: exit 143, void marker YES
+2026-12-24 21:05:32 PLAIN1W: VOID START s5302: child 554159 (PROBLEM: start 1 resumes final_model_exception.zip: a crash save, half an update in); stopping the launcher's process group 554155
+2026-12-24 21:05:32 PLAIN1W: part 2 s5302 phase r: exit 143, void marker YES
+2026-12-24 21:05:37 PLAIN1W: START-CHECK s5302: child 554228 is a sound start
+2026-12-24 21:05:57 PLAIN1W: part 2 s5302 phase r: exit 0, void marker no
+2026-12-24 21:06:02 PLAIN1W: START-CHECK s5302: child 555003 is a sound start
+2026-12-24 21:06:22 PLAIN1W: part 2 s5302 phase 2: exit 0, void marker no
+2026-12-24 21:06:22 PLAIN1W: REHEARSAL ENDED

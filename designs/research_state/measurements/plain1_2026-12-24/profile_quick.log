@@ -1,0 +1,30 @@
+update_production: START 20:30:57 (6 min expected)
+update_production: ok in 34 s
+update_plain: START 20:31:31 (6 min expected)
+update_plain: ok in 15 s
+collect_plain: START 20:31:46 (18 min expected)
+collect_plain: ok in 105 s
+collect_production: START 20:33:31 (18 min expected)
+collect_production: ok in 339 s
+update_production_256: START 20:39:10 (6 min expected)
+update_production_256: ok in 52 s
+update_plain_nohistory_384x4: START 20:40:02 (6 min expected)
+update_plain_nohistory_384x4: ok in 15 s
+update_production_nohistory: START 20:40:17 (6 min expected)
+update_production_nohistory: ok in 44 s
+update_production_noedges: START 20:41:01 (6 min expected)
+update_production_noedges: ok in 32 s
+eager_parts: START 20:41:32 (4 min expected)
+eager_parts: ok in 29 s
+[mem_cap] done: gen3ai-capped-python3-405901.scope exit 0 · peak 2.04 GB of cap 12.00 GB (17%) · not OOM-killed
+
+A  update_production              update_bf16    6 min  --arch product
+A  update_plain                   update_bf16    6 min  --arch product
+A  collect_plain                  collect       18 min  --arch product
+A  collect_production             collect       18 min  --arch product
+B  update_production_256          update_bf16    6 min  --arch product
+B  update_plain_nohistory_384x4   update_bf16    6 min  --arch product
+B  update_production_nohistory    update_bf16    6 min  --arch product
+B  update_production_noedges      update_bf16    6 min  --arch product
+B  eager_parts                    eager          4 min  --arch product
+tier A 48 min, all 76 min

@@ -1,0 +1,24 @@
+N      50M  W vs C: mean-50 +1.71 | rows (W) [2.11, -0.36, 3.38] SD 1.91 | cols (C) [1.2, 1.91, 2.02] SD 0.45 | game noise in a run mean 0.39
+N      75M  W vs C: mean-50 +0.80 | rows (W) [-0.58, 1.31, 1.67] SD 1.20 | cols (C) [2.59, -0.68, 0.49] SD 1.66 | game noise in a run mean 0.39
+N      100M W vs C: mean-50 +0.39 | rows (W) [0.24, -2.21, 3.13] SD 2.67 | cols (C) [0.28, 0.87, 0.01] SD 0.44 | game noise in a run mean 0.39
+U      50M  W vs C: mean-50 +0.55 | rows (W) [0.83, -0.73, 1.54] SD 1.16 | cols (C) [0.39, 0.28, 0.98] SD 0.37 | game noise in a run mean 0.50
+U      75M  W vs C: mean-50 -0.76 | rows (W) [-2.52, 0.31, -0.08] SD 1.54 | cols (C) [0.83, -2.12, -0.99] SD 1.49 | game noise in a run mean 0.50
+U      100M W vs C: mean-50 -0.31 | rows (W) [-0.62, -2.19, 1.88] SD 2.05 | cols (C) [-0.59, -0.13, -0.22] SD 0.24 | game noise in a run mean 0.50
+home72 50M  W vs C: mean-50 +2.87 | rows (W) [3.39, 0.0, 5.23] SD 2.65 | cols (C) [2.01, 3.54, 3.07] SD 0.78 | game noise in a run mean 0.61
+home72 75M  W vs C: mean-50 +2.36 | rows (W) [1.37, 2.3, 3.41] SD 1.02 | cols (C) [4.35, 0.76, 1.97] SD 1.83 | game noise in a run mean 0.61
+home72 100M W vs C: mean-50 +1.08 | rows (W) [1.11, -2.23, 4.38] SD 3.30 | cols (C) [1.15, 1.86, 0.24] SD 0.81 | game noise in a run mean 0.61
+
+THE CHANGE of the gap over 50M -> 100M (one doubling), run by run: each run's own mean change, game noise removed
+N      W: changes [-1.87, -1.85, -0.26] mean -1.33 SD 0.92 (game noise alone 0.56; removed 0.74)
+N      C: changes [-0.92, -1.05, -2.01] mean -1.33 SD 0.60 (game noise alone 0.56; removed 0.22)
+U      W: changes [-1.46, -1.47, 0.33] mean -0.86 SD 1.04 (game noise alone 0.70; removed 0.76)
+U      C: changes [-0.98, -0.41, -1.2] mean -0.86 SD 0.41 (game noise alone 0.70; removed 0.00)
+home72 W: changes [-2.28, -2.23, -0.85] mean -1.79 SD 0.81 (game noise alone 0.86; removed 0.00)
+home72 C: changes [-0.86, -1.68, -2.83] mean -1.79 SD 0.99 (game noise alone 0.86; removed 0.49)
+
+q5n 50M N      fresh vs C: mean-50 -1.54 | fresh SD 2.18 | C SD 0.89
+q5n 50M U      fresh vs C: mean-50 -0.52 | fresh SD 1.43 | C SD 0.89
+q5n 50M home72 fresh vs C: mean-50 -2.57 | fresh SD 2.94 | C SD 1.16
+q6n 50M N      fresh vs C: mean-50 -0.68 | fresh SD 0.52 | C SD 0.54
+q6n 50M U      fresh vs C: mean-50 -0.62 | fresh SD 0.31 | C SD 0.78
+q6n 50M home72 fresh vs C: mean-50 -0.73 | fresh SD 1.25 | C SD 1.42

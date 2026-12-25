@@ -1,0 +1,39 @@
+== whole: exit 0
+PLAIN1W: ARMED: pin 15136b61, trainer cores 0, lease owner own, seeds 5301 5302 5303, 0 s already spent
+PLAIN1W: END s5301 phase 1: launcher exit 0 after 38000 s (all launches 38000 s); recorded step 50000040
+PLAIN1W: END s5302 phase 1: launcher exit 0 after 38000 s (all launches 76000 s); recorded step 50000040
+PLAIN1W: END s5303 phase 1: launcher exit 0 after 38000 s (all launches 114000 s); recorded step 50000040
+PLAIN1W: LOOK 50M: CONTINUE
+PLAIN1W: END s5301 phase 2: launcher exit 0 after 38000 s (all launches 152000 s); recorded step 100000040
+PLAIN1W: END s5302 phase 2: launcher exit 0 after 38000 s (all launches 190000 s); recorded step 100000040
+PLAIN1W: END s5303 phase 2: launcher exit 0 after 38000 s (all launches 228000 s); recorded step 100000040
+PLAIN1W: LOOK 100M: NOT-SEPARATED
+PLAIN1W: PLAIN-1 COMPLETE: NOT-SEPARATED, 228000 s of launcher wall
+-- the same command again
+PLAIN1W: ARMED: pin 15136b61, trainer cores 0, lease owner own, seeds 5301 5302 5303, 228000 s already spent
+PLAIN1W: SKIP s5301 phase 1: its final is at step 100000040
+PLAIN1W: SKIP s5302 phase 1: its final is at step 100000040
+PLAIN1W: SKIP s5303 phase 1: its final is at step 100000040
+PLAIN1W: SKIP s5301 phase 2: its final is at step 100000040
+PLAIN1W: SKIP s5302 phase 2: its final is at step 100000040
+PLAIN1W: SKIP s5303 phase 2: its final is at step 100000040
+PLAIN1W: PLAIN-1 COMPLETE: AHEAD, 228000 s of launcher wall
+== stop50: exit 0
+PLAIN1W: ARMED: pin 15136b61, trainer cores 0, lease owner own, seeds 5301 5302 5303, 0 s already spent
+PLAIN1W: END s5301 phase 1: launcher exit 0 after 38000 s (all launches 38000 s); recorded step 50000040
+PLAIN1W: END s5302 phase 1: launcher exit 0 after 38000 s (all launches 76000 s); recorded step 50000040
+PLAIN1W: END s5303 phase 1: launcher exit 0 after 38000 s (all launches 114000 s); recorded step 50000040
+PLAIN1W: LOOK 50M: STOP: BEHIND-NOT-CLOSING
+PLAIN1W: PLAIN-1 ENDS AT 50M: STOP: BEHIND-NOT-CLOSING
+== inconclusive: exit 1
+PLAIN1W: ARMED: pin 15136b61, trainer cores 0, lease owner own, seeds 5301 5302 5303, 0 s already spent
+PLAIN1W: END s5301 phase 1: launcher exit 0 after 38000 s (all launches 38000 s); recorded step 50000040
+PLAIN1W: END s5302 phase 1: launcher exit 0 after 38000 s (all launches 76000 s); recorded step 50000040
+PLAIN1W: END s5303 phase 1: launcher exit 0 after 38000 s (all launches 114000 s); recorded step 50000040
+PLAIN1W: LOOK 50M: INCONCLUSIVE
+PLAIN1W: HOLD: look 50M: INCONCLUSIVE: the orchestrator's
+== too_slow: exit 1
+PLAIN1W: ARMED: pin 15136b61, trainer cores 0, lease owner own, seeds 5301 5302 5303, 0 s already spent
+PLAIN1W: END s5301 phase 1: launcher exit 0 after 50000 s (all launches 50000 s); recorded step 50000040
+PLAIN1W: END s5302 phase 1: launcher exit 0 after 50000 s (all launches 100000 s); recorded step 50000040
+PLAIN1W: HOLD: s5303: 100000 s of launcher wall are spent and a leg takes 50000 s: past phase 1's cap of 144000 s
