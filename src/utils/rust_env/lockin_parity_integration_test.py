@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import base64
 import json
-import select
 import subprocess
 import time
 from typing import Dict, List, Tuple
@@ -29,6 +28,7 @@ from typing import Dict, List, Tuple
 import pytest
 
 from utils.contention import scale_timeout
+from utils.fd_wait import readable
 from utils.paths import repo_path
 from utils.rust_env import ffi
 
@@ -104,8 +104,7 @@ def _node_streams(script: str) -> Dict[str, List[str]]:
         last = time.time()
         got_any = False
         while True:
-            r, _, _ = select.select([p.stdout], [], [], 0.1)
-            if r:
+            if readable(p.stdout, 0.1):
                 ln = p.stdout.readline()
                 if not ln:
                     break

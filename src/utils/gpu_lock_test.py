@@ -18,7 +18,6 @@ import fcntl
 import os
 import pty
 import re
-import select
 import signal
 import subprocess
 import sys
@@ -30,6 +29,7 @@ import pytest
 from utils import gpu_lease as L
 from utils import gpu_lock as G
 from utils import procfs as P
+from utils.fd_wait import readable_of
 from utils.paths import src_root
 
 pytestmark = pytest.mark.integration
@@ -445,7 +445,7 @@ class _Tty:
             left = end - time.monotonic()
             if left <= 0:
                 raise AssertionError(f"timed out waiting for {what}\n  tty: {self.out!r}\n  reports: {self.reports!r}")
-            ready, _, _ = select.select([self.master, self.report_fd], [], [], min(left, 0.2))
+            ready = readable_of([self.master, self.report_fd], min(left, 0.2))
             for fd in ready:
                 try:
                     data = os.read(fd, 4096).decode(errors="replace")

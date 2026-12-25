@@ -12,7 +12,6 @@ from __future__ import annotations
 import errno
 import json
 import os
-import select
 import socket
 import subprocess
 import sys
@@ -23,6 +22,7 @@ import pytest
 
 from main.prober.web.server import AcceptErrorThrottle
 from utils.contention import scale_timeout
+from utils.fd_wait import readable
 
 # A server that answers every request with its own load counters. argv: port, the soft fd limit
 # to impose first (0 = leave it), the connection cap, the idle timeout.
@@ -107,7 +107,7 @@ def server(tmp_path, claimed_port):
 
 def _closed_by_peer(sock: socket.socket) -> bool:
     """Has the server closed this connection (EOF or reset), without blocking?"""
-    if not select.select([sock], [], [], 0)[0]:
+    if not readable(sock, 0):
         return False
     try:
         return sock.recv(1) == b""

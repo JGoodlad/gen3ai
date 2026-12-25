@@ -25,13 +25,13 @@ from __future__ import annotations
 import atexit
 import json
 import os
-import select
 import shutil
 import subprocess
 import tempfile
 import threading
 from typing import IO, Dict, List, Optional, Sequence, Tuple
 
+from utils.fd_wait import readable
 from utils.paths import src_path
 
 FORMAT = "gen3ou"
@@ -115,7 +115,7 @@ class Validator:
             p.stdin.flush()                                                           # type: ignore[union-attr]
         except BrokenPipeError as e:
             raise ValidatorUnavailable(f"the validator child died: {self._stderr(p)}") from e
-        ready, _, _ = select.select([p.stdout], [], [], scale_timeout(REQUEST_TIMEOUT_S))
+        ready = readable(p.stdout, scale_timeout(REQUEST_TIMEOUT_S))
         if not ready:
             self.close_hard()
             raise ValidatorUnavailable(f"the validator answered nothing in {REQUEST_TIMEOUT_S:.0f} s (scaled)")

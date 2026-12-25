@@ -12,7 +12,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import select
 import stat
 import subprocess
 import sys
@@ -26,6 +25,7 @@ from main.x35 import kit as K
 from main.x35 import x71 as X
 from main.x35.kit_test import STAGE, toy_call
 from main.x35.x71_test import DIR, EXISTING, MODELS, TEAMS, _load, _write_run
+from utils.fd_wait import readable
 from utils.paths import repo_path, repo_root
 
 SIDE_PIN = "f4b25238def57900c0305bb2a3a5a8f9edaef285"
@@ -588,7 +588,7 @@ def test_the_driver_holds_one_ledger_to_one_playing_commit_and_one_lane(rig, tmp
     holder = subprocess.Popen(["flock", "-n", str(lock), "sh", "-c", "echo held; exec sleep 60"],
                               stdout=subprocess.PIPE, text=True)
     try:
-        ready, _w, _x = select.select([holder.stdout], [], [], 30)
+        ready = readable(holder.stdout, 30)
         assert ready and holder.stdout.readline().strip() == "held", "the holder never took the lock"
         assert subprocess.run(["flock", "-n", str(lock), "true"]).returncode != 0, "the lock is not held"
         rc, out = rig.run()

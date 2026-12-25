@@ -44,7 +44,6 @@ import argparse
 import json
 import mmap
 import os
-import select
 import signal
 import subprocess
 import sys
@@ -54,6 +53,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from utils.fd_wait import Waiter
 from utils.paths import src_path
 from utils.rust_env import columns as C
 from utils.rust_env import protocol as P
@@ -292,6 +292,14 @@ class ProcCore:
     def pid(self) -> Optional[int]:
         return self._proc.pid if self._proc is not None else None
 
+    def _waiter_for(self, fd: int) -> Waiter:
+        """The kept `fd_wait.Waiter` of the child's reply pipe (one registered ``poll`` object per descriptor: no
+        dearer per wait than the ``select`` call it replaced, `fd_wait_benchmark`); a respawn's new pipe gets its own."""
+        w: Optional[Waiter] = getattr(self, "_reply_waiter", None)
+        if w is None or w.fd != fd:
+            w = self._reply_waiter = Waiter(fd)
+        return w
+
     def _read_exact(self, k: int, timeout: Optional[float], where: str) -> bytes:
         assert self._proc is not None and self._proc.stdout is not None
         fd = self._proc.stdout.fileno()
@@ -300,7 +308,7 @@ class ProcCore:
         while len(buf) < k:
             if deadline is not None:
                 left = deadline - time.monotonic()
-                if left <= 0 or not select.select([fd], [], [], left)[0]:
+                if left <= 0 or not self._waiter_for(fd).readable(left):   # poll, not select: any descriptor number
                     raise _Timeout(where)
             chunk = os.read(fd, k - len(buf))
             if not chunk:

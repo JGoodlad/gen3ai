@@ -35,13 +35,13 @@ guard does not cover a child a test starts by another route (a shell script, ``o
 from __future__ import annotations
 
 import os
-import select
 import subprocess
 import sys
 import time
 from typing import Any, List, Optional, Sequence
 
 from utils import procfs, procgroup
+from utils.fd_wait import readable
 from utils.paths import src_root
 
 #: SIGTERM -> SIGKILL, seconds. A test's tree is scratch, so there is nothing worth the 150 s a real run's stop gets
@@ -90,8 +90,7 @@ def _watch_main(sid: int, parent: int, leash_fd: int, grace_s: float) -> int:
     """The watcher: wait for the leash to be cut (or its parent, the test process, to change), then
     :func:`kill_session`."""
     while True:
-        ready, _, _ = select.select([leash_fd], [], [], POLL_S)
-        if ready:
+        if readable(leash_fd, POLL_S):         # poll: the leash's number is the TEST process's, possibly >= 1,024
             try:
                 if os.read(leash_fd, 1):       # nobody writes; a byte would be a stray, not a cut
                     continue

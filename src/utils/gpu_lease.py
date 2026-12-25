@@ -48,7 +48,6 @@ import hashlib
 import json
 import os
 import secrets
-import select
 import signal
 import subprocess
 import sys
@@ -59,6 +58,7 @@ from pathlib import Path
 from typing import Iterator, List, Mapping, Optional, Sequence
 
 from utils import procfs
+from utils.fd_wait import readable
 
 TOKEN_ENV = "GEN3AI_GPU_LEASE_TOKEN"
 TOKEN_FILE_ENV = "GEN3AI_GPU_LEASE_TOKEN_FILE"
@@ -422,7 +422,7 @@ def acquire(lock: object, owner: str, note: str = "", max_hours: Optional[float]
                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
     threading.Thread(target=proc.wait, daemon=True, name="gpu_lease-reaper").start()
     assert proc.stdout is not None
-    ready, _, _ = select.select([proc.stdout], [], [], START_TIMEOUT_S)
+    ready = readable(proc.stdout, START_TIMEOUT_S)
     line = proc.stdout.readline().decode().strip() if ready else ""
     proc.stdout.close()
     if line == "READY":

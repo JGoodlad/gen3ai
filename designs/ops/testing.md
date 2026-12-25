@@ -183,6 +183,13 @@ whichever pytest worker had accumulated the most).
   bounded at its source (`eval_ledger/incremental.py`: a deleted or replaced database's keeper is closed, at most 16
   stay, least recently used first; `eval_ledger/keepers_test.py`). The five largest growers, re-run in one worker,
   now peak at descriptor 77.
+- **The call that broke.** `select.select` raises `ValueError: filedescriptor out of range in select()` on a
+  descriptor NUMBERED 1,024 or above. Every wait on a pipe goes through `utils.fd_wait` now
+  (`readable(fd, timeout)` / `readable_of(fds, timeout)`: `poll`, any descriptor number, the same readiness
+  semantics; a kept `Waiter` costs 0.57 µs a call against `select`'s 0.60, the one-off form 0.96:
+  `python -m utils.fd_wait_benchmark`). `fd_wait_test.py` holds pipes above 1,024 at each fixed site (the process
+  front end's `_read_exact`, the child guard's watcher, whose leash keeps the test process's number) and REFUSES a
+  new `select.select(` anywhere under `src/` or `tools/`.
 - **What else leaks** is small and not fixed: launcher tests leave `launcher_child*.log` handles (2 to 10 a file), a
   few tests leave pipes; about 60 descriptors in a whole run.
 - **A live trainer** held 67 descriptors five hours into its run (27 GPU device files, 21 pipes, one keeper), the
