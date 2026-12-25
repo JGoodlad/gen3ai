@@ -37348,3 +37348,75 @@ PST.
 View: `STATUS.md` (§2).
 
 Tag: **COOL · READ · gate `AHEAD`, D = +1.53 pp [+0.73, +2.32] (90 %; pairs +1.95 / +1.35 / +1.27; half-width 0.79 pp) on G1's cross on U, schedule seed 2, 126,000 games · in-house on unfamiliar teams, not a Kakuna gain · Kakuna read next, held to 2026-12-27 11:00 · pool leg REPORTED +0.96 pp [−0.05, +1.97] · 16.78 GPU-h · adopts nothing**
+
+### 2026-12-25 · INCIDENT · **The GPU faulted at 14:04 PST on 2026-12-25, 20.7 hours after the reboot that ended the last fault: the GSP heartbeat timed out, then Xid 175 and Xid 154 (GPU Reset Required), during a ten-minute profiling cell (PLAIN-1's `collect_production`); no training run was live and nothing is lost but that cell; the fourth fault of this shape on this card (2026-11-01, 11-28, 12-21), and the intervals are shrinking: about 660, 610 and 500 powered hours before the first three, 21 before this one**
+
+**What was running.** Training Oct's short GPU cells after COOL's gate, under its lease (taken 12:35): the four
+throughput cells and GROW-1's `d256` and `d384` (all exit 0), GROW-1's `collect256` (exit 11 at 13:35, a hang in the
+inference service's startup that `mem_cap` ended at its 1,500 s bound, BEFORE the fault and with no kernel line; the
+GROW-1 agent looks at it on the CPU), then PLAIN-1's GPU profile from the clean checkout at `15136b61`: its two update
+cells and `collect_plain` finished, and `collect_production` (the frozen suite's collection phase at production's
+shape, started 13:45:31) was running when the card died. Its first visible sign was the one the run SOP describes: a
+Rust env `CallerError` ("p1 action 8 is not legal here (the mask forbids it)"), stale data off a dead card. The cell
+ended at its 1,505 s bound; the profile's later cells failed at once ("No CUDA GPUs are available") and its verdict is
+`HOLD` with rho unmeasured, `PROFILE_OK` not written. The card had been under load almost without a gap since the
+reboot: H1's fork-3 resume and gate (12-24 17:23 to 19:40), COOL's three forks (19:40 to 10:49, 54,343 s of launcher
+wall) and gate (10:53 to 12:34), then these cells: about 20.4 of the 20.7 hours.
+
+**The kernel lines** (`journalctl -k -b`, PST):
+
+| time | line |
+|---|---|
+| 14:04:14 | `_kgspIsHeartbeatTimedOut: Heartbeat timed out … diff 45848 timeout 5200` (four times) |
+| 14:04:44 | `kgmmuCheckMemSubsysError_IMPL: Memory Subsystem Error detected`; `GSP Timeout` |
+| 14:04:44 | `Xid (PCI:0000:01:00): 175, pid=2310356, name=python3, Timeout after 75s of waiting for RPC response from GPU0 GSP! Expected function 76 (GSP_RM_CONTROL)` |
+| 14:04:47 | `Assertion failed: GPU marked for reset`; `Xid … 154, GPU recovery action changed from 0x0 (None) to 0x1 (GPU Reset Required)` |
+
+The first line's counter puts the last heartbeat 45.8 s earlier, at about 14:03:28. The pid Xid 175 names is the
+profiling cell's collector (a GPU process this time); it and its parent are zombies held by the driver until the reboot.
+
+**What was done.** No launcher was in the path (the cells call the frozen suite directly), so nothing wrote the marker:
+the operator wrote it by `utils.gpu_health.write_marker` at about 14:15 after the probe read FAULT, naming the cell and
+pid, so every CUDA launch is refused until it is cleared. The lease was kept so nothing else touches the card.
+`nvidia-smi -r` was not tried: the stuck processes hold the device and on 12-21 it refused on this primary GPU. The
+orchestrator asked the owner for the reboot. Nothing has to be moved aside or repointed: no run dir was written.
+
+**The four faults of this shape** (each: GSP heartbeat lost, then Xid 175 and Xid 154; NVIDIA's OPEN kernel module
+every time, under which the GSP firmware cannot be switched off; one RTX 3080 Ti, VBIOS 94.02.71.80.79, which also
+drives the display):
+
+| fault (first heartbeat-timeout line, local) | driver / kernel | what was running | powered hours since the card was last recovered |
+|---|---|---|---:|
+| 2026-11-01 01:18:35 PDT | 595.91.07 / 7.0.0-34 | N4 capacity screen, fork `n4ffn s3642`, 3 min into its launch; CPU Kakuna units beside it | ≈ 663 (boot of 10-04 10:03; no earlier fault on record) |
+| 2026-11-28 18:16:34 PST | 595.99.02 / 7.0.0-42 | BOUNDARY-1 Segment B leg 9, `rb_b1c_s5110` training, 0.40 GPU-h into its launch | ≈ 611 (reboot 11-03 07:21) |
+| 2026-12-21 17:12:54 PST | 595.112.07 / 7.0.0-48 | H1 OPP-T fork 3, `rb_h1_oppt_s7383` training, 5.2 h into its launch; a CPU Kakuna peer of Z3b opened the device | ≈ 501 (reboot 11-28 19:33; 260 h to the power loss of 12-09, then 241 h from the boot of 12-11) |
+| 2026-12-25 14:04:14 PST | 595.112.07 / 7.0.0-48 | PLAIN-1's profile, `collect_production` (a frozen-suite collection cell), 18 min in | ≈ 21 (reboot 12-24 17:19; about 20.4 h of it under load) |
+
+- **Hours are POWERED hours, boot to fault, from `journalctl --list-boots` and the kernel lines; for the first three
+  intervals how many of them the card was busy is UNVERIFIED** (no utilisation log is kept). The box's standing order
+  keeps the card busy at any hour, so they are likely most of them, but the idle spells (the 55 h after the power loss
+  is outside the count; shorter ones are inside it) are not subtracted.
+- **Shrinking, on four points:** 663 → 611 → 501 → 21 hours. Both faults under driver 595.112.07 (first loaded at
+  the boot of 12-11) came sooner than either under the older drivers: 241 h after its first load, then 21 h after the
+  next boot. Two points per driver are not a trend: this table is for the driver question, not an answer to it.
+- **No workload in common:** two faults hit training runs, one a launch's first minutes, one a short benchmark cell;
+  CPU Kakuna units ran beside two of them (11-01, 12-21; on 11-28 it is not recorded), and the last named a GPU
+  process. The
+  heartbeat goes first each time, before any caller times out.
+
+**What follows.** The orchestrator's order (2026-12-25): after the reboot it checks the card, stops the desktop, and
+clears the marker on a clean probe; then the operator takes a new lease, finishes PLAIN-1's profile (its unfinished
+cells only; the profile skips the finished ones) and X78's dry run and pre-launch checks; X78's GO is the orchestrator's.
+GROW-1's `collect256` is not re-run until its agent has read the hang on the CPU. COOL is untouched: its gate was read
+and its lease released before these cells began (the READ entry of 2026-12-25).
+
+**Record:** the marker `~/.local/state/gen3ai/gpu_fault.json`; the cells' status
+`/home/goodlad/gen3ai_archive/short_cells_2026-12-25.status`; the profile `/home/goodlad/gen3ai_archive/plain1/profile/`
+(`profile.json`, `verdict.json`, `collect_production/logs/collect.log`); GROW-1's `/home/goodlad/gen3ai_archive/grow1_2026-12-24/`;
+the earlier faults' entries (2026-12-21, two) and records
+(`measurements/n4_capacity_screen_2026-10-27/README.md`,
+`measurements/boundary1_scratch_2026-11-09/record/segment_b/leg9_attempt1_gpu_fault_20261128.txt`). Entered by
+Training Oct on the orchestrator's request.
+View: `designs/ops/TRAINING_RUN_SOP.md` ("GPU fault"; its heading's list of dates gains this one when the SOP is next edited).
+
+Tag: **INCIDENT · GPU fault 2026-12-25 14:04:14 PST (GSP heartbeat, Xid 175, Xid 154), 20.7 powered hours after the last reboot · during PLAIN-1's profiling cell `collect_production`, no run live, nothing lost but the cell · marker written by the operator · a reboot, the owner's · fourth fault: 663 → 611 → 501 → 21 powered hours apart, all on the open kernel module**

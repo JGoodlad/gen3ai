@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,351-line file. **The ledger itself is append-only and is never edited by this**;
+37,423-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1103 headings · 1048 dated · 2026-08-01 → 2026-12-25 · ledger 37,351 lines.**
+**1104 headings · 1049 dated · 2026-08-01 → 2026-12-25 · ledger 37,423 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1123,3 +1123,4 @@ rename.
   - `L37269` · `2026-12-25` · AMENDMENT · **R1 FOUL PLAY PREREG Amendment 1 (before the look; no outcome read): the hard stop moves from 2026-12-31 18:00 to 2027-01-06 18:00 PST, all 360 games kept**
   - `L37279` · `2026-12-25` · REGISTRATION · **X78, the advantage filter (`--adv-filter-fraction 0.25`: each update trains on the quarter of its rows with the largest absolute advantage) from scratch, three seeds to 50M steps, against BOUNDARY-1's three banked production runs, at equal GPU time and at equal steps, with a guard on the critic (full tier; blind: before any training step and any game)**
   - `L37306` · `2026-12-25` · READ · **COOL's gate reads `AHEAD`: on G1's fixed-reference cross on unfamiliar teams, the three forks of the nominated finals trained +20M with the learning rate decayed by a cosine from 6.98e-5 to 1e-6 lead X76's round-1 control (the usual KL controller) by D = +1.53 in-house pp [+0.73, +2.32] (90 %), pairs +1.95 / +1.35 / +1.27; the registered next step is the Kakuna read, approved in principle and held until 2026-12-27 11:00 at the earliest. A lead on the in-house score on unfamiliar teams: not a Kakuna gain, and not a claim that this schedule beats the controller in general**
+  - `L37352` · `2026-12-25` · INCIDENT · **The GPU faulted at 14:04 PST on 2026-12-25, 20.7 hours after the reboot that ended the last fault: the GSP heartbeat timed out, then Xid 175 and Xid 154 (GPU Reset Required), during a ten-minute profiling cell (PLAIN-1's `collect_production`); no training run was live and nothing is lost but that cell; the fourth fault of this shape on this card (2026-11-01, 11-28, 12-21), and the intervals are shrinking: about 660, 610 and 500 powered hours before the first three, 21 before this one**
