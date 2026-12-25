@@ -792,3 +792,54 @@ path and its start check under the real launcher (rehearsed on a stand-in launch
 record of a fork differs from the control's in exactly §4.3's seven keys: shown on real records of a launcher-shaped
 argv, not on a launcher's. (d) `archive`, `arm` and `slots` on real forks, `cool_rule.py gate` and `verdict` on real
 reports and a real record. (e) §12 items 3, 5, 6, 7 and 8, unchanged.
+
+### Amendment 1 (2026-12-24): G3 met on the owner's word, and the home72 alias disclosed, before any training step of a COOL fork
+
+Written after the reboot, **before any training step of a COOL fork and any game of either meter** (`models/` holds no
+`rb_cool_*` directory). It records two facts and changes no rule: no line of §4, §5.3's VOID list, §5.4, §6's
+statistic, floor, classes, bar, pairs, panels, references or seed, §8's panels, seeds or game counts, §9's table, or
+any tool or spec in this directory. `read_spec_kakuna.json` keeps its sha256 (`523c82bc…a54b7`, Amendment 0 item 3).
+
+**1. The GPU fault, the reboot and the clearing of the marker (§5.2 G3).**
+
+- **The fault.** At 17:12:54 PST on 2026-12-21 the card's firmware stopped answering while H1's third fork
+  (`rb_h1_oppt_s7383`) trained: GSP heartbeat timeouts, Xid 175 and Xid 154 ("GPU Reset Required") at 17:13:24 to
+  17:13:27. The launcher wrote the marker `~/.local/state/gen3ai/gpu_fault.json` at 17:15:16. No COOL process existed.
+- **The reboot.** The owner rebooted the box; the boot is at **17:19:47 PST on 2026-12-24** (`uptime -s`).
+- **The clear.** At **17:20:20** the orchestrator (session gen3ai-42) ran `python -m utils.gpu_health clear` after the
+  probe read OK, with the reason "owner rebooted 2026-12-24 17:19:47; probe OK; rb_h1_oppt_s7383 resumes from
+  checkpoint_479000119 (17:00:14, before the first fault line 17:12:54)" (the marker's history,
+  `~/.local/state/gen3ai/gpu_fault_history.jsonl`). **The orchestrator cleared it BEFORE the owner was asked.** As §5.2
+  G3 is written ("cleared BY A HUMAN … No agent clears it") that act did not meet G3; the training session pointed
+  that out, and the orchestrator declined to rule its own act as meeting it and put the question to the owner.
+- **The owner's answer, in their own words, 2026-12-24** (given in the orchestrator's session after being told the
+  orchestrator had cleared the marker, and relayed verbatim): *"honestly, you can always just clear it. Like, you know
+  my intent, which is the high throughput research lab that we are, etc."*
+- **The ruling.** The orchestrator takes that answer as **G3 MET** for this registration, and as standing permission
+  for the orchestrator to clear the marker once the card reads OK. G3's other two parts stand as written and are met:
+  the reboot, and `utils.gpu_health` reading OK. What a FUTURE fault means for COOL is unchanged: the driver's `run`
+  still refuses while the marker is present (`launch_driver.sh`, byte for byte as Amendment 0 landed it), and a fork
+  stopped by a fault is §5.4's resume, a dated amendment and the orchestrator's ruling.
+
+**2. The home72 panel holds one team under two file names, and the Kakuna spec declares no `team_aliases` (§8).**
+
+- **What it is** (`designs/tools/reads.md`, rule `b1_kakuna`; found 2026-12-24 in `c5cd1f585`). On home72 one team
+  sits under two file names (`dbbfac7bd5` and `63eda9d8d491d6a4`). Our side labels a draw by its packed team, the peer
+  by its file, so without an alias the rule's team clustering splits that team's games into two clusters. The rule now
+  REQUIRES `team_aliases` of a NEW spec with a home72 panel, and says a registered spec is not amended for it. This
+  spec was written on 2026-12-22, before the requirement, and declares none.
+- **What it touches: the interval of `cool_home` only.** Aliasing regroups clusters; it moves no game and no score.
+  So `cool_home`'s point, `cool_U` (the three U panels hold no aliased team) and `cool_net`'s point (a sum of the two
+  points) are unchanged. Measured on Z12 (2026-12-24): `cand_home` at 6.86 pp reads [0.62, 13.10] without the alias and
+  [0.70, 13.02] with it, the dyadic standard error 2.137 against 2.097 pp: **about 0.08 pp a side**, the point, the
+  class, `cand_U` and the net unchanged.
+- **Why no label can move.** §9's labels read `cool_U`'s class and `cool_net`'s sign, never `cool_home`'s class
+  (§8.2: `cool_home` decides nothing alone). The spec is not changed; `cool_home`'s interval is REPORTED as the rule
+  computes it on this spec, with this disclosure beside it.
+
+**3. The GO conditions after this amendment.** MET: G3 (item 1), G4 and G9 (Amendment 0). **G6 checked early**
+(2026-12-24, on the CPU, read-only): the three parents' `final_model.zip` hash to H1's and G3's committed sha256
+(`86382132…0b77b18`, `f9ca2dd0…742a9c`, `e1f7ba5c…e77735c`) and `make_files.py check` exits 0 (three control rows and
+seven references equal `files.json`); it is re-run immediately before fork 1. Still open: G1 (the orchestrator's GO),
+G2 (H1's gate read, H2 read; H1's second round first if H1 reads `AHEAD`), G5 (the lease), G6 at the launch, G7 (a
+dry run that exits 0 with the card visible), G8 (free disk; 161 GiB free on 2026-12-24 against 21.13 GiB required).
