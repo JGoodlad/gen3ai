@@ -1,0 +1,424 @@
+// The add-on's engine room: one page of its own that outlives every Showdown tab. It keeps each battle's reading, asks
+// the backend (the box, or the network in this browser) at each decision, and tells the tabs what to draw.
+import { Box, BoxError } from './box.js';
+import { Decoder } from './decode.js';
+import { BattleSession, keyword, splitRoom, Unreachable } from './session.js';
+import * as store from './store.js';
+import { toID } from './team.js';
+import { actualKey, guessOptions, modelOnOptions, tally, topKey } from './versus.js';
+
+const CATALOGUE_EVERY_MS = 10 * 60 * 1000;
+const RETRY_EVERY_MS = 3000;
+const KEEP_BATTLE_MS = 24 * 3600 * 1000;
+const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+// A tab may connect while this page is still starting: hold it, and what it says, until everything below is ready.
+const early = [];
+let accept = null;
+chrome.runtime.onConnect.addListener((port) => {
+	port.postMessage({ t: 'up' });       // a port opened before this page listens is dead: a tab speaks only after this
+	if (accept) {
+		accept(port);
+		return;
+	}
+	const said = [];
+	const hold = (m) => said.push(m);
+	port.onMessage.addListener(hold);
+	early.push({ port, said, hold });
+});
+
+const tables = await (await fetch('tables.json')).json();
+const decoder = new Decoder(tables);
+const skip = new Set(tables.room_skip);
+const pages = new Set();
+const battles = new Map();
+let teams = (await store.get('kv', 'teams')) || [];
+let records = await store.all('guesses');
+let cfg = await store.settings();
+const box = { client: null, hello: null, error: 'Not connected yet', at: 0 };
+
+// ---------------------------------------------------------------------------------------------- the backend
+function connectBox() {
+	box.client = cfg.url && cfg.token ? new Box({ url: cfg.url, token: cfg.token }) : null;
+	box.hello = null;
+	box.error = box.client ? 'Not connected yet' : 'No box address or token yet: open the add-on\'s settings.';
+}
+
+async function refreshCatalogue() {
+	if (!box.client) return;
+	const client = box.client;
+	try {
+		const hello = await client.hello();
+		if (client !== box.client) return;
+		box.hello = hello;
+		box.error = null;
+		box.at = Date.now();
+		await store.put('kv', 'catalogue', { best: hello.best, models: hello.models, at: box.at });
+	} catch (e) {
+		if (client !== box.client) return;
+		box.error = e.message;
+	}
+	for (const b of battles.values()) push(b);
+}
+
+/** The model the player chose: "best" follows the box's hand-set entry. */
+async function chosenModel() {
+	const cat = box.hello || (await store.get('kv', 'catalogue'));
+	if (!cat) return null;
+	const id = cfg.model === 'best' ? cat.best : cfg.model;
+	const m = cat.models.find((x) => x.id === id);
+	return m ? { ...m, best: m.id === cat.best } : null;
+}
+
+async function backend() {
+	const model = await chosenModel();
+	if (!model) throw new BoxError('no_model', box.error || 'the chosen model is not in the catalogue', 0);
+	if (!box.client) throw new BoxError('no_box', box.error, 0);
+	return { kind: 'box', model, open: (q, ops) => box.client.openReader(q, ops), infer: (f) => box.client.infer(model.id, f) };
+}
+
+// ---------------------------------------------------------------------------------------------- battles
+const keyOf = (host, room) => `${host}/${room}`;
+
+function battleOf(page, c, room) {
+	const conn = page.conns.get(c);
+	const key = keyOf(conn.host, room);
+	let b = battles.get(key);
+	if (!b) {
+		b = { key, room, host: conn.host, page, c, chain: Promise.resolve(), busy: 0, session: null, answer: null, note: null,
+			pred: null, guess: null, last: null, sentFor: null, verdict: null, at: Date.now() };
+		battles.set(key, b);
+	}
+	return b;
+}
+
+/** Everything about one battle happens in order. */
+function queue(b, fn) {
+	b.busy++;
+	b.chain = b.chain.then(fn).catch((e) => {
+		console.error(e);
+		b.note = `The add-on failed on this battle: ${e.message}`;
+		b.answer = null;
+	}).finally(() => {
+		b.busy--;
+		push(b);
+	});
+}
+
+async function openReader(b, q, ops) {
+	const be = await backend().catch((e) => {
+		throw new Unreachable(e.message);
+	});
+	b.backend = be.kind;
+	return be.open(q, ops);
+}
+
+async function sessionOf(b, account) {
+	if (b.session) return b.session;
+	const saved = await store.get('battles', b.key);
+	b.session = new BattleSession({ room: b.room, tables, account, teams: () => teams, open: (q, ops) => openReader(b, q, ops),
+		saved: saved ? saved.session : null });
+	if (saved) {
+		b.resumed = { page: saved.page, seq: saved.seq };
+		b.guess = saved.guess || null;
+		b.pred = saved.pred || null;
+	}
+	return b.session;
+}
+
+function onBattleMessage(page, c, room, lines, seq) {
+	const conn = page.conns.get(c);
+	const init = lines.find((ln) => ln !== '') === '|init|battle';
+	const known = battles.get(keyOf(conn.host, room));
+	if (!known && !init) return;                 // a message for a room this page has left
+	const b = battleOf(page, c, room);
+	if (init) {
+		b.page = page;                             // the tab that opened the room last is the one that owns it
+		b.c = c;
+	}
+	if (b.page !== page || b.c !== c) return;
+	if (lines.some((ln) => ln !== '' && !skip.has(keyword(ln)))) push(b, true);
+	queue(b, async () => {
+		const s = await sessionOf(b, conn.account);
+		// this page restarted under a live tab, which now says everything again: what was saved is not read twice
+		if (b.resumed && b.resumed.page === page.id && seq <= b.resumed.seq) return;
+		b.seq = seq;
+		await s.onMessage(lines, conn.account);
+		await settle(b);
+	});
+}
+
+/** After any step: score the last prediction, ask the network about the open decision, save. */
+async function settle(b) {
+	const s = b.session;
+	b.at = Date.now();
+	if (s.refused && !s.refused.recorded) {
+		s.refused.recorded = true;
+		await box.client?.halt(s.refused).catch((e) => console.error('halt not recorded on the box', e));
+	}
+	if (s.dead || s.ended) {
+		s.closeReader();
+		b.answer = null;
+		await store.del('battles', b.key);
+		return;
+	}
+	const d = s.decision;
+	if (d && (!b.answer || b.answer.id !== d.id)) {
+		b.answer = null;
+		await score(b, d);
+		if (d.frame.turn >= tables.turn_limit) {
+			b.note = `Turn ${tables.turn_limit}: the network never trained past this point, so there is no advice.`;
+			stopAutoplay(b.page, b.note);
+		} else await ask(b, d);
+	}
+	if (s.team) await store.put('battles', b.key, { at: b.at, page: b.page.id, seq: b.seq, session: s.save(), guess: b.guess, pred: b.pred });
+	await autoplay(b);
+}
+
+async function ask(b, d) {
+	try {
+		const be = await backend();
+		const t = performance.now();
+		const { out, sha256 } = await be.infer(d.frame);
+		if (b.session.decision?.id !== d.id) return;
+		const slots = decoder.oppSlots(d.frame.row);
+		const forced = !!b.session.request?.forceSwitch;
+		const intent = forced ? null : decoder.intent(out);
+		const options = forced ? [] : guessOptions(decoder, slots);
+		b.note = null;
+		b.answer = { id: d.id, backend: be.kind, model: { name: be.model.name, id: be.model.id, best: be.model.best, sha256 },
+			ms: Math.round(performance.now() - t), forced, intent, options, win: out.win_prob[0],
+			team: decoder.expectedTeam(out, slots), mons: decoder.mons(out, slots), pick: decoder.pick(out, d.frame, b.session.request) };
+		if (options.length) {
+			const probs = modelOnOptions(options, intent);
+			b.pred = { id: d.id, turn: d.frame.turn, options, probs };
+		} else b.pred = null;
+		b.guess = b.guess?.id === d.id ? b.guess : null;
+	} catch (e) {
+		if (!(e instanceof BoxError)) throw e;
+		b.note = e.message;
+	}
+}
+
+/** The reader's label names what they chose in the window the previous decision opened. */
+async function score(b, d) {
+	const p = b.pred;
+	b.last = null;
+	b.pred = null;
+	if (!p) return;
+	const actual = actualKey(p.options, d.label);
+	const text = d.label?.kind === 0 ? `used ${decoder.moveName(toID(d.label.move_id))}`
+		: d.label?.kind === 1 ? `switched to ${decoder.speciesName(toID(d.label.switch_species))}` : null;
+	if (!actual) return;
+	const guess = b.guess && b.guess.id === p.id ? b.guess.key : null;
+	const rec = { at: new Date().toISOString(), battle: b.key, turn: p.turn, guess, model_top: topKey(p.probs),
+		model_p_actual: p.probs[actual], actual, actual_text: text, options: p.options.map((o) => o.key) };
+	const label = (k) => p.options.find((o) => o.key === k)?.label ?? k;
+	b.last = { turn: p.turn, text, guess: guess && label(guess), guessHit: guess === actual, model: label(rec.model_top),
+		modelHit: rec.model_top === actual, modelP: rec.model_p_actual };
+	records.push(rec);
+	await store.add('guesses', rec);
+}
+
+// ---------------------------------------------------------------------------------------------- autoplay
+function stopAutoplay(page, why) {
+	if (!page.auto) return;
+	page.auto = false;
+	page.autoNote = why;
+	page.port.postMessage({ t: 'auto', on: false, why });
+}
+
+async function autoplay(b) {
+	const { session: s, page } = b;
+	if (!page.auto || !s.playing) return;
+	if (s.dead || b.note) {
+		// a battle it never played (one already under way when the page opened) does not stop the one it plays
+		if (b.sentFor) stopAutoplay(page, `Autoplay stopped in ${b.room}: ${s.dead || b.note}`);
+		return;
+	}
+	const d = s.decision;
+	if (!d || !b.answer || b.answer.id !== d.id || s.choice || b.sentFor === d.id) return;
+	if (!b.verdict) {
+		if (LOCAL.has(b.host)) b.verdict = { allowed: true, why: 'a local server' };
+		else {
+			try {
+				b.verdict = await box.client.autoplay({ host: b.host, format: s.format, account: s.name });
+			} catch (e) {
+				b.verdict = { allowed: false, why: `the box, which holds the rules for public games, did not answer (${e?.message})` };
+			}
+		}
+	}
+	if (!b.verdict.allowed) {
+		stopAutoplay(page, `Autoplay is off. ${b.verdict.why}`);
+		b.verdict = null;
+		return;
+	}
+	if (!LOCAL.has(b.host)) {
+		const live = [...battles.values()].filter((x) => x.page === page && x.session?.playing && !x.session.ended && !LOCAL.has(x.host));
+		if (live.length > 1) {
+			stopAutoplay(page, 'Autoplay plays one battle at a time on a public server, and two are open.');
+			return;
+		}
+	}
+	const best = b.answer.pick[0];
+	if (!best || !page.auto) return;
+	b.sentFor = d.id;
+	page.port.postMessage({ t: 'send', c: b.c, room: b.room, text: `${b.room}|/choose ${best.token}${d.frame.rqid === null ? '' : `|${d.frame.rqid}`}` });
+}
+
+// ---------------------------------------------------------------------------------------------- the panel's view
+function view(b, reading = false) {
+	const s = b.session;
+	const a = b.answer;
+	const v = { room: b.room, account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !LOCAL.has(b.host),
+		rules: !LOCAL.has(b.host) && !cfg.rulesSeen, halt: box.hello?.halt || null, tally: tally(records), last: b.last, guessFirst: cfg.guessFirst, box: box.error, ended: !!s?.ended };
+	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead };
+	if (!s) return { ...v, status: 'reading' };
+	if (s.ended) return { ...v, status: 'ended', reason: s.winner === null ? 'The battle ended in a tie.' : `${s.winner} won.` };
+	if (s.playing === false) return { ...v, status: 'watching', reason: 'You are watching this battle, not playing it: no advice.' };
+	if (s.lost) return { ...v, status: 'offline', reason: b.note || box.error || 'Waiting for the box to answer again.' };
+	if (reading || b.busy > 0) return { ...v, status: 'reading' };
+	if (!s.decision) return { ...v, status: 'waiting', reason: s.started ? 'Waiting for the next turn.' : 'Waiting for the battle to start.' };
+	if (!a || a.id !== s.decision.id) return { ...v, status: b.note ? 'note' : 'reading', reason: b.note };
+	const hide = cfg.guessFirst && a.options.length > 0 && b.guess?.id !== a.id;
+	return { ...v, status: 'ready', id: a.id, model: a.model, backend: a.backend, ms: a.ms, forced: a.forced, win: a.win, team: a.team,
+		mons: a.mons, chosen: s.choice ? s.choice.text : null, options: a.options, hidden: hide, guess: b.guess?.id === a.id ? b.guess.key : null,
+		intent: hide ? null : a.intent, pick: hide ? null : a.pick };
+}
+
+function push(b, reading = false) {
+	try {
+		b.page.port.postMessage({ t: 'view', view: view(b, reading) });
+	} catch { /* the tab has closed */ }
+}
+
+// ---------------------------------------------------------------------------------------------- the tabs
+function onEvent(page, ev, seq) {
+	if (ev.t === 'conn') {
+		page.conns.set(ev.c, { host: ev.host.toLowerCase(), account: null });
+		return;
+	}
+	const conn = page.conns.get(ev.c);
+	if (!conn) return;
+	if (ev.t === 'close') return;
+	if (ev.t === 'in') {
+		const [room, lines] = splitRoom(ev.text);
+		if (room) onBattleMessage(page, ev.c, room, lines, seq);
+		else if (lines[0].startsWith('|updateuser|')) conn.account = lines[0].split('|')[2].replace(/^[^A-Za-z0-9]/, '').trim();
+		return;
+	}
+	const bar = ev.text.indexOf('|');
+	const room = ev.text.slice(0, bar);
+	const body = ev.text.slice(bar + 1);
+	if (body.startsWith('/utm ')) {
+		const t = body.slice(5).trim();
+		if (t && t !== 'null') {
+			teams = [t, ...teams.filter((x) => x !== t)].slice(0, 30);
+			store.put('kv', 'teams', teams);
+		}
+		return;
+	}
+	const b = battles.get(keyOf(conn.host, room));
+	if (b && b.page === page && b.c === ev.c) {
+		queue(b, async () => {
+			b.session?.onSent(body, ev.auto);
+		});
+	}
+}
+
+const actions = {
+	guess(page, m) {
+		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
+		if (!b?.answer || b.answer.id !== m.id || b.guess?.id === m.id) return;
+		b.guess = { id: m.id, key: m.key };
+		push(b);
+	},
+	async guessFirst(_page, m) {
+		cfg = { ...cfg, guessFirst: !!m.on };
+		await store.saveSettings({ guessFirst: !!m.on });
+		for (const b of battles.values()) push(b);
+	},
+	async rulesSeen() {
+		cfg = { ...cfg, rulesSeen: true };
+		await store.saveSettings({ rulesSeen: true });
+		for (const b of battles.values()) push(b);
+	},
+	auto(page, m) {
+		page.auto = !!m.on;
+		page.port.postMessage({ t: 'auto', on: page.auto, why: null });
+		if (page.auto) for (const b of battles.values()) if (b.page === page && b.session) queue(b, () => autoplay(b));
+	},
+};
+
+function onPage(port, said = []) {
+	const page = { port, conns: new Map(), auto: false, seen: 0 };
+	pages.add(page);
+	const hear = (m) => {
+		if (m.t === 'ev') {
+			if (m.seq <= page.seen) return;
+			page.seen = m.seq;
+			page.id = m.page;
+			onEvent(page, m.ev, m.seq);
+		} else if (m.t in actions) actions[m.t](page, m);
+	};
+	port.onMessage.addListener(hear);
+	said.forEach(hear);
+	port.onDisconnect.addListener(() => {
+		page.auto = false;
+		pages.delete(page);
+	});
+}
+
+// ---------------------------------------------------------------------------------------------- the settings page
+async function optionsState() {
+	return { t: 'state', cfg, box: { hello: box.hello, error: box.error, at: box.at }, catalogue: (await store.get('kv', 'catalogue')) || null,
+		tally: tally(records), records: records.length, build: tables.reader_build || null };
+}
+
+function onOptions(port, said = []) {
+	const reply = async () => port.postMessage(await optionsState());
+	const hear = async (m) => {
+		try {
+			if (m.t === 'save') {
+				await store.saveSettings(m.patch);
+				cfg = await store.settings();
+				if ('url' in m.patch || 'token' in m.patch) connectBox();
+				await refreshCatalogue();
+			} else if (m.t === 'check') await refreshCatalogue();
+			else if (m.t === 'export') port.postMessage({ t: 'export', records });
+			else if (m.t === 'clear') {
+				records = [];
+				await store.clear('guesses');
+			}
+			await reply();
+		} catch (e) {
+			port.postMessage({ t: 'error', message: e.message });
+		}
+	};
+	port.onMessage.addListener(hear);
+	reply();
+	said.forEach(hear);
+}
+
+// ---------------------------------------------------------------------------------------------- timers
+setInterval(refreshCatalogue, CATALOGUE_EVERY_MS);
+setInterval(() => {
+	for (const b of battles.values()) {
+		const s = b.session;
+		if (!s || b.busy || s.dead || s.ended) continue;
+		if (s.lost) queue(b, async () => (await s.retry()) && settle(b));
+		else if (s.decision && !b.answer && s.decision.frame.turn < tables.turn_limit) queue(b, () => settle(b));
+	}
+}, RETRY_EVERY_MS);
+
+for (const key of await store.keys('battles')) {
+	const v = await store.get('battles', key);
+	if (Date.now() - v.at > KEEP_BATTLE_MS) await store.del('battles', key);
+}
+connectBox();
+refreshCatalogue();
+accept = (port, said) => (port.name === 'options' ? onOptions(port, said) : onPage(port, said));
+for (const { port, said, hold } of early) {
+	port.onMessage.removeListener(hold);
+	accept(port, said);
+}

@@ -1,0 +1,38 @@
+// The add-on's own storage (IndexedDB, in the extension's origin: no web page can read it).
+const STORES = ['kv', 'battles', 'models', 'guesses'];
+let db = null;
+
+function open() {
+	db ??= new Promise((ok, bad) => {
+		const r = indexedDB.open('gen3ai', 1);
+		r.onupgradeneeded = () => {
+			for (const s of STORES) r.result.createObjectStore(s, s === 'guesses' ? { autoIncrement: true } : undefined);
+		};
+		r.onsuccess = () => ok(r.result);
+		r.onerror = () => bad(r.error);
+	});
+	return db;
+}
+
+async function run(store, mode, fn) {
+	const d = await open();
+	return new Promise((ok, bad) => {
+		const tx = d.transaction(store, mode);
+		const req = fn(tx.objectStore(store));
+		tx.oncomplete = () => ok(req?.result);
+		tx.onerror = () => bad(tx.error);
+		tx.onabort = () => bad(tx.error);
+	});
+}
+
+export const get = (store, key) => run(store, 'readonly', (s) => s.get(key));
+export const put = (store, key, value) => run(store, 'readwrite', (s) => s.put(value, key));
+export const add = (store, value) => run(store, 'readwrite', (s) => s.add(value));
+export const del = (store, key) => run(store, 'readwrite', (s) => s.delete(key));
+export const clear = (store) => run(store, 'readwrite', (s) => s.clear());
+export const all = (store) => run(store, 'readonly', (s) => s.getAll());
+export const keys = (store) => run(store, 'readonly', (s) => s.getAllKeys());
+
+export const DEFAULTS = { url: '', token: '', backend: 'box', model: 'best', guessFirst: false, rulesSeen: false };
+export const settings = async () => ({ ...DEFAULTS, ...(await get('kv', 'settings')) });
+export const saveSettings = async (patch) => put('kv', 'settings', { ...(await settings()), ...patch });

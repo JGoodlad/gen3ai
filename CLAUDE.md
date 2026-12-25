@@ -182,6 +182,7 @@ needs the orchestrator's go and a green `src/main/ladder_drift_scan.py` first.
 
 - `src/main/play.py` dials a server YOU started on a 9XXX port; an external-anchor read is `python -m main.anchors`
   (`designs/ops/EXTERNAL_ANCHORS_SOP.md`; a number never leaves it without its regime).
+- The Chrome add-on (advice beside a person's own battle, box or browser) is `src/main/assist/`: read its `README.md`.
 - **A live parse panic halts all play** (`FATAL_LIVE_PARSE`, a durable halt marker that `main.play` and
   `main.anchors` refuse on): root-cause it with a regression test from the captured lines, land it, then
   `python -m main.live.halt clear --fixed-by <commit>`, and push the owner. Never skip the line.

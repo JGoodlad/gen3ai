@@ -1,0 +1,24 @@
+{
+ "note": "HAND-SET. 'best' is what the add-on's \"Best available\" follows. Change it only on a decision about which model is best; nothing writes this file, and a finished run never enters it by itself.",
+ "best": "x74_r4_s7371",
+ "models": [
+  {
+   "id": "x74_r4_s7371",
+   "name": "X74 round 4",
+   "description": "The nominated best candidate (seed 7371, 460M steps): P* plus 180M steps of the swap recipe. Not an adopted baseline. One of three sister finals; the three together won 52.4 % against Metamon's Kakuna on unfamiliar teams.",
+   "date": "2026-12-07",
+   "steps": 460088622,
+   "path": "~/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/final_model.zip",
+   "sha256": "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18"
+  },
+  {
+   "id": "pstar_plateau",
+   "name": "P*",
+   "description": "The adopted baseline, pstar_plateau: run X26 at 280M steps, the reference every newer model is read against.",
+   "date": "2026-10-26",
+   "steps": 280000170,
+   "path": "{models}/rb_x26_s2601/checkpoints/checkpoint_280000170_steps.zip",
+   "sha256": "814823c514fb791e3c6e671ba126f7d0fd90733098b0539bb85babe7c5ab91ed"
+  }
+ ]
+}

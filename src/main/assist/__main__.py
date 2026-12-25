@@ -1,0 +1,86 @@
+"""Start the add-on's service on this box, or show its address and token.
+
+    python -m main.assist                  # 127.0.0.1:9371 only
+    python -m main.assist --lan            # also reachable from the home network
+    python -m main.assist token            # print the token the extension needs (--rotate makes a new one)
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import signal
+import sys
+import threading
+from pathlib import Path
+from typing import List, Optional
+
+
+def lan_address() -> Optional[str]:
+    """This box's address on the interface its default route uses (no packet is sent)."""
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))
+            return str(s.getsockname()[0])
+        except OSError:
+            return None
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    from main.assist.service import DEFAULT_PORT, EXTENSION_ID, AssistServer, ReaderPool, Service, load_token, token_path
+    ap = argparse.ArgumentParser(prog="python -m main.assist", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", nargs="?", choices=("serve", "token"), default="serve")
+    ap.add_argument("--port", type=int, default=DEFAULT_PORT)
+    ap.add_argument("--lan", action="store_true", help="listen on this box's network address too (default: 127.0.0.1 "
+                    "only); anyone on the network can then reach the port, and the token is what stops them")
+    ap.add_argument("--rotate", action="store_true", help="with `token`: make a new token (the old one stops working "
+                    "at the next start)")
+    ap.add_argument("--record", type=Path, default=None, metavar="DIR", help="keep every battle's lines and rows in DIR "
+                    "(the parity check reads them; they hold the opponent's name)")
+    a = ap.parse_args(argv)
+    if a.cmd == "token":
+        print(load_token(rotate=a.rotate))
+        return 0
+    os.environ["CUDA_VISIBLE_DEVICES"] = ""      # play never touches the GPU
+    from main.assist.catalogue import load_catalogue
+    print("[assist] checking the model files against the catalogue ...", flush=True)
+    best, models = load_catalogue()
+    svc = Service(best, models, pool=ReaderPool(record=a.record))
+    svc.engine.readout(best)
+    from main.live.reader import live_reader_argv
+    live_reader_argv()                            # builds the reader now, or says why it cannot
+    ip = lan_address() if a.lan else None
+    if a.lan and ip is None:
+        ap.error("--lan: this box has no network address")
+    hosts = ["127.0.0.1"] + ([ip] if ip else [])   # exactly these two, never every interface
+    token, origin = load_token(), f"chrome-extension://{EXTENSION_ID}"
+    servers = [AssistServer(svc, host=h, port=a.port, token=token, origin=origin) for h in hosts]
+    print(f"[assist] ready. Models: {', '.join(m.name + (' (best)' if m.id == best else '') for m in models)}")
+    print(f"[assist] address on this box: http://127.0.0.1:{a.port}")
+    if a.lan:
+        print(f"[assist] address on the home network: http://{ip}:{a.port}")
+    print(f"[assist] the token is in {token_path()} (scripts/assist.sh token prints it)")
+    h = svc.halt_state()
+    if h is not None:
+        print(f"[assist] LIVE PLAY IS HALTED, so there is no advice until it is fixed: {h['reason']}")
+    print("[assist] Ctrl-C stops it.", flush=True)
+
+    def stop(signum: int, frame: object) -> None:
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, stop)
+    for srv in servers[1:]:
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        servers[0].serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        for srv in servers:
+            srv.server_close()
+    print("[assist] stopped.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

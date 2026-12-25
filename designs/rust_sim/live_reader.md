@@ -41,6 +41,7 @@ its rows to the bridge's (`designs/research_state/measurements/pokeenv_p6_reader
 | the session | `src/rust_sim/src/bin/live_reader.rs` | a stdio process around one `SideReader` |
 | the pipe | `src/main/live/reader.py` (`LiveReader`, `Frame`, `ROOM_SKIP`) | spawn, `OPEN` / `FEED` / `CHOOSE`, every failure a `ReaderRefusal` |
 | the client | `src/main/live/client.py` (`LiveBattle`, `LiveClient`) | the websocket, the framing, the rules (T28) |
+| the Chrome add-on | `src/main/assist/extension/session.js` (its own framing, the same contract; `src/main/assist/README.md`) | a person's own browser battle, page reloads included |
 | the policy | `src/main/live/policy.py` | `ModelPolicy` (CPU, greedy or seeded T) / `RandomPolicy` |
 
 ## The protocol (stdin / stdout, one reply per command)
@@ -123,5 +124,7 @@ per bot without a rebuild); the identity against the deleted Python-bot client:
   probe is a pre-detector, not the guarantee.
 - **No reconnect inside a battle.** A rejoined room replays its log without our own choice notes, so the tracker rows
   after a rejoin could not be the training rows. The client ends the run (`ConnectionLost`, a crash — not a T28 halt).
+  The Chrome add-on does rejoin, because its reader outlives the page: it accepts the server's log only when the log begins
+  with exactly what was read, and at most one round (this seat's `rqid` + 2) passed; anything else ends the advice.
 - **Server-originated battle lines** reach the reader as protocol: `|-message|X forfeited.` (cosmetic), the turn-500
   `|bigerror|` countdown (ignored, as in training), a reconnect's `|player|pN|name|avatar|` (never on our path).

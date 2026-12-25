@@ -1,0 +1,400 @@
+// One battle, exactly as a live client reads it. This is the framing `src/main/live/client.py` keeps (one server
+// message = one write; the declared room lines dropped; lines before our seat is known held), plus the two things a
+// browser adds: a page that reloads mid-battle, and a player who makes their own choices.
+//
+// The whole input is kept as an ordered list of operations, so a reader that is lost (the box restarted, the network
+// dropped) is rebuilt by replaying them. Anything that would leave the reader with an input a live client could not
+// have seen ends in `dead` with the reason: no advice, never a guess.
+import { matchTeam, moveKey, toID } from './team.js';
+
+export const keyword = (ln) => {
+	if (!ln.startsWith('|')) return null;
+	const end = ln.indexOf('|', 1);
+	return end < 0 ? ln.slice(1) : ln.slice(1, end);
+};
+
+/** A failure of the way to the reader (not of its input): the battle can go on when the way is back. */
+export class Unreachable extends Error {}
+/** The reader refused the input: the T28 halt. */
+export class ReaderRefused extends Error {
+	/** recorded: the box that raised it already wrote the halt marker. */
+	constructor(message, recorded = false) {
+		super(message);
+		this.recorded = recorded;
+	}
+}
+
+export const FORMAT = 'gen3ou';
+const INVALID = '|error|[Invalid choice]';
+// lines that can arrive while a decision is open and leave it open
+const PASSIVE = new Set(['player', 't:', '', '-message', 'bigerror', 'error', 'debug', '-hint']);
+const noHP = (ln) => ln.replace(/\d+\/\d+/g, 'HP');
+const isRequest = (ln) => ln.startsWith('|request|');
+
+export function splitRoom(text) {
+	const lines = text.split('\n');
+	return lines[0].startsWith('>') ? [lines[0].slice(1).trim(), lines.slice(1)] : [null, lines];
+}
+
+export function parseFrame(raw) {
+	const o = JSON.parse(raw);
+	const bin = atob(o.frame.b64);
+	const bytes = new Uint8Array(bin.length);
+	for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+	const row = new Float32Array(bytes.buffer);
+	if (o.frame.dtype !== '<f4' || row.length !== o.frame.shape[0]) throw new ReaderRefused('a malformed frame');
+	return { row, mask: o.mask, tokens: o.tokens, turn: o.turn, rqid: o.rqid, n: o.n, raw, b64: o.frame.b64 };
+}
+
+export class BattleSession {
+	/**
+	 * room      the battle's room id
+	 * tables    tables.json
+	 * account   our Showdown name on this connection
+	 * teams     () => packed teams the page sent, newest first
+	 * open      async ({room, side, name, team}, ops) => reader {feed, choose, label, close, replayed: {frame, at, label}}
+	 * saved     operations stored before a restart (a list this object may adopt), or null
+	 */
+	constructor({ room, tables, account, teams, open, saved = null }) {
+		Object.assign(this, { room, tables, account, teams, openReader: open });
+		this.skip = new Set(tables.room_skip);
+		this.format = room.split('-')[1] || '';
+		this.ops = [];
+		this.roomLog = [];       // every battle line that is in the room's own log (what a rejoin replays), but for `|player|`
+		this.held = [];          // lines received before our seat was known
+		this.buffer = [];        // writes received before the team was known
+		this.side = null;
+		this.name = null;
+		this.team = null;
+		this.opponent = null;
+		this.rated = null;
+		this.reader = null;
+		this.lost = false;       // the reader must be rebuilt before the next write
+		this.dead = null;        // why there is no advice in this battle, for good
+		this.refused = null;     // the T28 refusal, when that is why
+		this.ended = false;
+		this.winner = null;
+		this.turn = 0;
+		this.request = null;
+		this.requestText = null;
+		this.rqid = null;
+		this.sinceRequest = false;
+		this.decision = null;    // {frame, label, id}
+		this.decisions = 0;
+		this.choice = null;      // our latest choice for the open decision {token, text, rqid, auto}
+		this.resync = null;
+		this.started = false;
+		this.playing = null;     // null = not known yet, false = we are watching
+		if (this.format !== FORMAT) this.die(`This model plays ${FORMAT} only; this battle is ${this.format || 'another format'}.`);
+		else if (saved && saved.ops.length) this.adopt(saved);
+	}
+
+	/** What a restart needs to carry on: plain data. */
+	save() {
+		const { ops, roomLog, side, name, team, opponent, rated, rqid, requestText, sinceRequest, decisions, turn } = this;
+		return { ops, roomLog, side, name, team, opponent, rated, rqid, requestText, sinceRequest, decisions, turn };
+	}
+
+	adopt(saved) {
+		Object.assign(this, saved, { started: true, playing: true, lost: true });
+		this.request = saved.requestText ? JSON.parse(saved.requestText) : null;
+	}
+
+	die(why) {
+		this.dead = why;
+		this.decision = null;
+		this.closeReader();
+	}
+
+	refuse(e, lines) {
+		const why = e.message;
+		this.refused = { recorded: e.recorded, room: this.room, reason: why, offending: lines, stream: this.ops.filter((o) => o.w).flatMap((o) => o.w) };
+		this.die(why);
+	}
+
+	closeReader() {
+		const r = this.reader;
+		this.reader = null;
+		if (r) Promise.resolve(r.close()).catch(() => {});
+	}
+
+	battleLines(lines) {
+		return lines.filter((ln) => ln !== '' && !this.skip.has(keyword(ln)));
+	}
+
+	/** One server message for this room. */
+	async onMessage(lines, account = this.name || this.account) {
+		const first = lines.find((ln) => ln !== '');
+		if (this.dead || this.ended || (this.playing === false && first !== '|init|battle')) return;
+		try {
+			if (first === '|init|battle') await this.onInit(lines, account);
+			else await this.onLines(lines);
+		} catch (e) {
+			if (e instanceof ReaderRefused) this.refuse(e, this.battleLines(lines));
+			else if (e instanceof Unreachable) this.lost = true;
+			else throw e;
+		}
+	}
+
+	async onInit(lines, account) {
+		// `|player|` lines say who is in the room, and one still on its way when we join arrives twice: no part of the reading
+		const log = this.battleLines(lines).filter((ln) => !this.started || keyword(ln) !== 'player');
+		if (!this.started) {
+			this.account = account;
+			const names = log.filter((ln) => keyword(ln) === 'player').map((ln) => toID(ln.split('|')[3]));
+			if (names.length >= 2 && !names.includes(toID(account))) {
+				this.playing = false;
+				return;
+			}
+			this.playing = null;
+			const at = log.findIndex((ln) => keyword(ln) === 'turn');
+			const after = at < 0 ? [] : log.slice(at + 1).filter((ln) => !PASSIVE.has(keyword(ln)));
+			if (after.length) {
+				// a reload before our first choice is still a full reading; past it, the requests we were sent are gone
+				this.die('This battle was already under way when the add-on first saw it, so it cannot be read correctly. Advice starts with your next battle.');
+				return;
+			}
+			await this.onLines(lines);
+			return;
+		}
+		// The page came back. The room's log must begin with exactly what we already read.
+		// (A reloading page joins before it is logged in, so it may be sent the spectators' version, which rounds HP.)
+		const seen = this.roomLog.length;
+		const off = this.roomLog.findIndex((ln, i) => log[i] === undefined || noHP(ln) !== noHP(log[i]));
+		if (off >= 0) {
+			console.warn('rejoin: line', off, 'of', seen, 'read', this.roomLog[off], 'server', log[off]);
+			this.die('After the reload the server\'s log did not match what was read before it, so this battle can no longer be read correctly.');
+			return;
+		}
+		// Our own seat leaving and coming back is in the log now; a client that never left does not see those lines.
+		const missed = log.slice(seen);
+		if (toID(account) !== toID(this.name) && missed.some((ln) => ln.split('|')[2]?.startsWith(this.side) && noHP(ln) !== ln)) {
+			this.die('A turn was played while the page was reloading, and the server only showed it as a spectator sees it (HP rounded), so this battle can no longer be read correctly.');
+			return;
+		}
+		this.roomLog = log;
+		if (missed.some((ln) => ['win', 'tie'].includes(keyword(ln)))) {
+			await this.write(missed, true);
+			return;
+		}
+		this.resync = { missed };
+	}
+
+	async onLines(lines) {
+		const req = lines.find(isRequest);
+		if (req !== undefined) {
+			const text = req.slice('|request|'.length);
+			// the server sends the open request again to a page that (re)joins: not a new decision
+			if (this.requestText !== null && text === this.requestText) {
+				const missed = this.resync ? this.resync.missed : [];
+				this.resync = null;
+				if (missed.length) await this.write(missed, true);
+				const sent = lines.find((ln) => keyword(ln) === 'sentchoice');
+				if (sent) this.onSent(`/choose ${sent.slice('|sentchoice|'.length)}`);
+				return;
+			}
+			if (this.resync) {
+				const { missed } = this.resync;
+				this.resync = null;
+				const rqid = this.rqidOf(text);
+				// the server numbers both players' requests from one counter: exactly one round passed iff ours moved by 2
+				if (rqid !== this.rqid + 2 || !(missed.length || this.sinceRequest)) {
+					this.die('The battle moved on by more than one choice while the page was away, so it can no longer be read correctly.');
+					return;
+				}
+				if (missed.length) await this.write(missed, true);
+				await this.write([req]);
+				return;
+			}
+		}
+		const battle = [];
+		for (const ln of lines) {
+			const kw = keyword(ln);
+			if (ln === '' || this.skip.has(kw)) continue;
+			if (this.ownSeat(ln)) continue;
+			if (ln.startsWith(INVALID)) {
+				if (this.choice && this.choice.auto) {
+					throw new ReaderRefused(`the server REFUSED the choice autoplay sent (${this.choice.token}): ${ln}`);
+				}
+				continue;   // the player's own click came too late or was not allowed: nothing the reader reads
+			}
+			if (this.side === null && kw === 'player') {
+				const p = ln.split('|');
+				if (p.length >= 4 && this.account && toID(p[3]) === toID(this.account) && /^p[12]$/.test(p[2])) {
+					this.side = p[2];
+					this.name = p[3];
+					this.playing = true;
+				}
+			}
+			battle.push(ln);
+			if (kw === 'win' || kw === 'tie') break;
+		}
+		if (battle.length) await this.write(battle);
+	}
+
+	/** Our own seat leaving and coming back: a client that never left is not sent these, so the reader is not either. */
+	ownSeat(ln) {
+		return this.team !== null && keyword(ln) === 'player' && ln.split('|')[2] === this.side;
+	}
+
+	rqidOf(text) {
+		try {
+			return JSON.parse(text || 'null')?.rqid ?? null;
+		} catch {
+			throw new ReaderRefused('a request that is not JSON');
+		}
+	}
+
+	/** One write to the reader. `logged`: a rejoin already set the room log to the server's whole log. */
+	async write(battle, logged = false) {
+		this.started = true;
+		for (const ln of battle) this.note(ln, logged);
+		if (this.side === null) {
+			this.held.push(...battle);
+			return;
+		}
+		if (this.held.length) {
+			battle = [...this.held, ...battle];
+			this.held = [];
+		}
+		if (battle.some((ln) => !PASSIVE.has(keyword(ln)))) {
+			await this.commitChoice();
+			this.decision = null;
+			this.choice = null;
+		}
+		if (this.team === null) {
+			this.buffer.push(battle);
+			if (!battle.some(isRequest) || !this.request?.side) return;
+			for (const t of this.teams()) {
+				this.team = matchTeam(this.tables, t, this.request);
+				if (this.team) break;
+			}
+			if (this.team === null) {
+				this.die('The add-on did not see the team you are using being sent to the server (it must be running before you start the battle). Reload the Showdown page, then start your next battle.');
+				return;
+			}
+			const writes = this.buffer;
+			this.buffer = [];
+			await this.push(writes.map((w) => ({ w })));
+			return;
+		}
+		await this.push([{ w: battle }]);
+	}
+
+	/** Facts the panel and the rules need, read off a line as it passes. */
+	note(ln, logged) {
+		const kw = keyword(ln);
+		const p = ln.split('|');
+		if (isRequest(ln)) {
+			const text = ln.slice('|request|'.length);
+			this.rqid = this.rqidOf(text) ?? this.rqid;
+			this.requestText = text;
+			this.request = JSON.parse(text || 'null');
+			this.sinceRequest = false;
+			return;
+		}
+		if (kw === 'error') return;
+		if (!logged && kw !== 'player') this.roomLog.push(ln);
+		this.sinceRequest = true;
+		if (kw === 'player' && p[3] && toID(p[3]) !== toID(this.account)) this.opponent = p[3];
+		else if (kw === 'rated') this.rated = true;
+		else if (kw === 'turn') {
+			this.turn = Number(p[2]);
+			this.rated ??= false;
+		} else if (kw === 'win' || kw === 'tie') {
+			this.ended = true;
+			this.winner = kw === 'win' ? p[2] : null;
+			this.decision = null;
+		}
+	}
+
+	async push(ops) {
+		this.ops.push(...ops);       // recorded before anything can fail, so a rebuild holds them all
+		if (this.lost || !this.reader) {
+			await this.rebuild();
+			return;
+		}
+		for (const op of ops) await this.apply(op);
+	}
+
+	async apply(op) {
+		if (op.c !== undefined) {
+			await this.reader.choose(op.c);
+			return;
+		}
+		const { frame } = await this.reader.feed(op.w);
+		if (frame) await this.decided(parseFrame(frame));
+	}
+
+	async decided(frame) {
+		this.decisions = frame.n + 1;
+		const { label } = await this.reader.label();
+		this.decision = { frame, label, id: `${this.room}#${frame.n}`, noted: false };
+	}
+
+	/** Open a reader that has read every operation so far; the open decision (if any) comes back with it. */
+	async rebuild() {
+		this.closeReader();
+		this.lost = true;
+		this.decision = null;
+		this.reader = await this.openReader({ room: this.room, side: this.side, name: this.name, team: this.team }, this.ops);
+		const { frame, at, label } = this.reader.replayed;
+		this.lost = false;
+		if (!frame || this.ended) return;
+		const later = this.ops.slice(at + 1);
+		const f = parseFrame(frame);
+		this.decisions = f.n + 1;
+		if (later.some((op) => op.w && op.w.some((ln) => !PASSIVE.has(keyword(ln))))) return;
+		this.decision = { frame: f, label, id: `${this.room}#${f.n}`, noted: later.some((op) => op.c !== undefined) };
+	}
+
+	/** Called on a timer while the reader is unreachable. True when the battle is readable again. */
+	async retry() {
+		if (this.dead || this.ended || !this.lost || !this.team) return false;
+		try {
+			await this.rebuild();
+			return true;
+		} catch (e) {
+			if (e instanceof ReaderRefused) this.refuse(e, []);
+			else if (!(e instanceof Unreachable)) throw e;
+			return false;
+		}
+	}
+
+	async commitChoice() {
+		if (!this.choice || !this.decision || this.decision.noted || !this.choice.token) return;
+		this.decision.noted = true;
+		await this.push([{ c: this.choice.token }]);
+	}
+
+	/** Something the page sent in this room (the player's click, or autoplay's own send). */
+	onSent(body, auto = false) {
+		if (/^\/undo\b/.test(body)) {
+			this.choice = null;
+			return;
+		}
+		const m = /^\/(?:choose|move|switch)\s+(.*)$/s.exec(body);
+		if (!m || !this.decision) return;
+		const verb = /^\/(move|switch)\s/.exec(body);
+		const [what, rqid] = (verb ? `${verb[1]} ${m[1]}` : m[1]).split('|');
+		if (rqid && this.rqid !== null && Number(rqid) !== this.rqid) return;
+		this.choice = { token: this.tokenOf(what.trim()), text: what.trim(), rqid: this.rqid, auto };
+	}
+
+	/** The reader's own token for a click (`move 2`, `switch 4`), or null when it names none of the legal ones. */
+	tokenOf(what) {
+		const { tokens } = this.decision.frame;
+		const all = Object.values(tokens);
+		if (all.includes(what)) return what;
+		const m = /^(move|switch)\s+(.+)$/.exec(what);
+		if (!m) return null;
+		if (m[1] === 'switch') {
+			const mon = /^\d+$/.test(m[2]) ? this.request.side.pokemon[Number(m[2]) - 1] : null;
+			const name = mon ? mon.ident.replace(/^p[12][a-c]?: /, '') : m[2];
+			return all.find((t) => t === `switch ${name}`) ?? null;
+		}
+		const moves = this.request.active?.[0]?.moves || [];
+		const slot = /^\d+$/.test(m[2]) ? Number(m[2]) - 1 : moves.findIndex((x) => moveKey(x.id) === moveKey(m[2]));
+		return tokens[6 + slot] ?? all.find((t) => t.startsWith('move ')) ?? null;
+	}
+}
