@@ -1,0 +1,155 @@
+"""The demo's page and files: what it serves, what it fetches, and that nothing on the page points at the public server."""
+from __future__ import annotations
+
+import http.client
+import json
+import re
+import threading
+from typing import Any, Dict, List
+
+import pytest
+
+from main.assist import demo as D
+from main.assist import service as S
+
+PUBLIC = '''<!DOCTYPE html><link rel="stylesheet" href="//play.pokemonshowdown.com/style/battle.css?1">
+<!-- Google Analytics --><script>ga('create','UA');</script><!-- End Google Analytics -->
+<script src="//play.pokemonshowdown.com/config/config.js?d0"></script>
+<script src="//play.pokemonshowdown.com/js/oldclient/client.js?f1"></script>
+<script>
+	var app;
+	app = new App();
+</script>
+<script src="//play.pokemonshowdown.com/js/oldclient/clean-cookies.php" async></script>'''
+
+
+def test_the_page_points_at_this_box_and_nowhere_else():
+    page = D.build_page(PUBLIC, 9721)
+    assert "play.pokemonshowdown.com" not in page and "ga('create'" not in page and "clean-cookies" not in page
+    order = [page.index(x) for x in ("/ps/config/config.js", "GEN3AI_DEMO", "/demo/config.js", "client.js?f1", "/demo/client.js", "new App()", "/demo/demo.js")]
+    assert order == sorted(order)
+    for gone in ("new App()", "config/config.js"):
+        with pytest.raises(SystemExit, match="changed shape"):
+            D.build_page(PUBLIC.replace(gone, "x"), 9721)
+
+
+def test_the_page_says_which_addon_it_needs_and_the_built_one_is_new_enough():
+    page = D.build_page(PUBLIC, 9721)
+    assert f'"addon": "{D.ADDON}"' in page
+    built = json.loads((D.src_path("main", "assist", "extension", "manifest.json")).read_text())["version"]
+    assert [int(x) for x in built.split(".")] >= [int(x) for x in D.ADDON.split(".")]
+
+
+def test_the_demo_stays_off_the_trainers_cores_while_a_run_is_live(monkeypatch):
+    from main.assist import __main__ as M
+    from utils import core_split
+    pinned: List[Any] = []
+    monkeypatch.setattr(M.os, "sched_getaffinity", lambda pid: set(range(16)))
+    monkeypatch.setattr(M.os, "sched_setaffinity", lambda pid, ids: pinned.append((pid, sorted(ids))))
+    monkeypatch.setattr(core_split, "live_trainers", lambda proc="/proc": {})
+    assert M.keep_off_the_trainer() is None and pinned == []
+    monkeypatch.setattr(core_split, "live_trainers", lambda proc="/proc": {123: "train"})
+    want = [c for c in core_split.agent_cpu_ids() if c < 16]
+    assert M.keep_off_the_trainer() == core_split.format_cpus(want) and pinned == [(0, want)]
+
+
+def test_our_own_page_files_name_no_public_server():
+    for f in D.PAGE.iterdir():
+        assert not re.search(r"psim\.us|pokemonshowdown\.com|https?://", f.read_text()), f.name
+
+
+def test_only_the_clients_static_files_are_fetched_and_each_once(tmp_path):
+    asked: List[str] = []
+
+    def fetch(path: str) -> bytes:
+        asked.append(path)
+        if path.endswith("gone.png"):
+            raise OSError("404")
+        return b"data:" + path.encode()
+    s = D.StaticFiles(tmp_path / "c", fetch)
+    assert s.get("sprites/gen3/zapdos.png") == b"data:sprites/gen3/zapdos.png" == s.get("sprites/gen3/zapdos.png")
+    assert asked == ["sprites/gen3/zapdos.png"]
+    assert s.get("sprites/gone.png") is None is s.get("sprites/gone.png")
+    assert asked.count("sprites/gone.png") == 1, "a missing file is not asked for on every turn"
+    for bad in ("../../etc/passwd", "sprites/../../x", "/etc/passwd", "action.php", "~~showdown/action.php", "api/login", "js/a b", "sprites//..//x"):
+        assert s.get(bad) is None, bad
+    assert len(asked) == 2 and all(re.fullmatch(r"[0-9a-f]{64}", p.name) for p in (tmp_path / "c").iterdir())
+
+
+@pytest.fixture
+def page(tmp_path):
+    made: List[str] = []
+
+    def new_game(scene: str) -> Dict[str, Any]:
+        made.append(scene)
+        if scene == "guess":
+            raise RuntimeError("no opponent")
+        return {"scene": scene}
+    srv = D.PageServer(("127.0.0.1", 0), D.page_handler(D.StaticFiles(tmp_path / "c", lambda p: b"url(https://play.pokemonshowdown.com/a.png)" if p.endswith(".css") else b"x"), lambda: "THE PAGE", new_game))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+    def call(method: str, path: str) -> Any:
+        c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=20)
+        c.request(method, path)
+        r = c.getresponse()
+        out = (r.status, r.read())
+        c.close()
+        return out
+    yield call, made
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_the_page_server_serves_its_page_and_starts_only_the_three_scenes(page):
+    call, made = page
+    assert call("GET", "/") == (200, b"THE PAGE") and call("GET", "/battle-gen3ou-1")[1] == b"THE PAGE"
+    assert call("GET", "/ps/style/x.css") == (200, b"url(/ps/a.png)")
+    assert call("GET", "/ps/js/x.js") == (200, b"x") and call("GET", "/demo/demo.js")[0] == 200
+    for bad in ("/demo/../demo.py", "/demo/demo.py", "/ps/../demo.py", "/ps/%2e%2e/%2e%2e/etc/passwd", "/etc/passwd"):
+        assert call("GET", bad)[0] == 404, bad
+    assert json.loads(call("POST", "/demo/new/watch")[1]) == {"scene": "watch"}
+    status, body = call("POST", "/demo/new/guess")
+    assert status == 500 and "no opponent" in json.loads(body)["error"]
+    for bad in ("/demo/new/other", "/~~gen3ai-demo/action.php", "/demo/new/"):
+        assert call("POST", bad)[0] == 404
+    assert made == ["watch", "guess"]
+
+
+def test_only_the_recorded_server_of_an_earlier_demo_is_stopped(tmp_path):
+    import subprocess
+    import sys
+    f = tmp_path / "pid"
+    assert not D.reap_left_over(f, 9721)
+    sleeper = "import time; time.sleep(60)"
+    mine = subprocess.Popen([sys.executable, "-c", sleeper, "/x/pokemon-showdown", "start", "9721"])
+    other = subprocess.Popen([sys.executable, "-c", sleeper, "9721"])
+    try:
+        f.write_text(str(other.pid))
+        assert not D.reap_left_over(f, 9721) and other.poll() is None
+        f.write_text(str(mine.pid))
+        assert not D.reap_left_over(f, 9999) and mine.poll() is None
+        threading.Thread(target=mine.wait, daemon=True).start()
+        assert D.reap_left_over(f, 9721)
+        assert mine.wait(10) != 0
+    finally:
+        for p in (mine, other):
+            p.kill()
+            p.wait()
+
+
+def test_the_demos_teams_are_in_the_validated_pool():
+    teams = D.demo_teams()
+    assert len(teams) == len(D.TEAMS) and all(len(t.split("]")) == 6 for t in teams)
+    assert all(who in ("best", "pstar_plateau") or who.startswith("bot:") for who, _, _ in D.SCENES.values())
+
+
+def test_only_a_server_on_this_box_counts_as_private(tmp_path, monkeypatch):
+    from main.live import halt as H
+    monkeypatch.setenv(H.HALT_ENV, str(tmp_path / "halt.json"))
+    monkeypatch.setattr(S, "catalogue_key", lambda: ())
+    svc = S.Service("m", [], engine=object(), private_ports=(9721,), own_hosts=("127.0.0.1", "192.0.2.7"))
+    assert svc.hello({})["private"] == ["127.0.0.1:9721", "192.0.2.7:9721"]
+    ask = lambda host, port: svc.autoplay({"host": host, "port": port, "format": "gen3ou", "account": "Our Network 1"})["allowed"]  # noqa: E731
+    assert ask("192.0.2.7", "9721")
+    for host, port in (("sim3.psim.us", "9721"), ("sim3.psim.us", "443"), ("192.0.2.7", "443"), ("192.0.2.8", "9721"), ("192.0.2.7", None)):
+        assert not ask(host, port), (host, port)

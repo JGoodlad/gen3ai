@@ -31,7 +31,7 @@ def node(*args: str, stdin: str = "") -> str:
 
 def test_the_javascript_tests_pass():
     out = node("--test", *map(str, sorted((HERE / "js_tests").glob("*.test.mjs"))))
-    assert int(re.search(r"# pass (\d+)", out).group(1)) >= 17 and "# fail 0" in out
+    assert int(re.search(r"# pass (\d+)", out).group(1)) >= 18 and "# fail 0" in out
 
 
 def test_the_tables_are_what_the_repo_says():
@@ -45,7 +45,8 @@ def test_the_manifest_grants_little_and_runs_only_its_own_code():
     assert set(m["permissions"]) == {"offscreen", "unlimitedStorage"} and "host_permissions" not in m
     assert m["content_security_policy"]["extension_pages"].startswith("script-src 'self' 'wasm-unsafe-eval';")
     sites = {x for c in m["content_scripts"] for x in c["matches"]}
-    assert sites == {"*://play.pokemonshowdown.com/*", "*://*.psim.us/*"}
+    from main.assist.demo import PAGE_PORT
+    assert sites == {"*://play.pokemonshowdown.com/*", "*://*.psim.us/*", f"http://*:{PAGE_PORT}/*"}
     for p in (*EXT.glob("*.js"), *EXT.glob("*.html")):
         t = p.read_text()
         assert not re.search(r"(src|from|import\()\s*=?\s*['\"]https?:", t), f"{p.name} loads code from elsewhere"

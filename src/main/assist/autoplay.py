@@ -1,7 +1,7 @@
 """May the add-on's Autoplay choose moves in this battle? The project's existing live-play policy, unweakened.
 
 * a T28 halt refuses every server, a local one included (as every live entry point does);
-* a LOCAL server (a loopback address) is ours: allowed;
+* a LOCAL server (a loopback address, or the demo's own server on this box) is ours: allowed;
 * on any other server Autoplay makes the account a BOT, rated game or not, and Smogon bans an unregistered one. So every
   public game needs ``main.ladder_guard`` to pass (the drift gate; in an agent session the owner's own approval) AND the
   owner's approval file to name this account as bot-registered: ``read_owner_approval`` checks both, and here it is asked
@@ -21,14 +21,15 @@ def is_local(host: str) -> bool:
     return host.strip("[]").lower() in LOCAL_HOSTS
 
 
-def autoplay_verdict(*, host: str, battle_format: str, account: str) -> Tuple[bool, str]:
-    """``(allowed, why)``: the reason is shown in the panel either way."""
+def autoplay_verdict(*, host: str, battle_format: str, account: str, private: bool = False) -> Tuple[bool, str]:
+    """``(allowed, why)``: the reason is shown in the panel either way. ``private``: the service itself says this server is
+    one it runs on this box (``Service.private``)."""
     from main.ladder_guard import LadderRefused, check_ladder_policy, read_owner_approval
     from main.live.halt import HaltActive, refuse_if_halted
     try:
         refuse_if_halted("main.assist autoplay")
-        if is_local(host):
-            return True, "a local server"
+        if is_local(host) or private:
+            return True, "a server on our own box"
         if not account.strip():
             return False, "the add-on does not know which account is playing"
         try:

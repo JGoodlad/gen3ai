@@ -6,11 +6,12 @@
 
 	let core = null;
 	let seq = 0;
-	const page = crypto.randomUUID();
+	// (not randomUUID: Chrome keeps that from a plain-http page, which the demo's is)
+	const page = Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) => x.toString(16)).join('-');
 	const log = [];                 // every event of this page load: a restarted core hears them all again
 	const panel = new globalThis.Gen3Panel({
 		guess: (room, id, key) => say({ t: 'guess', room, id, key }),
-		guessFirst: (on) => say({ t: 'guessFirst', on }),
+		set: (key, on) => say({ t: 'set', key, on }),
 		rulesSeen: () => say({ t: 'rulesSeen' }),
 		auto: (on) => {
 			auto = on;                    // the switch in the page is the last word: off here means nothing is sent
@@ -30,6 +31,19 @@
 		log.push(m);
 		say(m);
 	};
+
+	/** The client plays each turn as an animation that takes longer than the network: let the picture catch up (it then
+	 *  shows the choice buttons), and only then start the pause. A battle that is not on screen is not waited for. */
+	async function caughtUp(room, ms) {
+		const buttons = 'button[name=chooseMove], button[name=chooseSwitch], button[data-cmd^="/choose"], button[data-cmd^="/move"], button[data-cmd^="/switch"]';
+		const end = Date.now() + 20000;
+		while (auto && Date.now() < end) {
+			const el = document.getElementById(`room-${room}`);
+			if (!el || !el.offsetParent || [...el.querySelectorAll(buttons)].some((b) => b.offsetParent)) break;
+			await new Promise((r) => setTimeout(r, 150));
+		}
+		await new Promise((r) => setTimeout(r, demo && ms <= 1000 ? 400 : ms));
+	}
 
 	async function connect() {
 		if (!chrome.runtime?.id) {
@@ -57,11 +71,16 @@
 		port.onMessage.addListener((m) => {
 			if (m.t === 'up') {
 				core = port;
+				if (demo) mode();
 				for (const e of log) core.postMessage(e);
 			} else if (m.t === 'view') panel.view(m.view);
 			else if (m.t === 'auto') {
 				auto = m.on && auto;
 				panel.auto(auto, m.why);
+			} else if (m.t === 'status') {
+				if (demo) document.documentElement.dataset.gen3aiStatus = m.error || 'ok';
+			} else if (m.t === 'wait') {
+				caughtUp(m.room, m.ms).then(() => auto && say({ t: 'waited', room: m.room, id: m.id }));
 			} else if (m.t === 'send' && auto) hook.postMessage({ t: 'send', c: m.c, text: m.text });
 		});
 		setTimeout(() => {
@@ -69,6 +88,17 @@
 			port.disconnect();
 			retry();
 		}, 3000);
+	}
+	// The demo's page (`main.assist.demo`) is ours: it is told the add-on is here, and says how the panel starts.
+	const demo = location.port === '9722';
+	const root = document.documentElement;
+	const mode = () => {
+		const m = (root.dataset.gen3aiMode || '').split(' ');
+		if (root.dataset.gen3aiMode) say({ t: 'mode', simple: m.includes('simple'), guess: m.includes('guess') });
+	};
+	if (demo) {
+		root.dataset.gen3aiAddon = chrome.runtime.getManifest().version;
+		new MutationObserver(mode).observe(root, { attributes: true, attributeFilter: ['data-gen3ai-mode'] });
 	}
 	connect();
 })();

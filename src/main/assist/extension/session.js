@@ -161,22 +161,22 @@ export class BattleSession {
 			await this.onLines(lines);
 			return;
 		}
-		// The page came back. The room's log must begin with exactly what we already read.
-		// (A reloading page joins before it is logged in, so it may be sent the spectators' version, which rounds HP.)
-		const seen = this.roomLog.length;
-		const off = this.roomLog.findIndex((ln, i) => log[i] === undefined || noHP(ln) !== noHP(log[i]));
+		// The page came back. The room's log must begin with exactly what we already read. A reloading page joins before it
+		// is logged in, so it may be sent the spectators' version: HP rounded, and our own side's `[silent]` lines left out.
+		const watcher = toID(account) !== toID(this.name);
+		const read = watcher ? this.roomLog.filter((ln) => !ln.includes('|[silent]')) : this.roomLog;
+		const off = read.findIndex((ln, i) => log[i] === undefined || noHP(ln) !== noHP(log[i]));
 		if (off >= 0) {
-			console.warn('rejoin: line', off, 'of', seen, 'read', this.roomLog[off], 'server', log[off]);
+			console.warn('rejoin: line', off, 'of', read.length, 'read', read[off], 'server', log[off]);
 			this.die('After the reload the server\'s log did not match what was read before it, so this battle can no longer be read correctly.');
 			return;
 		}
-		// Our own seat leaving and coming back is in the log now; a client that never left does not see those lines.
-		const missed = log.slice(seen);
-		if (toID(account) !== toID(this.name) && missed.some((ln) => ln.split('|')[2]?.startsWith(this.side) && noHP(ln) !== ln)) {
+		const missed = log.slice(read.length);
+		if (watcher && missed.some((ln) => !PASSIVE.has(keyword(ln)))) {
 			this.die('A turn was played while the page was reloading, and the server only showed it as a spectator sees it (HP rounded), so this battle can no longer be read correctly.');
 			return;
 		}
-		this.roomLog = log;
+		this.roomLog.push(...missed);
 		if (missed.some((ln) => ['win', 'tie'].includes(keyword(ln)))) {
 			await this.write(missed, true);
 			return;

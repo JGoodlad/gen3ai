@@ -1,8 +1,8 @@
 # The Chrome add-on
 
 A panel beside a gen 3 OU battle on Pokemon Showdown: what our network expects the opponent to do this turn, who is on
-their team, what sets they run, and what it would play. The laptop needs only Chrome: the network runs inside the add-on,
-and the box (this machine) publishes the models it downloads.
+their team, what sets they run, and what it would play. The laptop needs only Chrome: the network runs on the box (this
+machine) or inside the add-on itself.
 
 ## Install
 
@@ -21,17 +21,31 @@ and the box (this machine) publishes the models it downloads.
 2. In Chrome open `chrome://extensions`, switch on **Developer mode** (top right), press **Load unpacked** and choose the
    `gen3ai-addon` folder.
 3. The settings page opens. Enter the address the box printed (for example `http://192.168.0.80:9371`) and the token,
-   then **Save and connect**. It says "Connected." and downloads the best model (17 MB). If Chrome or macOS asks whether to allow devices on the local network, allow it.
+   then **Save and connect**. It says "Connected." If Chrome or macOS asks whether to allow devices on the local network, allow it.
 4. Reload any Showdown tab that was already open, log in as usual, and start a gen 3 OU battle. The panel appears with it.
 
-From then on battles work with the box switched off. Under **Where the network runs** you can have the box do the work
-instead; both give the same numbers.
+The box does the work. Under **Where the network runs** you can choose this browser instead: it downloads the model (17 MB)
+once, and then battles work with the box switched off. Both give the same numbers.
 
 To update: copy the new zip over the same folder and press the reload arrow on the add-on's card in `chrome://extensions`.
 
 **The safer way to connect** keeps the service off the network: start it without `--lan`, run
 `ssh -N -L 9371:127.0.0.1:9371 goodlad@192.168.0.80` on the Mac, and use the address `http://127.0.0.1:9371`. With `--lan` the
 traffic, token included, crosses the home network unencrypted. Never forward the port to the internet.
+
+## The demo
+
+`scripts/assist_demo.sh` starts a private Showdown server, a page with three buttons, the add-on's service and the computer
+opponents, plays a test game, and prints one address to open from the laptop. **Watch**: the network plays a whole game
+(press Autoplay in the panel). **Play it**: a person plays our network with a ready-made team. **Guess**: guess-first mode
+against an older network, with the score. No account and no team building. Ctrl-C stops everything it started. Stop
+`scripts/assist.sh` first: the demo starts the same service.
+
+The page is for people on the home network; do not forward its ports. Its pictures and scripts are the public Showdown
+client's, kept on the box after the first time ([`demo.py`](demo.py)), so a game sends nothing to the public server.
+
+**Simple view** (a switch at the bottom of the panel, on in the demo) shows three things in plain words: what we think
+they'll do, what we'd do, and who's winning.
 
 ## What the panel says, and how far to trust it
 
@@ -66,8 +80,9 @@ training run ever adds itself. Today "best" is X74's round-4 final, the *nominat
 
 ## Autoplay
 
-Off on every page load. It plays the first pick until you press **Stop autoplay**, and stops by itself when it cannot
-advise. It never starts, searches for or accepts a game and never chats. On a local server it plays any game. On the public
+Off on every page load. It lets the picture catch up, waits a moment (the settings page sets how long; 0 plays at full
+speed) and plays the first pick until you press **Stop autoplay**, and stops by itself when it cannot
+advise. It never starts, searches for or accepts a game and never chats. On a local server, or the demo's, it plays any game. On the public
 server it is refused for every game, rated or not, unless `main.ladder_guard` passes (a drift scan from the last two days, no
 halt, one battle at a time) and the owner's approval file names the account as a registered bot
 ([`autoplay.py`](autoplay.py)).

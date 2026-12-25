@@ -41,7 +41,7 @@ test('SockJS: every message of a frame, in order; autoplay\'s send is framed and
 	ws.send('["battle-gen3ou-1|/choose move 1|3"]');
 	port.onmessage({ data: { t: 'send', c: 1, text: 'battle-gen3ou-1|/choose move 2|3' } });
 	assert.deepEqual(plain(events), [
-		{ t: 'conn', c: 1, host: 'sim3.psim.us' }, { t: 'in', c: 1, text: BATTLE }, { t: 'in', c: 1, text: '>battle-gen3ou-1\n|request|{}' },
+		{ t: 'conn', c: 1, host: 'sim3.psim.us', port: '' }, { t: 'in', c: 1, text: BATTLE }, { t: 'in', c: 1, text: '>battle-gen3ou-1\n|request|{}' },
 		{ t: 'out', c: 1, text: 'battle-gen3ou-1|/choose move 1|3', auto: false }, { t: 'out', c: 1, text: 'battle-gen3ou-1|/choose move 2|3', auto: true }]);
 	assert.deepEqual(ws.sent, ['["battle-gen3ou-1|/choose move 1|3"]', '["battle-gen3ou-1|/choose move 2|3"]']);
 });
@@ -52,11 +52,11 @@ test('a plain socket, and the newer client\'s worker', () => {
 	const ws = new w.WebSocket('ws://localhost:9001/showdown/websocket');
 	ws.fire('message', BATTLE);
 	const k = new w.Worker('/js/client-connection-worker.js');
-	k.postMessage({ type: 'connect', server: { host: 'sim3.psim.us' } });
+	k.postMessage({ type: 'connect', server: { host: 'sim3.psim.us', port: 443 } });
 	k.fire('message', { type: 'message', data: BATTLE });
 	k.postMessage({ type: 'send', data: '|/utm Team|x' });
 	port.onmessage({ data: { t: 'send', c: 2, text: 'battle-gen3ou-1|/choose move 2|3' } });
-	assert.deepEqual(plain(events.filter((e) => e.c === 2)), [{ t: 'conn', c: 2, host: 'sim3.psim.us' }, { t: 'in', c: 2, text: BATTLE },
+	assert.deepEqual(plain(events.filter((e) => e.c === 2)), [{ t: 'conn', c: 2, host: 'sim3.psim.us', port: '443' }, { t: 'in', c: 2, text: BATTLE },
 		{ t: 'out', c: 2, text: '|/utm Team|x', auto: false }, { t: 'out', c: 2, text: 'battle-gen3ou-1|/choose move 2|3', auto: true }]);
 	assert.deepEqual(plain(k.sent.at(-1)), { type: 'send', data: 'battle-gen3ou-1|/choose move 2|3' });
 	const other = new w.Worker('/js/other.js');

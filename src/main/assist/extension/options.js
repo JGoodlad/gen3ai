@@ -58,8 +58,10 @@ const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
 function draw({ cfg, box, catalogue, tally, backend, browser, kept, fetching, halt }) {
 	if (!filled) {
-		$('url').value = cfg.url;
-		$('token').value = cfg.token;
+		// never over what is being typed: the saved values can arrive a moment after the page
+		$('url').value ||= cfg.url;
+		$('token').value ||= cfg.token;
+		$('delay').value = cfg.autoDelay;
 		filled = true;
 	}
 	const h = box.hello;
@@ -108,6 +110,11 @@ $('box').addEventListener('submit', async (e) => {
 	core.postMessage({ t: 'save', patch: { url, token: $('token').value.trim() } });
 });
 for (const k of ['browser', 'box']) $(`b-${k}`).addEventListener('change', () => core.postMessage({ t: 'save', patch: { backend: k } }));
+$('delay').addEventListener('change', (e) => {
+	const v = Math.min(15, Math.max(0, Math.round(Number(e.target.value) || 0)));
+	e.target.value = v;
+	core.postMessage({ t: 'save', patch: { autoDelay: v } });
+});
 $('check').addEventListener('click', () => core.postMessage({ t: 'check' }));
 $('export').addEventListener('click', () => core.postMessage({ t: 'export' }));
 $('clear').addEventListener('click', () => {

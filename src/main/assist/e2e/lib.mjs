@@ -10,8 +10,8 @@ const { chromium } = require('playwright');
 export const EXT = process.env.ASSIST_EXT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../extension');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function browser({ profile, ext = EXT, headless = true, viewport = { width: 1500, height: 900 }, args = [] }) {
-	const ctx = await chromium.launchPersistentContext(profile, { channel: 'chromium', headless, viewport,
+export async function browser({ profile, ext = EXT, headless = true, viewport = { width: 1500, height: 900 }, args = [], video = null }) {
+	const ctx = await chromium.launchPersistentContext(profile, { channel: 'chromium', headless, viewport, ...(video ? { recordVideo: { dir: video, size: viewport } } : {}),
 		args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, ...args] });
 	const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 20000 });
 	return { ctx, id: new URL(sw.url()).host, close: () => ctx.close() };
@@ -23,11 +23,13 @@ export async function configure(b, { url, token }) {
 	const mine = () => b.ctx.pages().find((x) => x.url().endsWith('/options.html'));
 	const p = await until(mine, 5000, 'the settings tab').catch(() => b.ctx.newPage());
 	await p.goto(`chrome-extension://${b.id}/options.html`);
+	let loads = 0;
+	p.on('load', () => loads++);
 	await p.fill('#url', url);
 	await p.fill('#token', token);
 	await p.click('#box button');
 	await until(async () => /^Connected|did not|wrong/.test(await p.textContent('#status')), 30000, 'the settings page').catch(async (e) => {
-		throw new Error(`${e.message}: ${await p.textContent('#status')}`);
+		throw new Error(`${e.message}: ${await p.textContent('#status')} (the page loaded ${loads} more times)`);
 	});
 	const status = await p.textContent('#status');
 	return { page: p, status };

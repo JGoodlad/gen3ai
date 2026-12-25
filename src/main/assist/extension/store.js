@@ -33,6 +33,6 @@ export const clear = (store) => run(store, 'readwrite', (s) => s.clear());
 export const all = (store) => run(store, 'readonly', (s) => s.getAll());
 export const keys = (store) => run(store, 'readonly', (s) => s.getAllKeys());
 
-export const DEFAULTS = { url: '', token: '', backend: 'browser', model: 'best', guessFirst: false, rulesSeen: false };
+export const DEFAULTS = { url: '', token: '', backend: 'box', model: 'best', guessFirst: false, rulesSeen: false, simple: false, autoDelay: 1 };
 export const settings = async () => ({ ...DEFAULTS, ...(await get('kv', 'settings')) });
 export const saveSettings = async (patch) => put('kv', 'settings', { ...(await settings()), ...patch });

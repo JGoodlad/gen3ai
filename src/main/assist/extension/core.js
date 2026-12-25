@@ -5,6 +5,7 @@ import * as browser from './browser.js';
 import { Decoder } from './decode.js';
 import { BattleSession, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
 import * as models from './models.js';
+import { holdPorts } from './ports.js';
 import * as store from './store.js';
 import { toID } from './team.js';
 import { actualKey, guessOptions, modelOnOptions, tally, topKey } from './versus.js';
@@ -14,20 +15,7 @@ const RETRY_EVERY_MS = 3000;
 const KEEP_BATTLE_MS = 24 * 3600 * 1000;
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-// A tab may connect while this page is still starting: hold it, and what it says, until everything below is ready.
-const early = [];
-let accept = null;
-chrome.runtime.onConnect.addListener((port) => {
-	port.postMessage({ t: 'up' });       // a port opened before this page listens is dead: a tab speaks only after this
-	if (accept) {
-		accept(port);
-		return;
-	}
-	const said = [];
-	const hold = (m) => said.push(m);
-	port.onMessage.addListener(hold);
-	early.push({ port, said, hold });
-});
+const ready = holdPorts(chrome.runtime.onConnect);      // first of all: everything below takes a moment
 
 const tables = await (await fetch('tables.json')).json();
 const decoder = new Decoder(tables);
@@ -59,7 +47,8 @@ async function refreshCatalogue() {
 		box.hello = hello;
 		box.error = null;
 		box.at = Date.now();
-		await store.put('kv', 'catalogue', { best: hello.best, models: hello.models, at: box.at });
+		ownServers = hello.private || [];
+		await store.put('kv', 'catalogue', { best: hello.best, models: hello.models, private: ownServers, at: box.at });
 		// the box recorded our refusal and its halt has since been cleared: the fix is in
 		if (halted?.reported && !hello.halt) await setHalt(null);
 		if (kind() === 'browser') await fetchModel(await chosenModel());
@@ -68,6 +57,7 @@ async function refreshCatalogue() {
 		box.error = e.message;
 	}
 	for (const b of battles.values()) push(b);
+	for (const p of pages) tellStatus(p);
 }
 
 /** The model the player chose: "best" follows the box's hand-set entry. */
@@ -150,13 +140,16 @@ async function backend() {
 
 // ---------------------------------------------------------------------------------------------- battles
 const keyOf = (host, room) => `${host}/${room}`;
+/** A server on this computer, or one the box says it runs itself: ours, so no public-server rule applies. */
+let ownServers = ((await store.get('kv', 'catalogue'))?.private) || [];
+const isOurs = (b) => LOCAL.has(b.host) || ownServers.includes(`${b.host}:${b.port}`);
 
 function battleOf(page, c, room) {
 	const conn = page.conns.get(c);
 	const key = keyOf(conn.host, room);
 	let b = battles.get(key);
 	if (!b) {
-		b = { key, room, host: conn.host, page, c, chain: Promise.resolve(), busy: 0, session: null, answer: null, note: null,
+		b = { key, room, host: conn.host, port: conn.port, page, c, chain: Promise.resolve(), busy: 0, session: null, answer: null, note: null,
 			pred: null, guess: null, last: null, sentFor: null, verdict: null, at: Date.now() };
 		battles.set(key, b);
 	}
@@ -304,7 +297,8 @@ function stopAutoplay(page, why) {
 	page.port.postMessage({ t: 'auto', on: false, why });
 }
 
-async function autoplay(b) {
+/** `now`: the wait is over (`cfg.autoDelay` seconds, counted in the tab, whose clock Chrome does not slow down). */
+async function autoplay(b, now = false) {
 	const { session: s, page } = b;
 	if (!page.auto || !s.playing) return;
 	if (s.dead || b.note) {
@@ -315,10 +309,10 @@ async function autoplay(b) {
 	const d = s.decision;
 	if (!d || !b.answer || b.answer.id !== d.id || s.choice || b.sentFor === d.id) return;
 	if (!b.verdict) {
-		if (LOCAL.has(b.host)) b.verdict = { allowed: true, why: 'a local server' };
+		if (isOurs(b)) b.verdict = { allowed: true, why: 'a server of our own' };
 		else {
 			try {
-				b.verdict = await box.client.autoplay({ host: b.host, format: s.format, account: s.name });
+				b.verdict = await box.client.autoplay({ host: b.host, port: b.port, format: s.format, account: s.name });
 			} catch (e) {
 				b.verdict = { allowed: false, why: `the box, which holds the rules for public games, did not answer (${e?.message})` };
 			}
@@ -329,8 +323,8 @@ async function autoplay(b) {
 		b.verdict = null;
 		return;
 	}
-	if (!LOCAL.has(b.host)) {
-		const live = [...battles.values()].filter((x) => x.page === page && x.session?.playing && !x.session.ended && !LOCAL.has(x.host));
+	if (!isOurs(b)) {
+		const live = [...battles.values()].filter((x) => x.page === page && x.session?.playing && !x.session.ended && !isOurs(x));
 		if (live.length > 1) {
 			stopAutoplay(page, 'Autoplay plays one battle at a time on a public server, and two are open.');
 			return;
@@ -338,16 +332,24 @@ async function autoplay(b) {
 	}
 	const best = b.answer.pick[0];
 	if (!best || !page.auto) return;
+	if (!now && cfg.autoDelay > 0) {
+		if (b.waiting === d.id) return;
+		b.waiting = d.id;
+		page.port.postMessage({ t: 'wait', room: b.room, id: d.id, ms: cfg.autoDelay * 1000 });
+		return;
+	}
 	b.sentFor = d.id;
 	page.port.postMessage({ t: 'send', c: b.c, room: b.room, text: `${b.room}|/choose ${best.token}${d.frame.rqid === null ? '' : `|${d.frame.rqid}`}` });
 }
 
 // ---------------------------------------------------------------------------------------------- the panel's view
+const guessFirst = (b) => b.page.mode?.guess ?? cfg.guessFirst;
+
 function view(b, reading = false) {
 	const s = b.session;
 	const a = b.answer;
-	const v = { room: b.room, account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !LOCAL.has(b.host),
-		rules: !LOCAL.has(b.host) && !cfg.rulesSeen, halt: halt(), tally: tally(records), last: b.last, guessFirst: cfg.guessFirst, box: box.error, ended: !!s?.ended };
+	const v = { room: b.room, account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !isOurs(b), simple: b.page.mode?.simple ?? cfg.simple, ours: !!b.page.mode,
+		rules: !isOurs(b) && !cfg.rulesSeen, halt: halt(), tally: tally(b.page.mode ? records.filter((r) => r.battle === b.key) : records), last: b.last, guessFirst: guessFirst(b), box: box.error, ended: !!s?.ended };
 	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead };
 	if (!s) return { ...v, status: 'reading' };
 	if (s.ended) return { ...v, status: 'ended', reason: s.winner === null ? 'The battle ended in a tie.' : `${s.winner} won.` };
@@ -356,10 +358,18 @@ function view(b, reading = false) {
 	if (reading || b.busy > 0) return { ...v, status: 'reading' };
 	if (!s.decision) return { ...v, status: 'waiting', reason: s.started ? 'Waiting for the next turn.' : 'Waiting for the battle to start.' };
 	if (!a || a.id !== s.decision.id) return { ...v, status: b.note ? 'note' : 'reading', reason: b.note };
-	const hide = cfg.guessFirst && a.options.length > 0 && b.guess?.id !== a.id;
+	const hide = guessFirst(b) && a.options.length > 0 && b.guess?.id !== a.id;
 	return { ...v, status: 'ready', id: a.id, model: a.model, backend: a.backend, ms: a.ms, forced: a.forced, win: a.win, team: a.team,
 		mons: a.mons, chosen: s.choice ? s.choice.text : null, options: a.options, hidden: hide, guess: b.guess?.id === a.id ? b.guess.key : null,
 		intent: hide ? null : a.intent, pick: hide ? null : a.pick };
+}
+
+/** What a page of ours may say about the add-on: nothing, or that it cannot give advice and why. */
+function tellStatus(page) {
+	const error = halt() ? 'advice is halted on the box' : kind() === 'browser' && Object.keys(kept).length ? null : box.error;
+	try {
+		page.port.postMessage({ t: 'status', error });
+	} catch { /* the tab has closed */ }
 }
 
 function push(b, reading = false) {
@@ -371,7 +381,8 @@ function push(b, reading = false) {
 // ---------------------------------------------------------------------------------------------- the tabs
 function onEvent(page, ev, seq) {
 	if (ev.t === 'conn') {
-		page.conns.set(ev.c, { host: ev.host.toLowerCase(), account: null });
+		page.conns.set(ev.c, { host: ev.host.toLowerCase(), port: ev.port || '', account: null });
+		tellStatus(page);
 		return;
 	}
 	const conn = page.conns.get(ev.c);
@@ -409,10 +420,24 @@ const actions = {
 		b.guess = { id: m.id, key: m.key };
 		push(b);
 	},
-	async guessFirst(_page, m) {
-		cfg = { ...cfg, guessFirst: !!m.on };
-		await store.saveSettings({ guessFirst: !!m.on });
+	/** A switch in the panel. On the demo's page it holds for that page only; elsewhere it is the saved setting. */
+	async set(page, m) {
+		const key = m.key === 'simple' ? 'simple' : 'guess';
+		if (page.mode) page.mode = { ...page.mode, [key]: !!m.on };
+		else {
+			const patch = { [key === 'simple' ? 'simple' : 'guessFirst']: !!m.on };
+			cfg = { ...cfg, ...patch };
+			await store.saveSettings(patch);
+		}
 		for (const b of battles.values()) push(b);
+	},
+	mode(page, m) {
+		page.mode = { simple: !!m.simple, guess: !!m.guess };
+		for (const b of battles.values()) if (b.page === page) push(b);
+	},
+	waited(page, m) {
+		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
+		if (b?.session?.decision?.id === m.id) queue(b, () => autoplay(b, true));
 	},
 	async rulesSeen() {
 		cfg = { ...cfg, rulesSeen: true };
@@ -427,7 +452,7 @@ const actions = {
 };
 
 function onPage(port, said = []) {
-	const page = { port, conns: new Map(), auto: false, seen: 0 };
+	const page = { port, conns: new Map(), auto: false, seen: 0, mode: null };
 	pages.add(page);
 	const hear = (m) => {
 		if (m.t === 'ev') {
@@ -454,7 +479,13 @@ async function optionsState() {
 const settingsTabs = new Set();
 async function tellOptions() {
 	const st = await optionsState();
-	for (const p of settingsTabs) p.postMessage(st);
+	for (const p of settingsTabs) {
+		try {
+			p.postMessage(st);
+		} catch {
+			settingsTabs.delete(p);      // a settings page that was closed or reloaded
+		}
+	}
 }
 
 function onOptions(port, said = []) {
@@ -510,8 +541,4 @@ for (const key of await store.keys('battles')) {
 }
 connectBox();
 refreshCatalogue();
-accept = (port, said) => (port.name === 'options' ? onOptions(port, said) : onPage(port, said));
-for (const { port, said, hold } of early) {
-	port.onMessage.removeListener(hold);
-	accept(port, said);
-}
+ready((port, said) => (port.name === 'options' ? onOptions(port, said) : onPage(port, said)));

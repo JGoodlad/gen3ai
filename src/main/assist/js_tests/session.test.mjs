@@ -56,11 +56,11 @@ function make({ team = rec.team, room = rec.room, saved = null } = {}) {
 	return { s, world };
 }
 /** Play the recorded battle up to its k-th decision; answers with the recorded choices. Returns the server's log. */
-async function playTo(s, k, from = 0) {
+async function playTo(s, k, from = 0, messages = rec.messages) {
 	const log = [];
 	let done = 0;
-	for (let i = 0; i < rec.messages.length && done < k; i++) {
-		const lines = rec.messages[i];
+	for (let i = 0; i < messages.length && done < k; i++) {
+		const lines = messages[i];
 		if (i >= from) await s.onMessage(lines);
 		for (const ln of lines) if (ln !== '' && !skip.has(keyword(ln)) && !isReq(ln) && keyword(ln) !== 'error') log.push(ln);
 		if (rec.decisions[done]?.after === i + 1) {
@@ -161,10 +161,14 @@ test('someone else\'s battle: watching, never advice', async () => {
 test('a reload on our own turn reads nothing twice and keeps the decision', async () => {
 	for (const asGuest of [false, true]) {
 		const { s, world } = make();
-		const log = await playTo(s, 4);
+		// a line only our own side is sent (Pressure on our lead): a page that is not logged in yet does not get it
+		const messages = structuredClone(rec.messages);
+		const m = messages.find((x) => x.includes('|turn|1'));
+		m.splice(m.indexOf('|turn|1'), 0, '|-ability|p1a: X|Pressure|[silent]');
+		const log = await playTo(s, 4, 0, messages);
 		const before = world.reader.ops.length;
 		const req = `|request|${s.requestText}`;
-		const seen = asGuest ? log.map((ln) => ln.replace(/(\d+)\/(\d+)/g, (_, a, b) => `${Math.ceil((100 * a) / b)}/100`)) : log;
+		const seen = asGuest ? log.filter((ln) => !ln.includes('|[silent]')).map((ln) => ln.replace(/(\d+)\/(\d+)/g, (_, a, b) => `${Math.ceil((100 * a) / b)}/100`)) : log;
 		await s.onMessage(init([...seen, `|player|${s.side}|`]), asGuest ? 'Guest 7' : rec.name);
 		await s.onMessage([`|player|${s.side}|`]);
 		await s.onMessage([`|player|${s.side}|${rec.name}|1|`]);

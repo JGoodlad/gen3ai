@@ -26,6 +26,19 @@ def lan_address() -> Optional[str]:
             return None
 
 
+def keep_off_the_trainer() -> Optional[str]:
+    """While a training run is live, stay on the agent cores (rule 5b's split, ``utils.core_split``): this process and all
+    it starts from here on. Returns the cores, or ``None`` with no run live."""
+    from utils import core_split
+    if not core_split.live_trainers():
+        return None
+    ids = [c for c in core_split.agent_cpu_ids() if c in os.sched_getaffinity(0)]
+    if not ids:
+        return None
+    os.sched_setaffinity(0, ids)
+    return core_split.format_cpus(ids)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     from main.assist.service import DEFAULT_PORT, EXTENSION_ID, AssistServer, ReaderPool, Service, load_token, token_path
     ap = argparse.ArgumentParser(prog="python -m main.assist", description=__doc__,
@@ -43,6 +56,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(load_token(rotate=a.rotate))
         return 0
     os.environ["CUDA_VISIBLE_DEVICES"] = ""      # play never touches the GPU
+    cores = keep_off_the_trainer()
+    if cores:
+        print(f"[assist] a training run is live: this stays on cores {cores}", flush=True)
     from main.assist.catalogue import load_catalogue
     print("[assist] checking the model files against the catalogue ...", flush=True)
     best, models = load_catalogue()

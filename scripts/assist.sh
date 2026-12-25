@@ -11,4 +11,4 @@ if [ "${1:-}" = zip ]; then
     shift
     exec "$PY" -m main.assist.package "$@"
 fi
-exec nice -n 10 "$PY" -m main.assist "$@"
+exec nice -n 5 "$PY" -m main.assist "$@"

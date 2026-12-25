@@ -19,6 +19,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 chrome.runtime.onInstalled.addListener(({ reason }) => {
 	ensure();
-	if (reason === 'install') chrome.runtime.openOptionsPage();
+	if (reason === 'install') openSettingsOnce();
 });
+/** Chrome's openOptionsPage RELOADS a settings tab that is already open, and with it whatever was being typed there. */
+async function openSettingsOnce() {
+	const open = await chrome.runtime.getContexts({ contextTypes: ['TAB'], documentUrls: [chrome.runtime.getURL('options.html')] });
+	if (!open.length) chrome.runtime.openOptionsPage();
+}
 chrome.runtime.onStartup.addListener(ensure);

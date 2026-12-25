@@ -71,7 +71,8 @@
 			const c = ++nextConn;
 			const sockjs = /\/\d{3}\/[^/]+\/websocket(\?|$)/.test(url);
 			const send = ws.send.bind(ws);
-			emit({ t: 'conn', c, host: new URL(url, location.href).hostname });
+			const at = new URL(url, location.href);
+			emit({ t: 'conn', c, host: at.hostname, port: at.port });
 			ws.addEventListener('message', (e) => {
 				if (typeof e.data === 'string') for (const m of unwrapIn(sockjs, e.data)) inbound(c, m);
 			});
@@ -103,7 +104,7 @@
 				w.postMessage = (m, ...rest) => {
 					if (m?.type === 'connect') {
 						c = ++nextConn;
-						emit({ t: 'conn', c, host: String(m.server?.host || '') });
+						emit({ t: 'conn', c, host: String(m.server?.host || ''), port: String(m.server?.port || '') });
 						senders.set(c, (text) => w.postMessage({ type: 'send', data: text }));
 					} else if (m?.type === 'send') outbound(c, m.data);
 					return post(m, ...rest);

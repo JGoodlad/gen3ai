@@ -1,0 +1,21 @@
+#gd { position: fixed; inset: 0; z-index: 9000; background: #10141b; color: #eef1f5; overflow: auto; display: grid; place-items: center;
+	font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+#gd[hidden] { display: none; }
+#gd .in { width: min(980px, calc(100vw - 40px)); padding: 32px 0; }
+#gd h1 { font-size: 34px; margin: 0 0 6px; font-weight: 700; color: #fff; text-shadow: none; }
+#gd p { margin: 0 0 22px; color: #b9c2cf; }
+#gd .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+#gd button.card { all: unset; box-sizing: border-box; cursor: pointer; background: #1b212b; border: 1px solid #36404f; border-radius: 12px; padding: 20px; }
+#gd button.card:hover { background: #232b37; border-color: #6ea8fe; }
+#gd button.card:focus-visible { outline: 3px solid #6ea8fe; }
+#gd button.card[disabled] { opacity: .5; cursor: progress; }
+#gd .card b { display: block; font-size: 23px; color: #fff; margin-bottom: 6px; }
+#gd .card span { display: block; color: #b9c2cf; font-size: 16px; }
+#gd .st { margin-top: 24px; font-size: 15px; color: #8fdcae; }
+#gd .st.bad { color: #ffb4a9; }
+#gdbar { position: fixed; left: 50%; top: 6px; transform: translateX(-50%); z-index: 8999; display: flex; gap: 10px; align-items: center;
+	background: #1b212b; color: #eef1f5; border: 1px solid #36404f; border-radius: 8px; padding: 5px 8px 5px 14px; font: 14px/1.4 system-ui, sans-serif; white-space: nowrap; }
+#gdbar[hidden] { display: none; }
+#gdbar button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid #55627a; background: #2d3746; color: #fff; padding: 3px 12px; }
+/* the client's own buttons after a game lead out of the demo (its menu, the public replay site) */
+button[name=saveReplay], .replayDownloadButton, button[name=closeAndMainMenu], button[name=closeAndRematch] { display: none !important; }

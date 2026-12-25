@@ -45,6 +45,8 @@ if (!/^Connected/.test(cfg.status)) throw new Error(`settings: ${cfg.status}`);
 await cfg.page.screenshot({ path: `${o.shots}/options.png`, fullPage: true });
 const BACKEND = o.backend || 'browser';
 await cfg.page.evaluate((v) => document.querySelector(`#b-${v}`).click(), BACKEND);
+await cfg.page.fill('#delay', '0');              // the proof plays at full speed; people get a pause
+await cfg.page.press('#delay', 'Tab');
 await sleep(500);
 if (BACKEND === 'browser') {
 	const t = Date.now();
@@ -248,7 +250,7 @@ const run = {
 			const x = await view(p);
 			return x.text && x;
 		}, 60000, 'the panel');
-		if (guess) await p.evaluate(() => document.getElementById('gen3ai-panel').shadowRoot.querySelector('.foot input').click());
+		if (guess) await p.evaluate(() => document.getElementById('gen3ai-panel').shadowRoot.querySelector('.foot input[data-key=guess]').click());
 		for (let k = 0; k < 400; k++) {
 			v = await until(async () => {
 				const x = await view(p);
@@ -301,7 +303,7 @@ const run = {
 		// a click the server turned down (trapped) is clicked again, so clicks may exceed decisions; the add-on sent none itself
 		say({ scenario: label, backend: BACKEND, ok: OVER.test(v.text) && sent === clicks && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || guesses > 3), room, advised, clicks, sent, reloads,
 			guesses, end: v.text.slice(0, 260), last, errors: pageErrors(p) });
-		if (guess) await p.evaluate(() => document.getElementById('gen3ai-panel').shadowRoot.querySelector('.foot input').click());
+		if (guess) await p.evaluate(() => document.getElementById('gen3ai-panel').shadowRoot.querySelector('.foot input[data-key=guess]').click());
 		await p.close();
 	},
 	reload() { return this.advise({ reload: true, name: 'reload' }); },

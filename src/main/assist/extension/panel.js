@@ -49,6 +49,14 @@ a { color: #8ab8ff; }
 .msg p { margin: 8px 0; }
 .hit { color: #6fd39b; } .miss { color: #ef9a8f; }
 label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; color: #aab3c0; }
+
+.why { color: #97a1af; font-size: 12.5px; margin: -1px 0 6px; }
+.one { padding: 4px 0; } .one > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.one b { font-size: 16px; color: #fff; } .one span { color: #aab3c0; font-size: 12.5px; white-space: nowrap; }
+.one i { display: block; height: 9px; border-radius: 5px; background: #262c35; overflow: hidden; margin-top: 3px; } .one u { display: block; height: 100%; border-radius: 5px; }
+.theirs u { background: #b48ef0; } .one.mine u { background: #58c08a; }
+.win { height: 16px; border-radius: 8px; background: #a8615a; overflow: hidden; margin: 2px 0 5px; } .win div { height: 100%; background: #58c08a; }
+.winl { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #c3cad4; } .winl b { color: #fff; white-space: nowrap; }
 .foot { padding: 7px 12px; border-top: 1px solid #2a2f38; font-size: 11.5px; color: #8b95a3; display: flex; gap: 10px; align-items: center; }
 .foot .m { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs { display: flex; gap: 5px; padding: 6px 0 0; } .tabs button.on { background: #3a5a8c; }
@@ -58,7 +66,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 		for (const [k, v] of Object.entries(props || {})) {
 			if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
 			else if (k === 'class') e.className = v;
-			else if (k === 'style') e.style.cssText = v;
+			else if (k === 'style') e.style.cssText = v || '';
 			else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v);
 		}
 		for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c);
@@ -154,10 +162,16 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 
 		draw() {
 			const v = this.current();
+			const home = document.getElementById('gd');       // the demo's three buttons: nothing to say over them
+			if (this.host) this.host.style.display = home && !home.hidden ? 'none' : '';
 			if (!v) return;
 			this.mount();
 			this.watchRoom();
-			const scroll = this.el.querySelector('.body')?.scrollTop || 0;
+			const was = this.el.querySelector('.body');
+			const scroll = was?.scrollTop || 0;
+			// while a new turn is read the panel keeps its size (and shows nothing old): it does not jump every turn
+			if (was && v.status !== 'reading') this.height = null;
+			else if (was) this.height ??= was.offsetHeight;
 			this.el.classList.toggle('min', this.min);
 			this.el.dataset.room = v.room;
 			this.el.dataset.decision = v.id || '';
@@ -173,19 +187,24 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 						this.draw();
 					} }, this.min ? '+' : '–')),
 				v.public && h('div', { class: 'pub' }, 'Public server: following Showdown\'s rules on outside help and bots is your responsibility.'),
-				h('div', { class: 'body' }, this.body(v)),
+				h('div', { class: 'body', style: this.height ? `min-height:${this.height}px` : null }, this.body(v)),
 				h('div', { class: 'foot' }, h('span', { class: 'm', title: v.model ? `sha256 ${v.model.sha256 || ''}` : '' },
 					v.model ? `${v.model.name}, ${v.backend === 'box' ? 'on the box' : 'in this browser'}, ${v.ms} ms` : ''),
-				h('label', { class: 'sw' }, h('input', { type: 'checkbox', checked: v.guessFirst, onchange: (e) => this.on.guessFirst(e.target.checked) }), 'Guess first')),
+				this.sw('Simple view', 'simple', v.simple), this.sw('Guess first', 'guess', v.guessFirst)),
 			].filter(Boolean));
 			this.el.querySelector('.body').scrollTop = scroll;
+		}
+
+		sw(label, key, on) {
+			return h('label', { class: 'sw' }, h('input', { type: 'checkbox', checked: on, 'data-key': key, onchange: (e) => this.on.set(key, e.target.checked) }), label);
 		}
 
 		watchRoom() {
 			if (this.timer) return;
 			// against what is DRAWN, not what was on screen at the last look: the player may go away and back in between
 			this.timer = setInterval(() => {
-				if (this.current()?.room !== this.el.dataset.room) this.draw();
+				const home = document.getElementById('gd');
+				if (this.current()?.room !== this.el.dataset.room || (home && !home.hidden) !== (this.host.style.display === 'none' && !!home)) this.draw();
 			}, 300);
 		}
 
@@ -200,12 +219,38 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			}
 			if (v.status !== 'ready') {
 				const bad = ['refused', 'dead', 'offline', 'note'].includes(v.status);
-				if (!(v.halt && v.status === 'refused')) out.push(h('div', { class: `msg${bad ? ' bad' : ''}` }, v.reason || 'Reading the battle…'));
-				if (v.status !== 'reading') out.push(this.versus(v));
+				if (!(v.halt && v.status === 'refused')) out.push(h('div', { class: `msg${bad ? ' bad' : ''}` }, v.reason || 'Thinking about this turn…'));
+				if (v.status !== 'reading' && (!v.simple || v.guessFirst)) out.push(this.versus(v));
 				return out;
 			}
+			if (v.simple) return [...out, ...this.simple(v)];
 			out.push(this.expected(v), this.team(v), this.sets(v), this.ours(v), this.versus(v),
 				h('div', { class: 'note' }, 'These are the model\'s beliefs, not facts. It is surest, and most often wrong, about teams unlike the ones it trained on.'));
+			return out;
+		}
+
+		/** Three questions in plain words, for someone who has never played. */
+		simple(v) {
+			const why = (t) => h('div', { class: 'why' }, t);
+			const word = (p) => (p >= 0.9 ? 'almost certain' : p >= 0.6 ? 'fairly sure' : p >= 0.35 ? 'leaning this way' : 'just a hunch');
+			const big = (label, p, cls) => h('div', { class: `one ${cls}` }, h('div', {}, h('b', {}, label), h('span', {}, `${pct(p)}, ${word(p)}`)), h('i', {}, h('u', { style: `width:${Math.max(2, p * 100).toFixed(1)}%` })));
+			const named = (rows) => rows.filter((r) => !r.kind.startsWith('other'));
+			const out = [];
+			if (v.forced) out.push(section('What we think they\'ll do', null, why('One of our Pokémon is out, so we only choose who comes in next. They have nothing to choose right now.')));
+			else if (v.hidden) out.push(this.expected(v));
+			else {
+				out.push(section('What we think they\'ll do', null, why('Both players choose in secret at the same moment. This is our best guess at their choice.'),
+					named(v.intent).slice(0, 3).map((r) => big(r.label, r.p, 'theirs')),
+					v.guess && h('div', { class: 'last' }, `Your guess: ${v.options.find((o) => o.key === v.guess)?.label}`)));
+			}
+			out.push(v.hidden ? section('What we\'d do', null, why('Shown after your guess.'))
+				: section('What we\'d do', null, why('The move the computer would make now, and how sure it is.'), v.pick.slice(0, 2).filter((r, i) => !i || r.p >= 0.05).map((r) => big(r.label, r.p, 'mine')),
+					v.chosen && h('div', { class: 'last' }, 'You have chosen. Waiting for them.')));
+			const w = v.win;
+			out.push(section('Who\'s winning', null, why('The computer\'s estimate of who will win from here. It is often unsure, and sometimes wrong.'),
+				h('div', { class: 'win' }, h('div', { style: `width:${(w * 100).toFixed(1)}%` })),
+				h('div', { class: 'winl' }, h('span', {}, `Us ${pct(w)}`), h('b', {}, w > 0.65 ? 'We are ahead' : w < 0.35 ? 'They are ahead' : 'Too close to call'), h('span', {}, `Them ${pct(1 - w)}`))));
+			if (v.guessFirst) out.push(this.versus(v));
 			return out;
 		}
 
@@ -291,6 +336,12 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const t = v.tally;
 			const l = v.last;
 			if (!t.turns && !v.guessFirst) return null;
+			if (v.simple) {
+				return section('Who guesses better', null, h('div', { class: 'why' }, t.guessed ? `After ${t.guessed} guesses in this ${v.ours ? 'game' : 'browser'}:` : 'Counted after each turn you guess.'),
+					t.guessed > 0 && h('div', { class: 'winl' }, h('b', {}, `You: ${t.you} right`), h('b', {}, `Computer: ${t.modelOnGuessed} right`)),
+					l && h('div', { class: 'last' }, `Last turn they ${l.text}. `, l.guess && h('span', { class: l.guessHit ? 'hit' : 'miss' }, `You said ${l.guess}. `),
+						h('span', { class: l.modelHit ? 'hit' : 'miss' }, `The computer said ${l.model}.`)));
+			}
 			return section('You versus the model', t.guessed ? `you ${t.you} of ${t.guessed}, model ${t.modelOnGuessed} of ${t.guessed}` : 'no guesses yet',
 				l && h('div', { class: 'last' }, `Turn ${l.turn}: they ${l.text}. `,
 					l.guess && h('span', { class: l.guessHit ? 'hit' : 'miss' }, `You: ${l.guess}. `),

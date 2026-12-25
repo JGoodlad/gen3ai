@@ -36,7 +36,7 @@ import time
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -224,9 +224,12 @@ def reader_build() -> str:
 class Service:
     """The routes, as plain functions of a parsed body (the tests call :meth:`handle` with no socket)."""
 
-    def __init__(self, best: str, models: List[Model], *, pool: Optional[ReaderPool] = None,
-                 engine: Optional[Any] = None) -> None:
+    def __init__(self, best: str, models: List[Model], *, pool: Optional[ReaderPool] = None, engine: Optional[Any] = None,
+                 private_ports: Sequence[int] = (), own_hosts: Sequence[str] = ()) -> None:
         self.best = best
+        # Showdown servers on THIS box (the demo's): treated like a local one. Built from this box's own addresses, never
+        # from a request, so a public server can never be on the list.
+        self.private = [f"{h}:{int(p)}" for h in own_hosts for p in private_ports]
         self.models = {m.id: m for m in models}
         self.pool = pool or ReaderPool()
         self.engine = engine or Engine(self.models)
@@ -286,7 +289,7 @@ class Service:
     def hello(self, body: Dict[str, Any]) -> Dict[str, Any]:
         self.follow_catalogue()
         return {"service": "gen3ai-assist", "api": 1, "catalogue_error": self.catalogue_error, "reader_build": self.build, "best": self.best,
-                "models": [m.public() for m in self.models.values()], "halt": self.halt_state()}
+                "models": [m.public() for m in self.models.values()], "halt": self.halt_state(), "private": self.private}
 
     def reader_open(self, body: Dict[str, Any]) -> Dict[str, Any]:
         self._refuse_if_halted()
@@ -387,7 +390,8 @@ class Service:
 
     def autoplay(self, body: Dict[str, Any]) -> Dict[str, Any]:
         from main.assist.autoplay import autoplay_verdict
-        ok, why = autoplay_verdict(host=_str(body, "host", 300), battle_format=_str(body, "format", 60),
+        host = _str(body, "host", 300)
+        ok, why = autoplay_verdict(host=host, private=f"{host}:{body.get('port')}" in self.private, battle_format=_str(body, "format", 60),
                                    account=_str(body, "account", 60))
         return {"allowed": ok, "why": why}
 
@@ -532,6 +536,15 @@ class AssistServer(ThreadingHTTPServer):
             raise ValueError(f"port {port} is reserved: {RESERVED_PORTS[port]}")
         self.svc = svc
         super().__init__((host, port), make_handler(svc, token, origin))
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):      # a tab that closed is not an error
+            super().handle_error(request, client_address)
+
+    def stop(self) -> None:
+        """From another thread: stop serving, then close."""
+        self.shutdown()
+        self.server_close()
 
     def server_close(self) -> None:
         super().server_close()

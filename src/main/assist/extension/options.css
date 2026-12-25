@@ -6,7 +6,8 @@ h2 { font-size: 17px; margin: 0 0 6px; }
 section { padding: 18px 0; border-top: 1px solid var(--line); }
 form { display: grid; gap: 10px; max-width: 460px; }
 label { display: grid; gap: 3px; }
-input[type=url], input[type=password] { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; }
+label.inline { display: block; }
+input[type=url], input[type=password], input[type=number] { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; }
 button { font: inherit; padding: 6px 13px; border-radius: 6px; border: 1px solid var(--line); cursor: pointer; }
 form button { justify-self: start; }
 .dim { color: var(--dim); font-size: 13.5px; }
