@@ -1121,14 +1121,18 @@ impl BoardReading {
         if matches!(last(&ev).as_str(), "[from] Pursuit" | "[from]Pursuit" | "[zeffect]") {
             ev.pop();
         }
+        // `gen3_called_move_pressure_v1`: the caller this line names in MASTER's full-name form (read
+        // before either rewrite below). Only that form carries master's Pressure rule (the charge
+        // at the end of this function); the pinned engine's bare form never does.
+        let master_caller = gen3_full_name_caller(&last(&ev));
         if last(&ev) == "[from] Sleep Talk" {
             *ev.last_mut().expect("nonempty") = "[from] move: Sleep Talk".into();
         }
         // `gen3_called_move_tag_v2`: Showdown master's gen3 `useMoveInner` names the caller by its
         // FULL name (`[from] move: Metronome`, 2026-11) where the pinned engine and our simulator
-        // write it bare (`[from] Metronome`). ONE reading for both: the full-name form of a gen3
-        // caller is rewritten to the bare form training reads, before the generic `[from] move:`
-        // branch below (which refused Mirror Move and Assist, and needed the caller in the moveset).
+        // write it bare (`[from] Metronome`). The full-name form of a gen3 caller is rewritten to
+        // the bare form training reads, before the generic `[from] move:` branch below (which
+        // refused Mirror Move and Assist, and needed the caller in the moveset).
         if let Some(bare) = gen3_caller_bare_tag(&last(&ev)) {
             *ev.last_mut().expect("nonempty") = bare;
         }
@@ -1229,11 +1233,26 @@ impl BoardReading {
             // the caller NO Pressure PP — gen3 `useMoveInner` deducts Pressure PP only for an
             // unsourced move (or Pursuit's), `data/mods/gen3/scripts.ts`. The caller paid its one
             // PP on its own `|move|` line; upstream poke-env charged it again here under Pressure.
-            m.moves.get_mut(&at).expect("looked up").use_move(false, true);
-        } else if !failed && matches!(mv.as_str(), "Sleep Talk" | "Copycat" | "Metronome" | "Nature Power") {
-            m.moved(&mv, failed, use_, reveal, false)?;
+            //
+            // `gen3_called_move_pressure_v1`: MASTER's gen3 (upstream `9b5c760fc`, 2026-10-01) does
+            // charge it, to the CALLER's move, and a line in master's form says the stream is
+            // master's (the form is the later upstream change): one more PP off Sleep Talk.
+            m.moves.get_mut(&at).expect("looked up").use_move(master_caller.is_some() && pressure, true);
         } else {
-            m.moved(&mv, failed, use_, reveal, pressure)?;
+            if !failed && matches!(mv.as_str(), "Sleep Talk" | "Copycat" | "Metronome" | "Nature Power") {
+                m.moved(&mv, failed, use_, reveal, false)?;
+            } else {
+                m.moved(&mv, failed, use_, reveal, pressure)?;
+            }
+            // `gen3_called_move_pressure_v1`, the callers whose called move is not the user's own
+            // (Metronome / Assist / Nature Power / Mirror Move in master's form): the Pressure PP
+            // goes to the caller's move when the user holds it (a caller that was itself called
+            // is not in the moveset, and the sim's `deductPP` finds no slot either).
+            if pressure {
+                if let Some(at) = master_caller.and_then(|c| m.moves.lookup(&dex::retrieve_id(c))) {
+                    m.moves.get_mut(&at).expect("looked up").use_move(true, true);
+                }
+            }
         }
         // The pending damaging-move capture (after `moved`): `get_pokemon(presumed_target)` for a
         // Physical / Special move — a lookup that CREATES an unseen mon, so its order matters to
@@ -1544,9 +1563,17 @@ pub fn is_gen3_bare_move_caller(tag: &str) -> bool {
 /// called move IS the user's own, so it is revealed), and a caller gen3 does not have (Copycat,
 /// Round, the Pledges) is left to the generic branch.
 pub fn gen3_caller_bare_tag(tag: &str) -> Option<String> {
+    let name = gen3_full_name_caller(tag).filter(|n| *n != "Sleep Talk")?;
+    Some(format!("[from] {name}"))
+}
+
+/// `gen3_called_move_pressure_v1`: the gen3 caller a tag names in MASTER's full-name form
+/// (`[from] move: <Caller>`, with or without the space after `[from]`) — Sleep Talk, Metronome,
+/// Assist, Nature Power or Mirror Move; `None` for the bare form and for every other tag.
+pub fn gen3_full_name_caller(tag: &str) -> Option<&'static str> {
     let rest = tag.strip_prefix("[from]")?;
     let name = rest.strip_prefix(' ').unwrap_or(rest).strip_prefix("move: ")?;
-    matches!(name, "Metronome" | "Assist" | "Nature Power" | "Mirror Move").then(|| format!("[from] {name}"))
+    ["Sleep Talk", "Metronome", "Assist", "Nature Power", "Mirror Move"].into_iter().find(|c| *c == name)
 }
 
 /// `_canonical_from_tail` (`gen3_called_move_reading_v1`): a multi-flag tail after the `[from]`

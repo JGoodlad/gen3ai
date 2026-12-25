@@ -146,12 +146,24 @@ form of the four callers whose called move is not the user's own to the bare for
 (`gen3_caller_bare_tag`) before the generic `[from] move:` branch, which refused Mirror Move and Assist
 and looked the caller up in the moveset (a refusal when the caller was itself called: Metronome -> Nature
 Power -> Swift); Sleep Talk keeps its branch (bare is rewritten to full, as before). ONE reading for both
-forms: `tests/called_move_tag_forms_test.rs` reads master's own streams (`harness/probe_called_move_tags.js`,
-one battle per caller, both seats) in both forms and holds every decision's frame byte-equal;
-`present::called_move_tests` pins the moveset. **The reading keeps the PINNED Pressure rule** (a called
-move costs the caller no extra PP); master charges the caller for Pressure since upstream `9b5c760fc`
-(2026-10-01), so on a master stream an opponent's caller PP reads one too high per called move aimed at
-our Pressure mon. Our own PP is the request's and is right.
+forms but for Pressure, below: `tests/called_move_tag_forms_test.rs` reads master's own streams
+(`harness/probe_called_move_tags.js`, one battle per caller, both seats) in both forms;
+`present::called_move_tests` pins the moveset.
+
+**Master's Pressure rule for a called move (`gen3_called_move_pressure_v1`, not a training-input change).**
+Master charges the CALLER's move one more PP when the called move is aimed at a Pressure Pokemon (upstream
+`9b5c760fc`, 2026-10-01; measured on master's simulator: Sleep Talk 16 -> 14 after calling Return into a
+Pressure Zapdos); the pin charges a called move nothing. The tag change is the LATER upstream commit, so a
+line in master's form says the stream follows master's rule: `move_line` charges the caller's move (when
+the user holds it; a caller that was itself called has no slot, as in the sim) by the predicate an unsourced
+move uses (`pressure_on`), for a full-name tag only. The bare form keeps the pinned rule, byte for byte.
+The test above holds the Pressure holder's reading of the opponent's caller PP equal to the caller's own
+`|request|` at every decision in master's form, to one PP per use in the pinned form, and everything else
+equal. **The window this cannot repair:** a public stream from the day the server took the Pressure change
+(upstream 2026-10-01; a replay holds no PP, so the deployment day cannot be read from one) to the tag
+change (upstream 2026-11-10; first seen in our banked replays on 2026-11-13) carries master's rule in the
+BARE form, so its opponent caller PP still reads one too high per called move aimed at the viewer's
+Pressure Pokemon. Our own PP is the request's and is right in every form.
 
 **The live-reader reading fixes (`gen3_live_reader_reading_v1`, 2026-10-19, a TRAINING-INPUT
 change).** Five more places where the reading (poke-env's, mirrored) disagreed with a sim fact the
