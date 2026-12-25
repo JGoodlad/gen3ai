@@ -1,0 +1,64 @@
+|gametype|singles
+|player|p1|me||
+|player|p2|foe||
+|gen|3
+|tier|[Gen 3] Custom Game
+|rule|HP Percentage Mod: HP is shown in percentages
+|
+|teamsize|p1|1
+|teamsize|p2|1
+|start
+|switch|p1a: Porygon2|Porygon2|332/332
+|switch|p2a: Blissey|Blissey, F|672/672
+|-ability|p1a: Porygon2|Natural Cure|Trace|[from] ability: Trace|[of] p2a: Blissey
+|turn|1
+|request|{"active":[{"moves":[{"move":"Toxic","id":"toxic","pp":16,"maxpp":16,"target":"normal","disabled":false},{"move":"Soft-Boiled","id":"softboiled","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Blissey","details":"Blissey, F","condition":"672/672","active":true,"stats":{"atk":77,"def":77,"spa":207,"spd":327,"spe":146},"moves":["toxic","softboiled"],"baseAbility":"naturalcure","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Porygon2|Recover||[still]
+|-fail|p1a: Porygon2|heal
+|debug|move failed because it did nothing
+|move|p2a: Blissey|Toxic|p1a: Porygon2
+|-status|p1a: Porygon2|tox
+|-enditem|p1a: Porygon2|Drash Berry|[eat]
+|-curestatus|p1a: Porygon2|tox|[msg]
+|
+|upkeep
+|turn|2
+|request|{"active":[{"moves":[{"move":"Toxic","id":"toxic","pp":15,"maxpp":16,"target":"normal","disabled":false},{"move":"Soft-Boiled","id":"softboiled","pp":16,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Blissey","details":"Blissey, F","condition":"672/672","active":true,"stats":{"atk":77,"def":77,"spa":207,"spd":327,"spe":146},"moves":["toxic","softboiled"],"baseAbility":"naturalcure","item":"","pokeball":"pokeball"}]}}
+>choice move 2
+|
+|move|p1a: Porygon2|Recycle|p1a: Porygon2
+|-item|p1a: Porygon2|Drash Berry|[from] move: Recycle
+|move|p2a: Blissey|Soft-Boiled||[still]
+|-fail|p2a: Blissey|heal
+|debug|move failed because it did nothing
+|
+|upkeep
+|turn|3
+|request|{"active":[{"moves":[{"move":"Toxic","id":"toxic","pp":15,"maxpp":16,"target":"normal","disabled":false},{"move":"Soft-Boiled","id":"softboiled","pp":15,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Blissey","details":"Blissey, F","condition":"672/672","active":true,"stats":{"atk":77,"def":77,"spa":207,"spd":327,"spe":146},"moves":["toxic","softboiled"],"baseAbility":"naturalcure","item":"","pokeball":"pokeball"}]}}
+>choice move 1
+|
+|move|p1a: Porygon2|Recover||[still]
+|-fail|p1a: Porygon2|heal
+|debug|move failed because it did nothing
+|move|p2a: Blissey|Toxic|p1a: Porygon2
+|-status|p1a: Porygon2|tox
+|-enditem|p1a: Porygon2|Drash Berry|[eat]
+|-curestatus|p1a: Porygon2|tox|[msg]
+|
+|upkeep
+|turn|4
+|request|{"active":[{"moves":[{"move":"Toxic","id":"toxic","pp":14,"maxpp":16,"target":"normal","disabled":false},{"move":"Soft-Boiled","id":"softboiled","pp":15,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Blissey","details":"Blissey, F","condition":"672/672","active":true,"stats":{"atk":77,"def":77,"spa":207,"spd":327,"spe":146},"moves":["toxic","softboiled"],"baseAbility":"naturalcure","item":"","pokeball":"pokeball"}]}}
+>choice move 2
+|
+|move|p1a: Porygon2|Recover||[still]
+|-fail|p1a: Porygon2|heal
+|debug|move failed because it did nothing
+|move|p2a: Blissey|Soft-Boiled||[still]
+|-fail|p2a: Blissey|heal
+|debug|move failed because it did nothing
+|
+|upkeep
+|turn|5
+|request|{"active":[{"moves":[{"move":"Toxic","id":"toxic","pp":14,"maxpp":16,"target":"normal","disabled":false},{"move":"Soft-Boiled","id":"softboiled","pp":14,"maxpp":16,"target":"self","disabled":false}]}],"side":{"name":"foe","id":"p2","pokemon":[{"ident":"p2: Blissey","details":"Blissey, F","condition":"672/672","active":true,"stats":{"atk":77,"def":77,"spa":207,"spd":327,"spe":146},"moves":["toxic","softboiled"],"baseAbility":"naturalcure","item":"","pokeball":"pokeball"}]}}

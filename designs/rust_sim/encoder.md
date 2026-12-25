@@ -89,6 +89,21 @@ Python twin any more. The dex and prior tables are NOT in the layout: `data.rs` 
 `tools/` regeneration reaches both readers.
 A species / item / ability / move row with no numeric `num` is a LOAD ERROR on both sides (`data.rs::num_of`; `gen3_data._base.load_dex_json`) — neither reads a missing `num` as 0 any more (F-X5-5; no shipped row trips it).
 
+**A HELD item the data does not know refuses the decision, with six declared exceptions (`gen3_ereader_berries_v1`,
+not a training-input change).** `slot.rs::item` raises `Unrecognized item` for any held item absent from
+`gen3_items.json`. The public server allows six such items in gen 3 OU since Showdown master `7a11af514`
+(2026-12-22): the e-Reader berries Drash, Eggant, Ginema, Pumkin, Touga and Yago (`slot.rs::EREADER_BERRIES`, the ONE
+declaration). A Pokemon holding one is encoded as holding an item of UNKNOWN identity (the three item cells zero,
+as for an unrevealed item); any other unknown name still raises. The reading keeps the real name
+(`OneSidedView`'s `item`; `live_reader`'s `VIEW`), so a person can be shown it; the FRAME carries no names, so the
+add-on shows it only once its reader hands it the view. **The cost:** the network is told nothing about the berry,
+so its advice around a held one ignores it (a Drash Berry curing poison, a Ginema Berry undoing Intimidate). An
+EATEN item the data does not know was already read as no known item. No pinned stream reaches the rule: the pinned
+validator rejects each of the six and the item data holds none (`tests/ereader_berries_test.rs`,
+`src/main/live/ereader_berries_test.py`); our simulator itself does not refuse an unknown item id in an unvalidated
+Custom Game. **They belong in the item vocabulary the next time it changes** (a new id each: a `data/` and
+weight-shape change, not made here).
+
 ## 5. The row on the wire
 
 `wire::frame(row)` = `{"dtype":"<f4","shape":[OBS_DIM],"b64":…}` (the head is GENERATED into `layout.rs` as `FRAME_HEAD`; 2845 since `gen3_obs_facts_v1`, the X5 version break) — the row's little-endian float32 bytes,

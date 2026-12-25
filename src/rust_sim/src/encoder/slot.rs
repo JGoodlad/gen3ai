@@ -207,6 +207,19 @@ pub(crate) fn squash_key(s: &str) -> String {
     s.to_lowercase().replace(' ', "").replace('_', "")
 }
 
+/// `gen3_ereader_berries_v1`: the held items the PUBLIC server allows in gen 3 OU that the pinned item
+/// data (`data/pokemon/gen3_items.json`) does not hold — the six e-Reader berries, legal on Showdown
+/// master since upstream `7a11af514` (2026-12-22). The network has no id for them, so a Pokemon
+/// HOLDING one is encoded as holding an item of UNKNOWN identity (the cells an unrevealed item
+/// takes), where the encoder used to refuse the whole decision. The reading keeps the real name
+/// (`OneSidedView`'s `item`), so a person can still be shown it. The cost: the network's advice
+/// ignores the berry (a Drash Berry's cure of poison is not anticipated). No pinned stream can
+/// reach this: the pinned validator and the pinned data know none of the six (pinned by
+/// `tests/ereader_berries_test.rs`). Any OTHER item the data does not know still refuses. They
+/// belong in the item vocabulary the next time it changes.
+pub const EREADER_BERRIES: [&str; 6] =
+    ["drashberry", "eggantberry", "ginemaberry", "pumkinberry", "tougaberry", "yagoberry"];
+
 /// `ItemsEncoder.encode(mon)` — [num, known, consumed] off the RAW `mon.item` / `consumed_item`.
 fn item(t: &Tables, mon: &PMon, v: &mut [f32]) -> CoreResult<()> {
     match mon.item.as_deref().filter(|s| !s.is_empty()) {
@@ -215,9 +228,12 @@ fn item(t: &Tables, mon: &PMon, v: &mut [f32]) -> CoreResult<()> {
             if key == "unknownitem" {
                 return Ok(());
             }
-            let num = t.items.get(&key).ok_or_else(|| {
-                raise(PyExc::ValueError, format!("Unrecognized item: {key}. Update data/pokemon/gen3_items.json"))
-            })?;
+            let Some(num) = t.items.get(&key) else {
+                if EREADER_BERRIES.contains(&key.as_str()) {
+                    return Ok(()); // `gen3_ereader_berries_v1`: held, identity unknown to the network
+                }
+                return Err(raise(PyExc::ValueError, format!("Unrecognized item: {key}. Update data/pokemon/gen3_items.json")));
+            };
             put(v, 0, *num);
             v[ITEM_ID_DIM] = 1.0;
         }

@@ -29,6 +29,7 @@ pub mod hypothesis;
 pub mod layout;
 pub mod oracle;
 mod slot;
+pub use slot::EREADER_BERRIES;
 pub mod wire;
 
 use crate::core_error::{fault, refuse, CoreError, CoreResult, PyExc};
