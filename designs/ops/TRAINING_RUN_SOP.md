@@ -553,8 +553,10 @@ alive 60 s after its SIGKILL is left behind, and the launcher exits 10, or **11*
 (`designs/launcher/crashes_and_exit_codes.md`).
 
 **The marker.** `~/.local/state/gen3ai/gpu_fault.json` (`python -m utils.gpu_health marker`) means: a run stopped on
-this card's fault, its newest save may be untrusted, and every CUDA launch is refused (exit 10) until a human clears
-it. The marker records the run dir, the child PID and the fault lines with their times.
+this card's fault, its newest save may be untrusted, and every CUDA launch is refused (exit 10) until the
+orchestrator or the owner clears it, after a clean probe (step 4; the owner, 2026-12-24: "you can always just clear
+it"). No other agent or session clears it. The marker records the run dir, the child PID and the fault lines with
+their times.
 
 **Recovery order** (the owner's steps are marked).
 1. Do not resume from a save written after the fault: no `final_model_exception.zip` (a crash save is forensic and no
@@ -565,7 +567,8 @@ it. The marker records the run dir, the child PID and the fault lines with their
    pinned before this rule wrote the crash save). Resume with `--model` naming it.
 3. Reset the card with `sudo nvidia-smi -r` (the owner's NOPASSWD grant covers exactly this). It refuses on the
    primary (display) GPU, and then **a reboot is needed, which is the owner's call**. Push the owner.
-4. Once `python -m utils.gpu_health` reads OK: `python -m utils.gpu_health clear --reason "<what was done>"`. This
+4. Once `python -m utils.gpu_health` reads OK, the orchestrator (or the owner) runs
+   `python -m utils.gpu_health clear --reason "<what was done>"`. This
    moves the marker to its history and acknowledges the kernel lines logged before the clear. Bank the incident (step 6).
 
 **For window-chain and waiter authors.** Never block in a bare `wait` on a launcher or trainer PID: a child stuck in the
