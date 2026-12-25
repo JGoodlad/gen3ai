@@ -1,0 +1,1 @@
+[refcal cross] REFUSED (exit 3): /home/goodlad/dev/gen3ai/designs/research_state/measurements/h1_opp_t_2026-12-21/files.json: 3 calibrated files and 7 references, not 6 and 7

@@ -968,3 +968,50 @@ It completes [`files.json`](files.json) and fills the Kakuna slots. It changes n
    - The driver has no stop of its own for a single launch past 7.0 h; the longest took 5.3 h.
    - No rehearsal of the cross was played (§7 allows one and does not require it). The first leg is the first play of a
      schedule seed other than 0 on real files (Amendment 2, item 8).
+
+## 15. The READ (2026-12-24)
+
+**The gate reads `NOT-SEPARATED`: D = +0.01 pp [−0.78, +0.80] (90 %), no lead or cost detected. No Kakuna game is
+played. Label `NOT-AHEAD (NOT-SEPARATED)`.** The record is [`record/`](record/): the four legs' `report.json`,
+`gate.json` (the registered class, written once from the three U legs before the pool leg began), `gate_with_pool.json`
+(the same class, D, interval and pairs, with the REPORTED pool block), `verdict.json` and the status lines.
+
+- **What was played.** The three U legs on the card at pin `15136b61`, both arms on schedule seed 1 (Amendment 2), 42
+  cells × 500 mirrored pairs each, 126,000 games, every cell whole, three distinct regimes (`0c972bc06eab468f`,
+  `04c74bb478c5f351`, `88f0de6fbb7e15a9`), one venue; 17:51 to 19:13 PST (1,504 + 1,622 + 1,766 s). Then the pool leg,
+  42,000 games (1,621 s, ended 19:40:18). One look a leg; no leg was resumed or replayed. Blind: no cell, row mean or
+  grand mean was read before `h1_rule.py gate` had written its file at 19:13:17.
+- **The statistic.** H in pp, 21 cells a file:
+
+  | lineage | `ctl` (X76 round 1) | `opt` (the H1 fork) | d_N |
+  |---|---:|---:|---:|
+  | 1 (s7381) | 53.72 | 53.56 | −0.16 |
+  | 2 (s7382) | 53.32 | 54.03 | +0.72 |
+  | 3 (s7383) | 54.58 | 54.06 | −0.52 |
+
+  D = +0.011; s² = 0.406 pp², so s² / 3 = 0.135 is under the floor 0.233 and the floor ran (no `SAMPLE-WIDER`); SE
+  0.483, half-width 0.79 pp; no end at the boundary.
+- **Fork 3 is both the resumed fork (Amendment 3) and the lowest pair.** Reported as a fact; nothing is inferred from one
+  fork.
+- **REPORTED, deciding nothing.** The Student-t interval on 2 df: [−1.06, +1.08]. The pair-redraw bootstrap (files
+  fixed): [−0.42, +0.43]. D by panel: `forum72` +0.40, `heldout72_hpfix` −0.38, `p72` +0.02. Converted by G1's slope:
+  about +0.01 Kakuna pp (the products of the interval ends run −0.57 to +0.58). **The pool leg** (familiar teams, 7 cells
+  a file): D = −0.44 pp [−1.45, +0.57], pairs +0.59 / −1.11 / −0.79. The half-dose leg was dropped (Amendment 3, item 4).
+- **What it licenses (§9).** Sharpness closes in fork form on the swap line from both sides: the regulariser by the swap's
+  own plateau, the data by this read. No further recipe fork is proposed on these lineages, with Amendment 1's one named
+  exception, COOL (step size), which AVG licensed. Read it with the interval, never as "opponent temperature does
+  nothing": the gate saw an in-house lead of +1.5 pp at least 87 times in 100 and mostly cannot see one under about
+  +0.8 pp (§6.3), roughly +0.4 pp against Kakuna at G1's slope. One temperature, one dose, three lineages of one ancestor,
+  on a policy already sharp (its opponents' off-best moves fell from 14.2 % to 7.5 %, §4.5).
+- **The proxy's one-sided line (§9) is not printed:** Kakuna plays only on `AHEAD`. H2 XCAL is the two-sided test. The six
+  files' Kakuna cells are unplayed; the spec is checked and its slots are filled.
+- **A false start, before any game.** The push of Amendments 3 and 4 lost a race to another landing, and the agent's
+  command chain started the legs all the same. The cross tool refused at its plan (exit 3: `main` still held the
+  three-row manifest); no ledger root was made and no game played
+  ([`record/refused_plan1.txt`](record/refused_plan1.txt)). The amendments landed as `3b2038ef0` and the legs started
+  after it, at 17:51:41.
+- **Cost.** Training 16.00 GPU-h, the cross 1.81 GPU-h (6,513 s), **17.81 GPU-h in all**; no hard stop was reached. The
+  lease was released at 19:40:18 PST and read FREE.
+- **Kept on disk:** the three run dirs (forks 1 and 2 thinned to their 10M nodes and final; fork 3 whole), the archive
+  copies of the finals, the slots, the legs' ledger root and work dirs under `/home/goodlad/gen3ai_archive/h1_opp_t/`.
+  Nothing of the control or of any other experiment was touched.

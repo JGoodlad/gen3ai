@@ -1,0 +1,18 @@
+2026-12-24 17:49:01 H1X: START h1_opp_t leg forum72
+2026-12-24 17:49:01 H1X: END h1_opp_t leg forum72: drive exit 3 after 0 s
+2026-12-24 17:49:01 H1X: HOLD: h1_opp_t leg forum72 exited 3
+2026-12-24 17:50:26 H1X: NOTE: the leg above was REFUSED at its plan (main still held the three-row manifest: the push of Amendments 3 and 4 had lost a race); no game played, no ledger root made; its log moved to refused_plan1/
+2026-12-24 17:51:41 H1X: START h1_opp_t leg forum72
+2026-12-24 18:16:45 H1X: END h1_opp_t leg forum72: drive exit 0 after 1504 s
+2026-12-24 18:16:45 H1X: START h1_opp_t leg heldout72_hpfix
+2026-12-24 18:43:47 H1X: END h1_opp_t leg heldout72_hpfix: drive exit 0 after 1622 s
+2026-12-24 18:43:47 H1X: START h1_opp_t leg p72
+2026-12-24 19:13:13 H1X: END h1_opp_t leg p72: drive exit 0 after 1766 s
+2026-12-24 19:13:13 H1X: LEGS COMPLETE: h1_opp_t forum72 heldout72_hpfix p72
+2026-12-24 19:13:17 H1C: GATE READ: exit 0
+2026-12-24 19:13:17 H1X: START h1_opp_t leg pool
+2026-12-24 19:40:18 H1X: END h1_opp_t leg pool: drive exit 0 after 1621 s
+2026-12-24 19:40:18 H1X: LEGS COMPLETE: h1_opp_t pool
+2026-12-24 19:40:18 H1C: GATE WITH POOL READ: exit 0
+2026-12-24 19:40:18 H1C: CHAIN COMPLETE
+2026-12-24 19:40:18 H1C: LEASE RELEASE: exit 0; status FREE: /home/goodlad/.claude/jobs/gpu.lock (no lease, no hold

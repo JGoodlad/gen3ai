@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,178-line file. **The ledger itself is append-only and is never edited by this**;
+37,234-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1098 headings · 1043 dated · 2026-08-01 → 2026-12-24 · ledger 37,178 lines.**
+**1099 headings · 1044 dated · 2026-08-01 → 2026-12-24 · ledger 37,234 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1118,3 +1118,4 @@ rename.
   - `L37037` · `2026-12-22` · AMENDMENT · **COOL PREREG Amendment 0 (before any training step of a COOL fork; no rule changes): a CPU smoke of the cosine at the swap's pin PASSES on real processes (the logged rate follows the cosine to exactly 1e-6, one rollout end late; a restart from a periodic checkpoint reproduces it; a restart from a crash save runs at 0.51 of it and all three guards catch it), the launch driver with a check at every start is built and rehearsed, and the Kakuna spec passes `check-spec` at the read pin; no banked run at that pin holds a crash save**
   - `L37090` · `2026-12-24` · VERDICT · **H2 XCAL reads `NOT-CONTRADICTED`, `slope_z3a` `POSITIVE`: G1's fixed-reference cross is not contradicted at 99 % by any of six banked Kakuna contrasts it was never fitted on (Z3's `breadth_F` and `width_U`; D1, D3, N1-P and X60-T against C0), the absence of a gross failure and not a calibration; played on the CPU as two plays a leg under three amendments written before the games they govern; C0's 168 cells repeated G1's**
   - `L37157` · `2026-12-24` · REGISTRATION · **R1, X74's three nominated 460M finals and P\* against the Foul Play the pkmn.ai Arena runs, at the Arena's search work, on forum72 (unfamiliar) and home72 (full tier; blind: before any counted game)**
+  - `L37181` · `2026-12-24` · VERDICT · **H1 OPP-T ENDS: the gate reads `NOT-SEPARATED`, no lead or cost detected. On G1's fixed-reference cross on unfamiliar teams, the three forks of the nominated finals trained +20M against self-play pool opponents sampling at temperature 0.5 differ from X76's round-1 control (opponents at 1.0) by D = +0.01 pp [−0.78, +0.80] (90 %), pairs −0.16 / +0.72 / −0.52; no Kakuna game is played; label `NOT-AHEAD`: policy sharpness closes in fork form on the swap line from the data side too**

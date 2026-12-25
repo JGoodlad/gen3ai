@@ -1,0 +1,12 @@
+{
+ "schema": "h1_opp_t_verdict_v1",
+ "gate_class": "NOT-SEPARATED",
+ "gate_D_pp": 0.01111111111110811,
+ "gate_interval_pp": [
+  -0.7826674206415196,
+  0.8048896428637358
+ ],
+ "label": "NOT-AHEAD (NOT-SEPARATED)",
+ "candidate": false,
+ "kakuna": "NOT-PLAYED"
+}

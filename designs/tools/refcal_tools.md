@@ -188,15 +188,11 @@ check (exit 7): rehearse into a fresh `--ledger-root`.
   order, the refusal of `pool`; and the COMMITTED manifest against the rule that every banked contrast's files
   are rows played on every panel of that contrast. **Executed (2026-12-21), CPU, no game:** `load-check` (all 56
   files load at `15136b61`), `plan` of the three legs (343, 168 and 168 cells), `plan --leg pool` (exit 3).
-- **The two `h1_opp_t` registrations have NOT run a leg, and their manifests are not complete.** Until H1's
-  files amendment adds the three forks (`make_files.py arm`, `arm-half` beside its PREREG) each manifest holds three of
-  its six rows. **Executed (2026-12-21), CPU, no game:** `plan` and `load-check` for `h1_opp_t`, and `plan` for
-  `h1_opp_t_half`, refused (exit 3, "3 calibrated files and 7 references, not 6 and 7"); `plan --leg pool` for
-  `h1_opp_t_half` refused as no leg of it. Tested on stand-in manifests and a written ledger
-  (`spec_test.py`, `cross_test.py`): both shapes and each way a manifest can be off, the names and rule text
-  (`h1_opp_t`'s is `g3_sixes`' with the names replaced and the seed named), the plans, the rehearsal row, the 6 × 7 reports, the
-  driver's call order. `read_tools_test.py` beside H1's PREREG feeds the reports this tool writes for `h1_opp_t`
-  through the frozen `h1_rule.py gate`, and the half-dose reports through `half_dose_report.py`.
+- **`h1_opp_t` was READ on the card (2026-12-24):** its four legs, 42 cells each, both arms on schedule seed 1, the first
+  legs of any registration on a seed other than 0; no leg resumed (1,504 to 1,766 s a leg). `drive` started before the
+  armed manifest had reached `main` refused at its plan (exit 3) and left no ledger root. **`h1_opp_t_half` was DROPPED:**
+  its manifest holds three of six rows and is refused; `half_dose_report.py` has met stand-in reports only.
+  `read_tools_test.py` beside H1's PREREG feeds this tool's reports through the frozen `h1_rule.py gate`.
 - **The `cool` registration has NOT run a leg, and its manifest is not complete.** Until COOL's files amendment
   adds the three forks (`make_files.py arm` beside its PREREG) the manifest holds three of its six rows.
   **Executed (2026-12-22), CPU, no game:** `plan` for `cool` refused (exit 3, "3 calibrated files and 7 references,
@@ -212,8 +208,7 @@ check (exit 7): rehearse into a fresh `--ledger-root`.
   therefore the registration's, and the plan refuses a shared cell (`src/main/deals_test.py` holds AVG's case and
   H1's on the committed manifests). **Tested on stand-in files and a written ledger:** a registration on seed 7 plans,
   plays and reports on 7; rows of seed 0 or 1 in its request are refused in `read`, `venue-check` and `drive`; and a
-  registration at 0 writes the plan, the argv, the rule text and the report it wrote before the field existed.
-  **UNVERIFIED:** a leg played on a seed other than 0 on real files.
+  registration at 0 writes the plan, the argv, the rule text and the report it wrote before the field existed. On real files: H1's four legs on seed 1 (above).
 - **Read on the card:** G1's four legs (2026-12-19 / 20, 329 cells each, two architectures in one engine with a
   panel) and G3's four (2026-12-20 / 21, 42 cells each). **UNVERIFIED:** `drive`'s own resume and `--accept-incomplete` on
   registered rows (rehearsal rows resumed, above).

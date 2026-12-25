@@ -37175,3 +37175,59 @@ weaker; a unit with one short world does not count. One look, team-clustered 95 
 band, against even). Half-width about 8 pp for the finals on forum72. Never an Arena rank, never "beats" an entrant.
 
 Tag: **R1 FOUL PLAY · REGISTRATION · full tier, blind · Arena agent `2006827f`, 1.6 M visits x 20 worlds, floor voids a unit · finals 180 + 90 games, P\* 60 + 30 · seeds 5000-5089 · one look, stop 2026-12-31 18:00 PST · adopts nothing**
+
+---
+
+### 2026-12-24 · VERDICT · **H1 OPP-T ENDS: the gate reads `NOT-SEPARATED`, no lead or cost detected. On G1's fixed-reference cross on unfamiliar teams, the three forks of the nominated finals trained +20M against self-play pool opponents sampling at temperature 0.5 differ from X76's round-1 control (opponents at 1.0) by D = +0.01 pp [−0.78, +0.80] (90 %), pairs −0.16 / +0.72 / −0.52; no Kakuna game is played; label `NOT-AHEAD`: policy sharpness closes in fork form on the swap line from the data side too**
+
+**The registration** ([`measurements/h1_opp_t_2026-12-21/PREREG.md`](measurements/h1_opp_t_2026-12-21/PREREG.md), full
+tier, blind; Amendments 0 to 4, each landed before the step or game it governs). The record is
+[`measurements/h1_opp_t_2026-12-21/record/`](measurements/h1_opp_t_2026-12-21/record/) and the PREREG's §15.
+
+**What ran.** Three forks of X74's round-4 finals (`rb_h1_oppt_s7381` / `s7382` / `s7383`), 460M to 480,000,170 steps, at
+the swap's own pin `9e97cad5`, with one flag typed that the control did not type: `--self-play-temp 0.5`. The control is
+X76's banked round-1 finals: the same parents, seeds, target and pin. The lever was measured before registering: on
+banked decisions the parents' policies play their own best move 85.8 % of the time sampled at temperature 1.0 and 92.5 % at 0.5. The effective-lever
+guard passed on every start; K9(b) PASS on all three; no fork VOID.
+
+**Fork 3 was stopped by the GPU fault of 2026-12-21** (INCIDENT, that date) 268,262 steps short and resumed after the
+reboot of 2026-12-24 from its last clean checkpoint (479,000,119); 731,789 steps were trained twice. The registered config
+guard, exact on three keys and written for a one-launch fork, then FAILed on three keys that a restart writes (the resume
+checkpoint, the role `restart`, and the source label of four unchanged recipe values). The orchestrator accepted those
+three at their exact values, for fork 3's final only, before any gate game and on configuration records alone; the guard's
+rule is unchanged (Amendment 3).
+
+**The gate** (`h1_rule.py gate`, run once on the three U legs before the pool leg). Six files against G1's seven
+references on `forum72`, `heldout72_hpfix` and `p72`, 500 mirrored pairs a cell, 126,000 games on the card at pin
+`15136b61`, **both arms on schedule seed 1**, every cell whole, blind until the third leg was read. H, the mean of a file's
+21 cells: control 53.72 / 53.32 / 54.58, forks 53.56 / 54.03 / 54.06. **D = +0.01 pp [−0.78, +0.80] (90 %)**; the
+registered floor ran (the pairs' sample variance over 3 is 0.135 pp² against 0.233), half-width 0.79 pp. **Class
+`NOT-SEPARATED`: no Kakuna game.**
+
+**REPORTED, deciding nothing.** The Student-t interval on 2 df [−1.06, +1.08]; the pair-redraw bootstrap with the files
+fixed [−0.42, +0.43]; D by panel: forum +0.40, held-out −0.38, procedural +0.02; D converted at G1's slope: about +0.01
+Kakuna pp. On pool teams (42,000 games, 7 cells a file) D = −0.44 pp [−1.45, +0.57], pairs +0.59 / −1.11 / −0.79. Fork 3 is
+both the resumed fork and the lowest pair: nothing is inferred from one fork. The half-dose leg was dropped.
+
+**What it licenses.** By the registration: sharpness closes in fork form on the swap line from both sides (the regulariser
+by the swap's own plateau, the data by this read), and no further recipe fork is proposed on these lineages, with one
+exception named before the gate was played: COOL (step size; Amendment 1, licensed by AVG). Never "opponent temperature
+does nothing": the gate saw an in-house lead of +1.5 pp at least 87 times in 100 and mostly cannot see one under about
++0.8 pp, roughly +0.4 pp against Kakuna at G1's slope. One temperature, one dose, three lineages of one ancestor, on a
+policy already sharp. Nothing is adopted; the nominated finals stay the candidate before the owner.
+
+**What it does not settle.** The lever on a diffuse policy or from step 0 (the proposal of 2026-09-29 was written for a
+policy whose sampled moves were off its best 37 % of the time). The six files' Kakuna cells are unplayed.
+
+**Disclosed.** (i) The first resume start was refused by the trainer's desktop-GPU guard, the reboot having brought the
+login screen back onto the card; it trained nothing. The dry run had exited 0 and named the display only as an advisory.
+(ii) The legs were first started before their amendments had reached `main` (a push lost a race); the cross tool refused
+at its plan and no game was played. (iii) In-loop telemetry lines of the forks were seen on 12-21, as the registration
+records; none on 12-24.
+
+**Cost.** 17.81 GPU-h (training 16.00, the four legs 1.81) against a priced ≈ 17.4. The lease was released at 19:40:18 PST.
+
+View: `STATUS.md` (§2, §4), `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (§1 row H1),
+`endstate/design_learner_recipe.md` (§3.19), `designs/tools/refcal_tools.md`.
+
+Tag: **H1 OPP-T · VERDICT · gate `NOT-SEPARATED`, D = +0.01 pp [−0.78, +0.80] (90 %; pairs −0.16 / +0.72 / −0.52; half-width 0.79 pp) on G1's cross on U, schedule seed 1, 126,000 games · label `NOT-AHEAD`: no lead or cost detected, no Kakuna game; sharpness in fork form closes on the swap line · pool leg REPORTED −0.44 pp [−1.45, +0.57] · fork 3 resumed after the GPU fault, accepted by ruling before any game · 17.81 GPU-h · adopts nothing**
