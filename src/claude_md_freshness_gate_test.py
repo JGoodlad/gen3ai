@@ -392,6 +392,7 @@ _EXTERNAL_TOOL_FLAGS: Dict[str, str] = {
     "--git-common-dir": "git rev-parse",
     "--sort": "ps -eo",
     "--no-security": "pokemon-showdown (the vendored server)",
+    "--now": "systemctl enable / disable",
     "--headless": "chrome",
     "--disable-web-security": "chrome",
     "--user-data-dir": "chrome",

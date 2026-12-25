@@ -3,11 +3,20 @@
 //! Strings cross as UTF-8 in this module's memory: the caller writes its argument into `ar_alloc(len)`, and every call
 //! leaves its answer at `ar_out_ptr()` / `ar_out_len()`. A call returns 0 (the answer is the result) or 1 (the answer is the
 //! refusal's message). A panic traps: the caller treats it as a refusal and drops the whole instance.
+//!
+//! The same module holds the damage calculation (`calc.rs`: the simulator's own `calc_damage`), which needs no battle:
+//! `ar_damage` answers one explicit question.
+mod board;
+mod calc;
+mod wire;
+
 use pokesim::json::Json;
 use pokesim::side_reader::SideReader;
 use pokesim::trackers::clock::ClockConfig;
 
 static mut READER: Option<SideReader> = None;
+// our own team as it was sent: the calculation reads its IVs (Hidden Power) and happiness
+static mut TEAM: Vec<pokesim::team::PokemonSet> = Vec::new();
 static mut OUT: Vec<u8> = Vec::new();
 static mut ARG: Vec<u8> = Vec::new();
 
@@ -65,8 +74,12 @@ pub extern "C" fn ar_open(len: usize) -> u32 {
         };
         let name = v.str_at("name").ok_or("open: no name")?;
         let team = v.str_at("team").ok_or("open: no team")?;
-        let _ = pokesim::trackers::dex();
+        let dex = pokesim::trackers::dex();
         *state().0 = Some(SideReader::new(side, name, Some(team), ClockConfig::default())?);
+        #[allow(static_mut_refs)]
+        unsafe {
+            TEAM = pokesim::team::unpack(team, dex)?;
+        }
         Ok(Vec::new())
     })())
 }
@@ -107,5 +120,40 @@ pub extern "C" fn ar_label() -> u32 {
             None => o.push_str("null"),
         }
         Ok(o.into_bytes())
+    })())
+}
+
+/// One explicit damage question (`wire::damage`): no battle needed, and none is touched.
+#[no_mangle]
+pub extern "C" fn ar_damage(len: usize) -> u32 {
+    done((|| {
+        let v = Json::parse(arg(len)?).map_err(|e| format!("damage: {e}"))?;
+        wire::damage(&v, pokesim::trackers::dex()).map(String::into_bytes)
+    })())
+}
+
+/// The damage and speed numbers of the position read so far (`board::position`), for the sets the caller assumes.
+/// A question it cannot answer is `{"error": …}`, never a refusal: the reading is not touched.
+#[no_mangle]
+pub extern "C" fn ar_calc(len: usize) -> u32 {
+    done((|| {
+        let answer = (|| {
+            let r = state().0.as_ref().ok_or("calc before open")?;
+            let v = r.version().ok_or("calc on a failed reader")?;
+            let br = &v.stream(r.side()).ok_or("no reading for our side")?.board_reading;
+            let q = Json::parse(arg(len)?).map_err(|e| format!("calc: {e}"))?;
+            #[allow(static_mut_refs)]
+            let team = unsafe { &TEAM };
+            board::position(br, team, &q, pokesim::trackers::dex())
+        })();
+        Ok(match answer {
+            Ok(s) => s.into_bytes(),
+            Err(e) => {
+                let mut o = String::from("{\"error\":");
+                wire::esc(&e, &mut o);
+                o.push('}');
+                o.into_bytes()
+            }
+        })
     })())
 }

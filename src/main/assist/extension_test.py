@@ -54,11 +54,19 @@ def test_the_manifest_grants_little_and_runs_only_its_own_code():
 
 
 def test_the_extension_never_starts_a_game_or_chats():
-    """The only thing it ever writes to the socket is autoplay's /choose, and only through the one send."""
+    """The only thing it ever writes to a socket is the Watch scene's /choose, through the one send, which the page hook
+    lets through only on the demo's own page in that scene (``js_tests/hook.test.mjs`` plays every other page)."""
     core = (EXT / "core.js").read_text()
     assert re.findall(r"t: 'send'.*", core) == [next(ln.strip().split("page.port.postMessage({ ")[1] for ln in core.splitlines()
                                                     if "t: 'send'" in ln)]
-    assert "|/choose ${best.token}" in core
+    assert "|/choose ${best.token}" in core and "if (!mayAutoplay(b))" in core and "/v1/autoplay" not in core + (EXT / "box.js").read_text()
+    hook = (EXT / "hook.js").read_text()
+    from main.assist.demo import PAGE_PORT
+    assert f"const DEMO_PORT = '{PAGE_PORT}';" in hook and "const send = watching() && data.t === 'send' && CHOICE.test(String(data.text)) && senders.get(data.c);" in hook
+    assert hook.count("senders.get(") == 1 and "auto && watching()" in (EXT / "content.js").read_text()
+    # no setting turns it on: all the settings page and the stored settings hold about it is the Watch scene's pause
+    assert not re.search(r"autoplay", (EXT / "options.html").read_text(), re.I)
+    assert re.findall(r"auto\w*", (EXT / "store.js").read_text().split("DEFAULTS")[1]) == ["autoDelay"]
     for p in EXT.glob("*.js"):
         for cmd in ("/search", "/challenge", "/accept", "/pm", "/msg", "/join", "/trn"):
             assert cmd not in p.read_text(), (p.name, cmd)
@@ -73,7 +81,7 @@ def test_the_zip_holds_exactly_the_extension_and_rebuilds_the_same(tmp_path):
     package.build(b, vendor)
     assert a.read_bytes() == b.read_bytes() and "gen3ai-addon/vendor/ort/x.wasm" in names
     assert not [n for n in package.build(b, tmp_path / "none") if "vendor" in n]
-    assert "gen3ai-addon/manifest.json" in names and not [n for n in names if "test" in n or n.endswith("package.json")]
+    assert names[-1] == "gen3ai-addon/manifest.json" and not [n for n in names if "test" in n or n.endswith("package.json")]
     with zipfile.ZipFile(a) as z:
         m = json.loads(z.read("gen3ai-addon/manifest.json"))
     want = [m["background"]["service_worker"], m["options_ui"]["page"], *m["icons"].values(),
@@ -193,21 +201,133 @@ def test_the_addons_rows_are_the_live_clients(tmp_path, monkeypatch):
     assert flipped == out["frames"] or not check_battle(rec["room"], rec["name"], rec["team"], rec["messages"], choices, flipped)["ok"]
 
 
-@pytest.mark.slow
-@pytest.mark.integration
-def test_the_browser_readers_rows_are_the_live_clients(tmp_path):
-    """The WASM build of the same Rust reader: every frame of the recorded battle byte for byte, and the same refusal."""
+@pytest.fixture(scope="module")
+def reader_wasm(tmp_path_factory: pytest.TempPathFactory) -> str:
+    """The module the add-on ships (the reader and the damage calculation), built once for the tests below."""
     from main.assist.build_browser import build_reader
     installed = subprocess.run(["rustup", "target", "list", "--installed"], capture_output=True, text=True, check=False).stdout
     if "wasm32-wasip1" not in installed:
         pytest.skip("needs `rustup target add wasm32-wasip1`")
-    build_reader(tmp_path / "reader.wasm")
+    out = tmp_path_factory.mktemp("wasm") / "reader.wasm"
+    build_reader(out)
+    return str(out)
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_the_browser_readers_rows_are_the_live_clients(reader_wasm):
+    """The WASM build of the same Rust reader: every frame of the recorded battle byte for byte, and the same refusal."""
     rec = json.loads(gzip.decompress((HERE / "testdata" / "battle.json.gz").read_bytes()))
-    out = json.loads(node(str(HERE / "js_tests" / "wasm.mjs"), str(tmp_path / "reader.wasm"), str(repo_path("data", "pokemon")),
-                          stdin=json.dumps(rec)))
+    out = json.loads(node(str(HERE / "js_tests" / "wasm.mjs"), reader_wasm, str(repo_path("data", "pokemon")), stdin=json.dumps(rec)))
     assert out["dead"] is None and out["frames"] == [d["raw"] for d in rec["decisions"]]
     (kind, why), (again, _) = out["refusals"]
     assert kind == again == "ReaderRefused" and "zzznotakeyword" in why
+
+
+#: (stream, the caller named in full, our team) of ``src/rust_sim/tests/vectors/called_move_tags``: Showdown master's own
+#: simulator's lines, which name a calling move as ``[from] move: Mirror Move`` where the pinned engine writes ``[from] Mirror Move``.
+MASTER_STREAMS = (
+    ("mirrormove_p1", "Mirror Move", "Pidgeot|||keeneye|mirrormove,return|Hardy|85,85,85,85,85,85|M||||"),
+    ("mirrormove_p2", "Mirror Move", "Snorlax|||immunity|bodyslam,curse|Hardy|85,85,85,85,85,|M||||"),
+    ("assist_p1", "Assist", "Skitty|||cutecharm|assist,doubleedge|Hardy|85,85,85,85,85,85|F||||]Snorlax|||immunity|bodyslam,earthquake,surf,icebeam|Hardy|85,85,85,85,85,85|M||||"),
+    ("chain_p1", "Nature Power", "Clefable|||cutecharm|metronome,softboiled|Hardy|85,85,85,85,85,85|F||||"),
+)
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_both_readers_read_showdown_masters_called_move_tag_alike(reader_wasm):
+    """The box's reader and the in-browser reader on the public server's form of a called move (the lines that were
+    refused before the reader learnt it): neither refuses, and every decision's frame is the same, byte for byte."""
+    from main.live.reader import LiveReader
+    vectors = repo_path("src", "rust_sim", "tests", "vectors", "called_move_tags")
+    for stem, caller, team in MASTER_STREAMS:
+        text = (vectors / f"{stem}.txt").read_text()
+        assert f"|[from] move: {caller}" in text, stem
+        side, name = stem[-2:], "me" if stem.endswith("p1") else "foe"
+        box, write = [], []
+        r = LiveReader()
+        try:
+            r.open(side, name, team)
+            for ln in text.split("\n"):
+                if ln.startswith(">choice "):
+                    r.choose(ln[len(">choice "):])
+                elif ln:
+                    write.append(ln)
+                    if ln.startswith("|request|"):
+                        f = r.feed(write)
+                        if f is not None:
+                            box.append(f.raw)
+                        write = []
+            if write:
+                r.feed(write)
+        finally:
+            r.close()
+        out = json.loads(node(str(HERE / "js_tests" / "stream.mjs"), reader_wasm, str(repo_path("data", "pokemon")), side, name, team, stdin=text))
+        assert out["refused"] is None, (stem, out["refused"])
+        assert len(box) >= 2 and out["frames"] == box, f"{stem}: the two readers differ ({len(out['frames'])} frames in the browser, {len(box)} on the box)"
+
+
+#: What the fuzz must have met, at least this often in its 2,500 cases (seed 20261225): each class the damage rules name.
+FUZZ_MUST_SEE = {"damage": 1400, "crit compared": 1200, "fixed": 80, "fixed_range": 8, "ohko": 40, "status move": 300, "no damage: immune": 40,
+                 "no damage: TryHit": 15, "no damage: Try": 20, "  with item on the attacker": 900, "  with ability on the attacker": 1000,
+                 "  with weather": 400, "  with screen": 400, "  with stages": 900, "  with multi-hit": 90, "  with variable power": 200, "  with Explosion": 20,
+                 "  with Hidden Power": 10, "  with not very effective": 200, "  with super effective": 150, "  with levels below 100": 400}
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_the_damage_numbers_are_showdowns_own(reader_wasm):
+    """The exported calculation against ``deps/pokemon-showdown``'s ``getDamage``: the sixteen rolls with the crit off and
+    on, fixed amounts, "no damage" verdicts, the chance to hit and the speed, exactly, on seeded random cases."""
+    r = subprocess.run(["node", str(HERE / "e2e" / "calc_fuzz.mjs"), f"--wasm={reader_wasm}", f"--data={repo_path('data', 'pokemon')}", "--seed=20261225",
+                        "--cases=2500", "--show=3"], capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
+    rep = json.loads(r.stdout[:r.stdout.index("\n}") + 2])
+    assert rep["failed"] == 0 and rep["compared"] >= 2400
+    thin = {k: (rep["seen"].get(k, 0), n) for k, n in FUZZ_MUST_SEE.items() if rep["seen"].get(k, 0) < n}
+    assert not thin, f"the fuzz no longer reaches (seen, wanted): {thin}"
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_every_recorded_hit_is_one_of_the_rolls_shown_for_the_true_set(reader_wasm):
+    """The recorded battle, read line by line: before each damaging move the calculation is asked with the opponent's true
+    set entered, and the damage that followed must be one of its sixteen rolls (the crit's sixteen for a crit)."""
+    out = json.loads(node(str(HERE / "js_tests" / "hits.mjs"), reader_wasm, str(repo_path("data", "pokemon")), str(HERE / "testdata" / "battle_opponent.txt"),
+                          stdin=gzip.decompress((HERE / "testdata" / "battle.json.gz").read_bytes()).decode()))
+    assert out["outside"] == [] and out["inside"] == out["hits"] >= 16 and out["crits"] >= 3 and out["ours"] >= 4 and out["theirs"] >= 12, out
+    assert not [k for k in out["skipped"] if k.startswith("a move the table does not hold")], out["skipped"]
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_the_calculations_own_unit_tests_pass():
+    """``reader_wasm``'s Rust unit tests (the KO arithmetic against a count over every roll), built for this machine."""
+    import os
+    import shutil
+
+    from main.assist.build_browser import CACHE
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        pytest.skip("needs cargo")
+    r = subprocess.run([cargo, "test", "--release", "--locked"], cwd=HERE / "reader_wasm", capture_output=True, text=True, timeout=900,
+                       env={**os.environ, "CARGO_TARGET_DIR": str(CACHE / "cargo_target")})
+    assert r.returncode == 0 and re.search(r"test result: ok\. [1-9]\d* passed; 0 failed", r.stdout), r.stdout[-3000:] + r.stderr[-3000:]
+
+
+def test_the_sets_for_the_damage_numbers_are_smogons():
+    """``vendor/sets.json``: usage statistics through the facade, the likeliest first, and nothing from our own teams."""
+    import inspect
+    sets = tables.build_sets()["species"]
+    assert len(sets) > 150 and {"tyranitar", "blissey", "skarmory", "swampert"} <= set(sets)
+    for sid, s in sets.items():
+        ws = [w for _, _, w in s["spreads"]]
+        assert 1 <= len(ws) <= tables.SET_SPREADS and ws == sorted(ws, reverse=True) and sum(ws) <= 1.0001, sid
+        assert all(len(evs) == 6 and sum(evs) <= 510 for _, evs, _ in s["spreads"]), sid
+        assert len(s["items"]) <= tables.SET_ITEMS and all(0 < p <= 1 for _, _, p in s["items"] + s["abilities"]), sid
+    src = inspect.getsource(tables.build_sets)
+    assert "priors." in src and not re.search(r"team|pool", src.split('"""')[2])
 
 
 def test_an_export_is_published_only_when_the_gate_passes():

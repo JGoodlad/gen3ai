@@ -111,14 +111,15 @@ export class Decoder {
 			const label = (m) => (m.num === HP && m.types[0].p >= 0.5 ? `Hidden Power ${m.types[0].type}` : m.name);
 			const seen = s.seen.map((n) => ({ id: moveKey(this.moveId(n)), name: n === HP && hpRow.types[0].p >= 0.5
 				? `Hidden Power (${hpRow.types[0].type}?)` : this.move(n) }));
+			const hpType = hpRow.types[0].p >= 0.5 ? hpRow.types[0].type : null;
 			const open = 4 - seen.length;
 			const guesses = open > 0 ? belief.filter((m) => !seenKeys.has(m.num) && m.p >= 0.1).slice(0, 6)
 				.map((m) => ({ id: m.id, name: label(m), p: m.p })) : [];
 			const [atk, def, spa, spd, spe] = out.spread.subarray(s.slot * 5, s.slot * 5 + 5);
 			return {
-				slot: s.slot, id: s.id, species: s.species, active: s.active, fainted: s.hp <= 0, seen, open, guesses,
+				slot: s.slot, id: s.id, species: s.species, active: s.active, fainted: s.hp <= 0, seen, open, guesses, hpType,
 				item: s.item ? { seen: true, name: this.item(s.item.num), used: s.item.used }
-					: { seen: false, guesses: this.top(out.item_p, s.slot, 3).map((r) => ({ name: this.item(r.num), p: r.p })) },
+					: { seen: false, guesses: this.top(out.item_p, s.slot, 3).map((r) => ({ id: (this.t.items[r.num] || [])[0], name: this.item(r.num), p: r.p })) },
 				nature: this.top(out.nature_p, s.slot, 2).map((r) => ({ name: this.t.natures[r.num] || `#${r.num}`, p: r.p })),
 				stats: { atk, def, spa, spd, spe }, range: this.t.stat_range[s.id] || null,
 			};
@@ -133,14 +134,22 @@ export class Decoder {
 		const rows = Object.entries(frame.tokens).filter(([i]) => frame.mask[i] === 1).map(([i, token]) => {
 			const idx = Number(i);
 			let label;
+			let id = null;
+			let nick = null;
 			if (idx < 6) {
-				const nick = token.slice('switch '.length);
+				nick = token.slice('switch '.length);
 				const mon = mons.find((m) => m.ident.replace(/^p[12][a-c]?: /, '') === nick);
 				const sp = mon ? mon.details.split(',')[0] : nick;
 				label = `Switch to ${sp}${toID(sp) !== toID(nick) ? ` (${nick})` : ''}`;
-			} else if (idx < 10) label = (moves[idx - 6]?.move || token.replace(/^move /, '')).replace(/^(Hidden Power .*?) \d+$/, '$1');
-			else label = 'Struggle';
-			return { idx, token, label, kind: idx < 6 ? 'switch' : 'move', p: Math.exp(out.logp[idx]) };
+			} else if (idx < 10) {
+				// the request names a Hidden Power with its power ("Hidden Power Ice 70"); everywhere else it is "Hidden Power Ice"
+				label = (moves[idx - 6]?.move || token.replace(/^move /, '')).replace(/^(Hidden Power .*?) \d+$/, '$1');
+				id = moveKey(moves[idx - 6]?.id || token.replace(/^move /, ''));
+			} else {
+				label = 'Struggle';
+				id = 'struggle';
+			}
+			return { idx, token, label, id, nick, kind: idx < 6 ? 'switch' : 'move', p: Math.exp(out.logp[idx]) };
 		});
 		return rows.sort((a, b) => b.p - a.p || a.idx - b.idx);
 	}

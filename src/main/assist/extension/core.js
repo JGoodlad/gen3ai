@@ -2,6 +2,7 @@
 // the backend (the box, or the network in this browser) at each decision, and tells the tabs what to draw.
 import { Box, BoxError } from './box.js';
 import * as browser from './browser.js';
+import { Calc } from './calc.js';
 import { Decoder } from './decode.js';
 import { BattleSession, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
 import * as models from './models.js';
@@ -30,6 +31,8 @@ let kept = await models.stored();
 let halted = (await store.get('kv', 'halt')) || null;  // a refusal of the in-browser reader
 let fetching = null;                                  // {name, got, total, error}
 const box = { client: null, hello: null, error: 'Not connected yet', at: 0 };
+// the damage numbers: always this add-on's own WebAssembly reader and calculation, whichever backend gives the advice
+const calc = new Calc(tables, own ? (q, ops) => browser.openReader(tables, q, ops) : null, browser.sets);
 
 // ---------------------------------------------------------------------------------------------- the backend
 function connectBox() {
@@ -157,7 +160,7 @@ function battleOf(page, c, room) {
 	let b = battles.get(key);
 	if (!b) {
 		b = { key, room, host: conn.host, port: conn.port, page, c, chain: Promise.resolve(), busy: 0, session: null, answer: null, note: null,
-			pred: null, guess: null, last: null, sentFor: null, verdict: null, at: Date.now() };
+			pred: null, guess: null, last: null, sentFor: null, at: Date.now(), edits: {} };
 		battles.set(key, b);
 	}
 	return b;
@@ -234,6 +237,7 @@ async function settle(b) {
 	}
 	if (s.dead || s.ended) {
 		s.closeReader();
+		calc.close(b.key);
 		b.answer = null;
 		await store.del('battles', b.key);
 		return;
@@ -261,10 +265,14 @@ async function ask(b, d) {
 		const forced = !!b.session.request?.forceSwitch;
 		const intent = forced ? null : decoder.intent(out);
 		const options = forced ? [] : guessOptions(decoder, slots);
+		const mons = decoder.mons(out, slots);
+		const ms = Math.round(performance.now() - t);
+		const numbers = await calc.position(b.key, b.session, mons, b.edits);
+		if (b.session.decision?.id !== d.id) return;
 		b.note = null;
 		b.answer = { id: d.id, backend: be.kind, model: { name: be.model.name, id: be.model.id, best: be.model.best, sha256 },
-			ms: Math.round(performance.now() - t), forced, intent, options, win: out.win_prob[0],
-			team: decoder.expectedTeam(out, slots), mons: decoder.mons(out, slots), pick: decoder.pick(out, d.frame, b.session.request) };
+			ms, forced, intent, options, win: out.win_prob[0],
+			team: decoder.expectedTeam(out, slots), mons, pick: decoder.pick(out, d.frame, b.session.request), calc: numbers };
 		if (options.length) {
 			const probs = modelOnOptions(options, intent);
 			b.pred = { id: d.id, turn: d.frame.turn, options, probs };
@@ -304,10 +312,18 @@ function stopAutoplay(page, why) {
 	page.port.postMessage({ t: 'auto', on: false, why });
 }
 
+/** Autoplay exists on the demo page's Watch scene and nowhere else: that page said so (`mode`), and the battle is on a
+ *  server of this box. In any other battle the add-on never sends a choice; `hook.js` refuses again at the socket. */
+const mayAutoplay = (b) => !!b.page.mode?.watch && isOurs(b);
+
 /** `now`: the wait is over (`cfg.autoDelay` seconds, counted in the tab, whose clock Chrome does not slow down). */
 async function autoplay(b, now = false) {
 	const { session: s, page } = b;
 	if (!page.auto || !s.playing) return;
+	if (!mayAutoplay(b)) {
+		stopAutoplay(page, null);
+		return;
+	}
 	if (s.dead || b.note) {
 		// a battle it never played (one already under way when the page opened) does not stop the one it plays
 		if (b.sentFor) stopAutoplay(page, `Autoplay stopped in ${b.room}: ${s.dead || b.note}`);
@@ -315,28 +331,6 @@ async function autoplay(b, now = false) {
 	}
 	const d = s.decision;
 	if (!d || !b.answer || b.answer.id !== d.id || s.choice || b.sentFor === d.id) return;
-	if (!b.verdict) {
-		if (isOurs(b)) b.verdict = { allowed: true, why: 'a server of our own' };
-		else {
-			try {
-				b.verdict = await box.client.autoplay({ host: b.host, port: b.port, format: s.format, account: s.name });
-			} catch (e) {
-				b.verdict = { allowed: false, why: `the box, which holds the rules for public games, did not answer (${e?.message})` };
-			}
-		}
-	}
-	if (!b.verdict.allowed) {
-		stopAutoplay(page, `Autoplay is off. ${b.verdict.why}`);
-		b.verdict = null;
-		return;
-	}
-	if (!isOurs(b)) {
-		const live = [...battles.values()].filter((x) => x.page === page && x.session?.playing && !x.session.ended && !isOurs(x));
-		if (live.length > 1) {
-			stopAutoplay(page, 'Autoplay plays one battle at a time on a public server, and two are open.');
-			return;
-		}
-	}
 	const best = b.answer.pick[0];
 	if (!best || !page.auto) return;
 	if (!now && cfg.autoDelay > 0) {
@@ -356,6 +350,7 @@ function view(b, reading = false) {
 	const s = b.session;
 	const a = b.answer;
 	const v = { room: b.room, account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !isOurs(b), simple: b.page.mode?.simple ?? cfg.simple, ours: !!b.page.mode,
+		autoplay: mayAutoplay(b),
 		rules: !isOurs(b) && !cfg.rulesSeen, halt: halt(), tally: tally(b.page.mode ? records.filter((r) => r.battle === b.key) : records), last: b.last, guessFirst: guessFirst(b), box: box.error, ended: !!s?.ended };
 	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead };
 	if (!s) return { ...v, status: 'reading' };
@@ -367,7 +362,7 @@ function view(b, reading = false) {
 	if (!a || a.id !== s.decision.id) return { ...v, status: b.note ? 'note' : 'reading', reason: b.note };
 	const hide = guessFirst(b) && a.options.length > 0 && b.guess?.id !== a.id;
 	return { ...v, status: 'ready', id: a.id, model: a.model, backend: a.backend, ms: a.ms, forced: a.forced, win: a.win, team: a.team,
-		mons: a.mons, chosen: s.choice ? s.choice.text : null, options: a.options, hidden: hide, guess: b.guess?.id === a.id ? b.guess.key : null,
+		mons: a.mons, calc: a.calc, chosen: s.choice ? s.choice.text : null, options: a.options, hidden: hide, guess: b.guess?.id === a.id ? b.guess.key : null,
 		intent: hide ? null : a.intent, pick: hide ? null : a.pick };
 }
 
@@ -440,7 +435,8 @@ const actions = {
 		for (const b of battles.values()) push(b);
 	},
 	mode(page, m) {
-		page.mode = { simple: !!m.simple, guess: !!m.guess };
+		page.mode = { simple: !!m.simple, guess: !!m.guess, watch: !!m.watch };
+		if (!page.mode.watch) stopAutoplay(page, null);
 		for (const b of battles.values()) if (b.page === page) push(b);
 	},
 	waited(page, m) {
@@ -453,7 +449,7 @@ const actions = {
 		for (const b of battles.values()) push(b);
 	},
 	auto(page, m) {
-		page.auto = !!m.on;
+		page.auto = !!m.on && !!page.mode?.watch;
 		page.port.postMessage({ t: 'auto', on: page.auto, why: null });
 		if (page.auto) for (const b of battles.values()) if (b.page === page && b.session) queue(b, () => autoplay(b));
 	},

@@ -14,8 +14,8 @@
 		set: (key, on) => say({ t: 'set', key, on }),
 		rulesSeen: () => say({ t: 'rulesSeen' }),
 		auto: (on) => {
-			auto = on;                    // the switch in the page is the last word: off here means nothing is sent
-			say({ t: 'auto', on });
+			auto = on && watching();      // the switch in the page is the last word: off here means nothing is sent
+			say({ t: 'auto', on: auto });
 		},
 	});
 	let auto = false;
@@ -81,7 +81,7 @@
 				if (demo) document.documentElement.dataset.gen3aiStatus = m.error || 'ok';
 			} else if (m.t === 'wait') {
 				caughtUp(m.room, m.ms).then(() => auto && say({ t: 'waited', room: m.room, id: m.id }));
-			} else if (m.t === 'send' && auto) hook.postMessage({ t: 'send', c: m.c, text: m.text });
+			} else if (m.t === 'send' && auto && watching()) hook.postMessage({ t: 'send', c: m.c, text: m.text });
 		});
 		setTimeout(() => {
 			if (core === port || again) return;
@@ -92,13 +92,33 @@
 	// The demo's page (`main.assist.demo`) is ours: it is told the add-on is here, and says how the panel starts.
 	const demo = location.port === '9722';
 	const root = document.documentElement;
+	const words = () => (root.dataset.gen3aiMode || '').split(' ');
+	/** The demo page's Watch scene: the only place the add-on may play by itself (`hook.js` checks it again at the socket).
+	 *  The page says so on its root element; a page from before it did keeps its game's scene in its session storage. */
+	const watching = () => {
+		if (!demo) return false;
+		if (words().includes('watch')) return true;
+		try {
+			return JSON.parse(sessionStorage.getItem('gd') || 'null')?.scene === 'watch';
+		} catch {
+			return false;
+		}
+	};
+	let told = null;
 	const mode = () => {
-		const m = (root.dataset.gen3aiMode || '').split(' ');
-		if (root.dataset.gen3aiMode) say({ t: 'mode', simple: m.includes('simple'), guess: m.includes('guess') });
+		const m = words();
+		told = watching();
+		if (root.dataset.gen3aiMode) say({ t: 'mode', simple: m.includes('simple'), guess: m.includes('guess'), watch: told });
+		if (!told && auto) {
+			auto = false;
+			panel.auto(false, null);
+			say({ t: 'auto', on: false });
+		}
 	};
 	if (demo) {
 		root.dataset.gen3aiAddon = chrome.runtime.getManifest().version;
 		new MutationObserver(mode).observe(root, { attributes: true, attributeFilter: ['data-gen3ai-mode'] });
+		setInterval(() => told !== watching() && mode(), 400);       // the scene starts and ends without the attribute changing
 	}
 	connect();
 })();

@@ -11,6 +11,8 @@
 		play: 'Pick a move under the picture. Both sides choose in secret, then both moves happen.',
 		guess: 'First press your guess in the panel on the right, then pick your own move under the picture.',
 	};
+	// how the panel starts in each scene; `watch` is the one word that lets the add-on play by itself, and only here
+	const MODE = { watch: 'simple watch', play: 'simple', guess: 'simple guess' };
 	const el = (tag, props, ...kids) => {
 		const e = Object.assign(document.createElement(tag), props);
 		e.append(...kids);
@@ -102,7 +104,7 @@
 			const g = await (await fetch(`/demo/new/${scene}`, { method: 'POST' })).json();
 			if (g.error) throw new Error(g.error);
 			// how the panel starts here; its own switches still work
-			root.dataset.gen3aiMode = scene === 'guess' ? 'simple guess' : 'simple';
+			root.dataset.gen3aiMode = MODE[scene];
 			app().send(`/trn ${g.me},0,`);
 			await until(() => app().user.get('name') === g.me, 10000, 'the game server did not take the name');
 			app().send(`/utm ${g.team}`);
@@ -124,6 +126,7 @@
 	}
 
 	function leave() {
+		root.dataset.gen3aiMode = 'simple';
 		save(null);
 		closeOld();
 		bar.hidden = true;
@@ -137,7 +140,7 @@
 		status.textContent = 'Going back to your game…';
 		try {
 			await until(connected, 15000, 'no connection');
-			root.dataset.gen3aiMode = g.scene === 'guess' ? 'simple guess' : 'simple';
+			root.dataset.gen3aiMode = MODE[g.scene];
 			app().send(`/trn ${g.me},0,`);
 			await until(() => app().user.get('name') === g.me, 10000, 'the name was not taken');
 			await until(() => battles().includes(g.room) || void app().joinRoom(g.room), 10000, 'the game is gone');

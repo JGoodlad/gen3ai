@@ -14,18 +14,23 @@ from typing import List, Optional, Tuple
 from utils.paths import src_path
 
 EXTENSION = src_path("main", "assist", "extension")
-DEFAULT_OUT = Path.home() / ".cache" / "gen3ai" / "chrome_addon" / "gen3ai-addon.zip"
+from main.assist.build_browser import CACHE
+
+DEFAULT_OUT = CACHE / "gen3ai-addon.zip"
 
 
-#: What the in-browser backend needs (``build_browser.py`` makes it); without it the add-on uses the box only.
-VENDOR = Path.home() / ".cache" / "gen3ai" / "chrome_addon" / "vendor"
+#: What the in-browser backend and the damage numbers need (``build_browser.py`` makes it); without it the add-on uses the
+#: box only and shows no damage numbers.
+VENDOR = CACHE / "vendor"
 
 
 def extension_files(vendor: Path = VENDOR) -> List[Tuple[str, Path]]:
-    """(name in the add-on, file): the extension's own files, then ``vendor/`` when it was built."""
-    own = [(p.name, p) for p in sorted(EXTENSION.iterdir()) if p.is_file() and p.name != "package.json"]
+    """(name in the add-on, file): the extension's own files, then ``vendor/`` when it was built, and ``manifest.json``
+    LAST: a copy made in the zip's order has the new version number only once every other file is in place, so an add-on
+    that reloads itself when the number changes never loads a half-copied folder."""
+    own = [(p.name, p) for p in sorted(EXTENSION.iterdir()) if p.is_file() and p.name not in ("package.json", "manifest.json")]
     built = [("vendor/" + p.relative_to(vendor).as_posix(), p) for p in sorted(vendor.rglob("*")) if p.is_file()]
-    return own + built
+    return own + built + [("manifest.json", EXTENSION / "manifest.json")]
 
 
 def build(out: Path, vendor: Path = VENDOR) -> List[str]:

@@ -3,6 +3,8 @@
 // the page) and the newer one, which holds its socket in a worker.
 (() => {
 	const TAG = 'gen3ai-hook';
+	const DEMO_PORT = '9722';                                 // `main.assist.demo` PAGE_PORT
+	const CHOICE = /^battle-[a-z0-9-]+\|\/choose (move [a-z0-9]{1,30}|switch [^|\n]{1,40})(\|\d+)?$/;
 	let port = null;
 	let nextConn = 0;
 	const early = [];
@@ -10,13 +12,27 @@
 	let autoText = null;             // the text autoplay is sending right now
 
 	const emit = (ev) => (port ? port.postMessage(ev) : early.push(ev));
+	/** The demo's own page, in its Watch scene. The page says so on its root element; a page from before it did keeps
+	 *  the scene of the game it started in its session storage (`demo_page/demo.js` `save`). */
+	const watching = () => {
+		if (location.port !== DEMO_PORT) return false;
+		if ((document.documentElement.dataset.gen3aiMode || '').split(' ').includes('watch')) return true;
+		try {
+			return JSON.parse(sessionStorage.getItem('gd') || 'null')?.scene === 'watch';
+		} catch {
+			return false;
+		}
+	};
 
 	addEventListener('message', (e) => {
 		if (e.source !== window || e.data !== TAG || port || !e.ports[0]) return;
 		e.stopImmediatePropagation();
 		port = e.ports[0];
 		port.onmessage = ({ data }) => {
-			const send = data.t === 'send' && senders.get(data.c);
+			// THE ONE PLACE this add-on writes to a socket. It does so only on the demo's own page (its port) while that page
+			// says it is in its Watch scene, and only a choice in a battle room. On any other page nothing is ever sent:
+			// in a battle of your own the add-on informs, and you play every move.
+			const send = watching() && data.t === 'send' && CHOICE.test(String(data.text)) && senders.get(data.c);
 			if (!send) return;
 			autoText = data.text;
 			try {

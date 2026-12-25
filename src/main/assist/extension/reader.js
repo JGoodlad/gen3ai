@@ -111,21 +111,18 @@ function wasi(files, memory, say) {
 	};
 }
 
-/** `load(wasm bytes, {file name: bytes})` -> `openReader(q, ops)`, the box backend's interface. */
-export async function loadReader(wasmBytes, dataFiles) {
-	const module = await WebAssembly.compile(wasmBytes);
-	const files = new Map(Object.entries(dataFiles));
-
-	return async function openReader({ side, name, team }, ops) {
-		let ex = null;
-		let said = '';
-		const imports = wasi(files, () => ex.memory, (s) => {
-			said += s;
-		});
-		ex = (await WebAssembly.instantiate(module, { wasi_snapshot_preview1: imports })).exports;
-		ex._initialize?.();
-		const call = (fn, arg) => {
-			if (!ex) throw new ReaderRefused('this battle\'s reader has already failed');
+/** One instance of the module: `call(fn, arg?)` -> its answer, or `ReaderRefused`. A failure is sticky, as the box's reader is. */
+async function instance(module, files, what) {
+	let ex = null;
+	let said = '';
+	const imports = wasi(files, () => ex.memory, (s) => {
+		said += s;
+	});
+	ex = (await WebAssembly.instantiate(module, { wasi_snapshot_preview1: imports })).exports;
+	ex._initialize?.();
+	return {
+		call(fn, arg) {
+			if (!ex) throw new ReaderRefused(`${what} has already failed`);
 			let rc;
 			try {
 				if (arg === undefined) rc = ex[fn]();
@@ -139,10 +136,25 @@ export async function loadReader(wasmBytes, dataFiles) {
 				if (rc === 0) return answer;
 				throw new ReaderRefused(answer);
 			} catch (e) {
-				ex = null;                      // sticky, as the box's reader is
+				ex = null;
 				throw e instanceof ReaderRefused ? e : new ReaderRefused(`the reader failed: ${said.trim() || e.message}`);
 			}
-		};
+		},
+		close() {
+			ex = null;
+		},
+	};
+}
+
+/** `load(wasm bytes, {file name: bytes})` -> `openReader(q, ops)`, the box backend's interface. `openReader.damage(question)`
+ *  is the damage calculation by itself (`reader_wasm/src/wire.rs`), on an instance that holds no battle. */
+export async function loadReader(wasmBytes, dataFiles) {
+	const module = await WebAssembly.compile(wasmBytes);
+	const files = new Map(Object.entries(dataFiles));
+	let lone = null;
+
+	async function openReader({ side, name, team }, ops) {
+		const { call, close } = await instance(module, files, 'this battle\'s reader');
 		call('ar_open', JSON.stringify({ side, name, team }));
 		const reader = {
 			feed: async (lines) => ({ frame: call('ar_feed', JSON.stringify(lines)) || null }),
@@ -150,9 +162,9 @@ export async function loadReader(wasmBytes, dataFiles) {
 				call('ar_choose', token);
 			},
 			label: async () => ({ label: JSON.parse(call('ar_label')) }),
-			close: async () => {
-				ex = null;
-			},
+			/** The damage and speed numbers of the position read so far (`reader_wasm/src/board.rs`). */
+			calc: async (sets) => JSON.parse(call('ar_calc', JSON.stringify(sets))),
+			close: async () => close(),
 			replayed: { frame: null, at: null, label: null },
 		};
 		for (const [i, op] of ops.entries()) {
@@ -164,5 +176,15 @@ export async function loadReader(wasmBytes, dataFiles) {
 		}
 		if (reader.replayed.frame) reader.replayed.label = (await reader.label()).label;
 		return reader;
+	}
+	openReader.damage = async (question) => {
+		lone ??= await instance(module, files, 'the calculation');
+		try {
+			return JSON.parse(lone.call('ar_damage', JSON.stringify(question)));
+		} catch (e) {
+			lone = null;         // a bad question refuses; the next one gets a fresh instance
+			throw e;
+		}
 	};
+	return openReader;
 }

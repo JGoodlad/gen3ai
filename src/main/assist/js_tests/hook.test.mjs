@@ -16,8 +16,12 @@ class Target {
 class FakeSocket extends Target {}
 FakeSocket.OPEN = 1;
 
-function page() {
-	const w = { WebSocket: FakeSocket, Worker: class extends Target {}, location: { href: 'https://play.pokemonshowdown.com/' }, URL, JSON, String, Map, Proxy, Reflect, console };
+/** A page at `href`; `mode` is what the demo's own page writes on its root element (`data-gen3ai-mode`). */
+function page(href = 'https://play.pokemonshowdown.com/', mode = undefined, saved = null) {
+	const at = new URL(href);
+	const w = { WebSocket: FakeSocket, Worker: class extends Target {}, location: { href, port: at.port, hostname: at.hostname }, URL, JSON, String, Map, Proxy, Reflect, console,
+		document: { documentElement: { dataset: mode === undefined ? {} : { gen3aiMode: mode } } },
+		sessionStorage: { gd: saved, getItem(k) { return this[k] ?? null; } } };
 	const events = [];
 	const port = { postMessage: (e) => events.push(e) };
 	const listeners = [];
@@ -31,23 +35,26 @@ function page() {
 const BATTLE = '>battle-gen3ou-1\n|turn|1';
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
-test('SockJS: every message of a frame, in order; autoplay\'s send is framed and marked', () => {
-	const { w, events, port, attach } = page();
+const DEMO = 'http://192.0.2.7:9722/';
+const CHOICE = 'battle-gen3ou-1|/choose move earthquake|3';
+
+test('SockJS: every message of a frame, in order; on the demo\'s Watch scene autoplay\'s send is framed and marked', () => {
+	const { w, events, port, attach } = page(DEMO, 'simple watch');
 	const ws = new w.WebSocket('wss://sim3.psim.us/showdown/123/abc_def/websocket');
 	assert.ok(ws instanceof FakeSocket && w.WebSocket.OPEN === 1);
 	ws.fire('message', 'o');
 	ws.fire('message', `a${JSON.stringify([BATTLE, '>battle-gen3ou-1\n|request|{}'])}`);
 	attach();
 	ws.send('["battle-gen3ou-1|/choose move 1|3"]');
-	port.onmessage({ data: { t: 'send', c: 1, text: 'battle-gen3ou-1|/choose move 2|3' } });
+	port.onmessage({ data: { t: 'send', c: 1, text: CHOICE } });
 	assert.deepEqual(plain(events), [
 		{ t: 'conn', c: 1, host: 'sim3.psim.us', port: '' }, { t: 'in', c: 1, text: BATTLE }, { t: 'in', c: 1, text: '>battle-gen3ou-1\n|request|{}' },
-		{ t: 'out', c: 1, text: 'battle-gen3ou-1|/choose move 1|3', auto: false }, { t: 'out', c: 1, text: 'battle-gen3ou-1|/choose move 2|3', auto: true }]);
-	assert.deepEqual(ws.sent, ['["battle-gen3ou-1|/choose move 1|3"]', '["battle-gen3ou-1|/choose move 2|3"]']);
+		{ t: 'out', c: 1, text: 'battle-gen3ou-1|/choose move 1|3', auto: false }, { t: 'out', c: 1, text: CHOICE, auto: true }]);
+	assert.deepEqual(ws.sent, ['["battle-gen3ou-1|/choose move 1|3"]', JSON.stringify([CHOICE])]);
 });
 
 test('a plain socket, and the newer client\'s worker', () => {
-	const { w, events, port, attach } = page();
+	const { w, events, port, attach } = page(DEMO, 'simple watch');
 	attach();
 	const ws = new w.WebSocket('ws://localhost:9001/showdown/websocket');
 	ws.fire('message', BATTLE);
@@ -55,10 +62,10 @@ test('a plain socket, and the newer client\'s worker', () => {
 	k.postMessage({ type: 'connect', server: { host: 'sim3.psim.us', port: 443 } });
 	k.fire('message', { type: 'message', data: BATTLE });
 	k.postMessage({ type: 'send', data: '|/utm Team|x' });
-	port.onmessage({ data: { t: 'send', c: 2, text: 'battle-gen3ou-1|/choose move 2|3' } });
+	port.onmessage({ data: { t: 'send', c: 2, text: CHOICE } });
 	assert.deepEqual(plain(events.filter((e) => e.c === 2)), [{ t: 'conn', c: 2, host: 'sim3.psim.us', port: '443' }, { t: 'in', c: 2, text: BATTLE },
-		{ t: 'out', c: 2, text: '|/utm Team|x', auto: false }, { t: 'out', c: 2, text: 'battle-gen3ou-1|/choose move 2|3', auto: true }]);
-	assert.deepEqual(plain(k.sent.at(-1)), { type: 'send', data: 'battle-gen3ou-1|/choose move 2|3' });
+		{ t: 'out', c: 2, text: '|/utm Team|x', auto: false }, { t: 'out', c: 2, text: CHOICE, auto: true }]);
+	assert.deepEqual(plain(k.sent.at(-1)), { type: 'send', data: CHOICE });
 	const other = new w.Worker('/js/other.js');
 	other.postMessage({ type: 'send', data: '|/utm x' });
 	assert.equal(events.filter((e) => e.c > 2).length, 0);
@@ -72,4 +79,53 @@ test('chat, private messages, logins and other sockets stay in the page', () => 
 	for (const m of ['|/trn Me,0,assertion', 'battle-gen3ou-1|hello there', '|/pm x, hi', 'lobby|/utm x', '|/search gen3ou']) ws.send(m);
 	new w.WebSocket('wss://ads.example/live').fire('message', BATTLE);
 	assert.deepEqual(plain(events.slice(1)), [{ t: 'in', c: 1, text: '|updateuser| Me|1' }]);
+});
+
+// THE STANDING RULE: in a battle of the player's own the add-on never writes to the socket, whatever it is told.
+test('a normal battle can never send a move: only the demo page in its Watch scene writes to a socket', () => {
+	const pages = [
+		['https://play.pokemonshowdown.com/', undefined], ['https://play.pokemonshowdown.com/', 'simple watch'],        // the public site, even if it claimed the scene
+		['https://sim3.psim.us/', 'simple watch'], ['https://localhost--9731.psim.us/', 'simple watch'], ['http://localhost:8000/', 'simple watch'],
+		[DEMO, undefined], [DEMO, 'simple'], [DEMO, 'simple guess'], [DEMO, 'watching'],                                 // the demo's own page outside Watch
+		[DEMO, 'simple', '{"me":"Player 1","room":"battle-gen3ou-1","scene":"play"}'], [DEMO, 'simple guess', '{"scene":"guess"}'], [DEMO, 'simple', 'not json'],
+		['http://192.0.2.7:19722/', 'simple watch'], ['https://play.pokemonshowdown.com/', 'simple', '{"scene":"watch"}'],
+	];
+	for (const [href, mode, saved] of pages) {
+		const { w, events, port, attach } = page(href, mode, saved);
+		attach();
+		const ws = new w.WebSocket('wss://sim3.psim.us/showdown/123/abc_def/websocket');
+		const k = new w.Worker('/js/client-connection-worker.js');
+		k.postMessage({ type: 'connect', server: { host: 'sim3.psim.us', port: 443 } });
+		const sentByWorker = k.sent.length;
+		for (const c of [1, 2]) port.onmessage({ data: { t: 'send', c, text: CHOICE } });
+		assert.deepEqual(ws.sent, [], `${href} (${mode}) wrote to its socket`);
+		assert.equal(k.sent.length, sentByWorker, `${href} (${mode}) wrote to its worker`);
+		assert.equal(events.filter((e) => e.t === 'out').length, 0);
+	}
+});
+
+test('on the Watch scene only a choice in a battle room is ever written: no chat, no search, no forfeit', () => {
+	const { w, port, attach } = page(DEMO, 'simple watch');
+	attach();
+	const ws = new w.WebSocket('ws://192.0.2.7:9721/showdown/websocket');
+	for (const text of ['|/search gen3ou', '|/challenge someone, gen3ou', 'battle-gen3ou-1|/forfeit', 'battle-gen3ou-1|hello', 'lobby|/choose move tackle', 'battle-gen3ou-1|/timer on',
+		'battle-gen3ou-1|/choose move tackle\n|/pm x, hi', 'battle-gen3ou-1|/choose default', '|/trn Name,0,']) port.onmessage({ data: { t: 'send', c: 1, text } });
+	assert.deepEqual(ws.sent, []);
+	for (const text of [CHOICE, 'battle-gen3ou-1|/choose switch Mr. Mime|12', 'battle-gen3ou-1|/choose move hiddenpowerice']) port.onmessage({ data: { t: 'send', c: 1, text } });
+	assert.equal(ws.sent.length, 3);
+	// and the scene ending ends it at once
+	w.document.documentElement.dataset.gen3aiMode = 'simple';
+	port.onmessage({ data: { t: 'send', c: 1, text: CHOICE } });
+	assert.equal(ws.sent.length, 3);
+});
+
+test('the demo page from before the add-on was told the scene: its saved game says Watch, and only that plays', () => {
+	const { w, port, attach } = page(DEMO, 'simple', '{"me":"Our Network 3","room":"battle-gen3ou-1","scene":"watch"}');
+	attach();
+	const ws = new w.WebSocket('ws://192.0.2.7:9721/showdown/websocket');
+	port.onmessage({ data: { t: 'send', c: 1, text: CHOICE } });
+	assert.deepEqual(ws.sent, [CHOICE]);
+	w.sessionStorage.gd = 'null';                      // "End this game"
+	port.onmessage({ data: { t: 'send', c: 1, text: CHOICE } });
+	assert.equal(ws.sent.length, 1);
 });

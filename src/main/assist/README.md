@@ -1,8 +1,12 @@
 # The Chrome add-on
 
-A panel beside a gen 3 OU battle on Pokemon Showdown: what our network expects the opponent to do this turn, who is on
-their team, what sets they run, and what it would play. The laptop needs only Chrome: the network runs on the box (this
-machine) or inside the add-on itself.
+A panel beside a gen 3 OU battle on Pokemon Showdown, for a person playing their own game: what each move does (damage,
+the chance of a knock-out, who moves first), beside what our network expects the opponent to do, who is on their team,
+what sets they run, and what it would play. It informs; you play every move. The laptop needs only Chrome: the network
+runs on the box (this machine) or inside the add-on itself, and the damage numbers are always worked out in the add-on.
+
+Everything the panel knows about the battle comes from the messages your own Showdown page received. The box only answers
+questions: it never connects to Showdown.
 
 ## Install
 
@@ -29,6 +33,14 @@ once, and then battles work with the box switched off. Both give the same number
 
 To update: copy the new zip over the same folder and press the reload arrow on the add-on's card in `chrome://extensions`.
 
+**Always on.** `scripts/workstation/gen3ai-assist.service` is a systemd user unit for the same service: it starts with the
+machine, restarts after a crash, listens on 127.0.0.1 and the box's home-network address only, and needs the token as
+before. Its header has the install steps. To turn it off, now and across reboots:
+`systemctl --user disable --now gen3ai-assist.service` (back on: `systemctl --user enable --now gen3ai-assist.service`).
+Nothing restarts it when the code changes; after an update wait for no open battle, then restart it:
+`cd ~/dev/gen3ai && while scripts/assist.sh status; [ $? -eq 3 ]; do sleep 30; done; systemctl --user restart gen3ai-assist.service`
+(`scripts/assist.sh status` prints `open battles: N`). Stop it before a demo: the demo uses the same port.
+
 **The safer way to connect** keeps the service off the network: start it without `--lan`, run
 `ssh -N -L 9371:127.0.0.1:9371 goodlad@192.168.0.80` on the Mac, and use the address `http://127.0.0.1:9371`. With `--lan` the
 traffic, token included, crosses the home network unencrypted. Never forward the port to the internet.
@@ -36,10 +48,11 @@ traffic, token included, crosses the home network unencrypted. Never forward the
 ## The demo
 
 `scripts/assist_demo.sh` starts a private Showdown server, a page with three buttons, the add-on's service and the computer
-opponents, plays a test game, and prints one address to open from the laptop. **Watch**: the network plays a whole game
-(press Autoplay in the panel). **Play it**: a person plays our network with a ready-made team. **Guess**: guess-first mode
+opponents, plays a test game, and prints one address to open from the laptop (by the box's network address, or by its
+name: `http://<hostname>.local:9722/`). **Watch**: the network plays a whole game (press Autoplay in the panel; the Watch
+scene is the only place that button exists). **Play it**: a person plays our network with a ready-made team. **Guess**: guess-first mode
 against an older network, with the score. No account and no team building. Ctrl-C stops everything it started. Stop
-`scripts/assist.sh` first: the demo starts the same service.
+`scripts/assist.sh` (or the always-on service, below) first: the demo starts the same service.
 
 The page is for people on the home network; do not forward its ports. Its pictures and scripts are the public Showdown
 client's, kept on the box after the first time ([`demo.py`](demo.py)), so a game sends nothing to the public server.
@@ -49,17 +62,32 @@ they'll do, what we'd do, and who's winning.
 
 ## What the panel says, and how far to trust it
 
-Every number is the network's own output: a belief, not a fact. White is what the opponent has shown; purple is a guess. The figures below come
-from close relatives of this network, never from this exact file.
+Two kinds of number sit side by side. **Damage, knock-outs and speed are arithmetic**: exact for the sets they are worked
+out for. **Everything else is the network's own output**: a belief, not a fact. White is what the opponent has shown;
+purple is a guess or an assumption; green is what you set by hand. The figures below about the network come from close
+relatives of this network, never from this exact file.
 
 | Item | What it is | How good it is |
 |---|---|---|
+| **Damage** | Under each of your moves (in "Our pick"): the damage to their active Pokemon, as a share of its full HP, lowest to highest roll. Under each move they may use (in "What they will do this turn"): the damage to yours. The folded table below that is their moves into each Pokemon you could switch in, after Spikes. Open one of their other Pokemon in "Their sets" for your moves into it | The simulator's own damage code, held equal to Showdown's `getDamage` on every one of the 16 rolls (`e2e/calc_fuzz.mjs`: seeded random cases, no difference allowed). It is exact **for the set it assumes**; see the next rows. A move it cannot state exactly says "not calculated" and why (Counter, Mirror Coat, Bide, Magnitude, Present, Triple Kick, Beat Up; a Hidden Power whose type is not known yet) |
+| **KO, 2HKO** | The chance that one use, or two in a row, takes the HP the target has now. "KO" with no percent means every roll does | Counted over the rolls, **given that every use hits and none is a crit**, with nothing healed in between. A crit and the chance to hit are stated on their own lines, never folded in. For their Pokemon only a percent bar is shown: the highest HP that bar allows is used, so a KO is never overstated on that account |
+| **over N likely sets** | The same number over every set Smogon's usage statistics list for that Pokemon (up to 12 spreads, the likely items and abilities): the lowest and the highest | Shown so that one assumed set is never read as fact. Sets come from Smogon only, never from our own teams. A Pokemon Smogon lists no set for gets an even spread, and says so |
+| **Numbers** (in "Their sets") | The one set the headline numbers use: nature, EVs, item, ability, each marked shown / assumed / set by you | The default spread is the usual one that best fits what the network believes about that Pokemon (Smogon's usage, times the network's probability for the nature, times the fit to its five believed stats; the network says nothing about HP). IVs are taken as 31 unless you say otherwise |
+| **Who moves first** | Your Speed against theirs, with stat stages and paralysis counted | A plain answer only when every likely spread agrees; otherwise the share of the usual spreads that outspeed you. Quick Claw and priority moves are named beside it, never folded in |
 | **What they will do this turn** | One probability for each move and switch it can name, summing to 100 %, before either side moves. It predicts their choice, so a move that then fails (asleep, flinched) still counts. Nothing is shown when you are replacing a fainted Pokemon: they have no choice then | Against people rated 1500+, the first choice was right 34 % of the time (39 % against copies of itself). It is weakest on switches. Treat it as "worth considering", not "will happen" |
-| **Their team** | For each species, the chance it is one of the Pokemon not yet seen. The chances add up to the number unseen | Good when their team resembles our training teams (hits 0.71 to 0.76). On other teams it is no better than usage statistics (0.15 to 0.37) **and far too sure of itself**: a 90 % here can be wrong |
+| **Their team** | The Pokemon seen, and the network's guess at the unseen ones as a ranking in two words ("likely": it gives them half or more; "possible": 15 % or more), never as a percentage | Good when their team resembles our training teams (hits 0.71 to 0.76). On other teams it is no better than usage statistics (0.15 to 0.37) **and far too sure of itself**: it said 99 % and was wrong often enough that the number is no longer printed. No calibration measured on unfamiliar teams exists to correct it with |
 | **Moves** | For each Pokemon seen, the chance each unseen move is in its set | 0.63 to 0.70 of the guesses right on familiar teams, 0.43 to 0.55 on others |
 | **Item, nature, Speed** | The item and nature it finds likely, and the Speed stat it assumes, beside the lowest and highest possible | Items lean on what the species usually holds. The Speed figure is one number for a spread it cannot see |
-| **Our pick** | Its probability for each of your legal actions. Autoplay plays the first | It won 52 % against Metamon's strongest public bot on unfamiliar teams (three sister files together). A 99 % pick means "I always do this", not "this is 99 % likely to win" |
+| **Our pick** | Its probability for each of your legal actions | It won 52 % against Metamon's strongest public bot on unfamiliar teams (three sister files together). A 99 % pick means "I always do this", not "this is 99 % likely to win" |
 | **We win** | Its estimate of the chance of winning from here | Ranks positions fairly well (AUC about 0.66 on level positions). It is trained on games against itself, not on people, and rates an unfamiliar team of yours about as highly as a familiar one while winning less with it |
+
+**Our pick and what they will do this turn stay on screen**, with the current matchup's damage, KO chance and speed, whatever
+is open or scrolled below them: that part of the panel does not scroll and sizes itself to the window (fewer rows and one
+line each on a short window or at 125 % or 150 % zoom; "show more" opens the rest). Their team and their sets scroll below.
+
+The damage numbers need the add-on's full zip (`python -m main.assist.build_browser` before `scripts/assist.sh zip`); they
+work the same whether the network runs on the box or in the browser. If the calculation ever fails on a battle, the
+numbers stop for that battle and say why; the network's advice goes on.
 
 **You versus the model.** Tick **Guess first** and the prediction and the pick stay hidden until you say what you expect. The
 buttons are their shown moves, the species' usual moves (Smogon usage, not the network), and the Pokemon seen. Both of you
@@ -78,14 +106,16 @@ A download is kept only if its hash is the one the box announced, and is checked
 [`catalogue.json`](catalogue.json), which is set by hand; the add-on checks for a change at start, every 10 minutes and on the button. No
 training run ever adds itself. Today "best" is X74's round-4 final, the *nominated* candidate: it is not an adopted baseline.
 
-## Autoplay
+## The add-on never plays for you
 
-Off on every page load. It lets the picture catch up, waits a moment (the settings page sets how long; 0 plays at full
-speed) and plays the first pick until you press **Stop autoplay**, and stops by itself when it cannot
-advise. It never starts, searches for or accepts a game and never chats. On a local server, or the demo's, it plays any game. On the public
-server it is refused for every game, rated or not, unless `main.ladder_guard` passes (a drift scan from the last two days, no
-halt, one battle at a time) and the owner's approval file names the account as a registered bot
-([`autoplay.py`](autoplay.py)).
+In a battle of your own there is no Autoplay: no button, no setting, and no way for the add-on to send a move. The page
+hook that could write to the socket (`extension/hook.js`) does so only on the demo's own page while that page is in its
+**Watch** scene, and only a choice in a battle room; on every other page it refuses whatever it is told
+(`js_tests/hook.test.mjs` plays each case). It never starts, searches for or accepts a game and never chats, anywhere.
+
+On the demo's Watch scene the network plays a whole game against a computer opponent on this box's private server: it
+lets the picture catch up, waits a moment (the settings page sets how long; 0 plays at full speed) and plays its first
+pick until you press **Stop autoplay**.
 
 ## Showdown's rules
 
@@ -95,9 +125,9 @@ four posts, registration is still mandatory, and none of the pages mentions a bo
 the parts about advice once, the first time it opens on the public site; the decision is yours.
 
 - **Bots:** "we're creating a registry for people to register their bots, and this is mandatory. Running a bot without this
-  is a bannable offense". Autoplay makes the account a bot. Registration, from the update of 2026-10-13: "typing `/ht` in chat
-  on PS and selecting `Something else > I want to register my bot`". From the update of 2026-10-20: "I added a toggle to
-  opt in to playing bots" and "battles against bots will not affect the ratings of humans".
+  is a bannable offense". The add-on is not one: it never sends a move on the public server. Registration, from the update
+  of 2026-10-13: "typing `/ht` in chat on PS and selecting `Something else > I want to register my bot`". From the update of
+  2026-10-20: "I added a toggle to opt in to playing bots" and "battles against bots will not affect the ratings of humans".
 - **Advice in a tournament:** "using AI tools to assist during tournaments is ghosting, and would result in an immediate
   ban".
 - **Advice on the ladder** is not named. The post says "We don't think bot assisted play being the default online is a good
@@ -120,13 +150,30 @@ The service's rules (token, origin, no path from a request) are the docstring of
 
 **The in-browser backend** is the same Rust reader compiled to WebAssembly (`reader_wasm/`, `reader.js`) and the same readout
 exported to ONNX (`export_onnx.py`, `network.js`). Chrome forbids an add-on to download code, so the code travels in the zip and
-only networks are downloaded. To build it, once per change of the reader or the data:
+only networks are downloaded. To build it, once per change of the reader, the calculation or the data:
 
 ```bash
 rustup target add wasm32-wasip1                       # once
-python -m main.assist.build_browser                   # reader, data, onnxruntime-web -> ~/.cache/gen3ai/chrome_addon/vendor
+python -m main.assist.build_browser                   # reader + calculation, data, Smogon's sets, onnxruntime-web -> ~/.cache/gen3ai/chrome_addon/vendor
 scripts/assist.sh zip                                 # the zip now holds them
 ```
+
+`$GEN3AI_ASSIST_CACHE` moves both outputs (a build beside a running demo, a test's own copy); `--ort-from DIR` takes
+onnxruntime-web from an earlier build's `vendor/ort` instead of npm.
+
+**The damage numbers** (`reader_wasm/src/`): `calc.rs` decides what goes into the simulator's own `pokesim::damage::calc_damage`
+(which item, ability, weather, screen and base power apply), following the simulator's `run_move` rule for rule, and holds the
+KO arithmetic; `board.rs` reads the position from the reader's own `BoardReading` (no second tracker) and answers for the sets
+`extension/calc.js` assumes (`vendor/sets.json`, from `tables.build_sets`: Smogon's usage through the data facade);
+`extension/numbers.js` words them and `panel.js` draws them. The calculation reads the battle in a reader instance of its own,
+so a failure there cannot stop or halt the advice. Its proofs, all run by `extension_test.py` (the slow ones need the wasm target):
+
+- `e2e/calc_fuzz.mjs`: the exported calculation against `deps/pokemon-showdown`'s `getDamage`, exactly: 16 rolls with the crit off
+  and on, fixed amounts, "no damage" verdicts, the chance to hit, the speed. Its header says how to run it by hand.
+- `js_tests/hits.mjs`: a recorded battle read line by line; with the opponent's true set entered, every hit that followed must be
+  one of the rolls shown (`testdata/battle_opponent.txt` is that battle's other team).
+- `js_tests/numbers.test.mjs`, `js_tests/panel.test.mjs`, `js_tests/hook.test.mjs`: the words, the assumed sets, what the part of the
+  panel that never scrolls holds, and that no page but the Watch scene can send.
 
 A new catalogue model needs an export, which publishes only when its gate passes (the module's docstring has the bars):
 `python -m main.assist.export_onnx --model ID --rows DIR`, `DIR` holding the rows of real decisions. The export tools
@@ -134,5 +181,11 @@ are not in the shared environment; put them in a directory of their own:
 `pip install --target ~/.cache/gen3ai/chrome_addon/pylib --no-deps onnxruntime==1.23.2 onnxscript==0.5.6 onnx-ir==0.1.12 flatbuffers onnx==1.21.0`.
 `e2e/wasm_parity.mjs` compares the WebAssembly reader with recorded live battles.
 
-The browser proof needs Playwright in a directory of its own (never the repo or the shared environment) and a local
-Showdown server: `e2e/proof.mjs` plays, `e2e/live_parity.py` and `e2e/parity.mjs` compare rows with `main.live.client`'s.
+The browser runs need Playwright in a directory of its own (never the repo or the shared environment) and a local
+Showdown server. `e2e/bench.mjs` loads the add-on as packed (the unzipped zip) and plays whole battles by hand, as a person
+would, against our own scripted opponent, counting every choice on the socket against its own, and checks at every decision
+that our pick and their expected action are on screen without scrolling (late in a game also on a short window and at the
+sizes a 125 % and a 150 % zoom give the page). It leaves screenshots; look at them. `e2e/demo.mjs` plays the
+demo page's three scenes; `e2e/live_parity.py` and `e2e/parity.mjs` compare rows with `main.live.client`'s. Of
+`e2e/proof.mjs`'s scenarios, the ones that press Autoplay outside the demo page (`autoplay`, `newclient`, `public`) cannot
+pass any more: the add-on no longer plays there.

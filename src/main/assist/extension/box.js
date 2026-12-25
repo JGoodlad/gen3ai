@@ -83,7 +83,6 @@ export class Box {
 	}
 
 	halt(refusal) { return this.call('/v1/halt', refusal); }
-	autoplay(q) { return this.call('/v1/autoplay', q); }
 
 	async file(model, name, onProgress = () => {}) {
 		const res = await this.raw('/v1/model/file', { model, file: name }, 600000);

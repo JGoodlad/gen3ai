@@ -5,7 +5,7 @@
 .p { position: fixed; z-index: 2147483000; top: 56px; right: 12px; width: 348px; max-height: calc(100vh - 72px); display: flex; flex-direction: column;
 	background: #14171c; color: #e8eaed; border: 1px solid #353b45; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45);
 	font: 13px/1.38 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.p.min .body, .p.min .foot, .p.min .pub { display: none; }
+.p.min .body, .p.min .now, .p.min .foot, .p.min .pub { display: none; }
 .bar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; cursor: move; user-select: none; border-bottom: 1px solid #2a2f38; }
 .bar b { font-size: 14px; }
 .bar .turn { color: #9aa3b0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -14,7 +14,16 @@ button:hover { background: #333b48; }
 button:focus-visible { outline: 2px solid #7db4ff; outline-offset: 1px; }
 button.stop { background: #b3261e; border-color: #e0554b; color: #fff; font-weight: 600; }
 .pub { padding: 5px 12px; font-size: 11.5px; color: #c9b27a; border-bottom: 1px solid #2a2f38; }
-.body { overflow-y: auto; padding: 2px 12px 10px; }
+/* .now: our pick and their expected action, with this matchup's numbers. Above the scrolling part and sized to the
+   window, so that it is on screen whatever is open below and wherever that is scrolled to. */
+.now { flex: 0 0 auto; overflow-y: auto; padding: 0 12px; border-bottom: 1px solid #353b45; }
+.now section:last-child { border-bottom: 0; }
+.body { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 2px 12px 10px; }
+.now, .body { scrollbar-width: thin; scrollbar-color: #4a5463 #14171c; }
+.fold { background: none; border: 0; border-radius: 0; color: #8ab8ff; padding: 1px 0; font-size: 11.5px; }
+.fold:hover { background: none; text-decoration: underline; }
+.sub.tight .more { flex-basis: auto; }
+.names { padding: 1px 0; } .names .dim { display: inline-block; min-width: 54px; }
 section { padding: 9px 0 8px; border-bottom: 1px solid #262b33; }
 section:last-child { border-bottom: 0; }
 h3 { margin: 0 0 5px; font-size: 12px; font-weight: 600; color: #aab3c0; display: flex; justify-content: space-between; gap: 8px; }
@@ -39,7 +48,7 @@ h3 span { font-weight: 400; color: #848d9b; text-align: right; }
 .mon .brief { flex: 1; color: #97a1af; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kv { display: grid; grid-template-columns: 58px 1fr; gap: 1px 8px; margin: 3px 0 0; }
 .kv dt { color: #8b95a3; } .kv dd { margin: 0; }
-.seen { color: #fff; } .maybe { color: #c5adf0; }
+.seen { color: #fff; } .maybe, .grid .h.maybe { color: #c5adf0; }
 .opts { display: flex; flex-wrap: wrap; gap: 5px; padding-top: 3px; }
 .opts button { padding: 2px 8px; font-size: 12.5px; }
 .opts button.unseen { border-style: dashed; }
@@ -60,7 +69,24 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 .foot { padding: 7px 12px; border-top: 1px solid #2a2f38; font-size: 11.5px; color: #8b95a3; display: flex; gap: 10px; align-items: center; }
 .foot .m { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs { display: flex; gap: 5px; padding: 6px 0 0; } .tabs button.on { background: #3a5a8c; }
+.sub { font-size: 11.5px; color: #c9d1db; padding: 0 0 3px; margin-top: -1px; display: flex; gap: 0 6px; flex-wrap: wrap; align-items: baseline; }
+.sub b { color: #fff; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sub.none b, .sub.unknown b { color: #97a1af; font-weight: 400; }
+.sub .ko { color: #ffb86b; font-weight: 650; } .sub .ko.sure { color: #ff8f7d; }
+.sub .more { color: #8b95a3; flex-basis: 100%; font-size: 11px; }
+.spd { font-size: 12px; color: #d5dbe3; padding: 0 0 6px; } .spd small { display: block; color: #8b95a3; font-size: 11px; }
+.grid { display: grid; gap: 2px 8px; font-size: 11.5px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.grid .h { color: #8b95a3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid .h.r, .grid .c { text-align: right; white-space: nowrap; overflow: hidden; } .grid .c.hot, .cap .hot { color: #ffb86b; } .grid .c.ko, .cap .ko { color: #ff8f7d; font-weight: 650; }
+.cap { color: #8b95a3; font-size: 11.5px; padding: 6px 0 0; }
+.known { color: #fff; } .assumed { color: #c5adf0; } .edited { color: #7fd6a4; }
 `;
+	const N = globalThis.Gen3Numbers;
+	/** How many rows the part that never scrolls shows before "show more", by how much window there is. */
+	const ROWS = { roomy: { pick: 5, theirs: 5 }, normal: { pick: 3, theirs: 3 }, tight: { pick: 2, theirs: 2 }, tiny: { pick: 2, theirs: 1 } };
+	const sameMove = (a, b) => a === b || (a.startsWith('hiddenpower') && b.startsWith('hiddenpower'));
+	const damaging = (m) => ['damage', 'fixed', 'fixed_range', 'ohko'].includes(m.kind);
+	const worst = (moves) => moves.filter(damaging).sort((a, b) => (b.kind === 'ohko') - (a.kind === 'ohko') || (b.pct?.[1] ?? 0) - (a.pct?.[1] ?? 0))[0];
 	const h = (tag, props, ...kids) => {
 		const e = document.createElement(tag);
 		for (const [k, v] of Object.entries(props || {})) {
@@ -69,7 +95,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			else if (k === 'style') e.style.cssText = v || '';
 			else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v);
 		}
-		for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c);
+		for (const c of kids.flat(4)) if (c !== null && c !== undefined && c !== false) e.append(c);
 		return e;
 	};
 	const pct = (p) => (p >= 0.995 && p < 1 ? '>99%' : p > 0 && p < 0.005 ? '<1%' : `${Math.round(p * 100)}%`);
@@ -87,6 +113,8 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			this.autoWhy = null;
 			this.host = null;
 			this.min = false;
+			this.more = { pick: false, intent: false, grid: false };      // which folded lists the player opened
+			this.dense = 'normal';
 		}
 
 		mount() {
@@ -97,6 +125,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			this.el = h('div', { class: 'p', role: 'complementary', 'aria-label': 'gen3ai advice' });
 			this.shadow.append(this.el);
 			document.documentElement.append(this.host);
+			addEventListener('resize', () => this.views.size && this.draw());       // a zoom is a resize too: `.now` is sized to the window
 			try {
 				const at = JSON.parse(localStorage.getItem('gen3ai-panel') || 'null');
 				if (at) this.place(at.x, at.y);
@@ -171,13 +200,21 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const scroll = was?.scrollTop || 0;
 			// while a new turn is read the panel keeps its size (and shows nothing old): it does not jump every turn
 			if (was && v.status !== 'reading') this.height = null;
-			else if (was) this.height ??= was.offsetHeight;
+			else if (was) this.height ??= was.offsetHeight + (this.el.querySelector('.now')?.offsetHeight || 0);
+			// how much room `.now` has: the window (a zoom shrinks it), less the bar, the foot and the public-server line
+			const room = innerHeight - (this.el.getBoundingClientRect().top || 56) - 16 - 40 - 34 - (v.public ? 40 : 0);
+			// roomy and normal leave the scrolling part below a fair share; a short window gets the few-line form, and a very
+			// short one (under about 450px of window) the fewest rows
+			this.dense = room >= 900 ? 'roomy' : room >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
+			this.pinned = [];
+			const below = this.body(v);
 			this.el.classList.toggle('min', this.min);
 			this.el.dataset.room = v.room;
 			this.el.dataset.decision = v.id || '';
-			const autoBtn = this.autoOn
+			// only the demo page's Watch scene has it (`v.autoplay`); in a battle of your own the add-on informs and never acts
+			const autoBtn = !v.autoplay ? null : this.autoOn
 				? h('button', { class: 'stop', onclick: () => this.on.auto(false) || this.auto(false, 'Autoplay is off.') }, 'Stop autoplay')
-				: h('button', { title: 'The network chooses your moves until you stop it. Off again on every page load.',
+				: h('button', { title: 'The network chooses the moves until you stop it. Off again on every page load.',
 					onclick: () => this.on.auto(true) || this.auto(true, null) }, 'Autoplay');
 			this.el.replaceChildren(...[
 				h('div', { class: 'bar', onpointerdown: (e) => this.drag(e) }, h('b', {}, 'gen3ai'),
@@ -187,7 +224,8 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 						this.draw();
 					} }, this.min ? '+' : '–')),
 				v.public && h('div', { class: 'pub' }, 'Public server: following Showdown\'s rules on outside help and bots is your responsibility.'),
-				h('div', { class: 'body', style: this.height ? `min-height:${this.height}px` : null }, this.body(v)),
+				this.pinned.length > 0 && h('div', { class: 'now', style: `max-height:${Math.max(200, room - { roomy: 140, normal: 140, tight: 50, tiny: 12 }[this.dense])}px` }, this.pinned),
+				h('div', { class: 'body', style: this.height ? `min-height:${this.height}px` : null }, below),
 				h('div', { class: 'foot' }, h('span', { class: 'm', title: v.model ? `sha256 ${v.model.sha256 || ''}` : '' },
 					v.model ? `${v.model.name}, ${v.backend === 'box' ? 'on the box' : 'in this browser'}, ${v.ms} ms` : ''),
 				this.sw('Simple view', 'simple', v.simple), this.sw('Guess first', 'guess', v.guessFirst)),
@@ -224,8 +262,9 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				return out;
 			}
 			if (v.simple) return [...out, ...this.simple(v)];
-			out.push(this.expected(v), this.team(v), this.sets(v), this.ours(v), this.versus(v),
-				h('div', { class: 'note' }, 'These are the model\'s beliefs, not facts. It is surest, and most often wrong, about teams unlike the ones it trained on.'));
+			this.pinned = [this.ours(v), this.expected(v)];
+			out.push(this.team(v), this.sets(v), this.versus(v),
+				h('div', { class: 'note' }, 'Damage, KO chances and speed are arithmetic for the set shown. Everything else is the model\'s belief, not fact: it is surest, and most often wrong, about teams unlike the ones it trained on.'));
 			return out;
 		}
 
@@ -275,23 +314,108 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 						onclick: () => this.on.guess(v.room, v.id, o.key) }, o.label)),
 					h('button', { onclick: () => this.on.guess(v.room, v.id, null) }, 'Skip')));
 			}
-			const rows = v.intent.slice(0, 7);
-			const rest = v.intent.slice(7).reduce((s, r) => s + r.p, 0);
+			const all = this.more.intent ? 7 : ROWS[this.dense].theirs;
+			const rows = v.intent.slice(0, all);
+			const rest = v.intent.slice(all).reduce((s, r) => s + r.p, 0);
+			const hidden = Math.min(7, v.intent.length) - rows.length;
 			const sw = v.intent.filter((r) => r.kind === 'switch' || r.kind === 'other_species').reduce((s, r) => s + r.p, 0);
 			const mine = v.guess && v.options.find((o) => o.key === v.guess)?.label;
+			const c = this.numbers(v);
+			const me = c?.us.find((m) => m.active && !m.fainted);
+			const hitsMe = c?.in.find((x) => x.active);
+			const under = (r) => {
+				if (!c) return null;
+				if (r.kind === 'move' && me && hitsMe) {
+					const m = hitsMe.moves.find((x) => sameMove(x.id, r.id));
+					return m && this.line(m, `your ${me.species}`);
+				}
+				if (r.kind === 'switch') {
+					const best = worst(c.out.find((x) => x.to === r.id)?.moves || []);
+					return best && this.line(best, r.label.replace(/^Switch to /, ''), `your ${best.name}:`);
+				}
+				return null;
+			};
 			return section(title, `${pct(1 - sw)} a move, ${pct(sw)} a switch`,
-				rows.map((r, i) => bar(r.seen ? '' : 'guess', r.label, r.p, r.kind.startsWith('other') ? null : r.seen ? null : tag('guess'), i === 0)),
-				rest > 0.005 && h('div', { class: 'dim' }, `everything else ${pct(rest)}`),
-				mine && h('div', { class: 'last' }, `You expect: ${mine}`));
+				rows.map((r, i) => [bar(r.seen ? '' : 'guess', r.label, r.p, r.kind.startsWith('other') ? null : r.seen ? null : tag('guess'), i === 0), under(r)]),
+				(rest > 0.005 || hidden > 0 || this.more.intent) && h('div', { class: 'dim' }, rest > 0.005 ? `everything else ${pct(rest)} ` : null,
+					(hidden > 0 || this.more.intent) && this.fold('intent', hidden > 0 ? `show ${hidden} more` : 'show fewer')),
+				mine && h('div', { class: 'last' }, `You expect: ${mine}`),
+				c && this.switchIns(c, v.intent));
+		}
+
+		/** A folded list's switch: `.now` shows the first few of a list, and the player opens the rest. */
+		fold(key, label) {
+			return h('button', { class: 'fold', onclick: () => {
+				this.more[key] = !this.more[key];
+				this.draw();
+			} }, label);
+		}
+
+		/** The battle's damage numbers, when there are any this turn. */
+		numbers(v) {
+			return v.calc && !v.calc.error ? v.calc : null;
+		}
+
+		/** One move's numbers under its row: the damage, a KO, and what the number leans on. `lead` names the move when the row does not. */
+		line(m, who, lead) {
+			const top = N.headline(m);
+			if (top.tone === 'status') return null;
+			const tight = this.dense === 'tight' || this.dense === 'tiny';
+			// in a short window: one line, with the range over the sets and the chance to hit; the rest is in the tooltip
+			const more = tight ? N.brief(m) : N.detail(m);
+			return h('div', { class: `sub ${top.tone}${tight ? ' tight' : ''}`, title: N.full(m, who) },
+				lead && h('span', { class: 'dim' }, lead), h('b', {}, top.text), top.tone === 'dmg' && !tight && h('span', { class: 'dim' }, `to ${who}`),
+				top.ko && h('span', { class: `ko${top.ko === 'KO' ? ' sure' : ''}` }, top.ko),
+				more.length > 0 && h('span', { class: 'more' }, more.join(' · ')));
+		}
+
+		/** Their active's moves into each of ours that could come in: one row a Pokemon, one column a move. */
+		switchIns(c, intent) {
+			const rows = c.in.filter((x) => !x.active);
+			if (!rows.length) return null;
+			// the columns: their damaging moves, the ones the network expects first
+			const rank = (id) => {
+				const at = (intent || []).findIndex((r) => r.kind === 'move' && sameMove(r.id, id));
+				return at < 0 ? 99 : at;
+			};
+			const cols = rows[0].moves.map((m, i) => ({ i, m })).filter(({ i }) => rows.some((x) => damaging(x.moves[i])))
+				.sort((a, b) => (b.m.src === 'seen') - (a.m.src === 'seen') || rank(a.m.id) - rank(b.m.id)).slice(0, 4);
+			if (!cols.length) return null;
+			const short = (name) => name.replace(/^Hidden Power/, 'HP');
+			const cell = (x, { i }) => {
+				const m = x.moves[i];
+				const top = N.headline(m);
+				// a cell is narrow: whole percents, and colour for what matters (the tooltip has every figure)
+				const cls = top.tone !== 'dmg' ? 'dim' : m.ko?.one >= 0.5 || m.kind === 'ohko' ? 'ko' : m.ko?.two >= 0.5 || (m.pct?.[1] ?? 0) >= 50 ? 'hot' : '';
+				const whole = ([lo, hi]) => (Math.round(lo) === Math.round(hi) ? `${Math.round(lo)}` : `${Math.round(lo)}–${Math.round(hi)}`);
+				const text = top.tone === 'dmg' ? (m.kind === 'ohko' ? 'OHKO' : whole(m.pct)) : top.tone === 'none' ? '0' : top.tone === 'unknown' ? '?' : '–';
+				return h('div', { class: `c ${cls}`, title: N.full(m, x.to.replace(/^p[12]: /, '')) }, text);
+			};
+			const who = (x) => c.us.find((m) => m.key === x.to)?.species || x.to;
+			const open = this.more.grid !== (this.dense === 'roomy');          // open by default only where there is room
+			if (!open && this.dense === 'tiny') return null;                   // a very short window: one click on "show more" brings it
+			if (!open) return h('div', { class: 'cap' }, this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`));
+			return [h('div', { class: 'cap', title: 'Percent of your Pokémon\'s full HP, without a crit. A switch-in takes Spikes first. Purple columns are moves they have not shown. Hover a number for the rest.' },
+				this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`), ', % of full HP (', h('span', { class: 'hot' }, 'a likely 2HKO'), ', ', h('span', { class: 'ko' }, 'a likely KO'), ')'),
+			h('div', { class: 'grid', style: `grid-template-columns: minmax(0, 1.25fr) repeat(${cols.length}, minmax(0, 1fr))` },
+				h('div', { class: 'h' }), cols.map(({ m }) => h('div', { class: `h r${m.src === 'seen' ? '' : ' maybe'}`, title: `${m.name}${m.src === 'seen' ? '' : ' (not shown yet)'}` }, short(m.name))),
+				rows.map((x) => [h('div', { class: 'h', title: x.spikes ? `takes ${x.spikes} HP from Spikes coming in` : '' }, who(x)), cols.map((col) => cell(x, col))]))];
 		}
 
 		team(v) {
 			const t = v.team;
 			const seen = v.mons.map((m) => m.species + (m.fainted ? ' (fainted)' : '')).join(', ');
+			// The unseen part is the network's guess. On teams unlike its own it is often wrong and far too sure, so its
+			// percentages are not printed: the names, in its order, in two words.
+			const names = (rows) => rows.flatMap((r, i) => (i ? [', ', h('span', { class: 'maybe' }, r.species)] : [h('span', { class: 'maybe' }, r.species)]));
+			const likely = t.rows.filter((r) => r.p >= 0.5);
+			const possible = t.rows.filter((r) => r.p < 0.5 && r.p >= 0.15).slice(0, 6);
 			return section('Their team', t.hidden ? `${6 - t.hidden} seen, ${t.hidden} unseen` : 'all six seen',
 				h('div', {}, h('span', { class: 'dim' }, 'Seen: '), seen || 'none yet'),
-				t.hidden > 0 && h('div', { class: 'dim', style: 'padding:4px 0 2px' }, 'Chance each of these is one of the unseen:'),
-				t.rows.slice(0, 8).map((r) => bar('guess', r.species, r.p)));
+				t.hidden > 0 && likely.length > 0 && h('div', { class: 'names' }, h('span', { class: 'dim' }, 'Likely'), names(likely)),
+				t.hidden > 0 && possible.length > 0 && h('div', { class: 'names' }, h('span', { class: 'dim' }, 'Possible'), names(possible)),
+				t.hidden > 0 && !likely.length && !possible.length && h('div', { class: 'dim' }, 'No clear guess at the unseen ones.'),
+				t.hidden > 0 && h('div', { class: 'note', style: 'padding:3px 0 0' }, 'The network\'s guess at the unseen ones, in its order. A ranking, not odds: on teams unlike its own it is often wrong, and far too sure.'));
 		}
 
 		sets(v) {
@@ -314,6 +438,13 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const likely = m.guesses.filter((x) => x.p >= 0.5).slice(0, 4 - m.seen.length);
 			const brief = m.fainted ? ['fainted'] : join([...m.seen.map((x) => h('span', { class: 'seen' }, x.name)), ...likely.map((x) => h('span', { class: 'maybe' }, x.name))]);
 			const spe = Math.round(m.stats.spe);
+			const c = this.numbers(v);
+			const set = c?.them.find((x) => x.id === m.id);
+			const mine = c?.us.find((x) => x.active && !x.fainted);
+			const hits = !m.active && !m.fainted && mine ? (c.out.find((x) => x.to === m.id)?.moves || []).filter(damaging) : [];
+			const sp = m.active && c?.speed ? N.speed(c.speed, 'they', set?.spread.src === 'edited') : null;
+			const part = (text, src) => h('span', { class: src, title: src === 'known' ? 'shown in this battle' : src === 'edited' ? 'set by you' : 'assumed, not shown' }, text);
+			const evs = (e) => ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'].map((k, i) => (e[i] ? `${e[i]} ${k}` : null)).filter(Boolean).join(' / ') || 'no EVs';
 			return h('div', { class: 'mon' },
 				h('div', { onclick: flip, role: 'button', tabindex: 0, onkeydown: (e) => (e.key === 'Enter' ? flip() : null) },
 					h('span', { class: 'who' }, m.species), m.active && tag('active'), h('span', { class: 'brief' }, open ? null : brief), h('span', { class: 'dim' }, open ? '–' : '+')),
@@ -322,13 +453,48 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 					h('dt', {}, 'Item'), h('dd', {}, item.length ? item : 'no guess above 5%'),
 					h('dt', {}, 'Nature'), h('dd', {}, join(m.nature.filter((x) => x.p >= 0.1).map((x) => h('span', { class: 'maybe' }, `${x.name} ${pct(x.p)}`)))),
 					h('dt', {}, 'Speed'), h('dd', { title: `believed at level 100: Atk ${Math.round(m.stats.atk)}, Def ${Math.round(m.stats.def)}, SpA ${Math.round(m.stats.spa)}, SpD ${Math.round(m.stats.spd)}, Spe ${spe}` },
-						h('span', { class: 'maybe' }, `about ${spe}`), m.range && h('span', { class: 'dim' }, ` (can be ${m.range.spe[0]} to ${m.range.spe[1]})`))));
+						h('span', { class: 'maybe' }, `about ${spe}`), m.range && h('span', { class: 'dim' }, ` (can be ${m.range.spe[0]} to ${m.range.spe[1]})`)),
+					set && h('dt', { title: 'The set the damage numbers use for what it has not shown. White: shown. Purple: assumed. Green: set by you.' }, 'Numbers'),
+					set && h('dd', {}, part(`${set.spread.nature}, ${evs(set.spread.evs)}`, set.spread.src), ' · ', part(set.item.id ? set.item.name : 'no item', set.item.src), ' · ',
+						part(set.ability.id ? set.ability.name : 'no ability', set.ability.src),
+						h('div', { class: 'dim' }, set.assumed?.noData ? 'Smogon lists no set for it: an even spread is assumed.'
+							: set.spread.src === 'assumed' ? `the usual spread that best fits the network's belief about its nature and stats (${pct(set.assumed?.weight ?? 0)} of Smogon's); ranges are over ${set.sets} sets` : `ranges are over ${set.sets} sets`)),
+					sp && h('dt', {}, 'First'), sp && h('dd', { title: sp.detail.join('\n') }, sp.text),
+					hits.length > 0 && h('dt', {}, 'You hit'), hits.length > 0 && h('dd', {}, hits.map((x) => this.line(x, m.species, `${x.name}:`)))));
 		}
 
 		ours(v) {
 			if (v.hidden) return section('Our pick', null, h('div', { class: 'dim' }, 'Shown after your guess.'));
+			const c = this.numbers(v);
+			const foe = c?.them.find((m) => m.active && !m.fainted);
+			const hit = c?.out.find((x) => x.active);
+			const under = (r) => {
+				if (!c) return null;
+				if (r.kind === 'move' && foe && hit) {
+					const m = hit.moves.find((x) => sameMove(x.id, r.id));
+					return m && this.line(m, foe.species);
+				}
+				if (r.kind === 'switch') {
+					const x = c.in.find((e) => e.to.replace(/^p[12]: /, '') === r.nick);
+					const m = x && worst(x.moves);
+					if (m) return this.line(m, 'it', `their ${m.name}:`);
+					return x && foe ? h('div', { class: 'sub none' }, h('span', { class: 'more' }, `no move ${foe.species} has shown, or is likely to have, damages it`)) : null;
+				}
+				return null;
+			};
+			const sp = c?.speed && foe ? N.speed(c.speed, 'they', foe.spread.src === 'edited') : null;
+			const most = Math.min(5, v.pick.length);
+			const shown = this.more.pick || v.forced ? most : Math.min(most, ROWS[this.dense].pick);
 			return section('Our pick', `we win ${pct(v.win)} (estimate)`,
-				v.pick.slice(0, 5).map((r, i) => bar('mine', r.label, r.p, null, i === 0)),
+				sp && h('div', { class: 'spd', title: [sp.text, ...sp.detail].join('\n') }, sp.short),
+				v.pick.slice(0, shown).map((r, i) => {
+					const row = bar('mine', r.label, r.p, null, i === 0);
+					row.dataset.token = r.token;         // which choice this row is (the test bench plays it by hand)
+					return [row, under(r)];
+				}),
+				(most > shown || (this.more.pick && !v.forced && most > ROWS[this.dense].pick))
+					&& h('div', {}, this.fold('pick', most > shown ? `show ${most - shown} more` : 'show fewer')),
+				v.calc?.error && h('div', { class: 'dim' }, v.calc.error),
 				v.chosen && h('div', { class: 'last' }, 'You have chosen for this turn.'));
 		}
 

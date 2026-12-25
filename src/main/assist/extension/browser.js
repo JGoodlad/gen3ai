@@ -20,6 +20,9 @@ async function load(tables) {
 	return { ort, openReader: await loadReader(await bytes('reader.wasm'), data) };
 }
 
+/** Smogon's sets for the damage numbers (`tables.py` `build_sets`), or null in an add-on packed without them. */
+export const sets = () => fetch(url('sets.json')).then((r) => (r.ok ? r.json() : null), () => null);
+
 export async function openReader(tables, q, ops) {
 	parts ??= load(tables);
 	return (await parts).openReader(q, ops);
