@@ -76,6 +76,7 @@ def build_tables() -> Dict[str, Any]:
     from agents.observation.belief_labels import HP_TYPE_NAMES
     from agents.model.damage_tables import _hp_typed_nums
     from agents.observation.constants import MOVE_SLOT_DIM
+    from main.assist import saved_games
     from main.live.reader import ROOM_SKIP
     from main.play import DEFAULT_FORFEIT_TURN_LIMIT
     from main.prober.engine import readout, scouting
@@ -110,6 +111,7 @@ def build_tables() -> Dict[str, Any]:
         "usage_moves": dict(sorted(_usage().items())),
         "reader_data": list(READER_DATA),
         "room_skip": sorted(ROOM_SKIP),
+        "save": saved_games.rules(),
         "turn_limit": int(DEFAULT_FORFEIT_TURN_LIMIT),
     }
 

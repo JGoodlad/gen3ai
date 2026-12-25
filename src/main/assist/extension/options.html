@@ -34,6 +34,14 @@
 		<label class="inline">There, wait <input id="delay" type="number" min="0" max="15" step="1"> seconds before each move, after the picture has caught up</label>
 	</section>
 	<section>
+		<h2>Your saved games</h2>
+		<p class="dim">Every battle you play yourself is saved to your box, turn by turn: the battle's messages, your choices and what the add-on showed.
+			The other player's name and the nicknames they typed are replaced before anything is stored; chat is never saved; a battle you only watch is never saved.</p>
+		<label class="inline"><input id="saveGames" type="checkbox"> Save my games to my box</label>
+		<p id="saving" role="status" class="dim"></p>
+		<p><button id="forget" type="button">Delete the games waiting in this browser</button></p>
+	</section>
+	<section>
 		<h2>You versus the model</h2>
 		<p id="tally"></p>
 		<p><button id="export" type="button">Export as JSON</button> <button id="clear" type="button">Delete all records</button></p>

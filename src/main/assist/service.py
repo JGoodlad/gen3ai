@@ -40,6 +40,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from main.assist.catalogue import CatalogueError, Model, catalogue_key, load_catalogue
+from main.assist.saved_games import SaveError, Saver
 from main.live.halt import read_halt, record_halt
 from main.live.reader import LiveReader, ReaderRefusal, is_room_line
 
@@ -58,9 +59,9 @@ SOCKET_TIMEOUT_S = 75
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str) -> None:
+    def __init__(self, status: int, code: str, message: str, **more: Any) -> None:
         super().__init__(message)
-        self.status, self.code, self.message = status, code, message
+        self.status, self.code, self.message, self.more = status, code, message, more
 
 
 # -- the token --------------------------------------------------------------------------------------------------------
@@ -266,12 +267,38 @@ def own_hosts(lan: Optional[str]) -> Tuple[str, ...]:
     return tuple(out)
 
 
+def save_route(saver: Saver, body: Dict[str, Any]) -> Dict[str, Any]:
+    """``/v1/save``: one piece of one of the owner's games (``saved_games.py``). Said twice, it is written once."""
+    try:
+        return saver.save(body)
+    except SaveError as exc:
+        raise ApiError(exc.status, exc.code, exc.message, **exc.more) from None
+
+
+class _NoReaders:
+    def close_all(self) -> None:
+        pass
+
+
+class SaveOnly:
+    """``python -m main.assist save``: the same server with ONE route. No model, no reader, nothing else answers."""
+
+    def __init__(self, saver: Optional[Saver] = None) -> None:
+        self.saver = saver or Saver()
+        self.pool = _NoReaders()
+        self.routes: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {"/v1/save": lambda body: save_route(self.saver, body)}
+
+    def file_of(self, body: Dict[str, Any]) -> Path:
+        raise ApiError(404, "route", "no such route")
+
+
 class Service:
     """The routes, as plain functions of a parsed body (the tests call :meth:`handle` with no socket)."""
 
     def __init__(self, best: str, models: List[Model], *, pool: Optional[ReaderPool] = None, engine: Optional[Any] = None,
-                 private_ports: Sequence[int] = (), own_hosts: Sequence[str] = ()) -> None:
+                 private_ports: Sequence[int] = (), own_hosts: Sequence[str] = (), saver: Optional[Saver] = None) -> None:
         self.best = best
+        self.saver = saver or Saver()
         # Showdown servers on THIS box (the demo's): treated like a local one. Built from this box's own addresses, never
         # from a request, so a public server can never be on the list.
         self.private = [f"{h}:{int(p)}" for h in own_hosts for p in private_ports]
@@ -286,6 +313,7 @@ class Service:
             "/v1/hello": self.hello, "/v1/reader/open": self.reader_open, "/v1/reader/feed": self.reader_feed,
             "/v1/reader/choose": self.reader_choose, "/v1/reader/label": self.reader_label,
             "/v1/reader/close": self.reader_close, "/v1/infer": self.infer, "/v1/halt": self.halt,
+            "/v1/save": lambda body: save_route(self.saver, body),
         }
 
     # the T28 halt ------------------------------------------------------------------------------------------------
@@ -542,7 +570,7 @@ def make_handler(svc: Service, token: str, origin: str) -> type:
                     raise ApiError(404, "route", "no such route")
                 self._send(200, route(body))
             except ApiError as exc:
-                self._send(exc.status, {"error": {"code": exc.code, "message": exc.message}})
+                self._send(exc.status, {"error": {"code": exc.code, "message": exc.message, **exc.more}})
             except (BrokenPipeError, ConnectionResetError):
                 self.close_connection = True
             except Exception as exc:  # noqa: BLE001 - a bug here is reported to the panel, which then shows no advice

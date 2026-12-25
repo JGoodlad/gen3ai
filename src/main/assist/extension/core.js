@@ -4,7 +4,8 @@ import { Box, BoxError } from './box.js';
 import * as browser from './browser.js';
 import { Calc } from './calc.js';
 import { Decoder } from './decode.js';
-import { BattleSession, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
+import { liveCount, Saver } from './save.js';
+import { BattleSession, FORMAT, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
 import * as models from './models.js';
 import { holdPorts } from './ports.js';
 import * as store from './store.js';
@@ -15,6 +16,8 @@ const CATALOGUE_EVERY_MS = 10 * 60 * 1000;
 const RETRY_EVERY_MS = 3000;
 const KEEP_BATTLE_MS = 24 * 3600 * 1000;
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
+const SAVE_PORT = 9372;                               // `python -m main.assist save`: the box's save-only service
+const SAVE_EVERY_MS = 60 * 1000;
 
 const ready = holdPorts(chrome.runtime.onConnect);      // first of all: everything below takes a moment
 
@@ -33,6 +36,56 @@ let fetching = null;                                  // {name, got, total, erro
 const box = { client: null, hello: null, error: 'Not connected yet', at: 0 };
 // the damage numbers: always this add-on's own WebAssembly reader and calculation, whichever backend gives the advice
 const calc = new Calc(tables, own ? (q, ops) => browser.openReader(tables, q, ops) : null, browser.sets);
+
+// ---------------------------------------------------------------------------------------------- saving the owner's games
+// (`save.js`; nothing here is awaited by a battle, and none of it can throw into one)
+let saveBase = null;
+async function sendPiece(piece) {
+	if (!cfg.url || !cfg.token) throw new BoxError('network', 'no box address is set', 0);
+	const at = new URL(cfg.url);
+	const bases = [...new Set([saveBase, `${at.protocol}//${at.hostname}:${SAVE_PORT}`, cfg.url.replace(/\/+$/, '')].filter(Boolean))];
+	let last = null;
+	for (const base of bases) {
+		try {
+			const r = await new Box({ url: base, token: cfg.token, timeoutMs: 15000 }).call('/v1/save', piece);
+			saveBase = base;
+			return r;
+		} catch (e) {
+			last = e;
+			if (e.code !== 'network' && e.code !== 'route') throw e;      // it answered, and said no
+			if (saveBase === base) saveBase = null;
+		}
+	}
+	throw last;
+}
+const saver = new Saver({
+	rules: tables.save, send: sendPiece,
+	store: { get: (k) => store.get('saves', k), put: (k, v) => store.put('saves', k, v), del: (k) => store.del('saves', k), keys: () => store.keys('saves') },
+	onChange: (key) => {
+		try {
+			for (const b of key ? [battles.get(key)] : battles.values()) {
+				const text = b && saver.status(b.key)?.text;
+				if (b && b.saveText !== text) {
+					b.saveText = text;
+					push(b);
+				}
+			}
+			if (!key) tellOptions();
+		} catch { /* nothing to tell yet */ }
+	},
+});
+const setSaving = () => saver.configure({ on: cfg.saveGames !== false && !!cfg.url, token: cfg.token });
+setSaving();
+/** Whose battle this is and where, asked by the saver when it writes. Never the room's id beyond the saver's keyed hash. */
+const factsOf = (b) => () => {
+	const s = b.session;
+	return { side: s?.side || null, name: s?.name || null, playing: s?.playing ?? null, ended: !!s?.ended, watch: !!b.page.mode?.watch || !!b.page.auto,
+		server: isOurs(b) ? `${b.host}:${b.port}` : 'public', where: b.page.mode ? 'demo' : isOurs(b) ? 'local' : 'public', room: b.room, rated: s?.rated ?? null, format: FORMAT,
+		team: s?.team || null, backend: b.backend || kind(),
+		versions: { addon: chrome.runtime.getManifest().version, reader_build: own?.reader_build || null, sets: own?.sets || null, commit: own?.commit || null,
+			box_reader_build: box.hello?.reader_build || null },
+		settings: { simple: b.page.mode?.simple ?? cfg.simple, guess_first: guessFirst(b) } };
+};
 
 // ---------------------------------------------------------------------------------------------- the backend
 function connectBox() {
@@ -203,7 +256,7 @@ async function sessionOf(b, account) {
 	return b.session;
 }
 
-function onBattleMessage(page, c, room, lines, seq) {
+function onBattleMessage(page, c, room, lines, seq, at) {
 	const conn = page.conns.get(c);
 	const init = lines.find((ln) => ln !== '') === '|init|battle';
 	const known = battles.get(keyOf(conn.host, room));
@@ -217,11 +270,19 @@ function onBattleMessage(page, c, room, lines, seq) {
 	if (lines.some((ln) => ln !== '' && !skip.has(keyword(ln)))) push(b, true);
 	queue(b, async () => {
 		const s = await sessionOf(b, conn.account);
+		saver.in(b.key, factsOf(b), { page: page.id, pseq: seq, at, c, lines });
 		// this page restarted under a live tab, which now says everything again: what was saved is not read twice
-		if (b.resumed && b.resumed.page === page.id && seq <= b.resumed.seq) return;
+		if (b.resumed && b.resumed.page === page.id && seq <= b.resumed.seq) {
+			saver.poke(b.key, factsOf(b));
+			return;
+		}
 		b.seq = seq;
-		await s.onMessage(lines, conn.account);
-		await settle(b);
+		try {
+			await s.onMessage(lines, conn.account);
+			await settle(b);
+		} finally {
+			saver.poke(b.key, factsOf(b));       // by now it is known whose battle this is
+		}
 	});
 }
 
@@ -238,6 +299,7 @@ async function settle(b) {
 		}
 		if (reported) await refreshCatalogue();
 	}
+	if (s.dead) saver.advice(b.key, factsOf(b), { at: Date.now(), rqid: s.rqid, status: s.refused ? 'refused' : 'dead', why: s.dead });
 	if (s.dead || s.ended) {
 		s.closeReader();
 		calc.close(b.key);
@@ -267,6 +329,7 @@ async function ask(b, d) {
 		const t = performance.now();
 		const { out, sha256 } = await be.infer(d.frame);
 		if (b.session.decision?.id !== d.id) return;
+		const asked = Date.now();
 		const slots = decoder.oppSlots(d.frame.row);
 		const forced = !!b.session.request?.forceSwitch;
 		const intent = forced ? null : decoder.intent(out);
@@ -288,9 +351,15 @@ async function ask(b, d) {
 			b.pred = { id: d.id, turn: d.frame.turn, options, probs };
 		} else b.pred = null;
 		b.guess = b.guess?.id === d.id ? b.guess : null;
+		const f = d.frame;
+		saver.advice(b.key, factsOf(b), { at: asked, rqid: f.rqid, status: 'ok', model: { id: be.model.id, name: be.model.name, sha256 },
+			frame: { b64: f.b64, mask: f.mask, tokens: f.tokens, turn: f.turn, rqid: f.rqid, n: f.n }, out,
+			probs: Object.fromEntries(b.answer.pick.map((r) => [r.token, r.p])), win: out.win_prob[0], pick: top ? top.token : null, ms });
 	} catch (e) {
 		if (!(e instanceof BoxError)) throw e;
 		b.note = e.message;
+		saver.advice(b.key, factsOf(b), { at: Date.now(), rqid: d.frame.rqid, status: e.code === 'halted' ? 'halted' : ['no_model', 'not_stored'].includes(e.code) ? 'no_model' : 'unreachable',
+			why: e.message });
 	}
 }
 
@@ -363,7 +432,7 @@ const guessFirst = (b) => b.page.mode?.guess ?? cfg.guessFirst;
 function view(b, reading = false) {
 	const s = b.session;
 	const a = b.answer;
-	const v = { room: b.room, account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !isOurs(b), simple: b.page.mode?.simple ?? cfg.simple, ours: !!b.page.mode,
+	const v = { room: b.room, saving: saver.status(b.key), account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !isOurs(b), simple: b.page.mode?.simple ?? cfg.simple, ours: !!b.page.mode,
 		autoplay: mayAutoplay(b),
 		rules: !isOurs(b) && !cfg.rulesSeen, halt: halt(), tally: tally(b.page.mode ? records.filter((r) => r.battle === b.key) : records), last: b.last, guessFirst: guessFirst(b), box: box.error, ended: !!s?.ended };
 	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead };
@@ -407,7 +476,7 @@ function onEvent(page, ev, seq) {
 	if (ev.t === 'close') return;
 	if (ev.t === 'in') {
 		const [room, lines] = splitRoom(ev.text);
-		if (room) onBattleMessage(page, ev.c, room, lines, seq);
+		if (room) onBattleMessage(page, ev.c, room, lines, seq, ev.at ?? Date.now());
 		else if (lines[0].startsWith('|updateuser|')) conn.account = lines[0].split('|')[2].replace(/^[^A-Za-z0-9]/, '').trim();
 		return;
 	}
@@ -426,7 +495,10 @@ function onEvent(page, ev, seq) {
 	if (b && b.page === page && b.c === ev.c) {
 		queue(b, async () => {
 			const s = b.session;
+			const before = s?.choice;
 			s?.onSent(body, ev.auto);
+			saver.out(b.key, factsOf(b), { page: page.id, pseq: seq, at: ev.at ?? Date.now(), c: ev.c, text: body, auto: !!ev.auto,
+				token: s?.choice && s.choice !== before ? s.choice.token : null });
 			// the choice the page sent for the open decision (an /undo takes it back): set beside our pick on the next turn
 			b.chose = s?.choice && s.decision ? { id: s.decision.id, token: s.choice.token, text: s.choice.text } : null;
 		});
@@ -455,6 +527,13 @@ const actions = {
 		page.mode = { simple: !!m.simple, guess: !!m.guess, watch: !!m.watch };
 		if (!page.mode.watch) stopAutoplay(page, null);
 		for (const b of battles.values()) if (b.page === page) push(b);
+	},
+	/** The panel says whether our pick can be seen right now (it is open, the tab is in front, guess-first is not hiding it). */
+	seen(page, m) {
+		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
+		if (!b?.answer || b.answer.id !== m.id || b.session?.decision?.id !== m.id) return;
+		saver.screen(b.key, factsOf(b), { at: Number(m.at) || Date.now(), rqid: b.session.decision.frame.rqid, pick_visible: !!m.pick,
+			panel: ['full', 'simple', 'minimised'].includes(m.panel) ? m.panel : 'full', guess_first: ['off', 'hidden', 'revealed'].includes(m.guess) ? m.guess : 'off' });
 	},
 	waited(page, m) {
 		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
@@ -494,7 +573,7 @@ function onPage(port, said = []) {
 // ---------------------------------------------------------------------------------------------- the settings page
 async function optionsState() {
 	return { t: 'state', cfg, box: { hello: box.hello, error: box.error, at: box.at }, catalogue: (await store.get('kv', 'catalogue')) || null,
-		tally: tally(records), backend: kind(), browser: !!own, kept, fetching, halt: halt() };
+		tally: tally(records), backend: kind(), browser: !!own, kept, fetching, halt: halt(), saving: await saver.state() };
 }
 
 const settingsTabs = new Set();
@@ -518,6 +597,7 @@ function onOptions(port, said = []) {
 			if (m.t === 'save') {
 				await store.saveSettings(m.patch);
 				cfg = await store.settings();
+				setSaving();
 				if ('url' in m.patch || 'token' in m.patch) connectBox();
 				await refreshCatalogue();
 				if (kind() === 'browser') await fetchModel(await chosenModel());
@@ -530,6 +610,7 @@ function onOptions(port, said = []) {
 				await models.remove(m.sha256);
 				kept = await models.stored();
 			}
+			else if (m.t === 'forget') await saver.forget();
 			else if (m.t === 'export') port.postMessage({ t: 'export', records });
 			else if (m.t === 'clear') {
 				records = [];
@@ -546,6 +627,14 @@ function onOptions(port, said = []) {
 }
 
 // ---------------------------------------------------------------------------------------------- timers
+setInterval(() => saver.tidy(), SAVE_EVERY_MS);
+saver.ready.then(() => saver.tidy());
+// the service worker passes on the update helper's one question (`background.js`): two values, nothing else
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+	if (m?.t !== 'battles?' || sender.id !== chrome.runtime.id) return false;
+	reply({ live: liveCount(battles.values(), pages), saved: saver.settled() });
+	return false;
+});
 setInterval(refreshCatalogue, CATALOGUE_EVERY_MS);
 setInterval(() => {
 	for (const b of battles.values()) {

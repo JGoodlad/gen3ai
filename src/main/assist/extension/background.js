@@ -16,6 +16,21 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 	ensure().then(() => reply({ ok: true }), (e) => reply({ ok: false, error: String(e) }));
 	return true;
 });
+// The Mac's update helper asks whether a battle is open before it reloads the add-on. It is the ONLY outside sender
+// answered, to the ONE question {t: 'battles'}, with two values and nothing else: no name, room or token. With no core
+// running there is no answer (the helper then goes by the tabs' addresses). Every other message and sender is left
+// alone, unanswered, for any other listener.
+const UPDATE_HELPER = 'appegkhdoodcdmbimiekkkeejdbfegak';
+chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
+	if (sender?.id !== UPDATE_HELPER || !msg || typeof msg !== 'object' || msg.t !== 'battles' || Object.keys(msg).length !== 1) return false;
+	(async () => {
+		const have = await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
+		if (!have.length) return;
+		const r = await chrome.runtime.sendMessage({ t: 'battles?' });
+		if (r && Number.isInteger(r.live) && r.live >= 0 && typeof r.saved === 'boolean') reply({ live: r.live, saved: r.saved });
+	})().catch(() => {});
+	return true;
+});
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 chrome.runtime.onInstalled.addListener(({ reason }) => {
 	ensure();

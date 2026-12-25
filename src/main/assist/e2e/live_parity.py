@@ -3,7 +3,7 @@
     python -m main.assist.e2e.live_parity --frames FRAMES.json --record DIR
 
 ``FRAMES.json`` is what ``proof.mjs --frames=`` tapped from the page's own websocket, seen from outside the extension;
-``DIR`` is the box's ``--record`` directory. Each battle's messages go through ``main.live.client.LiveBattle`` (its own
+``DIR`` is the box's ``--record`` directory (a test run against our own bots: ``GEN3AI_ASSIST_RECORD_FOR_TEST=1``). Each battle's messages go through ``main.live.client.LiveBattle`` (its own
 framing, its own reader, the packed team exactly as the page sent it), answering with the choices the page sent, and
 every decision's frame is compared with the recorded one as text: row, mask, tokens, turn and rqid, byte for byte.
 """

@@ -56,7 +56,14 @@ function hear(m) {
 
 const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
-function draw({ cfg, box, catalogue, tally, backend, browser, kept, fetching, halt }) {
+function draw({ cfg, box, catalogue, tally, backend, browser, kept, fetching, halt, saving }) {
+	$('saveGames').checked = cfg.saveGames !== false;
+	$('saving').textContent = !saving ? '' : cfg.saveGames === false ? 'Off: nothing is recorded.' : !cfg.url ? 'Not active: no box address is set, so nothing is recorded.'
+		: saving.failed ? `This browser's store failed: ${saving.failed}`
+		: saving.pending >= saving.cap ? `Paused: ${mb(saving.pending)} are waiting for the box, which is the most this browser holds. Nothing more is recorded until the box takes them.`
+		: saving.pieces ? `${saving.pieces} turn${saving.pieces === 1 ? '' : 's'} (${mb(saving.pending)}) wait in this browser for the box${saving.box ? `: ${saving.box}` : ''}.`
+			+ (saving.stuck ? ` The box will not take ${saving.stuck} game${saving.stuck === 1 ? '' : 's'} (it holds a different copy); they stay here until you delete them.` : '')
+		: 'Everything played so far is on the box.';
 	if (!filled) {
 		// never over what is being typed: the saved values can arrive a moment after the page
 		$('url').value ||= cfg.url;
@@ -116,6 +123,10 @@ $('delay').addEventListener('change', (e) => {
 	core.postMessage({ t: 'save', patch: { autoDelay: v } });
 });
 $('check').addEventListener('click', () => core.postMessage({ t: 'check' }));
+$('saveGames').addEventListener('change', (e) => core.postMessage({ t: 'save', patch: { saveGames: e.target.checked } }));
+$('forget').addEventListener('click', () => {
+	if (confirm('Delete the saved turns that this browser still holds? What the box already has stays on the box.')) core.postMessage({ t: 'forget' });
+});
 $('export').addEventListener('click', () => core.postMessage({ t: 'export' }));
 $('clear').addEventListener('click', () => {
 	if (confirm('Delete every recorded guess? This cannot be undone.')) core.postMessage({ t: 'clear' });

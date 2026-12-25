@@ -1,0 +1,314 @@
+"""The owner's saved games: what the add-on sends turn by turn, checked and kept on this box.
+
+One file per game, ``<game id>.jsonl`` in :func:`games_dir`: JSON Lines, append-only. A line is a PIECE HEADER (it has
+``"piece"``) followed by that piece's events, exactly ``bytes`` bytes whose sha256 the header states; each header names
+the piece before it by hash. ``README.md`` ("Saved games") is the format's description; :func:`read_game` is the way in.
+
+The browser replaces the opponent's name and nicknames before it stores anything. This module checks again before it
+writes (:func:`why_not`): a piece holding a chat line, a keyword outside :data:`KEEP`, a room id, or the other seat
+under any name but :data:`OPPONENT` or a species is refused whole, and nothing of it reaches the disk.
+
+The rules (which lines are kept, which are dropped and as what) live here once; ``tables.json`` carries them to the
+add-on (``extension/save.js``).
+"""
+import hashlib
+import hmac
+import json
+import os
+import re
+import threading
+import time
+from pathlib import Path
+from typing import Any, Dict, FrozenSet, List, Optional, Tuple
+
+FORMAT, VERSION = "gen3ai-owner-game", 1
+#: What the other player is called in a saved game, wherever their name stood.
+OPPONENT = "Opponent"
+#: A piece's events, in bytes. (A request to the service may be 4 MB; the events travel as one JSON string inside it.)
+MAX_PIECE = 3 << 20
+DEFAULT_CAP_GB = 5.0
+
+#: Lines that are NOT kept, and what the marker left in their place says. Everything a room adds around a battle.
+DROP: Dict[str, str] = {
+    **{k: "chat" for k in ("c", "c:", "chat", ":")},
+    **{k: "join" for k in ("j", "J", "join", "l", "L", "leave", "n", "N", "name")},
+    **{k: "timer" for k in ("inactive", "inactiveoff")},
+    **{k: "room" for k in ("raw", "html", "uhtml", "uhtmlchange", "notify", "tempnotify", "tempnotifyoff", "hidelines",
+                           "unlink", "badge", "deinit", "noinit", "expire", "askreg", "bigerror", "popup", "debug",
+                           "split", "showteam")},
+}
+#: Lines that ARE kept: the battle protocol's own (every keyword the simulator's schema knows that is not in DROP),
+#: ``init`` and ``title`` from the room, and the bare ``|`` (keyword ``""``), the simulator's divider.
+KEEP: FrozenSet[str] = frozenset("""
+ -ability -activate -anim -block -boost -burst -center -clearallboost -clearboost -clearnegativeboost
+ -clearpositiveboost -combine -copyboost -crit -curestatus -cureteam -damage -end -endability -enditem -fail
+ -fieldactivate -fieldend -fieldstart -formechange -heal -hint -hitcount -immune -invertboost -item -mega -message
+ -miss -mustrecharge -notarget -nothing -ohko -prepare -primal -resisted -setboost -sethp -sideend -sidestart
+ -singlemove -singleturn -start -status -supereffective -swapboost -swapsideconditions -terastallize -transform
+ -unboost -waiting -weather -zbroken -zpower cant clearpoke crit detailschange drag error faint gametype gen immune
+ init message move player poke rated replace request resisted rule sentchoice start supereffective swap switch t:
+ teampreview teamsize tie tier title turn upkeep win zbroken
+""".split()) | {""}
+#: In these lines ``p2: NAME`` is the SIDE (the player's name); everywhere else it is a Pokemon that is not active.
+SIDE_IDENTS = frozenset({"-sidestart", "-sideend", "-swapsideconditions"})
+#: Lines whose fields are not looked into for Pokemon: they hold our own side only, or fixed text.
+VERBATIM = frozenset({"", "request", "sentchoice", "t:", "init", "-hint", "gametype", "gen", "tier", "rule", "teamsize",
+                      "start", "upkeep", "turn", "tie", "clearpoke", "teampreview"})
+#: A ``-message`` / ``message`` is kept only when it is a player's name followed by one of these (the server's own).
+MESSAGES = (" forfeited.", " lost due to inactivity.", " forfeited by changing their name.",
+            " lost by having an inappropriate name.")
+#: An ``error`` is kept only when it answers a choice of ours.
+ERRORS = ("[Invalid choice]", "[Unavailable choice]")
+#: What a client sends to a battle room that is saved: the choices.
+SENT = re.compile(r"^/(choose|move|switch|undo|forfeit|team)\b")
+
+IDENT = re.compile(r"^(\[of\] )?(p[12])([a-c]?): (.*)$")
+ROOM_ID = re.compile(r"battle-[a-z0-9]+-[0-9]+")
+GAME_ID = re.compile(r"^[0-9a-f]{20}$")
+SHA = re.compile(r"^[0-9a-f]{64}$")
+EVENTS = frozenset({"head", "in", "out", "advice", "screen", "decision", "end", "gap"})
+HEAD_KEYS = frozenset({"seq", "k", "t", "where", "side", "name", "rated", "format", "team", "versions", "backend",
+                       "joined_at_turn", "settings", "rejoin"})
+
+
+def rules() -> Dict[str, Any]:
+    """The rules as ``tables.json`` carries them to the add-on."""
+    return {"opponent": OPPONENT, "keep": sorted(KEEP), "drop": dict(sorted(DROP.items())), "side_idents": sorted(SIDE_IDENTS),
+            "verbatim": sorted(VERBATIM), "messages": list(MESSAGES), "errors": list(ERRORS), "max_piece": MAX_PIECE}
+
+
+def games_dir() -> Path:
+    """Where the games are kept: beside the add-on's other files, outside the repo, ``models/`` and the prober's roots."""
+    env = os.environ.get("GEN3AI_ASSIST_GAMES_DIR")
+    return Path(env) if env else Path.home() / ".cache" / "gen3ai" / "chrome_addon" / "owner_games"
+
+
+def to_id(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def keyword(line: str) -> Optional[str]:
+    """The keyword of a protocol line (``""`` for the bare ``|``), or None for a line that is not one (chat text)."""
+    if not line.startswith("|"):
+        return None
+    return line.split("|", 2)[1]
+
+
+def room_key(token: str, server: str, room: str) -> str:
+    """The first twelve digits of a game's id: the room it was played in, keyed by this box's token, so that the room id
+    itself is never stored and cannot be worked back from the id. ``server`` is ``"public"`` or ``host:port`` of our own."""
+    return hmac.new(token.encode(), f"gen3ai room|{server}|{room}".encode(), hashlib.sha256).hexdigest()[:12]
+
+
+def find(root: Path, token: str, room: str, server: str = "public") -> List[Path]:
+    """The saved games of the room id a player typed (``battle-gen3ou-12345``), by name."""
+    key = room_key(token, server, room.strip().lstrip(">"))
+    return sorted(root.glob(f"{key}*.jsonl"))
+
+
+class SaveError(Exception):
+    def __init__(self, status: int, code: str, message: str, **more: Any) -> None:
+        super().__init__(message)
+        self.status, self.code, self.message, self.more = status, code, message, more
+
+
+# -- what must not be written -----------------------------------------------------------------------------------------
+def _species_ids() -> FrozenSet[str]:
+    from main.assist import tables
+    t = json.loads(tables.TABLES_PATH.read_text())
+    return frozenset(t["base_stats"]) | frozenset(v[0] for v in t["species"].values())
+
+
+def why_not_line(line: str, side: str, name: str, species: FrozenSet[str]) -> Optional[str]:
+    """Why this line may not be written, or None. ``side`` / ``name``: the owner's seat and name."""
+    kw = keyword(line)
+    if kw is None:
+        return "a line that is not a battle message"
+    if kw not in KEEP:
+        return f"a line that is not kept ({kw[:20]!r})"
+    f = line.split("|")[2:]
+    if kw in VERBATIM:
+        return None
+    if kw == "player":
+        if len(f) >= 1 and f[0] != side and len(f) >= 2 and f[1] != "":
+            if f[1] != OPPONENT or (len(f) >= 3 and f[2] != "1") or (len(f) >= 4 and not re.fullmatch(r"[0-9]*", f[3])) or len(f) > 4:
+                return "the other player's line was not replaced"
+        return None
+    if kw == "win":
+        return None if f[:1] in ([name], [OPPONENT]) else "the winner's name was not replaced"
+    if kw == "title":
+        ok = f"{name} vs. {OPPONENT}" if side == "p1" else f"{OPPONENT} vs. {name}"
+        return None if f[:1] == [ok] else "the title was not replaced"
+    if kw == "rated":
+        return None if f in ([], [""]) else "the rated line carries text"
+    if kw in ("-message", "message"):
+        return None if "|".join(f) in {who + m for who in (name, OPPONENT) for m in MESSAGES} else "a message that is not a known one"
+    if kw == "error":
+        return None if "|".join(f).startswith(ERRORS) else "an error that does not answer a choice"
+    theirs = False
+    for i, x in enumerate(f):
+        m = IDENT.match(x)
+        if m is None:
+            if x.startswith("[wisher] ") and theirs and to_id(x[9:]) not in species:
+                return "a nickname of the other side (the wisher)"
+            continue
+        if i == 0:
+            theirs = m.group(2) != side
+        if m.group(2) == side:
+            continue
+        if kw in SIDE_IDENTS and not m.group(3):
+            if m.group(4) != OPPONENT:
+                return "the other side's name was not replaced"
+        elif to_id(m.group(4)) not in species:
+            return "a nickname of the other side"
+    return None
+
+
+def why_not(events: List[Dict[str, Any]], side: str, name: str, species: Optional[FrozenSet[str]] = None) -> Optional[str]:
+    """Why these events may not be written, or None: the box's own check of what the browser replaced."""
+    species = species if species is not None else _species_ids()
+    for ev in events:
+        k = ev.get("k")
+        if k not in EVENTS:
+            return f"event {ev.get('seq')}: an unknown kind"
+        if k == "head":
+            extra = set(ev) - HEAD_KEYS
+            if extra:
+                return f"event {ev['seq']}: the head carries {sorted(extra)}"
+        elif k == "in":
+            lines = ev.get("lines")
+            if not isinstance(lines, list) or not all(isinstance(x, str) for x in lines):
+                return f"event {ev['seq']}: lines must be a list of strings"
+            for ln in lines:
+                why = why_not_line(ln, side, name, species)
+                if why is not None:
+                    return f"event {ev['seq']}: {why}"
+        elif k == "out":
+            if not isinstance(ev.get("text"), str) or not SENT.match(ev["text"]):
+                return f"event {ev['seq']}: not a choice"
+    return None
+
+
+# -- the file ---------------------------------------------------------------------------------------------------------
+def _scan(data: bytes) -> Tuple[List[Dict[str, Any]], int, Optional[str]]:
+    """(the headers of the whole pieces, where they end, what is wrong after that: None, "short" or "damaged")."""
+    heads: List[Dict[str, Any]] = []
+    pos = 0
+    while pos < len(data):
+        nl = data.find(b"\n", pos)
+        if nl < 0:
+            return heads, pos, "short"
+        try:
+            h = json.loads(data[pos:nl])
+            n = int(h["bytes"])
+            if h["piece"] != len(heads) or h.get("format") != FORMAT:
+                raise ValueError
+        except (ValueError, KeyError, TypeError):
+            return heads, pos, "damaged"
+        if h.get("v") != VERSION:
+            raise ValueError(f"a saved game of version {h.get('v')}: this reader knows version {VERSION}")
+        body = data[nl + 1:nl + 1 + n]
+        if len(body) < n:
+            return heads, pos, "short"
+        if hashlib.sha256(body).hexdigest() != h["sha256"] or h["prev"] != (heads[-1]["sha256"] if heads else None):
+            return heads, pos, "damaged"
+        heads.append(h)
+        pos = nl + 1 + n
+    return heads, pos, None
+
+
+def read_game(path: Path) -> Dict[str, Any]:
+    """One saved game, every hash and the chain verified: ``{"game", "pieces": [header], "events": [event]}``."""
+    data = path.read_bytes()
+    heads, end, bad = _scan(data)
+    if bad is not None:
+        raise ValueError(f"{path.name}: {bad} after piece {len(heads) - 1} (byte {end})")
+    events: List[Dict[str, Any]] = []
+    pos = 0
+    for h in heads:
+        nl = data.find(b"\n", pos)
+        events += [json.loads(ln) for ln in data[nl + 1:nl + 1 + h["bytes"]].decode().splitlines()]
+        pos = nl + 1 + h["bytes"]
+    if [e["seq"] for e in events] != list(range(len(events))):
+        raise ValueError(f"{path.name}: the events are not numbered 0 .. {len(events) - 1}")
+    return {"game": heads[0]["game"] if heads else path.stem, "pieces": heads, "events": events}
+
+
+class Saver:
+    """Appends pieces to the games' files. One at a time: a save is a few milliseconds."""
+
+    def __init__(self, root: Optional[Path] = None, cap_gb: float = DEFAULT_CAP_GB) -> None:
+        self.root = root if root is not None else games_dir()
+        self.cap = int(cap_gb * (1 << 30))
+        self._lock = threading.Lock()
+        self._species: Optional[FrozenSet[str]] = None
+
+    def used(self) -> int:
+        return sum(p.stat().st_size for p in self.root.glob("*.jsonl")) if self.root.is_dir() else 0
+
+    def save(self, req: Dict[str, Any]) -> Dict[str, Any]:
+        game, k, sha, prev, body = req.get("game"), req.get("piece"), req.get("sha256"), req.get("prev"), req.get("body")
+        if req.get("v") != VERSION:
+            raise SaveError(400, "version", f"this box saves version {VERSION} of the format")
+        if not (isinstance(game, str) and GAME_ID.match(game) and isinstance(k, int) and not isinstance(k, bool) and k >= 0
+                and isinstance(sha, str) and SHA.match(sha) and isinstance(body, str) and (prev is None or isinstance(prev, str))):
+            raise SaveError(400, "shape", "a piece is {v, game, piece, turn, sha256, prev, body}")
+        raw = body.encode()
+        if len(raw) > MAX_PIECE:
+            raise SaveError(413, "size", f"a piece is at most {MAX_PIECE} bytes")
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise SaveError(400, "hash", "the piece is not the bytes its sha256 names")
+        with self._lock:
+            return self._save(game, k, sha, prev, raw, req.get("turn"))
+
+    def _save(self, game: str, k: int, sha: str, prev: Optional[str], raw: bytes, turn: Any) -> Dict[str, Any]:
+        path = self.root / f"{game}.jsonl"
+        data = path.read_bytes() if path.exists() else b""
+        heads, end, bad = _scan(data)
+        if bad == "damaged":
+            raise SaveError(500, "damaged", f"the saved file of game {game} is damaged after piece {len(heads) - 1}; nothing was changed")
+        if k < len(heads):
+            if heads[k]["sha256"] == sha:
+                return {"game": game, "piece": k, "sha256": sha, "next": len(heads)}        # said again: nothing is written
+            raise SaveError(409, "differs", f"this box already holds a different piece {k} of game {game}; it keeps its own",
+                            next=len(heads))
+        if k > len(heads):
+            raise SaveError(409, "order", f"piece {k} after piece {len(heads) - 1}", next=len(heads))
+        if prev != (heads[-1]["sha256"] if heads else None):
+            raise SaveError(409, "chain", f"piece {k} does not follow the piece {k - 1} this box holds", next=len(heads))
+        try:
+            events = [json.loads(ln) for ln in raw.decode().splitlines()]
+            first = sum(h["events"] for h in heads)
+            if not events or raw[-1:] != b"\n" or any(not isinstance(e, dict) for e in events) \
+                    or [e.get("seq") for e in events] != list(range(first, first + len(events))):
+                raise ValueError
+        except ValueError:
+            raise SaveError(400, "events", "a piece is JSON lines, numbered on from the piece before") from None
+        if heads:
+            nl = data.find(b"\n")
+            head = json.loads(data[nl + 1:data.find(b"\n", nl + 1)])
+        else:
+            head = events[0]
+        if head.get("k") != "head" or head.get("side") not in ("p1", "p2") or not isinstance(head.get("name"), str):
+            raise SaveError(400, "head", "a game begins with its head: our seat and name")
+        if ROOM_ID.search(raw.decode()):
+            raise SaveError(422, "names", "the piece holds a room id; nothing was written")
+        self._species = self._species or _species_ids()
+        why = why_not(events, head["side"], head["name"], self._species)
+        if why is not None:
+            raise SaveError(422, "names", f"{why}; nothing was written")
+        if self.used() - (len(data) - end) + len(raw) > self.cap:
+            raise SaveError(507, "full", f"the saved games fill their {self.cap / (1 << 30):g} GB; nothing was written")
+        line = json.dumps({"piece": k, "format": FORMAT, "v": VERSION, "game": game, "turn": turn if isinstance(turn, int) else None,
+                           "first_seq": first, "events": len(events), "bytes": len(raw), "sha256": sha, "prev": prev,
+                           "received": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, separators=(",", ":")).encode() + b"\n"
+        self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            os.ftruncate(fd, end)                   # a crash in the middle of an append left a short tail: it goes
+            os.lseek(fd, end, os.SEEK_SET)
+            os.write(fd, line + raw)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        return {"game": game, "piece": k, "sha256": sha, "next": k + 1}

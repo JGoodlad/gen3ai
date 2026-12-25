@@ -26,6 +26,22 @@
 		} catch { /* reconnecting */ }
 	};
 
+	// whether our pick can be seen right now, said when it changes (the saved game keeps how long it was on screen before a choice)
+	let lastSeen = '';
+	const tellSeen = () => {
+		const v = panel.current?.();
+		if (!v || v.status !== 'ready' || !v.id) return;
+		const shown = !panel.min && panel.host?.style.display !== 'none' && document.visibilityState === 'visible';
+		const m = { t: 'seen', room: v.room, id: v.id, pick: shown && !v.hidden && !!v.pick?.length, panel: panel.min ? 'minimised' : v.simple ? 'simple' : 'full',
+			guess: v.guessFirst ? (v.hidden ? 'hidden' : 'revealed') : 'off' };
+		const key = JSON.stringify(m);
+		if (key === lastSeen) return;
+		lastSeen = key;
+		say({ ...m, at: Date.now() });
+	};
+	setInterval(tellSeen, 500);
+	document.addEventListener('visibilitychange', tellSeen);
+
 	hook.onmessage = ({ data }) => {
 		const m = { t: 'ev', page, seq: ++seq, ev: data };
 		log.push(m);
@@ -73,7 +89,10 @@
 				core = port;
 				if (demo) mode();
 				for (const e of log) core.postMessage(e);
-			} else if (m.t === 'view') panel.view(m.view);
+			} else if (m.t === 'view') {
+				panel.view(m.view);
+				tellSeen();
+			}
 			else if (m.t === 'auto') {
 				auto = m.on && auto;
 				panel.auto(auto, m.why);

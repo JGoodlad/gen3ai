@@ -10,7 +10,7 @@ const later = (r, result) => queueMicrotask(() => {
 });
 globalThis.indexedDB = { open: () => {
 	const r = {};
-	const db = { createObjectStore: (n) => { mem[n] = new Map(); }, transaction: (n) => {
+	const db = { objectStoreNames: { contains: (n) => n in mem }, createObjectStore: (n) => { mem[n] = new Map(); }, transaction: (n) => {
 		const tx = { objectStore: () => ({
 			get: (k) => ({ result: mem[n].get(k) }), put: (v, k) => (mem[n].set(k, v), {}), delete: (k) => (mem[n].delete(k), {}), getAllKeys: () => ({ result: [...mem[n].keys()] }),
 		}) };

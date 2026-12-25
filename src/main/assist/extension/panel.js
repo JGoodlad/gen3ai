@@ -70,6 +70,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 .winl { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #c3cad4; } .winl b { color: #fff; white-space: nowrap; }
 .foot { padding: 7px 12px; border-top: 1px solid #2a2f38; font-size: 11.5px; color: #8b95a3; display: flex; gap: 10px; align-items: center; }
 .foot .m { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.foot .sv { color: #6f7a88; white-space: nowrap; } .foot .sv.paused, .foot .sv.stuck, .foot .sv.failed { color: #d9a45a; }
 .tabs { display: flex; gap: 5px; padding: 6px 0 0; } .tabs button.on { background: #3a5a8c; }
 .sub { font-size: 11.5px; color: #c9d1db; padding: 0 0 3px; margin-top: -1px; display: flex; gap: 0 6px; flex-wrap: wrap; align-items: baseline; }
 .sub b { color: #fff; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -243,6 +244,8 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				h('div', { class: 'body', style: this.height ? `min-height:${this.height}px` : null }, below),
 				h('div', { class: 'foot' }, h('span', { class: 'm', title: v.model ? `sha256 ${v.model.sha256 || ''}` : '' },
 					v.model ? `${v.model.name}, ${v.backend === 'box' ? 'on the box' : 'in this browser'}, ${v.ms} ms` : ''),
+				v.saving && h('span', { class: `sv ${v.saving.state}`, title: `${v.saving.text}. Your games are saved to your box, the other player's name replaced; the switch is in the add-on's settings.` },
+					{ saving: 'saving', saved: 'saved', waiting: 'saving here', paused: 'saving paused', stuck: 'saved here only', failed: 'not saving' }[v.saving.state]),
 				this.sw('Simple view', 'simple', v.simple), this.sw('Guess first', 'guess', v.guessFirst)),
 			].filter(Boolean));
 			this.el.querySelector('.body').scrollTop = scroll;

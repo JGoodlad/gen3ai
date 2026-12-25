@@ -33,7 +33,17 @@ function page(href = 'https://play.pokemonshowdown.com/', mode = undefined, save
 	return { w, events, port, attach };
 }
 const BATTLE = '>battle-gen3ou-1\n|turn|1';
-const plain = (x) => JSON.parse(JSON.stringify(x));
+// (a battle message the page received, and a choice it sent, carry the time they did, `at`, for the saved game)
+const strip = (e) => {
+	if (!e || typeof e !== 'object' || !('at' in e)) return e;
+	assert.equal(typeof e.at, 'number');
+	const { at, ...rest } = e;
+	return rest;
+};
+const plain = (x) => {
+	const y = JSON.parse(JSON.stringify(x));
+	return Array.isArray(y) ? y.map(strip) : y;
+};
 
 const DEMO = 'http://192.0.2.7:9722/';
 const CHOICE = 'battle-gen3ou-1|/choose move earthquake|3';
@@ -51,6 +61,7 @@ test('SockJS: every message of a frame, in order; on the demo\'s Watch scene aut
 		{ t: 'conn', c: 1, host: 'sim3.psim.us', port: '' }, { t: 'in', c: 1, text: BATTLE }, { t: 'in', c: 1, text: '>battle-gen3ou-1\n|request|{}' },
 		{ t: 'out', c: 1, text: 'battle-gen3ou-1|/choose move 1|3', auto: false }, { t: 'out', c: 1, text: CHOICE, auto: true }]);
 	assert.deepEqual(ws.sent, ['["battle-gen3ou-1|/choose move 1|3"]', JSON.stringify([CHOICE])]);
+	assert.ok(events.filter((e) => e.t === 'in' || e.t === 'out').every((e) => Number.isFinite(e.at)), 'the saved game needs the time of each');
 });
 
 test('a plain socket, and the newer client\'s worker', () => {

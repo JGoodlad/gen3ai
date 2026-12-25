@@ -324,6 +324,46 @@ def test_the_defects_seen_in_real_games_stay_fixed(reader_wasm, tmp_path):
     assert out["facts"]["hidden_power"]["headline"]["text"].startswith("Grass 4×")
 
 
+@pytest.mark.slow
+@pytest.mark.integration
+def test_a_saved_game_holds_nothing_of_the_other_player_in_the_browser_or_on_the_box(reader_wasm, tmp_path):
+    """``js_tests/save.mjs`` plays one battle in Showdown's simulator three times, the same but for the other player's name
+    and typed nicknames (a species' name that is also part of our own, a move's name, an identity of ours, regex characters),
+    and records each with the add-on's saver. What the browser stores and what it sends must be the same bytes whoever the
+    other player was; a marked name, a marked nickname and the room's id must be nowhere in them; and the reader must give
+    the same frames on the saved lines as on the lines they came from. The pieces then go to the box's saver: the file it
+    writes holds none of the marks either, and reads back whole."""
+    from main.assist import saved_games as G
+    out = json.loads(node(str(HERE / "js_tests" / "save.mjs"), reader_wasm, str(repo_path("data", "pokemon"))).splitlines()[-1])
+    c = out["checks"]
+    assert c["same_bytes_whoever_they_were"] and c["marked_strings_stored"] == [] and c["hostile_strings_stored"] == []
+    assert c["same_frames_from_the_saved_lines"] and c["frames"] >= 6
+    assert c["left_after_the_box_answered"] == [] and c["settled_with_the_box_away"] is True and c["seq_runs_on"] and c["divider_kept"]
+    assert c["dropped"] == "chat chat join join join room timer unknown"
+    assert c["kept"] == {
+        "player": ["|player|p1|Tyranitar Fan||", "|player|p2|Opponent|1|"], "title": "|title|Tyranitar Fan vs. Opponent",
+        "side": "|-sidestart|p2: Opponent|Spikes", "wisher": "|-heal|p2a: Vaporeon|100/100 tox|[from] move: Wish|[wisher] Vaporeon",
+        "benched": ["|-curestatus|p2: Vaporeon|tox|[silent]"], "forfeit": "|-message|Opponent forfeited.", "win": "|win|Tyranitar Fan",
+        "error": "|error|[Invalid choice] Can't move: Your Skarmory doesn't have a move 9", "drag": c["kept"]["drag"]}
+    assert c["kept"]["drag"].startswith("|drag|p2a: ") and c["end"]["result"] == "win" and c["head"][0]["name"] == "Tyranitar Fan" and "room" not in c["head"][0]
+    # every choice the client sent, with what became of it, under the reader's own tokens
+    assert [d["choices"] for d in c["decisions"][:4]] == [["/choose move 3|2 stood"], ["/choose move 1|4 cancelled", "/choose switch 2|4 stood"],
+                                                          ["/choose move 1|6 stood"], ["/choose move 9|8 refused", "/choose move 4|8 stood"]]
+    assert [d["final"] for d in c["decisions"][:4]] == ["move toxic", "switch Skarmory", "move spikes", "move toxic"]
+    assert [p[0] for p in c["pieces"]] == list(range(len(c["pieces"]))) and [p[1] for p in c["pieces"]] == sorted(p[1] for p in c["pieces"])
+    # the box: each piece once, the file whole, and none of the marks in its bytes
+    for name in ("pieces", "marked"):
+        sv = G.Saver(tmp_path / name)
+        for p in out[name]:
+            assert sv.save(p)["sha256"] == p["sha256"] and sv.save(p)["next"] == p["piece"] + 1
+        (f,) = (tmp_path / name).iterdir()
+        got = G.read_game(f)
+        assert len(got["pieces"]) == len(out[name]) and got["events"][0]["k"] == "head" and got["events"][-1]["k"] == "end"
+        raw = f.read_text()
+        assert not [m for m in out["marks"] if m in raw or m.lower() in raw.lower()], "a marked name, nickname or the room id is on the box"
+        assert f.name.startswith(G.room_key(out["token"], "public", out["room"])) and G.find(tmp_path / name, out["token"], out["room"]) == [f]
+
+
 def test_the_recorded_cases_are_what_their_scripts_record(tmp_path):
     """Each ``testdata/cases/NAME.json`` is exactly what ``e2e/make_case.mjs`` records from ``e2e/cases/NAME.json`` today."""
     scripts = sorted((HERE / "e2e" / "cases").glob("*.json"))

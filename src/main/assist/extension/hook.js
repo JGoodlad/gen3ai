@@ -47,15 +47,15 @@
 	// Only what the add-on needs leaves the page: battle rooms, our own name, the team and choices we send.
 	const inbound = (c, text) => {
 		if (typeof text !== 'string') return;
-		if (text.startsWith('>battle-')) emit({ t: 'in', c, text });
+		if (text.startsWith('>battle-')) emit({ t: 'in', c, text, at: Date.now() });
 		else if (text.includes('|updateuser|')) {
 			for (const ln of text.split('\n')) if (ln.startsWith('|updateuser|')) emit({ t: 'in', c, text: ln.split('|').slice(0, 4).join('|') });
 		}
 	};
 	const outbound = (c, text) => {
 		if (typeof text !== 'string') return;
-		if (/^\|?\/utm /.test(text) || /^battle-[^|]*\|\/(choose|move|switch|undo)\b/.test(text)) {
-			emit({ t: 'out', c, text, auto: text === autoText });
+		if (/^\|?\/utm /.test(text) || /^battle-[^|]*\|\/(choose|move|switch|undo|team|forfeit)\b/.test(text)) {
+			emit({ t: 'out', c, text, auto: text === autoText, at: Date.now() });
 		}
 	};
 

@@ -1,0 +1,597 @@
+// The owner's own games, saved turn by turn: this browser's store first, then the box.
+//
+// What is saved and in what shape is `../saved_games.py` (the box's half) and the README's "Saved games". Three rules
+// shape this file:
+//   - the other player's name and typed nicknames are replaced BEFORE anything is stored (`Redactor`), and the room's
+//     id is never stored at all (a game's id is a keyed hash of it);
+//   - a piece leaves this browser's store only when the box answers with the same sha256;
+//   - nothing here can delay or stop advice: every entry point returns at once and never throws, and the work runs on
+//     a chain of its own.
+// The rules (which lines are kept) are `tables.json`'s `save`, written by `saved_games.rules()`.
+
+const IDENT = /^(\[of\] )?(p[12])([a-c]?): (.*)$/;
+const enc = new TextEncoder();
+const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+export const sha256 = async (text) => hex(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+const size = (text) => enc.encode(text).length;
+
+/** The first twelve digits of a game's id: its room, keyed by the box's token (`saved_games.room_key`). */
+export async function roomKey(token, server, room) {
+	const key = await crypto.subtle.importKey('raw', enc.encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+	return hex(await crypto.subtle.sign('HMAC', key, enc.encode(`gen3ai room|${server}|${room}`))).slice(0, 12);
+}
+
+/** A game's id: the same after a reload, a browser restart or a reinstall, and never the room's own id. */
+export async function gameId(token, server, room, t0) {
+	const k = await roomKey(token, server, room);
+	return k + (await sha256(`${k}|${t0}`)).slice(0, 8);
+}
+
+/** A typed array as the saved game holds it. */
+export function packArray(a) {
+	const dtype = a instanceof Float32Array ? 'f4' : a instanceof Int32Array ? 'i4' : a instanceof BigInt64Array ? 'i8' : a instanceof Uint8Array ? 'u1' : a instanceof Float64Array ? 'f8' : null;
+	if (!dtype) return { dtype: 'json', n: a.length, values: Array.from(a, Number) };
+	const bytes = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+	let s = '';
+	for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+	return { dtype, n: a.length, b64: btoa(s) };
+}
+
+/**
+ * One battle's lines with the other player taken out. `side` / `name`: the owner's seat and name.
+ * A kept line comes back as a string; a line that is not kept as `{kind}`.
+ */
+export class Redactor {
+	constructor(rules, side, name) {
+		Object.assign(this, { rules, side, name, opp: null, nick: new Map() });
+		this.keep = new Set(rules.keep);
+		this.verbatim = new Set(rules.verbatim);
+		this.sides = new Set(rules.side_idents);
+	}
+
+	/** What a message teaches: the other player's name, and which species each of their nicknames is. */
+	learn(lines) {
+		for (const ln of lines) {
+			if (!ln.startsWith('|')) continue;
+			const f = ln.split('|');
+			if (f[1] === 'player' && f[2] !== this.side && f[3]) this.opp = f[3];
+			else if (f[1] === 'switch' || f[1] === 'drag' || f[1] === 'replace') {
+				const m = IDENT.exec(f[2] || '');
+				const species = (f[3] || '').split(',')[0].trim();
+				if (m && m[2] !== this.side && species) this.nick.set(m[4], /[|:]/.test(species) ? `Pokemon ${this.nick.size + 1}` : species);
+			}
+		}
+	}
+
+	line(ln) {
+		if (!ln.startsWith('|')) return { kind: 'chat' };
+		const f = ln.split('|');
+		const kw = f[1];
+		const a = f.slice(2);
+		if (Object.hasOwn(this.rules.drop, kw)) return { kind: this.rules.drop[kw] };
+		if (!this.keep.has(kw)) return /^-?[a-z:]{1,24}$/.test(kw) ? { kind: 'unknown', keyword: kw } : { kind: 'unknown' };
+		if (this.verbatim.has(kw)) return ln;
+		const O = this.rules.opponent;
+		if (kw === 'player') {
+			if (a[0] === this.side || !a[1]) return ln;
+			return `|player|${a[0]}|${O}|1|${/^[0-9]+$/.test(a[3] || '') ? a[3] : ''}`;
+		}
+		if (kw === 'win') return a[0] === this.name ? ln : `|win|${O}`;
+		if (kw === 'title') return `|title|${this.side === 'p1' ? `${this.name} vs. ${O}` : `${O} vs. ${this.name}`}`;
+		if (kw === 'rated') return a.length && a.join('|') ? '|rated|' : ln;
+		if (kw === '-message' || kw === 'message') {
+			const text = a.join('|');
+			for (const m of this.rules.messages) {
+				if (text === this.name + m) return ln;
+				if (this.opp !== null && text === this.opp + m) return `|${kw}|${O}${m}`;
+			}
+			return { kind: 'text' };
+		}
+		if (kw === 'error') return this.rules.errors.some((e) => a.join('|').startsWith(e)) ? ln : { kind: 'text' };
+		// a structured line: every identity of the other seat, wherever it stands
+		let theirs = false;
+		const out = [];
+		for (let i = 0; i < a.length; i++) {
+			const x = a[i];
+			const m = IDENT.exec(x);
+			if (!m) {
+				if (x.startsWith('[wisher] ') && theirs) {
+					const sp = this.nick.get(x.slice(9));
+					if (!sp) return { kind: 'name' };
+					out.push(`[wisher] ${sp}`);
+				} else out.push(x);
+				continue;
+			}
+			if (i === 0) theirs = m[2] !== this.side;
+			if (m[2] === this.side) out.push(x);
+			else if (this.sides.has(kw) && !m[3]) out.push(`${m[1] || ''}${m[2]}: ${O}`);
+			else {
+				const sp = this.nick.get(m[4]);
+				if (!sp) return { kind: 'name' };
+				out.push(`${m[1] || ''}${m[2]}${m[3]}: ${sp}`);
+			}
+		}
+		return ['', kw, ...out].join('|');
+	}
+
+	/** One server message -> {lines: the kept ones in order, n: how many it had, dropped: [{at, kind}]}. */
+	message(lines) {
+		this.learn(lines);
+		const kept = [];
+		const dropped = [];
+		lines.forEach((ln, at) => {
+			const r = this.line(ln);
+			if (typeof r === 'string') kept.push(r);
+			else dropped.push({ at, ...r });
+		});
+		return { lines: kept, n: lines.length, dropped };
+	}
+}
+
+/** How many battles are still going in an open tab. Unsure counts as going: one still being read, waiting for the box,
+ *  only watched, or whose reader was refused. Only a battle that has ended, or whose tab is gone, does not count. */
+export const liveCount = (battles, pages) => [...battles].filter((b) => pages.has(b.page) && !b.session?.ended).length;
+
+const pad = (k) => String(k).padStart(6, '0');
+const UNDO = /^\/(choose\s+)?undo\b/;
+const IDLE_MS = 10 * 60 * 1000;
+const KEEP_OPEN_MS = 7 * 24 * 3600 * 1000;
+const KEEP_DONE_MS = 30 * 24 * 3600 * 1000;
+
+/**
+ * store: {get(key), put(key, value), del(key), keys()} over this add-on's own storage (nothing else is kept there).
+ * send:  async (piece) => the box's answer {game, piece, sha256}; throws {code, message} (`network` = try again later).
+ */
+export class Saver {
+	constructor({ rules, store, send, now = () => Date.now(), cap = 64 << 20, onChange = () => {} }) {
+		Object.assign(this, { rules, store, send, now, cap, onChange });
+		this.games = new Map();      // battle key -> its recorder
+		this.on = false;
+		this.token = '';
+		this.pending = 0;            // bytes held here that the box has not confirmed
+		this.busy = 0;               // steps not yet stored
+		this.stuck = new Map();      // game id -> why the box will not take its pieces
+		this.box = null;             // why the box is not answering, or null
+		this.failed = null;          // why this browser's own store failed
+		this.sent = new Map();       // game id -> the last turn the box confirmed
+		this.left = new Map();       // game id -> how many of its pieces wait here for the box
+		this.ready = this.count();
+	}
+
+	configure({ on, token }) {
+		this.on = !!on && !!token;
+		this.token = token || '';
+		if (!this.on) this.games.clear();
+	}
+
+	async count() {
+		try {
+			let n = 0;
+			for (const key of await this.store.keys()) {
+				if (!key.startsWith('piece:') && !key.startsWith('open:')) continue;
+				const v = await this.store.get(key);
+				n += v?.bytes || 0;
+				if (key.startsWith('piece:')) this.bump(key.split(':')[1], 1);
+			}
+			this.pending = n;
+		} catch (e) {
+			this.failed = e.message;
+		}
+	}
+
+	tell(key) {
+		try {
+			this.onChange(key);
+		} catch { /* whoever listens is not our concern */ }
+	}
+
+	bump(game, by) {
+		const n = (this.left.get(game) || 0) + by;
+		if (n > 0) this.left.set(game, n);
+		else this.left.delete(game);
+	}
+
+	// ------------------------------------------------------------------------------------------ what the core says
+	/** A server message for a battle room: {page, pseq, at, c, lines}. `info()` says whose battle it is, when asked. */
+	in(key, info, m) { this.add(key, info, { k: 'in', ...m }); }
+
+	/** What the client sent to the room: {page, pseq, at, c, text, auto, token}. */
+	out(key, info, m) { this.add(key, info, { k: 'out', ...m }); }
+
+	/** The add-on's answer for a request, or that it has none: {at, rqid, status, why, model, frame, out, probs, win, pick, ms}. */
+	advice(key, info, m) { this.add(key, info, { k: 'advice', ...m }); }
+
+	/** Whether our pick can be seen right now: {at, rqid, pick_visible, panel, guess_first}. */
+	screen(key, info, m) { this.add(key, info, { k: 'screen', ...m }); }
+
+	/** Nothing new, but what was waiting may now be known to be ours. */
+	poke(key, info) { this.add(key, info, null); }
+
+	add(key, info, item) {
+		try {
+			if (!this.on) return;
+			let g = this.games.get(key);
+			if (!g) {
+				if (!item) return;
+				g = { key, info, held: [], chain: this.ready, st: null, red: null, dead: false };
+				this.games.set(key, g);
+			}
+			g.info = info;
+			if (g.dead) return;
+			if (item) g.held.push(item);
+			if (!g.held.length) return;
+			this.busy++;
+			g.chain = g.chain.then(() => this.drain(g)).catch((e) => {
+				this.failed = e?.message || String(e);
+			}).finally(() => {
+				this.busy--;
+				this.tell(key);
+			});
+		} catch { /* saving never reaches the battle */ }
+	}
+
+	// ------------------------------------------------------------------------------------------ the recorder
+	async drain(g) {
+		if (g.dead) return;
+		const f = g.info();
+		if (f.watch || f.playing === false) {       // a watched battle, or one the add-on plays: not the owner's game
+			g.dead = true;
+			g.held = [];
+			return;
+		}
+		if (!f.side || f.playing !== true || !f.name) return;
+		if (!g.st) {
+			let t0 = null;
+			for (const it of g.held) {
+				const ln = it.k === 'in' && it.lines.find((x) => x.startsWith('|t:|'));
+				if (ln) {
+					t0 = ln.slice(4);
+					break;
+				}
+			}
+			if (t0 === null) return;
+			const id = await gameId(this.token, f.server, f.room, t0);
+			if (await this.store.get(`done:${id}`)) {
+				g.dead = true;
+				g.held = [];
+				return;
+			}
+			g.st = (await this.store.get(`open:${id}`)) || { id, seq: 0, k: 0, prev: null, events: [], bytes: 0, turn: 0, pieceTurn: 0, pages: {}, dec: null,
+				decisions: 0, ended: false, gap: null, advised: null, screen: null };
+			g.red = new Redactor(this.rules, f.side, f.name);
+		}
+		let wrote = false;
+		while (g.held.length && !g.dead) {
+			wrote = (await this.one(g, f, g.held.shift())) || wrote;
+		}
+		if (wrote && !g.dead) await this.keep(g.st);
+	}
+
+	async keep(st) {
+		st.at = this.now();
+		await this.store.put(`open:${st.id}`, st);
+	}
+
+	async emit(g, ev) {
+		const st = g.st;
+		let line = `${JSON.stringify({ seq: st.seq, ...ev })}\n`;
+		let n = size(line);
+		if (n > this.rules.max_piece) {
+			line = `${JSON.stringify({ seq: st.seq, k: 'gap', t: ev.t, why: `an event too large to save (${ev.k})`, from_t: ev.t, to_t: ev.t })}\n`;
+			n = size(line);
+		}
+		if (st.events.length && st.bytes + n > this.rules.max_piece) await this.close(g);
+		st.events.push(line);
+		st.bytes += n;
+		this.pending += n;
+		return st.seq++;
+	}
+
+	head(g, f, t, rejoin, first) {
+		const turns = first.filter((ln) => ln.startsWith('|turn|')).map((ln) => Number(ln.split('|')[2]));
+		const ev = { k: 'head', t, where: f.where, side: f.side, name: f.name, rated: f.rated ?? null, format: f.format, team: f.team ? { packed: f.team, from: 'utm' } : null,
+			versions: f.versions, backend: f.backend, joined_at_turn: rejoin ? g.st.turn : Math.max(0, ...turns), settings: f.settings };
+		if (rejoin) ev.rejoin = true;
+		return this.emit(g, ev);
+	}
+
+	/** One thing that happened. True when the game's stored state changed. */
+	async one(g, f, it) {
+		const st = g.st;
+		const paged = it.page !== undefined;
+		const again = paged && (st.pages[it.page] ?? 0) >= it.pseq;      // a restarted core hears the page's events again
+		if (it.k === 'in' && again) {
+			g.red.learn(it.lines);
+			return false;
+		}
+		if (again) return false;
+		if (it.k === 'out' && it.auto) {              // the add-on chose (the demo's Watch scene): not the owner's game
+			g.dead = true;
+			return false;
+		}
+		const mark = () => {
+			if (!paged) return;
+			st.pages[it.page] = it.pseq;
+			const ids = Object.keys(st.pages);
+			if (ids.length > 4) delete st.pages[ids[0]];
+		};
+		if (this.pending >= this.cap) {               // the box has not taken what is here: nothing more is added, and the gap is marked
+			st.gap ??= { from_t: it.at };
+			if (it.k === 'in') g.red.learn(it.lines);
+			mark();
+			return true;
+		}
+		if (st.gap) {
+			await this.emit(g, { k: 'gap', t: it.at, why: 'local cap reached', from_t: st.gap.from_t, to_t: it.at });
+			st.gap = null;
+		}
+		if (it.k === 'in') await this.message(g, f, it);
+		else if (it.k === 'out') await this.sent_(g, it);
+		else if (it.k === 'advice') await this.advised(g, it);
+		else if (it.k === 'screen') await this.seen(g, it);
+		mark();
+		return true;
+	}
+
+	async message(g, f, it) {
+		const st = g.st;
+		const init = it.lines.find((ln) => ln !== '') === '|init|battle';
+		const r = g.red.message(it.lines);
+		const rejoin = init && st.seq > 0;
+		if (st.seq === 0 || rejoin) await this.head(g, f, it.at, rejoin, it.lines);
+		const ev = { k: 'in', t: it.at, conn: it.c, lines: r.lines, n: r.n };
+		if (r.dropped.length) ev.dropped = r.dropped;
+		if (rejoin) ev.rejoin = true;
+		const seq = await this.emit(g, ev);
+		let cut = rejoin;
+		for (const ln of r.lines) {
+			const p = ln.split('|');
+			if (p[1] === 'turn') {
+				if (!rejoin) await this.decided(g, it.at);       // the turn went on: whatever was chosen stood
+				st.turn = Math.max(st.turn, Number(p[2]) || 0);
+				cut = true;
+			} else if (p[1] === 'error' && st.dec && !rejoin) {
+				const c = st.dec.choices.findLast((x) => !x.outcome);
+				if (c) c.outcome = 'refused';
+			} else if (p[1] === 'request' && !rejoin) {
+				let q = null;
+				try {
+					q = JSON.parse(ln.slice('|request|'.length) || 'null');
+				} catch { /* the reader refuses it; the line is saved as it came */ }
+				if (!q || q.rqid === undefined) continue;
+				if (q.wait) await this.decided(g, it.at);
+				else if (!st.dec || st.dec.rqid !== q.rqid) {
+					await this.decided(g, it.at);
+					st.dec = { rqid: q.rqid, request_seq: seq, turn: st.turn, advice_seq: null, pick: null, choices: [], on: false, since: 0, ms: 0, guess_first: null };
+				}
+			} else if ((p[1] === 'win' || p[1] === 'tie') && !st.ended) {
+				await this.decided(g, it.at);
+				await this.emit(g, { k: 'end', t: it.at, result: p[1] === 'tie' ? 'tie' : p[2] === f.name ? 'win' : 'loss', turns: st.turn, decisions: st.decisions });
+				st.ended = true;
+				cut = true;
+			}
+		}
+		if (cut) await this.close(g);
+	}
+
+	visible(d, t) {
+		return d.ms + (d.on ? Math.max(0, t - d.since) : 0);
+	}
+
+	async sent_(g, it) {
+		const st = g.st;
+		const m = /\|(\d+)$/.exec(it.text);
+		const rqid = m ? Number(m[1]) : st.dec?.rqid ?? null;
+		const seq = await this.emit(g, { k: 'out', t: it.at, conn: it.c, text: it.text, rqid, rqid_from: m ? 'text' : 'open', auto: false });
+		const d = st.dec;
+		if (!d || rqid !== d.rqid || /^\/forfeit\b/.test(it.text)) return;
+		const live = d.choices.findLast((x) => !x.outcome);
+		if (UNDO.test(it.text)) {
+			if (live) live.outcome = 'cancelled';
+			return;
+		}
+		if (live) live.outcome = 'changed';
+		d.choices.push({ seq, text: it.text, token: it.token ?? null, outcome: null, pick_visible: d.on, pick_visible_ms: this.visible(d, it.at) });
+	}
+
+	async advised(g, it) {
+		const st = g.st;
+		const key = `${it.rqid}:${it.status}:${it.model?.sha256 || ''}`;
+		if (st.advised === key) return;
+		st.advised = key;
+		const ev = { k: 'advice', t: it.at, rqid: it.rqid ?? null, status: it.status, why: it.why ?? null, model: it.model ?? null };
+		if (it.status === 'ok') {
+			Object.assign(ev, { frame: it.frame, out: Object.fromEntries(Object.entries(it.out).map(([k, v]) => [k, packArray(v)])), probs: it.probs, win: it.win, pick: it.pick, ms: it.ms });
+		}
+		const seq = await this.emit(g, ev);
+		if (st.dec && st.dec.rqid === it.rqid && it.status === 'ok') Object.assign(st.dec, { advice_seq: seq, pick: it.pick });
+	}
+
+	async seen(g, it) {
+		const st = g.st;
+		const now = JSON.stringify([it.rqid, it.pick_visible, it.panel, it.guess_first]);
+		if (st.screen === now) return;
+		st.screen = now;
+		await this.emit(g, { k: 'screen', t: it.at, rqid: it.rqid ?? null, pick_visible: !!it.pick_visible, panel: it.panel, guess_first: it.guess_first });
+		const d = st.dec;
+		if (!d || d.rqid !== it.rqid) return;
+		if (d.on && !it.pick_visible) d.ms += Math.max(0, it.at - d.since);
+		else if (!d.on && it.pick_visible) d.since = it.at;
+		d.on = !!it.pick_visible;
+		d.guess_first = it.guess_first;
+	}
+
+	/** The open decision is over: the summary of it (derived from the events before it). */
+	async decided(g, t) {
+		const st = g.st;
+		const d = st.dec;
+		if (!d) return;
+		st.dec = null;
+		st.decisions++;
+		const stood = d.choices.findLast((x) => !x.outcome);
+		if (stood) stood.outcome = 'stood';
+		await this.emit(g, { k: 'decision', t, rqid: d.rqid, turn: d.turn, request_seq: d.request_seq, advice_seq: d.advice_seq,
+			choices: d.choices.map(({ seq, text, token, outcome }) => ({ seq, text, token, outcome })),
+			final: stood ? stood.token : null, final_text: stood ? stood.text : null, pick: d.pick, agreed: stood?.token && d.pick ? stood.token === d.pick : null,
+			pick_visible_at_choice: stood ? stood.pick_visible : null, pick_visible_ms_before_choice: stood ? stood.pick_visible_ms : null, guess_first: d.guess_first });
+	}
+
+	/** Close the open piece: hashed, stored, and offered to the box. */
+	async close(g) {
+		const st = g.st;
+		if (st.events.length) {
+			const body = st.events.join('');
+			const sha = await sha256(body);
+			await this.store.put(`piece:${st.id}:${pad(st.k)}`, { v: 1, game: st.id, piece: st.k, turn: st.pieceTurn, sha256: sha, prev: st.prev, body, bytes: st.bytes, at: this.now() });
+			this.bump(st.id, 1);
+			Object.assign(st, { k: st.k + 1, prev: sha, events: [], bytes: 0, pieceTurn: st.turn });
+		}
+		if (st.ended) {
+			await this.store.put(`done:${st.id}`, { at: this.now() });
+			await this.store.del(`open:${st.id}`);
+			g.dead = true;
+			g.held = [];
+		} else await this.keep(st);
+		this.flush();
+	}
+
+	// ------------------------------------------------------------------------------------------ the trip to the box
+	flush() {
+		if (this.flushing) {
+			this.again = true;
+			return this.flushing;
+		}
+		this.flushing = (async () => {
+			try {
+				do {
+					this.again = false;
+					await this.flushOnce();
+				} while (this.again);
+			} catch (e) {
+				this.failed = e?.message || String(e);
+			} finally {
+				this.flushing = null;
+				this.tell(null);
+			}
+		})();
+		return this.flushing;
+	}
+
+	async flushOnce() {
+		const keys = (await this.store.keys()).filter((k) => k.startsWith('piece:')).sort();
+		for (const key of keys) {
+			const game = key.split(':')[1];
+			if (this.stuck.has(game)) continue;
+			const p = await this.store.get(key);
+			if (!p) continue;
+			let r;
+			try {
+				r = await this.send({ v: p.v, game: p.game, piece: p.piece, turn: p.turn, sha256: p.sha256, prev: p.prev, body: p.body });
+			} catch (e) {
+				if (['network', 'token', 'full', 'internal', 'origin', 'host', 'route'].includes(e.code) || !e.code) {
+					this.box = e.message || String(e);      // the box is away, or full: everything waits here
+					return;
+				}
+				this.stuck.set(game, e.message);          // the box will not take this game's pieces: they stay here, and it says so
+				continue;
+			}
+			if (r?.sha256 !== p.sha256 || r.game !== p.game || r.piece !== p.piece) {
+				this.stuck.set(game, 'the box answered with another hash');
+				continue;
+			}
+			await this.store.del(key);                  // only now: the box holds exactly these bytes
+			this.bump(game, -1);
+			this.pending = Math.max(0, this.pending - (p.bytes || 0));
+			this.sent.set(game, p.turn);
+			this.box = null;
+		}
+	}
+
+	/** Every so often: a game nobody is playing any more is closed, old leftovers go. */
+	async tidy() {
+		try {
+			const live = new Map([...this.games.values()].filter((g) => g.st && !g.dead).map((g) => [g.st.id, g]));
+			const now = this.now();
+			for (const key of await this.store.keys()) {
+				if (key.startsWith('done:')) {
+					if (now - ((await this.store.get(key))?.at || 0) > KEEP_DONE_MS) await this.store.del(key);
+					continue;
+				}
+				if (key.startsWith('piece:')) {             // a piece the box never took, a month on: it goes, so that it cannot fill the store for ever
+					const p = await this.store.get(key);
+					if (p && now - (p.at || 0) > KEEP_DONE_MS) {
+						await this.store.del(key);
+						this.bump(p.game, -1);
+						this.pending = Math.max(0, this.pending - (p.bytes || 0));
+					}
+					continue;
+				}
+				if (!key.startsWith('open:')) continue;
+				const st = await this.store.get(key);
+				if (!st || now - (st.at || 0) < IDLE_MS) continue;
+				const g = live.get(st.id);
+				if (g) {
+					if (g.st.events.length) {
+						this.busy++;
+						g.chain = g.chain.then(() => this.close(g)).catch(() => {}).finally(() => {
+							this.busy--;
+						});
+					}
+				} else if (st.events.length) await this.close({ st, held: [] });
+				else if (now - (st.at || 0) > KEEP_OPEN_MS) {
+					await this.store.put(`done:${st.id}`, { at: now });
+					await this.store.del(key);
+				}
+			}
+			await this.flush();
+		} catch (e) {
+			this.failed = e?.message || String(e);
+		}
+	}
+
+	/** Delete everything held here that the box has not confirmed (the settings page's button). */
+	async forget() {
+		for (const key of await this.store.keys()) if (key.startsWith('piece:') || key.startsWith('open:')) await this.store.del(key);
+		for (const g of this.games.values()) g.dead = true;
+		this.pending = 0;
+		this.stuck.clear();
+		this.left.clear();
+	}
+
+	// ------------------------------------------------------------------------------------------ what it says
+	/** For the panel's foot: null when this battle is not being saved. */
+	status(key) {
+		if (!this.on) return null;
+		const g = this.games.get(key);
+		if (!g || (g.dead && !g.st)) return null;
+		const mb = (this.pending / (1 << 20)).toFixed(this.pending < (10 << 20) ? 1 : 0);
+		if (this.failed) return { state: 'failed', text: `Not saving this game: ${this.failed}` };
+		if (this.pending >= this.cap) return { state: 'paused', text: `Game saving is paused: ${mb} MB are waiting for the box` };
+		if (!g.st) return { state: 'saving', text: 'Saving this game' };
+		if (this.stuck.has(g.st.id)) return { state: 'stuck', text: `Saved here, not on the box: ${this.stuck.get(g.st.id)}` };
+		const waits = this.left.get(g.st.id) || 0;
+		if (g.st.ended) return waits ? { state: 'waiting', text: 'Game saved here; the box has not taken it yet' } : { state: 'saved', text: 'Game saved on the box' };
+		if (this.box) return { state: 'waiting', text: `Saving this game here (${mb} MB wait for the box)` };
+		const to = this.sent.get(g.st.id);
+		return { state: 'saving', text: to === undefined ? 'Saving this game' : `Saving this game (on the box to turn ${to})` };
+	}
+
+	/** For the settings page. */
+	async state() {
+		const keys = await this.store.keys().catch(() => []);
+		return { on: this.on, pending: this.pending, pieces: keys.filter((k) => k.startsWith('piece:')).length, cap: this.cap, box: this.box, failed: this.failed,
+			stuck: this.stuck.size };
+	}
+
+	/** True when nothing of a finished game is still on its way into this browser's store. */
+	settled() {
+		if (!this.on) return true;
+		if (this.busy > 0) return false;
+		for (const g of this.games.values()) {
+			if (g.dead || !g.held.length) continue;
+			const f = g.info();
+			if (f.ended && f.playing === true) return false;
+		}
+		return true;
+	}
+}
