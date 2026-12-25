@@ -28,9 +28,10 @@ error). One line on stdout, or ``--json``.
 
 THE MARKER (``$GEN3AI_GPU_FAULT_FILE``, else ``~/.local/state/gen3ai/gpu_fault.json``; per user, like the live-play
 halt). Written by the launcher when it stops a run on a FAULT (:func:`write_marker`): it says "a run stopped on this
-card's fault; its last save may be untrusted, and no launch proceeds until a human clears it". ``python -m
-utils.gpu_health marker`` shows it (exit 3 while present); ``python -m utils.gpu_health clear --reason TEXT`` moves it
-to the history beside it, and acknowledges every kernel line logged before the clear (the probe ignores them after,
+card's fault; its last save may be untrusted, and no launch proceeds until the orchestrator or the owner clears
+it after a clean probe" (``designs/ops/TRAINING_RUN_SOP.md``, "GPU fault"). ``python -m utils.gpu_health marker``
+shows it (exit 3 while present); ``python -m utils.gpu_health clear --reason TEXT`` moves it to the history beside
+it, and acknowledges every kernel line logged before the clear (the probe ignores them after,
 so a successful ``nvidia-smi -r`` without a reboot does not FAULT forever; ``nvidia-smi``'s live state still does).
 Under pytest the default path is sealed: a read sees no marker, a write raises :class:`MarkerPathUnsealed`.
 
@@ -470,7 +471,8 @@ def write_marker(report: HealthReport, *, cause: str, run_dir: Optional[str] = N
         "report": report.to_dict(),
         "meaning": ("a run stopped on a GPU fault: its newest save may have been written off a faulted card; "
                     "resume only from the last clean periodic checkpoint, and launch nothing on this card until "
-                    "a human clears this marker (python -m utils.gpu_health clear --reason ...)"),
+                    "the orchestrator or the owner clears this marker after a clean probe "
+                    "(python -m utils.gpu_health clear --reason ...)"),
     }
     if extra:
         rec.update(extra)
