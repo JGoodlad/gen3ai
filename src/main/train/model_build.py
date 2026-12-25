@@ -88,6 +88,9 @@ _TRAINING_HPARAMS: "tuple[tuple[str, str | None], ...]" = (
     ("magnet_kl_coef",                _F0_OPT),  # 0.0 = OFF and bit-identical
     ("magnet_refresh_steps",          _PLAIN_OPT),   # inert at 0.0
     ("opp_intent_coef",               _F0_OPT),
+    # gen3_adv_filter_v1 — the advantage filter (`instrumented_ppo.adv_filter`): the fraction of each rollout's rows
+    # an update trains on. A namespace without the dest (a hand-built one) keeps the class default 1.0 = OFF.
+    ("adv_filter_fraction",           _PLAIN_OPT),
     # gen3_capacity_telemetry_v1 — the live saturation early-warnings. Folds NO loss term and
     # writes no `.grad`, so an ON run's parameter updates are bit-identical to an OFF one; these
     # four only decide whether the `capacity/*` scalars exist and at what cadence.

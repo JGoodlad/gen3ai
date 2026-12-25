@@ -31,6 +31,11 @@ THE CONTRACT ``train()`` and the K9 golden rest on (each property is load-bearin
   ``reset()``; under ``--magnet-kl-coef > 0`` the collector's fill writes the magnet's masked log-probabilities of
   every row (``[buffer_size, n_envs, n_actions]`` float32, 0.0 on illegal entries). While present it rides ``get()``
   like a ``FLAT`` array and each micro-batch carries its rows as ``RolloutSamples.magnet_logp``.
+* **The row subset** (``row_subset``, `gen3_adv_filter_v1`, `instrumented_ppo.adv_filter`): ``None`` after every
+  ``reset()`` and in every run that leaves ``--adv-filter-fraction`` at 1.0. While set (flat row indices in
+  ``get()``'s env-major layout, a whole number of micro-batches), ``get()`` permutes THOSE rows instead of all of
+  them: one ``np.random.permutation(len(row_subset))`` per call. No array is touched, so every served row carries
+  its own advantage, return, value, log-prob, mask and observation exactly as stored.
 * **Window GAE** (``compute_returns_and_advantage``, the fixed-window trigger's fill and the toy
   collector): sb3's arithmetic, step for step, with ``returns = advantages + values``. The complete-game
   fill computes its own per game (``store.game_gae``, the same operations) and writes the arrays.
@@ -94,6 +99,9 @@ class RolloutBuffer:
     observations: Dict[str, np.ndarray]
     is_weights: Optional[np.ndarray]
     magnet_logp: Optional[np.ndarray]
+    #: The rows ``get()`` serves (module docstring); None = every row. Not a per-row array: never flattened. A
+    #: class default too, so a buffer restored from an older pickle serves every row.
+    row_subset: Optional[np.ndarray] = None
 
     def __init__(self, buffer_size: int, observation_space: Any, action_space: Any, device: Any = "auto",
                  gae_lambda: float = 1, gamma: float = 0.99, n_envs: int = 1):
@@ -137,6 +145,7 @@ class RolloutBuffer:
         self.advantages = np.zeros((self.buffer_size, self.n_envs), dtype=np.float32)
         self.is_weights = None
         self.magnet_logp = None
+        self.row_subset = None
         self.generator_ready = False
         self.pos = 0
         self.full = False
@@ -199,17 +208,21 @@ class RolloutBuffer:
     def get(self, batch_size: Optional[int] = None) -> Iterator[RolloutSamples]:
         """One epoch's micro-batches (module docstring: the permutation is drawn FIRST, then the flatten)."""
         assert self.full, ""
-        indices = np.random.permutation(self.buffer_size * self.n_envs)
+        if self.row_subset is None:
+            indices = np.random.permutation(self.buffer_size * self.n_envs)
+        else:           # gen3_adv_filter_v1: the kept rows only, in a fresh random order
+            indices = self.row_subset[np.random.permutation(len(self.row_subset))]
         if not self.generator_ready:
             for key, obs in self.observations.items():
                 self.observations[key] = self.swap_and_flatten(obs)
             for tensor in self.flat_fields():
                 self.__dict__[tensor] = self.swap_and_flatten(self.__dict__[tensor])
             self.generator_ready = True
+        n_rows = len(indices)
         if batch_size is None:
-            batch_size = self.buffer_size * self.n_envs
+            batch_size = n_rows
         start_idx = 0
-        while start_idx < self.buffer_size * self.n_envs:
+        while start_idx < n_rows:
             yield self._get_samples(indices[start_idx: start_idx + batch_size])
             start_idx += batch_size
 

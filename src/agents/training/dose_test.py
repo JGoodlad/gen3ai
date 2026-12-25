@@ -217,3 +217,35 @@ def test_the_block_records_the_rollout_and_the_real_step_count():
     # a model with no integer rollout shape keeps the old formula and says so by a None
     b = dose_block(_model(lr=1e-4))
     assert b["rollout_rows"] is None and b["updates_per_env_step"] == pytest.approx(7 / 32768)
+
+
+# ---------------------------------------------------------------------------
+# THE ADVANTAGE FILTER (gen3_adv_filter_v1): a pass steps on the KEPT rows
+# ---------------------------------------------------------------------------
+
+
+def test_a_filtered_run_steps_on_its_kept_rows_and_an_env_step_still_buys_one_over_the_rollout():
+    """Production's shape at K = 0.25 with the arm's accumulation typed: 12 kept micro-batches, one step a pass.
+    Counting the steps on the whole rollout (the pre-filter arithmetic) would report 4 a pass: four times the dose."""
+    from agents.training.dose import optimizer_steps_per_epoch, trained_rows
+
+    assert trained_rows(98_304, 2_048, 0.25) == 24_576 and trained_rows(98_304, 2_048, 1.0) == 98_304
+    assert trained_rows(0, 2_048, 0.25) == 0 and trained_rows(98_304, 0, 0.25) == 98_304      # unknown shape: unchanged
+    on = dose_block(_model(lr=1e-4, batch_size=2048, grad_accum_steps=12, n_epochs=10, n_steps=384, n_envs=256,
+                           adv_filter_fraction=0.25))
+    assert on["adv_filter_fraction"] == 0.25 and on["trained_rows_per_update"] == 24_576
+    assert on["rollout_rows"] == 98_304 and on["optimizer_steps_per_epoch"] == 1
+    assert on["updates_per_env_step"] == pytest.approx(10 * 1 / 98_304)
+    assert on["dose_rate_now"] == pytest.approx(1e-4 * 10 / 98_304)
+    assert optimizer_steps_per_epoch(rollout_rows=98_304, batch_size=2048, grad_accum_steps=12) == 4
+    two = dose_block(_model(batch_size=2048, grad_accum_steps=6, n_epochs=10, n_steps=384, n_envs=256,
+                            adv_filter_fraction=0.25))
+    assert two["optimizer_steps_per_epoch"] == 2 and two["updates_per_env_step"] == pytest.approx(20 / 98_304)
+
+
+def test_an_unfiltered_runs_dose_block_is_what_it_was():
+    off = dose_block(_model(batch_size=2048, grad_accum_steps=32, n_epochs=10, n_steps=384, n_envs=256,
+                            adv_filter_fraction=1.0))
+    plain = dose_block(_model(batch_size=2048, grad_accum_steps=32, n_epochs=10, n_steps=384, n_envs=256))
+    assert off == plain and "adv_filter_fraction" not in off and "trained_rows_per_update" not in off
+    assert off["optimizer_steps_per_epoch"] == 2 and off["updates_per_env_step"] == pytest.approx(20 / 98_304)

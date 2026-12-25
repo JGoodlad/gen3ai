@@ -54,6 +54,18 @@ def optimizer_steps_per_epoch(*, rollout_rows: int, batch_size: int, grad_accum_
     return -(-micros // k)
 
 
+def trained_rows(rollout_rows: int, batch_size: int, adv_filter_fraction: float = 1.0) -> int:
+    """The rows ONE update trains on: the rollout's, or under the advantage filter (`--adv-filter-fraction` < 1,
+    `instrumented_ppo.adv_filter.kept_rows`) ``round(fraction * rows / batch_size)`` whole micro-batches, at least
+    one. The same arithmetic as the learner's, restated here because this module stays torch-free and import-light
+    (`dose_test` pins the two against each other). 0 when the shape is unknown."""
+    rows, b, f = int(rollout_rows or 0), int(batch_size or 0), float(adv_filter_fraction or 1.0)
+    if rows <= 0 or b <= 0 or f >= 1.0 or rows % b:
+        return max(rows, 0)
+    micro = int((f * rows / b + 0.5) // 1)
+    return max(1, min(micro, rows // b)) * b
+
+
 def updates_per_env_step(*, batch_size: int, grad_accum_steps: int = 1,
                          n_epochs: int, rollout_rows: Optional[int] = None) -> float:
     """Optimizer steps per collected env step. With `rollout_rows` known: the steps the learner really
@@ -154,10 +166,20 @@ def dose_block(model: Any) -> Dict[str, Any]:
     rows = (int(ns) * int(ne_) if all(isinstance(x, int) and not isinstance(x, bool) for x in (ns, ne_))
             else 0)
     rows = rows if rows > 0 else 0
-    ups = (updates_per_env_step(batch_size=batch_size, grad_accum_steps=grad_accum,
-                                n_epochs=n_epochs, rollout_rows=rows or None) if eff > 0 else None)
-    steps = (optimizer_steps_per_epoch(rollout_rows=rows, batch_size=batch_size, grad_accum_steps=grad_accum)
-             if (rows and batch_size > 0) else None)
+    # THE ADVANTAGE FILTER (gen3_adv_filter_v1): an update trains on `kept` of the rollout's rows, so a pass takes
+    # the optimizer steps of `kept` rows while an env step still buys 1 / rows of an update. Off (1.0), kept = rows
+    # and every field below is what it was.
+    _raw = getattr(model, "adv_filter_fraction", 1.0)
+    adv_fraction = (float(_raw) if isinstance(_raw, (int, float)) and not isinstance(_raw, bool)
+                    and 0.0 < float(_raw) <= 1.0 else 1.0)
+    kept = trained_rows(rows, batch_size, adv_fraction)
+    steps = (optimizer_steps_per_epoch(rollout_rows=kept, batch_size=batch_size, grad_accum_steps=grad_accum)
+             if (kept and batch_size > 0) else None)
+    if adv_fraction < 1.0:
+        ups = (float(n_epochs) * steps / float(rows)) if (steps is not None and rows) else None
+    else:
+        ups = (updates_per_env_step(batch_size=batch_size, grad_accum_steps=grad_accum,
+                                    n_epochs=n_epochs, rollout_rows=rows or None) if eff > 0 else None)
     pin = getattr(model, "_fork_lr_pin", None)
     kl_snapshot = getattr(model, "_dose_kl", None)
     frozen = bool((kl_snapshot or {}).get("frozen", False)) or bool((pin or {}).get("frozen", False))
@@ -172,6 +194,8 @@ def dose_block(model: Any) -> Dict[str, Any]:
         "effective_batch": eff,
         "n_epochs": n_epochs,
         "rollout_rows": rows or None,
+        **({"adv_filter_fraction": adv_fraction, "trained_rows_per_update": kept or None}
+           if adv_fraction < 1.0 else {}),
         "optimizer_steps_per_epoch": steps,
         "updates_per_env_step": ups,
         "dose_rate_now": (lr_now * ups) if (lr_now is not None and ups is not None) else None,

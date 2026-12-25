@@ -76,6 +76,7 @@
       "n_epochs": 5
     },
     "fresh": {
+      "adv_filter_fraction": 1.0,
       "anneal_lr_start_steps": null,
       "batch_size": 2048,
       "clip_range": 0.15,

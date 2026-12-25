@@ -72,7 +72,7 @@ import statistics
 import sys
 from typing import Any, Dict, List, Optional
 
-from agents.training.dose import effective_batch, optimizer_steps_per_epoch, updates_per_env_step
+from agents.training.dose import effective_batch, optimizer_steps_per_epoch, trained_rows, updates_per_env_step
 
 #: The v8 fold whose dose every gen-era fold is compared against (ledger M7). Used only when it
 #: exists under the resolved models dir; a missing reference is omitted, never faked.
@@ -273,6 +273,20 @@ def read_run(run_dir: str, upto: Optional[int] = None) -> Dict[str, Any]:
     bs, ga, ne = shapes[-1]        # the LAST row's shape — see the module docstring
     rollout, rollout_source = _rollout_rows(rows, meta)
     ups = updates_per_env_step(batch_size=bs, grad_accum_steps=ga, n_epochs=ne, rollout_rows=rollout)
+    # THE ADVANTAGE FILTER (gen3_adv_filter_v1): a filtered run steps on its KEPT rows only, so its update rate is
+    # n_epochs x steps(kept rows) / rollout rows. Without the rollout's size that cannot be derived: an error, never
+    # the unfiltered rate (which would overstate the dose by about 1 / fraction).
+    adv_fraction = _adv_filter_fraction(rows, meta)
+    kept = None
+    if adv_fraction < 1.0:
+        if not rollout:
+            out["error"] = (f"the run trained with --adv-filter-fraction {adv_fraction:g} and records no rollout "
+                            "size: its dose cannot be derived")
+            out["source"] = source
+            out["shape_source"] = shape_source
+            return out
+        kept = trained_rows(rollout, bs, adv_fraction)
+        ups = float(ne) * optimizer_steps_per_epoch(rollout_rows=kept, batch_size=bs, grad_accum_steps=ga) / float(rollout)
     med = statistics.median(lrs)
     out.update({
         "source": source, "shape_source": shape_source, "n_lr": len(lrs), "lr_median": med,
@@ -282,10 +296,24 @@ def read_run(run_dir: str, upto: Optional[int] = None) -> Dict[str, Any]:
         "n_epochs": ne, "updates_per_env_step": ups, "dose_rate": med * ups,
         "shape_stable": len(set(shapes)) == 1,
         "rollout_rows": rollout, "rollout_source": rollout_source,
-        "optimizer_steps_per_epoch": (optimizer_steps_per_epoch(rollout_rows=rollout, batch_size=bs,
+        "optimizer_steps_per_epoch": (optimizer_steps_per_epoch(rollout_rows=kept or rollout, batch_size=bs,
                                                                 grad_accum_steps=ga) if rollout else None),
     })
+    if kept is not None:
+        out.update({"adv_filter_fraction": adv_fraction, "trained_rows_per_update": kept})
     return out
+
+
+def _adv_filter_fraction(rows: List[Dict[str, Any]], meta: Dict[str, Any]) -> float:
+    """The run's recorded `--adv-filter-fraction`: the LAST row's ``dose`` block, else the run-level ``dose`` block,
+    else ``cli_args``; 1.0 (off) when none records one, which is every run from before the flag."""
+    last = rows[-1] if rows else {}
+    blocks = [last.get("dose"), meta.get("dose"), meta.get("cli_args")]
+    for b in blocks:
+        v = b.get("adv_filter_fraction") if isinstance(b, dict) else None
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and 0.0 < float(v) <= 1.0:
+            return float(v)
+    return 1.0
 
 
 def _rollout_rows(rows: List[Dict[str, Any]], meta: Dict[str, Any]) -> tuple:

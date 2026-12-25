@@ -494,6 +494,12 @@ provenance rule). Live: `train/dose_rate` + `train/effective_batch` every rollou
 run keeps no sidecars and the rate alone is ambiguous (a falling `dose_rate` is the KL controller
 annealing OR an operator having raised `--grad-accum-steps`, and only the second moves the batch).
 
+**Under the advantage filter** (`--adv-filter-fraction` < 1, [`ppo_step.md`](ppo_step.md) "The advantage filter") a pass
+steps on the KEPT rows only: `optimizer_steps_per_epoch` is counted on them, `updates_per_env_step` is
+`n_epochs × steps / rollout rows`, and the block adds `adv_filter_fraction` and `trained_rows_per_update`.
+`python -m main.dose` reads the fraction from the record and refuses to derive a filtered run's dose without its
+rollout size (the unfiltered formula would overstate it by about 1 / fraction).
+
 ⚠️ **The `kl_controller` field is a PLAIN-DATA SNAPSHOT, never the callback.** `model.save()`
 cloudpickles the model's `__dict__`, and an LR callback back-references the model and SB3's
 `Logger`, which carries a `_contextvars.Context` and cannot be pickled — stashing the live object

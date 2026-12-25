@@ -7,6 +7,17 @@ keep their original relative order, which is the order `--help` renders.
 import argparse
 
 
+def _adv_filter_fraction(text: str) -> float:
+    """`--adv-filter-fraction`: a float in (0, 1]; 1.0 is OFF."""
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"--adv-filter-fraction takes a number in (0, 1], got {text!r}")
+    if not 0.0 < value <= 1.0:
+        raise argparse.ArgumentTypeError(f"--adv-filter-fraction must be in (0, 1] (1.0 = off), got {text!r}")
+    return value
+
+
 def add_hyperparameter_flags(parser: argparse.ArgumentParser) -> None:
     """Add this family's flags to `parser`, in their original order."""
     # --- Hyperparameter Flags (Optimized for GPU) ---
@@ -90,6 +101,20 @@ def add_hyperparameter_flags(parser: argparse.ArgumentParser) -> None:
                              "A train-loop knob (not version-locked); pass it on every "
                              "resume like --batch-size.")
     parser.add_argument("--n-epochs", type=int, default=5, help="PPO optimization epochs")
+    parser.add_argument("--adv-filter-fraction", "--adv_filter_fraction", dest="adv_filter_fraction",
+                        type=_adv_filter_fraction, default=1.0, metavar="K",
+                        help="THE ADVANTAGE FILTER (gen3_adv_filter_v1; agents/training/instrumented_ppo/"
+                             "adv_filter.py; default 1.0 = OFF, today's update). Train each update on the fraction K "
+                             "of the rollout's rows with the largest ABSOLUTE advantage, normalised over the whole "
+                             "rollout, and never forward the rest (Ataraxos and the Generals.io agent use 0.25). "
+                             "EVERY loss term (policy, value, entropy, beliefs) is computed on the kept rows only; "
+                             "the micro-batch size is unchanged, so a pass costs K of today's and takes K of its "
+                             "optimizer steps. The kept count is round(K x rows / batch-size) whole micro-batches "
+                             "and must hold one full accumulation group: type the --grad-accum-steps the arm means. "
+                             "A RECIPE lever: train/approx_kl, clip_fraction, value and belief losses are read on "
+                             "the kept rows (designs/training/ppo_step.md \"The advantage filter\"). Refused with "
+                             "--overlap-collect, --fork-fraction > 0 and --adaptive-batch. Recorded in "
+                             "metadata.json's cli_args and INHERITED by a flagless fork or resume.")
     parser.add_argument("--lr", type=float, default=3e-4, help="Initial learning rate (AdaptiveLRCallback adjusts from here)")
     from main.train.grow_fork import grow_spec as _grow_spec
     parser.add_argument("--grow", dest="grow", type=_grow_spec, action="append", default=None,

@@ -218,6 +218,13 @@ ARGVS: dict[str, list[str]] = {
     # the trailing magnet (gen3_magnet_kl_v1): its column covers the played rows of a main-thread fill only
     "magnet_kl_vs_fork_arm": ["--magnet-kl-coef", "0.05", "--fork-fraction", "0.1"],
     "magnet_kl_vs_overlap_collect": ["--magnet-kl-coef", "0.05", "--overlap-collect"],
+    # the advantage filter (gen3_adv_filter_v1): one lever per arm, and kept rows that hold an accumulation group
+    "adv_filter_vs_overlap_collect": ["--adv-filter-fraction", "0.25", "--overlap-collect"],
+    "adv_filter_vs_fork_arm": ["--adv-filter-fraction", "0.25", "--fork-fraction", "0.1"],
+    "adv_filter_vs_adaptive_batch": ["--adv-filter-fraction", "0.25", "--adaptive-batch", "total"],
+    "adv_filter_needs_a_shape_it_can_filter": [
+        "--adv-filter-fraction", "0.25", "--n-envs", "256", "--n-steps", "384", "--batch-size", "2048",
+        "--grad-accum-steps", "32"],
     # T6 SPRT promotion
     "promotion_sprt_needs_self_play": ["--promotion-sprt"],
     "promotion_sprt_ignores_the_threshold": ["--promotion-sprt", "--self-play", "--promote-threshold", "0.6"],

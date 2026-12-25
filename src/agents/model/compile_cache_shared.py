@@ -115,7 +115,8 @@ SUBMODULE_PATHS = ("deps/pokemon-showdown",)
 #: The trainer flags that shape what is COMPILED (argparse dests). Every dest the
 #: `compile_cache_shared_test` regex flags must be here or in `NOT_COMPILE_ARG_KEYS`, so a new compile
 #: flag forces a decision rather than slipping past the key.
-COMPILE_ARG_KEYS = ("batch_size", "compile_trainer", "device", "device_batch",
+COMPILE_ARG_KEYS = ("adv_filter_fraction",  # the advantage filter turns R1's own advantage normalisation off
+                    "batch_size", "compile_trainer", "device", "device_batch",
                     "edge_bias_assembly",   # T42: R1 traces the slice writes or the block assembly
                     "grad_checkpointing",
                     "learner_cudagraphs",
@@ -130,7 +131,16 @@ NOT_COMPILE_ARG_KEYS = ("checkpoint_every_steps",)     # matched by the regex; a
 #: Compile keys added AFTER entries were already keyed: each enters the key only when SET (truthy), so a run
 #: that leaves it off keeps the key it had before the flag existed (X45, 2026-10-19: no cold compile for
 #: every live run's next restart).
-COMPILE_ARG_KEYS_WHEN_SET = ("t2_grouped_opponents", "magnet_kl_coef", "edge_bias_assembly")
+COMPILE_ARG_KEYS_WHEN_SET = ("t2_grouped_opponents", "magnet_kl_coef", "edge_bias_assembly", "adv_filter_fraction")
+#: A when-set key whose OFF value is not falsy: at this value it is unset (the advantage filter's 1.0 = every row).
+COMPILE_ARG_KEY_OFF_VALUES: Dict[str, Any] = {"adv_filter_fraction": 1.0}
+
+
+def compile_key_is_set(key: str, value: Any) -> bool:
+    """Does a `COMPILE_ARG_KEYS_WHEN_SET` flag enter the key at ``value``? Truthy, and not its declared off value."""
+    if not value:
+        return False
+    return not (key in COMPILE_ARG_KEY_OFF_VALUES and value == COMPILE_ARG_KEY_OFF_VALUES[key])
 _ENV_PREFIXES = ("TORCHINDUCTOR_", "TORCHDYNAMO_", "TORCH_COMPILE", "TRITON_", "PYTORCH_",
                  "TORCH_CUDA_ARCH_LIST", "INDUCTOR_")
 _ENV_EXCLUDED = ("TORCHINDUCTOR_CACHE_DIR", "TRITON_CACHE_DIR")
@@ -333,7 +343,7 @@ def run_fields(args: Any, effective: Optional[Mapping[str, Any]] = None) -> Dict
         raise ValueError(f"a --model launch restores {missing} from its checkpoint: the argv's value is inert "
                          f"and must not enter the compile-cache key (pass `effective`)")
     compile_args = {k: getattr(args, k, None) for k in COMPILE_ARG_KEYS
-                    if k not in COMPILE_ARG_KEYS_WHEN_SET or getattr(args, k, None)}
+                    if k not in COMPILE_ARG_KEYS_WHEN_SET or compile_key_is_set(k, getattr(args, k, None))}
     compile_args.update(eff)
     return {"arch": arch_toggles_from_args(args), "compile_args": compile_args}
 

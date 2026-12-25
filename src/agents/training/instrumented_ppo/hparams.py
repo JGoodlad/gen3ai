@@ -32,6 +32,13 @@ class PpoHyperparameters:
     #   batch_size is REFUSED (`learner_gates.check_full_micro_batches`, gen3_learner_full_micro_v1); a
     #   trailing group of fewer than accum FULL micro-batches is exact.
     grad_accum_steps: int = 1
+    # THE ADVANTAGE FILTER (`--adv-filter-fraction`, gen3_adv_filter_v1; `adv_filter.py`): train each update on
+    # this fraction of the rollout's rows, the ones with the largest |normalised advantage|; every loss term is
+    # computed on the kept rows only. 1.0 = OFF: nothing is selected, R1 normalises per micro-batch, and the
+    # update is today's byte for byte. A RECIPE lever (it changes which rows train and the optimizer steps per
+    # pass), so it is a `recipe.fresh` row and a `--model` launch inherits it from the record; not version-locked
+    # (it never enters a forward pass or a weight shape).
+    adv_filter_fraction: float = 1.0
     # +PER-TERM NOISE SCALE (`noise_scale_terms.py`): also estimate the McCandlish critical batch
     # SEPARATELY per loss group (policy / value / entropy / aux), not just on the total
     # gradient. Pure DIAGNOSTIC — it takes read-only `autograd.grad` snapshots and never touches
@@ -197,6 +204,7 @@ class PpoHyperparameters:
                                                   "_rust_row_provenance",
                                                   "_rust_version", "_behaviour_probe_metrics", "_env_core_stamp",
                                                   "_behaviour_snapshot_metrics", "_overlap_prox",
+                                                  "_adv_filter_selection",   # one update's row selection (adv_filter)
                                                   "_magnet",
                                                   "_capacity_state",
                                                   "_vf_scale_announced", "_diagnostics_ran_in_process",

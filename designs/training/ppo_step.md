@@ -27,6 +27,7 @@ on the size ratchet's grandfathered list). `__init__.py` is a pure re-export hub
 | `noise_scale_terms.py` | the PER-LOSS-TERM half of it — is the total reading the POLICY gradient's, or the auxiliary heads'? |
 | `probe_forward.py` | **the gradient probes' OWN forward** (`gen3_probe_own_graph_v1`): `ProbeForward` re-runs R1 for one micro-batch (same rows, same parameters, the installed region, under `fork_rng`), once per probe gradient, after that micro-batch's `backward()` and before the optimizer step; `balance_terms` / `probe_aux_terms` are the ONE rule for which terms the grad-balance probe reads. Why, and what it may not change: its docstring and `learner_lifecycle.md` "The diagnostics and the canary are memory-bounded" |
 | `value_terms.py` | the win-prob BCE |
+| `adv_filter.py` | **THE ADVANTAGE FILTER** (`gen3_adv_filter_v1`, `--adv-filter-fraction`, default 1.0 = OFF): `select` / `prepare` rank the rollout's rows by absolute rollout-normalised advantage and set `RolloutBuffer.row_subset`; `normalised` is the advantage R1 receives for kept rows; `gate_advantages` the compile gate's; `check_shape` the launch-time refusal; `release` clears the selection. "The advantage filter" below |
 | `aux_terms.py` | the `belief_bank` delegate |
 | `constants.py` | `_WIN_CONTESTED_TAU` · `_NOISE_SCALE_EMA_DECAY` |
 | `learner_gates.py` | **K9 — the learner's in-loop GIGO gates** (`designs/training/learner_gates.md`): `behaviour_gate_mode` (K9(b) is Lane G's pre-loop probe — the ONE implementation; the python core's in-loop variant was deleted, U4) and the fail-closed non-finite checks — the buffer, the assembled loss per micro-batch (naming the term), the approx-KL, and `clip_grad_norm_checked` at every optimizer step. All raise before the optimizer moves anything |
@@ -92,6 +93,61 @@ stock tags, sliced by epoch, so it adds no forward, no device sync, and no measu
 and (with equal-size epochs) `clip_fraction` == the mean of the `clip_fraction_epoch_*` series.
 Epoch 0 starts on the rollout policy, so `approx_kl_epoch_0` is the smallest in a healthy update;
 the per-epoch curve is how the policy drifts across the `n_epochs` passes.
+
+## The advantage filter (`--adv-filter-fraction K`, `gen3_adv_filter_v1`; default 1.0 = OFF)
+
+**What it does.** Each update trains on the fraction K of the rollout's rows with the largest ABSOLUTE advantage and
+never forwards the rest, so a pass costs K of today's. It is built as its two published sources describe it (Ataraxos,
+arXiv 2511.07312 §S3.4; the Generals.io agent, arXiv 2606.23348 §V-E; both use a quarter): the advantages are normalised
+over the WHOLE rollout, rows are ranked by `|z|` (either sign), every loss term (policy, win-prob value, entropy, each
+belief and intent term) is computed on the kept rows only, the micro-batch size is unchanged, and nothing is reweighted.
+OFF, nothing of it runs and the K9 golden reproduces its bytes.
+
+**How** (`instrumented_ppo/adv_filter.py`):
+
+- `prepare`, once per update, after K9(b), the label alignment and the overlap rewrite and before any optimizer step:
+  ranks the rows and sets `RolloutBuffer.row_subset`; the buffer's `get()` then permutes those rows. NO array is
+  written, so a served row carries its stored return, value, behaviour log-prob, mask and observation. `release`
+  clears the subset after the epoch loop.
+- The kept count is `round(K × rows / batch_size)` whole micro-batches, at least one (12 × 2,048 at production's
+  shape and K = 0.25). Ties at the threshold keep the earliest rows.
+- R1 receives each kept row's advantage normalised at the ROLLOUT's mean and std, and its own per-micro-batch
+  normalisation is OFF for a filtered run (`MicroStatic.normalize_advantage`, declared at startup like X14's). A
+  micro-batch of kept rows has about twice the rollout's spread at K = 0.25; normalising inside it would halve every
+  kept row's weight. The compile gate hands R1 its fixture rows normalised the same way (`compile_regions._r1_advantages`),
+  so it judges the function a filtered update runs. The flag is a compile key when below 1.0.
+
+**The shape it needs.** Optimizer steps per pass fall with the rows (`dose.optimizer_steps_per_epoch` on the kept
+count; `updates_per_env_step` still divides by the whole rollout; the `dose` block gains `adv_filter_fraction` and
+`trained_rows_per_update`, and `python -m main.dose` reads them). Two shapes are REFUSED, at launch
+(`adv_filter_needs_a_shape_it_can_filter`) and again at the first update (`adv_filter.check_shape`). One whose kept
+rows hold no full accumulation group: production's 12 kept micro-batches against `--grad-accum-steps 32` would take
+one step per pass on a batch nobody declared, so the arm types its accumulation (12 = one step per pass, 6 = two).
+And one whose kept count rounds to the whole rollout (the CPU smoke's 2,048-row update is one 2,048-row micro-batch:
+it trained every row and logged a filter until this refusal existed). Also refused: `--overlap-collect`,
+`--fork-fraction` > 0, `--adaptive-batch`.
+
+🚨 **Reading a filtered run.**
+
+- `train/approx_kl`, `train/clip_fraction` and their per-epoch series are means over the rows TRAINED, never diluted
+  by dropped rows; that is the quantity the KL→LR controller reads. It is NOT the policy's movement over the whole
+  rollout: dropped rows move only through what the kept rows teach. Whether the kept-row KL reads above or below the
+  whole-rollout KL at one learning rate is UNMEASURED. A 64-row CPU probe on an untrained network
+  (`measurements/tput_2026-12-24/adv_filter_cpu_probe.py`) read the policy's own movement at 0.0031 on kept rows
+  against 0.0036 on dropped ones, so it did not show kept rows moving more; a read of this lever reports the rate the
+  controller settles at.
+- `train/value_loss`, `win_prob/*` (loss, Brier, calibration) and every `belief/*` loss are over the kept rows, which
+  are by construction the rows where the critic was most wrong: they read worse than an unfiltered run's and do not
+  compare with it. `train/explained_variance` and `signal/*` stay over the whole rollout.
+- **The critic's selection effect is real and neither source corrects it**: the value loss sees a row only when the
+  outcome surprised the critic. `adv_filter/return_mean_kept_minus_all` and `adv_filter/win_label_kept_minus_all`
+  report every update how far the kept rows' targets sit from the rollout's; `adv_filter/kept_fraction`,
+  `kept_rows`, `abs_adv_threshold`, `kept_abs_adv_mean`, `all_abs_adv_mean` and `kept_positive_frac` describe the
+  selection. A read of this lever carries a calibration guard on a held-out sample.
+
+**Evidence.** `instrumented_ppo_adv_filter_test.py` (the selection; the buffer in every device-batch mode; a real
+filtered update on the golden rows: R1's inputs, the logged KL and clip fraction, the step count, the untouched
+buffer; OFF is the golden's bytes; the gate's inputs). CPU only: the GPU cell and the learning read (X78) have not run.
 
 ## The optional-telemetry cadence (`--diagnostics-every N`, `gen3_diagnostics_cadence_v1`, config v124)
 

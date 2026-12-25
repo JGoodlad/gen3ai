@@ -104,8 +104,8 @@ the root `conftest.py` sets `GEN3AI_SHARED_COMPILE_CACHE=0` so no test touches t
   keys, `trunk_precision`).
   A new trainer flag named compile / precision / device / batch / T2 FAILS
   `test_every_compile_flag_is_keyed_or_declared_irrelevant` until keyed or declared irrelevant; a key added later enters
-  only when SET (`COMPILE_ARG_KEYS_WHEN_SET`: `t2_grouped_opponents`, `magnet_kl_coef`, `edge_bias_assembly`), so existing
-  runs keep their key.
+  only when SET (`COMPILE_ARG_KEYS_WHEN_SET`: `t2_grouped_opponents`, `magnet_kl_coef`, `edge_bias_assembly`,
+  `adv_filter_fraction`, the last one below its off value 1.0: `COMPILE_ARG_KEY_OFF_VALUES`), so existing runs keep their key.
   The compile REGIONS are code, named by the commit.
 - **A flag whose argv is inert on a `--model` launch is keyed at the value the learner HOLDS** (`EFFECTIVE_COMPILE_ARG_KEYS`:
   `batch_size`; `main.train.compile_surface`, `compile_surface_test.py`): the checkpoint zip's own `data` value there, the

@@ -295,6 +295,7 @@ def fixture_buffer(model: Any) -> Tuple[Any, str]:
     # `provide_fill_inputs` writes the ones this run's levers read
     out.is_weights = None
     out.magnet_logp = None
+    out.row_subset = None           # the advantage filter's selection belongs to the update that made it
     out.full, out.pos, out.generator_ready = True, n_steps, False
     return out, fx.source
 

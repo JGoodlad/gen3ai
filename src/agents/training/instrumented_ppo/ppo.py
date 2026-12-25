@@ -39,6 +39,7 @@ from agents.training.grad_balance import (
     edge_family_metrics,
     grad_balance_metrics_fresh,
 )
+from agents.training.instrumented_ppo.adv_filter import release as _adv_filter_release
 from agents.training.instrumented_ppo.aux_terms import AuxTerms
 from agents.training.instrumented_ppo.capacity_terms import CapacityTerms
 from agents.training.instrumented_ppo.calibration import (   # the MODULE path, never the hub:
@@ -318,6 +319,9 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
         # +X14 OVERLAP (gen3_overlap_collect_v1): K9(b) on the overlapped rows under their behaviour snapshot, then
         # the decoupled-PPO buffer rewrite — a no-op unless --overlap-collect (`train_setup._overlap_prepare`).
         self._overlap_prepare()
+        # +ADVANTAGE FILTER (gen3_adv_filter_v1): choose the rows this update trains on — a no-op unless
+        # --adv-filter-fraction < 1 (`train_setup._adv_filter_prepare`, `adv_filter.py`).
+        self._adv_filter_prepare()
 
         # Compute current clip range
         clip_range = self.clip_range(self._current_progress_remaining)  # type: ignore[operator]
@@ -704,6 +708,7 @@ class InstrumentedMaskablePPO(PpoHyperparameters,
         if _devb is not None and _devb.nbytes:   # gen3_cuda_ledger_v1: the update's device copy
             self.logger.record("lifecycle/device_batch_mib", _devb.nbytes / (1 << 20))
         _devb_uninstall(self.rollout_buffer)   # +K8: the device copy is the update's, not the run's
+        _adv_filter_release(self)              # +ADVANTAGE FILTER: so is the row selection (a no-op when off)
         _hr.drain()                            # +HOST READS: nothing pending (a KL early stop's break)
         noise_g_small_sq = _noise_small["v"]
 

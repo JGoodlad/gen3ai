@@ -286,7 +286,8 @@ def test_a_fork_of_a_checkpoint_with_NO_record_REFUSES_by_name(tmp_path):
         typed += [rs._ROW[d].flag, str(_PARENT_CLI[d])]
     typed += ["--clip-range-vf", "none", "--self-play", "true", "--max-lr", "1e-3", "--anneal-lr-start-steps", "0",
               "--rollout-target-samples", "98304",           # the update size; T2's serving sizes are derived
-              "--overlap-collect", "false"]                  # no record at all: X14's row is named too
+              "--overlap-collect", "false",                  # no record at all: X14's row is named too
+              "--adv-filter-fraction", "1.0"]                # ...and the advantage filter's
     assert [d for d, _v, _s in rs.inherit_recorded_recipe(_fork_ns(lone, *typed), None, _SAVED)] == ["vf_coef"]
 
 
@@ -561,6 +562,49 @@ def test_a_fork_or_resume_of_an_overlap_arm_inherits_it_and_a_pre_flag_parent_tr
     from main.train.rust_env_setup import resolve_env_core_args
     resolve_env_core_args(ns)
     assert ns.overlap_collect is False
+
+
+# ------------------------------------------------- the advantage filter's `--adv-filter-fraction` is a recorded row
+def test_adv_filter_fraction_is_a_cli_args_row_and_arch_production_writes_it_off():
+    """gen3_adv_filter_v1: the flag changes which rows an update trains on. Fails on revert (no row: `checkargs` never
+    shows it and a resume / fork never inherits it)."""
+    fields = rs._model_version_fields()
+    assert rs.restart_route("adv_filter_fraction", build_parser().get_default("adv_filter_fraction"), fields) == "cli_args"
+    assert rs.production_recipe()["adv_filter_fraction"] == 1.0
+    ns = _desugared(["--arch", "production"])
+    assert ns.adv_filter_fraction == 1.0 and "adv_filter_fraction" not in rs.typed_dests(ns)
+    on = _check(["--arch", "production", "--adv-filter-fraction", "0.25", "--grad-accum-steps", "12"])["recipe"]
+    assert sorted((d.dest, d.source, d.resolved, d.production) for d in on.diffs) \
+        == [("adv_filter_fraction", "argv", 0.25, 1.0), ("grad_accum_steps", "argv", 12, 32)] and not on.refuses
+    assert any("adv_filter_fraction" in line and "TYPED" in line for line in rs.report_lines(on))
+
+
+def test_a_fork_of_a_filtered_arm_inherits_the_fraction_and_a_pre_flag_parent_trains_every_row(tmp_path):
+    """A fork of a filtered arm (and a manual resume of one) keeps the fraction from the record, restored in the
+    child's own resolution AND written TYPED into the argv by the launcher; a parent from BEFORE the flag trained
+    every row: nothing is refused, nothing is written, and the untyped flag stays 1.0. Fails on revert."""
+    on_parent = _run(tmp_path / "on", "launcher --steps 9", {**_PARENT_CLI, "adv_filter_fraction": 0.25})
+    ns = _fork_ns(on_parent)
+    got = {d: (v, s) for d, v, s in rs.inherit_recorded_recipe(ns, str(tmp_path / "the_fork"), _SAVED)}
+    assert ns.adv_filter_fraction == 0.25 and got["adv_filter_fraction"] == (0.25, "parent metadata.json:cli_args")
+    resumed = _restart_ns(on_parent)
+    rs.inherit_recorded_recipe(resumed, str(on_parent), _SAVED)
+    assert resumed.adv_filter_fraction == 0.25
+    argv = ["--steps", "1", "--model", str(on_parent / "checkpoints" / "c.zip"), "--fork-lr", "3.6e-4"]
+    out, added = rs.materialize_recorded_recipe(argv, str(tmp_path / "the_fork"))
+    assert ("adv_filter_fraction", 0.25, "parent metadata.json:cli_args") in added
+    assert build_parser().parse_args(out).adv_filter_fraction == 0.25
+    typed_off = _fork_ns(on_parent, "--adv-filter-fraction", "1.0")              # a typed choice still wins
+    rs.inherit_recorded_recipe(typed_off, None, _SAVED)
+    assert typed_off.adv_filter_fraction == 1.0
+
+    pre = _run(tmp_path / "pre", "launcher --steps 9", _PARENT_CLI)               # no `adv_filter_fraction` key
+    ns = _fork_ns(pre)
+    got_pre = {d for d, _v, _s in rs.inherit_recorded_recipe(ns, None, _SAVED)}
+    assert "adv_filter_fraction" not in got_pre and ns.adv_filter_fraction == 1.0
+    out, added = rs.materialize_recorded_recipe(
+        ["--steps", "1", "--model", str(pre / "checkpoints" / "c.zip"), "--fork-lr", "3.6e-4"], None)
+    assert "--adv-filter-fraction" not in out and "adv_filter_fraction" not in {d for d, _v, _s in added}
 
 
 # ------------------------------------------------- the fork arm's `--fork-fraction` is a recorded row (C-2 residual)

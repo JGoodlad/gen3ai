@@ -189,6 +189,33 @@ def _target_off_quantum(args) -> bool:
     return t > 0 and t % _quantum(args) != 0
 
 
+def _adv_filter(args) -> float:
+    return float(_val(args, "adv_filter_fraction", 1.0))
+
+
+def _adv_filter_on(args) -> bool:
+    return _adv_filter(args) < 1.0
+
+
+def _adv_filter_shape_error(args) -> Optional[str]:
+    """Why a filtered update's shape is refused (`adv_filter.check_shape`: it would keep every row, or its kept rows
+    hold no full accumulation group), or None. Read from the argv's own sizes; a rollout that does not divide by the
+    micro-batch is another check's refusal."""
+    if not _adv_filter_on(args):
+        return None
+    from agents.training.instrumented_ppo.adv_filter import AdvFilterError, check_shape
+    batch = int(_val(args, "batch_size", 0) or 0)
+    target = int(_val(args, "rollout_target_samples", 0) or 0)
+    rows = target if target > 0 else int(_val(args, "n_envs", 0) or 0) * int(_val(args, "n_steps", 0) or 0)
+    if batch <= 0 or rows <= 0 or rows % batch:
+        return None
+    try:
+        check_shape(rows, batch, int(_val(args, "grad_accum_steps", 1) or 1), _adv_filter(args))
+    except AdvFilterError as e:
+        return str(e)
+    return None
+
+
 COMBINATION_CHECKS: Tuple[CombinationCheck, ...] = (
 
     # ---- the --adaptive-batch family: range checks that only exist in a mode -------------------
@@ -611,6 +638,37 @@ COMBINATION_CHECKS: Tuple[CombinationCheck, ...] = (
         lambda a: (f"--magnet-kl-coef {_val(a, 'magnet_kl_coef', 0.0)} cannot combine with --overlap-collect: the "
                    "magnet's pass over the filled buffer runs on the main thread at the fill, while the overlap's "
                    "worker thread owns the T2 flush"),
+        exit_style="fatal_config"),
+
+    # ---- THE ADVANTAGE FILTER (gen3_adv_filter_v1): one lever per arm, and a shape somebody declared -----------
+    # `adv_filter.prepare` raises the first and the last again on the real buffer; these are the launch-time copies
+    # `main.checkargs` and `--dry-run` can see.
+    CombinationCheck(
+        "adv_filter_vs_overlap_collect", ("adv_filter_fraction", "overlap_collect"),
+        lambda a: _adv_filter_on(a) and bool(_val(a, "overlap_collect", False)),
+        lambda a: (f"--adv-filter-fraction {_adv_filter(a):g} cannot combine with --overlap-collect: the decoupled "
+                   "update normalises each micro-batch and then weights its rows, the filter normalises over the "
+                   "rollout and drops rows; the two together were never built or read (one lever per arm)"),
+        exit_style="fatal_config"),
+    CombinationCheck(
+        "adv_filter_vs_fork_arm", ("adv_filter_fraction", "fork_fraction"),
+        lambda a: _adv_filter_on(a) and _positive(_val(a, "fork_fraction", 0.0)),
+        lambda a: (f"--adv-filter-fraction {_adv_filter(a):g} cannot combine with --fork-fraction "
+                   f"{_val(a, 'fork_fraction', 0.0)}: the fork arm's branch rows carry a policy-term mask, and "
+                   "ranking masked rows by advantage was never built or read (one lever per arm)"),
+        exit_style="fatal_config"),
+    CombinationCheck(
+        "adv_filter_vs_adaptive_batch", ("adv_filter_fraction", "adaptive_batch"),
+        lambda a: _adv_filter_on(a) and _adaptive_on(a),
+        lambda a: (f"--adv-filter-fraction {_adv_filter(a):g} cannot combine with --adaptive-batch "
+                   f"{_val(a, 'adaptive_batch', 'off')}: the controller moves --grad-accum-steps during the run, "
+                   "and a filtered update needs its kept rows to hold a full accumulation group at every update"),
+        exit_style="fatal_config"),
+    CombinationCheck(
+        "adv_filter_needs_a_shape_it_can_filter",
+        ("adv_filter_fraction", "grad_accum_steps", "batch_size", "rollout_target_samples", "n_envs", "n_steps"),
+        lambda a: _adv_filter_shape_error(a) is not None,
+        lambda a: str(_adv_filter_shape_error(a)),
         exit_style="fatal_config"),
 )
 

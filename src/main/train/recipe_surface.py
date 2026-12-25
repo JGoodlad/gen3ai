@@ -20,7 +20,8 @@ report, read by every surface that launches.
     is the explicit opt-out), and two knobs RECORDED since: ``overlap_collect`` ``false`` (X14 stays OFF; a row so a
     resume or fork inherits it, core review 2026-10-20 C-2) and ``fork_fraction`` ``0.0`` (the fork arm stays OFF; a
     row so `checkargs` shows it — the field route already inherited it) and ``magnet_kl_coef`` ``0.0`` (the trailing
-    magnet stays OFF; a row for the same reason), plus
+    magnet stays OFF; a row for the same reason) and ``adv_filter_fraction`` ``1.0`` (the advantage filter stays OFF; a
+    row so a fork of a filtered arm inherits it), plus
     ``kl_controller``: the controller constants it ran with (not flags — pinned against the
     callbacks' own defaults by `recipe_surface_test`). A key that is ALSO a recorded top-level
     mirror field must EQUAL it (`production_recipe` refuses otherwise): one truth, two readers.
@@ -197,6 +198,13 @@ FRESH_ROWS: Tuple[RecipeRow, ...] = (
     # fresh `--arch production` argv writes the OFF value. The cadence (`--magnet-refresh-steps`) is inert at β = 0 and
     # is no row.
     RecipeRow("magnet_kl_coef", "--magnet-kl-coef", 0.0, "gen3_magnet_kl_v1 — default OFF (a reverse-KL term in the loss)"),
+    # THE ADVANTAGE FILTER (`--adv-filter-fraction`, gen3_adv_filter_v1): it changes WHICH ROWS an update trains on and
+    # how many optimizer steps a pass takes, so a resume or a fork inherits it from the record like any knob and
+    # `checkargs` shows it. Like `overlap_collect` it is recorded nowhere but `metadata.json:cli_args` (no
+    # `ModelVersion` field: it never enters a forward pass), so a record without the key is a run from BEFORE the flag
+    # (`PRE_FLAG_ROWS`): it trained every row, which is what the unset flag (1.0) means.
+    RecipeRow("adv_filter_fraction", "--adv-filter-fraction", PARSER_DEFAULT,
+              "gen3_adv_filter_v1 — default 1.0 = OFF (every row trains)"),
 )
 #: Every row the fresh recipe declares — ``recipe.sizing`` first, then ``recipe.fresh``.
 ROWS: Tuple[RecipeRow, ...] = SIZING_ROWS + FRESH_ROWS
@@ -210,7 +218,7 @@ FORK_ROWS: Tuple[RecipeRow, ...] = (
 #: Rows a record may LACK because the source run predates the flag: a `cli_args` dict without the key means the run
 #: trained with the flag's unset value, so the untyped flag is left to resolve to it — never refused, never
 #: materialized (a child pinned before the flag would not parse it). A run with NO `cli_args` still refuses.
-PRE_FLAG_ROWS = frozenset({"overlap_collect"})
+PRE_FLAG_ROWS = frozenset({"overlap_collect", "adv_filter_fraction"})
 
 #: ``recipe.fork`` may override these fresh rows (E5's 5 epochs).
 FORK_OVERRIDES = frozenset({"n_epochs"})

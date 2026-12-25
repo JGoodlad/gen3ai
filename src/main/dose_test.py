@@ -429,3 +429,30 @@ def test_a_tmp_events_file_is_a_write_in_progress_never_the_runs_own_LR(tmp_path
     row = read_run(str(run))
     assert (row["n_lr"], row["lr_median"]) == (before["n_lr"], before["lr_median"]) == (6, pytest.approx(3e-5))
     assert main_json(capsys, [str(run), "--reference", "none"])[0]["n_lr"] == 6
+
+
+def _sidecar_run(tmp_path, name, dose):
+    """A run whose one checkpoint sidecar carries a recorded `dose` block (every save since 2026-09-30 does)."""
+    run = tmp_path / name
+    (run / "checkpoints").mkdir(parents=True)
+    (run / "checkpoints" / "checkpoint_1000_steps.json").write_text(json.dumps(
+        {"lr": 1e-4, "n_epochs": 10, "batch_size": 2048, "grad_accum_steps": 12, "dose": dose}))
+    (run / "metadata.json").write_text(json.dumps({}))
+    return run
+
+
+def test_a_filtered_runs_dose_is_counted_on_its_kept_rows(tmp_path):
+    """`--adv-filter-fraction 0.25` (gen3_adv_filter_v1): 12 of 48 micro-batches train, so at accumulation 12 a pass
+    is ONE optimizer step. The unfiltered arithmetic would report four: a dose four times too high."""
+    on = read_run(str(_sidecar_run(tmp_path, "on", {"rollout_rows": 98304, "adv_filter_fraction": 0.25})))
+    off = read_run(str(_sidecar_run(tmp_path, "off", {"rollout_rows": 98304})))
+    assert off["error"] is None and off["optimizer_steps_per_epoch"] == 4
+    assert off["updates_per_env_step"] == pytest.approx(40 / 98304) and "adv_filter_fraction" not in off
+    assert on["error"] is None and on["adv_filter_fraction"] == 0.25 and on["trained_rows_per_update"] == 24576
+    assert on["optimizer_steps_per_epoch"] == 1 and on["updates_per_env_step"] == pytest.approx(10 / 98304)
+    assert on["dose_rate"] == pytest.approx(1e-4 * 10 / 98304)
+
+
+def test_a_filtered_run_with_no_recorded_rollout_size_is_an_error_never_the_unfiltered_dose(tmp_path):
+    row = read_run(str(_sidecar_run(tmp_path, "r", {"adv_filter_fraction": 0.25})))
+    assert row["dose_rate"] is None and "adv-filter-fraction" in row["error"]

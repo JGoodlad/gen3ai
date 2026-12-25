@@ -1,0 +1,72 @@
+{
+ "schema": "gen3_adv_filter_cpu_probe_v1",
+ "device": "cpu",
+ "torch": "2.8.0+cu126",
+ "loadavg": [
+  12.3095703125,
+  16.2490234375,
+  17.81982421875
+ ],
+ "selection_fraction": 0.5,
+ "unfiltered": {
+  "fraction": 1.0,
+  "rows": 64,
+  "kept_rows": 32,
+  "batch_size": 16,
+  "n_epochs": 2,
+  "optimizer_steps": 8,
+  "policy_move_kl": {
+   "kept": 0.004896060769874488,
+   "dropped": 0.005924830962762154,
+   "all": 0.005410445866318321
+  },
+  "logged": {
+   "train/value_loss": 0.07359019387513399,
+   "train/approx_kl": 0.0014851568266749382,
+   "train/clip_fraction": 0.0
+  },
+  "targets": {
+   "return_mean_kept": 0.3606558251194656,
+   "return_mean_all": 0.3918385461438447,
+   "value_mean_kept": 0.4402751959860325,
+   "value_mean_all": 0.454364244826138,
+   "abs_adv_mean_kept": 0.10085145688208286,
+   "abs_adv_mean_all": 0.07314174138446106
+  }
+ },
+ "filtered": {
+  "fraction": 0.5,
+  "rows": 64,
+  "kept_rows": 32,
+  "batch_size": 16,
+  "n_epochs": 2,
+  "optimizer_steps": 4,
+  "policy_move_kl": {
+   "kept": 0.003070225213702954,
+   "dropped": 0.0035662770781233026,
+   "all": 0.0033182511459131283
+  },
+  "logged": {
+   "adv_filter/kept_fraction": 0.5,
+   "adv_filter/kept_rows": 32.0,
+   "adv_filter/abs_adv_threshold": 0.5469273138075161,
+   "adv_filter/kept_abs_adv_mean": 1.1433357363258319,
+   "adv_filter/all_abs_adv_mean": 0.714514858157424,
+   "adv_filter/kept_positive_frac": 0.65625,
+   "adv_filter/return_mean_kept_minus_all": -0.031182721024379134,
+   "adv_filter/win_label_kept_minus_all": 0.0,
+   "train/value_loss": 0.03392069321125746,
+   "train/approx_kl": 0.002367572858929634,
+   "train/clip_fraction": 0.015625
+  },
+  "targets": {
+   "return_mean_kept": 0.3606558251194656,
+   "return_mean_all": 0.3918385461438447,
+   "value_mean_kept": 0.4402751959860325,
+   "value_mean_all": 0.454364244826138,
+   "abs_adv_mean_kept": 0.10085145688208286,
+   "abs_adv_mean_all": 0.07314174138446106
+  }
+ },
+ "note": "64 golden rows, a perturbed fresh network: a sizing read of the mechanism, not an effect size"
+}

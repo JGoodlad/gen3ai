@@ -364,11 +364,16 @@ def test_a_when_set_compile_key_keys_only_when_set():
         def __getattr__(self, name):
             return 0.0 if name.endswith("_coef") else None
     for k in SH.COMPILE_ARG_KEYS_WHEN_SET:
-        off = SH.run_fields(Resolved(compile_trainer=True, device="cuda", **{k: False}))
+        # a key whose OFF value is not falsy (the advantage filter's 1.0) is unset AT that value, set below it
+        off_value = SH.COMPILE_ARG_KEY_OFF_VALUES.get(k, False)
+        on_value = 0.25 if k in SH.COMPILE_ARG_KEY_OFF_VALUES else True
+        off = SH.run_fields(Resolved(compile_trainer=True, device="cuda", **{k: off_value}))
         unset = SH.run_fields(Resolved(compile_trainer=True, device="cuda"))
-        on = SH.run_fields(Resolved(compile_trainer=True, device="cuda", **{k: True}))
+        on = SH.run_fields(Resolved(compile_trainer=True, device="cuda", **{k: on_value}))
         assert k not in off["compile_args"] and SH.key_of(off) == SH.key_of(unset)
-        assert on["compile_args"][k] is True and SH.key_of(on) != SH.key_of(off)
+        assert on["compile_args"][k] == on_value and SH.key_of(on) != SH.key_of(off)
+    assert SH.COMPILE_ARG_KEY_OFF_VALUES == {"adv_filter_fraction": 1.0}
+    assert set(SH.COMPILE_ARG_KEY_OFF_VALUES) <= set(SH.COMPILE_ARG_KEYS_WHEN_SET)
 
 
 def test_the_real_platform_fields_name_the_versions(monkeypatch):
