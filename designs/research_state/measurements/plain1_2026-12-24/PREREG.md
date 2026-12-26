@@ -487,3 +487,31 @@ crosses included ([`look_rehearsal_plan.log`](look_rehearsal_plan.log)); decide 
 new caps ([`driver_flow_rehearsal.log`](driver_flow_rehearsal.log)). Nothing under `src/` changes. The looks run the kit from main's `src/main/b1/`, so nothing there may change on
 main while PLAIN-1 runs. **UNVERIFIED:** g on U; the real runs' cost ratio (the profile plays fixture opponents; production's 702 s per 1M there against 677 in
 C's runs); how low the arm's rate settles; that size stays worthless past 100M.
+
+### Amendment 2 (2026-12-26): one compile cache a look; X78 read NOT-SEPARATED, so the arm stays unfiltered; one registered change under `src/main/b1`
+
+**Approved by the orchestrator on 2026-12-26.** Written before any training step of any `rb_plain1_*` run and any game. Known to the writer:
+X78's outcome (`NOT-SEPARATED`, `LEARNS-LESS-PER-GAME`; the filter is not adopted), which bears on no plain network. Nothing of Amendment 1 or
+earlier changes but what is named here.
+
+1. **The looks' compile cache: operational, no rule, panel, seed or pair count changes.** [`plain1_look.py`](plain1_look.py) `play` now
+   declares ONE compile cache a look, `<W>/look_<step>/play_compile_cache`, to its play children only, as the three variables
+   `agents.model.compile_cache` reads (`GEN3AI_COMPILE_CACHE_DIR`, `TORCHINDUCTOR_CACHE_DIR`, `TRITON_CACHE_DIR`). Without it every panel
+   process compiled into a private temp cache deleted at its exit: in X78's look about 11 of each panel's 14 minutes, against 13 to 16 s of
+   play a cell; with the cache declared there, a panel's first cell started 43 s after the panel did. The driver exports none of the three, so
+   each training run keeps its own per-run cache. A resumed `play` of the same look reuses the same folder.
+   Checked on the CPU ([`cache_check.py`](cache_check.py), [`cache_check.log`](cache_check.log), 12 of 12): the three variables reach every
+   play command at the look's own folder, `GEN3AI_SHARED_COMPILE_CACHE=0` stays, a play stopped mid-look resumes into the same folder with
+   what was compiled before the stop still there and only the unfinished cross replayed, another look gets its own folder, and neither
+   `play`'s own process nor `launch_driver.sh` carries the variables. That a declared cache passes through `gpu_lock.sh` and `mem_cap.sh` into
+   the play process and fills there was seen live in X78's look.
+2. **X78 read `NOT-SEPARATED`, so the arm stays unfiltered.** Amendment 1 item 8's conditional (a filtered plain arm, on `FASTER`) does not
+   arise.
+3. **One change under `src/main/b1` is registered to land while PLAIN-1 runs; everything else there stays frozen** (this narrows Amendment 1
+   item 9's "nothing there may change on main while PLAIN-1 runs" by exactly this value). `main.b1.arms.CORPUS_IDENT["manifest_sha256"]`, the
+   identity of `n1_proc_v1`'s manifest, moves from `4db822ba1e0c…` to the branch `wide-stage-a-2026-12-25`'s `459d201a2fbf…`, as that branch
+   rewrites the manifest. **Checked from the code at main (`e20bf8bb2`):** the value is read only by `arms.check_corpus_at`, which only
+   `python -m main.b1.arms check` calls (BOUNDARY-1's pre-launch check). No PLAIN-1 guard (the kit's `check-run`, [`arm_guard.py`](arm_guard.py)),
+   plan, play or decide reads it: [`plain1_look.py`](plain1_look.py) takes `build_argv`, `SEEDS`, `run_name` and `ArmError` from `main.b1.arms`;
+   `main.b1.fresh`, `look` and `lr_report` take seeds, run names, argvs, phase steps and lever keys; the pin's resolver runs the pin's own
+   `arms.py` in a subprocess. The games are played in the pin's checkout, whose `n1_proc_v1` manifest is still `4db822ba1e0c…`.

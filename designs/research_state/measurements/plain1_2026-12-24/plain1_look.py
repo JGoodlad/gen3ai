@@ -19,6 +19,11 @@ after the named step, the kit's rule), as Amendment 1 of 2026-12-25 has them:
                to an arm that learns as well a game (X78's yardstick)
 A point another look has played is read from the ledger, never played twice (one request id a point).
 Everything the kit guards is guarded by the kit's own functions; nothing here changes a guard, a panel, a pair count or a seed.
+
+THE COMPILE CACHE (Amendment 2, 2026-12-26; operational): `play` declares ONE compile cache a look, <W>/play_compile_cache, to its play
+children only (GEN3AI_COMPILE_CACHE_DIR, TORCHINDUCTOR_CACHE_DIR, TRITON_CACHE_DIR): without it every panel process compiled into a
+private temp cache deleted at its exit (X78's look: about 11 of each panel's 14 minutes). The driver exports nothing, so a training
+run keeps its own per-run cache. A resumed `play` of the same look reuses the same folder. No rule, panel, seed or pair count changes.
 """
 import argparse
 import json
@@ -184,6 +189,17 @@ def plan(a):
     return 0
 
 
+CACHE_DIR = "play_compile_cache"
+
+
+def cache_env(work):
+    """The look's ONE compile cache (Amendment 2), as the three variables `agents.model.compile_cache` reads: a parent that
+    declares the root and the Inductor dir makes every compile site of its children use them (`ensure_hermetic_cache`)."""
+    c = Path(work).resolve() / CACHE_DIR
+    c.mkdir(exist_ok=True)
+    return {"GEN3AI_COMPILE_CACHE_DIR": str(c), "TORCHINDUCTOR_CACHE_DIR": str(c / "inductor"), "TRITON_CACHE_DIR": str(c / "triton")}
+
+
 def crosses(work):
     order = [f"{k}_{m}M" for k in ("gpu", "gpurun", "steps", "games") for m in range(1, 101)] + ["steps", "wide", "yard"]
     return [work / d for d in order if (work / d / "look.json").exists()]
@@ -197,7 +213,7 @@ def play(a):
     if pairs and ledger is None:
         raise Refused("--rehearsal-pairs plays into its own --ledger only")
     py = os.environ.get("GEN3AI_PYTHON") or sys.executable
-    env = dict(os.environ, PYTHONPATH=str(pin_dir / "src"), GEN3AI_SHARED_COMPILE_CACHE="0")
+    env = dict(os.environ, PYTHONPATH=str(pin_dir / "src"), GEN3AI_SHARED_COMPILE_CACHE="0", **cache_env(work))
     agent = None
     if a.device == "cpu":
         from utils.core_split import agent_cpus

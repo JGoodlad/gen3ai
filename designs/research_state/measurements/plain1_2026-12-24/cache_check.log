@@ -1,0 +1,50 @@
+[2026-12-26T11:48:49-08:00] gpu_35M home72: family-register
+[2026-12-26T11:48:49-08:00] gpu_35M home72: play-many
+[2026-12-26T11:48:49-08:00] gpu_35M heldout72_hpfix: family-register
+[2026-12-26T11:48:49-08:00] gpu_35M heldout72_hpfix: play-many
+[2026-12-26T11:48:49-08:00] gpu_35M forum72: family-register
+[2026-12-26T11:48:49-08:00] gpu_35M forum72: play-many
+[2026-12-26T11:48:49-08:00] gpu_35M p72: family-register
+[2026-12-26T11:48:49-08:00] gpu_35M p72: play-many
+[2026-12-26T11:48:49-08:00] steps home72: family-register
+[2026-12-26T11:48:49-08:00] steps home72: play-many
+HOLD: steps home72: play-many exited 1 (see <tmp>/look_50M/steps/run.log)
+[2026-12-26T11:48:49-08:00] steps home72: family-register
+[2026-12-26T11:48:49-08:00] steps home72: play-many
+[2026-12-26T11:48:49-08:00] steps heldout72_hpfix: family-register
+[2026-12-26T11:48:49-08:00] steps heldout72_hpfix: play-many
+[2026-12-26T11:48:49-08:00] steps forum72: family-register
+[2026-12-26T11:48:49-08:00] steps forum72: play-many
+[2026-12-26T11:48:49-08:00] steps p72: family-register
+[2026-12-26T11:48:49-08:00] steps p72: play-many
+[2026-12-26T11:48:49-08:00] gpu_35M home72: family-register
+[2026-12-26T11:48:49-08:00] gpu_35M home72: play-many
+[2026-12-26T11:48:49-08:00] gpu_35M heldout72_hpfix: family-register
+[2026-12-26T11:48:49-08:00] gpu_35M heldout72_hpfix: play-many
+[2026-12-26T11:48:49-08:00] gpu_35M forum72: family-register
+[2026-12-26T11:48:49-08:00] gpu_35M forum72: play-many
+[2026-12-26T11:48:49-08:00] gpu_35M p72: family-register
+[2026-12-26T11:48:49-08:00] gpu_35M p72: play-many
+[2026-12-26T11:48:49-08:00] steps home72: family-register
+[2026-12-26T11:48:49-08:00] steps home72: play-many
+[2026-12-26T11:48:49-08:00] steps heldout72_hpfix: family-register
+[2026-12-26T11:48:49-08:00] steps heldout72_hpfix: play-many
+[2026-12-26T11:48:49-08:00] steps forum72: family-register
+[2026-12-26T11:48:49-08:00] steps forum72: play-many
+[2026-12-26T11:48:49-08:00] steps p72: family-register
+[2026-12-26T11:48:49-08:00] steps p72: play-many
+PASS  the first play stops at the injected failure with the HOLD code: exit 4
+PASS  every command of the first play carries the three variables, at the look's own folder: 10 commands
+PASS  the kit's other setting is kept: GEN3AI_SHARED_COMPILE_CACHE=0 on every command
+PASS  the folder exists after the stop
+played
+PASS  the resumed play finishes: exit 0
+PASS  the resumed play skips the finished cross and replays only the stopped one: 8 commands, crosses ['steps']
+PASS  every command of the resumed play carries the SAME folder
+PASS  the folder is the same directory and what was compiled before the stop is still there
+played
+PASS  another look gets its own folder (one cache a look): {'<tmp>/look_100M/play_compile_cache'}
+PASS  a play of a look holds no cross named after the cache folder
+PASS  play exports nothing into its own process (the driver's environment is untouched)
+PASS  launch_driver.sh names none of the three variables (training keeps its own per-run cache)
+12 of 12 PASS
