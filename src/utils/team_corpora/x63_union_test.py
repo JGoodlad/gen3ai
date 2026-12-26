@@ -56,7 +56,8 @@ def test_no_duplicate_six_and_no_rc72b_neighbour_at_radius_three(corpus, rc72b, 
     ref = TO.Reference(TO.parse_items(rc72b))
     assert max(ref.max_shared(t)[0] for t in teams) < B.RC72B_REFUSE
     hist = manifest["describe"]["max_shared_hist_by_panel"]
-    assert set(hist) == {"heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b", "n1p72", "rc72b"}
+    assert set(hist) == {"heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b", "wide72", "nonwide72", "n1p72",
+                         "rc72b"}
     assert hist["rc72b"]["max"] <= 2
     assert sum(hist["rc72b"]["all"].values()) == len(corpus)
 

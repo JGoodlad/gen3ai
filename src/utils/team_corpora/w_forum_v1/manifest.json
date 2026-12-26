@@ -1779,10 +1779,12 @@
    "heldout72_hpfix",
    "forum72",
    "p72",
-   "forum216b"
+   "forum216b",
+   "wide72",
+   "nonwide72"
   ],
   "path": "designs/research_state/heldout_panels.json",
-  "sha256": "ea3917c2f1e61c8a6e9d74cd38f20888eccb2cf9f8d7d4d4ff90fe224391784f"
+  "sha256": "0eac99c4bbb9ae2330a69a6f15f52f71a2253cc2f0155037d2f80bd8cd243ab9"
  },
  "pool": {
   "n": 719,

@@ -11,11 +11,14 @@ from utils.paths import repo_path
 def test_registry_verifies_against_the_committed_panels():
     got = H.verify()
     assert got == {"home72": 72, "away": 20, "heldout72": 72, "heldout72_hpfix": 72, "forum72": 72, "p72": 72,
-                   "forum216b": 216, "rc72": 72, "rc72b": 72}
+                   "forum216b": 216, "wide72": 72, "nonwide72": 72, "rc72": 72, "rc72b": 72}
 
 
-def test_held_out_panels_are_exactly_the_unfamiliar_ones():
-    assert set(H.panel_names(held_out_only=True)) == {"heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b"}
+def test_held_out_panels_are_exactly_the_registered_held_out_ones():
+    """Held out from training: U (`heldout72_hpfix`, `forum72`, `p72`), the retired `heldout72`, the sealed `forum216b`,
+    and the wide panel with its matched control (`wide72`, `nonwide72`), which are held out but are NOT part of U."""
+    assert set(H.panel_names(held_out_only=True)) == {"heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b",
+                                                      "wide72", "nonwide72"}
     # The in-pool panels exist, but nothing is refused for holding them (the pool does).
     assert set(H.panel_names()) - set(H.panel_names(held_out_only=True)) == {"home72", "away"}
 
@@ -95,7 +98,7 @@ def test_the_frozen_panels_duplicates_are_exactly_the_named_ones():
     has any, so `verify()` (above) passing means the allow list is neither missing nor stale."""
     assert H.duplicate_groups(H.panel_team_texts("home72")) == [("63eda9d8d491d6a4.txt", "dbbfac7bd5.txt")]
     assert H.duplicate_groups(H.panel_team_texts("away")) == [("team_13.gen3ou_team", "team_9.gen3ou_team")]
-    for name in ("heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b"):
+    for name in ("heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b", "wide72", "nonwide72"):
         assert H.duplicate_groups(H.panel_team_texts(name)) == []
     assert set(H.KNOWN_DUPLICATES) == {"home72", "away"}
     assert all("X37b" in e["reason"] or "F-DV-25" in e["reason"] for e in H.KNOWN_DUPLICATES["home72"])
@@ -207,3 +210,115 @@ def test_a_panel_read_is_guarded_unless_the_panel_is_sealed(monkeypatch):
         assert len(H.panel_team_texts("p72")) == 72
     finally:
         H.panel_team_texts.cache_clear()
+
+
+# ------------------------------------- wide72 and its matched control nonwide72 (2026-12-25, the wider-game plan)
+WIDE_REL = "designs/research_state/measurements/wide_panel_2026-12-25"
+WIDE_PANELS = ("wide72", "nonwide72")
+
+
+def _wide_manifest(name):
+    return json.loads(repo_path(WIDE_REL, f"{name}_manifest.json").read_text())
+
+
+def test_the_wide_panels_restate_their_draw_manifests():
+    """Each registry entry is the drawn panel (digest, count, seed, manifest), both come from ONE walk of one source
+    with one seed, and the pool the wide rule was evaluated against is still this checkout's pool."""
+    from main import wide_teams as W
+
+    mans = {n: _wide_manifest(n) for n in WIDE_PANELS}
+    for name, man in mans.items():
+        ent = H.panel_entry(name)
+        assert ent["content_digest"] == man["content_digest"] and ent["n"] == man["n"] == len(man["teams"]) == 72
+        assert ent["held_out_from"] == ["training"] and ent["seed"] == man["seed"] == 20261225
+        assert "NOT part of U" in ent["role"] and ent["role"] == man["role"]
+        assert man["name"] == name and man["quota"] == {"a": 24, "b": 24, "c": 24, "nonwide": 72}
+        assert man["wide_rule"]["rare_state_moves"] == list(W.RARE_STATE_MOVES)
+        assert man["wide_rule"]["pool"] == W.pool_sets().ident(), \
+            "the pool changed since the draw: the panels' kinds were evaluated against the pool the manifest names"
+    a, b = mans["wide72"], mans["nonwide72"]
+    for key in ("seed", "order", "source", "hp_repair", "wide_rule", "exclusions", "supply", "candidates_examined",
+                "fates_by_class"):
+        assert a[key] == b[key], key
+    assert a["by_kind"] == {"a": 24, "b": 24, "c": 24} and b["by_kind"] == {"nonwide": 72}
+    assert not set(a["teams"]) & set(b["teams"])
+
+
+def test_every_wide72_team_is_wide_by_the_module_and_no_nonwide72_team_is():
+    """`main.wide_teams.classify` on the committed text gives each wide72 team the kind and the features its manifest
+    records (24 of each kind), and calls no nonwide72 team wide."""
+    import collections
+
+    from main import wide_teams as W
+
+    man = _wide_manifest("wide72")
+    kinds = collections.Counter()
+    for label, text in H.panel_team_texts("wide72"):
+        w, rec = W.classify(text), man["teams"][label[:-len(".txt")]]
+        assert w.is_wide and w.kind == rec["kind"] and w.features() == rec["wide_features"], label
+        assert any(rec["wide_features"].values())
+        kinds[w.kind] += 1
+    assert dict(kinds) == {"a": 24, "b": 24, "c": 24}
+    control = _wide_manifest("nonwide72")
+    for label, text in H.panel_team_texts("nonwide72"):
+        rec = control["teams"][label[:-len(".txt")]]
+        assert not W.classify(text).is_wide and rec["kind"] is None and not any(rec["wide_features"].values()), label
+
+
+def test_the_wide_panels_copy_and_near_copy_no_pool_panel_or_corpus_team():
+    """What the draw rule promised, re-measured on the committed files: radius 4 against the pool, every other
+    registered and diagnostic panel, every corpus and each other; radius 3 against `n1_proc_v1`, `x62_recomb_v1` and
+    `n1p72` (their builders' radius); at most 2 pool mon sets (so `build_x62_recomb`'s in-draw rule cannot fire). The
+    local human corpus is checked through the manifest's histogram: counts only."""
+    from main.anchors.session import load_team_texts
+    from main.anchors.team_overlap import Reference, parse_items
+    from utils import team_corpora as TC
+    from utils.team_loader import TeamLoader
+
+    items = [it for n in WIDE_PANELS for it in H.panel_team_texts(n)]
+    teams = parse_items(items)
+    assert len(teams) == 144 and all(len(t.mons) == 6 for t in teams)
+    others = [p for p in H.panel_names() + H.diagnostic_panel_names() if p not in WIDE_PANELS]
+    assert set(others) == {"home72", "away", "heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b", "rc72",
+                           "rc72b"}
+    assert H.hits(items, others) == []
+    pool = parse_items([(f"pool{i}", t) for i, t in enumerate(TeamLoader(str(repo_path("data", "teams"))).get_all_teams())])
+    pool_ref, pool_sets = Reference(pool), {m.key for t in pool for m in t.mons}
+    assert max(pool_ref.max_shared(t)[0] for t in teams) < H.NEAR_NEIGHBOUR_MIN_SHARED
+    assert max(sum(1 for m in t.mons if m.key in pool_sets) for t in teams) <= 2
+    for name, tier, radius in (("w_forum_v1", "ABC", 4), ("d3_setmut_v1", "ALL", 4), ("x63_union_v1", "ALL", 4),
+                               ("n1_proc_v1", "ALL", 3), ("x62_recomb_v1", "ALL", 3)):
+        c = TC.load_corpus(name, tier)
+        ref = Reference(parse_items(zip(c.ids, c.texts)))
+        assert max(ref.max_shared(t)[0] for t in teams) < radius, name
+    n1p72 = Reference(parse_items(load_team_texts(repo_path(
+        "designs/research_state/measurements/x61_n1_breadth_2026-10-25/teams_n1p72"))))
+    assert max(n1p72.max_shared(t)[0] for t in teams) < 3
+    for j, t in enumerate(teams):
+        assert Reference(teams[:j] + teams[j + 1:]).max_shared(t)[0] < H.NEAR_NEIGHBOUR_MIN_SHARED, t.label
+    for name in WIDE_PANELS:
+        hist = _wide_manifest(name)["overlap"]["corpus:hr_spec_v1.r3"]
+        assert sum(hist.values()) == 72 and all(hist[str(k)] == 0 for k in (3, 4, 5, 6)), name
+
+
+def test_the_draw_log_accounts_for_both_wide_panels():
+    log = [json.loads(ln) for ln in repo_path(WIDE_REL, "draw_log.jsonl").read_text().splitlines()]
+    assert [r["i"] for r in log] == list(range(len(log))) == list(range(_wide_manifest("wide72")["candidates_examined"]))
+    for name in WIDE_PANELS:
+        got = sorted(r["file"].rsplit(".", 1)[0] + ".txt" for r in log if r["fate"] == f"accepted:{name}")
+        assert got == sorted(label for label, _ in H.panel_team_texts(name)), name
+    assert all(r["fate"].split(":")[0] in ("accepted", "rejected", "skipped") for r in log)
+    assert log[-1]["fate"].startswith("accepted"), "the walk stops at the candidate that fills the last open class"
+
+
+def test_neither_wide_panel_is_part_of_u_or_sealed_or_duplicated():
+    """Held out, playable by name, and outside every hard-coded list of the unfamiliar panels."""
+    from main.b1 import cross as X
+    from main.offpool_belief import OFFPOOL_PANELS
+    from main.x35 import kakuna as KA
+
+    for name in WIDE_PANELS:
+        assert name in H.panel_names(held_out_only=True) and name not in H.SEALED and name not in H.KNOWN_DUPLICATES
+        H.check_unsealed(name)
+        assert name not in KA.UNFAMILIAR and name not in KA.PANEL_CELLS and name not in OFFPOOL_PANELS
+        assert name not in X.PANELS and name not in X.VIEWS["U"]

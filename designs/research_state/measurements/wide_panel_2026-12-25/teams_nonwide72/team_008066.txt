@@ -1,0 +1,59 @@
+Tyranitar @ Leftovers
+Ability: Sand Stream
+EVs: 0 HP / 228 Atk / 0 Def / 28 SpA / 0 SpD / 252 Spe
+Lonely Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Substitute
+- Focus Punch
+- Rock Slide
+- Brick Break
+
+Charizard @ Leftovers
+Ability: Blaze
+EVs: 0 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Toxic
+- Fire Blast
+- Substitute
+- Flamethrower
+
+Venusaur @ Leftovers
+Ability: Overgrow
+EVs: 8 HP / 0 Atk / 0 Def / 248 SpA / 112 SpD / 140 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Sleep Powder
+- Razor Leaf
+- Hidden Power [Fire]
+- Giga Drain
+
+Swampert @ Leftovers
+Ability: Torrent
+EVs: 248 HP / 0 Atk / 204 Def / 0 SpA / 44 SpD / 12 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Earthquake
+- Ice Beam
+- Protect
+- Surf
+
+Jirachi @ Leftovers
+Ability: Serene Grace
+EVs: 252 HP / 0 Atk / 0 Def / 64 SpA / 0 SpD / 192 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Body Slam
+- Wish
+- Fire Punch
+- Protect
+
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 0 HP / 4 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Naive Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Dragon Dance
+- Hidden Power [Grass]
+- Earthquake
+- Dragon Claw

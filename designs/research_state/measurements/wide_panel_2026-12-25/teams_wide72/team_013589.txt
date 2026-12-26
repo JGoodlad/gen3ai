@@ -1,0 +1,59 @@
+Swampert @ Leftovers
+Ability: Torrent
+EVs: 0 HP / 0 Atk / 4 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Roar
+- Surf
+- Protect
+- Endeavor
+
+Celebi @ Leftovers
+Ability: Natural Cure
+EVs: 192 HP / 0 Atk / 8 Def / 108 SpA / 0 SpD / 200 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Leech Seed
+- Psychic
+- Calm Mind
+- Giga Drain
+
+Forretress @ Leftovers
+Ability: Sturdy
+EVs: 252 HP / 0 Atk / 4 Def / 0 SpA / 252 SpD / 0 Spe
+Sassy Nature
+IVs: 31 HP / 31 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rapid Spin
+- Spikes
+- Hidden Power [Ghost]
+- Sunny Day
+
+Zapdos @ Leftovers
+Ability: Pressure
+EVs: 252 HP / 0 Atk / 0 Def / 4 SpA / 252 SpD / 0 Spe
+Calm Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Hidden Power [Grass]
+- Toxic
+- Thunderbolt
+- Substitute
+
+Umbreon @ Leftovers
+Ability: Synchronize
+EVs: 252 HP / 0 Atk / 120 Def / 0 SpA / 136 SpD / 0 Spe
+Calm Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Pursuit
+- Wish
+- Toxic
+- Protect
+
+Blissey @ Leftovers
+Ability: Natural Cure
+EVs: 252 HP / 0 Atk / 252 Def / 0 SpA / 4 SpD / 0 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Seismic Toss
+- Soft-Boiled
+- Heal Bell
+- Sing

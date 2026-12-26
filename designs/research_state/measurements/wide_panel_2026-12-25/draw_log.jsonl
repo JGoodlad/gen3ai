@@ -1,0 +1,712 @@
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_008853.gen3ou_team", "i": 0, "ref": "4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_008066.gen3ou_team", "i": 1, "n": 1}
+{"class": "c", "fate": "accepted:wide72", "file": "team_023631.gen3ou_team", "i": 2, "n": 1}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_000732.gen3ou_team", "i": 3, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_000840.gen3ou_team", "i": 4, "ref": "4"}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_018458.gen3ou_team", "i": 5, "ref": "4"}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_005799.gen3ou_team", "i": 6, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_016496.gen3ou_team", "i": 7, "ref": "3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_011551.gen3ou_team", "i": 8, "n": 2}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:human_corpus_r3", "file": "team_011818.gen3ou_team", "i": 9, "ref": "hr_spec_v1.r3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_023835.gen3ou_team", "i": 10, "n": 2}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_016305.gen3ou_team", "i": 11, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_015854.gen3ou_team", "i": 12, "n": 3}
+{"class": "b", "fate": "accepted:wide72", "file": "team_005682.gen3ou_team", "i": 13, "n": 3}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_000091.gen3ou_team", "i": 14, "ref": "5"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_021220.gen3ou_team", "i": 15, "n": 4}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_009313.gen3ou_team", "i": 16, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_012558.gen3ou_team", "i": 17, "ref": "x62_recomb_v1:x62r_10391:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:human_corpus_r3", "file": "team_008880.gen3ou_team", "i": 18, "ref": "hr_spec_v1.r3"}
+{"also": ["pool_sets"], "class": "c", "fate": "rejected:human_corpus_r3", "file": "team_007284.gen3ou_team", "i": 19, "ref": "hr_spec_v1.r3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_006351.gen3ou_team", "i": 20, "n": 5}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_007129.gen3ou_team", "i": 21, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_001387.gen3ou_team", "i": 22, "n": 6}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_016842.gen3ou_team", "i": 23, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_018043.gen3ou_team", "i": 24, "n": 7}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:human_corpus_r3", "file": "team_014794.gen3ou_team", "i": 25, "ref": "hr_spec_v1.r3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_015512.gen3ou_team", "i": 26, "ref": "x62_recomb_v1:x62r_05513:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_022753.gen3ou_team", "i": 27, "ref": "n1_proc_v1:corpus_06923:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_001948.gen3ou_team", "i": 28, "n": 8}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_010212.gen3ou_team", "i": 29, "n": 9}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_003558.gen3ou_team", "i": 30, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_007666.gen3ou_team", "i": 31, "n": 10}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_008038.gen3ou_team", "i": 32, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:human_corpus_r3", "file": "team_011415.gen3ou_team", "i": 33, "ref": "hr_spec_v1.r3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_022968.gen3ou_team", "i": 34, "ref": "n1_proc_v1:corpus_03743:3"}
+{"also": ["corpus_r3", "pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_019616.gen3ou_team", "i": 35, "ref": "n1_proc_v1:corpus_08436:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_001602.gen3ou_team", "i": 36, "ref": "4"}
+{"class": "a", "fate": "accepted:wide72", "file": "team_008679.gen3ou_team", "i": 37, "n": 4}
+{"class": "a", "fate": "accepted:wide72", "file": "team_021242.gen3ou_team", "i": 38, "n": 5}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_009166.gen3ou_team", "i": 39, "ref": "5"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_008674.gen3ou_team", "i": 40, "n": 11}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_015985.gen3ou_team", "i": 41, "ref": "4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_015263.gen3ou_team", "i": 42, "n": 12}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_005841.gen3ou_team", "i": 43, "ref": "4"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_001354.gen3ou_team", "i": 44, "ref": "n1_proc_v1:corpus_08499:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_000129.gen3ou_team", "i": 45, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_006167.gen3ou_team", "i": 46, "ref": "3"}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_011295.gen3ou_team", "i": 47, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_016048.gen3ou_team", "i": 48, "ref": "3"}
+{"also": ["human_corpus_r3", "pool_sets"], "class": "c", "fate": "rejected:corpus_r3", "file": "team_010719.gen3ou_team", "i": 49, "ref": "x62_recomb_v1:x62r_02255:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_006655.gen3ou_team", "i": 50, "n": 13}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_007899.gen3ou_team", "i": 51, "n": 14}
+{"class": "a", "fate": "accepted:wide72", "file": "team_017935.gen3ou_team", "i": 52, "n": 6}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_000109.gen3ou_team", "i": 53, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_008235.gen3ou_team", "i": 54, "ref": "3"}
+{"class": "b", "fate": "accepted:wide72", "file": "team_018389.gen3ou_team", "i": 55, "n": 7}
+{"class": "b", "fate": "accepted:wide72", "file": "team_000436.gen3ou_team", "i": 56, "n": 8}
+{"also": ["human_corpus_r3", "pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_011572.gen3ou_team", "i": 57, "ref": "n1_proc_v1:corpus_06740:3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_015595.gen3ou_team", "i": 58, "n": 9}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_014983.gen3ou_team", "i": 59, "n": 15}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_001746.gen3ou_team", "i": 60, "ref": "x62_recomb_v1:x62r_00474:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_017399.gen3ou_team", "i": 61, "ref": "4"}
+{"also": [], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_021838.gen3ou_team", "i": 62, "ref": "n1_proc_v1:corpus_10063:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:panel", "file": "team_014595.gen3ou_team", "i": 63, "ref": "heldout72_hpfix:team_014595.txt:4"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_021092.gen3ou_team", "i": 64, "n": 10}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_021741.gen3ou_team", "i": 65, "n": 16}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_023073.gen3ou_team", "i": 66, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_008662.gen3ou_team", "i": 67, "ref": "n1_proc_v1:corpus_06797:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_009136.gen3ou_team", "i": 68, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_009237.gen3ou_team", "i": 69, "n": 17}
+{"also": ["w_forum_source"], "class": "c", "fate": "rejected:corpus_r4", "file": "team_020840.gen3ou_team", "i": 70, "ref": "w_forum_v1:sfv2_0783:4"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_002223.gen3ou_team", "i": 71, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_023464.gen3ou_team", "i": 72, "ref": "x62_recomb_v1:x62r_03049:3"}
+{"also": ["pool_sets"], "class": "a", "fate": "rejected:corpus_r3", "file": "team_003603.gen3ou_team", "i": 73, "ref": "n1_proc_v1:corpus_09955:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_007238.gen3ou_team", "i": 74, "ref": "4"}
+{"class": "b", "fate": "accepted:wide72", "file": "team_007599.gen3ou_team", "i": 75, "n": 11}
+{"also": ["panel"], "class": "a", "fate": "rejected:panel", "file": "team_022854.gen3ou_team", "i": 76, "ref": "heldout72:team_022854.txt:4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_021657.gen3ou_team", "i": 77, "n": 18}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_007823.gen3ou_team", "i": 78, "ref": "3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_003460.gen3ou_team", "i": 79, "n": 12}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_000180.gen3ou_team", "i": 80, "n": 19}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_022378.gen3ou_team", "i": 81, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_020990.gen3ou_team", "i": 82, "n": 20}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_009075.gen3ou_team", "i": 83, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_021058.gen3ou_team", "i": 84, "ref": "n1_proc_v1:corpus_08690:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_008032.gen3ou_team", "i": 85, "n": 21}
+{"also": [], "class": "b", "fate": "rejected:pool_sets", "file": "team_021375.gen3ou_team", "i": 86, "ref": "4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_017139.gen3ou_team", "i": 87, "n": 22}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_016554.gen3ou_team", "i": 88, "n": 23}
+{"class": "a", "fate": "accepted:wide72", "file": "team_023700.gen3ou_team", "i": 89, "n": 13}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_008526.gen3ou_team", "i": 90, "ref": "4"}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_012675.gen3ou_team", "i": 91, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_015021.gen3ou_team", "i": 92, "ref": "3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_020121.gen3ou_team", "i": 93, "n": 14}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_003144.gen3ou_team", "i": 94, "ref": "3"}
+{"class": "a", "fate": "accepted:wide72", "file": "team_001319.gen3ou_team", "i": 95, "n": 15}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_020122.gen3ou_team", "i": 96, "n": 24}
+{"class": "a", "fate": "accepted:wide72", "file": "team_017205.gen3ou_team", "i": 97, "n": 16}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_018124.gen3ou_team", "i": 98, "n": 25}
+{"class": "c", "fate": "accepted:wide72", "file": "team_013397.gen3ou_team", "i": 99, "n": 17}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_007414.gen3ou_team", "i": 100, "ref": "3"}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_009763.gen3ou_team", "i": 101, "ref": "4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_000269.gen3ou_team", "i": 102, "n": 26}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_010030.gen3ou_team", "i": 103, "ref": "4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_014907.gen3ou_team", "i": 104, "n": 27}
+{"class": "b", "fate": "accepted:wide72", "file": "team_002239.gen3ou_team", "i": 105, "n": 18}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_006765.gen3ou_team", "i": 106, "n": 28}
+{"also": ["panel", "pool_sets"], "class": "c", "fate": "rejected:panel", "file": "team_011708.gen3ou_team", "i": 107, "ref": "heldout72:team_011708.txt:5"}
+{"also": ["corpus_r3", "human_corpus_r3", "pool_sets", "w_forum_source"], "class": "nonwide", "fate": "rejected:corpus_r4", "file": "team_022672.gen3ou_team", "i": 108, "ref": "w_forum_v1:sfv2_1307:4"}
+{"class": "a", "fate": "accepted:wide72", "file": "team_009079.gen3ou_team", "i": 109, "n": 19}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_011864.gen3ou_team", "i": 110, "ref": "3"}
+{"class": "a", "fate": "accepted:wide72", "file": "team_014459.gen3ou_team", "i": 111, "n": 20}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_023905.gen3ou_team", "i": 112, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_006726.gen3ou_team", "i": 113, "ref": "n1_proc_v1:corpus_01479:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_012202.gen3ou_team", "i": 114, "n": 29}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_008916.gen3ou_team", "i": 115, "n": 30}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_013947.gen3ou_team", "i": 116, "ref": "3"}
+{"also": ["corpus_r3", "pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_007243.gen3ou_team", "i": 117, "ref": "n1_proc_v1:corpus_03057:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_012302.gen3ou_team", "i": 118, "n": 31}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_001532.gen3ou_team", "i": 119, "ref": "x62_recomb_v1:x62r_05260:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_021895.gen3ou_team", "i": 120, "n": 32}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_020678.gen3ou_team", "i": 121, "ref": "x62_recomb_v1:x62r_00478:3"}
+{"class": "a", "fate": "accepted:wide72", "file": "team_006539.gen3ou_team", "i": 122, "n": 21}
+{"also": ["corpus_r3", "human_corpus_r3", "pool_sets", "w_forum_source"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_014108.gen3ou_team", "i": 123, "ref": "n1_proc_v1:corpus_09382:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_010596.gen3ou_team", "i": 124, "n": 33}
+{"also": [], "class": "b", "fate": "rejected:pool_sets", "file": "team_012179.gen3ou_team", "i": 125, "ref": "4"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_023403.gen3ou_team", "i": 126, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_010242.gen3ou_team", "i": 127, "n": 34}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_004073.gen3ou_team", "i": 128, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_008366.gen3ou_team", "i": 129, "ref": "x62_recomb_v1:x62r_02739:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_014209.gen3ou_team", "i": 130, "n": 35}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_023553.gen3ou_team", "i": 131, "n": 36}
+{"class": "c", "fate": "accepted:wide72", "file": "team_020394.gen3ou_team", "i": 132, "n": 22}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_023033.gen3ou_team", "i": 133, "ref": "3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_004847.gen3ou_team", "i": 134, "n": 23}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_021097.gen3ou_team", "i": 135, "n": 37}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_016427.gen3ou_team", "i": 136, "n": 38}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_015277.gen3ou_team", "i": 137, "n": 39}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_007257.gen3ou_team", "i": 138, "ref": "x62_recomb_v1:x62r_09146:3"}
+{"also": ["pool_sets"], "class": "c", "fate": "rejected:corpus_r3", "file": "team_020870.gen3ou_team", "i": 139, "ref": "x62_recomb_v1:x62r_02866:3"}
+{"class": "b", "fate": "accepted:wide72", "file": "team_000432.gen3ou_team", "i": 140, "n": 24}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_022851.gen3ou_team", "i": 141, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_006490.gen3ou_team", "i": 142, "ref": "x62_recomb_v1:x62r_06492:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_013628.gen3ou_team", "i": 143, "n": 40}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_007830.gen3ou_team", "i": 144, "n": 41}
+{"class": "b", "fate": "accepted:wide72", "file": "team_018341.gen3ou_team", "i": 145, "n": 25}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_009273.gen3ou_team", "i": 146, "n": 42}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_010289.gen3ou_team", "i": 147, "n": 43}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_011525.gen3ou_team", "i": 148, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_013455.gen3ou_team", "i": 149, "ref": "x62_recomb_v1:x62r_00456:3"}
+{"class": "b", "fate": "accepted:wide72", "file": "team_008849.gen3ou_team", "i": 150, "n": 26}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_010879.gen3ou_team", "i": 151, "ref": "3"}
+{"also": ["pool_sets"], "class": "b", "fate": "rejected:corpus_r3", "file": "team_012580.gen3ou_team", "i": 152, "ref": "x62_recomb_v1:x62r_04836:3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_010283.gen3ou_team", "i": 153, "ref": "x62_recomb_v1:x62r_01378:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_017501.gen3ou_team", "i": 154, "ref": "3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_010417.gen3ou_team", "i": 155, "ref": "x62_recomb_v1:x62r_04296:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_018658.gen3ou_team", "i": 156, "n": 44}
+{"also": ["human_corpus_r3", "pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_002796.gen3ou_team", "i": 157, "ref": "n1_proc_v1:corpus_04604:3"}
+{"class": "a", "fate": "accepted:wide72", "file": "team_015464.gen3ou_team", "i": 158, "n": 27}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_008600.gen3ou_team", "i": 159, "ref": "x62_recomb_v1:x62r_09302:3"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:human_corpus_r3", "file": "team_001755.gen3ou_team", "i": 160, "ref": "hr_spec_v1.r3"}
+{"also": ["panel", "pool_sets"], "class": "nonwide", "fate": "rejected:panel", "file": "team_001427.gen3ou_team", "i": 161, "ref": "heldout72:team_001427.txt:5"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_023057.gen3ou_team", "i": 162, "n": 45}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_012222.gen3ou_team", "i": 163, "ref": "3"}
+{"also": ["corpus_r3", "pool_sets"], "class": "c", "fate": "rejected:corpus_r3", "file": "team_017565.gen3ou_team", "i": 164, "ref": "n1_proc_v1:corpus_10740:3"}
+{"also": [], "class": "c", "fate": "rejected:corpus_r3", "file": "team_016748.gen3ou_team", "i": 165, "ref": "n1_proc_v1:corpus_03404:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_010572.gen3ou_team", "i": 166, "n": 46}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_000403.gen3ou_team", "i": 167, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_007465.gen3ou_team", "i": 168, "n": 47}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_008100.gen3ou_team", "i": 169, "n": 48}
+{"also": ["pool_sets"], "class": "a", "fate": "rejected:human_corpus_r3", "file": "team_019788.gen3ou_team", "i": 170, "ref": "hr_spec_v1.r3"}
+{"also": ["corpus_r3", "pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_003029.gen3ou_team", "i": 171, "ref": "n1_proc_v1:corpus_01329:3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_011584.gen3ou_team", "i": 172, "n": 28}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_020736.gen3ou_team", "i": 173, "ref": "4"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_007097.gen3ou_team", "i": 174, "ref": "x62_recomb_v1:x62r_05118:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_001327.gen3ou_team", "i": 175, "ref": "5"}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_003215.gen3ou_team", "i": 176, "ref": "4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_015947.gen3ou_team", "i": 177, "n": 49}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_010668.gen3ou_team", "i": 178, "n": 50}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_018635.gen3ou_team", "i": 179, "ref": "3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_003308.gen3ou_team", "i": 180, "n": 29}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_006833.gen3ou_team", "i": 181, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_001885.gen3ou_team", "i": 182, "n": 51}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_018715.gen3ou_team", "i": 183, "n": 52}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_021820.gen3ou_team", "i": 184, "n": 53}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_005377.gen3ou_team", "i": 185, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_018752.gen3ou_team", "i": 186, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_010260.gen3ou_team", "i": 187, "ref": "n1_proc_v1:corpus_05186:3"}
+{"class": "b", "fate": "accepted:wide72", "file": "team_002540.gen3ou_team", "i": 188, "n": 30}
+{"also": ["corpus_r3", "pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_009295.gen3ou_team", "i": 189, "ref": "n1_proc_v1:corpus_11865:3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_005533.gen3ou_team", "i": 190, "n": 54}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_003359.gen3ou_team", "i": 191, "n": 55}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_011668.gen3ou_team", "i": 192, "n": 56}
+{"class": "a", "fate": "accepted:wide72", "file": "team_021740.gen3ou_team", "i": 193, "n": 31}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_007717.gen3ou_team", "i": 194, "ref": "3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_016629.gen3ou_team", "i": 195, "n": 32}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_008146.gen3ou_team", "i": 196, "n": 57}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_012792.gen3ou_team", "i": 197, "n": 58}
+{"class": "c", "fate": "accepted:wide72", "file": "team_001110.gen3ou_team", "i": 198, "n": 33}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_006198.gen3ou_team", "i": 199, "n": 59}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_017955.gen3ou_team", "i": 200, "ref": "x62_recomb_v1:x62r_06734:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_018359.gen3ou_team", "i": 201, "ref": "3"}
+{"class": "b", "fate": "accepted:wide72", "file": "team_002803.gen3ou_team", "i": 202, "n": 34}
+{"class": "c", "fate": "accepted:wide72", "file": "team_019563.gen3ou_team", "i": 203, "n": 35}
+{"class": "c", "fate": "accepted:wide72", "file": "team_009604.gen3ou_team", "i": 204, "n": 36}
+{"also": [], "class": "b", "fate": "rejected:pool_sets", "file": "team_012709.gen3ou_team", "i": 205, "ref": "4"}
+{"also": ["human_corpus_r3", "pool_sets"], "class": "a", "fate": "rejected:corpus_r3", "file": "team_010765.gen3ou_team", "i": 206, "ref": "x62_recomb_v1:x62r_01250:3"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_006272.gen3ou_team", "i": 207, "ref": "3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_013796.gen3ou_team", "i": 208, "n": 37}
+{"class": "c", "fate": "accepted:wide72", "file": "team_012019.gen3ou_team", "i": 209, "n": 38}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_023108.gen3ou_team", "i": 210, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_008302.gen3ou_team", "i": 211, "n": 60}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_017569.gen3ou_team", "i": 212, "n": 61}
+{"class": "c", "fate": "accepted:wide72", "file": "team_011953.gen3ou_team", "i": 213, "n": 39}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_008622.gen3ou_team", "i": 214, "ref": "4"}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_011911.gen3ou_team", "i": 215, "ref": "4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_001928.gen3ou_team", "i": 216, "n": 62}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_015740.gen3ou_team", "i": 217, "n": 63}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_022728.gen3ou_team", "i": 218, "n": 64}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_004956.gen3ou_team", "i": 219, "n": 65}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_008846.gen3ou_team", "i": 220, "ref": "5"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_002777.gen3ou_team", "i": 221, "n": 66}
+{"also": [], "class": "c", "fate": "rejected:pool_sets", "file": "team_016534.gen3ou_team", "i": 222, "ref": "4"}
+{"also": ["pool_sets"], "class": "nonwide", "fate": "rejected:human_corpus_r3", "file": "team_020695.gen3ou_team", "i": 223, "ref": "hr_spec_v1.r3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_004446.gen3ou_team", "i": 224, "n": 67}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_002455.gen3ou_team", "i": 225, "n": 68}
+{"class": "a", "fate": "accepted:wide72", "file": "team_021449.gen3ou_team", "i": 226, "n": 40}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_009649.gen3ou_team", "i": 227, "ref": "3"}
+{"also": [], "class": "nonwide", "fate": "rejected:human_corpus_r3", "file": "team_004751.gen3ou_team", "i": 228, "ref": "hr_spec_v1.r3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_020153.gen3ou_team", "i": 229, "n": 41}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_005017.gen3ou_team", "i": 230, "ref": "3"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_021272.gen3ou_team", "i": 231, "n": 69}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_013307.gen3ou_team", "i": 232, "ref": "3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_015562.gen3ou_team", "i": 233, "n": 42}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_006430.gen3ou_team", "i": 234, "n": 70}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_012452.gen3ou_team", "i": 235, "n": 71}
+{"also": [], "class": "nonwide", "fate": "rejected:pool_sets", "file": "team_015769.gen3ou_team", "i": 236, "ref": "3"}
+{"class": "a", "fate": "accepted:wide72", "file": "team_016538.gen3ou_team", "i": 237, "n": 43}
+{"also": ["corpus_r3", "human_corpus_r3", "pool_sets"], "class": "b", "fate": "rejected:corpus_r3", "file": "team_006481.gen3ou_team", "i": 238, "ref": "n1_proc_v1:corpus_01237:3"}
+{"class": "c", "fate": "accepted:wide72", "file": "team_007836.gen3ou_team", "i": 239, "n": 44}
+{"also": ["corpus_r3", "pool_sets"], "class": "nonwide", "fate": "rejected:corpus_r3", "file": "team_000315.gen3ou_team", "i": 240, "ref": "n1_proc_v1:corpus_10229:3"}
+{"also": ["human_corpus_r3", "pool_sets", "w_forum_source"], "class": "c", "fate": "rejected:corpus_r4", "file": "team_015826.gen3ou_team", "i": 241, "ref": "w_forum_v1:sfv2_0778:4"}
+{"class": "nonwide", "fate": "accepted:nonwide72", "file": "team_020563.gen3ou_team", "i": 242, "n": 72}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010592.gen3ou_team", "i": 243}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019007.gen3ou_team", "i": 244}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014825.gen3ou_team", "i": 245}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002277.gen3ou_team", "i": 246}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018335.gen3ou_team", "i": 247}
+{"also": [], "class": "b", "fate": "rejected:pool_sets", "file": "team_012651.gen3ou_team", "i": 248, "ref": "3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016307.gen3ou_team", "i": 249}
+{"also": [], "class": "b", "fate": "rejected:pool_sets", "file": "team_008491.gen3ou_team", "i": 250, "ref": "4"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012504.gen3ou_team", "i": 251}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012576.gen3ou_team", "i": 252}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010578.gen3ou_team", "i": 253}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011162.gen3ou_team", "i": 254}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018423.gen3ou_team", "i": 255}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018673.gen3ou_team", "i": 256}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011375.gen3ou_team", "i": 257}
+{"class": "c", "fate": "accepted:wide72", "file": "team_006048.gen3ou_team", "i": 258, "n": 45}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012326.gen3ou_team", "i": 259}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005836.gen3ou_team", "i": 260}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017253.gen3ou_team", "i": 261}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008990.gen3ou_team", "i": 262}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016826.gen3ou_team", "i": 263}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005662.gen3ou_team", "i": 264}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018614.gen3ou_team", "i": 265}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016899.gen3ou_team", "i": 266}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000667.gen3ou_team", "i": 267}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013543.gen3ou_team", "i": 268}
+{"also": [], "class": "b", "fate": "rejected:pool_sets", "file": "team_021456.gen3ou_team", "i": 269, "ref": "3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009471.gen3ou_team", "i": 270}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022981.gen3ou_team", "i": 271}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010604.gen3ou_team", "i": 272}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013424.gen3ou_team", "i": 273}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014987.gen3ou_team", "i": 274}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007130.gen3ou_team", "i": 275}
+{"class": "b", "fate": "accepted:wide72", "file": "team_013477.gen3ou_team", "i": 276, "n": 46}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012282.gen3ou_team", "i": 277}
+{"class": "c", "fate": "accepted:wide72", "file": "team_011259.gen3ou_team", "i": 278, "n": 47}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005310.gen3ou_team", "i": 279}
+{"class": "a", "fate": "accepted:wide72", "file": "team_015948.gen3ou_team", "i": 280, "n": 48}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002909.gen3ou_team", "i": 281}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014812.gen3ou_team", "i": 282}
+{"class": "c", "fate": "accepted:wide72", "file": "team_021719.gen3ou_team", "i": 283, "n": 49}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_020854.gen3ou_team", "i": 284}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_018812.gen3ou_team", "i": 285, "ref": "3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019493.gen3ou_team", "i": 286}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007813.gen3ou_team", "i": 287}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019755.gen3ou_team", "i": 288}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_010639.gen3ou_team", "i": 289}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003333.gen3ou_team", "i": 290}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021295.gen3ou_team", "i": 291}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008286.gen3ou_team", "i": 292}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_004989.gen3ou_team", "i": 293}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005852.gen3ou_team", "i": 294}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007256.gen3ou_team", "i": 295}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_020518.gen3ou_team", "i": 296, "ref": "3"}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_015659.gen3ou_team", "i": 297}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_015440.gen3ou_team", "i": 298}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010793.gen3ou_team", "i": 299}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_010623.gen3ou_team", "i": 300}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_003280.gen3ou_team", "i": 301}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019967.gen3ou_team", "i": 302}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000976.gen3ou_team", "i": 303}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022779.gen3ou_team", "i": 304}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002264.gen3ou_team", "i": 305}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005259.gen3ou_team", "i": 306}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_012930.gen3ou_team", "i": 307}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_011266.gen3ou_team", "i": 308, "ref": "4"}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_005941.gen3ou_team", "i": 309}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013076.gen3ou_team", "i": 310}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_004667.gen3ou_team", "i": 311}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019429.gen3ou_team", "i": 312}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011745.gen3ou_team", "i": 313}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016106.gen3ou_team", "i": 314}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018520.gen3ou_team", "i": 315}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018319.gen3ou_team", "i": 316}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014492.gen3ou_team", "i": 317}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_020778.gen3ou_team", "i": 318}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_001234.gen3ou_team", "i": 319}
+{"class": "b", "fate": "accepted:wide72", "file": "team_021956.gen3ou_team", "i": 320, "n": 50}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001613.gen3ou_team", "i": 321}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_022227.gen3ou_team", "i": 322}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021547.gen3ou_team", "i": 323}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_023732.gen3ou_team", "i": 324}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_010456.gen3ou_team", "i": 325}
+{"class": "a", "fate": "accepted:wide72", "file": "team_004851.gen3ou_team", "i": 326, "n": 51}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006313.gen3ou_team", "i": 327}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_002107.gen3ou_team", "i": 328}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009850.gen3ou_team", "i": 329}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007648.gen3ou_team", "i": 330}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018086.gen3ou_team", "i": 331}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015185.gen3ou_team", "i": 332}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_021571.gen3ou_team", "i": 333}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012757.gen3ou_team", "i": 334}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006210.gen3ou_team", "i": 335}
+{"also": ["corpus_r3", "pool_sets", "w_forum_source"], "class": "b", "fate": "rejected:corpus_r4", "file": "team_008533.gen3ou_team", "i": 336, "ref": "w_forum_v1:sfv2_0775:4"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019321.gen3ou_team", "i": 337}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008747.gen3ou_team", "i": 338}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_000592.gen3ou_team", "i": 339}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019556.gen3ou_team", "i": 340}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007157.gen3ou_team", "i": 341}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018703.gen3ou_team", "i": 342}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023445.gen3ou_team", "i": 343}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017339.gen3ou_team", "i": 344}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006775.gen3ou_team", "i": 345}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_008881.gen3ou_team", "i": 346, "ref": "3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000112.gen3ou_team", "i": 347}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_004525.gen3ou_team", "i": 348}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019121.gen3ou_team", "i": 349}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019182.gen3ou_team", "i": 350}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010897.gen3ou_team", "i": 351}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012620.gen3ou_team", "i": 352}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_012142.gen3ou_team", "i": 353, "ref": "4"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007897.gen3ou_team", "i": 354}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003886.gen3ou_team", "i": 355}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_021559.gen3ou_team", "i": 356}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009241.gen3ou_team", "i": 357}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_005889.gen3ou_team", "i": 358}
+{"also": ["corpus_r4", "pool_sets"], "class": "a", "fate": "rejected:pool", "file": "team_000100.gen3ou_team", "i": 359, "ref": "pool252:4"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011114.gen3ou_team", "i": 360}
+{"class": "b", "fate": "accepted:wide72", "file": "team_004519.gen3ou_team", "i": 361, "n": 52}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_009417.gen3ou_team", "i": 362}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014146.gen3ou_team", "i": 363}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_005088.gen3ou_team", "i": 364}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000042.gen3ou_team", "i": 365}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_009043.gen3ou_team", "i": 366}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018407.gen3ou_team", "i": 367}
+{"class": "b", "fate": "accepted:wide72", "file": "team_013589.gen3ou_team", "i": 368, "n": 53}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021993.gen3ou_team", "i": 369}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016694.gen3ou_team", "i": 370}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_003371.gen3ou_team", "i": 371, "ref": "3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008192.gen3ou_team", "i": 372}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009656.gen3ou_team", "i": 373}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000247.gen3ou_team", "i": 374}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017060.gen3ou_team", "i": 375}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009544.gen3ou_team", "i": 376}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018136.gen3ou_team", "i": 377}
+{"also": ["corpus_r3", "pool_sets", "w_forum_source"], "class": "b", "fate": "rejected:corpus_r4", "file": "team_014116.gen3ou_team", "i": 378, "ref": "w_forum_v1:sfv2_1407:4"}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_004272.gen3ou_team", "i": 379}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007612.gen3ou_team", "i": 380}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008186.gen3ou_team", "i": 381}
+{"class": "a", "fate": "accepted:wide72", "file": "team_013362.gen3ou_team", "i": 382, "n": 54}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002371.gen3ou_team", "i": 383}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007534.gen3ou_team", "i": 384}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_009968.gen3ou_team", "i": 385}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_017254.gen3ou_team", "i": 386}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023142.gen3ou_team", "i": 387}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016988.gen3ou_team", "i": 388}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016093.gen3ou_team", "i": 389}
+{"also": [], "class": "a", "fate": "rejected:human_corpus_r3", "file": "team_021533.gen3ou_team", "i": 390, "ref": "hr_spec_v1.r3"}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_006121.gen3ou_team", "i": 391}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010150.gen3ou_team", "i": 392}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021398.gen3ou_team", "i": 393}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003947.gen3ou_team", "i": 394}
+{"also": ["pool_sets"], "class": "a", "fate": "rejected:corpus_r3", "file": "team_014423.gen3ou_team", "i": 395, "ref": "x62_recomb_v1:x62r_01829:3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020549.gen3ou_team", "i": 396}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006060.gen3ou_team", "i": 397}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005271.gen3ou_team", "i": 398}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007867.gen3ou_team", "i": 399}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019262.gen3ou_team", "i": 400}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011720.gen3ou_team", "i": 401}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014940.gen3ou_team", "i": 402}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018060.gen3ou_team", "i": 403}
+{"class": "b", "fate": "accepted:wide72", "file": "team_009375.gen3ou_team", "i": 404, "n": 55}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001418.gen3ou_team", "i": 405}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015910.gen3ou_team", "i": 406}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_023787.gen3ou_team", "i": 407}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013387.gen3ou_team", "i": 408}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003310.gen3ou_team", "i": 409}
+{"class": "b", "fate": "accepted:wide72", "file": "team_016293.gen3ou_team", "i": 410, "n": 56}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015776.gen3ou_team", "i": 411}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022693.gen3ou_team", "i": 412}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021482.gen3ou_team", "i": 413}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008335.gen3ou_team", "i": 414}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006757.gen3ou_team", "i": 415}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000929.gen3ou_team", "i": 416}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017479.gen3ou_team", "i": 417}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005992.gen3ou_team", "i": 418}
+{"also": [], "class": "b", "fate": "rejected:pool_sets", "file": "team_023822.gen3ou_team", "i": 419, "ref": "3"}
+{"also": [], "class": "a", "fate": "rejected:pool_sets", "file": "team_013668.gen3ou_team", "i": 420, "ref": "4"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022218.gen3ou_team", "i": 421}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019574.gen3ou_team", "i": 422}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017541.gen3ou_team", "i": 423}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009775.gen3ou_team", "i": 424}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009189.gen3ou_team", "i": 425}
+{"class": "a", "fate": "accepted:wide72", "file": "team_020303.gen3ou_team", "i": 426, "n": 57}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005647.gen3ou_team", "i": 427}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_018718.gen3ou_team", "i": 428}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_016511.gen3ou_team", "i": 429}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000483.gen3ou_team", "i": 430}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005168.gen3ou_team", "i": 431}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_008029.gen3ou_team", "i": 432}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000617.gen3ou_team", "i": 433}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014318.gen3ou_team", "i": 434}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_011028.gen3ou_team", "i": 435}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019739.gen3ou_team", "i": 436}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005082.gen3ou_team", "i": 437}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018147.gen3ou_team", "i": 438}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007480.gen3ou_team", "i": 439}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014568.gen3ou_team", "i": 440}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019899.gen3ou_team", "i": 441}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021632.gen3ou_team", "i": 442}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016835.gen3ou_team", "i": 443}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014309.gen3ou_team", "i": 444}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_004025.gen3ou_team", "i": 445}
+{"also": ["pool_sets"], "class": "a", "fate": "rejected:corpus_r3", "file": "team_000049.gen3ou_team", "i": 446, "ref": "x62_recomb_v1:x62r_05416:3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007385.gen3ou_team", "i": 447}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015656.gen3ou_team", "i": 448}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012593.gen3ou_team", "i": 449}
+{"class": "a", "fate": "accepted:wide72", "file": "team_018581.gen3ou_team", "i": 450, "n": 58}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012855.gen3ou_team", "i": 451}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005603.gen3ou_team", "i": 452}
+{"class": "a", "fate": "accepted:wide72", "file": "team_021194.gen3ou_team", "i": 453, "n": 59}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007006.gen3ou_team", "i": 454}
+{"class": "a", "fate": "accepted:wide72", "file": "team_015111.gen3ou_team", "i": 455, "n": 60}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017083.gen3ou_team", "i": 456}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012668.gen3ou_team", "i": 457}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018773.gen3ou_team", "i": 458}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_011586.gen3ou_team", "i": 459}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014650.gen3ou_team", "i": 460}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023299.gen3ou_team", "i": 461}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_005930.gen3ou_team", "i": 462}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_004218.gen3ou_team", "i": 463}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003113.gen3ou_team", "i": 464}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006175.gen3ou_team", "i": 465}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_015796.gen3ou_team", "i": 466}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_008416.gen3ou_team", "i": 467}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013116.gen3ou_team", "i": 468}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_003062.gen3ou_team", "i": 469}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008988.gen3ou_team", "i": 470}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015069.gen3ou_team", "i": 471}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000738.gen3ou_team", "i": 472}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_014031.gen3ou_team", "i": 473}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_023651.gen3ou_team", "i": 474}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007195.gen3ou_team", "i": 475}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021427.gen3ou_team", "i": 476}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014921.gen3ou_team", "i": 477}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022916.gen3ou_team", "i": 478}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_004628.gen3ou_team", "i": 479}
+{"also": [], "class": "b", "fate": "rejected:pool_sets", "file": "team_020040.gen3ou_team", "i": 480, "ref": "3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014688.gen3ou_team", "i": 481}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019063.gen3ou_team", "i": 482}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018769.gen3ou_team", "i": 483}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009398.gen3ou_team", "i": 484}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009905.gen3ou_team", "i": 485}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013688.gen3ou_team", "i": 486}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_003323.gen3ou_team", "i": 487}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014269.gen3ou_team", "i": 488}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008713.gen3ou_team", "i": 489}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019704.gen3ou_team", "i": 490}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003032.gen3ou_team", "i": 491}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008105.gen3ou_team", "i": 492}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013440.gen3ou_team", "i": 493}
+{"class": "a", "fate": "accepted:wide72", "file": "team_004881.gen3ou_team", "i": 494, "n": 61}
+{"class": "a", "fate": "accepted:wide72", "file": "team_013836.gen3ou_team", "i": 495, "n": 62}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022047.gen3ou_team", "i": 496}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_004903.gen3ou_team", "i": 497}
+{"class": "a", "fate": "accepted:wide72", "file": "team_019409.gen3ou_team", "i": 498, "n": 63}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000631.gen3ou_team", "i": 499}
+{"class": "b", "fate": "accepted:wide72", "file": "team_021635.gen3ou_team", "i": 500, "n": 64}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_017413.gen3ou_team", "i": 501}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_004585.gen3ou_team", "i": 502}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_000065.gen3ou_team", "i": 503}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_001574.gen3ou_team", "i": 504}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006650.gen3ou_team", "i": 505}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020961.gen3ou_team", "i": 506}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016977.gen3ou_team", "i": 507}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002815.gen3ou_team", "i": 508}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011713.gen3ou_team", "i": 509}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007707.gen3ou_team", "i": 510}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_011868.gen3ou_team", "i": 511}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006782.gen3ou_team", "i": 512}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003501.gen3ou_team", "i": 513}
+{"class": "a", "fate": "accepted:wide72", "file": "team_020528.gen3ou_team", "i": 514, "n": 65}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001949.gen3ou_team", "i": 515}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005327.gen3ou_team", "i": 516}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003376.gen3ou_team", "i": 517}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_001345.gen3ou_team", "i": 518}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003876.gen3ou_team", "i": 519}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010989.gen3ou_team", "i": 520}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020755.gen3ou_team", "i": 521}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_023138.gen3ou_team", "i": 522}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007853.gen3ou_team", "i": 523}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_008011.gen3ou_team", "i": 524}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_022611.gen3ou_team", "i": 525}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_011268.gen3ou_team", "i": 526}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021166.gen3ou_team", "i": 527}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_007121.gen3ou_team", "i": 528}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008413.gen3ou_team", "i": 529}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020975.gen3ou_team", "i": 530}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_003877.gen3ou_team", "i": 531}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015380.gen3ou_team", "i": 532}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_004756.gen3ou_team", "i": 533}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009263.gen3ou_team", "i": 534}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_016020.gen3ou_team", "i": 535}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011064.gen3ou_team", "i": 536}
+{"class": "b", "fate": "accepted:wide72", "file": "team_012791.gen3ou_team", "i": 537, "n": 66}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007252.gen3ou_team", "i": 538}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002330.gen3ou_team", "i": 539}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014973.gen3ou_team", "i": 540}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_019397.gen3ou_team", "i": 541}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_016129.gen3ou_team", "i": 542}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009116.gen3ou_team", "i": 543}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015915.gen3ou_team", "i": 544}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_006702.gen3ou_team", "i": 545}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014772.gen3ou_team", "i": 546}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005792.gen3ou_team", "i": 547}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023238.gen3ou_team", "i": 548}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005188.gen3ou_team", "i": 549}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000861.gen3ou_team", "i": 550}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019384.gen3ou_team", "i": 551}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000286.gen3ou_team", "i": 552}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007227.gen3ou_team", "i": 553}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023562.gen3ou_team", "i": 554}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022510.gen3ou_team", "i": 555}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_022221.gen3ou_team", "i": 556}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_021418.gen3ou_team", "i": 557}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001800.gen3ou_team", "i": 558}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012607.gen3ou_team", "i": 559}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008711.gen3ou_team", "i": 560}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006939.gen3ou_team", "i": 561}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019885.gen3ou_team", "i": 562}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023136.gen3ou_team", "i": 563}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001760.gen3ou_team", "i": 564}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020556.gen3ou_team", "i": 565}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008833.gen3ou_team", "i": 566}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019085.gen3ou_team", "i": 567}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007247.gen3ou_team", "i": 568}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_008404.gen3ou_team", "i": 569}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018699.gen3ou_team", "i": 570}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017457.gen3ou_team", "i": 571}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012572.gen3ou_team", "i": 572}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010224.gen3ou_team", "i": 573}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006223.gen3ou_team", "i": 574}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_000064.gen3ou_team", "i": 575}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013422.gen3ou_team", "i": 576}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016918.gen3ou_team", "i": 577}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003997.gen3ou_team", "i": 578}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022496.gen3ou_team", "i": 579}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020359.gen3ou_team", "i": 580}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022847.gen3ou_team", "i": 581}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_004074.gen3ou_team", "i": 582}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011329.gen3ou_team", "i": 583}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012542.gen3ou_team", "i": 584}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_011906.gen3ou_team", "i": 585}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007550.gen3ou_team", "i": 586}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011850.gen3ou_team", "i": 587}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021945.gen3ou_team", "i": 588}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016595.gen3ou_team", "i": 589}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014272.gen3ou_team", "i": 590}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022998.gen3ou_team", "i": 591}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021454.gen3ou_team", "i": 592}
+{"class": "b", "fate": "accepted:wide72", "file": "team_005469.gen3ou_team", "i": 593, "n": 67}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002080.gen3ou_team", "i": 594}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_013046.gen3ou_team", "i": 595}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_002693.gen3ou_team", "i": 596}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005501.gen3ou_team", "i": 597}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010044.gen3ou_team", "i": 598}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009297.gen3ou_team", "i": 599}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008926.gen3ou_team", "i": 600}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006544.gen3ou_team", "i": 601}
+{"class": "b", "fate": "accepted:wide72", "file": "team_009645.gen3ou_team", "i": 602, "n": 68}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010532.gen3ou_team", "i": 603}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_014990.gen3ou_team", "i": 604}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003380.gen3ou_team", "i": 605}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_003340.gen3ou_team", "i": 606}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016240.gen3ou_team", "i": 607}
+{"class": "b", "fate": "accepted:wide72", "file": "team_001166.gen3ou_team", "i": 608, "n": 69}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001355.gen3ou_team", "i": 609}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023525.gen3ou_team", "i": 610}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009103.gen3ou_team", "i": 611}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021468.gen3ou_team", "i": 612}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_001937.gen3ou_team", "i": 613}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_013961.gen3ou_team", "i": 614}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012931.gen3ou_team", "i": 615}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_005718.gen3ou_team", "i": 616}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_008609.gen3ou_team", "i": 617}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021661.gen3ou_team", "i": 618}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020501.gen3ou_team", "i": 619}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_017944.gen3ou_team", "i": 620}
+{"class": "b", "fate": "accepted:wide72", "file": "team_000557.gen3ou_team", "i": 621, "n": 70}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001901.gen3ou_team", "i": 622}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019319.gen3ou_team", "i": 623}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_023520.gen3ou_team", "i": 624}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011109.gen3ou_team", "i": 625}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003523.gen3ou_team", "i": 626}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005499.gen3ou_team", "i": 627}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_006595.gen3ou_team", "i": 628}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_001966.gen3ou_team", "i": 629}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015725.gen3ou_team", "i": 630}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008631.gen3ou_team", "i": 631}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_023802.gen3ou_team", "i": 632}
+{"also": ["pool_sets"], "class": "b", "fate": "rejected:human_corpus_r3", "file": "team_006065.gen3ou_team", "i": 633, "ref": "hr_spec_v1.r3"}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023687.gen3ou_team", "i": 634}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009736.gen3ou_team", "i": 635}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_022942.gen3ou_team", "i": 636}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017085.gen3ou_team", "i": 637}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_006768.gen3ou_team", "i": 638}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018850.gen3ou_team", "i": 639}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_003051.gen3ou_team", "i": 640}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011310.gen3ou_team", "i": 641}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018072.gen3ou_team", "i": 642}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013263.gen3ou_team", "i": 643}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002073.gen3ou_team", "i": 644}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001277.gen3ou_team", "i": 645}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005576.gen3ou_team", "i": 646}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016768.gen3ou_team", "i": 647}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011113.gen3ou_team", "i": 648}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_022546.gen3ou_team", "i": 649}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_004901.gen3ou_team", "i": 650}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_010001.gen3ou_team", "i": 651}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016560.gen3ou_team", "i": 652}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019729.gen3ou_team", "i": 653}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002281.gen3ou_team", "i": 654}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_005984.gen3ou_team", "i": 655}
+{"class": "a", "fate": "skipped:quota_full", "file": "team_004132.gen3ou_team", "i": 656}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_016356.gen3ou_team", "i": 657}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016147.gen3ou_team", "i": 658}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_021638.gen3ou_team", "i": 659}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019032.gen3ou_team", "i": 660}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_009268.gen3ou_team", "i": 661}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001135.gen3ou_team", "i": 662}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005796.gen3ou_team", "i": 663}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017626.gen3ou_team", "i": 664}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_001892.gen3ou_team", "i": 665}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005780.gen3ou_team", "i": 666}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013955.gen3ou_team", "i": 667}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000053.gen3ou_team", "i": 668}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002632.gen3ou_team", "i": 669}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000745.gen3ou_team", "i": 670}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_015755.gen3ou_team", "i": 671}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018456.gen3ou_team", "i": 672}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023256.gen3ou_team", "i": 673}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_014019.gen3ou_team", "i": 674}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010598.gen3ou_team", "i": 675}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012023.gen3ou_team", "i": 676}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018285.gen3ou_team", "i": 677}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020964.gen3ou_team", "i": 678}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005317.gen3ou_team", "i": 679}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_000977.gen3ou_team", "i": 680}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_013402.gen3ou_team", "i": 681}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_023793.gen3ou_team", "i": 682}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_006285.gen3ou_team", "i": 683}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016781.gen3ou_team", "i": 684}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_015374.gen3ou_team", "i": 685}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_007464.gen3ou_team", "i": 686}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020411.gen3ou_team", "i": 687}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_001031.gen3ou_team", "i": 688}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_000203.gen3ou_team", "i": 689}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006606.gen3ou_team", "i": 690}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_012710.gen3ou_team", "i": 691}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_011822.gen3ou_team", "i": 692}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_001591.gen3ou_team", "i": 693}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_015736.gen3ou_team", "i": 694}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_016329.gen3ou_team", "i": 695}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020071.gen3ou_team", "i": 696}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018183.gen3ou_team", "i": 697}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006599.gen3ou_team", "i": 698}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_018215.gen3ou_team", "i": 699}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_019108.gen3ou_team", "i": 700}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_006463.gen3ou_team", "i": 701}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005083.gen3ou_team", "i": 702}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_020812.gen3ou_team", "i": 703}
+{"class": "b", "fate": "accepted:wide72", "file": "team_000700.gen3ou_team", "i": 704, "n": 71}
+{"class": "c", "fate": "skipped:quota_full", "file": "team_011136.gen3ou_team", "i": 705}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_005754.gen3ou_team", "i": 706}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_017125.gen3ou_team", "i": 707}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_010515.gen3ou_team", "i": 708}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_008495.gen3ou_team", "i": 709}
+{"class": "nonwide", "fate": "skipped:quota_full", "file": "team_002842.gen3ou_team", "i": 710}
+{"class": "b", "fate": "accepted:wide72", "file": "team_017666.gen3ou_team", "i": 711, "n": 72}

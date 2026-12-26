@@ -1,7 +1,8 @@
 # wide72 and nonwide72: a held-out panel of wide teams and its matched control (2026-12-25)
 
-**Status: THE RULE ONLY. No team is drawn at this commit.** The draw, the two manifests, the draw log and the
-registry rows land in the next commit; "The draw" below is filled then, and nothing above it changes.
+**Status: DRAWN and REGISTERED (2026-12-25).** Both panels are in [`heldout_panels.json`](../../heldout_panels.json),
+held out from `training`, not sealed, outside U. No game has been played on either. The rule below was committed in
+its own commit before the draw and is unchanged; "The draw" at the end is what the draw did.
 
 **Why.** Our training pool under-represents wide teams: 12 % of pool teams against 30 to 47 % of the teams people
 build (the wider-game plan of 2026-12-25, its §1). A *wide* team holds a species the pool lacks, or a move it lacks, or
@@ -151,6 +152,63 @@ failed by 28 candidates and is failed at all by 387. Supply is not a constraint 
 | `wide72_manifest.json`, `nonwide72_manifest.json` | per team: the source file and its sha256, the written file's sha256, its place in the order, kind, the features that make it wide, whether Hidden Power was repaired and every repair draw; the pool fingerprints; every reference with its identity; the supply; the fates by class |
 | `draw_log.jsonl` | every examined candidate, in order: its class and its fate |
 
-## The draw
+## The draw (run 2026-12-25 18:27 PST, `scripts/make_wide_panels.py`, one run, no redraw)
 
-Not run at this commit.
+**712 candidates examined of 22,862; both panels full; the walk stopped at the 24th team of kind b.**
+
+| class | accepted | skipped, class full | rejected | of which `pool_sets` / `corpus_r3` / `human_corpus_r3` / `corpus_r4` / `panel` / `pool` |
+|---|---|---|---|---|
+| a (a species the pool lacks) | 24 | 11 | 17 | 9 / 4 / 2 / 0 / 1 / 1 |
+| b (a move the pool lacks) | 24 | 0 | 13 | 8 / 2 / 1 / 2 / 0 / 0 |
+| c (a rare-state move) | 24 | 76 | 21 | 13 / 4 / 1 / 2 / 1 / 0 |
+| nonwide | 72 | 335 | 95 | 54 / 31 / 7 / 1 / 2 / 0 |
+
+- **No candidate failed validation** (the validator, the engine, level 100, Hidden Power at its named type), none was
+  a neighbour of an earlier draw, and none was first rejected by `n1p72_r3`, `human_corpus_r4` or `w_forum_source`.
+  The classes filled at order index 242 (`nonwide`), 283 (c), 514 (a) and 711 (b).
+- **The human corpus removed 11 of the 712** (rule 3.7, radius 3; rule 3.4 removed none): counts only.
+- **Identity.**
+
+| panel | teams | content digest (`gen3_team_set_digest_v1`) | manifest sha256 |
+|---|---|---|---|
+| `wide72` | 72 (24 / 24 / 24) | `3ca0eb3bd561be578ae568aef480cc63a6af1a975189cbc637a019f51b937e28` | `b443cc2d333821f85c459176af90509ef10536289313354bf03e1ef328d5c2fd` |
+| `nonwide72` | 72 | `100284146d28bf90a4961d1e3c26b24ce8af08d0a7214797900432550ce2ba57` | `f288d74fa7c59d96770d39a7860c42da29f033681fac4687c6bfbebf3e7bd49f` |
+
+- **The pool the wide rule read:** 719 teams, 69 species (sha256 `6d837241…9a2b`), 109 moves with Hidden Power as one
+  (sha256 `352b248b…327f`); in full in the manifests.
+- **What makes `wide72` wide.**
+  - Kind a, 24 teams, 23 species the pool lacks: Blastoise 4, Tauros 3, Gorebyss, Kabutops, Qwilfish, Lanturn and
+    Nidoking 2 each, and one each of Crobat, Ursaring, Kingler, Ampharos, Lapras, Dodrio, Golduck, Magcargo, Cradily,
+    Roselia, Hypno, Ninjask, Scizor, Shedinja, Nidoqueen and Banette (some teams hold two).
+  - Kind b, 24 teams: Heal Bell 6, Fake Out 5, Stun Spore 4, Moonlight 2, and one each of High Jump Kick, Acid
+    Armor, Iron Tail, Ancient Power, Dragon Breath, Reflect, Rollout and Metronome.
+  - Kind c, 24 teams: Rain Dance 11, Sunny Day 6, Destiny Bond 6, Endure 5, Mean Look 1, Light Screen 1 (a team can
+    carry two).
+  - Of the 18 rare-state moves, the panel holds no Yawn, Torment, Block, Trick or Haze; Safeguard, Encore, Mirror
+    Coat and Pain Split appear once each (on kind a teams), Reflect once. The quotas are by kind, not by move.
+- **Hidden Power was repaired on 70 of `wide72`'s teams (186 sets) and on all 72 of `nonwide72`'s (180 sets)**: the
+  source spells it untyped; every draw is in the manifests.
+- **Distance, re-measured after the draw** (most mon sets shared with ONE team): at most 2 with the pool, with every
+  registered and diagnostic panel, with `n1p72`, with `w_forum_v1`, `n1_proc_v1`, `x62_recomb_v1` and the human
+  corpus, and within and between the two new panels; at most 3 with `d3_setmut_v1` and with a `w_forum_v1` source
+  row (one `nonwide72` team each; both rules are at radius 4). No team holds more than 2 pool mon sets (`wide72`:
+  6 hold none, 27 one, 39 two; `nonwide72`: 6, 23, 43).
+
+**What registering forced, and what it did not move.** The five corpora were rebuilt by their own builders after the
+two rows were added. Every data file is byte-identical, and every data sha256 and tier sha256 is unchanged:
+
+| corpus | data sha256 (before = after) | what changed in its manifest |
+|---|---|---|
+| `w_forum_v1` | `6c642b60…1485` | the registry's sha256; the panel list gains the two |
+| `d3_setmut_v1` | `fa367429…6778` | the registry's sha256; the excluded list gains the two |
+| `n1_proc_v1` | `99e3425a…bad6` | the same, and the descriptive distance histograms gain the two panels |
+| `x62_recomb_v1` | `60a4d2e0…5ea6` | the same, the two panels' content sha256, and `n1p72`'s manifest sha256; its in-draw refusals are unchanged (1,602) |
+| `x63_union_v1` | `f5cdc121…28a7` | the same, and its components' manifest sha256 |
+
+`n1_proc_v1`'s builder also rewrote `n1p72`'s manifest (the registry's sha256, the excluded list, the histograms, and
+one more candidate counted under its `panel` rule past the 72nd accepted team): `n1p72`'s 72 team files are unchanged.
+
+**One change to the script after the draw.** The manifests first recorded `n1p72` by its manifest's sha256, which
+`n1_proc_v1`'s rebuild then moved. The script now records `n1p72` by content digest. It was re-run with the two panels
+registered: all 144 team files and `draw_log.jsonl` reproduced byte for byte, and only the two manifests were
+rewritten (that one field). The registry pins the manifests as rewritten.

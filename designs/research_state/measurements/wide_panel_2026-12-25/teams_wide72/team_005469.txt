@@ -1,0 +1,59 @@
+Dugtrio @ Choice Band
+Ability: Arena Trap
+EVs: 80 HP / 144 Atk / 0 Def / 0 SpA / 176 SpD / 108 Spe
+Jolly Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Earthquake
+- Beat Up
+- Hidden Power [Bug]
+- Sunny Day
+
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 240 HP / 0 Atk / 252 Def / 0 SpA / 0 SpD / 16 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Roar
+- Rest
+- Calm Mind
+- Surf
+
+Forretress @ Leftovers
+Ability: Sturdy
+EVs: 252 HP / 4 Atk / 0 Def / 0 SpA / 252 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Spikes
+- Earthquake
+- Hidden Power [Ghost]
+- Rapid Spin
+
+Gengar @ Leftovers
+Ability: Levitate
+EVs: 248 HP / 0 Atk / 44 Def / 8 SpA / 112 SpD / 96 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Will-O-Wisp
+- Thunderbolt
+- Hidden Power [Grass]
+- Destiny Bond
+
+Blissey @ Leftovers
+Ability: Natural Cure
+EVs: 0 HP / 0 Atk / 252 Def / 252 SpA / 0 SpD / 4 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Heal Bell
+- Toxic
+- Ice Beam
+- Soft-Boiled
+
+Claydol @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 216 Atk / 0 Def / 32 SpA / 0 SpD / 8 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Explosion
+- Earthquake
+- Rapid Spin
+- Shadow Ball

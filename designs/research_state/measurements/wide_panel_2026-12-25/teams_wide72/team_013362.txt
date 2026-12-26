@@ -1,0 +1,59 @@
+Ampharos @ Leftovers
+Ability: Static
+EVs: 252 HP / 156 Atk / 0 Def / 100 SpA / 0 SpD / 0 Spe
+Quiet Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Protect
+- Thunderbolt
+- Toxic
+- Hidden Power [Grass]
+
+Hariyama @ Leftovers
+Ability: Guts
+EVs: 48 HP / 16 Atk / 180 Def / 0 SpA / 252 SpD / 8 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rest
+- Cross Chop
+- Hidden Power [Bug]
+- Knock Off
+
+Cloyster @ Leftovers
+Ability: Shell Armor
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 148 SpD / 108 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Rest
+- Rapid Spin
+- Surf
+
+Lapras @ Leftovers
+Ability: Water Absorb
+EVs: 252 HP / 0 Atk / 128 Def / 128 SpA / 0 SpD / 0 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rain Dance
+- Heal Bell
+- Surf
+- Thunderbolt
+
+Swampert @ Leftovers
+Ability: Torrent
+EVs: 252 HP / 0 Atk / 168 Def / 0 SpA / 88 SpD / 0 Spe
+Bold Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Earthquake
+- Brick Break
+- Hidden Power [Bug]
+- Protect
+
+Regice @ Leftovers
+Ability: Clear Body
+EVs: 0 HP / 156 Atk / 0 Def / 216 SpA / 0 SpD / 136 Spe
+Quiet Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Ice Beam
+- Psych Up
+- Thunderbolt
+- Rest

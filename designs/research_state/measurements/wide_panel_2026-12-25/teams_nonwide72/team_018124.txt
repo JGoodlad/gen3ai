@@ -1,0 +1,59 @@
+Tyranitar @ Leftovers
+Ability: Sand Stream
+EVs: 248 HP / 252 Atk / 0 Def / 0 SpA / 8 SpD / 0 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Substitute
+- Fire Blast
+- Crunch
+- Focus Punch
+
+Gengar @ Leftovers
+Ability: Levitate
+EVs: 40 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 216 Spe
+Hasty Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Taunt
+- Thunderbolt
+- Hidden Power [Grass]
+- Explosion
+
+Blissey @ Leftovers
+Ability: Serene Grace
+EVs: 0 HP / 0 Atk / 252 Def / 252 SpA / 0 SpD / 4 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunder Wave
+- Ice Beam
+- Soft-Boiled
+- Thunderbolt
+
+Skarmory @ Leftovers
+Ability: Keen Eye
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 252 SpD / 4 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Drill Peck
+- Roar
+- Toxic
+
+Flygon @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 0 Atk / 224 Def / 0 SpA / 0 SpD / 32 Spe
+Impish Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rock Slide
+- Earthquake
+- Hidden Power [Bug]
+- Toxic
+
+Jirachi @ Leftovers
+Ability: Serene Grace
+EVs: 0 HP / 0 Atk / 4 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunder
+- Psychic
+- Toxic
+- Ice Punch

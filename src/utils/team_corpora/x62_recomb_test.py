@@ -71,7 +71,8 @@ def test_every_mon_is_a_strict_pool_occurrence_verbatim_but_for_the_nickname(row
 def test_the_distance_rules_hold(teams, inputs):
     pool = inputs.refs["train"]["pool"]
     assert max(pool.max_shared(t)[0] for t in teams) <= B.MAX_SHARED_POOL
-    assert set(inputs.held) == {"heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b", "n1p72", "rc72b"}
+    assert set(inputs.held) == {"heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b", "wide72", "nonwide72",
+                                "n1p72", "rc72b"}
     for name, ref in inputs.held.items():
         assert max(ref.max_shared(t)[0] for t in teams) < B.HELDOUT_REFUSE, name
     assert not [t.label for t in teams if frozenset(t.species6) in inputs.pool_six]

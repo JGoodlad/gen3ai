@@ -1300,9 +1300,11 @@ def test_x63cs_run_is_judged_by_the_production_pin_check_though_not_named_rb_x35
 # ------------------------------------------- AM-X63U (2026-10-29): X63-U's own corpus-only pin
 def test_the_registered_x63u_pin_adds_only_the_union_files_main_landed_and_its_registry_line():
     """The real X63U_PIN (local branch ``x63u-pin``; tag ``x63u-pin-<sha8>`` on origin) passes its own check against
-    the production pin; its ``x63_union_v1`` subtree IS the one main's history holds (the bytes the soak read), and its
-    ``__init__.py`` differs from the side pin's by the one ``CORPORA`` entry, nothing else (no builder, no component
-    corpus, no label-guard or GIGO-fix code)."""
+    the production pin; its ``x63_union_v1`` corpus IS main's (the data file and the soak record are the same blobs:
+    the bytes the soak read), and its ``__init__.py`` differs from the side pin's by the one ``CORPORA`` entry, nothing
+    else (no builder, no component corpus, no label-guard or GIGO-fix code). The MANIFEST may differ from main's only
+    outside the corpus's identity: a panel registered after the pin (``wide72`` / ``nonwide72``, 2026-12-25) makes the
+    builder re-stamp the registry's sha256, the panel lists and the components' manifest sha256, never the data."""
     from utils.paths import repo_root
 
     root = str(repo_root())
@@ -1318,7 +1320,13 @@ def test_the_registered_x63u_pin_adds_only_the_union_files_main_landed_and_its_r
         "src/utils/team_corpora/__init__.py", "src/utils/team_corpora/x63_union_v1/manifest.json",
         "src/utils/team_corpora/x63_union_v1/soak_selfcheck.json", "src/utils/team_corpora/x63_union_v1/teams.jsonl.gz"]
     sub = "src/utils/team_corpora/x63_union_v1"
-    assert git("rev-parse", f"{B.X63U_PIN}:{sub}").strip() == git("rev-parse", f"HEAD:{sub}").strip()
+    for name in ("teams.jsonl.gz", "soak_selfcheck.json"):
+        assert git("rev-parse", f"{B.X63U_PIN}:{sub}/{name}").strip() == git("rev-parse", f"HEAD:{sub}/{name}").strip()
+    at_pin, at_head = (json.loads(git("show", f"{rev}:{sub}/manifest.json")) for rev in (B.X63U_PIN, "HEAD"))
+    for key in ("schema", "name", "data_file", "data_sha256", "tiers", "default_tier", "refusals"):
+        assert at_pin[key] == at_head[key], key
+    comps = [[{k: v for k, v in c.items() if k != "manifest_sha256"} for c in m["components"]] for m in (at_pin, at_head)]
+    assert comps[0] == comps[1]
     diff = [ln for ln in git("diff", "-U0", B.X63U_PIN_BASE, B.X63U_PIN, "--",
                              "src/utils/team_corpora/__init__.py").splitlines()
             if ln[:1] in "+-" and not ln.startswith(("+++", "---"))]

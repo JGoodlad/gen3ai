@@ -43,6 +43,11 @@
     "1": 9916,
     "2": 947
    },
+   "nonwide72": {
+    "0": 1271,
+    "1": 10193,
+    "2": 536
+   },
    "p72": {
     "0": 1379,
     "1": 9669,
@@ -56,6 +61,11 @@
     "0": 1,
     "1": 3395,
     "2": 8604
+   },
+   "wide72": {
+    "0": 1044,
+    "1": 10484,
+    "2": 472
    }
   },
   "n_teams": 12000,
@@ -1008,11 +1018,11 @@
   },
   "n1p72_manifest": {
    "path": "designs/research_state/measurements/x61_n1_breadth_2026-10-25/n1p72_manifest.json",
-   "sha256": "5f364876a97615435f63b11cb441524ceff7237f7d6abc7a08de9c98ccf488b0"
+   "sha256": "b788cb743841386a9f4a694eea0764a028e3da75de87dc1950051591f4b0691f"
   },
   "panel_registry": {
    "path": "designs/research_state/heldout_panels.json",
-   "sha256": "ea3917c2f1e61c8a6e9d74cd38f20888eccb2cf9f8d7d4d4ff90fe224391784f"
+   "sha256": "0eac99c4bbb9ae2330a69a6f15f52f71a2253cc2f0155037d2f80bd8cd243ab9"
   },
   "refused_at_radius_3": {
    "forum216b": {
@@ -1035,12 +1045,20 @@
     "content_sha256": "8115043dd727521ba9a8d761ff8673eb22266fc0521f7db986e7e40711b5fab0",
     "n": 72
    },
+   "nonwide72": {
+    "content_sha256": "8cc6f9af5e5263b4a04baa3f89524ddedc2a466731f1011148a4a3846dcb6169",
+    "n": 72
+   },
    "p72": {
     "content_sha256": "55553e28c1c83f89c89ab76405ac1e479328fc301ee963f0b49852157be0ca82",
     "n": 72
    },
    "rc72b": {
     "content_sha256": "b3195a8253fcccd8e7f199978d45c2eef01f5b86167628480cfa90d14caeb601",
+    "n": 72
+   },
+   "wide72": {
+    "content_sha256": "41672f8d2cb9b4c6e52101b0c44ffda2e6d533dc46c8b758b40f116cf4b2c6b0",
     "n": 72
    }
   }

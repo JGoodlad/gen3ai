@@ -1,0 +1,59 @@
+Vaporeon @ Leftovers
+Ability: Water Absorb
+EVs: 12 HP / 0 Atk / 0 Def / 252 SpA / 180 SpD / 64 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Wish
+- Ice Beam
+- Baton Pass
+
+Snorlax @ Leftovers
+Ability: Immunity
+EVs: 144 HP / 96 Atk / 132 Def / 0 SpA / 136 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Earthquake
+- Body Slam
+- Shadow Ball
+- Focus Punch
+
+Flygon @ Leftovers
+Ability: Levitate
+EVs: 248 HP / 0 Atk / 216 Def / 0 SpA / 12 SpD / 32 Spe
+Impish Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Earthquake
+- Hidden Power [Bug]
+- Rock Slide
+- Toxic
+
+Moltres @ Leftovers
+Ability: Pressure
+EVs: 100 HP / 0 Atk / 0 Def / 136 SpA / 56 SpD / 216 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Flamethrower
+- Sunny Day
+- Overheat
+- Toxic
+
+Umbreon @ Leftovers
+Ability: Synchronize
+EVs: 252 HP / 0 Atk / 100 Def / 96 SpA / 60 SpD / 0 Spe
+Calm Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Protect
+- Pursuit
+- Wish
+- Charm
+
+Forretress @ Leftovers
+Ability: Sturdy
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 252 SpD / 4 Spe
+Careful Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rapid Spin
+- Spikes
+- Explosion
+- Hidden Power [Bug]

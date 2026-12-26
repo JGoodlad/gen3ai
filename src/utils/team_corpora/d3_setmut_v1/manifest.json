@@ -180,7 +180,9 @@
    "heldout72_hpfix",
    "forum72",
    "p72",
-   "forum216b"
+   "forum216b",
+   "wide72",
+   "nonwide72"
   ],
   "matcher": "gen3_team_overlap_v1",
   "near_neighbour_min_shared": 4,
@@ -190,7 +192,7 @@
   ],
   "path": "designs/research_state/heldout_panels.json",
   "rule": "a variant hitting a HELD-OUT panel is refused; the in-pool panels (home72, away) are not excluded: D3 perturbs the pool's own cores",
-  "sha256": "ea3917c2f1e61c8a6e9d74cd38f20888eccb2cf9f8d7d4d4ff90fe224391784f"
+  "sha256": "0eac99c4bbb9ae2330a69a6f15f52f71a2253cc2f0155037d2f80bd8cd243ab9"
  },
  "pool": {
   "content_sha256": "53b6e7e222bf6d8095f42e39c13d6b39be79f3d20b12843940762ce44cea2b38",

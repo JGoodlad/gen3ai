@@ -125,6 +125,40 @@
    "held_out_from": [
     "training"
    ]
+  },
+  "wide72": {
+   "role": "the wide panel: ladder-derived teams that hold a species or move the pool lacks, or a rare-state move; NOT part of U",
+   "source": "72 `hl_05_26` replay-derived teams (Metamon's ladder archive; unrevealed fields are usage draws), Hidden Power repaired by `agents.gen3_data.hp_repair.repair_team` (gen3_hp_repair_v1); every team WIDE by `main.wide_teams` (gen3_wide_team_v1) against the pool as loaded on 2026-12-25, 24 of each kind (a species the pool lacks / a move it lacks / a rare-state move)",
+   "team_dir": "designs/research_state/measurements/wide_panel_2026-12-25/teams_wide72",
+   "n": 72,
+   "content_digest": "3ca0eb3bd561be578ae568aef480cc63a6af1a975189cbc637a019f51b937e28",
+   "draw_rule": "wide_panel_2026-12-25/README.md 'The draw rule' (committed before the draw, in its own commit; scripts/make_wide_panels.py): hl_05_26's file names sorted, shuffled once with random.Random(20261225), ONE walk filling wide72 (24 a kind) and nonwide72 (72); rejecting radius 4 (exact / >= 4 shared mon sets) against the pool, every registered and diagnostic panel, every corpus's kept teams, every w_forum_v1 source row that reaches its validator and an earlier draw of either panel; radius 3 against n1_proc_v1, n1p72, x62_recomb_v1 and the local hr_spec_v1.r3; more than 2 pool mon sets; then the pinned validator, the engine's coverage, level 100 and Hidden Power playing its named type at 70",
+   "seed": 20261225,
+   "manifest": {
+    "path": "designs/research_state/measurements/wide_panel_2026-12-25/wide72_manifest.json",
+    "sha256": "b443cc2d333821f85c459176af90509ef10536289313354bf03e1ef328d5c2fd"
+   },
+   "frozen_since": "2026-12-25 (registered before any training corpus was cut from wide teams; the wider-game plan's Stage A)",
+   "held_out_from": [
+    "training"
+   ]
+  },
+  "nonwide72": {
+   "role": "wide72's matched control: non-wide teams from the same source by the same rule; NOT part of U",
+   "source": "72 `hl_05_26` replay-derived teams from the SAME seeded walk as wide72 (same Hidden Power repair, exclusions and validation); no team is wide by `main.wide_teams` (gen3_wide_team_v1) against the pool as loaded on 2026-12-25",
+   "team_dir": "designs/research_state/measurements/wide_panel_2026-12-25/teams_nonwide72",
+   "n": 72,
+   "content_digest": "100284146d28bf90a4961d1e3c26b24ce8af08d0a7214797900432550ce2ba57",
+   "draw_rule": "wide_panel_2026-12-25/README.md 'The draw rule' (committed before the draw, in its own commit; scripts/make_wide_panels.py): hl_05_26's file names sorted, shuffled once with random.Random(20261225), ONE walk filling wide72 (24 a kind) and nonwide72 (72); rejecting radius 4 (exact / >= 4 shared mon sets) against the pool, every registered and diagnostic panel, every corpus's kept teams, every w_forum_v1 source row that reaches its validator and an earlier draw of either panel; radius 3 against n1_proc_v1, n1p72, x62_recomb_v1 and the local hr_spec_v1.r3; more than 2 pool mon sets; then the pinned validator, the engine's coverage, level 100 and Hidden Power playing its named type at 70",
+   "seed": 20261225,
+   "manifest": {
+    "path": "designs/research_state/measurements/wide_panel_2026-12-25/nonwide72_manifest.json",
+    "sha256": "f288d74fa7c59d96770d39a7860c42da29f033681fac4687c6bfbebf3e7bd49f"
+   },
+   "frozen_since": "2026-12-25 (registered before any training corpus was cut from wide teams; the wider-game plan's Stage A)",
+   "held_out_from": [
+    "training"
+   ]
   }
  },
  "subsets_covered_by_parents": {

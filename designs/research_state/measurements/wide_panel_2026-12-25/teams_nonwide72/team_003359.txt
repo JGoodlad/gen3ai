@@ -1,0 +1,59 @@
+Breloom @ Leftovers
+Ability: Effect Spore
+EVs: 228 HP / 96 Atk / 0 Def / 0 SpA / 0 SpD / 184 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Spore
+- Focus Punch
+- Hidden Power [Bug]
+- Mach Punch
+
+Regice @ Leftovers
+Ability: Clear Body
+EVs: 252 HP / 0 Atk / 0 Def / 196 SpA / 0 SpD / 60 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Ice Beam
+- Thunder Wave
+- Thunderbolt
+- Focus Punch
+
+Metagross @ Leftovers
+Ability: Clear Body
+EVs: 168 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 88 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Double-Edge
+- Hidden Power [Bug]
+- Meteor Mash
+- Agility
+
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 40 HP / 0 Atk / 0 Def / 216 SpA / 0 SpD / 252 Spe
+Rash Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Dragon Claw
+- Brick Break
+- Hidden Power [Grass]
+- Dragon Dance
+
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 240 HP / 0 Atk / 252 Def / 0 SpA / 0 SpD / 16 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Calm Mind
+- Hydro Pump
+- Surf
+- Rest
+
+Dugtrio @ Choice Band
+Ability: Arena Trap
+EVs: 24 HP / 180 Atk / 0 Def / 0 SpA / 72 SpD / 232 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Earthquake
+- Rock Slide
+- Hidden Power [Bug]
+- Aerial Ace

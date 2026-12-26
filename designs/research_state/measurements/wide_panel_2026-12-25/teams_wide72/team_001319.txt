@@ -1,0 +1,59 @@
+Kingdra @ Lum Berry
+Ability: Swift Swim
+EVs: 104 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 152 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rain Dance
+- Hydro Pump
+- Surf
+- Ice Beam
+
+Qwilfish @ Leftovers
+Ability: Swift Swim
+EVs: 100 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 156 Spe
+Lonely Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Self-Destruct
+- Destiny Bond
+- Sludge Bomb
+- Thunder Wave
+
+Gorebyss @ Mystic Water
+Ability: Swift Swim
+EVs: 8 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 248 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Ice Beam
+- Rain Dance
+- Hidden Power [Grass]
+
+Regice @ Leftovers
+Ability: Clear Body
+EVs: 252 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 0 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Ice Beam
+- Rain Dance
+- Thunder
+- Psych Up
+
+Kabutops @ Salac Berry
+Ability: Battle Armor
+EVs: 12 HP / 252 Atk / 68 Def / 0 SpA / 0 SpD / 176 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Flail
+- Rock Slide
+- Endure
+- Brick Break
+
+Ludicolo @ Leftovers
+Ability: Swift Swim
+EVs: 152 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 104 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Ice Beam
+- Leech Seed
+- Surf

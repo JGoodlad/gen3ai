@@ -1,0 +1,7770 @@
+{
+ "by_kind": {
+  "nonwide": 72
+ },
+ "candidates_examined": 712,
+ "content_digest": "100284146d28bf90a4961d1e3c26b24ce8af08d0a7214797900432550ce2ba57",
+ "draw_log": "designs/research_state/measurements/wide_panel_2026-12-25/draw_log.jsonl",
+ "drawn_by": "designs/research_state/measurements/wide_panel_2026-12-25/scripts/make_wide_panels.py",
+ "exclusions": {
+  "max_pool_mon_sets": 2,
+  "radius_3": ">= 3",
+  "radius_4": "exact copy or >= 4 shared mon sets with ONE team",
+  "references": {
+   "corpora": {
+    "d3_setmut_v1": {
+     "data_sha256": "fa3674297fcaed2c7508401d2c69774a5289f63902ce8107b18859dd916f6778",
+     "n": 2876,
+     "tier": "ALL",
+     "tier_sha256": "625d664aff2125dc39a0c574eb62bfaa8f28d8b2c7aa107a1cbf2cd9d248bcd3"
+    },
+    "hr_spec_v1.r3": {
+     "data_sha256": "2e86457282f719eafaa75c6477c08420a03fafeb0e21f9ee5c24e1d2703afe88",
+     "human_data": true,
+     "n": 2295,
+     "note": "LOCAL ONLY; counts and sha256 only",
+     "tier": "ALL",
+     "tier_sha256": "31ca149cc4c09a03b09929eb62eccb7c6c38030cb460556a66ad8c25fd0a4dcb"
+    },
+    "n1_proc_v1": {
+     "data_sha256": "99e3425aa687e7d0663525e4ab1df2a3cb52c8d6bf162df35da0bccf7c20bad6",
+     "n": 12000,
+     "tier": "ALL",
+     "tier_sha256": "d59f44f0b33bd3532a2434b4b9cc4d77da6b871e4a642dd71a9b38d3d875314f"
+    },
+    "w_forum_v1": {
+     "data_sha256": "6c642b60d4044192b0fb54acde13a6b3fc3cee65ca47fff0a3221018b6271485",
+     "n": 1981,
+     "tier": "ABC",
+     "tier_sha256": "1218f1e7d3f88cf790324e00d806cf0d5a52f91139da765c3701e0692cc1ab99"
+    },
+    "x62_recomb_v1": {
+     "data_sha256": "60a4d2e02b68a11da0c284aa4d8ae156b32e199bf6ea0e64000b919016fc5ea6",
+     "n": 12000,
+     "tier": "ALL",
+     "tier_sha256": "f20326386208905b3e819ea77c8922fdc54bda276b0a97cbf32ce179f7674d69"
+    },
+    "x63_union_v1": {
+     "data_sha256": "f5cdc121ab6d8ec9b13dff60570183add14f30379ddaa68863d36529007128a7",
+     "n": 17876,
+     "tier": "ALL",
+     "tier_sha256": "f324b6b10fcae17567a285d7ecdf4ff98e439d403a9d3a1131568b3fbc7d3f5e"
+    }
+   },
+   "panels": {
+    "away": {
+     "content_digest": "bc1dad40ebb6d922984dc373a60bd25e9abf4fff6b70625500e0716116800be1",
+     "n": 20
+    },
+    "forum216b": {
+     "content_digest": "7831e2d2f5816bd75e74c359b258cc8a1a4b889a4cce0dff31d4ddf798f63d02",
+     "n": 216
+    },
+    "forum72": {
+     "content_digest": "efa72e52ce56bedb94e1281290c0e398e657bdab396647a99586168be9011159",
+     "n": 72
+    },
+    "heldout72": {
+     "content_digest": "4a9aa52253f4df2e03b6b97d011b48dbcadd6230013dbea366d5e833f373d9ba",
+     "n": 72
+    },
+    "heldout72_hpfix": {
+     "content_digest": "f7604f01a330b48821fa5bb4f3d5c07dd773b1b6f5fdf11f1ae99713abd5c36a",
+     "n": 72
+    },
+    "home72": {
+     "content_digest": "e7f90019ed48029aa811a410c1993cc3288c03e0018c7c1ee2b35e787afa10d2",
+     "n": 72
+    },
+    "n1p72": {
+     "content_digest": "0fb7aab07bf09acdd04a122a683105cce4db133d06a1f9de515cebdad796e611",
+     "dir": "designs/research_state/measurements/x61_n1_breadth_2026-10-25/teams_n1p72",
+     "n": 72
+    },
+    "p72": {
+     "content_digest": "e59d2f4843c01659112f3edd1c2c33baa340604b622a44c5500baedd9e974795",
+     "n": 72
+    },
+    "rc72": {
+     "content_digest": "fceb2ea108fe76b58d354a4ed5d326a41d3b27bcfc2c5375b2308f8a2819f5e3",
+     "n": 72
+    },
+    "rc72b": {
+     "content_digest": "4feda9efd33f8c50ae6b36d5f657e9c06d115bbbe60c2bc78627c12670eb4b48",
+     "n": 72
+    }
+   },
+   "pool": {
+    "distinct_mon_sets": 658,
+    "n": 719
+   }
+  },
+  "rules_in_order": [
+   "pool",
+   "panel",
+   "corpus_r4",
+   "human_corpus_r4",
+   "corpus_r3",
+   "n1p72_r3",
+   "human_corpus_r3",
+   "w_forum_source",
+   "pool_sets"
+  ],
+  "then": "drawn (radius 4, either new panel)",
+  "validation_in_order": [
+   "validator",
+   "engine",
+   "level",
+   "hidden_power"
+  ],
+  "w_forum_v1_build_recomputed": {
+   "capped_out": 1963,
+   "corpus_data_sha256": "6c642b60d4044192b0fb54acde13a6b3fc3cee65ca47fff0a3221018b6271485",
+   "engine_unplayable": 9,
+   "kept": 1981,
+   "panels_at_build": [
+    "home72",
+    "away",
+    "heldout72",
+    "heldout72_hpfix",
+    "forum72",
+    "p72",
+    "forum216b"
+   ],
+   "reach_the_shuffle": 3945,
+   "reproduces_the_committed_corpus": true,
+   "rows_to_the_validator": 3954
+  }
+ },
+ "fates_by_class": {
+  "a|accepted:wide72": 24,
+  "a|rejected:corpus_r3": 4,
+  "a|rejected:human_corpus_r3": 2,
+  "a|rejected:panel": 1,
+  "a|rejected:pool": 1,
+  "a|rejected:pool_sets": 9,
+  "a|skipped:quota_full": 11,
+  "b|accepted:wide72": 24,
+  "b|rejected:corpus_r3": 2,
+  "b|rejected:corpus_r4": 2,
+  "b|rejected:human_corpus_r3": 1,
+  "b|rejected:pool_sets": 8,
+  "c|accepted:wide72": 24,
+  "c|rejected:corpus_r3": 4,
+  "c|rejected:corpus_r4": 2,
+  "c|rejected:human_corpus_r3": 1,
+  "c|rejected:panel": 1,
+  "c|rejected:pool_sets": 13,
+  "c|skipped:quota_full": 76,
+  "nonwide|accepted:nonwide72": 72,
+  "nonwide|rejected:corpus_r3": 31,
+  "nonwide|rejected:corpus_r4": 1,
+  "nonwide|rejected:human_corpus_r3": 7,
+  "nonwide|rejected:panel": 2,
+  "nonwide|rejected:pool_sets": 54,
+  "nonwide|skipped:quota_full": 335
+ },
+ "hp_repair": {
+  "seed": 20261225,
+  "seed_rule": "team_seed(seed, team id) = the first 8 bytes of sha256(f'{version}|{seed}|{team id}'), big-endian; then heldout72's sanitiser with the validator's IV table (as heldout72_hpfix)",
+  "version": "gen3_hp_repair_v1"
+ },
+ "hp_repaired_mons": 180,
+ "hp_repaired_teams": 72,
+ "matcher": "gen3_team_overlap_v1",
+ "n": 72,
+ "name": "nonwide72",
+ "order": "file names sorted, shuffled ONCE with random.Random(seed); ONE walk fills both panels",
+ "overlap": {
+  "corpus:d3_setmut_v1": {
+   "0": 0,
+   "1": 46,
+   "2": 25,
+   "3": 1,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "corpus:hr_spec_v1.r3": {
+   "0": 0,
+   "1": 34,
+   "2": 38,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "corpus:n1_proc_v1": {
+   "0": 0,
+   "1": 13,
+   "2": 59,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "corpus:w_forum_v1": {
+   "0": 1,
+   "1": 37,
+   "2": 34,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "corpus:x62_recomb_v1": {
+   "0": 6,
+   "1": 33,
+   "2": 33,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "corpus:x63_union_v1": {
+   "0": 0,
+   "1": 18,
+   "2": 53,
+   "3": 1,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:away": {
+   "0": 32,
+   "1": 40,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:forum216b": {
+   "0": 5,
+   "1": 58,
+   "2": 9,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:forum72": {
+   "0": 22,
+   "1": 49,
+   "2": 1,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:heldout72": {
+   "0": 16,
+   "1": 53,
+   "2": 3,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:heldout72_hpfix": {
+   "0": 7,
+   "1": 61,
+   "2": 4,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:home72": {
+   "0": 12,
+   "1": 55,
+   "2": 5,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:n1p72": {
+   "0": 14,
+   "1": 55,
+   "2": 3,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:p72": {
+   "0": 10,
+   "1": 59,
+   "2": 3,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:rc72": {
+   "0": 15,
+   "1": 55,
+   "2": 2,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "panel:rc72b": {
+   "0": 23,
+   "1": 47,
+   "2": 2,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "pool": {
+   "0": 6,
+   "1": 53,
+   "2": 13,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "pool_mon_sets_held": {
+   "0": 6,
+   "1": 23,
+   "2": 43,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "the_other_new_panel": {
+   "0": 12,
+   "1": 57,
+   "2": 3,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "w_forum_source_rows": {
+   "0": 1,
+   "1": 34,
+   "2": 36,
+   "3": 1,
+   "4": 0,
+   "5": 0,
+   "6": 0
+  },
+  "within_panel": {
+   "max": 2
+  }
+ },
+ "quota": {
+  "a": 24,
+  "b": 24,
+  "c": 24,
+  "nonwide": 72
+ },
+ "role": "wide72's matched control: non-wide teams from the same source by the same rule; NOT part of U",
+ "rule": "designs/research_state/measurements/wide_panel_2026-12-25/README.md 'The draw rule' (committed before the draw)",
+ "schema": "wide_panel_manifest_v1",
+ "seed": 20261225,
+ "source": {
+  "dir": "~/gen3ai_archive/metamon_cache_2026-09-24/teams/hl_05_26/gen3ou",
+  "files": 22862,
+  "what": "Metamon's public hl_05_26/gen3ou team set (replay reconstructions; unrevealed fields are usage draws), the archived copy heldout72 was drawn from"
+ },
+ "supply": {
+  "by_class": {
+   "a": {
+    "candidates": 1523,
+    "failed_at_all": {
+     "corpus_r3": 129,
+     "corpus_r4": 5,
+     "human_corpus_r3": 48,
+     "human_corpus_r4": 3,
+     "n1p72_r3": 1,
+     "panel": 8,
+     "pool": 1,
+     "pool_sets": 450,
+     "w_forum_source": 5
+    },
+    "first_failed": {
+     "corpus_r3": 124,
+     "corpus_r4": 4,
+     "human_corpus_r3": 31,
+     "human_corpus_r4": 3,
+     "n1p72_r3": 1,
+     "panel": 8,
+     "pool": 1,
+     "pool_sets": 311,
+     "w_forum_source": 0
+    },
+    "pass_every_static_rule": 1040
+   },
+   "b": {
+    "candidates": 1540,
+    "failed_at_all": {
+     "corpus_r3": 171,
+     "corpus_r4": 19,
+     "human_corpus_r3": 70,
+     "human_corpus_r4": 2,
+     "n1p72_r3": 5,
+     "panel": 8,
+     "pool": 4,
+     "pool_sets": 567,
+     "w_forum_source": 19
+    },
+    "first_failed": {
+     "corpus_r3": 156,
+     "corpus_r4": 15,
+     "human_corpus_r3": 40,
+     "human_corpus_r4": 2,
+     "n1p72_r3": 1,
+     "panel": 6,
+     "pool": 4,
+     "pool_sets": 380,
+     "w_forum_source": 2
+    },
+    "pass_every_static_rule": 934
+   },
+   "c": {
+    "candidates": 4012,
+    "failed_at_all": {
+     "corpus_r3": 566,
+     "corpus_r4": 64,
+     "human_corpus_r3": 207,
+     "human_corpus_r4": 9,
+     "n1p72_r3": 22,
+     "panel": 34,
+     "pool": 23,
+     "pool_sets": 1816,
+     "w_forum_source": 65
+    },
+    "first_failed": {
+     "corpus_r3": 526,
+     "corpus_r4": 45,
+     "human_corpus_r3": 111,
+     "human_corpus_r4": 1,
+     "n1p72_r3": 10,
+     "panel": 15,
+     "pool": 23,
+     "pool_sets": 1163,
+     "w_forum_source": 6
+    },
+    "pass_every_static_rule": 2112
+   },
+   "nonwide": {
+    "candidates": 15787,
+    "failed_at_all": {
+     "corpus_r3": 3481,
+     "corpus_r4": 347,
+     "human_corpus_r3": 992,
+     "human_corpus_r4": 38,
+     "n1p72_r3": 63,
+     "panel": 166,
+     "pool": 106,
+     "pool_sets": 8738,
+     "w_forum_source": 298
+    },
+    "first_failed": {
+     "corpus_r3": 3208,
+     "corpus_r4": 254,
+     "human_corpus_r3": 369,
+     "human_corpus_r4": 18,
+     "n1p72_r3": 9,
+     "panel": 96,
+     "pool": 106,
+     "pool_sets": 5050,
+     "w_forum_source": 20
+    },
+    "pass_every_static_rule": 6657
+   }
+  },
+  "files": 22862,
+  "not_six_mons": 0,
+  "what": "the whole source, static rules only (before the validator, the engine, the level and Hidden Power checks and the neighbour-of-a-drawn-team rule); no order enters it"
+ },
+ "teams": {
+  "team_000180": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 80,
+   "repairs": [
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 319,
+     "species": "salamence",
+     "u": 0.29334739255406483,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 299,
+     "species": "celebi",
+     "u": 0.2004934642709486,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000186651,
+      "dragon": 4.8734e-05,
+      "electric": 1.0777e-05,
+      "fire": 0.000367629,
+      "grass": 0.975319884,
+      "ice": 0.000570166,
+      "psychic": 8.566e-06,
+      "water": 0.023487593
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 258,
+     "species": "jirachi",
+     "u": 0.023713087956564904,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 383,
+     "species": "zapdos",
+     "u": 0.6715258302138659,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "cdd65b5c1f854aa58988f37b92da4e68aa318167a892a8edb8880371c9100c1e",
+   "source_file": "team_000180.gen3ou_team",
+   "source_sha256": "50c4786533b02a7e9de48cd0a27e11de4092e72d085fe2db0f68dd22eb399621",
+   "team_seed": 13156037053735124563,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_000269": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 102,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 246,
+     "species": "celebi",
+     "u": 0.4336746833992414,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 350,
+     "species": "salamence",
+     "u": 0.986165415899692,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 286,
+     "species": "zapdos",
+     "u": 0.42916179762847706,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "92109680451443051025c9da42a45cf9e29106cfec70c4631e27cc99b9cf0053",
+   "source_file": "team_000269.gen3ou_team",
+   "source_sha256": "e7f2dd45551a564f36c7aff89c98c1bd91bd7774a79e19e4025c12e9a9daab7f",
+   "team_seed": 4120575971626027,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_001387": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 22,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 331,
+     "species": "zapdos",
+     "u": 0.0738772231554422,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Rock",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.434418077,
+      "fighting": 0.001580014,
+      "flying": 0.014326202,
+      "ghost": 0.011740526,
+      "ground": 0.000464283,
+      "rock": 0.524513374,
+      "steel": 0.012957524
+     },
+     "side": "physical",
+     "slot": 1,
+     "spa_stat": 203,
+     "species": "metagross",
+     "u": 0.7735028841279842,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 403,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.4156346679253058,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "72ac110a10f4e7b0d113a4e960f5c6d067942fb2be48cbeefa5c20bdf75396cd",
+   "source_file": "team_001387.gen3ou_team",
+   "source_sha256": "db920279731b6bf55874ff399e95e8d3d5019c432522248072e9843d11425d5f",
+   "team_seed": 14637120035553168523,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_001885": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 182,
+   "repairs": [
+    {
+     "atk_stat": 367,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.7951907262257318,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "f3ec579027a4e70943891fd8de3ee6557cbe69d795e422375af3c26667fa0089",
+   "source_file": "team_001885.gen3ou_team",
+   "source_sha256": "a30e4cfc4675b3709dd966e51611cff3d8fbf17fe187c84343a1c638b3b78630",
+   "team_seed": 9937762952491744473,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_001928": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 216,
+   "repairs": [
+    {
+     "atk_stat": 383,
+     "decided_by": "votes",
+     "hp_type": "Ghost",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.020818745,
+      "fighting": 0.000108487,
+      "flying": 0.010961978,
+      "ghost": 0.774385914,
+      "ground": 0.000148167,
+      "poison": 1.7512e-05,
+      "rock": 0.193523071,
+      "steel": 3.6127e-05
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 104,
+     "species": "heracross",
+     "u": 0.6181970131859287,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.00308985,
+      "fighting": 0.000109799,
+      "flying": 0.986503804,
+      "ghost": 0.008480662,
+      "ground": 3.365e-05,
+      "poison": 1.3229e-05,
+      "rock": 0.00175425,
+      "steel": 1.4756e-05
+     },
+     "side": "physical",
+     "slot": 4,
+     "spa_stat": 230,
+     "species": "salamence",
+     "u": 0.8564918312271067,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 367,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.34849642131821346,
+     "votes": {
+      "evs": 1,
+      "moves": 0,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "1dd873e860256f1023f79b1b4cdb06b17c28d2b12c31004769e44c92be6f0c16",
+   "source_file": "team_001928.gen3ou_team",
+   "source_sha256": "f571dd86e4e4be829525e31dda8282ef26807b94bc4c5e28d5c869433346fb07",
+   "team_seed": 12431671428043542732,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_001948": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 28,
+   "repairs": [
+    {
+     "atk_stat": 403,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.9680472842593194,
+     "votes": {
+      "evs": 1,
+      "moves": -1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.8807175321132988,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.8352290268476272,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "e251514ecf07d6a4b7010a754862cb264a20033acdb23c3170441aba5bf5ffd5",
+   "source_file": "team_001948.gen3ou_team",
+   "source_sha256": "d379573fb0c277daef9e12e2d400649ddc240c6cf0b7f5d12617301846da6897",
+   "team_seed": 13982709938029592145,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_002455": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 225,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 345,
+     "species": "zapdos",
+     "u": 0.37610734881003827,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 299,
+     "species": "celebi",
+     "u": 0.678783719839544,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "3275b83f17afc74908d3d55c477c8adcd5fbbdbe8d6bce33ff1f07fa44ca9212",
+   "source_file": "team_002455.gen3ou_team",
+   "source_sha256": "a637b5d0838927824a6214f7ee497768e72b1f4c6588a6390b00a9e3bd377064",
+   "team_seed": 3264989701319756556,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_002777": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 221,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.9067392500341327,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 403,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.6089976987414119,
+     "votes": {
+      "evs": 1,
+      "moves": 0,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "bd9eedeaca0dad10eba72df45cd5ea35ce1eed7e5666e546944d4528af07ea67",
+   "source_file": "team_002777.gen3ou_team",
+   "source_sha256": "321ecdaa0f4cfe6c04ef753ad349be7614fa8030564cf319a49bcaf237cfb248",
+   "team_seed": 8788622504274176513,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_003359": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 191,
+   "repairs": [
+    {
+     "atk_stat": 352,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.105151948,
+      "fighting": 0.000220909,
+      "flying": 0.022193002,
+      "ghost": 0.762536446,
+      "ground": 0.000463679,
+      "poison": 1.1039e-05,
+      "rock": 0.109379871,
+      "steel": 4.3106e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 140,
+     "species": "breloom",
+     "u": 0.010721049781435066,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.434418077,
+      "fighting": 0.001580014,
+      "flying": 0.014326202,
+      "ghost": 0.011740526,
+      "ground": 0.000464283,
+      "rock": 0.524513374,
+      "steel": 0.012957524
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 203,
+     "species": "metagross",
+     "u": 0.41935030439404397,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 306,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 341,
+     "species": "salamence",
+     "u": 0.17403495643831857,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 265,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.986024625,
+      "fighting": 0.003360612,
+      "flying": 0.006739517,
+      "ghost": 0.003424108,
+      "ground": 4.629e-06,
+      "poison": 2.8603e-05,
+      "rock": 0.000399042,
+      "steel": 1.8864e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 122,
+     "species": "dugtrio",
+     "u": 0.32630493634575597,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "653251145538d9a8dda22d4e5966225ac3c875144f64bcc057b08d55883cf92a",
+   "source_file": "team_003359.gen3ou_team",
+   "source_sha256": "3fd0d18d861db704e36edafeb960bc960d40022fae9a0ca62dac9e135cd8add9",
+   "team_seed": 17951502343702539138,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_004446": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 224,
+   "repairs": [
+    {
+     "atk_stat": 149,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000782981,
+      "dragon": 0.000152983,
+      "electric": 6.7e-06,
+      "fire": 0.001289661,
+      "grass": 0.995667354,
+      "ice": 0.001180791,
+      "psychic": 1.0949e-05,
+      "water": 0.00090858
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 298,
+     "species": "gengar",
+     "u": 0.6679099522819442,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 302,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.08934633825555971,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "8c0d18df330cf5d35b08f92137ef4b1068b0671810d3d4e06274dc8f70c1b34a",
+   "source_file": "team_004446.gen3ou_team",
+   "source_sha256": "f680f23e70e41397229525c703229082c7c12b46038ab4e5d0c3f6cded8ee5c2",
+   "team_seed": 10812386600399998618,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_004956": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 219,
+   "repairs": [
+    {
+     "atk_stat": 307,
+     "decided_by": "stat",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 319,
+     "species": "salamence",
+     "u": 0.2530887916454727,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": 0
+     }
+    }
+   ],
+   "sha256": "d3179c0b08e25bb3b2e853fe654905bb32299a55f5df39baf375de261869a93d",
+   "source_file": "team_004956.gen3ou_team",
+   "source_sha256": "ee8cadb07f80ab4ab6b07ac93c2ae8d0e5afee2205f7ceedbd12e9198520a36c",
+   "team_seed": 17911995922121614333,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_005533": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 190,
+   "repairs": [
+    {
+     "atk_stat": 183,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 317,
+     "species": "charizard",
+     "u": 0.43900125276347635,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "a7dd4a3211ef1016f160f53ef69b89332d113a4ceafb6e482de7c6db8c651992",
+   "source_file": "team_005533.gen3ou_team",
+   "source_sha256": "c487493eb7e066254fd6581b3b335e4582aea9d912fdf53aeccfb0793d830752",
+   "team_seed": 15201545527915568344,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_006198": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 199,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 246,
+     "species": "celebi",
+     "u": 0.4350512593592907,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.00308985,
+      "fighting": 0.000109799,
+      "flying": 0.986503804,
+      "ghost": 0.008480662,
+      "ground": 3.365e-05,
+      "poison": 1.3229e-05,
+      "rock": 0.00175425,
+      "steel": 1.4756e-05
+     },
+     "side": "physical",
+     "slot": 4,
+     "spa_stat": 230,
+     "species": "salamence",
+     "u": 0.14582900289839973,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "596b0f5c3745a46760121bdf0cacab46a09de2ad683f55af6d1f258e4d2fad6d",
+   "source_file": "team_006198.gen3ou_team",
+   "source_sha256": "0ed81c1f8bb13f53d663c289f8d88dbe53993ca0b744f327da939dd4fc924b9c",
+   "team_seed": 18185404946395148324,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_006351": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 20,
+   "repairs": [
+    {
+     "atk_stat": 273,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 317,
+     "species": "tyranitar",
+     "u": 0.0032624008393743464,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 289,
+     "species": "celebi",
+     "u": 0.8540258933384282,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 307,
+     "decided_by": "stat",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 319,
+     "species": "salamence",
+     "u": 0.10287583506578157,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": 0
+     }
+    }
+   ],
+   "sha256": "69aefe635ae7be8865170e82b7bfa17a79a72a7c67bfb94ada7a3dd470d53b57",
+   "source_file": "team_006351.gen3ou_team",
+   "source_sha256": "f5df666f1308c7753ba7e0db2eba5227c3b35f6f5439ea26ad0a194c38852b1e",
+   "team_seed": 8716042210833116696,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_006430": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 234,
+   "repairs": [
+    {
+     "atk_stat": 185,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 3.5994e-05,
+      "dragon": 8.4754e-05,
+      "electric": 2.9382e-05,
+      "fire": 0.000366132,
+      "grass": 0.706604533,
+      "ice": 0.292150609,
+      "water": 0.000728596
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 329,
+     "species": "raikou",
+     "u": 0.6862742576552333,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 273,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 317,
+     "species": "tyranitar",
+     "u": 0.3804795079583332,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 4,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.9723997868196664,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "e71acd5f21a544061ecd7c466c156a894d593b05c2064405c826c1d2095dc5ba",
+   "source_file": "team_006430.gen3ou_team",
+   "source_sha256": "b15e6b827d9536d45c2a616c16e27b831c52c388996e4fd1904782f66fbf1080",
+   "team_seed": 11780359600604887658,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_006655": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 50,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 299,
+     "species": "celebi",
+     "u": 0.4290016259611519,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000282668,
+      "dragon": 6.6799e-05,
+      "electric": 0.002800483,
+      "fire": 1.9391e-05,
+      "grass": 0.974303768,
+      "ice": 0.018226706,
+      "water": 0.004300185
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 375,
+     "species": "moltres",
+     "u": 0.5840753167460421,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "caee418b9f20e5442507d1f13f2da38ea22a9441d61408c623fa76538a97f26c",
+   "source_file": "team_006655.gen3ou_team",
+   "source_sha256": "dd21e39a1ce577afc6db1e780f9f8c7790dde5e5737e9e9a5b3bdf40a0ad0cf4",
+   "team_seed": 12010565344115040358,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_006765": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 106,
+   "repairs": [
+    {
+     "atk_stat": 281,
+     "decided_by": "stat",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000369658,
+      "dragon": 6.4951e-05,
+      "electric": 0.000112881,
+      "fire": 3.795e-05,
+      "grass": 0.534872719,
+      "ice": 0.464433496,
+      "psychic": 4.4912e-05,
+      "water": 6.3433e-05
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 319,
+     "species": "blaziken",
+     "u": 0.4865401511130979,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 176,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000102342,
+      "dragon": 0.000824069,
+      "fire": 0.365417407,
+      "grass": 0.632374999,
+      "ice": 0.000277687,
+      "psychic": 2.8061e-05,
+      "water": 0.000975435
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 246,
+     "species": "porygon2",
+     "u": 0.3810529782038169,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.434418077,
+      "fighting": 0.001580014,
+      "flying": 0.014326202,
+      "ghost": 0.011740526,
+      "ground": 0.000464283,
+      "rock": 0.524513374,
+      "steel": 0.012957524
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 203,
+     "species": "metagross",
+     "u": 0.2872993852352389,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 185,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 3.5994e-05,
+      "dragon": 8.4754e-05,
+      "electric": 2.9382e-05,
+      "fire": 0.000366132,
+      "grass": 0.706604533,
+      "ice": 0.292150609,
+      "water": 0.000728596
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 328,
+     "species": "raikou",
+     "u": 0.6830611087209804,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "c0f91dc33b1d1d8ab8bbe44855f04520b48273cecc0f41284769a5502fab00c3",
+   "source_file": "team_006765.gen3ou_team",
+   "source_sha256": "d8aefbdad126b566ad3d057bdee64904321a0f94ed3e9eebca02546547b7da11",
+   "team_seed": 10603492345150451853,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_007465": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 168,
+   "repairs": [
+    {
+     "atk_stat": 259,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.986024625,
+      "fighting": 0.003360612,
+      "flying": 0.006739517,
+      "ghost": 0.003424108,
+      "ground": 4.629e-06,
+      "poison": 2.8603e-05,
+      "rock": 0.000399042,
+      "steel": 1.8864e-05
+     },
+     "side": "physical",
+     "slot": 1,
+     "spa_stat": 122,
+     "species": "dugtrio",
+     "u": 0.05640548798676237,
+     "votes": {
+      "evs": 1,
+      "moves": 0,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 236,
+     "species": "celebi",
+     "u": 0.6604760912535416,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "675f8ca53fe273039e5fb15ded8e12a1292657806ebb2066a512db384b0aa3d2",
+   "source_file": "team_007465.gen3ou_team",
+   "source_sha256": "a3787eda1966707e56076d1330a5bab3b45aa92068bbf56e59916bc56b82410b",
+   "team_seed": 11392747899501634412,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_007666": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 31,
+   "repairs": [
+    {
+     "atk_stat": 167,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 7.314e-05,
+      "dragon": 0.000211318,
+      "electric": 0.199048081,
+      "fire": 0.00509546,
+      "grass": 0.795429099,
+      "ice": 0.000134991,
+      "psychic": 7.39e-07,
+      "water": 7.172e-06
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 240,
+     "species": "suicune",
+     "u": 0.8741934643684491,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 304,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 306,
+     "species": "tyranitar",
+     "u": 0.1867796766275407,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 205,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 348,
+     "species": "charizard",
+     "u": 0.3975790129863366,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 398,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.434418077,
+      "fighting": 0.001580014,
+      "flying": 0.014326202,
+      "ghost": 0.011740526,
+      "ground": 0.000464283,
+      "rock": 0.524513374,
+      "steel": 0.012957524
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 203,
+     "species": "metagross",
+     "u": 0.24679282898246802,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 185,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 3.5994e-05,
+      "dragon": 8.4754e-05,
+      "electric": 2.9382e-05,
+      "fire": 0.000366132,
+      "grass": 0.706604533,
+      "ice": 0.292150609,
+      "water": 0.000728596
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 329,
+     "species": "raikou",
+     "u": 0.30391368674773067,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "77583fd6664eb028cf8c2b594b2bfac499614254d74671cc6aaf57ba1a2776a1",
+   "source_file": "team_007666.gen3ou_team",
+   "source_sha256": "52f89d837da22ff918fd2019b5e4e2e3841fa886be26d645c0576e35e7d4d68b",
+   "team_seed": 5014683619630395925,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_007830": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 144,
+   "repairs": [
+    {
+     "atk_stat": 149,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000297106,
+      "dragon": 0.00014814,
+      "electric": 2.2578e-05,
+      "fire": 0.002625113,
+      "grass": 0.535190241,
+      "ice": 0.461241683,
+      "psychic": 2.4181e-05,
+      "water": 0.000450957
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 319,
+     "species": "jolteon",
+     "u": 0.714505171205628,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 319,
+     "species": "salamence",
+     "u": 0.9692095364108194,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 149,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000782981,
+      "dragon": 0.000152983,
+      "electric": 6.7e-06,
+      "fire": 0.001289661,
+      "grass": 0.995667354,
+      "ice": 0.001180791,
+      "psychic": 1.0949e-05,
+      "water": 0.00090858
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 296,
+     "species": "gengar",
+     "u": 0.6454403731392157,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "f3b90286735c3e02edc42444d4d0333cf3406e128c7c0fa0bdcc1f738b5b3894",
+   "source_file": "team_007830.gen3ou_team",
+   "source_sha256": "24ae8938bc780aacdcfd7209b66b896e172f6f1f152bc42dc2d01c4aa2e8382f",
+   "team_seed": 15266992033436038135,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_007899": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 51,
+   "repairs": [
+    {
+     "atk_stat": 403,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.2721190936031438,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 205,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 317,
+     "species": "charizard",
+     "u": 0.8743209952035345,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.434418077,
+      "fighting": 0.001580014,
+      "flying": 0.014326202,
+      "ghost": 0.011740526,
+      "ground": 0.000464283,
+      "rock": 0.524513374,
+      "steel": 0.012957524
+     },
+     "side": "physical",
+     "slot": 4,
+     "spa_stat": 203,
+     "species": "metagross",
+     "u": 0.1008709962823755,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "cd19b99040afd1dda9960721d894971a4500b8a8680c2333290557b275e8e48c",
+   "source_file": "team_007899.gen3ou_team",
+   "source_sha256": "784174a8199fb6a7417a1965d0a7335d2ae02565a403e56bbe74cac0bb78c08d",
+   "team_seed": 4783461336081390979,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_008032": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 85,
+   "repairs": [
+    {
+     "atk_stat": 403,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.9797993341907278,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "16e44a3b46a59ae741f6166590acb7d93d3b0db9cffb9628e9231cbc9044e930",
+   "source_file": "team_008032.gen3ou_team",
+   "source_sha256": "832e2ccea71d857df6432c0aad78a20fe6bc9c21896a101c9aa3a339d4551a72",
+   "team_seed": 3340275132389323132,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_008066": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 1,
+   "repairs": [
+    {
+     "atk_stat": 180,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000403991,
+      "dragon": 0.000203496,
+      "electric": 0.0021995,
+      "fire": 0.76815852,
+      "grass": 0.01795027,
+      "ice": 0.20988578,
+      "psychic": 0.0002764,
+      "water": 0.000922043
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 298,
+     "species": "venusaur",
+     "u": 0.09897082774423593,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 319,
+     "species": "salamence",
+     "u": 0.9748827213512294,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": 0
+     }
+    }
+   ],
+   "sha256": "d4832b1cf1516fc0119a7776075f68a4ed27b82b288c5dfb16c7f9004a3a863e",
+   "source_file": "team_008066.gen3ou_team",
+   "source_sha256": "59edcc1aedcc129b333ba68f7051a7cf756d413db56d0511f08f9a0bf40287fc",
+   "team_seed": 18140682753418551731,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_008100": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 169,
+   "repairs": [
+    {
+     "atk_stat": 390,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.00308985,
+      "fighting": 0.000109799,
+      "flying": 0.986503804,
+      "ghost": 0.008480662,
+      "ground": 3.365e-05,
+      "poison": 1.3229e-05,
+      "rock": 0.00175425,
+      "steel": 1.4756e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 230,
+     "species": "salamence",
+     "u": 0.42455274693105016,
+     "votes": {
+      "evs": 1,
+      "moves": -1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 328,
+     "species": "celebi",
+     "u": 0.5431408380936287,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "3fb0b65169cb8f1283661199bf54232b9fc06dde5a94ead90040170c11fa2b05",
+   "source_file": "team_008100.gen3ou_team",
+   "source_sha256": "23ae41e7ae7a0f076476cc889e7277567e531965376669eb67e08663f20276c4",
+   "team_seed": 3734324281917869975,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_008146": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 196,
+   "repairs": [
+    {
+     "atk_stat": 167,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 7.314e-05,
+      "dragon": 0.000211318,
+      "electric": 0.199048081,
+      "fire": 0.00509546,
+      "grass": 0.795429099,
+      "ice": 0.000134991,
+      "psychic": 7.39e-07,
+      "water": 7.172e-06
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 216,
+     "species": "suicune",
+     "u": 0.7216704757993236,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 319,
+     "species": "salamence",
+     "u": 0.03966711315223026,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": 0
+     }
+    }
+   ],
+   "sha256": "ca6dee52f124c2a60a391537b91d84a1a52fa564937b1d40c53b3fb2638601cf",
+   "source_file": "team_008146.gen3ou_team",
+   "source_sha256": "211a3819c327aa8c3f9afeabbb899afceb87a85c782fa72b6663385a20db1a3a",
+   "team_seed": 4949113951805479835,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_008302": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 211,
+   "repairs": [
+    {
+     "atk_stat": 273,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 317,
+     "species": "tyranitar",
+     "u": 0.6982899950539257,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.49299850860633,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.7038595235734024,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "6e4d260137a52eda64c7dd451ca5b12f48668c39685250a95708a6e8dbbf2b79",
+   "source_file": "team_008302.gen3ou_team",
+   "source_sha256": "e815eafa399fa7816fded8aab49794e82f4f5be76b1de4af8a9cd89905376f76",
+   "team_seed": 2957807427118279209,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_008674": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 40,
+   "repairs": [
+    {
+     "atk_stat": 217,
+     "decided_by": "votes",
+     "hp_type": "Ghost",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.712540891,
+      "fighting": 0.003305524,
+      "flying": 0.00636104,
+      "ghost": 0.261234933,
+      "ground": 0.000557886,
+      "poison": 1.969e-06,
+      "rock": 0.006446527,
+      "steel": 0.009551229
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 140,
+     "species": "forretress",
+     "u": 0.9015202500154037,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 304,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 308,
+     "species": "tyranitar",
+     "u": 0.8179604753186562,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.15505282176509794,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "8967f823bcc8a1f71c1c4886c7f4c6a02f2b51cca98994cf30e0e66d6a4f33cc",
+   "source_file": "team_008674.gen3ou_team",
+   "source_sha256": "7e0a057dc70b10e2507b15867290bec8acb4a5e243ec52d44d2b4bdcfda4720b",
+   "team_seed": 11922647931990040920,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_008916": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 115,
+   "repairs": [
+    {
+     "atk_stat": 277,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000369658,
+      "dragon": 6.4951e-05,
+      "electric": 0.000112881,
+      "fire": 3.795e-05,
+      "grass": 0.534872719,
+      "ice": 0.464433496,
+      "psychic": 4.4912e-05,
+      "water": 6.3433e-05
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 350,
+     "species": "blaziken",
+     "u": 0.22749487998982865,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 352,
+     "species": "zapdos",
+     "u": 0.7194158844642333,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 400,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.7930977158229847,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "cf6563a84d54e5462b2293bc75fd350b7968d199e24657962b7f6a3f8253f08e",
+   "source_file": "team_008916.gen3ou_team",
+   "source_sha256": "ac5034f25e62a73435b9f739b4d6a55de99a431c0383c469ef215736d9c75a40",
+   "team_seed": 6103062437815352701,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_009237": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 69,
+   "repairs": [
+    {
+     "atk_stat": 403,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.3218808736456348,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 347,
+     "species": "zapdos",
+     "u": 0.8174644888725117,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 216,
+     "decided_by": "votes",
+     "hp_type": "Ghost",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.712540891,
+      "fighting": 0.003305524,
+      "flying": 0.00636104,
+      "ghost": 0.261234933,
+      "ground": 0.000557886,
+      "poison": 1.969e-06,
+      "rock": 0.006446527,
+      "steel": 0.009551229
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 156,
+     "species": "forretress",
+     "u": 0.9705276729616957,
+     "votes": {
+      "evs": 0,
+      "moves": 1,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 339,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.19061811963453446,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "37368bdfd7b5ec777ce85e4d954a6f82c2741418ad8bd77c86a4652f9996b1c5",
+   "source_file": "team_009237.gen3ou_team",
+   "source_sha256": "d8bd1c816b3d636da86f7380b83e88a77a38755a31e14c7399a478965d30081a",
+   "team_seed": 15662739130093983028,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_009273": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 146,
+   "repairs": [
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.7259240097946613,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.9372785238585326,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "eb1b483dfabaf0153114a48c829c8e2b1321e6d5210bd3fc6d8ab1de610c912d",
+   "source_file": "team_009273.gen3ou_team",
+   "source_sha256": "9b42d16c9a4b9caf2f34e6b5b8a77a253315f02d21b74ea0dcfe64ca96fd5191",
+   "team_seed": 4773654925162395414,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_010212": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 29,
+   "repairs": [
+    {
+     "atk_stat": 205,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 348,
+     "species": "charizard",
+     "u": 0.4883685221426354,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "be2d669d6dac05adf437762d5ada44a1a0aea7cfd88f3952f8e1fcc0ff11e3d5",
+   "source_file": "team_010212.gen3ou_team",
+   "source_sha256": "7a1885eca2d612a055118d589aff09ee5ba2f193f9293e3dba4abdb3070dcf69",
+   "team_seed": 12922785832838809498,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_010242": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 127,
+   "repairs": [
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 350,
+     "species": "salamence",
+     "u": 0.10489222507327156,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 356,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.18876598811819345,
+     "votes": {
+      "evs": 1,
+      "moves": -1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "cc7a02365f3970b9d1e35cecfe9b0588d392b67374d186a7af195fa68fae17be",
+   "source_file": "team_010242.gen3ou_team",
+   "source_sha256": "58c8a03ae532879a802c124eee72fc57067249a61e07f7b2a103968165386134",
+   "team_seed": 14102017637595465877,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_010289": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 147,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 246,
+     "species": "celebi",
+     "u": 0.9414995320508516,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 383,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.000614735,
+      "fighting": 0.003783812,
+      "flying": 0.654852166,
+      "ghost": 0.087977935,
+      "ground": 2.0229e-05,
+      "poison": 3.0669e-05,
+      "rock": 0.250418651,
+      "steel": 0.002301804
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 140,
+     "species": "gyarados",
+     "u": 0.6151191547173881,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "c17e2ff643f0bfdf063e26f029674a7d19032ed2aab4ab3c4fe15e77d069d1d9",
+   "source_file": "team_010289.gen3ou_team",
+   "source_sha256": "3fe0edd6ba3b7ae3cc1c3725ce210b0dd995810c022cfdf6342e9b2f22198383",
+   "team_seed": 17011610450407865785,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_010572": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 166,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 328,
+     "species": "celebi",
+     "u": 0.04452076523865112,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 205,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 317,
+     "species": "charizard",
+     "u": 0.45768931299616067,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 356,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.15911112058660748,
+     "votes": {
+      "evs": 1,
+      "moves": 0,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "55aa31b0840936fe7623c30fbdc4ddc4a25648c705e480fde003b17400975386",
+   "source_file": "team_010572.gen3ou_team",
+   "source_sha256": "1a860067fa38b5e7f519e1cddf7c85f3b8ac902cc6ade99589bc7dc59a32bd0c",
+   "team_seed": 16130624711888176544,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_010596": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 124,
+   "repairs": [
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.00308985,
+      "fighting": 0.000109799,
+      "flying": 0.986503804,
+      "ghost": 0.008480662,
+      "ground": 3.365e-05,
+      "poison": 1.3229e-05,
+      "rock": 0.00175425,
+      "steel": 1.4756e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 230,
+     "species": "salamence",
+     "u": 0.21416644802106055,
+     "votes": {
+      "evs": 1,
+      "moves": -1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 167,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 7.314e-05,
+      "dragon": 0.000211318,
+      "electric": 0.199048081,
+      "fire": 0.00509546,
+      "grass": 0.795429099,
+      "ice": 0.000134991,
+      "psychic": 7.39e-07,
+      "water": 7.172e-06
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 306,
+     "species": "suicune",
+     "u": 0.8473366091091746,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 304,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 306,
+     "species": "tyranitar",
+     "u": 0.1791417544749201,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "b718051d066b09d4b91ed7383a3f3657837d71df6feb58cf94bdd047793067b6",
+   "source_file": "team_010596.gen3ou_team",
+   "source_sha256": "ba630d245700854192da3f35db61b662f7220d64f240ad451238c55e4bdf646c",
+   "team_seed": 16959949625787171819,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_010668": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 178,
+   "repairs": [
+    {
+     "atk_stat": 367,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.07098566506142734,
+     "votes": {
+      "evs": 1,
+      "moves": -1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 4,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.31413848373612696,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "f7cf4160ed7e0a804621f171f94ff8f7222c1084d80799da818fe4118a5aefaf",
+   "source_file": "team_010668.gen3ou_team",
+   "source_sha256": "2465b561df03eff9b6cdaf0b3e38f986809ec812827a729b4d1194d5ab23d634",
+   "team_seed": 573719893237697261,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_011668": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 192,
+   "repairs": [
+    {
+     "atk_stat": 185,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.002489651,
+      "dragon": 0.000426771,
+      "electric": 0.015384924,
+      "fire": 0.174240933,
+      "grass": 0.000204273,
+      "ice": 0.805742489,
+      "psychic": 0.000316912,
+      "water": 0.001194045
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 309,
+     "species": "sceptile",
+     "u": 0.9149357125023145,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 205,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 317,
+     "species": "charizard",
+     "u": 0.634729887449002,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": 0
+     }
+    }
+   ],
+   "sha256": "c2a7309d87ee41f301ff3106e0e63dc7995fddbeed539e332dc689cc33b339f9",
+   "source_file": "team_011668.gen3ou_team",
+   "source_sha256": "e82fb098d82d7e4a07ebb41b1834b64aed3743f52c94c6f9005b41724db6a5a0",
+   "team_seed": 14571147962267820648,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_012202": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 114,
+   "repairs": [
+    {
+     "atk_stat": 236,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.865435838,
+      "fighting": 0.00399617,
+      "flying": 0.010175762,
+      "ghost": 0.023403254,
+      "ground": 2.3377e-05,
+      "poison": 2.5392e-05,
+      "rock": 0.096880274,
+      "steel": 5.9933e-05
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 176,
+     "species": "flygon",
+     "u": 0.6514608826813095,
+     "votes": {
+      "evs": 0,
+      "moves": 0,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 286,
+     "species": "zapdos",
+     "u": 0.8867777110253554,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "fed0537d042af85fed55854eae14516731ae76c892e33f84adbec32c1b2da433",
+   "source_file": "team_012202.gen3ou_team",
+   "source_sha256": "5f4bdbfff1867b84dbeb792f824ca7d0d951f742ba63b28ba8cd0d42508c71da",
+   "team_seed": 12267002117132156198,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_012302": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 118,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 337,
+     "species": "zapdos",
+     "u": 0.9554800663385669,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "0e5b36fbe90b127875b805e45056423ed734214559c7bbaccd57ca1b3beae55a",
+   "source_file": "team_012302.gen3ou_team",
+   "source_sha256": "4ce2db7e5c8a1ffc86aaa7350657935bf1f21edac389db9aafc48055814a5237",
+   "team_seed": 11471507870154053375,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_012452": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 235,
+   "repairs": [
+    {
+     "atk_stat": 140,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000268919,
+      "dragon": 8.36e-05,
+      "electric": 1.6283e-05,
+      "fire": 0.640640017,
+      "grass": 0.321399439,
+      "ice": 0.03715795,
+      "psychic": 7.7242e-05,
+      "water": 0.00035655
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 372,
+     "species": "magneton",
+     "u": 0.6165325246261645,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 302,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.32533072520746154,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 236,
+     "species": "celebi",
+     "u": 0.5148647960584858,
+     "votes": {
+      "evs": 0,
+      "moves": 0,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "0fc0a5301a1c07fb95128bf00e134e94b180c030c010d7ac4e247b92d384701a",
+   "source_file": "team_012452.gen3ou_team",
+   "source_sha256": "fcd3f9893363c8bc18f1104b796a8373213f572d0a389fcda006a34d3a590c53",
+   "team_seed": 1167398092630783743,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_012792": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 197,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.9325591136743984,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 246,
+     "species": "celebi",
+     "u": 0.8091848155319865,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 259,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.986024625,
+      "fighting": 0.003360612,
+      "flying": 0.006739517,
+      "ghost": 0.003424108,
+      "ground": 4.629e-06,
+      "poison": 2.8603e-05,
+      "rock": 0.000399042,
+      "steel": 1.8864e-05
+     },
+     "side": "physical",
+     "slot": 4,
+     "spa_stat": 122,
+     "species": "dugtrio",
+     "u": 0.9350986234788053,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 367,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.13471731399970732,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "ce7f7a15f468d6bd2ec6087ada0e5f576a70f2490f6d3ebe74930469a00455ec",
+   "source_file": "team_012792.gen3ou_team",
+   "source_sha256": "a3d28a6efe408bca4ae5ad311fd51b367fc9e725e639e468ea87c490c308efbe",
+   "team_seed": 15651618551708450271,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_013628": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 143,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 328,
+     "species": "celebi",
+     "u": 0.6901294950379465,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 383,
+     "species": "zapdos",
+     "u": 0.4996831953187798,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Rock",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.434418077,
+      "fighting": 0.001580014,
+      "flying": 0.014326202,
+      "ghost": 0.011740526,
+      "ground": 0.000464283,
+      "rock": 0.524513374,
+      "steel": 0.012957524
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 203,
+     "species": "metagross",
+     "u": 0.7655296026838719,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 185,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 3.5994e-05,
+      "dragon": 8.4754e-05,
+      "electric": 2.9382e-05,
+      "fire": 0.000366132,
+      "grass": 0.706604533,
+      "ice": 0.292150609,
+      "water": 0.000728596
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 329,
+     "species": "raikou",
+     "u": 0.5625192902760164,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "77f658c7c5fffc129e08a1e2cec0ae75c91c70c32b54c3f4c01b788a274b954a",
+   "source_file": "team_013628.gen3ou_team",
+   "source_sha256": "b5b83a7fa611e081d7708e031a10717a1ff983e0f4585022f51aefa1260a7482",
+   "team_seed": 14264035043770870431,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_014209": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 130,
+   "repairs": [
+    {
+     "atk_stat": 306,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000189461,
+      "dragon": 0.000140159,
+      "electric": 0.000215765,
+      "fire": 0.741878321,
+      "grass": 0.257007344,
+      "ice": 0.000420869,
+      "psychic": 2.142e-05,
+      "water": 0.00012666
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 314,
+     "species": "metagross",
+     "u": 0.45187854409365946,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 350,
+     "species": "salamence",
+     "u": 0.4148090900308611,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "3dda42f735ab4f1659991dd1481ed5410f50b5e8eabdb3d1e7bc03443d7f16ff",
+   "source_file": "team_014209.gen3ou_team",
+   "source_sha256": "f85fa5856453ab39c5e0de2efcea6af17633836371550649e7bf82732867b1d4",
+   "team_seed": 5331632053231393784,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_014907": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 104,
+   "repairs": [
+    {
+     "atk_stat": 259,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.986024625,
+      "fighting": 0.003360612,
+      "flying": 0.006739517,
+      "ghost": 0.003424108,
+      "ground": 4.629e-06,
+      "poison": 2.8603e-05,
+      "rock": 0.000399042,
+      "steel": 1.8864e-05
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 122,
+     "species": "dugtrio",
+     "u": 0.8050612241617884,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 299,
+     "species": "celebi",
+     "u": 0.19479776225990253,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "cfea37a2596a4239b298def3c559411e917318442e8fa627db466663e20269ad",
+   "source_file": "team_014907.gen3ou_team",
+   "source_sha256": "1f93a4f601e6800489b862b5bf28bd51e986c6b28d69f55de08df3488d4d5c4e",
+   "team_seed": 5531302539438272162,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_014983": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 59,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000186651,
+      "dragon": 4.8734e-05,
+      "electric": 1.0777e-05,
+      "fire": 0.000367629,
+      "grass": 0.975319884,
+      "ice": 0.000570166,
+      "psychic": 8.566e-06,
+      "water": 0.023487593
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 236,
+     "species": "jirachi",
+     "u": 0.4634513249361675,
+     "votes": {
+      "evs": 0,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 299,
+     "species": "celebi",
+     "u": 0.17394053358962602,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 205,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 317,
+     "species": "charizard",
+     "u": 0.01476838322505758,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": 0
+     }
+    }
+   ],
+   "sha256": "6c4748dd121909f8cb71d9144f51397d359501f7b442c853400cfbd4c879c651",
+   "source_file": "team_014983.gen3ou_team",
+   "source_sha256": "70992a65b16cb6869311f93bb387936eaf4c4952d95cd1f85b348612dadcbeb4",
+   "team_seed": 6334568440532661482,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_015263": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 42,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000252891,
+      "dragon": 0.000217952,
+      "electric": 0.005904922,
+      "grass": 0.804698534,
+      "ice": 0.187295314,
+      "psychic": 0.000319904,
+      "water": 0.001310483
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 319,
+     "species": "houndoom",
+     "u": 0.7302868940724171,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.7273864113360861,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "8919c0cbea83b44f9f80eeeba9f6546afa49d421388e5422690dd987d7cf0956",
+   "source_file": "team_015263.gen3ou_team",
+   "source_sha256": "ddabad2784bcb15bd0aa7f0fe9a97f84db323df96acea436c449f835b9f2160a",
+   "team_seed": 2228644810335687536,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_015277": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 137,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.09925974480767097,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "2b12004c66bd9acae70f8726663f149bc86595dd9f51fd8ebb4c0574dc6a07d9",
+   "source_file": "team_015277.gen3ou_team",
+   "source_sha256": "ad84c5adbc465f4cd0f6fc648805dd0fa7ced67be7ca13bd4e6c5076a8631b0b",
+   "team_seed": 14921606903560952618,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_015740": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 217,
+   "repairs": [
+    {
+     "atk_stat": 216,
+     "decided_by": "votes",
+     "hp_type": "Ghost",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.712540891,
+      "fighting": 0.003305524,
+      "flying": 0.00636104,
+      "ghost": 0.261234933,
+      "ground": 0.000557886,
+      "poison": 1.969e-06,
+      "rock": 0.006446527,
+      "steel": 0.009551229
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 140,
+     "species": "forretress",
+     "u": 0.7399336540882094,
+     "votes": {
+      "evs": 0,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 205,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 317,
+     "species": "charizard",
+     "u": 0.31648801891453704,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 186,
+     "decided_by": "votes",
+     "hp_type": "Ghost",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.022628824,
+      "fighting": 0.001861056,
+      "flying": 0.001154957,
+      "ghost": 0.136182996,
+      "ground": 1.8086e-05,
+      "poison": 0.0,
+      "rock": 0.159202752,
+      "steel": 0.678951329
+     },
+     "side": "physical",
+     "slot": 4,
+     "spa_stat": 167,
+     "species": "registeel",
+     "u": 0.14349461066265345,
+     "votes": {
+      "evs": 0,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 299,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.865435838,
+      "fighting": 0.00399617,
+      "flying": 0.010175762,
+      "ghost": 0.023403254,
+      "ground": 2.3377e-05,
+      "poison": 2.5392e-05,
+      "rock": 0.096880274,
+      "steel": 5.9933e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 176,
+     "species": "flygon",
+     "u": 0.3363462494546433,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "9e2feac943e45a08c15c9a79b10f562451e7a7f64d14bc15e171d1362299b5a4",
+   "source_file": "team_015740.gen3ou_team",
+   "source_sha256": "8aca0e9d791c792636925ead80677f909a28dee8f5793ad1f9f06a5f7cb1b078",
+   "team_seed": 12547310003232384763,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_015854": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 12,
+   "repairs": [
+    {
+     "atk_stat": 304,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 306,
+     "species": "tyranitar",
+     "u": 0.8520928006023267,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 352,
+     "species": "zapdos",
+     "u": 0.4591285729379341,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "9c8a88bb7c3bc1a9035da83f4b1f46af1f1619768ea65c75a80615f661dce4dc",
+   "source_file": "team_015854.gen3ou_team",
+   "source_sha256": "c0eb01bfc44f95c1d688c6662db4056ad53a2a03466e6c5e4ee49137fb4c1b3c",
+   "team_seed": 13826799987772494386,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_015947": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 177,
+   "repairs": [
+    {
+     "atk_stat": 359,
+     "decided_by": "votes",
+     "hp_type": "Ghost",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.105151948,
+      "fighting": 0.000220909,
+      "flying": 0.022193002,
+      "ghost": 0.762536446,
+      "ground": 0.000463679,
+      "poison": 1.1039e-05,
+      "rock": 0.109379871,
+      "steel": 4.3106e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 140,
+     "species": "breloom",
+     "u": 0.43528676916135256,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 403,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 1,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.5467486110981397,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "d5d6a913d9503b37d0396df06342a2ff1453d2619b001ed8ab8524aa5c4476ca",
+   "source_file": "team_015947.gen3ou_team",
+   "source_sha256": "0bdee32db49343c0116c01d2caf0a7c5cb4f869924aa1456fd09089f1f57b0d1",
+   "team_seed": 7548664403218174093,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_016427": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 136,
+   "repairs": [
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 350,
+     "species": "salamence",
+     "u": 0.21605038933391785,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "5b15f87eba359bd666ffb1fca068ebca0cd79bc77e9e4c8407b4502937a7c0af",
+   "source_file": "team_016427.gen3ou_team",
+   "source_sha256": "1eaa58a7a8a300f3b43c2583c56a1c0a0566e5083e54964ded5114b501aaa53a",
+   "team_seed": 17509382305364956947,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_016554": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 88,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.7582622101669302,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 367,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 1,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.5174020464959319,
+     "votes": {
+      "evs": 1,
+      "moves": -1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.00308985,
+      "fighting": 0.000109799,
+      "flying": 0.986503804,
+      "ghost": 0.008480662,
+      "ground": 3.365e-05,
+      "poison": 1.3229e-05,
+      "rock": 0.00175425,
+      "steel": 1.4756e-05
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 230,
+     "species": "salamence",
+     "u": 0.03748816612138972,
+     "votes": {
+      "evs": 1,
+      "moves": -1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000186651,
+      "dragon": 4.8734e-05,
+      "electric": 1.0777e-05,
+      "fire": 0.000367629,
+      "grass": 0.975319884,
+      "ice": 0.000570166,
+      "psychic": 8.566e-06,
+      "water": 0.023487593
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 299,
+     "species": "jirachi",
+     "u": 0.10324503325313161,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "ce4a0d5d28686711b3079bb5cfcc10bc4647fcc5f61186cf37fa409609587ff2",
+   "source_file": "team_016554.gen3ou_team",
+   "source_sha256": "445ba78023ef146a5ba4b3eca9924cb207f738da09a7a6d113ee7a42fd6de9bb",
+   "team_seed": 5734007664342019998,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_017139": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 87,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.936074259870925,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 162,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000738791,
+      "electric": 0.000160842,
+      "fire": 0.562630961,
+      "grass": 0.43204962,
+      "ice": 0.000254619,
+      "psychic": 0.001399855,
+      "water": 0.002765312
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 301,
+     "species": "regice",
+     "u": 0.978113209709404,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 210,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000185261,
+      "dragon": 5.4461e-05,
+      "electric": 0.008041041,
+      "fire": 1.2956e-05,
+      "grass": 0.860465691,
+      "ice": 0.130831752,
+      "psychic": 1.1838e-05,
+      "water": 0.000397
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 345,
+     "species": "charizard",
+     "u": 0.917933315376838,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.04495832202171823,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "a920c2527f240cab355b5f13a28e50afcfd57ce7f14e2dbb638f70a95a82907f",
+   "source_file": "team_017139.gen3ou_team",
+   "source_sha256": "9a1f936d7f9e3127cc1fdb34ad52b43a8736dfc2d33dacb2d9b9033662b4e366",
+   "team_seed": 12521447887868869972,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_017569": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 212,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Ice",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 286,
+     "species": "zapdos",
+     "u": 0.9499629342992769,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 255,
+     "species": "celebi",
+     "u": 0.41636521059715204,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 403,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.7106497824564154,
+     "votes": {
+      "evs": 1,
+      "moves": 0,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "16d512eeecf16ac7806207bd67014325a04a7e8a4aacd36402a19a7e2afdffbd",
+   "source_file": "team_017569.gen3ou_team",
+   "source_sha256": "2d0c3a5bdeb411ffc04718d8186b73b4583f190cc2f3f701da538b51a3a99661",
+   "team_seed": 5628747255573687898,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_018043": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 24,
+   "repairs": [
+    {
+     "atk_stat": 306,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000189461,
+      "dragon": 0.000140159,
+      "electric": 0.000215765,
+      "fire": 0.741878321,
+      "grass": 0.257007344,
+      "ice": 0.000420869,
+      "psychic": 2.142e-05,
+      "water": 0.00012666
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 317,
+     "species": "metagross",
+     "u": 0.9755247563438297,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "4b8c71797c9402b644fc649b2063cfd4af1b1f15038790e86de471345dc608a9",
+   "source_file": "team_018043.gen3ou_team",
+   "source_sha256": "310c4ce8294b52c1e6dfd2549afd6953634607a81d9b92a2e646689616785337",
+   "team_seed": 10852974449152199809,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_018124": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 98,
+   "repairs": [
+    {
+     "atk_stat": 166,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000782981,
+      "dragon": 0.000152983,
+      "electric": 6.7e-06,
+      "fire": 0.001289661,
+      "grass": 0.995667354,
+      "ice": 0.001180791,
+      "psychic": 1.0949e-05,
+      "water": 0.00090858
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 359,
+     "species": "gengar",
+     "u": 0.017640076137343197,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 236,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.865435838,
+      "fighting": 0.00399617,
+      "flying": 0.010175762,
+      "ghost": 0.023403254,
+      "ground": 2.3377e-05,
+      "poison": 2.5392e-05,
+      "rock": 0.096880274,
+      "steel": 5.9933e-05
+     },
+     "side": "physical",
+     "slot": 4,
+     "spa_stat": 176,
+     "species": "flygon",
+     "u": 0.3316584783319315,
+     "votes": {
+      "evs": 0,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "b17162c5b824526cc36ca2d54e1371b866f0a2f28e814f290b7ee9e3c7f5d610",
+   "source_file": "team_018124.gen3ou_team",
+   "source_sha256": "e92bee9a77cb612be07f9eeebce7f2b807659aa110ee4047c8d3ffdd697717a5",
+   "team_seed": 4017980017183519946,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_018658": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 156,
+   "repairs": [
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 349,
+     "species": "zapdos",
+     "u": 0.05665798230150987,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 350,
+     "species": "salamence",
+     "u": 0.23786578148837256,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 236,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000186651,
+      "dragon": 4.8734e-05,
+      "electric": 1.0777e-05,
+      "fire": 0.000367629,
+      "grass": 0.975319884,
+      "ice": 0.000570166,
+      "psychic": 8.566e-06,
+      "water": 0.023487593
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 236,
+     "species": "jirachi",
+     "u": 0.5990662099528092,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": 0
+     }
+    }
+   ],
+   "sha256": "c6385034064fae0c7db055d0b44151af3bf2d84d3d8d2805e8c19dcc58959dd9",
+   "source_file": "team_018658.gen3ou_team",
+   "source_sha256": "e688fd01ceef888f1cbe3b30ba990792720e8fa0b0bcd2071fd15191922027da",
+   "team_seed": 7257481979707171499,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_018715": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 183,
+   "repairs": [
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.00308985,
+      "fighting": 0.000109799,
+      "flying": 0.986503804,
+      "ghost": 0.008480662,
+      "ground": 3.365e-05,
+      "poison": 1.3229e-05,
+      "rock": 0.00175425,
+      "steel": 1.4756e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 230,
+     "species": "salamence",
+     "u": 0.7096375179172002,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 140,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000268919,
+      "dragon": 8.36e-05,
+      "electric": 1.6283e-05,
+      "fire": 0.640640017,
+      "grass": 0.321399439,
+      "ice": 0.03715795,
+      "psychic": 7.7242e-05,
+      "water": 0.00035655
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 372,
+     "species": "magneton",
+     "u": 0.7128051052042219,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "4c02213623147a6f8017ec272d42de7854cbfba0640341d8d9dfc02183a67110",
+   "source_file": "team_018715.gen3ou_team",
+   "source_sha256": "da51400c9cf4d5a1ddaafe739018382df798fb3d2238b6c352c775cd4d63df9f",
+   "team_seed": 16119426966118851025,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_020122": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 96,
+   "repairs": [
+    {
+     "atk_stat": 167,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.007515422,
+      "electric": 0.072749271,
+      "fire": 0.02367493,
+      "grass": 0.888223734,
+      "psychic": 0.007836644
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 306,
+     "species": "politoed",
+     "u": 0.6366363624782453,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 200,
+     "decided_by": "votes",
+     "hp_type": "Fighting",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 30,
+      "spd": 30,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.040798209,
+      "fighting": 0.365720966,
+      "flying": 0.070330741,
+      "ghost": 0.165236219,
+      "ground": 0.002087802,
+      "poison": 0.005165168,
+      "rock": 0.350660895
+     },
+     "side": "physical",
+     "slot": 1,
+     "spa_stat": 212,
+     "species": "venusaur",
+     "u": 0.16274512700067822,
+     "votes": {
+      "evs": 0,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 149,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000297106,
+      "dragon": 0.00014814,
+      "electric": 2.2578e-05,
+      "fire": 0.002625113,
+      "grass": 0.535190241,
+      "ice": 0.461241683,
+      "psychic": 2.4181e-05,
+      "water": 0.000450957
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 319,
+     "species": "jolteon",
+     "u": 0.5232944270319048,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "6da19b863c971bfbae27260b80c9571388a9b1a2361f3f5e5661b5a9ce27315d",
+   "source_file": "team_020122.gen3ou_team",
+   "source_sha256": "7780b8bdc5f5bae53fc41271325c5d74663ea85c19cd0845735c6b43c7e38196",
+   "team_seed": 5819906138802571881,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_020563": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 242,
+   "repairs": [
+    {
+     "atk_stat": 273,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 317,
+     "species": "tyranitar",
+     "u": 0.8329261832415955,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.00308985,
+      "fighting": 0.000109799,
+      "flying": 0.986503804,
+      "ghost": 0.008480662,
+      "ground": 3.365e-05,
+      "poison": 1.3229e-05,
+      "rock": 0.00175425,
+      "steel": 1.4756e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 230,
+     "species": "salamence",
+     "u": 0.606780803706156,
+     "votes": {
+      "evs": 1,
+      "moves": 0,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "b43f2cc1279e89b1eca728c99df36d4b03d108eb943e888d3913b26f7954422d",
+   "source_file": "team_020563.gen3ou_team",
+   "source_sha256": "16d96bc668e4b841a33d0d2923082a044e3f2cced15aa8b60a5fbcbe1ba2fc34",
+   "team_seed": 16348939989808306437,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_020990": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 82,
+   "repairs": [
+    {
+     "atk_stat": 140,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000268919,
+      "dragon": 8.36e-05,
+      "electric": 1.6283e-05,
+      "fire": 0.640640017,
+      "grass": 0.321399439,
+      "ice": 0.03715795,
+      "psychic": 7.7242e-05,
+      "water": 0.00035655
+     },
+     "side": "special",
+     "slot": 1,
+     "spa_stat": 372,
+     "species": "magneton",
+     "u": 0.5983474252891974,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 321,
+     "species": "celebi",
+     "u": 0.7417024262076591,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "4f28b7cdef20c4af9d81ab66d8f900e79ce0e8587cebb448914b7ef10dd832be",
+   "source_file": "team_020990.gen3ou_team",
+   "source_sha256": "3e5af8b9c7289a24841230df7a5068e39a0f2654301ec65f551b06271adc188c",
+   "team_seed": 11584757190538562543,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_021097": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 135,
+   "repairs": [
+    {
+     "atk_stat": 273,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000501103,
+      "dragon": 5.2576e-05,
+      "electric": 7.6307e-05,
+      "fire": 7.0124e-05,
+      "grass": 0.998773872,
+      "ice": 0.000468192,
+      "psychic": 5.4609e-05,
+      "water": 3.217e-06
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 317,
+     "species": "tyranitar",
+     "u": 0.9757300897700276,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 140,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000268919,
+      "dragon": 8.36e-05,
+      "electric": 1.6283e-05,
+      "fire": 0.640640017,
+      "grass": 0.321399439,
+      "ice": 0.03715795,
+      "psychic": 7.7242e-05,
+      "water": 0.00035655
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 372,
+     "species": "magneton",
+     "u": 0.14119392163494393,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 309,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.436544973,
+      "fighting": 0.05435279,
+      "flying": 0.505168618,
+      "ghost": 0.001671646,
+      "ground": 1.0533e-05,
+      "poison": 3.7708e-05,
+      "rock": 0.002200262,
+      "steel": 1.3469e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "aerodactyl",
+     "u": 0.5742806342935699,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "7d38cd9fe38adfbe7320a2b79b29706c4e8906ef4dc60700baea78d74a8e890e",
+   "source_file": "team_021097.gen3ou_team",
+   "source_sha256": "aebab2009dfcdf944eb231dbc992fd36a1fbe46bc2b6348988de604cec2031d6",
+   "team_seed": 14238929984757996251,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_021220": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 15,
+   "repairs": [
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 319,
+     "species": "salamence",
+     "u": 0.5189766452033905,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 396,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.434418077,
+      "fighting": 0.001580014,
+      "flying": 0.014326202,
+      "ghost": 0.011740526,
+      "ground": 0.000464283,
+      "rock": 0.524513374,
+      "steel": 0.012957524
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 203,
+     "species": "metagross",
+     "u": 0.029697819500855593,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 286,
+     "species": "zapdos",
+     "u": 0.43703074940196485,
+     "votes": {
+      "evs": 0,
+      "moves": 0,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "6a930b1630d45ab69209bb8e2899e50a56436605b01616b8f6051543abcbb5c5",
+   "source_file": "team_021220.gen3ou_team",
+   "source_sha256": "d5ab77fe02bc38d22d1768cfe8a1aad17e64d03af47ccddfc6491631fb77e6fd",
+   "team_seed": 9003032464620194721,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_021272": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 231,
+   "repairs": [
+    {
+     "atk_stat": 185,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 3.5994e-05,
+      "dragon": 8.4754e-05,
+      "electric": 2.9382e-05,
+      "fire": 0.000366132,
+      "grass": 0.706604533,
+      "ice": 0.292150609,
+      "water": 0.000728596
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 329,
+     "species": "raikou",
+     "u": 0.43109156415554906,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000252891,
+      "dragon": 0.000217952,
+      "electric": 0.005904922,
+      "grass": 0.804698534,
+      "ice": 0.187295314,
+      "psychic": 0.000319904,
+      "water": 0.001310483
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 350,
+     "species": "houndoom",
+     "u": 0.18063264639725218,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "d43da2ce3bf51c6beefdee7b47130e91a57f4bc6b7ebcdaf4245478764875849",
+   "source_file": "team_021272.gen3ou_team",
+   "source_sha256": "fe6b21eab86d36189e1bbe51e147878a826be3ff27e6ad72f1c2d13c79393369",
+   "team_seed": 5028375412508356898,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_021657": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 77,
+   "repairs": [
+    {
+     "atk_stat": 299,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.865435838,
+      "fighting": 0.00399617,
+      "flying": 0.010175762,
+      "ghost": 0.023403254,
+      "ground": 2.3377e-05,
+      "poison": 2.5392e-05,
+      "rock": 0.096880274,
+      "steel": 5.9933e-05
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 176,
+     "species": "flygon",
+     "u": 0.10129135451167037,
+     "votes": {
+      "evs": 1,
+      "moves": 0,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "ed8c728c20e43f5cc0d903e8eb82dd7917936e5d7b597dc0b6bdc03307348a3d",
+   "source_file": "team_021657.gen3ou_team",
+   "source_sha256": "cbb196e80b305ec62146f8271916cd8f2c7258902826a0155690b41650ff7b99",
+   "team_seed": 842328185701491463,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_021741": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 65,
+   "repairs": [
+    {
+     "atk_stat": 196,
+     "decided_by": "votes",
+     "hp_type": "Steel",
+     "ivs": {
+      "atk": 31,
+      "def": 31,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.002602658,
+      "fighting": 0.105649865,
+      "flying": 0.01776251,
+      "ghost": 0.00142378,
+      "ground": 0.717020148,
+      "poison": 1.3128e-05,
+      "rock": 0.000750481,
+      "steel": 0.15477743
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 104,
+     "species": "skarmory",
+     "u": 0.8970183249683945,
+     "votes": {
+      "evs": 0,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 328,
+     "decided_by": "votes",
+     "hp_type": "Rock",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.262651081,
+      "fighting": 0.000591525,
+      "flying": 0.001627161,
+      "ghost": 0.043413054,
+      "ground": 6.109e-06,
+      "rock": 0.691710426,
+      "steel": 6.45e-07
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 122,
+     "species": "regirock",
+     "u": 0.39644133115874236,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 259,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.986024625,
+      "fighting": 0.003360612,
+      "flying": 0.006739517,
+      "ghost": 0.003424108,
+      "ground": 4.629e-06,
+      "poison": 2.8603e-05,
+      "rock": 0.000399042,
+      "steel": 1.8864e-05
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 122,
+     "species": "dugtrio",
+     "u": 0.7723337570391052,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 194,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 6.8031e-05,
+      "dragon": 7.482e-05,
+      "electric": 1.6918e-05,
+      "fire": 0.002971862,
+      "grass": 0.628600487,
+      "ice": 0.36764155,
+      "psychic": 2.026e-06,
+      "water": 0.000624306
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 345,
+     "species": "zapdos",
+     "u": 0.09533124787157488,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 149,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000782981,
+      "dragon": 0.000152983,
+      "electric": 6.7e-06,
+      "fire": 0.001289661,
+      "grass": 0.995667354,
+      "ice": 0.001180791,
+      "psychic": 1.0949e-05,
+      "water": 0.00090858
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 298,
+     "species": "gengar",
+     "u": 0.9784155371854831,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "9924f3fd215515c74fc8d4a5b120f42661290e63c70768aa0007b643a1c912a7",
+   "source_file": "team_021741.gen3ou_team",
+   "source_sha256": "bcce8ce9a033951f0b91995560dd7f24fa017f014cdf98ba3b1d6dbd5a16a2f2",
+   "team_seed": 12056394611455258350,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_021820": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 184,
+   "repairs": [
+    {
+     "atk_stat": 383,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.000614735,
+      "fighting": 0.003783812,
+      "flying": 0.654852166,
+      "ghost": 0.087977935,
+      "ground": 2.0229e-05,
+      "poison": 3.0669e-05,
+      "rock": 0.250418651,
+      "steel": 0.002301804
+     },
+     "side": "physical",
+     "slot": 1,
+     "spa_stat": 140,
+     "species": "gyarados",
+     "u": 0.32398164765829873,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 186,
+     "decided_by": "stat",
+     "hp_type": "Steel",
+     "ivs": {
+      "atk": 31,
+      "def": 31,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.022628824,
+      "fighting": 0.001861056,
+      "flying": 0.001154957,
+      "ghost": 0.136182996,
+      "ground": 1.8086e-05,
+      "poison": 0.0,
+      "rock": 0.159202752,
+      "steel": 0.678951329
+     },
+     "side": "physical",
+     "slot": 2,
+     "spa_stat": 167,
+     "species": "registeel",
+     "u": 0.6059856702725377,
+     "votes": {
+      "evs": 0,
+      "moves": -1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 307,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 350,
+     "species": "salamence",
+     "u": 0.6950937941923788,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "7eee656327c520595dffcf9d48bb6144d4cbf46fa86ac3a663dcf01fd73aa118",
+   "source_file": "team_021820.gen3ou_team",
+   "source_sha256": "d4fd9a14a26d2c418dcc135cc4c186ba65814c219af28cdb1f5217710da674da",
+   "team_seed": 7012900156516681120,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_021895": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 120,
+   "repairs": [
+    {
+     "atk_stat": 307,
+     "decided_by": "stat",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000188936,
+      "dragon": 7.3292e-05,
+      "electric": 0.001100121,
+      "fire": 7.3556e-05,
+      "grass": 0.993999196,
+      "ice": 0.004490226,
+      "psychic": 1.7034e-05,
+      "water": 5.764e-05
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 319,
+     "species": "salamence",
+     "u": 0.6028206514445106,
+     "votes": {
+      "evs": -1,
+      "moves": 1,
+      "nature": 0
+     }
+    },
+    {
+     "atk_stat": 359,
+     "decided_by": "votes",
+     "hp_type": "Ghost",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.105151948,
+      "fighting": 0.000220909,
+      "flying": 0.022193002,
+      "ghost": 0.762536446,
+      "ground": 0.000463679,
+      "poison": 1.1039e-05,
+      "rock": 0.109379871,
+      "steel": 4.3106e-05
+     },
+     "side": "physical",
+     "slot": 5,
+     "spa_stat": 140,
+     "species": "breloom",
+     "u": 0.6193209058106617,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "ea95ea0c195151c4abc6b313c4a603608bccb42b04b7a8e67d79bf02766efb54",
+   "source_file": "team_021895.gen3ou_team",
+   "source_sha256": "f1518652e02506c2dc2ef5d4f7b5c68566024feb5a3efa813c92388782b37254",
+   "team_seed": 1068900996408923308,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_022728": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 218,
+   "repairs": [
+    {
+     "atk_stat": 405,
+     "decided_by": "votes",
+     "hp_type": "Flying",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 30,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.00308985,
+      "fighting": 0.000109799,
+      "flying": 0.986503804,
+      "ghost": 0.008480662,
+      "ground": 3.365e-05,
+      "poison": 1.3229e-05,
+      "rock": 0.00175425,
+      "steel": 1.4756e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 230,
+     "species": "salamence",
+     "u": 0.08723247917718546,
+     "votes": {
+      "evs": 1,
+      "moves": 0,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 356,
+     "decided_by": "votes",
+     "hp_type": "Bug",
+     "ivs": {
+      "atk": 30,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.988505951,
+      "fighting": 0.000122643,
+      "flying": 0.002870093,
+      "ghost": 0.003431782,
+      "ground": 4.77e-06,
+      "poison": 1.1884e-05,
+      "rock": 0.005039982,
+      "steel": 1.2896e-05
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 203,
+     "species": "tyranitar",
+     "u": 0.19860429171938854,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "c70be10c72de716d04f8bf3c5e04ff63285ee279369a4edc44f35731bbe19680",
+   "source_file": "team_022728.gen3ou_team",
+   "source_sha256": "02c7f76f4db124c138511cd3033f274d9f6f3cca874745fe9e4e66da50f48a56",
+   "team_seed": 16210727620880934599,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_023057": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 162,
+   "repairs": [
+    {
+     "atk_stat": 374,
+     "decided_by": "votes",
+     "hp_type": "Ghost",
+     "ivs": {
+      "atk": 31,
+      "def": 30,
+      "hp": 31,
+      "spa": 31,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.379033485,
+      "fighting": 2.0184e-05,
+      "flying": 0.006256761,
+      "ghost": 0.594827334,
+      "ground": 1.347e-05,
+      "poison": 2.0046e-05,
+      "rock": 0.019791773,
+      "steel": 3.6947e-05
+     },
+     "side": "physical",
+     "slot": 0,
+     "spa_stat": 149,
+     "species": "machamp",
+     "u": 0.6471520182671924,
+     "votes": {
+      "evs": 1,
+      "moves": 1,
+      "nature": 1
+     }
+    },
+    {
+     "atk_stat": 185,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 3.5994e-05,
+      "dragon": 8.4754e-05,
+      "electric": 2.9382e-05,
+      "fire": 0.000366132,
+      "grass": 0.706604533,
+      "ice": 0.292150609,
+      "water": 0.000728596
+     },
+     "side": "special",
+     "slot": 3,
+     "spa_stat": 328,
+     "species": "raikou",
+     "u": 0.6065401098123142,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 176,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000102342,
+      "dragon": 0.000824069,
+      "fire": 0.365417407,
+      "grass": 0.632374999,
+      "ice": 0.000277687,
+      "psychic": 2.8061e-05,
+      "water": 0.000975435
+     },
+     "side": "special",
+     "slot": 4,
+     "spa_stat": 247,
+     "species": "porygon2",
+     "u": 0.06585902883069017,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Grass",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 0.000186651,
+      "dragon": 4.8734e-05,
+      "electric": 1.0777e-05,
+      "fire": 0.000367629,
+      "grass": 0.975319884,
+      "ice": 0.000570166,
+      "psychic": 8.566e-06,
+      "water": 0.023487593
+     },
+     "side": "special",
+     "slot": 5,
+     "spa_stat": 299,
+     "species": "jirachi",
+     "u": 0.8379465051690496,
+     "votes": {
+      "evs": -1,
+      "moves": -1,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "9446f453180fd2768746dda9e638cab6239231ba3fe2efc0ee4b17958f1dbe57",
+   "source_file": "team_023057.gen3ou_team",
+   "source_sha256": "96baf8a083947364c57cb8df5593ae5a91df1e83f8af56c22b8c3ad81c465fb8",
+   "team_seed": 9293022238368301595,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_023553": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 131,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 0,
+     "spa_stat": 328,
+     "species": "celebi",
+     "u": 0.6375802287130353,
+     "votes": {
+      "evs": -1,
+      "moves": 0,
+      "nature": -1
+     }
+    }
+   ],
+   "sha256": "b317c2e35b85b264bcb18bb03b2ec68231418610dbb8edb49c637ecdf5660df0",
+   "source_file": "team_023553.gen3ou_team",
+   "source_sha256": "729232a0586408b9e1084309f70ede2586b4bdc4682eb8ff1ba8728ae8796d98",
+   "team_seed": 9914275093117842767,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  },
+  "team_023835": {
+   "hp_repaired": true,
+   "kind": null,
+   "order_index": 10,
+   "repairs": [
+    {
+     "atk_stat": 212,
+     "decided_by": "votes",
+     "hp_type": "Fire",
+     "ivs": {
+      "atk": 30,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 31,
+      "spe": 30
+     },
+     "prior_source": "species",
+     "restricted": {
+      "dark": 8.837e-05,
+      "dragon": 4.3542e-05,
+      "electric": 0.008190828,
+      "fire": 0.645332585,
+      "grass": 0.288175459,
+      "ice": 0.058080483,
+      "psychic": 1.3065e-05,
+      "water": 7.5667e-05
+     },
+     "side": "special",
+     "slot": 2,
+     "spa_stat": 236,
+     "species": "celebi",
+     "u": 0.4437850800533424,
+     "votes": {
+      "evs": 0,
+      "moves": 0,
+      "nature": -1
+     }
+    },
+    {
+     "atk_stat": 196,
+     "decided_by": "votes",
+     "hp_type": "Ground",
+     "ivs": {
+      "atk": 31,
+      "def": 31,
+      "hp": 31,
+      "spa": 30,
+      "spd": 30,
+      "spe": 31
+     },
+     "prior_source": "species",
+     "restricted": {
+      "bug": 0.002602658,
+      "fighting": 0.105649865,
+      "flying": 0.01776251,
+      "ghost": 0.00142378,
+      "ground": 0.717020148,
+      "poison": 1.3128e-05,
+      "rock": 0.000750481,
+      "steel": 0.15477743
+     },
+     "side": "physical",
+     "slot": 3,
+     "spa_stat": 104,
+     "species": "skarmory",
+     "u": 0.8112899792323777,
+     "votes": {
+      "evs": 0,
+      "moves": 1,
+      "nature": 1
+     }
+    }
+   ],
+   "sha256": "279bbb24fe08e9b85acd58f4a334f2d09ff11ae8ab75e3abebdd92a5b49d0017",
+   "source_file": "team_023835.gen3ou_team",
+   "source_sha256": "79c4cd0f19588a18d8b958037b9fc3d6a9bc8689fc2eef3683efdf90dab53a79",
+   "team_seed": 13827700529582696082,
+   "wide_features": {
+    "new_moves": [],
+    "new_species": [],
+    "rare_state_moves": []
+   }
+  }
+ },
+ "wide_rule": {
+  "pool": {
+   "moves_sha256": "352b248b36d32aa4328ddb60a1b2ffa94b2bb940a8963e2f13b8da57cbfa327f",
+   "n_moves": 109,
+   "n_species": 69,
+   "n_teams": 719,
+   "species_sha256": "6d837241c9307457e2b4a4022931d2000d10ad98a3bdaa722e3d2f1a7e599a2b",
+   "version": "gen3_wide_team_v1"
+  },
+  "rare_state_moves": [
+   "reflect",
+   "lightscreen",
+   "safeguard",
+   "encore",
+   "yawn",
+   "torment",
+   "meanlook",
+   "block",
+   "raindance",
+   "sunnyday",
+   "healbell",
+   "trick",
+   "haze",
+   "painsplit",
+   "mirrorcoat",
+   "destinybond",
+   "endure",
+   "fakeout"
+  ],
+  "version": "gen3_wide_team_v1"
+ }
+}

@@ -37523,3 +37523,65 @@ label, so moves are missing from training and switches are not): plausible, not 
 **What follows.** No change of recipe. The forecast repair's test should score "any switch" too, before and after.
 
 Tag: **SWITCH · light · S1 `UNCLEAR` -0.06 to -0.08, S2 `UNCLEAR` -0.06 to -0.09 at 1500+ (bar -0.10) · after the score: the forecast says 0.80 where past selves switch 0.61 to 0.64 · the spectator seat's picks are half its own**
+### 2026-12-25 · BUILT · **`wide72` and its matched control `nonwide72`: two held-out panels of 72 teams drawn from ONE seeded walk of Metamon's `hl_05_26` and registered before any training corpus is cut from wide teams; 24 wide teams of each kind and 72 non-wide teams; all five corpora rebuilt with every data and tier sha256 unchanged; no game played**
+
+**What.** Two panels in `designs/research_state/heldout_panels.json`, both `held_out_from: ["training"]`, not sealed,
+and NOT part of U (the three unfamiliar panels): no meter that reports "unfamiliar teams" counts them.
+`wide72` holds 72 WIDE teams and `nonwide72` is its matched control; they exist for a difference, a network's score
+on `nonwide72` minus its score on `wide72` (Stage A of the wider-game plan of 2026-12-25; the reads are a later
+registration). Record: `measurements/wide_panel_2026-12-25/` (the rule in `README.md`, committed in its own commit
+before the draw; `scripts/make_wide_panels.py`; the two manifests; `draw_log.jsonl`).
+
+**Wide** (`gen3_wide_team_v1`, `src/main/wide_teams.py`): against the pool as the loader loads it (719 teams, 69
+species, 109 moves with Hidden Power as one), a team holds (a) a species the pool lacks, else (b) a move it lacks,
+else (c) one of 18 rare-state moves (Reflect, Light Screen, Safeguard, Encore, Yawn, Torment, Mean Look, Block,
+Rain Dance, Sunny Day, Heal Bell, Trick, Haze, Pain Split, Mirror Coat, Destiny Bond, Endure, Fake Out). The list was
+fixed before any win rate was split by it.
+
+**The draw** (blind: no strength rule, no rating table, no result of any kind; team text only). The 22,862 file names
+sorted and shuffled once with `random.Random(20261225)`; one walk; Hidden Power repaired by `gen3_hp_repair_v1` with
+`team_seed(20261225, team id)` and the text sanitised as `heldout72_hpfix` was. A candidate that passes every rule
+goes to `wide72` if wide and its kind is open (24 a kind), to `nonwide72` if not wide and that panel is open.
+- **712 candidates examined.** Accepted 24 / 24 / 24 and 72. Rejected 146: 84 for holding more than 2 pool mon sets,
+  41 at radius 3 against `n1_proc_v1` or `x62_recomb_v1`, 11 at radius 3 against the local human corpus
+  `hr_spec_v1.r3` (counts only), 5 at radius 4 against a corpus, 4 against a registered or diagnostic panel, 1
+  against the pool. Skipped because the class was full: 422. No candidate failed the validator, the engine's
+  coverage, level 100 or the Hidden Power check, and none was a neighbour of an earlier draw.
+- `wide72`: content digest `3ca0eb3bd561be578ae568aef480cc63a6af1a975189cbc637a019f51b937e28`, manifest sha256
+  `b443cc2d333821f85c459176af90509ef10536289313354bf03e1ef328d5c2fd`.
+- `nonwide72`: content digest `100284146d28bf90a4961d1e3c26b24ce8af08d0a7214797900432550ce2ba57`, manifest sha256
+  `f288d74fa7c59d96770d39a7860c42da29f033681fac4687c6bfbebf3e7bd49f`.
+- Supply was no constraint: over the whole source 1,040 / 934 / 2,112 wide candidates of kind a / b / c and 6,657
+  non-wide ones pass every exclusion (before the validator).
+
+**Why the exclusions are stricter than the registry's radius 4, and what that bought.** Registering a panel changes
+the registry's sha256, which every corpus manifest pins, so the five corpora (`w_forum_v1`, `d3_setmut_v1`,
+`n1_proc_v1`, `x62_recomb_v1`, `x63_union_v1`) were rebuilt by their own builders. Runs trained on them, so their
+bytes may not move, and three builders are not stable under a new panel at radius 4 alone (measured):
+`build_w_forum` applies its panel rule before its seeded shuffle and curator cap (one source row removed there moved
+856 of 1,981 corpus ids), `build_x62_recomb` refuses in-draw any partial six sharing 3 mon sets with a held-out team
+(1,602 such refusals at its build), and `build_n1_proc` works at radius 3. The draw therefore also excluded every
+neighbour of a `w_forum_v1` source row that reaches its validator, radius 3 against `n1_proc_v1`, `n1p72`,
+`x62_recomb_v1` and the human corpus, and any team with more than 2 pool mon sets. **Result: all five data files are
+byte-identical after the rebuild; every data sha256 and tier sha256 is unchanged**; the manifests changed in the
+registry's sha256, the panel lists and descriptive histograms only. `n1p72`'s 72 files are unchanged (its manifest
+was rewritten by `n1_proc_v1`'s builder). No corpus builder was changed.
+
+**The design that was dropped before any draw.** A forum-built half, from the 1,963 forum teams `w_forum_v1`'s
+curator cap left out: those teams sit inside that corpus's shuffle, so registering any of them changes the corpus;
+only three curators were eligible; 290 of their 309 wide teams hold 3 or more pool mon sets.
+
+**What a reader must know.** Both panels are replay reconstructions whose unrevealed fields are usage draws (as H's
+are), so a wide move can be a fill; the source's replays are of the kind Kakuna's training data is built from. Both
+properties are shared by the two panels and cancel in their difference; neither panel's level compares with U's.
+Every team of either panel holds at most 2 pool mon sets, so `nonwide72` is a control for width, not a panel of
+familiar teams. `wide72` holds no Yawn, Torment, Block, Trick or Haze: the quotas are by kind, not by move.
+"Wide" is relative to the pool at this commit; the manifests carry the pool's two fingerprints.
+
+**Open at this entry.** (1) `src/main/b1/arms.py` pins `n1_proc_v1`'s MANIFEST sha256 in `CORPUS_IDENT`; the rebuilt
+manifest has a new one, so `python -m main.b1.arms check` and three tests of `src/main/b1/arms_test.py` refuse until
+that one constant is updated or the manifest sha256 leaves the identity (its data and tier sha256 are unchanged).
+`src/main/b1/` was not touched here. (2) The human rowsets `hr_spec_v1.r1` / `r2` / `r3` excluded the five held-out
+panels of their build, not these two: their own entry.
+
+Tag: **BUILT · `wide72` + `nonwide72` · held out from training, outside U · one walk of `hl_05_26`, seed 20261225, 712 examined · 24 / 24 / 24 wide and 72 non-wide · five corpora rebuilt, data and tier sha256 unchanged · no game, no model, no result read**

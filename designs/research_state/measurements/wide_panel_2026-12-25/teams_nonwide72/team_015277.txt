@@ -1,0 +1,59 @@
+Breloom @ Leftovers
+Ability: Effect Spore
+EVs: 0 HP / 252 Atk / 4 Def / 0 SpA / 0 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spore
+- Focus Punch
+- Sky Uppercut
+- Mach Punch
+
+Claydol @ Leftovers
+Ability: Levitate
+EVs: 224 HP / 228 Atk / 0 Def / 36 SpA / 0 SpD / 20 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Earthquake
+- Ice Beam
+- Rapid Spin
+- Psychic
+
+Zapdos @ Leftovers
+Ability: Pressure
+EVs: 0 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Baton Pass
+- Hidden Power [Grass]
+- Substitute
+- Thunderbolt
+
+Vaporeon @ Leftovers
+Ability: Water Absorb
+EVs: 16 HP / 0 Atk / 0 Def / 228 SpA / 12 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Substitute
+- Baton Pass
+- Surf
+- Wish
+
+Houndoom @ Leftovers
+Ability: Flash Fire
+EVs: 56 HP / 0 Atk / 0 Def / 252 SpA / 12 SpD / 188 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Will-O-Wisp
+- Crunch
+- Flamethrower
+- Fire Blast
+
+Snorlax @ Leftovers
+Ability: Immunity
+EVs: 92 HP / 116 Atk / 144 Def / 0 SpA / 144 SpD / 12 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Return
+- Curse
+- Rest
+- Sleep Talk

@@ -6,8 +6,8 @@
   "itemless_sets": 2,
   "max_shared_mon_sets_with_any_heldout_panel_hist": {
    "0": 2,
-   "1": 47,
-   "2": 23
+   "1": 45,
+   "2": 25
   },
   "max_shared_mon_sets_with_heldout_panel_hist": {
    "forum216b": {
@@ -30,10 +30,20 @@
     "1": 51,
     "2": 8
    },
+   "nonwide72": {
+    "0": 11,
+    "1": 58,
+    "2": 3
+   },
    "p72": {
     "0": 17,
     "1": 48,
     "2": 7
+   },
+   "wide72": {
+    "0": 16,
+    "1": 54,
+    "2": 2
    }
   },
   "max_shared_mon_sets_with_pool_hist": {
@@ -855,7 +865,9 @@
    "heldout72_hpfix",
    "forum72",
    "p72",
-   "forum216b"
+   "forum216b",
+   "wide72",
+   "nonwide72"
   ],
   "matcher": "gen3_team_overlap_v1",
   "near_neighbour_min_shared": 3,
@@ -866,7 +878,7 @@
   "path": "designs/research_state/heldout_panels.json",
   "registry_radius": 4,
   "rule": "REVIEW A B2's radius (>= 3 shared mon sets with one team, one tighter than the registry's 4) against every held-out panel, and (the corpus) against n1p72; the pool by exact copy; home72 / away (in-pool) not excluded",
-  "sha256": "ea3917c2f1e61c8a6e9d74cd38f20888eccb2cf9f8d7d4d4ff90fe224391784f"
+  "sha256": "0eac99c4bbb9ae2330a69a6f15f52f71a2253cc2f0155037d2f80bd8cd243ab9"
  },
  "pool": {
   "content_sha256": "53b6e7e222bf6d8095f42e39c13d6b39be79f3d20b12843940762ce44cea2b38",
@@ -885,7 +897,7 @@
  "rule_failures": {
   "duplicate": 0,
   "level": 0,
-  "panel": 10,
+  "panel": 11,
   "pool_exact": 0,
   "validator": 2
  },

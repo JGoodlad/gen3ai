@@ -1,0 +1,59 @@
+Tyranitar @ Leftovers
+Ability: Sand Stream
+EVs: 248 HP / 0 Atk / 0 Def / 212 SpA / 0 SpD / 48 Spe
+Quiet Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Crunch
+- Brick Break
+- Pursuit
+- Focus Punch
+
+Skarmory @ Leftovers
+Ability: Keen Eye
+EVs: 248 HP / 0 Atk / 0 Def / 0 SpA / 244 SpD / 16 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Roar
+- Protect
+- Drill Peck
+- Taunt
+
+Flygon @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 0 Atk / 224 Def / 0 SpA / 0 SpD / 32 Spe
+Impish Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Earthquake
+- Protect
+- Hidden Power [Bug]
+- Fire Blast
+
+Zapdos @ Leftovers
+Ability: Pressure
+EVs: 252 HP / 0 Atk / 136 Def / 0 SpA / 84 SpD / 36 Spe
+Bold Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 31 SpD / 31 Spe
+- Rest
+- Hidden Power [Ice]
+- Substitute
+- Thunderbolt
+
+Jirachi @ Leftovers
+Ability: Serene Grace
+EVs: 252 HP / 0 Atk / 0 Def / 64 SpA / 0 SpD / 192 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Fire Punch
+- Wish
+- Calm Mind
+- Substitute
+
+Gengar @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 0 Atk / 44 Def / 24 SpA / 0 SpD / 188 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Giga Drain
+- Explosion
+- Taunt

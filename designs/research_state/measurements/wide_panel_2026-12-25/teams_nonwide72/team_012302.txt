@@ -1,0 +1,59 @@
+Snorlax @ Leftovers
+Ability: Immunity
+EVs: 0 HP / 252 Atk / 172 Def / 0 SpA / 84 SpD / 0 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Return
+- Shadow Ball
+- Curse
+- Earthquake
+
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 0 HP / 0 Atk / 4 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Surf
+- Calm Mind
+- Roar
+- Substitute
+
+Flygon @ Leftovers
+Ability: Levitate
+EVs: 248 HP / 0 Atk / 216 Def / 0 SpA / 12 SpD / 32 Spe
+Impish Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Substitute
+- Rock Slide
+- Earthquake
+- Protect
+
+Metagross @ Leftovers
+Ability: Clear Body
+EVs: 128 HP / 180 Atk / 0 Def / 0 SpA / 4 SpD / 196 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rock Slide
+- Earthquake
+- Meteor Mash
+- Explosion
+
+Zapdos @ Leftovers
+Ability: Pressure
+EVs: 248 HP / 0 Atk / 0 Def / 84 SpA / 0 SpD / 176 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Hidden Power [Ice]
+- Baton Pass
+- Roar
+
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Earthquake
+- Rock Slide
+- Wish
+- Flamethrower

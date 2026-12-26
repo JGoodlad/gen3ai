@@ -1,0 +1,59 @@
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 0 HP / 252 Atk / 0 Def / 0 SpA / 4 SpD / 252 Spe
+Adamant Nature
+IVs: 30 HP / 30 Atk / 30 Def / 30 SpA / 30 SpD / 31 Spe
+- Brick Break
+- Fire Blast
+- Dragon Claw
+- Hidden Power [Flying]
+
+Snorlax @ Leftovers
+Ability: Immunity
+EVs: 144 HP / 96 Atk / 132 Def / 0 SpA / 136 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Curse
+- Earthquake
+- Body Slam
+- Self-Destruct
+
+Metagross @ Choice Band
+Ability: Clear Body
+EVs: 168 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 88 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Meteor Mash
+- Earthquake
+- Hidden Power [Bug]
+- Explosion
+
+Houndoom @ Leftovers
+Ability: Flash Fire
+EVs: 0 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Sunny Day
+- Pursuit
+- Fire Blast
+- Crunch
+
+Exeggutor @ Lum Berry
+Ability: Chlorophyll
+EVs: 44 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 212 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 31 SpD / 31 Spe
+- Solar Beam
+- Sleep Powder
+- Hidden Power [Ice]
+- Sunny Day
+
+Heracross @ Salac Berry
+Ability: Swarm
+EVs: 0 HP / 252 Atk / 0 Def / 0 SpA / 4 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Substitute
+- Megahorn
+- Swords Dance
+- Brick Break

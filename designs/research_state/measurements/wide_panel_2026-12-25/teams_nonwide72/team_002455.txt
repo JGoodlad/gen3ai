@@ -1,0 +1,59 @@
+Zapdos @ Leftovers
+Ability: Pressure
+EVs: 216 HP / 0 Atk / 0 Def / 112 SpA / 0 SpD / 180 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Hidden Power [Grass]
+- Baton Pass
+- Roar
+
+Tyranitar @ Lum Berry
+Ability: Sand Stream
+EVs: 248 HP / 252 Atk / 0 Def / 0 SpA / 8 SpD / 0 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Crunch
+- Earthquake
+- Rock Slide
+- Fire Blast
+
+Celebi @ Leftovers
+Ability: Natural Cure
+EVs: 76 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 180 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Calm Mind
+- Hidden Power [Grass]
+- Leech Seed
+- Recover
+
+Vaporeon @ Leftovers
+Ability: Water Absorb
+EVs: 252 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 0 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Substitute
+- Baton Pass
+- Hydro Pump
+- Ice Beam
+
+Swampert @ Leftovers
+Ability: Torrent
+EVs: 248 HP / 0 Atk / 216 Def / 0 SpA / 44 SpD / 0 Spe
+Relaxed Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Earthquake
+- Surf
+- Protect
+- Hydro Pump
+
+Magneton @ Salac Berry
+Ability: Magnet Pull
+EVs: 4 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Hidden Power [Fire]
+- Toxic
+- Thunder Wave
+- Protect

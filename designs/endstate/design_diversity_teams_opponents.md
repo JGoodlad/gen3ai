@@ -1109,9 +1109,35 @@ No number leaves without its row of the matrix (§5.1), its regime (SOP RULE 1) 
       meter may play it until X54's registration unseals it.
     - A sealed panel still excludes its teams and their near neighbours from every corpus.
     - Detail: `research_state/measurements/forum216b_x54_2026-10-20/`.
+  - **`wide72` and `nonwide72` (registered 2026-12-25, the wider-game plan's Stage A):** a panel of WIDE teams and
+    its matched control, held out from `training`, playable by name, and **NOT part of U**: no meter that reports
+    "unfamiliar teams" counts them.
+    - A wide team holds a species the pool lacks (kind a), else a move it lacks (kind b; Hidden Power is one move),
+      else one of 18 rare-state moves (kind c): `gen3_wide_team_v1`, `main.wide_teams`.
+    - ONE seeded walk (20261225) of Metamon's `hl_05_26` filled both: 24 wide teams of each kind, and 72 non-wide
+      teams by the same repair, exclusions and validation. They exist for the DIFFERENCE `nonwide72` − `wide72`.
+    - Both are replay reconstructions with usage fills, as H is, from the kind of data Kakuna is built on; both
+      properties are shared and cancel in the difference. Every team of either holds at most 2 pool mon sets, so
+      `nonwide72` is a control for width, not a panel of familiar teams.
+    - Registered BEFORE any training corpus is cut from wide teams. Their exclusions were made strict enough that
+      registering moved no corpus: all five corpora were rebuilt by their own builders with every data and tier
+      sha256 unchanged (see "A new panel and the corpora" below).
+    - Detail: `research_state/measurements/wide_panel_2026-12-25/`.
   - Our 719-team pool is clean against every held-out panel (0 hits at radius 4; `main/heldout_panels_test.py`).
 - **Panels:** home72 (in-pool reference), `away` (in-pool, Kakuna's turf), heldout72_hpfix, smogon_forum, P72;
-  `forum216b` (sealed for X54); D5's leave-out 72 is private to D5.
+  `forum216b` (sealed for X54); `wide72` and `nonwide72` (the wide panel and its control, outside U); D5's leave-out
+  72 is private to D5.
+- **A new panel and the corpora (measured 2026-12-25).** Every corpus manifest pins the registry's sha256, so a new
+  panel means every corpus is rebuilt by its own builder. Runs have trained on those corpora, so their bytes must
+  not move, and "no near neighbour of a kept corpus team" does NOT guarantee that:
+  - `build_w_forum` applies its panel rule before its seeded shuffle and curator cap: a panel team near ANY source
+    row that reaches the shuffle re-permutes a tier (one such row moved 856 corpus ids). A panel can therefore not
+    be drawn from `w_forum_v1`'s capped-out teams without changing the corpus.
+  - `build_x62_recomb` refuses, while it draws, a partial six sharing 3 mon sets with one held-out team, and it
+    draws pool mon sets only: a panel team must hold at most 2 pool mon sets.
+  - `build_n1_proc` (and its panel `n1p72`) and the human corpus's second net use radius 3.
+  - A panel drawn under those rules leaves every data file as it was. A panel that cannot meet them needs the
+    builders made stable first (a late rule for later panels, as `w_forum`'s `level` rule is), which is not built.
 - **The guard.** At training startup, every team source is checked by content against every FROZEN panel, exact
   and near neighbour. A hit is a startup FATAL, like `gen3_untaught_teacher_guard_v1`. A typed consent flag exists
   for a declared contamination, which is then stamped on every read.
@@ -1522,4 +1548,5 @@ held-out gain and in-pool cost, is the right design. Three amendments:
 | 2026-10-25 | **§4.5 (c) BUILT at 10⁴ from step 0 as X61 / N1** (training-lever builder, orchestrator brief after the literature survey) | `n1_proc_v1`: 12,000 procedural teams (Smogon facade only, ≥ 3-fit panel exclusion, prefix tiers for a later dose read), q = 0.7 both sides, a fresh toy pair at one pin; primary U_HF (P72 reported only) | (c) at q = 0.3 as an augmentation of the pool (10³ scale, the survey's diagnosis); `ou_random_teams.js` as the generator (not the facade); the registry's radius 4 | `x61_n1_breadth_2026-10-25/PREREG.md` |
 | 2026-10-26 | **§4.5 (c) run as N1-P at the plateau; X61's toy arm NOT-READY** (training-lever builder, orchestrator brief after the X61 review) | kit arm `n1p`: C0's argv + `--team-mix n1_proc_v1@ALL:0.5 --team-mix-sides both`, its own corpus-only pin `5f8f6cfa`, against the shared C0; the primary Δ_F alone (B1: H generator-adjacent) | the toy as registered (B1 / B2 / M1); q = 0.7 at the plateau (no dose rationale, review m6; 0.5 matches D1) | `x61p_n1_production_2026-10-26/PREREG.md` |
 | 2026-10-26 | **D0f READ (as the belief-prior-mix read's λ = 1 arm) and lever 1 (a) at λ = 0.25** (model / measurement worker, orchestrator brief; PREREG `4ee655648`) | vs Kakuna, unit-paired with X51's banked P\* (guards replay X51 game for game): λ = 1 (prior only) U −1.50 pp [−5.47, +2.47], home72 −1.25, DiD −0.25 [−7.00, +6.50] → H3 NOT KILLED by its rule, the deltas NOT shown to hurt off-pool, so **D7 stays conditional (its condition is not met)**; λ = 0.25 U +1.50 [−2.74, +5.74], NOT DETECTED. The calibration memorisation (review P5) is real and does not show in games at ±5 pp | D7 now on the calibration evidence alone (the registered trigger is a game effect); reading NOT KILLED as support for H3 (the interval is too wide) | `research_state/measurements/belief_prior_mix_2026-10-26/`; ledger 2026-10-26 *THE BELIEF PRIOR MIX at λ = 1 (D0f)* |
+| 2026-12-25 | **`wide72` and its matched control `nonwide72` drawn and registered** (panel worker; the wider-game plan's Stage A, the worker's design) | two held-out panels of 72 from ONE seeded walk (20261225) of `hl_05_26`: 24 wide teams of each kind (`gen3_wide_team_v1`) and 72 non-wide teams, same repair, exclusions and validation; held out from `training`, outside U; exclusions strict enough that all five corpora rebuilt with every data and tier sha256 unchanged | a forum-built half from `w_forum_v1`'s 1,963 capped-out teams (it sits inside that corpus's shuffle, so registering it changes the corpus; three eligible curators; 290 of its 309 wide teams hold ≥ 3 pool mon sets); changing a corpus builder; U's non-wide teams as the reference (other panels' leftovers, not matched) | §5.6; `research_state/measurements/wide_panel_2026-12-25/` |
 | 2026-11-10 | **A4's lever is built** (CE-3d build, doc worker) | the rank-5 row says T56 is BUILT (`--magnet-kl-coef`, config v170, OFF, main only); a launch still needs a backport side pin and a kit arm | the row's "T56" as an unbuilt dependency | `designs/training/magnet_kl.md` |

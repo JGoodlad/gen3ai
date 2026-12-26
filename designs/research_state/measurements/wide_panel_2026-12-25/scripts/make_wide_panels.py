@@ -202,6 +202,7 @@ class Refs:
 
     def __init__(self) -> None:
         from main import heldout_panels as HP, wide_teams as W
+        from main.anchors.session import team_set_digest
         from main.anchors.team_overlap import Reference, parse_items
         from utils import team_corpora as TC
         from utils.paths import repo_path
@@ -230,9 +231,12 @@ class Refs:
             self.corpora[name] = Reference(parse_items(list(zip(c.ids, c.texts))))
             self.ident["corpora"][name] = {"tier": tier, "n": len(c), "data_sha256": c.data_sha256,
                                            "tier_sha256": c.tier_sha256}
-        self.n1p72 = Reference(parse_items(BX.n1p72_items()))
-        self.ident["panels"]["n1p72"] = {"n": len(self.n1p72.teams), "manifest": BX.N1P72_MANIFEST_REL,
-                                         "manifest_sha256": _sha(repo_path(*BX.N1P72_MANIFEST_REL.split("/")).read_bytes())}
+        n1p72 = BX.n1p72_items()                     # each file checked against n1p72's own manifest
+        self.n1p72 = Reference(parse_items(n1p72))
+        # by CONTENT, not by its manifest's sha256: n1_proc_v1's builder rewrites that manifest (it stamps the
+        # registry's sha256) whenever a panel is registered, these two included
+        self.ident["panels"]["n1p72"] = {"n": len(n1p72), "dir": BX.N1P72_REL,
+                                         "content_digest": team_set_digest([t for _, t in n1p72])}
         hc = HUM.load(HUMAN_CORPUS)
         self.human = Reference(parse_items([(f"h{i}", t) for i, t in enumerate(hc.texts)]))   # labels never leave
         self.ident["corpora"][HUMAN_CORPUS] = {"tier": hc.tier, "n": len(hc), "data_sha256": hc.data_sha256,

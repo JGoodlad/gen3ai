@@ -1,0 +1,59 @@
+Politoed @ Leftovers
+Ability: Water Absorb
+EVs: 0 HP / 0 Atk / 160 Def / 252 SpA / 0 SpD / 96 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Ice Beam
+- Hidden Power [Grass]
+- Thief
+
+Venusaur @ Leftovers
+Ability: Overgrow
+EVs: 252 HP / 0 Atk / 84 Def / 0 SpA / 148 SpD / 24 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 30 Def / 30 SpA / 30 SpD / 30 Spe
+- Sludge Bomb
+- Earthquake
+- Hidden Power [Fighting]
+- Leech Seed
+
+Claydol @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 216 Atk / 0 Def / 32 SpA / 0 SpD / 8 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Explosion
+- Earthquake
+- Refresh
+- Psychic
+
+Jolteon @ Leftovers
+Ability: Volt Absorb
+EVs: 4 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Thunder Wave
+- Baton Pass
+- Hidden Power [Grass]
+- Thunderbolt
+
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 252 HP / 0 Atk / 0 Def / 180 SpA / 68 SpD / 8 Spe
+Calm Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Surf
+- Ice Beam
+- Roar
+- Rest
+
+Gengar @ Leftovers
+Ability: Levitate
+EVs: 40 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 216 Spe
+Hasty Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Ice Punch
+- Taunt
+- Will-O-Wisp

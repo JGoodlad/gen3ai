@@ -1,0 +1,59 @@
+Blaziken @ Salac Berry
+Ability: Blaze
+EVs: 0 HP / 20 Atk / 0 Def / 252 SpA / 0 SpD / 236 Spe
+Naive Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Sky Uppercut
+- Rock Slide
+- Thunder Punch
+- Hidden Power [Grass]
+
+Porygon2 @ Leftovers
+Ability: Trace
+EVs: 252 HP / 0 Atk / 200 Def / 0 SpA / 56 SpD / 0 Spe
+Bold Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Recover
+- Toxic
+- Thunderbolt
+- Hidden Power [Grass]
+
+Celebi @ Leftovers
+Ability: Natural Cure
+EVs: 76 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 180 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Giga Drain
+- Calm Mind
+- Leech Seed
+- Recover
+
+Metagross @ Choice Band
+Ability: Clear Body
+EVs: 68 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 188 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Meteor Mash
+- Explosion
+- Earthquake
+- Hidden Power [Bug]
+
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 240 HP / 0 Atk / 252 Def / 0 SpA / 0 SpD / 16 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Sleep Talk
+- Substitute
+- Surf
+
+Raikou @ Leftovers
+Ability: Pressure
+EVs: 0 HP / 0 Atk / 8 Def / 248 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Hidden Power [Grass]
+- Crunch
+- Substitute
