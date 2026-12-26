@@ -1,0 +1,74 @@
+{
+ "heldout_slope_on_two_factor_luck": [
+  1.1837,
+  0.9021,
+  1.5028
+ ],
+ "hidden_distance_over_stated_sd": {
+  "pairs": 50,
+  "variance": 0.8688,
+  "share_inside_1.64": 0.94
+ },
+ "hidden_coverage": {
+  "seat_games": 61,
+  "full": 51,
+  "partly_lowest_highest": [
+   0.383,
+   0.977
+  ]
+ },
+ "expected_estimate": {
+  "games": 8,
+  "decisions": 334,
+  "usable": 334,
+  "build_s": {
+   "median": 0.041,
+   "p90": 1.397,
+   "max": 377.377
+  },
+  "play_s": {
+   "median": 3.901,
+   "p90": 6.687,
+   "max": 11.32
+  },
+  "se_of_E_points": [
+   0.2,
+   2.41
+  ],
+  "se_of_a_difference_points": [
+   0.21,
+   1.99
+  ],
+  "sd_points": {
+   "drift": 7.4,
+   "theirs": 6.2,
+   "dice": 3.8
+  },
+  "choice_sd_points_on_departures": 5.6,
+  "departures": 135,
+  "departures_where_the_choice_was_favoured": 66
+ },
+ "free_version": {
+  "seat_games": 296,
+  "games": 148,
+  "decisions": 13703,
+  "pick_played": {
+   "n": 8066,
+   "mean_points": 0.51,
+   "ci95": [
+    0.365,
+    0.6477
+   ],
+   "sd_points": 9.0
+  },
+  "departed": {
+   "n": 5637,
+   "mean_points": -1.02,
+   "ci95": [
+    -1.2322,
+    -0.8191
+   ],
+   "sd_points": 8.6
+  }
+ }
+}

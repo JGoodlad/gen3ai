@@ -22,6 +22,7 @@ Follow the pointer when you touch the subject.
 | touch the rust port | `src/rust_sim/CLAUDE.md` → `designs/rust_sim/<topic>.md` |
 | probe a run's traces / the prober | `src/main/prober/CLAUDE.md` → `designs/prober/<topic>.md` |
 | register or run a read (S vs R, Kakuna cells, a PREREG'd verdict, a light screen) | tiers: `designs/research_state/README.md`; running: `designs/tools/reads.md` (`python -m main.reads`); a `measurements/<read>/` script is a frozen record, never a tool |
+| ask how lucky a game was (`python -m main.luck`) | `designs/tools/luck_tracker.md` |
 | play over a websocket, or read an external anchor | § Playing below, then `designs/ops/EXTERNAL_ANCHORS_SOP.md` |
 | edit anything under `designs/` | `designs/CLAUDE.md` |
 | see where we stand, or where the system is heading | `designs/STATUS.md` (one page), then `designs/endstate/README.md` |

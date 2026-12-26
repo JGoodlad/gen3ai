@@ -1,0 +1,646 @@
+{
+ "hidden": {
+  "lines": 61,
+  "read": 61,
+  "complete_and_played": 51,
+  "errors": [],
+  "left_out_steps": 244,
+  "steps": 2946,
+  "left_out_why": {
+   "no full state agrees with what was seen from turn 57 on: the simulator": 91,
+   "no full state agrees with what was seen from turn 51 on: the simulator": 60,
+   "no full state agrees with what was seen from turn 117 on: the simulato": 30,
+   "no full state agrees with what was seen from turn 18 on": 20,
+   "no full state agrees with what was seen from turn 19 on: the simulator": 18,
+   "no full state agrees with what was seen from turn 43 on: the simulator": 13
+  },
+  "n_seat_games": 51,
+  "n_games": 30,
+  "luck_mean": [
+   0.01778588235294118,
+   -0.01882491562499999,
+   0.05152103378898727
+  ],
+  "luck_sd": 0.3564701702649268,
+  "luck_abs_mean": 0.24861921568627457,
+  "luck_abs_quantiles_50_80_95": [
+   0.21531,
+   0.33107,
+   0.854125
+  ],
+  "luck_mean_p1": [
+   0.1198692,
+   0.013494898529411768,
+   0.22792993333333333
+  ],
+  "luck_mean_p2": [
+   -0.08037115384615381,
+   -0.17241609166666666,
+   0.015338914285714258
+  ],
+  "winner_luck_mean": [
+   0.18781461538461539,
+   0.09310583333333333,
+   0.27487945833333327
+  ],
+  "loser_luck_mean": [
+   -0.15904400000000002,
+   -0.2489201953781513,
+   -0.0595719238095239
+  ],
+  "winner_luck_positive_share": 0.6923076923076923,
+  "seats": {
+   "games": 21,
+   "sum_mean": 0.029079047619047622,
+   "sum_sd": 0.1168389266000318,
+   "sum_abs_median": 0.0797,
+   "corr_p1_minus_p2": 0.951781595617465,
+   "each_sd": [
+    0.3789865561794533,
+    0.34913738905506886
+   ]
+  },
+  "slope_result_on_luck": [
+   0.7407538653976506,
+   0.46071613324910554,
+   1.4148905954451203
+  ],
+  "corr_result_luck": 0.5074496086233586,
+  "ledger_means": {
+   "start": 0.5325086274509804,
+   "luck": 0.01778588235294118,
+   "follow_up": -0.00533666666666667,
+   "remainder": -0.035153921568627455,
+   "result": 0.5098039215686274
+  },
+  "follow_up_abs_mean": 0.057101372549019605,
+  "remainder_sd": 0.46631187419613684,
+  "material": {
+   "corr_with_luck": 0.6557357237706396,
+   "same_sign_share": 0.803921568627451,
+   "same_sign_share_when_abs_luck_over_10pt": 0.8611111111111112,
+   "winner_material_luck_mean": 0.3064192307692308,
+   "mean": 0.03759019607843139,
+   "top_step_agrees_share": 0.3111111111111111,
+   "top_step_n": 45
+  },
+  "by_phase": {
+   "turns 1-5": {
+    "steps": 278,
+    "luck_sd": 0.031515270839091336,
+    "slope": [
+     -0.26417696708706806,
+     -1.7306945037413533,
+     3.21312576882073
+    ],
+    "events": {
+     "n": 308,
+     "abs_credit_median": 0.00452,
+     "abs_credit_p90": 0.029835000000000014,
+     "abs_credit_p99": 0.09032480000000005,
+     "abs_credit_max": 0.34993,
+     "over_10_points_per_seat_game": 0.058823529411764705,
+     "over_20_points_per_seat_game": 0.0196078431372549
+    },
+    "crits": {
+     "n": 13,
+     "abs_credit_median": 0.04282,
+     "abs_credit_p90": 0.11040000000000004,
+     "abs_credit_max": 0.34993
+    }
+   },
+   "turns 6-15": {
+    "steps": 564,
+    "luck_sd": 0.04549173809640468,
+    "slope": [
+     1.4926945967116636,
+     0.6074775681637723,
+     2.1654667159450716
+    ],
+    "big": {
+     "n": 27,
+     "mean_abs_luck": 0.1723303703703704,
+     "mean_result_minus_expected_signed": 0.25034518518518517,
+     "ratio": 1.4527049680630653
+    },
+    "events": {
+     "n": 665,
+     "abs_credit_median": 0.00514,
+     "abs_credit_p90": 0.04629200000000001,
+     "abs_credit_p99": 0.23735520000000035,
+     "abs_credit_max": 0.3959,
+     "over_10_points_per_seat_game": 0.5490196078431373,
+     "over_20_points_per_seat_game": 0.19607843137254902
+    },
+    "crits": {
+     "n": 11,
+     "abs_credit_median": 0.05625,
+     "abs_credit_p90": 0.11085,
+     "abs_credit_max": 0.18901
+    }
+   },
+   "turns 16-30": {
+    "steps": 764,
+    "luck_sd": 0.03805959107130519,
+    "slope": [
+     1.0256693958196013,
+     0.2539712992102044,
+     1.9270329894851612
+    ],
+    "big": {
+     "n": 33,
+     "mean_abs_luck": 0.1565560606060606,
+     "mean_result_minus_expected_signed": 0.10770181818181818,
+     "ratio": 0.6879440997996652
+    },
+    "events": {
+     "n": 867,
+     "abs_credit_median": 0.0029,
+     "abs_credit_p90": 0.037062,
+     "abs_credit_p99": 0.17190520000000026,
+     "abs_credit_max": 0.2997,
+     "over_10_points_per_seat_game": 0.6274509803921569,
+     "over_20_points_per_seat_game": 0.0392156862745098
+    },
+    "crits": {
+     "n": 34,
+     "abs_credit_median": 0.02718,
+     "abs_credit_p90": 0.17457599999999998,
+     "abs_credit_max": 0.2997
+    }
+   },
+   "turns 31+": {
+    "steps": 623,
+    "luck_sd": 0.036356889754935666,
+    "slope": [
+     1.3853841024392903,
+     0.8322932484976096,
+     2.1169341756385247
+    ],
+    "big": {
+     "n": 16,
+     "mean_abs_luck": 0.172063125,
+     "mean_result_minus_expected_signed": 0.21847812500000002,
+     "ratio": 1.2697556492711615
+    },
+    "events": {
+     "n": 676,
+     "abs_credit_median": 0.00395,
+     "abs_credit_p90": 0.042965,
+     "abs_credit_p99": 0.2438275,
+     "abs_credit_max": 0.37879,
+     "over_10_points_per_seat_game": 0.4117647058823529,
+     "over_20_points_per_seat_game": 0.1568627450980392
+    },
+    "crits": {
+     "n": 28,
+     "abs_credit_median": 0.0124,
+     "abs_credit_p90": 0.08922000000000001,
+     "abs_credit_max": 0.11162
+    }
+   },
+   "turns 6+ (one phase)": {
+    "steps": 1951,
+    "slope": [
+     1.2972922174216879,
+     0.8157018294150178,
+     1.7512579326455784
+    ]
+   },
+   "game_slopes": {
+    "turns 1-5": [
+     0.12576274535912443,
+     -1.7362241152457645,
+     4.789948134896317
+    ],
+    "turns 6-15": [
+     0.33622908451479905,
+     -0.6056261862705199,
+     2.2273974486091777
+    ],
+    "turns 16-30": [
+     1.1667066994218238,
+     -0.3696450200916287,
+     2.1957673753369558
+    ],
+    "turns 31+": [
+     0.8754612641109731,
+     0.13195340628970897,
+     2.7554674404093253
+    ]
+   }
+  },
+  "calibration_bins_lo_n_meanEstimate_winRate": [
+   [
+    0.0,
+    253,
+    0.037,
+    0.047
+   ],
+   [
+    0.1,
+    139,
+    0.153,
+    0.165
+   ],
+   [
+    0.2,
+    205,
+    0.246,
+    0.263
+   ],
+   [
+    0.3,
+    215,
+    0.354,
+    0.447
+   ],
+   [
+    0.4,
+    269,
+    0.453,
+    0.465
+   ],
+   [
+    0.5,
+    297,
+    0.55,
+    0.478
+   ],
+   [
+    0.6,
+    251,
+    0.651,
+    0.645
+   ],
+   [
+    0.7,
+    186,
+    0.746,
+    0.833
+   ],
+   [
+    0.8,
+    156,
+    0.854,
+    0.859
+   ],
+   [
+    0.9,
+    258,
+    0.961,
+    0.961
+   ]
+  ],
+  "invented": {
+   "share_of_lines_mean": 0.09990588235294116,
+   "abs_luck_weighted_share_mean": 0.144,
+   "steps_with_any_share": 0.18618214445939885,
+   "realised_steps_share": 0.08972633467922836
+  },
+  "redrawn_steps_share": 0.02557200538358008,
+  "se_dice_mean": 0.03653450980392157,
+  "cpu_s_per_game": {
+   "mean": 41.06411764705882,
+   "median": 37.12,
+   "p90": 60.99,
+   "max": 127.05
+  },
+  "steps_per_game_mean": 43.705882352941174
+ },
+ "truth": {
+  "lines": 600,
+  "read": 593,
+  "complete_and_played": 593,
+  "errors": [
+   "GameError: a game ended by a forced loss",
+   "GameError: the log's commands, reordered within their updates, replay another ba"
+  ],
+  "left_out_steps": 0,
+  "steps": 29553,
+  "left_out_why": {},
+  "n_seat_games": 593,
+  "n_games": 297,
+  "luck_mean": [
+   0.002326913996627317,
+   -0.008512572811447815,
+   0.012915478338755738
+  ],
+  "luck_sd": 0.29191986276912185,
+  "luck_abs_mean": 0.21782623946037097,
+  "luck_abs_quantiles_50_80_95": [
+   0.16086,
+   0.35416800000000004,
+   0.6060619999999999
+  ],
+  "luck_mean_p1": [
+   -0.014784848484848493,
+   -0.03928327873104549,
+   0.01263338015873012
+  ],
+  "luck_mean_p2": [
+   0.019496486486486487,
+   -0.00634514652593085,
+   0.04494240710382514
+  ],
+  "winner_luck_mean": [
+   0.13554023569023568,
+   0.1131863998927696,
+   0.1588669619942969
+  ],
+  "loser_luck_mean": [
+   -0.13133645270270272,
+   -0.15407855989583336,
+   -0.10892104398519707
+  ],
+  "winner_luck_positive_share": 0.7104377104377104,
+  "seats": {
+   "games": 296,
+   "sum_mean": 0.0037922972972972927,
+   "sum_sd": 0.18103882552250758,
+   "sum_abs_median": 0.08223999999999998,
+   "corr_p1_minus_p2": 0.8077637790148965,
+   "each_sd": [
+    0.29605032069293763,
+    0.287269736113285
+   ]
+  },
+  "slope_result_on_luck": [
+   0.8031668344248429,
+   0.6694757972274293,
+   0.940599994278281
+  ],
+  "corr_result_luck": 0.4652870802515429,
+  "ledger_means": {
+   "start": 0.5539497807757167,
+   "luck": 0.002326913996627317,
+   "follow_up": 0.006001214165261382,
+   "remainder": -0.06143473861720068,
+   "result": 0.5008431703204047
+  },
+  "follow_up_abs_mean": 0.054254974704890394,
+  "remainder_sd": 0.45141325540392113,
+  "material": {
+   "corr_with_luck": 0.4370349413104374,
+   "same_sign_share": 0.6408094435075885,
+   "same_sign_share_when_abs_luck_over_10pt": 0.7142857142857143,
+   "winner_material_luck_mean": 0.3335737373737374,
+   "mean": -0.001576897133220905,
+   "top_step_agrees_share": 0.3303411131059246,
+   "top_step_n": 557
+  },
+  "by_phase": {
+   "turns 1-5": {
+    "steps": 3212,
+    "luck_sd": 0.03679113243091856,
+    "slope": [
+     0.4782988156587945,
+     0.031912414156245725,
+     0.9304171149560583
+    ],
+    "big": {
+     "n": 92,
+     "mean_abs_luck": 0.16484489130434785,
+     "mean_result_minus_expected_signed": -0.00890043478260869,
+     "ratio": -0.05399278504892276
+    },
+    "events": {
+     "n": 3398,
+     "abs_credit_median": 0.00532,
+     "abs_credit_p90": 0.04277600000000001,
+     "abs_credit_p99": 0.15683639999999902,
+     "abs_credit_max": 0.35409,
+     "over_10_points_per_seat_game": 0.15008431703204048,
+     "over_20_points_per_seat_game": 0.02866779089376054
+    },
+    "crits": {
+     "n": 133,
+     "abs_credit_median": 0.03418,
+     "abs_credit_p90": 0.13767,
+     "abs_credit_max": 0.35409
+    }
+   },
+   "turns 6-15": {
+    "steps": 6557,
+    "luck_sd": 0.03971373627702275,
+    "slope": [
+     1.0808364857242565,
+     0.8165218922149479,
+     1.3817029730563783
+    ],
+    "big": {
+     "n": 234,
+     "mean_abs_luck": 0.1669457264957265,
+     "mean_result_minus_expected_signed": 0.15595226495726494,
+     "ratio": 0.9341494881646882
+    },
+    "events": {
+     "n": 7577,
+     "abs_credit_median": 0.00505,
+     "abs_credit_p90": 0.04349200000000002,
+     "abs_credit_p99": 0.16823879999999997,
+     "abs_credit_max": 0.44852,
+     "over_10_points_per_seat_game": 0.403035413153457,
+     "over_20_points_per_seat_game": 0.08094435075885328
+    },
+    "crits": {
+     "n": 270,
+     "abs_credit_median": 0.032335,
+     "abs_credit_p90": 0.168402,
+     "abs_credit_max": 0.44852
+    }
+   },
+   "turns 16-30": {
+    "steps": 8942,
+    "luck_sd": 0.03774940026375171,
+    "slope": [
+     0.6243145816849132,
+     0.39659525971971177,
+     0.8647860290413921
+    ],
+    "big": {
+     "n": 273,
+     "mean_abs_luck": 0.1683148717948718,
+     "mean_result_minus_expected_signed": 0.12089703296703298,
+     "ratio": 0.7182789712983428
+    },
+    "events": {
+     "n": 10262,
+     "abs_credit_median": 0.00327,
+     "abs_credit_p90": 0.03684,
+     "abs_credit_p99": 0.1653396999999987,
+     "abs_credit_max": 0.58541,
+     "over_10_points_per_seat_game": 0.4536256323777403,
+     "over_20_points_per_seat_game": 0.09949409780775717
+    },
+    "crits": {
+     "n": 394,
+     "abs_credit_median": 0.016505,
+     "abs_credit_p90": 0.15844399999999997,
+     "abs_credit_max": 0.40607
+    }
+   },
+   "turns 31+": {
+    "steps": 10842,
+    "luck_sd": 0.042861478912343334,
+    "slope": [
+     0.8678271350960874,
+     0.7119201083351273,
+     1.0214515439309182
+    ],
+    "big": {
+     "n": 324,
+     "mean_abs_luck": 0.19754314814814813,
+     "mean_result_minus_expected_signed": 0.1609108950617284,
+     "ratio": 0.8145607507533126
+    },
+    "events": {
+     "n": 12005,
+     "abs_credit_median": 0.0024,
+     "abs_credit_p90": 0.03357800000000001,
+     "abs_credit_p99": 0.17942159999999982,
+     "abs_credit_max": 0.64283,
+     "over_10_points_per_seat_game": 0.5463743676222597,
+     "over_20_points_per_seat_game": 0.16863406408094436
+    },
+    "crits": {
+     "n": 420,
+     "abs_credit_median": 0.0142,
+     "abs_credit_p90": 0.171158,
+     "abs_credit_max": 0.62091
+    }
+   },
+   "turns 6+ (one phase)": {
+    "steps": 26341,
+    "slope": [
+     0.8468954395754947,
+     0.722739263402464,
+     0.9689140768688193
+    ]
+   },
+   "game_slopes": {
+    "turns 1-5": [
+     0.4273948092104102,
+     -0.10288369559432566,
+     0.9755552895462839
+    ],
+    "turns 6-15": [
+     0.8792703668401292,
+     0.5397416798086667,
+     1.265895757308072
+    ],
+    "turns 16-30": [
+     0.6388909414300272,
+     0.32883192766502994,
+     0.9526150651044194
+    ],
+    "turns 31+": [
+     0.9430003846552686,
+     0.7150087494967464,
+     1.1900319530943702
+    ]
+   }
+  },
+  "calibration_bins_lo_n_meanEstimate_winRate": [
+   [
+    0.0,
+    4058,
+    0.036,
+    0.074
+   ],
+   [
+    0.1,
+    2137,
+    0.15,
+    0.171
+   ],
+   [
+    0.2,
+    2353,
+    0.251,
+    0.321
+   ],
+   [
+    0.3,
+    2998,
+    0.352,
+    0.388
+   ],
+   [
+    0.4,
+    3652,
+    0.451,
+    0.461
+   ],
+   [
+    0.5,
+    3804,
+    0.55,
+    0.536
+   ],
+   [
+    0.6,
+    3035,
+    0.647,
+    0.619
+   ],
+   [
+    0.7,
+    2185,
+    0.748,
+    0.707
+   ],
+   [
+    0.8,
+    1940,
+    0.851,
+    0.825
+   ],
+   [
+    0.9,
+    3391,
+    0.961,
+    0.929
+   ]
+  ],
+  "invented": {
+   "share_of_lines_mean": 0.09223490725126476,
+   "abs_luck_weighted_share_mean": 0.13207150084317032,
+   "steps_with_any_share": 0.16099888336209522,
+   "realised_steps_share": 0.07742022806483267
+  },
+  "redrawn_steps_share": 0.016411193449057625,
+  "se_dice_mean": 0.046358516020236086,
+  "cpu_s_per_game": {
+   "mean": 12.795767284991568,
+   "median": 10.64,
+   "p90": 21.438000000000002,
+   "max": 55.31
+  },
+  "steps_per_game_mean": 49.83642495784149
+ },
+ "truth_vs_hidden": {
+  "pairs": 60,
+  "both_complete": 50,
+  "diff_mean": 0.0048427999999999995,
+  "diff_sd": 0.10147001770986747,
+  "diff_abs_median": 0.04595,
+  "diff_abs_p80": 0.10600800000000002,
+  "diff_abs_p95": 0.21304149999999977,
+  "corr": 0.9591092304627029,
+  "slope_b_on_a": 0.9521801818661386,
+  "same_sign_when_abs_over_10pt": 0.96875,
+  "stated_sd_worlds_mean": 0.097736,
+  "share_within_1_stated_sd": 0.88,
+  "share_within_2_stated_sd": 0.94,
+  "top_event_same_step_share": 0.6888888888888889,
+  "top_event_n": 45,
+  "steps_covered_share_b": 0.9162087912087912,
+  "cpu_s_b_with_children": {
+   "mean": 124.66483333333335,
+   "median": 49.32,
+   "p90": 418.757,
+   "max": 525.0699999999999
+  }
+ }
+}
