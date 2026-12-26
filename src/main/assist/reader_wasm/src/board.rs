@@ -57,6 +57,11 @@ pub struct Ledger {
     /// was refused, and the request came again as "trapped". The server forgets this at the next turn (its request says
     /// "maybe" again); the Pokemon's ability does not change, so it stands until that Pokemon leaves the field.
     pub holder: Option<String>,
+    /// The active Pokemon of each side (its name) and the different moves it has used BY ITS OWN CHOICE since it came
+    /// in (a move another move called, and Struggle, are not its choice). Two different ones rule a Choice Band out:
+    /// a holder is held to its first. This is only the panel's view of the position; the network's row is not made
+    /// from it.
+    pub stay: [(String, Vec<String>); 2],
 }
 
 /// The reading's names for the temporary states `rules.rs` asks about, and their Showdown ids (`wire::VOLS`).
@@ -728,6 +733,10 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, ledger: 
         disabled: ledger.disabled[i].clone(),
         imprisoned: foe.filter(|f| has(f, "IMPRISON")).map(|f| known_moves(f, foe_seen_only)).unwrap_or_default(),
     };
+    // A Choice Band they have not shown is only assumed (Smogon's share of it). It is RULED OUT once their active
+    // Pokemon has chosen two different moves in this stay: then no move of it is "locked out if it holds a Choice Band".
+    let band_out = br.opp.iter().find(|(_, m)| m.active && !m.fainted()).map_or(false, |(k, _)| ledger.stay[1].0 == name_of(k) && ledger.stay[1].1.len() >= 2);
+    let their_choice = |p: Option<f64>| if band_out { p.map(|_| 0.0) } else { p };
     let our_locks = our_active.map(|(_, p, _)| locks_of(p, 0, their_active.map(|(q, _)| *q), true));
     let their_locks = their_active.map(|(q, _)| locks_of(q, 1, our_active.map(|(_, p, _)| *p), false));
     let legal = legal_actions(br);
@@ -801,7 +810,7 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, ledger: 
         esc(&t.src[0], &mut o);
         o.push_str(&format!("}},\"stats\":[{}],\"sets\":{}", m.stats.map(|s| s.to_string()).join(","), t.sets.len()));
         let more = match (&their_locks, p.active && !p.fainted()) {
-            (Some(l), true) => lock_lines(m, l, t.choice_p, dex.species(&m.species).map(|s| s.name.as_str()).unwrap_or(&m.species), dex),
+            (Some(l), true) => lock_lines(m, l, their_choice(t.choice_p), dex.species(&m.species).map(|s| s.name.as_str()).unwrap_or(&m.species), dex),
             _ => Vec::new(),
         };
         said_json(p, m, &more, &mut o);
@@ -898,7 +907,7 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, ledger: 
                 if i > 0 {
                     o.push(',');
                 }
-                let extra = their_locks.as_ref().map(|l| cannot_json(&t.sets[0].0, id, l, t.choice_p, dex)).unwrap_or_default();
+                let extra = their_locks.as_ref().map(|l| cannot_json(&t.sets[0].0, id, l, their_choice(t.choice_p), dex)).unwrap_or_default();
                 if id.starts_with("hiddenpower") && !hp_types.is_empty() {
                     hidden_power_json(&hp_types, src, dex, &all, true, &|_, _| field.clone(), &extra, &mut o);
                 } else {
@@ -1063,6 +1072,26 @@ pub fn note_line(line: &str, br: &BoardReading, team: &[PokemonSet], request: Op
     // (the reading still holds the request before this one: "maybe" there and "trapped" here is a refused switch)
     if *kw == "request" && br.maybe_trapped && !br.trapped && line.contains("\"trapped\":true") {
         ledger.holder = br.opp.iter().find(|(_, m)| m.active && !m.fainted()).map(|(k, _)| name_of(k).to_string());
+    }
+    // ---- the moves the active Pokemon has chosen during this stay (`Ledger::stay`)
+    if let Some(i) = side_of(br, who) {
+        match *kw {
+            "move" => {
+                let called = p.iter().skip(4).any(|x| x.trim_start().starts_with("[from]"));
+                let key = calc::move_key(p.get(3).unwrap_or(&""));
+                if !called && !key.is_empty() && key != "struggle" {
+                    let name = name_of(who);
+                    if ledger.stay[i].0 != name {
+                        ledger.stay[i] = (name.to_string(), Vec::new());
+                    }
+                    if !ledger.stay[i].1.contains(&key) {
+                        ledger.stay[i].1.push(key);
+                    }
+                }
+            }
+            "switch" | "drag" | "replace" => ledger.stay[i] = Default::default(),
+            _ => {}
+        }
     }
     // ---- what the reading does not keep about a sleep, a Disable and an Encore
     if let Some(i) = side_of(br, who) {

@@ -580,7 +580,8 @@ test('the last game is kept when it ends: a small record in the store, with noth
 	const rec = store.m.get(`done:${id}`);
 	assert.deepEqual(rec, { at: 5000, endedAt: 5000, k: sent.length, prev: sent.at(-1).sha256, seq: eventsOf(sent).length, turn: 1, end: want.end, mark: null, win: 0.25, where: 'public' });
 	assert.ok(!/Them|Me|Swampert|battle-/.test(JSON.stringify(rec)), 'no name, no line, no room');
-	assert.deepEqual([...store.m.keys()], [`done:${id}`], 'and it is all that stays in this browser of a game the box has');
+	// what stays in this browser of a game the box has: that record, and the game's look-back copy (`lookback.test.mjs`)
+	assert.deepEqual([...store.m.keys()].sort(), [`done:${id}`, `look:${id}`]);
 	// while the box has not taken it: the same game, and how many of its pieces wait here
 	const away = memory();
 	const held = await forfeitedGame(away, [], { box: false });

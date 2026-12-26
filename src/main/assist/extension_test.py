@@ -91,6 +91,43 @@ def test_only_one_file_presses_a_control_of_the_client_and_nothing_sends_a_forfe
     assert "press.js" not in m["content_scripts"][0]["js"], "never in the page's own world"
 
 
+def test_only_one_file_moves_showdowns_own_picture_and_it_presses_sends_and_creates_nothing():
+    """``picture.js`` is the one place the add-on moves the Showdown client's own battle picture, and only that of a
+    FINISHED battle (the look-back; ``js_tests/picture.test.mjs`` plays every case). It runs in the page's own world, as
+    it must to reach the client's battle, and so it is held tighter than any other file: it presses nothing, sends and
+    receives nothing, creates nothing, and of the client's own functions it calls only its pause and its "go to turn".
+    No other file names those functions or the client's battle at all, and the one script that talks to it
+    (``content.js``) can say four things: where is the picture, go to the start of a turn, watch, stop watching."""
+    m = json.loads((EXT / "manifest.json").read_text())
+    assert m["content_scripts"][0]["world"] == "MAIN" and m["content_scripts"][0]["js"] == ["choice.js", "hook.js", "picture.js"]
+    assert "picture.js" not in m["content_scripts"][1]["js"] and "world" not in m["content_scripts"][1]
+    pic = (EXT / "picture.js").read_text()
+    for word in (".click(", "dispatchEvent", ".send(", "fetch(", "WebSocket", "XMLHttpRequest", "createElement", "innerHTML", "localStorage", ".submit(", "requestSubmit(",
+                 ".play(", ".reset(", "setQueue", "/choose", "/forfeit", "chrome.", "import "):
+        assert word not in pic, f"picture.js holds {word!r}"
+    # of the client's own: its pause (the room's own in the older client) and its "go to turn", once each; every step looks
+    # again at whether the battle is finished, before and after
+    assert sorted(re.findall(r"\b(?:r\.room|r\.battle|battle)\.(pause|seekTurn|\w*[sS]eek\w*|skipTurn|play|resume|ffto)\(", pic)) == ["pause", "pause", "seekTurn"]
+    assert pic.count("notFinished(r)") >= 3 and "if (why) return { ok: false, why };" in pic
+    # it answers its own port only, with where the picture is; what it is told is one of four things
+    assert pic.count("postMessage(") == 3 and all("port" in ln for ln in pic.splitlines() if "postMessage(" in ln)
+    assert sorted(re.findall(r"m\.t === '(\w+)'", pic)) == ["goto", "unwatch", "watch", "where"]
+    # no other file moves the picture, or reaches for the client's battle
+    for p in EXT.glob("*.js"):
+        if p.name == "picture.js":
+            continue
+        t = p.read_text()
+        for word in ("seekTurn", "stepQueue", "currentStep", ".seeking", "atQueueEnd", "skipTurn", "/ffto", "app.rooms", "PS.rooms"):
+            assert word not in t, (p.name, word)
+        assert not re.search(r"\.pause\(\)|\.resume\(\)", t), p.name
+    content = (EXT / "content.js").read_text()
+    assert "postMessage('gen3ai-picture', location.origin, [pictureChannel.port2]);" in content and content.count("picture.postMessage(") == 1
+    assert "picture: ({ t, n, room, turn }) => ['where', 'goto', 'watch', 'unwatch'].includes(t) && picture.postMessage({ t, n, room, turn })," in content
+    # the panel never talks to the picture but through that one handler, and never while it is not looking back
+    panel = (EXT / "panel.js").read_text()
+    assert set(re.findall(r"this\.on\.picture\?\.\(\{ t(?:: '(\w+)')?", panel)) == {"watch", "unwatch", ""} and "this.on.picture?.({ t, n: lb.asked.n, room: lb.room" in panel
+
+
 def test_the_zip_holds_exactly_the_extension_and_rebuilds_the_same(tmp_path):
     a, b = tmp_path / "a.zip", tmp_path / "b.zip"
     vendor = tmp_path / "vendor"
@@ -345,12 +382,15 @@ def test_the_defects_seen_in_real_games_stay_fixed(reader_wasm, tmp_path):
     and what the panel must say at the decision where it went wrong: a KO through a Substitute, a Hidden Power answered
     for one believed type, an Explosion with no number, a switch out of a Magnet Pull shown as playable and a second Protect
     as certain, a taunted Pokemon's Calm Mind listed, a status move into a Pokemon that already has a status, a Toxic into a
-    Swampert that had just used Refresh shown bare; and the moves a Disable, an Encore, a Choice Band or Torment stop, and
+    Swampert that had just used Refresh shown bare, a Choice Band taken for likely after two different moves; and the moves
+    a Disable, an Encore, a Choice Band or Torment stop, and
     Endure against a KO figure. Every recorded case is also re-made
     from its script and must come out the same: a record nobody can make again proves nothing."""
     (tmp_path / "sets.json").write_text(json.dumps(tables.build_sets()))
     out = json.loads(node(str(HERE / "js_tests" / "cases.mjs"), reader_wasm, str(repo_path("data", "pokemon")), str(tmp_path / "sets.json")).splitlines()[-1])
-    assert out["failed"] == 0 and out["cases"] >= 8
+    assert out["failed"] == 0 and out["cases"] >= 9
+    # (a Choice Band they have not shown is an "if" after one move, and ruled out after two different ones in one stay)
+    assert len(out["facts"]["band"]["turn2"]) == 1 and "if it holds a Choice Band" in out["facts"]["band"]["turn2"][0] and out["facts"]["band"]["turn3"] == []
     assert out["facts"]["cure"]["turn3"] == "they have shown Refresh and can cure it"
     assert out["facts"]["cure"]["turn7"] == "Natural Cure: cured when it switches out" and out["facts"]["cure"]["turn8"].startswith("may have Natural Cure (")
     assert out["facts"]["trapped"]["turn7"]["verdict"] == "likely" and out["facts"]["trapped"]["turn10"]["verdict"] == "certain"
@@ -378,6 +418,7 @@ def test_a_saved_game_holds_nothing_of_the_other_player_in_the_browser_or_on_the
     assert c["same_bytes_whoever_they_were"] and c["marked_strings_stored"] == [] and c["hostile_strings_stored"] == []
     assert c["same_frames_from_the_saved_lines"] and c["frames"] >= 6
     assert c["left_after_the_box_answered"] == [] and c["settled_with_the_box_away"] is True and c["seq_runs_on"] and c["divider_kept"]
+    assert c["look_back_copy_kept"] == 1, "the finished game's look-back copy is in the browser's store, under the checks above"
     assert c["dropped"] == "chat chat join join join room timer unknown"
     assert c["kept"] == {
         "player": ["|player|p1|Tyranitar Fan||", "|player|p2|Opponent|1|"], "title": "|title|Tyranitar Fan vs. Opponent",

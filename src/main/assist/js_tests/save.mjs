@@ -200,7 +200,10 @@ checks.marked_strings_stored = marks.filter((m) => bytes(runs.marked).includes(m
 checks.hostile_strings_stored = ['(.*)+$', 'p1a: Zapdos', 'Zapdos', 'p2a: Fan', 'p2a: Earthquake', 'p2: Tyranitar', '|player|p2|Tyranitar', 'wisher] Earthquake', 'gl hf', 'typing in the chat', 'seconds left', 'rating']
 	.filter((m) => bytes(runs.hostile).includes(m));
 // every piece left the browser's store once the box had it, and only then
-checks.left_after_the_box_answered = runs.hostile.left.filter((k) => !k.startsWith('done:'));
+// (what stays of a finished game the box has: its small record, and its look-back copy, which is in `held` above and so
+// under the same checks: the same bytes whoever the other player was, and none of the marked strings)
+checks.left_after_the_box_answered = runs.hostile.left.filter((k) => !k.startsWith('done:') && !k.startsWith('look:'));
+checks.look_back_copy_kept = runs.hostile.left.filter((k) => k.startsWith('look:')).length;
 checks.settled_with_the_box_away = runs.hostile.settledAway;
 checks.status = runs.hostile.status;
 // what the saved game holds

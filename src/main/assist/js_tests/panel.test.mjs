@@ -17,7 +17,7 @@ class El {
 }
 const page = { document: { createElement: (t) => new El(t) }, console };
 page.globalThis = page;
-for (const f of ['numbers.js', 'rules.js', 'health.js', 'panel.js']) vm.runInNewContext(fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), 'utf8'), page);
+for (const f of ['numbers.js', 'rules.js', 'health.js', 'lookback.js', 'panel.js']) vm.runInNewContext(fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), 'utf8'), page);
 
 const move = (id, name, pct, o = {}) => ({ id, name, src: 'ours', priority: 0, kind: 'damage', pct, dmg: [50, 60], hp: 300, max_hp: 300, crit_pct: [pct[0] * 2, pct[1] * 2], crit_in: 16, acc: 100, notes: [],
 	ko: { one: 0, two: 0.5 }, range: { pct: [pct[0] - 3, pct[1] + 4], ko_one: [0, 0], sets: 12, no_damage: 0 }, ...o });
@@ -510,24 +510,24 @@ test('the home panel\'s last game: its result, whether it is saved, and the mark
 	const press = (el, label) => el.all('fold').find((b) => b.text === label).on.click();
 	// just ended: under the one line without a click; our own forfeit is offered the mark
 	let el = home(last({ result: 'loss', how: 'forfeit', by: 'us' }), { on });
-	assert.equal(el.all('lg')[0].text, 'Last game: lost, you forfeited · 1 min agoSaved on the box.You forfeited it. If you left for an outside reason, mark it inconclusive.');
+	assert.equal(el.all('lg')[0].text, 'Last game: lost, you forfeited · 1 min agoSaved on the box.You forfeited it. If you left for an outside reason, mark it inconclusive.Look back at it');
 	press(el, 'mark it inconclusive');
 	// marked: it says so, and the mark can be removed
 	el = home(last({ result: 'loss', how: 'forfeit', by: 'us' }, { mark: true }), { on });
-	assert.equal(el.all('lg')[0].text, 'Last game: lost, you forfeited · 1 min agoSaved on the box.Marked inconclusive: neither a win nor a loss. Remove the mark');
+	assert.equal(el.all('lg')[0].text, 'Last game: lost, you forfeited · 1 min agoSaved on the box.Marked inconclusive: neither a win nor a loss. Remove the markLook back at it');
 	press(el, 'Remove the mark');
 	assert.deepEqual(said, [['0123456789abcdef0123', true], ['0123456789abcdef0123', false]]);
 	// a win, a loss played out: the result, and no offer
 	el = home(last({ result: 'win', how: 'normal', by: null }, { waiting: 2 }), { on });
-	assert.equal(el.all('lg')[0].text, 'Last game: won, played to the end · 1 min agoNot all of it is on the box yet: 2 pieces wait in this browser.');
-	assert.equal(el.all('fold').length, 0);
+	assert.equal(el.all('lg')[0].text, 'Last game: won, played to the end · 1 min agoNot all of it is on the box yet: 2 pieces wait in this browser.Look back at it');
+	assert.deepEqual(el.all('fold').map((b) => b.text), ['Look back at it'], 'no mark is offered; the look-back always is');
 	// a mark on a game that was not offered one can still be removed; with saving off nothing can be pressed
-	assert.deepEqual(home(last({ result: 'win', how: 'normal', by: null }, { mark: true }), { on }).all('fold').map((b) => b.text), ['Remove the mark']);
-	assert.equal(home(last({ result: 'loss', how: 'forfeit', by: 'us' }, { canMark: false }), { on }).all('fold').length, 0);
+	assert.deepEqual(home(last({ result: 'win', how: 'normal', by: null }, { mark: true }), { on }).all('fold').map((b) => b.text), ['Remove the mark', 'Look back at it']);
+	assert.deepEqual(home(last({ result: 'loss', how: 'forfeit', by: 'us' }, { canMark: false }), { on }).all('fold').map((b) => b.text), ['Look back at it']);
 	// an older game is among the details, not under the one line
 	const older = last({ result: 'loss', how: 'normal', by: null }, { endedAt: 1_000 - 3_600_000 });
 	assert.equal(home(older).all('lg').length, 0);
-	assert.equal(home(older, { details: true }).all('lg')[0].text, 'Last game: lost, played to the end · 1 h agoSaved on the box.');
+	assert.equal(home(older, { details: true }).all('lg')[0].text, 'Last game: lost, played to the end · 1 h agoSaved on the box.Look back at it');
 });
 
 test('which panel is drawn: the battle on screen, else a battle being played in another tab of the client, else the home panel', () => {

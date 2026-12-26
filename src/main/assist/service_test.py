@@ -61,6 +61,7 @@ class FakeEngine:
 @pytest.fixture
 def svc(tmp_path, monkeypatch):
     monkeypatch.setenv(H.HALT_ENV, str(tmp_path / "halt.json"))
+    monkeypatch.setenv("GEN3AI_ASSIST_GAMES_DIR", str(tmp_path / "games"))      # (never the owner's own games: `/v1/game` reads from there)
     monkeypatch.setattr(S, "catalogue_key", lambda: ())
     FakeReader.made = []
     f = tmp_path / "model.onnx"

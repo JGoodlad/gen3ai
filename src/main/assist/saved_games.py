@@ -67,8 +67,9 @@ IDENT = re.compile(r"^(\[of\] )?(p[12])([a-c]?): (.*)$")
 ROOM_ID = re.compile(r"battle-[a-z0-9]+-[0-9]+")
 GAME_ID = re.compile(r"^[0-9a-f]{20}$")
 SHA = re.compile(r"^[0-9a-f]{64}$")
-#: ``shown``: what the panel was drawn from. ``mark`` and ``note`` are RESERVED (the owner's own tap on an override, and a
-#: typed reason for one): they may follow ``end``, so a game's file can grow after the battle is over.
+#: ``shown``: what the panel was drawn from. ``mark`` and ``note`` are the owner's own: a tap, and words typed in the
+#: look-back (a reason for a choice, an answer to the box's question). Both may follow ``end``, so a game's file can
+#: grow after the battle is over.
 EVENTS = frozenset({"head", "in", "out", "advice", "shown", "screen", "decision", "end", "gap", "mark", "note"})
 HEAD_KEYS = frozenset({"seq", "k", "t", "v", "model", "where", "side", "name", "rated", "format", "team", "versions", "backend",
                        "joined_at_turn", "settings", "rejoin"})
@@ -408,6 +409,96 @@ def mark_in_words(e: Dict[str, Any]) -> str:
     return f"a mark this reader does not know ({e.get('on')})"
 
 
+def note_in_words(e: Dict[str, Any]) -> str:
+    """One of the owner's typed notes (the ``note`` event; README "Saved games") as a sentence."""
+    where = f"the choice of request {e.get('rqid')} (turn {e.get('turn')})"
+    text = e.get("text")
+    if e.get("why") == "answer":
+        asked = (e.get("asked") or {}).get("text")
+        return (f"you withdrew your answer on {where} to the question {asked!r}" if not text
+                else f"on {where} you answered {text!r} to the question {asked!r}")
+    return f"you withdrew your reason for {where}" if not text else f"your reason for {where}: {text!r}"
+
+
+def notes(game: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
+    """The owner's typed REASONS that stand, by request: the LAST ``note`` with ``why: "reason"`` of a request counts, and
+    an empty ``text`` withdraws it. (An answer to the box's question is a ``note`` with ``why: "answer"`` and ``asked``;
+    the same rule holds for each question's id.)"""
+    last: Dict[int, Dict[str, Any]] = {}
+    for e in game["events"]:
+        if e["k"] == "note" and e.get("on") == "decision" and e.get("why") == "reason":
+            last[e.get("rqid")] = e
+    return {rqid: e for rqid, e in last.items() if e.get("text")}
+
+
+# -- the look-back -------------------------------------------------------------------------------------------------------
+#: The box's one question about a game (``<game id>.ask.json`` beside the game's file): its id, and its longest text.
+ASK_ID = re.compile(r"[a-z0-9-]{1,40}")
+ASK_TEXT_MAX = 300
+
+
+def lookback(game: Dict[str, Any]) -> Dict[str, Any]:
+    """The compact LOOK-BACK COPY of a saved game (:func:`read_game`): one step for each CHOICE, with the last data the
+    panel was drawn from, the advice's small fields, the decision, the owner's marks and notes, and the battle's lines up
+    to the next choice. It holds nothing the saved game does not, and never the network's raw arrays. The add-on makes
+    the same from the same events (``extension/lookback.js`` ``copy``); ``testdata/lookback_fixture.json`` holds both."""
+    ev = game["events"]
+    head = next((e for e in ev if e["k"] == "head"), None)
+    decisions = [e for e in ev if e["k"] == "decision"]
+    steps = []
+    for i, d in enumerate(decisions):
+        start = d.get("request_seq")
+        start = -1 if start is None else start
+        stop = decisions[i + 1].get("request_seq") if i + 1 < len(decisions) else None
+        of = lambda k: [e for e in ev if e["k"] == k and e.get("rqid") == d.get("rqid")]            # noqa: E731
+        adv = of("advice")
+        a = next((e for e in reversed(adv) if e.get("status") == "ok"), adv[-1] if adv else None)
+        shown = of("shown")
+        steps.append({
+            "rqid": d.get("rqid"), "turn": d.get("turn"), "shown": shown[-1].get("view") if shown else None,
+            "advice": None if a is None else {"status": a.get("status"), "why": a.get("why"), "win": a.get("win"), "pick": a.get("pick"),
+                                              "net_pick": a.get("net_pick"), "probs": a.get("probs")},
+            "decision": d, "marks": [e for e in of("mark") if e.get("on") == "decision"],
+            "notes": [e for e in of("note") if e.get("on") == "decision"],
+            # (a reload sends the whole battle again: those lines are not a second time; a request is never a line here)
+            "lines": [ln for e in ev if e["k"] == "in" and not e.get("rejoin") and e["seq"] > start and (stop is None or e["seq"] <= stop)
+                      for ln in e["lines"] if not ln.startswith("|request|")]})
+    return {"v": 1, "game": game["game"],
+            "head": None if head is None else {"where": head.get("where"), "side": head.get("side"), "rated": head.get("rated"),
+                                               "addon": (head.get("versions") or {}).get("addon"), "model": head.get("model")},
+            "end": next((e for e in ev if e["k"] == "end"), None),
+            "marks": [e for e in ev if e["k"] == "mark" and e.get("on") in ("game", "leave")], "steps": steps}
+
+
+def game_file(root: Path, game: Any) -> Optional[Path]:
+    """The file of a game BY ITS ID, or None. The id must be exactly a game id (20 hex digits), so it can name nothing
+    but ``<id>.jsonl`` or ``<id>.jsonl.gz`` in ``root``: no path, no other file."""
+    if not isinstance(game, str) or not re.fullmatch(r"[0-9a-f]{20}", game):
+        return None
+    return next((p for p in (root / f"{game}.jsonl.gz", root / f"{game}.jsonl") if p.is_file()), None)
+
+
+def read_ask(root: Path, game: str) -> Optional[Dict[str, Any]]:
+    """The box's ONE question about a game, when ``<game id>.ask.json`` beside the game's file holds exactly
+    ``{"id", "rqid", "text"}`` (``id``: at most 40 of ``[a-z0-9-]``; ``rqid``: the request it is about; ``text``: at most
+    300 characters). Read once; a file that is missing, unreadable, too large or shaped otherwise is no question."""
+    if not re.fullmatch(r"[0-9a-f]{20}", game):
+        return None
+    try:
+        raw = (root / f"{game}.ask.json").read_bytes()
+        if len(raw) > 4096:
+            return None
+        x = json.loads(raw)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(x, dict) or set(x) != {"id", "rqid", "text"}:
+        return None
+    if not (isinstance(x["id"], str) and ASK_ID.fullmatch(x["id"]) and isinstance(x["rqid"], int) and not isinstance(x["rqid"], bool)
+            and isinstance(x["text"], str) and 0 < len(x["text"]) <= ASK_TEXT_MAX):
+        return None
+    return {"id": x["id"], "rqid": x["rqid"], "text": x["text"]}
+
+
 def inconclusive(game: Dict[str, Any]) -> bool:
     """Whether a saved game is marked inconclusive: its LAST ``mark`` with ``on: "game"`` says ``set: true``. Such a game is
     neither a win nor a loss for anything that reads games; ``end.result`` still says what the server said."""
@@ -447,7 +538,8 @@ def turns(game: Dict[str, Any]) -> List[int]:
 def _by_turn(game: Dict[str, Any]) -> List[Tuple[int, Dict[str, Any]]]:
     out, turn = [], 0
     for e in game["events"]:
-        out.append((e["turn"] if e["k"] == "decision" else turn, e))        # (a decision is summed up once its turn has gone on)
+        # (a decision is summed up once its turn has gone on; a note is typed after the game, about a choice of its turn)
+        out.append((e["turn"] if e["k"] == "decision" or (e["k"] == "note" and isinstance(e.get("turn"), int)) else turn, e))
         if e["k"] == "in" and not e.get("rejoin"):
             for ln in e["lines"]:
                 if ln.startswith("|turn|"):
@@ -528,6 +620,8 @@ def describe_turn(game: Dict[str, Any], turn: int) -> str:
                        + (f" ({how}, {'ours' if e.get('by') == 'us' else 'theirs'})" if how else ""))
         elif k == "mark":
             out.append("  " + mark_in_words(e))
+        elif k == "note":
+            out.append("  " + note_in_words(e))
         elif k == "head":
             m = e.get("model") or {}
             out.append(f"  saved by add-on {e['versions'].get('addon')} ({e['backend']}, {e['where']}); model {m.get('name')} sha256 {str(m.get('sha256'))[:12]}; "

@@ -1,0 +1,2057 @@
+{
+	"about": "One small saved game and its look-back copy: js_tests/lookback_game.mjs makes it (--write); extension/lookback.js copy() and saved_games.lookback() must both give \"lookback\" from \"events\".",
+	"game": "410ba6c7eba7418a0d58",
+	"events": [
+		{
+			"seq": 0,
+			"k": "head",
+			"t": 101,
+			"v": 1,
+			"where": "public",
+			"side": "p1",
+			"name": "Me",
+			"model": {
+				"id": "m",
+				"name": "M",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+			},
+			"rated": false,
+			"format": "gen3ou",
+			"team": null,
+			"versions": {
+				"addon": "1.4.0",
+				"format": 1
+			},
+			"backend": "box",
+			"joined_at_turn": 1,
+			"settings": {}
+		},
+		{
+			"seq": 1,
+			"k": "in",
+			"t": 101,
+			"conn": 1,
+			"lines": [
+				"|init|battle",
+				"|title|Me vs. Opponent",
+				"|t:|1798000000",
+				"|player|p1|Me|1|",
+				"|player|p2|Opponent|1|1500",
+				"|",
+				"|switch|p1a: Pert|Swampert, M|100/100",
+				"|switch|p2a: Skarmory|Skarmory, F|100/100",
+				"|turn|1"
+			],
+			"n": 10,
+			"dropped": [
+				{
+					"at": 2,
+					"kind": "join"
+				}
+			]
+		},
+		{
+			"seq": 2,
+			"k": "in",
+			"t": 102,
+			"conn": 1,
+			"lines": [
+				"|request|{\"rqid\":2,\"side\":{\"name\":\"Me\",\"pokemon\":[{\"ident\":\"p1: Pert\",\"details\":\"Swampert, M\",\"condition\":\"404/404\",\"active\":true},{\"ident\":\"p1: Zap\",\"details\":\"Zapdos\",\"condition\":\"321/321\"}]},\"active\":[{\"moves\":[{\"id\":\"surf\",\"move\":\"Surf\"},{\"id\":\"icebeam\",\"move\":\"Ice Beam\"}]}]}"
+			],
+			"n": 1
+		},
+		{
+			"seq": 3,
+			"k": "advice",
+			"t": 103,
+			"rqid": 2,
+			"status": "ok",
+			"why": null,
+			"model": {
+				"id": "m",
+				"name": "M",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+			},
+			"frame": {
+				"b64": "AAAA",
+				"mask": [
+					1
+				],
+				"tokens": {
+					"1": "switch Zap",
+					"6": "move surf",
+					"7": "move icebeam"
+				},
+				"turn": 1,
+				"rqid": 2,
+				"n": 1
+			},
+			"out": {
+				"win_prob": {
+					"dtype": "f4",
+					"n": 1,
+					"b64": "zcwMPw=="
+				}
+			},
+			"probs": {
+				"switch Zap": 0.5,
+				"move surf": 0.25,
+				"move icebeam": 0.25
+			},
+			"win": 0.55,
+			"pick": "move surf",
+			"ms": 12
+		},
+		{
+			"seq": 4,
+			"k": "shown",
+			"t": 104,
+			"rqid": 2,
+			"view": {
+				"mine": true,
+				"turn": 1,
+				"simple": false,
+				"last": null,
+				"guessFirst": false,
+				"ended": false,
+				"onButtons": true,
+				"status": "ready",
+				"model": {
+					"name": "M",
+					"id": "m",
+					"best": true,
+					"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+				},
+				"backend": "box",
+				"ms": 12,
+				"forced": false,
+				"win": 0.55,
+				"team": {
+					"hidden": 5,
+					"rows": []
+				},
+				"mons": [],
+				"calc": null,
+				"chosen": null,
+				"options": [],
+				"hidden": false,
+				"guess": null,
+				"intent": [
+					{
+						"kind": "move",
+						"id": "spikes",
+						"label": "Spikes",
+						"seen": false,
+						"p": 0.6
+					},
+					{
+						"kind": "move",
+						"id": "drillpeck",
+						"label": "Drill Peck",
+						"seen": false,
+						"p": 0.3
+					}
+				],
+				"pick": [
+					{
+						"token": "move surf",
+						"label": "Surf",
+						"p": 0.4,
+						"kind": "move",
+						"id": "surf",
+						"nick": null
+					},
+					{
+						"token": "switch Zap",
+						"label": "Switch to Zapdos (Zap)",
+						"p": 0.25,
+						"kind": "switch",
+						"id": null,
+						"nick": "Zap"
+					},
+					{
+						"token": "move icebeam",
+						"label": "Ice Beam",
+						"p": 0.25,
+						"kind": "move",
+						"id": "icebeam",
+						"nick": null
+					}
+				],
+				"held": {
+					"ours": null,
+					"theirs": null
+				},
+				"turnedDown": false,
+				"controls": null
+			}
+		},
+		{
+			"seq": 5,
+			"k": "out",
+			"t": 105,
+			"conn": 1,
+			"text": "/choose move 1|2.0123456789abcdef",
+			"rqid": 2,
+			"rqid_from": "text",
+			"auto": false
+		},
+		{
+			"seq": 6,
+			"k": "shown",
+			"t": 106,
+			"rqid": 2,
+			"view": {
+				"mine": true,
+				"turn": 1,
+				"simple": false,
+				"last": null,
+				"guessFirst": false,
+				"ended": false,
+				"onButtons": true,
+				"status": "ready",
+				"model": {
+					"name": "M",
+					"id": "m",
+					"best": true,
+					"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+				},
+				"backend": "box",
+				"ms": 12,
+				"forced": false,
+				"win": 0.55,
+				"team": {
+					"hidden": 5,
+					"rows": []
+				},
+				"mons": [],
+				"calc": null,
+				"chosen": "move 1",
+				"options": [],
+				"hidden": false,
+				"guess": null,
+				"intent": [
+					{
+						"kind": "move",
+						"id": "spikes",
+						"label": "Spikes",
+						"seen": false,
+						"p": 0.6
+					},
+					{
+						"kind": "move",
+						"id": "drillpeck",
+						"label": "Drill Peck",
+						"seen": false,
+						"p": 0.3
+					}
+				],
+				"pick": [
+					{
+						"token": "move surf",
+						"label": "Surf",
+						"p": 0.5,
+						"kind": "move",
+						"id": "surf",
+						"nick": null
+					},
+					{
+						"token": "switch Zap",
+						"label": "Switch to Zapdos (Zap)",
+						"p": 0.25,
+						"kind": "switch",
+						"id": null,
+						"nick": "Zap"
+					},
+					{
+						"token": "move icebeam",
+						"label": "Ice Beam",
+						"p": 0.25,
+						"kind": "move",
+						"id": "icebeam",
+						"nick": null
+					}
+				],
+				"held": {
+					"ours": null,
+					"theirs": null
+				},
+				"turnedDown": false,
+				"controls": null
+			}
+		},
+		{
+			"seq": 7,
+			"k": "in",
+			"t": 107,
+			"conn": 1,
+			"lines": [
+				"|",
+				"|move|p1a: Pert|Surf|p2a: Skarmory",
+				"|-damage|p2a: Skarmory|60/100",
+				"|move|p2a: Skarmory|Spikes|p1a: Pert",
+				"|-sidestart|p1: Me|Spikes",
+				"|",
+				"|upkeep",
+				"|turn|2"
+			],
+			"n": 8
+		},
+		{
+			"seq": 8,
+			"k": "decision",
+			"t": 107,
+			"rqid": 2,
+			"turn": 1,
+			"request_seq": 2,
+			"advice_seq": 3,
+			"choices": [
+				{
+					"seq": 5,
+					"text": "/choose move 1|2.0123456789abcdef",
+					"token": "move surf",
+					"outcome": "stood"
+				}
+			],
+			"seen": true,
+			"final": "move surf",
+			"final_text": "/choose move 1|2.0123456789abcdef",
+			"inferred": null,
+			"pick": "move surf",
+			"agreed": true,
+			"agreed_inferred": null,
+			"pick_visible_at_choice": false,
+			"pick_visible_ms_before_choice": 0,
+			"guess_first": null,
+			"outline": null,
+			"panel": null,
+			"tab": null
+		},
+		{
+			"seq": 9,
+			"k": "in",
+			"t": 108,
+			"conn": 1,
+			"lines": [
+				"|request|{\"rqid\":4,\"side\":{\"name\":\"Me\",\"pokemon\":[{\"ident\":\"p1: Pert\",\"details\":\"Swampert, M\",\"condition\":\"404/404\",\"active\":true},{\"ident\":\"p1: Zap\",\"details\":\"Zapdos\",\"condition\":\"321/321\"}]},\"active\":[{\"moves\":[{\"id\":\"surf\",\"move\":\"Surf\"},{\"id\":\"icebeam\",\"move\":\"Ice Beam\"}]}]}"
+			],
+			"n": 1
+		},
+		{
+			"seq": 10,
+			"k": "advice",
+			"t": 109,
+			"rqid": 4,
+			"status": "ok",
+			"why": null,
+			"model": {
+				"id": "m",
+				"name": "M",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+			},
+			"frame": {
+				"b64": "AAAA",
+				"mask": [
+					1
+				],
+				"tokens": {
+					"1": "switch Zap",
+					"6": "move surf",
+					"7": "move icebeam"
+				},
+				"turn": 2,
+				"rqid": 4,
+				"n": 1
+			},
+			"out": {
+				"win_prob": {
+					"dtype": "f4",
+					"n": 1,
+					"b64": "j8L1Pg=="
+				}
+			},
+			"probs": {
+				"switch Zap": 0.5,
+				"move surf": 0.25,
+				"move icebeam": 0.25
+			},
+			"win": 0.48,
+			"pick": "move surf",
+			"ms": 12
+		},
+		{
+			"seq": 11,
+			"k": "shown",
+			"t": 110,
+			"rqid": 4,
+			"view": {
+				"mine": true,
+				"turn": 2,
+				"simple": false,
+				"last": {
+					"turn": 1,
+					"theirs": {
+						"text": "used Spikes",
+						"guess": null,
+						"guessHit": false,
+						"model": "Spikes",
+						"modelHit": true,
+						"modelP": 0.6,
+						"modelTopP": 0.6
+					},
+					"ours": {
+						"pick": "Surf",
+						"pickP": 0.5,
+						"chose": "Surf",
+						"same": true,
+						"inferred": false,
+						"refused": false
+					}
+				},
+				"guessFirst": false,
+				"ended": false,
+				"onButtons": true,
+				"status": "ready",
+				"model": {
+					"name": "M",
+					"id": "m",
+					"best": true,
+					"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+				},
+				"backend": "box",
+				"ms": 12,
+				"forced": false,
+				"win": 0.48,
+				"team": {
+					"hidden": 5,
+					"rows": []
+				},
+				"mons": [],
+				"calc": null,
+				"chosen": null,
+				"options": [],
+				"hidden": false,
+				"guess": null,
+				"intent": [
+					{
+						"kind": "move",
+						"id": "spikes",
+						"label": "Spikes",
+						"seen": false,
+						"p": 0.6
+					},
+					{
+						"kind": "move",
+						"id": "drillpeck",
+						"label": "Drill Peck",
+						"seen": false,
+						"p": 0.3
+					}
+				],
+				"pick": [
+					{
+						"token": "move surf",
+						"label": "Surf",
+						"p": 0.5,
+						"kind": "move",
+						"id": "surf",
+						"nick": null
+					},
+					{
+						"token": "switch Zap",
+						"label": "Switch to Zapdos (Zap)",
+						"p": 0.25,
+						"kind": "switch",
+						"id": null,
+						"nick": "Zap"
+					},
+					{
+						"token": "move icebeam",
+						"label": "Ice Beam",
+						"p": 0.25,
+						"kind": "move",
+						"id": "icebeam",
+						"nick": null
+					}
+				],
+				"held": {
+					"ours": null,
+					"theirs": null
+				},
+				"turnedDown": false,
+				"controls": null
+			}
+		},
+		{
+			"seq": 12,
+			"k": "out",
+			"t": 111,
+			"conn": 1,
+			"text": "/choose move 2|4.0123456789abcdef",
+			"rqid": 4,
+			"rqid_from": "text",
+			"auto": false
+		},
+		{
+			"seq": 13,
+			"k": "in",
+			"t": 112,
+			"conn": 1,
+			"lines": [
+				"|",
+				"|move|p1a: Pert|Ice Beam|p2a: Skarmory",
+				"|-supereffective|p2a: Skarmory",
+				"|-damage|p2a: Skarmory|20/100",
+				"|move|p2a: Skarmory|Drill Peck|p1a: Pert",
+				"|-crit|p1a: Pert",
+				"|-damage|p1a: Pert|0 fnt",
+				"|faint|p1a: Pert"
+			],
+			"n": 8
+		},
+		{
+			"seq": 14,
+			"k": "in",
+			"t": 113,
+			"conn": 1,
+			"lines": [
+				"|request|{\"rqid\":5,\"side\":{\"name\":\"Me\",\"pokemon\":[{\"ident\":\"p1: Pert\",\"details\":\"Swampert, M\",\"condition\":\"0 fnt\",\"active\":false},{\"ident\":\"p1: Zap\",\"details\":\"Zapdos\",\"condition\":\"321/321\"}]},\"forceSwitch\":[true]}"
+			],
+			"n": 1
+		},
+		{
+			"seq": 15,
+			"k": "decision",
+			"t": 113,
+			"rqid": 4,
+			"turn": 2,
+			"request_seq": 9,
+			"advice_seq": 10,
+			"choices": [
+				{
+					"seq": 12,
+					"text": "/choose move 2|4.0123456789abcdef",
+					"token": "move icebeam",
+					"outcome": "stood"
+				}
+			],
+			"seen": true,
+			"final": "move icebeam",
+			"final_text": "/choose move 2|4.0123456789abcdef",
+			"inferred": null,
+			"pick": "move surf",
+			"agreed": false,
+			"agreed_inferred": null,
+			"pick_visible_at_choice": false,
+			"pick_visible_ms_before_choice": 0,
+			"guess_first": null,
+			"outline": null,
+			"panel": null,
+			"tab": null
+		},
+		{
+			"seq": 16,
+			"k": "advice",
+			"t": 114,
+			"rqid": 5,
+			"status": "ok",
+			"why": null,
+			"model": {
+				"id": "m",
+				"name": "M",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+			},
+			"frame": {
+				"b64": "AAAA",
+				"mask": [
+					1
+				],
+				"tokens": {
+					"1": "switch Zap"
+				},
+				"turn": 2,
+				"rqid": 5,
+				"n": 1
+			},
+			"out": {
+				"win_prob": {
+					"dtype": "f4",
+					"n": 1,
+					"b64": "UriePg=="
+				}
+			},
+			"probs": {
+				"switch Zap": 0.5
+			},
+			"win": 0.31,
+			"pick": "switch Zap",
+			"ms": 12
+		},
+		{
+			"seq": 17,
+			"k": "shown",
+			"t": 115,
+			"rqid": 5,
+			"view": {
+				"mine": true,
+				"turn": 2,
+				"simple": false,
+				"last": {
+					"turn": 2,
+					"theirs": {
+						"text": "used Drill Peck",
+						"guess": null,
+						"guessHit": false,
+						"model": "Spikes",
+						"modelHit": false,
+						"modelP": 0.3,
+						"modelTopP": 0.6
+					},
+					"ours": {
+						"pick": "Surf",
+						"pickP": 0.5,
+						"chose": "Ice Beam",
+						"same": false,
+						"inferred": false,
+						"refused": false
+					}
+				},
+				"guessFirst": false,
+				"ended": false,
+				"onButtons": true,
+				"status": "ready",
+				"model": {
+					"name": "M",
+					"id": "m",
+					"best": true,
+					"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+				},
+				"backend": "box",
+				"ms": 12,
+				"forced": true,
+				"win": 0.31,
+				"team": {
+					"hidden": 5,
+					"rows": []
+				},
+				"mons": [],
+				"calc": null,
+				"chosen": null,
+				"options": [],
+				"hidden": false,
+				"guess": null,
+				"intent": null,
+				"pick": [
+					{
+						"token": "switch Zap",
+						"label": "Switch to Zapdos (Zap)",
+						"p": 1,
+						"kind": "switch",
+						"id": null,
+						"nick": "Zap"
+					}
+				],
+				"held": {
+					"ours": null,
+					"theirs": null
+				},
+				"turnedDown": false,
+				"controls": null
+			}
+		},
+		{
+			"seq": 18,
+			"k": "in",
+			"t": 116,
+			"conn": 1,
+			"lines": [
+				"|",
+				"|switch|p1a: Zap|Zapdos|100/100",
+				"|-damage|p1a: Zap|88/100|[from] Spikes",
+				"|",
+				"|upkeep",
+				"|turn|3"
+			],
+			"n": 6
+		},
+		{
+			"seq": 19,
+			"k": "decision",
+			"t": 116,
+			"rqid": 5,
+			"turn": 2,
+			"request_seq": 14,
+			"advice_seq": 16,
+			"choices": [],
+			"seen": false,
+			"final": null,
+			"final_text": null,
+			"inferred": "switch Zap",
+			"pick": "switch Zap",
+			"agreed": null,
+			"agreed_inferred": true,
+			"pick_visible_at_choice": null,
+			"pick_visible_ms_before_choice": null,
+			"guess_first": null,
+			"outline": null,
+			"panel": null,
+			"tab": null
+		},
+		{
+			"seq": 20,
+			"k": "in",
+			"t": 117,
+			"conn": 1,
+			"lines": [
+				"|request|{\"rqid\":7,\"side\":{\"name\":\"Me\",\"pokemon\":[{\"ident\":\"p1: Pert\",\"details\":\"Swampert, M\",\"condition\":\"404/404\",\"active\":true},{\"ident\":\"p1: Zap\",\"details\":\"Zapdos\",\"condition\":\"321/321\"}]},\"active\":[{\"moves\":[{\"id\":\"surf\",\"move\":\"Surf\"},{\"id\":\"icebeam\",\"move\":\"Ice Beam\"}]}]}"
+			],
+			"n": 1
+		},
+		{
+			"seq": 21,
+			"k": "advice",
+			"t": 118,
+			"rqid": 7,
+			"status": "unreachable",
+			"why": "the box at http://box.example:9371 did not answer (timeout)",
+			"model": null
+		},
+		{
+			"seq": 22,
+			"k": "out",
+			"t": 119,
+			"conn": 1,
+			"text": "/choose move 1|7.0123456789abcdef",
+			"rqid": 7,
+			"rqid_from": "text",
+			"auto": false
+		},
+		{
+			"seq": 23,
+			"k": "in",
+			"t": 120,
+			"conn": 1,
+			"lines": [
+				"|",
+				"|move|p1a: Zap|Thunderbolt|p2a: Skarmory",
+				"|-damage|p2a: Skarmory|0 fnt",
+				"|faint|p2a: Skarmory",
+				"|",
+				"|upkeep"
+			],
+			"n": 6
+		},
+		{
+			"seq": 24,
+			"k": "in",
+			"t": 121,
+			"conn": 1,
+			"lines": [
+				"|",
+				"|switch|p2a: Blissey|Blissey, F|100/100",
+				"|turn|4"
+			],
+			"n": 3
+		},
+		{
+			"seq": 25,
+			"k": "decision",
+			"t": 121,
+			"rqid": 7,
+			"turn": 3,
+			"request_seq": 20,
+			"advice_seq": null,
+			"choices": [
+				{
+					"seq": 22,
+					"text": "/choose move 1|7.0123456789abcdef",
+					"token": null,
+					"outcome": "stood"
+				}
+			],
+			"seen": true,
+			"final": null,
+			"final_text": "/choose move 1|7.0123456789abcdef",
+			"inferred": null,
+			"pick": null,
+			"agreed": null,
+			"agreed_inferred": null,
+			"pick_visible_at_choice": false,
+			"pick_visible_ms_before_choice": 0,
+			"guess_first": null,
+			"outline": null,
+			"panel": null,
+			"tab": null
+		},
+		{
+			"seq": 26,
+			"k": "in",
+			"t": 122,
+			"conn": 1,
+			"lines": [
+				"|request|{\"rqid\":9,\"side\":{\"name\":\"Me\",\"pokemon\":[{\"ident\":\"p1: Pert\",\"details\":\"Swampert, M\",\"condition\":\"404/404\",\"active\":true},{\"ident\":\"p1: Zap\",\"details\":\"Zapdos\",\"condition\":\"321/321\"}]},\"active\":[{\"moves\":[{\"id\":\"surf\",\"move\":\"Surf\"},{\"id\":\"icebeam\",\"move\":\"Ice Beam\"}]}]}"
+			],
+			"n": 1
+		},
+		{
+			"seq": 27,
+			"k": "advice",
+			"t": 123,
+			"rqid": 9,
+			"status": "ok",
+			"why": null,
+			"model": {
+				"id": "m",
+				"name": "M",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+			},
+			"frame": {
+				"b64": "AAAA",
+				"mask": [
+					1
+				],
+				"tokens": {
+					"1": "switch Zap",
+					"6": "move surf",
+					"7": "move icebeam"
+				},
+				"turn": 4,
+				"rqid": 9,
+				"n": 1
+			},
+			"out": {
+				"win_prob": {
+					"dtype": "f4",
+					"n": 1,
+					"b64": "UrgePw=="
+				}
+			},
+			"probs": {
+				"switch Zap": 0.5,
+				"move surf": 0.25,
+				"move icebeam": 0.25
+			},
+			"win": 0.62,
+			"pick": "move surf",
+			"ms": 12
+		},
+		{
+			"seq": 28,
+			"k": "shown",
+			"t": 124,
+			"rqid": 9,
+			"view": {
+				"mine": true,
+				"turn": 4,
+				"simple": false,
+				"last": null,
+				"guessFirst": false,
+				"ended": false,
+				"onButtons": true,
+				"status": "ready",
+				"model": {
+					"name": "M",
+					"id": "m",
+					"best": true,
+					"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+				},
+				"backend": "box",
+				"ms": 12,
+				"forced": false,
+				"win": 0.62,
+				"team": {
+					"hidden": 5,
+					"rows": []
+				},
+				"mons": [],
+				"calc": null,
+				"chosen": null,
+				"options": [],
+				"hidden": false,
+				"guess": null,
+				"intent": [
+					{
+						"kind": "move",
+						"id": "softboiled",
+						"label": "Soft-Boiled",
+						"seen": false,
+						"p": 0.7
+					}
+				],
+				"pick": [
+					{
+						"token": "move surf",
+						"label": "Surf",
+						"p": 0.5,
+						"kind": "move",
+						"id": "surf",
+						"nick": null
+					},
+					{
+						"token": "switch Zap",
+						"label": "Switch to Zapdos (Zap)",
+						"p": 0.25,
+						"kind": "switch",
+						"id": null,
+						"nick": "Zap"
+					},
+					{
+						"token": "move icebeam",
+						"label": "Ice Beam",
+						"p": 0.25,
+						"kind": "move",
+						"id": "icebeam",
+						"nick": null
+					}
+				],
+				"held": {
+					"ours": null,
+					"theirs": null
+				},
+				"turnedDown": false,
+				"controls": null
+			}
+		},
+		{
+			"seq": 29,
+			"k": "head",
+			"t": 125,
+			"v": 1,
+			"where": "public",
+			"side": "p1",
+			"name": "Me",
+			"model": {
+				"id": "m",
+				"name": "M",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+			},
+			"rated": false,
+			"format": "gen3ou",
+			"team": null,
+			"versions": {
+				"addon": "1.4.0",
+				"format": 1
+			},
+			"backend": "box",
+			"joined_at_turn": 4,
+			"settings": {},
+			"rejoin": true
+		},
+		{
+			"seq": 30,
+			"k": "in",
+			"t": 125,
+			"conn": 1,
+			"lines": [
+				"|init|battle",
+				"|title|Me vs. Opponent",
+				"|t:|1798000000",
+				"|player|p1|Me|1|",
+				"|player|p2|Opponent|1|1500",
+				"|",
+				"|switch|p1a: Pert|Swampert, M|100/100",
+				"|switch|p2a: Skarmory|Skarmory, F|100/100",
+				"|turn|1",
+				"|",
+				"|move|p1a: Pert|Surf|p2a: Skarmory",
+				"|turn|4"
+			],
+			"n": 13,
+			"dropped": [
+				{
+					"at": 2,
+					"kind": "join"
+				}
+			],
+			"rejoin": true
+		},
+		{
+			"seq": 31,
+			"k": "in",
+			"t": 126,
+			"conn": 1,
+			"lines": [
+				"|",
+				"|cant|p1a: Zap|par",
+				"|move|p2a: Blissey|Seismic Toss|p1a: Zap",
+				"|-damage|p1a: Zap|64/100",
+				"|",
+				"|upkeep",
+				"|turn|5"
+			],
+			"n": 7
+		},
+		{
+			"seq": 32,
+			"k": "decision",
+			"t": 126,
+			"rqid": 9,
+			"turn": 4,
+			"request_seq": 26,
+			"advice_seq": 27,
+			"choices": [],
+			"seen": false,
+			"final": null,
+			"final_text": null,
+			"inferred": null,
+			"pick": "move surf",
+			"agreed": null,
+			"agreed_inferred": null,
+			"pick_visible_at_choice": null,
+			"pick_visible_ms_before_choice": null,
+			"guess_first": null,
+			"outline": null,
+			"panel": null,
+			"tab": null
+		},
+		{
+			"seq": 33,
+			"k": "in",
+			"t": 127,
+			"conn": 1,
+			"lines": [
+				"|request|{\"rqid\":11,\"side\":{\"name\":\"Me\",\"pokemon\":[{\"ident\":\"p1: Pert\",\"details\":\"Swampert, M\",\"condition\":\"404/404\",\"active\":true},{\"ident\":\"p1: Zap\",\"details\":\"Zapdos\",\"condition\":\"321/321\"}]},\"active\":[{\"moves\":[{\"id\":\"surf\",\"move\":\"Surf\"},{\"id\":\"icebeam\",\"move\":\"Ice Beam\"}]}]}"
+			],
+			"n": 1
+		},
+		{
+			"seq": 34,
+			"k": "advice",
+			"t": 128,
+			"rqid": 11,
+			"status": "ok",
+			"why": null,
+			"model": {
+				"id": "m",
+				"name": "M",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+			},
+			"frame": {
+				"b64": "AAAA",
+				"mask": [
+					1
+				],
+				"tokens": {
+					"1": "switch Zap",
+					"6": "move surf",
+					"7": "move icebeam"
+				},
+				"turn": 5,
+				"rqid": 11,
+				"n": 1
+			},
+			"out": {
+				"win_prob": {
+					"dtype": "f4",
+					"n": 1,
+					"b64": "zczMPg=="
+				}
+			},
+			"probs": {
+				"switch Zap": 0.5,
+				"move surf": 0.25,
+				"move icebeam": 0.25
+			},
+			"win": 0.4,
+			"pick": "move icebeam",
+			"ms": 12
+		},
+		{
+			"seq": 35,
+			"k": "shown",
+			"t": 129,
+			"rqid": 11,
+			"view": {
+				"mine": true,
+				"turn": 5,
+				"simple": false,
+				"last": null,
+				"guessFirst": false,
+				"ended": false,
+				"onButtons": true,
+				"status": "ready",
+				"model": {
+					"name": "M",
+					"id": "m",
+					"best": true,
+					"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+				},
+				"backend": "box",
+				"ms": 12,
+				"forced": false,
+				"win": 0.4,
+				"team": {
+					"hidden": 5,
+					"rows": []
+				},
+				"mons": [],
+				"calc": null,
+				"chosen": null,
+				"options": [],
+				"hidden": false,
+				"guess": null,
+				"intent": [
+					{
+						"kind": "move",
+						"id": "spikes",
+						"label": "Spikes",
+						"seen": false,
+						"p": 0.6
+					},
+					{
+						"kind": "move",
+						"id": "drillpeck",
+						"label": "Drill Peck",
+						"seen": false,
+						"p": 0.3
+					}
+				],
+				"pick": [
+					{
+						"token": "move icebeam",
+						"label": "Ice Beam",
+						"p": 0.25,
+						"kind": "move",
+						"id": "icebeam",
+						"nick": null
+					},
+					{
+						"token": "move surf",
+						"label": "Surf",
+						"p": 0.5,
+						"kind": "move",
+						"id": "surf",
+						"nick": null
+					},
+					{
+						"token": "switch Zap",
+						"label": "Switch to Zapdos (Zap)",
+						"p": 0.25,
+						"kind": "switch",
+						"id": null,
+						"nick": "Zap"
+					}
+				],
+				"held": {
+					"ours": null,
+					"theirs": null
+				},
+				"turnedDown": false,
+				"controls": null
+			}
+		},
+		{
+			"seq": 36,
+			"k": "out",
+			"t": 130,
+			"conn": 1,
+			"text": "/forfeit",
+			"rqid": 11,
+			"rqid_from": "open",
+			"auto": false
+		},
+		{
+			"seq": 37,
+			"k": "in",
+			"t": 131,
+			"conn": 1,
+			"lines": [
+				"|",
+				"|-message|Me forfeited.",
+				"|",
+				"|win|Opponent"
+			],
+			"n": 4
+		},
+		{
+			"seq": 38,
+			"k": "decision",
+			"t": 131,
+			"rqid": 11,
+			"turn": 5,
+			"request_seq": 33,
+			"advice_seq": 34,
+			"choices": [],
+			"seen": false,
+			"final": null,
+			"final_text": null,
+			"inferred": null,
+			"pick": "move icebeam",
+			"agreed": null,
+			"agreed_inferred": null,
+			"pick_visible_at_choice": null,
+			"pick_visible_ms_before_choice": null,
+			"guess_first": null,
+			"outline": null,
+			"panel": null,
+			"tab": null
+		},
+		{
+			"seq": 39,
+			"k": "end",
+			"t": 131,
+			"result": "loss",
+			"turns": 5,
+			"decisions": 6,
+			"how": "forfeit",
+			"by": "us"
+		},
+		{
+			"seq": 40,
+			"k": "mark",
+			"t": 201,
+			"on": "game",
+			"mark": "inconclusive",
+			"set": true,
+			"by": "panel",
+			"offered": "forfeit",
+			"turn": 5,
+			"win": 0.4
+		},
+		{
+			"seq": 41,
+			"k": "note",
+			"t": 202,
+			"on": "decision",
+			"rqid": 4,
+			"turn": 2,
+			"text": "I wanted the freeze",
+			"why": "reason"
+		},
+		{
+			"seq": 42,
+			"k": "note",
+			"t": 203,
+			"on": "decision",
+			"rqid": 4,
+			"turn": 2,
+			"text": "Ice Beam for the freeze: Surf does not KO either",
+			"why": "reason"
+		},
+		{
+			"seq": 43,
+			"k": "note",
+			"t": 204,
+			"on": "decision",
+			"rqid": 9,
+			"turn": 4,
+			"text": "I was away from the screen",
+			"why": "answer",
+			"asked": {
+				"id": "q-turn-4",
+				"text": "Why did you stay in on turn 4?"
+			}
+		},
+		{
+			"seq": 44,
+			"k": "note",
+			"t": 205,
+			"on": "decision",
+			"rqid": 9,
+			"turn": 4,
+			"text": "",
+			"why": "answer",
+			"asked": {
+				"id": "q-turn-4",
+				"text": "Why did you stay in on turn 4?"
+			}
+		}
+	],
+	"lookback": {
+		"v": 1,
+		"game": "410ba6c7eba7418a0d58",
+		"head": {
+			"where": "public",
+			"side": "p1",
+			"rated": false,
+			"addon": "1.4.0",
+			"model": {
+				"id": "m",
+				"name": "M",
+				"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+			}
+		},
+		"end": {
+			"seq": 39,
+			"k": "end",
+			"t": 131,
+			"result": "loss",
+			"turns": 5,
+			"decisions": 6,
+			"how": "forfeit",
+			"by": "us"
+		},
+		"marks": [
+			{
+				"seq": 40,
+				"k": "mark",
+				"t": 201,
+				"on": "game",
+				"mark": "inconclusive",
+				"set": true,
+				"by": "panel",
+				"offered": "forfeit",
+				"turn": 5,
+				"win": 0.4
+			}
+		],
+		"steps": [
+			{
+				"rqid": 2,
+				"turn": 1,
+				"shown": {
+					"mine": true,
+					"turn": 1,
+					"simple": false,
+					"last": null,
+					"guessFirst": false,
+					"ended": false,
+					"onButtons": true,
+					"status": "ready",
+					"model": {
+						"name": "M",
+						"id": "m",
+						"best": true,
+						"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+					},
+					"backend": "box",
+					"ms": 12,
+					"forced": false,
+					"win": 0.55,
+					"team": {
+						"hidden": 5,
+						"rows": []
+					},
+					"mons": [],
+					"calc": null,
+					"chosen": "move 1",
+					"options": [],
+					"hidden": false,
+					"guess": null,
+					"intent": [
+						{
+							"kind": "move",
+							"id": "spikes",
+							"label": "Spikes",
+							"seen": false,
+							"p": 0.6
+						},
+						{
+							"kind": "move",
+							"id": "drillpeck",
+							"label": "Drill Peck",
+							"seen": false,
+							"p": 0.3
+						}
+					],
+					"pick": [
+						{
+							"token": "move surf",
+							"label": "Surf",
+							"p": 0.5,
+							"kind": "move",
+							"id": "surf",
+							"nick": null
+						},
+						{
+							"token": "switch Zap",
+							"label": "Switch to Zapdos (Zap)",
+							"p": 0.25,
+							"kind": "switch",
+							"id": null,
+							"nick": "Zap"
+						},
+						{
+							"token": "move icebeam",
+							"label": "Ice Beam",
+							"p": 0.25,
+							"kind": "move",
+							"id": "icebeam",
+							"nick": null
+						}
+					],
+					"held": {
+						"ours": null,
+						"theirs": null
+					},
+					"turnedDown": false,
+					"controls": null
+				},
+				"advice": {
+					"status": "ok",
+					"why": null,
+					"win": 0.55,
+					"pick": "move surf",
+					"net_pick": null,
+					"probs": {
+						"switch Zap": 0.5,
+						"move surf": 0.25,
+						"move icebeam": 0.25
+					}
+				},
+				"decision": {
+					"seq": 8,
+					"k": "decision",
+					"t": 107,
+					"rqid": 2,
+					"turn": 1,
+					"request_seq": 2,
+					"advice_seq": 3,
+					"choices": [
+						{
+							"seq": 5,
+							"text": "/choose move 1|2.0123456789abcdef",
+							"token": "move surf",
+							"outcome": "stood"
+						}
+					],
+					"seen": true,
+					"final": "move surf",
+					"final_text": "/choose move 1|2.0123456789abcdef",
+					"inferred": null,
+					"pick": "move surf",
+					"agreed": true,
+					"agreed_inferred": null,
+					"pick_visible_at_choice": false,
+					"pick_visible_ms_before_choice": 0,
+					"guess_first": null,
+					"outline": null,
+					"panel": null,
+					"tab": null
+				},
+				"marks": [],
+				"notes": [],
+				"lines": [
+					"|",
+					"|move|p1a: Pert|Surf|p2a: Skarmory",
+					"|-damage|p2a: Skarmory|60/100",
+					"|move|p2a: Skarmory|Spikes|p1a: Pert",
+					"|-sidestart|p1: Me|Spikes",
+					"|",
+					"|upkeep",
+					"|turn|2"
+				]
+			},
+			{
+				"rqid": 4,
+				"turn": 2,
+				"shown": {
+					"mine": true,
+					"turn": 2,
+					"simple": false,
+					"last": {
+						"turn": 1,
+						"theirs": {
+							"text": "used Spikes",
+							"guess": null,
+							"guessHit": false,
+							"model": "Spikes",
+							"modelHit": true,
+							"modelP": 0.6,
+							"modelTopP": 0.6
+						},
+						"ours": {
+							"pick": "Surf",
+							"pickP": 0.5,
+							"chose": "Surf",
+							"same": true,
+							"inferred": false,
+							"refused": false
+						}
+					},
+					"guessFirst": false,
+					"ended": false,
+					"onButtons": true,
+					"status": "ready",
+					"model": {
+						"name": "M",
+						"id": "m",
+						"best": true,
+						"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+					},
+					"backend": "box",
+					"ms": 12,
+					"forced": false,
+					"win": 0.48,
+					"team": {
+						"hidden": 5,
+						"rows": []
+					},
+					"mons": [],
+					"calc": null,
+					"chosen": null,
+					"options": [],
+					"hidden": false,
+					"guess": null,
+					"intent": [
+						{
+							"kind": "move",
+							"id": "spikes",
+							"label": "Spikes",
+							"seen": false,
+							"p": 0.6
+						},
+						{
+							"kind": "move",
+							"id": "drillpeck",
+							"label": "Drill Peck",
+							"seen": false,
+							"p": 0.3
+						}
+					],
+					"pick": [
+						{
+							"token": "move surf",
+							"label": "Surf",
+							"p": 0.5,
+							"kind": "move",
+							"id": "surf",
+							"nick": null
+						},
+						{
+							"token": "switch Zap",
+							"label": "Switch to Zapdos (Zap)",
+							"p": 0.25,
+							"kind": "switch",
+							"id": null,
+							"nick": "Zap"
+						},
+						{
+							"token": "move icebeam",
+							"label": "Ice Beam",
+							"p": 0.25,
+							"kind": "move",
+							"id": "icebeam",
+							"nick": null
+						}
+					],
+					"held": {
+						"ours": null,
+						"theirs": null
+					},
+					"turnedDown": false,
+					"controls": null
+				},
+				"advice": {
+					"status": "ok",
+					"why": null,
+					"win": 0.48,
+					"pick": "move surf",
+					"net_pick": null,
+					"probs": {
+						"switch Zap": 0.5,
+						"move surf": 0.25,
+						"move icebeam": 0.25
+					}
+				},
+				"decision": {
+					"seq": 15,
+					"k": "decision",
+					"t": 113,
+					"rqid": 4,
+					"turn": 2,
+					"request_seq": 9,
+					"advice_seq": 10,
+					"choices": [
+						{
+							"seq": 12,
+							"text": "/choose move 2|4.0123456789abcdef",
+							"token": "move icebeam",
+							"outcome": "stood"
+						}
+					],
+					"seen": true,
+					"final": "move icebeam",
+					"final_text": "/choose move 2|4.0123456789abcdef",
+					"inferred": null,
+					"pick": "move surf",
+					"agreed": false,
+					"agreed_inferred": null,
+					"pick_visible_at_choice": false,
+					"pick_visible_ms_before_choice": 0,
+					"guess_first": null,
+					"outline": null,
+					"panel": null,
+					"tab": null
+				},
+				"marks": [],
+				"notes": [
+					{
+						"seq": 41,
+						"k": "note",
+						"t": 202,
+						"on": "decision",
+						"rqid": 4,
+						"turn": 2,
+						"text": "I wanted the freeze",
+						"why": "reason"
+					},
+					{
+						"seq": 42,
+						"k": "note",
+						"t": 203,
+						"on": "decision",
+						"rqid": 4,
+						"turn": 2,
+						"text": "Ice Beam for the freeze: Surf does not KO either",
+						"why": "reason"
+					}
+				],
+				"lines": [
+					"|",
+					"|move|p1a: Pert|Ice Beam|p2a: Skarmory",
+					"|-supereffective|p2a: Skarmory",
+					"|-damage|p2a: Skarmory|20/100",
+					"|move|p2a: Skarmory|Drill Peck|p1a: Pert",
+					"|-crit|p1a: Pert",
+					"|-damage|p1a: Pert|0 fnt",
+					"|faint|p1a: Pert"
+				]
+			},
+			{
+				"rqid": 5,
+				"turn": 2,
+				"shown": {
+					"mine": true,
+					"turn": 2,
+					"simple": false,
+					"last": {
+						"turn": 2,
+						"theirs": {
+							"text": "used Drill Peck",
+							"guess": null,
+							"guessHit": false,
+							"model": "Spikes",
+							"modelHit": false,
+							"modelP": 0.3,
+							"modelTopP": 0.6
+						},
+						"ours": {
+							"pick": "Surf",
+							"pickP": 0.5,
+							"chose": "Ice Beam",
+							"same": false,
+							"inferred": false,
+							"refused": false
+						}
+					},
+					"guessFirst": false,
+					"ended": false,
+					"onButtons": true,
+					"status": "ready",
+					"model": {
+						"name": "M",
+						"id": "m",
+						"best": true,
+						"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+					},
+					"backend": "box",
+					"ms": 12,
+					"forced": true,
+					"win": 0.31,
+					"team": {
+						"hidden": 5,
+						"rows": []
+					},
+					"mons": [],
+					"calc": null,
+					"chosen": null,
+					"options": [],
+					"hidden": false,
+					"guess": null,
+					"intent": null,
+					"pick": [
+						{
+							"token": "switch Zap",
+							"label": "Switch to Zapdos (Zap)",
+							"p": 1,
+							"kind": "switch",
+							"id": null,
+							"nick": "Zap"
+						}
+					],
+					"held": {
+						"ours": null,
+						"theirs": null
+					},
+					"turnedDown": false,
+					"controls": null
+				},
+				"advice": {
+					"status": "ok",
+					"why": null,
+					"win": 0.31,
+					"pick": "switch Zap",
+					"net_pick": null,
+					"probs": {
+						"switch Zap": 0.5
+					}
+				},
+				"decision": {
+					"seq": 19,
+					"k": "decision",
+					"t": 116,
+					"rqid": 5,
+					"turn": 2,
+					"request_seq": 14,
+					"advice_seq": 16,
+					"choices": [],
+					"seen": false,
+					"final": null,
+					"final_text": null,
+					"inferred": "switch Zap",
+					"pick": "switch Zap",
+					"agreed": null,
+					"agreed_inferred": true,
+					"pick_visible_at_choice": null,
+					"pick_visible_ms_before_choice": null,
+					"guess_first": null,
+					"outline": null,
+					"panel": null,
+					"tab": null
+				},
+				"marks": [],
+				"notes": [],
+				"lines": [
+					"|",
+					"|switch|p1a: Zap|Zapdos|100/100",
+					"|-damage|p1a: Zap|88/100|[from] Spikes",
+					"|",
+					"|upkeep",
+					"|turn|3"
+				]
+			},
+			{
+				"rqid": 7,
+				"turn": 3,
+				"shown": null,
+				"advice": {
+					"status": "unreachable",
+					"why": "the box at http://box.example:9371 did not answer (timeout)",
+					"win": null,
+					"pick": null,
+					"net_pick": null,
+					"probs": null
+				},
+				"decision": {
+					"seq": 25,
+					"k": "decision",
+					"t": 121,
+					"rqid": 7,
+					"turn": 3,
+					"request_seq": 20,
+					"advice_seq": null,
+					"choices": [
+						{
+							"seq": 22,
+							"text": "/choose move 1|7.0123456789abcdef",
+							"token": null,
+							"outcome": "stood"
+						}
+					],
+					"seen": true,
+					"final": null,
+					"final_text": "/choose move 1|7.0123456789abcdef",
+					"inferred": null,
+					"pick": null,
+					"agreed": null,
+					"agreed_inferred": null,
+					"pick_visible_at_choice": false,
+					"pick_visible_ms_before_choice": 0,
+					"guess_first": null,
+					"outline": null,
+					"panel": null,
+					"tab": null
+				},
+				"marks": [],
+				"notes": [],
+				"lines": [
+					"|",
+					"|move|p1a: Zap|Thunderbolt|p2a: Skarmory",
+					"|-damage|p2a: Skarmory|0 fnt",
+					"|faint|p2a: Skarmory",
+					"|",
+					"|upkeep",
+					"|",
+					"|switch|p2a: Blissey|Blissey, F|100/100",
+					"|turn|4"
+				]
+			},
+			{
+				"rqid": 9,
+				"turn": 4,
+				"shown": {
+					"mine": true,
+					"turn": 4,
+					"simple": false,
+					"last": null,
+					"guessFirst": false,
+					"ended": false,
+					"onButtons": true,
+					"status": "ready",
+					"model": {
+						"name": "M",
+						"id": "m",
+						"best": true,
+						"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+					},
+					"backend": "box",
+					"ms": 12,
+					"forced": false,
+					"win": 0.62,
+					"team": {
+						"hidden": 5,
+						"rows": []
+					},
+					"mons": [],
+					"calc": null,
+					"chosen": null,
+					"options": [],
+					"hidden": false,
+					"guess": null,
+					"intent": [
+						{
+							"kind": "move",
+							"id": "softboiled",
+							"label": "Soft-Boiled",
+							"seen": false,
+							"p": 0.7
+						}
+					],
+					"pick": [
+						{
+							"token": "move surf",
+							"label": "Surf",
+							"p": 0.5,
+							"kind": "move",
+							"id": "surf",
+							"nick": null
+						},
+						{
+							"token": "switch Zap",
+							"label": "Switch to Zapdos (Zap)",
+							"p": 0.25,
+							"kind": "switch",
+							"id": null,
+							"nick": "Zap"
+						},
+						{
+							"token": "move icebeam",
+							"label": "Ice Beam",
+							"p": 0.25,
+							"kind": "move",
+							"id": "icebeam",
+							"nick": null
+						}
+					],
+					"held": {
+						"ours": null,
+						"theirs": null
+					},
+					"turnedDown": false,
+					"controls": null
+				},
+				"advice": {
+					"status": "ok",
+					"why": null,
+					"win": 0.62,
+					"pick": "move surf",
+					"net_pick": null,
+					"probs": {
+						"switch Zap": 0.5,
+						"move surf": 0.25,
+						"move icebeam": 0.25
+					}
+				},
+				"decision": {
+					"seq": 32,
+					"k": "decision",
+					"t": 126,
+					"rqid": 9,
+					"turn": 4,
+					"request_seq": 26,
+					"advice_seq": 27,
+					"choices": [],
+					"seen": false,
+					"final": null,
+					"final_text": null,
+					"inferred": null,
+					"pick": "move surf",
+					"agreed": null,
+					"agreed_inferred": null,
+					"pick_visible_at_choice": null,
+					"pick_visible_ms_before_choice": null,
+					"guess_first": null,
+					"outline": null,
+					"panel": null,
+					"tab": null
+				},
+				"marks": [],
+				"notes": [
+					{
+						"seq": 43,
+						"k": "note",
+						"t": 204,
+						"on": "decision",
+						"rqid": 9,
+						"turn": 4,
+						"text": "I was away from the screen",
+						"why": "answer",
+						"asked": {
+							"id": "q-turn-4",
+							"text": "Why did you stay in on turn 4?"
+						}
+					},
+					{
+						"seq": 44,
+						"k": "note",
+						"t": 205,
+						"on": "decision",
+						"rqid": 9,
+						"turn": 4,
+						"text": "",
+						"why": "answer",
+						"asked": {
+							"id": "q-turn-4",
+							"text": "Why did you stay in on turn 4?"
+						}
+					}
+				],
+				"lines": [
+					"|",
+					"|cant|p1a: Zap|par",
+					"|move|p2a: Blissey|Seismic Toss|p1a: Zap",
+					"|-damage|p1a: Zap|64/100",
+					"|",
+					"|upkeep",
+					"|turn|5"
+				]
+			},
+			{
+				"rqid": 11,
+				"turn": 5,
+				"shown": {
+					"mine": true,
+					"turn": 5,
+					"simple": false,
+					"last": null,
+					"guessFirst": false,
+					"ended": false,
+					"onButtons": true,
+					"status": "ready",
+					"model": {
+						"name": "M",
+						"id": "m",
+						"best": true,
+						"sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+					},
+					"backend": "box",
+					"ms": 12,
+					"forced": false,
+					"win": 0.4,
+					"team": {
+						"hidden": 5,
+						"rows": []
+					},
+					"mons": [],
+					"calc": null,
+					"chosen": null,
+					"options": [],
+					"hidden": false,
+					"guess": null,
+					"intent": [
+						{
+							"kind": "move",
+							"id": "spikes",
+							"label": "Spikes",
+							"seen": false,
+							"p": 0.6
+						},
+						{
+							"kind": "move",
+							"id": "drillpeck",
+							"label": "Drill Peck",
+							"seen": false,
+							"p": 0.3
+						}
+					],
+					"pick": [
+						{
+							"token": "move icebeam",
+							"label": "Ice Beam",
+							"p": 0.25,
+							"kind": "move",
+							"id": "icebeam",
+							"nick": null
+						},
+						{
+							"token": "move surf",
+							"label": "Surf",
+							"p": 0.5,
+							"kind": "move",
+							"id": "surf",
+							"nick": null
+						},
+						{
+							"token": "switch Zap",
+							"label": "Switch to Zapdos (Zap)",
+							"p": 0.25,
+							"kind": "switch",
+							"id": null,
+							"nick": "Zap"
+						}
+					],
+					"held": {
+						"ours": null,
+						"theirs": null
+					},
+					"turnedDown": false,
+					"controls": null
+				},
+				"advice": {
+					"status": "ok",
+					"why": null,
+					"win": 0.4,
+					"pick": "move icebeam",
+					"net_pick": null,
+					"probs": {
+						"switch Zap": 0.5,
+						"move surf": 0.25,
+						"move icebeam": 0.25
+					}
+				},
+				"decision": {
+					"seq": 38,
+					"k": "decision",
+					"t": 131,
+					"rqid": 11,
+					"turn": 5,
+					"request_seq": 33,
+					"advice_seq": 34,
+					"choices": [],
+					"seen": false,
+					"final": null,
+					"final_text": null,
+					"inferred": null,
+					"pick": "move icebeam",
+					"agreed": null,
+					"agreed_inferred": null,
+					"pick_visible_at_choice": null,
+					"pick_visible_ms_before_choice": null,
+					"guess_first": null,
+					"outline": null,
+					"panel": null,
+					"tab": null
+				},
+				"marks": [],
+				"notes": [],
+				"lines": [
+					"|",
+					"|-message|Me forfeited.",
+					"|",
+					"|win|Opponent"
+				]
+			}
+		]
+	}
+}

@@ -17,7 +17,7 @@ const o = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '
 const require = createRequire(path.join(process.cwd(), 'x.js'));
 const { chromium } = require('playwright');
 const EXT = o.ext || process.env.ASSIST_EXT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../extension');
-const code = ['numbers.js', 'rules.js', 'health.js', 'panel.js'].map((f) => fs.readFileSync(path.join(EXT, f), 'utf8'));
+const code = ['numbers.js', 'rules.js', 'health.js', 'lookback.js', 'panel.js'].map((f) => fs.readFileSync(path.join(EXT, f), 'utf8'));
 
 const move = (id, name, pct, x = {}) => ({ id, name, src: 'ours', priority: 0, kind: 'damage', pct, dmg: [150, 180], hp: 300, max_hp: 300, crit_pct: [pct[0] * 2, pct[1] * 2], crit_in: 16, acc: 85, notes: ['fails if the user is hit first'],
 	hp_exact: false, ko: { one: 0.3, two: 1, crit: 1 }, range: { pct: [pct[0] - 9, pct[1] + 11], ko_one: [0.1, 0.69], sets: 36, no_damage: 0, fails: 0 }, ...x });

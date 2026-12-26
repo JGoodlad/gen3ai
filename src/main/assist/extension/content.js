@@ -3,6 +3,12 @@
 	const channel = new MessageChannel();
 	const hook = channel.port1;
 	postMessage('gen3ai-hook', location.origin, [channel.port2]);
+	// SHOWDOWN'S OWN PICTURE of a finished battle (`picture.js`, in the page's own world, the one file that moves it): its
+	// own channel, taken by its own tag. This script holds the other end, and all it ever says there is one of four
+	// things about a room: where is the picture, go to the start of a turn, watch it, stop watching.
+	const pictureChannel = new MessageChannel();
+	const picture = pictureChannel.port1;
+	postMessage('gen3ai-picture', location.origin, [pictureChannel.port2]);
 
 	let core = null;
 	let seq = 0;
@@ -20,6 +26,11 @@
 		// the home panel: it has just been drawn in place of a battle's (ask the core now), and its last game's mark
 		home: () => askHealth(),
 		lastMark: (game, set) => say({ t: 'lastmark', game, set }),
+		// THE LOOK-BACK after a game: the game's compact copy is asked of the core (`n`: which opening it answers), a typed
+		// note is saved with the game, and Showdown's own picture of that finished battle is asked to follow
+		look: ({ n, game, room }) => say({ t: 'look', n, game, room }),
+		note: ({ n, game, rqid, turn, text, why, asked }) => say({ t: 'note', n, game, rqid, turn, text, why, asked }),
+		picture: ({ t, n, room, turn }) => ['where', 'goto', 'watch', 'unwatch'].includes(t) && picture.postMessage({ t, n, room, turn }),
 		auto: (on) => {
 			auto = on && watching();      // the switch in the page is the last word: off here means nothing is sent
 			say({ t: 'auto', on: auto });
@@ -90,6 +101,12 @@
 	const startHome = () => (document.documentElement ? panel.start() : setTimeout(startHome, 20));
 	startHome();
 
+	// (what the picture answers is only ever where it is: the panel says so in words, and follows it)
+	picture.onmessage = ({ data }) => {
+		if (data?.t === 'at') panel.pictureAt(data);
+		else if (data?.t === 'moved') panel.pictureMoved(data);
+	};
+
 	hook.onmessage = ({ data }) => {
 		// (`watch`: on the demo's page, whether it is in its Watch scene at THIS moment: said with the event itself, so that a
 		// battle's first message already carries it, whatever a separate message about the scene does)
@@ -150,6 +167,8 @@
 			} else if (m.t === 'health') panel.health(m.health);
 			else if (m.t === 'last') panel.lastGame(m.last, m.note);
 			else if (m.t === 'recheck') askHealth();
+			else if (m.t === 'look') panel.look(m);
+			else if (m.t === 'noted') panel.noted(m);
 			else if (m.t === 'left') {
 				const done = leaving.get(m.nonce);
 				leaving.delete(m.nonce);

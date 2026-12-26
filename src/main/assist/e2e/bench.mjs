@@ -3,7 +3,8 @@
 // the public server (its client page is loaded for its static files only, as in `lib.mjs`).
 //   node bench.mjs --port=9741 --url=http://127.0.0.1:9381 --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE
 //                  [--backend=box|browser] [--games=1] [--turns=60] [--pick=last] [--height=1000] [--at=1,2,4,7,11,16]
-//                  [--scene=trap --trap=FILE] [--scene=views] [--scene=forfeit] [--scene=home] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES] [--rqid=plain]
+//                  [--scene=trap --trap=FILE] [--scene=views] [--scene=forfeit] [--scene=home] [--scene=lookback] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES]
+//                  [--rqid=plain] [--client=newer]
 // The battles are played BY THE HARNESS, as a person would: it reads the panel's first pick and sends that choice through
 // the page's own client. The add-on itself must never send one: every /choose frame on the socket is counted against
 // the harness's own sends. Each decision is checked for numbers, timed, and some are photographed. STANDING, at every
@@ -590,7 +591,7 @@ if (o.scene === 'home') {
 	const T = [true, 'panel', 'forfeit'];
 	const F = [false, 'panel', 'forfeit'];
 	if (!same(plain.end, [['loss', 'forfeit', 'us']]) || plain.marks.length) out.problems.push(`the plain forfeit's saved game: ${JSON.stringify(plain)}`);
-	if (!same(f.buttons, ['mark it inconclusive'])) out.problems.push(`the last game offers ${JSON.stringify(f.buttons)}`);
+	if (!same(f.buttons, ['mark it inconclusive', 'Look back at it'])) out.problems.push(`the last game offers ${JSON.stringify(f.buttons)}`);
 	if (f.tone !== 'ok' || f.line !== 'Ready') out.problems.push(`after the game the home panel says ${f.line}`);
 	if (!same(f.first.set, [T]) || !same(f.first.removed, [T, F]) || !f.first.saved) out.problems.push(`set and removed on the home screen: ${JSON.stringify(f.first)}`);
 	if (f.restarted.coreClosed !== true || !same(f.restarted.set, [T, F, T]) || !same(f.restarted.removed, [T, F, T, F]) || !f.restarted.saved) out.problems.push(`set and removed after the core restarted: ${JSON.stringify(f.restarted)}`);
@@ -599,6 +600,378 @@ if (o.scene === 'home') {
 	// the add-on sent nothing to Showdown: the choices on the socket are the harness's two, and the one forfeit is the client's own
 	out.sent = { choices: frames.filter((x) => x.includes(`${room}|/choose `)).length, forfeits: frames.filter((x) => x.includes(`${room}|/forfeit`)).length };
 	if (out.sent.choices !== 2 || out.sent.forfeits !== 1) out.problems.push(`on the socket: ${JSON.stringify(out.sent)}`);
+	out.pageErrors = p.errors.filter((e) => !/AbortError: The play|NotAllowedError|NotSupportedError/.test(e)).slice(0, 3);
+	out.ok = !out.problems.length && !out.pageErrors.length;
+	say(out);
+	await b.close();
+	process.exit(out.ok ? 0 : 1);
+}
+
+// SCENE lookback (--scene=lookback [--pair=FILE --case=frail] [--client=newer]): THE LOOK-BACK after a game, on either
+// client. A game with real faints is played to its end by the panel's LAST pick (our Pokemon faint and are replaced; at
+// least two replacements, else another game). Then, on the finished battle: the look-back is opened from the
+// after-game panel; every choice is stepped through forward with the buttons and back with the arrow keys, and at each
+// step the client's OWN "Turn N" badge shows the step's turn, or the panel says in words that it does not and why;
+// "Next disagreement" and a click on the win line land on the right choice; the client's own replay control is used
+// once and the panel follows; a reason is typed and read back from the saved game on the box; the battle's room is
+// closed and the panel carries on alone with its one line; the page is reloaded and the look-back is opened from the
+// Ready panel's last game (this browser's compact copy); a new battle starts and the look-back closes by itself.
+// THE PAGE SENDS NOTHING while looking back: its frames are counted in each stretch.
+if (o.scene === 'lookback') {
+	const out = { scenario: 'lookback', client: p.client, backend: BACKEND, version, steps: {}, problems: [] };
+	const pair = o.pair ? JSON.parse(fs.readFileSync(o.pair))[o.case] : null;
+	let shots = 0;
+	const shot = async (name, clip = null) => p.screenshot({ path: `${o.shots}/lb_${p.client}_${String(++shots).padStart(2, '0')}_${name}.png`, ...(clip ? { clip } : {}) });
+	const say1 = (what) => out.problems.push(what);
+	/** The look-back as a person sees it (null while the panel is not in that mode). */
+	const lb = () => p.evaluate(() => {
+		const r = document.getElementById('gen3ai-panel')?.shadowRoot;
+		const el = r?.querySelector('.p');
+		if (!el || el.dataset.lookback !== '1') return null;
+		const box = el.getBoundingClientRect();
+		const q = (s) => r.querySelector(s);
+		const blocks = [...document.querySelectorAll('[id^="room-battle-"]')].filter((e) => e.getClientRects().length).flatMap((e) => [...e.querySelectorAll('.battle, .battle-controls')])
+			.map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0 && b.height > 0);
+		const now = q('.now');
+		return { step: Number(el.dataset.step), room: el.dataset.room, cols: Number(el.dataset.cols), min: el.classList.contains('min'), band: q('.band span')?.textContent ?? null, at: q('.nav .at')?.textContent ?? null,
+			line: q('.picl')?.textContent ?? null, msg: q('.msg')?.textContent ?? null, chose: q('[data-line=chose]')?.textContent ?? null, kind: q('[data-line=chose]')?.dataset.kind ?? null,
+			they: q('[data-line=they]')?.textContent ?? null, followed: [...r.querySelectorAll('.wf')].map((x) => x.textContent), picks: r.querySelectorAll('.now .mine').length,
+			inputs: [...r.querySelectorAll('input[data-note]')].map((x) => [x.dataset.note, x.value]), said: [...r.querySelectorAll('[data-said]')].map((x) => x.textContent),
+			points: [...r.querySelectorAll('circle.hit')].map((x) => Number(x.dataset.choice)), here: [...r.querySelectorAll('circle[data-here]')].map((x) => Number(x.dataset.here)),
+			summary: q('[data-summary]')?.innerText.replace(/\s+/g, ' ') ?? null, moves: [...r.querySelectorAll('[data-move]')].map((x) => x.textContent), rows: r.querySelectorAll('.crow').length,
+			buttons: [...r.querySelectorAll('button')].map((x) => x.textContent.trim()), rings: document.getElementById('gen3ai-buttons')?.shadowRoot?.querySelectorAll('.ring, .rank').length ?? 0,
+			covers: blocks.filter((b) => b.left < box.right && box.left < b.right && b.top < box.bottom && box.top < b.bottom).length, fits: !now || now.scrollHeight <= now.clientHeight + 1,
+			inWindow: box.top >= 0 && box.bottom <= innerHeight + 1 && box.left >= 0 && box.right <= innerWidth + 1, footInside: !q('.foot') || q('.foot').getBoundingClientRect().bottom <= box.bottom + 1,
+			focus: r.activeElement ? (r.activeElement === el ? 'panel' : r.activeElement.tagName) : null, box: { x: box.x, y: box.y, width: box.width, height: box.height }, text: el.innerText };
+	});
+	/** Showdown's OWN picture of a room, read from the page: its "Turn N" badge (the last one), and the client's own battle object. */
+	const picture = (room) => p.evaluate((r) => {
+		const rm = (window.app || window.PS).rooms[r];
+		const b = rm?.battle;
+		const badge = [...document.querySelectorAll(`#room-${r} .battle .turn`)].at(-1);
+		// (whatever of the client's can be typed into in that room: its chat box)
+		const boxes = [...document.querySelectorAll(`#room-${r} textarea, #room-${r} input[type=text], #room-${r} input:not([type]), #room-${r} [contenteditable]`)];
+		return rm ? { badge: badge ? badge.textContent.trim() : null, turn: b?.turn ?? null, paused: !!b?.paused, at: b ? b.stepQueue[b.currentStep - 1] : null,
+			chat: { boxes: boxes.length, text: boxes.map((e) => e.value ?? e.textContent ?? '').join('') } } : null;
+	}, room);
+	/** The saved game of a room, read on the box as its tools read it: every event. */
+	const events = (room) => {
+		const file = execFileSync(process.env.PY || 'python3', ['-m', 'main.assist', 'game', room, '--server', `localhost:${o.port}`], { encoding: 'utf8' }).trim().split('\n').at(-1);
+		const raw = fs.readFileSync(file);
+		return { over: file.endsWith('.gz'), events: (file.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n').filter(Boolean).map((ln) => JSON.parse(ln)).filter((e) => e.k) };
+	};
+	const press = (sel) => p.locator(`#gen3ai-panel ${sel}`).first().click();
+	const ALONE = 'This look-back works alone: the battle of this game is not open on this page, so Showdown\'s picture is not moved.';
+	const GONE = 'Showdown\'s picture of this game is no longer on this page.';
+	/** Wait until the look-back shows step `want` and, where a picture is asked, has said where it is. */
+	const at = (want, line = true) => until(async () => {
+		const x = await lb();
+		return x && x.step === want && (want < 0 ? x.summary !== null : !line || x.line !== null) && x;
+	}, 8000, `the look-back at step ${want}`).catch(async (e) => {
+		say1(`${e.message}: ${JSON.stringify(await lb().then((x) => x && { step: x.step, at: x.at, line: x.line }))}`);
+		return (await lb()) || {};
+	});
+
+	// ---- 1. a game with real faints, played to its end by the panel's last pick
+	let game = null;
+	let played = 0;
+	let sentInAll = 0;
+	for (let g = 0; g < 3 && !(game && game.forced >= 2 && game.end); g++) {
+		const bot = await startBot({ port: o.port, name: `lbot${tag}${g}`, games: 1, seed: g + 1, team: pair?.theirs, script: pair?.script });
+		const before = await battleRooms(p);
+		await challenge(p, { opponent: `lbot${tag}${g}`, team: pair?.ours || teams[g % teams.length] });
+		const room = await until(async () => (await battleRooms(p)).find((r) => !before.includes(r)), 60000, 'a battle to start');
+		await focusRoom(p, room);
+		game = { room, sent: 0, forced: 0, end: null };
+		played++;
+		let last = null;
+		for (let n = 1; n <= 200; n++) {
+			const v = await until(async () => {
+				const x = await look(p);
+				return x && x.room === room && ((x.id && x.id !== last && x.rows > 0) || OVER.test(x.text) || BAD.test(x.text)) && x;
+			}, 120000, `advice at decision ${n}`);
+			if (OVER.test(v.text) || BAD.test(v.text)) {
+				game.end = OVER.test(v.text) ? v.text.replace(/\s+/g, ' ').slice(0, 120) : null;
+				if (!game.end) say1(v.text.replace(/\s+/g, ' ').slice(0, 200));
+				break;
+			}
+			last = v.id;
+			const forced = /You are replacing a Pok/.test(v.text);
+			game.forced += forced;
+			if (n === 2) await shot('live_turn');
+			const rqid = await p.evaluate((r) => (window.app || window.PS).rooms[r].request?.rqid ?? null, room);
+			await p.evaluate(({ r, t, q }) => (window.app || window.PS).send(`/choose ${t}${q === null ? '' : `|${q}`}`, r), { r: room, t: forced ? v.tokens[0] : v.tokens.at(-1), q: rqid });
+			game.sent++;
+			sentInAll++;
+		}
+		bot.stop();
+	}
+	out.steps.game = { ...game, gamesPlayed: played };
+	// (what the client's own room holds once the game is over: `picture.js` decides from these whether the battle is finished)
+	out.steps.clientAfterTheEnd = await p.evaluate((r) => {
+		const rm = (window.app || window.PS).rooms[r];
+		const q = rm.request;
+		return { battleEnded: rm.battleEnded ?? null, ended: rm.battle?.ended ?? null, atQueueEnd: rm.battle?.atQueueEnd ?? null, request: q ? { rqid: q.rqid ?? null, requestType: q.requestType ?? null, wait: q.wait ?? null, keys: Object.keys(q).slice(0, 12) } : q ?? null,
+			choice: rm.choice === undefined ? 'undef' : rm.choice && Object.keys(rm.choice), choices: rm.choices === undefined ? 'undef' : rm.choices && { keys: Object.keys(rm.choices).slice(0, 12), isDone: typeof rm.choices.isDone === 'function' ? rm.choices.isDone() : null },
+			buttons: document.querySelectorAll(`#room-${r} .movemenu button, #room-${r} .switchmenu button`).length, controls: [...document.querySelectorAll(`#room-${r} .battle-controls button`)].map((x) => x.name || x.dataset.cmd || x.textContent.trim()).slice(0, 10) };
+	}, game.room);
+	if (!game.end || game.forced < 2) say1(`no game with two replacements played to its end: ${JSON.stringify(game)}`);
+	const room = game.room;
+	// (the whole game is on the box: its file is closed, and the look-back's facts are read from it)
+	const disk = await until(() => {
+		const x = events(room);
+		return x.over && x;
+	}, 20000, 'the saved game to be closed on the box', 500);
+	const decisions = disk.events.filter((e) => e.k === 'decision');
+	const N = decisions.length;
+	const turns = decisions.map((d) => d.turn);
+	const differ = decisions.map((d, i) => (d.seen === true && d.agreed === false ? i : -1)).filter((i) => i >= 0);
+	const inside = turns.map((t, i) => i > 0 && turns[i - 1] === t);
+	out.steps.saved = { choices: N, turns: Math.max(...turns), replacementsInsideATurn: inside.filter(Boolean).length, disagreements: differ.length, seen: decisions.filter((d) => d.seen).length };
+	if (N !== game.sent) say1(`${game.sent} choices were sent, the saved game holds ${N} decisions`);
+
+	// ---- 2. the after-game panel offers it, quietly; opened by a real click
+	const after = await until(async () => {
+		const x = await look(p);
+		return x && x.buttons.includes('Look back at this game') && x;
+	}, 15000, 'the after-game panel to offer the look-back');
+	await shot('after_game');
+	await p.setViewportSize({ width: 2560, height: 1392 });          // (the owner's window: two columns over the Lobby)
+	await sleep(700);
+	const windowOne = frames.length;
+	await press('button:has-text("Look back at this game")');
+	const first = await at(-1);
+	await sleep(400);
+	await shot('summary');
+	out.steps.open = { offered: after.buttons.filter((t) => /Look back/.test(t)), band: first.band, at: first.at, summary: first.summary, moves: first.moves, cols: first.cols, rows: first.rows, line: first.line, focus: first.focus };
+	if (first.band !== 'Looking back: your last game') say1(`the band says ${first.band}`);
+	if (first.at !== `Summary (${N} choices)`) say1(`the first page says ${first.at}`);
+	const result = /^This game (\d+) turns?, (\d+) choices? Lost, played to the end\. (\d+) of (\d+) choices? w(?:as|ere) our pick\./.exec(first.summary || '');
+	if (!result || Number(result[2]) !== N || Number(result[3]) !== decisions.filter((d) => d.seen && d.agreed === true).length || Number(result[4]) !== decisions.filter((d) => d.seen && typeof d.agreed === 'boolean').length) {
+		say1(`the summary: ${first.summary}`);
+	}
+	if (first.moves.length !== Math.min(3, N - 1)) say1(`${first.moves.length} largest moves of the win estimate are listed`);
+	if (first.rows !== N) say1(`${first.rows} choices are listed beside the summary, the game has ${N}`);
+	if (first.cols !== 2) say1(`at 2560 x 1392 the look-back has ${first.cols} column(s)`);
+
+	// ---- 3. every choice, forward with the buttons (2560 px) and back with the arrow keys (1500 px)
+	const walked = [];
+	const saidAt = new Set();
+	const check = async (i, how) => {
+		const x = await at(i);
+		const pic = await picture(room);
+		const t = turns[i];
+		const plain = x.line === `Showdown's picture shows the start of turn ${t}.`;
+		const inTurn = new RegExp(`^Showdown's picture shows the start of turn ${t}; this choice came (after .+ fainted|later in that turn)\\.$`).test(x.line || '');
+		if (inTurn) saidAt.add(i);
+		walked.push({ how, step: i, at: x.at, line: x.line, badge: pic?.badge, clientTurn: pic?.turn });
+		if (x.at !== `Turn ${t} (choice ${i + 1} of ${N})`) say1(`${how} step ${i}: the label is ${x.at}`);
+		// THE RULE: the client's own badge shows the step's turn, at that turn's first line, paused; a choice inside a turn says so in words
+		if (!(plain || inTurn) || pic?.badge !== `Turn ${t}` || pic.at !== `|turn|${t}` || !pic.paused) say1(`${how} step ${i} (turn ${t}): the panel says "${x.line}", the client's badge says ${pic?.badge} at ${pic?.at}, paused ${pic?.paused}`);
+		if (inside[i] !== inTurn && !(inside[i] && plain && decisions[i - 1].choices.some((c) => c.outcome === 'refused'))) say1(`${how} step ${i}: a choice ${inside[i] ? 'inside' : 'at the start of'} turn ${t} says "${x.line}"`);
+		if (!x.chose || !x.they) say1(`${how} step ${i}: the lines under the decision are missing (${x.chose} / ${x.they})`);
+		if (decisions[i].seen && decisions[i].agreed === false && (x.kind !== 'differed' || !x.inputs.some(([k]) => k === `reason:${decisions[i].rqid}`))) say1(`${how} step ${i}: a seen choice that was not our pick has kind ${x.kind} and fields ${JSON.stringify(x.inputs)}`);
+		if (decisions[i].seen && decisions[i].agreed === true && (x.kind !== 'agreed' || x.inputs.length)) say1(`${how} step ${i}: our pick too, but kind ${x.kind} and fields ${JSON.stringify(x.inputs)}`);
+		if (x.picks < 1) say1(`${how} step ${i}: the panel as it was shows no pick`);
+		if (x.covers) say1(`${how} step ${i}: the look-back covers the battle or its controls`);
+		if (!x.fits) say1(`${how} step ${i}: the decision does not fit without scrolling`);
+		if (x.rings) say1(`${how} step ${i}: something is drawn on Showdown's own buttons`);
+		if (x.here.length && x.here[0] !== i) say1(`${how} step ${i}: the win line marks choice ${x.here}`);
+		return x;
+	};
+	const firstInside = inside.indexOf(true);
+	for (let i = 0; i < N; i++) {
+		await press('[data-nav=forward]');
+		const x = await check(i, 'forward');
+		if (i === 0 && x.cols !== 2) say1(`a step at 2560 x 1392 has ${x.cols} column(s)`);
+		if (i < 3 || i === firstInside || i === N - 1 || i === differ[0]) await shot(`step_${i + 1}${i === firstInside ? '_replacement' : ''}`);
+		if (i === firstInside) await shot('replacement_panel', x.box);
+	}
+	await p.setViewportSize({ width: 1500, height: Number(o.height || 1000) });
+	await sleep(700);
+	if ((await lb())?.focus === null) say1('after a click on Forward the panel does not have the focus: the arrow keys would go to Showdown');
+	for (let i = N - 2; i >= 0; i--) {
+		await p.keyboard.press('ArrowLeft');
+		await check(i, 'back (key)');
+		if (i === 0) await shot('step_1_at_1500');
+	}
+	await p.keyboard.press('ArrowLeft');
+	await at(-1);
+	await p.keyboard.press('ArrowRight');
+	await check(0, 'forward (key)');
+	// (small windows, at the first choice: the look-back keeps off the battle and inside the window, nothing is pushed out
+	// of it, and the decision is complete without scrolling down to a 1000 x 600 window, a 150 % zoom of the owner's)
+	out.steps.small = {};
+	for (const [name, width, height, strict] of [['short', 1500, 560, true], ['150', 1000, 600, true], ['150short', 1000, 440, false]]) {
+		await p.setViewportSize({ width, height });
+		await sleep(800);
+		const x = (await lb()) || {};
+		out.steps.small[name] = { at: x.at, fits: x.fits, covers: x.covers, min: x.min, inWindow: x.inWindow, footInside: x.footInside, line: x.line, forward: (x.buttons || []).includes('Forward ›') };
+		if (x.at !== `Turn ${turns[0]} (choice 1 of ${N})` || x.covers || !x.inWindow || !x.footInside || x.min || !out.steps.small[name].forward || (strict && !x.fits)) say1(`at ${width} x ${height}: ${JSON.stringify(out.steps.small[name])}`);
+		if (name !== 'short') await shot(`small_${width}x${height}`);
+	}
+	await p.setViewportSize({ width: 1500, height: Number(o.height || 1000) });
+	await sleep(700);
+	await p.keyboard.press('End');
+	await check(N - 1, 'End (key)');
+	await p.keyboard.press('Home');
+	await at(-1);
+	out.steps.walk = { looks: walked.length, choicesSaidToBeInsideATurn: [...saidAt].map((i) => i + 1), sample: [walked[0], walked[firstInside], walked.at(-1)] };
+	if (saidAt.size < 2) say1(`"this choice came after … fainted" was said at ${saidAt.size} choices; the game has ${inside.filter(Boolean).length} inside a turn`);
+
+	// ---- 4. next disagreement, and a click on the win line
+	const jumps = [];
+	for (const want2 of differ.slice(0, 3)) {
+		await press('[data-nav=disagreement]');
+		const x = await check(want2, 'next disagreement');
+		jumps.push([want2, x.step]);
+	}
+	const firstPage = async () => {
+		await press('[data-nav=summary]');
+		return at(-1);
+	};
+	const points = (await firstPage()).points;
+	const pick = points[Math.floor(points.length / 2)];
+	await press(`circle.hit[data-choice="${pick}"]`);
+	const clicked = await check(pick, 'a click on the win line');
+	await shot('win_line', clicked.box && { ...clicked.box, height: Math.min(clicked.box.height, 260) });
+	out.steps.jumps = { disagreements: jumps, winLine: { points: points.length, clicked: pick, landed: clicked.step, marked: clicked.here } };
+	if (points.length < 2) say1(`the win line has ${points.length} points`);
+
+	// ---- 5. the client's OWN replay control, once: the panel follows to the first choice of that turn
+	const from = turns.findIndex((t, i) => t < Math.max(...turns) && i < N - 1);
+	await press('[data-nav=summary]');
+	await at(-1);
+	for (let i = 0; i <= from; i++) await p.keyboard.press('ArrowRight');
+	await check(from, 'before the client\'s own control');
+	const sentByControl = frames.length;
+	await p.click(p.client === 'newer' ? `#room-${room} .battle-controls [data-cmd="/ffto +1"]` : `#room-${room} .battle-controls button[name=skipTurn]`);
+	const next = turns.findIndex((t) => t >= turns[from] + 1);
+	const followed = await until(async () => {
+		const x = await lb();
+		return x && x.step === next && x.line === `Showdown's picture shows the start of turn ${turns[next]}.` && x;
+	}, 8000, 'the panel to follow the client\'s own control').catch(async () => (await lb()) || {});
+	const control = await picture(room);
+	await shot('followed_showdowns_own_control');
+	out.steps.follow = { from: turns[from], control: p.client === 'newer' ? '/ffto +1' : 'skipTurn', panel: followed.at, line: followed.line, badge: control?.badge, sentByTheControl: frames.length - sentByControl };
+	if (followed.step !== next || control?.badge !== `Turn ${turns[next]}`) say1(`after the client's own "skip turn" from turn ${turns[from]} the panel is at "${followed.at}" and says "${followed.line}"; the client's badge says ${control?.badge}`);
+
+	// ---- 6. a reason, typed at a disagreement (Enter saves it), then changed (the Save button); read back from the box
+	const REASON = ['Testing the last pick, not the first', 'Testing the LAST pick on purpose'];
+	await press('[data-nav=summary]');
+	await at(-1);
+	await press('[data-nav=disagreement]');
+	await check(differ[0], 'the first disagreement');
+	const rq = decisions[differ[0]].rqid;
+	// (what Showdown's own chat box of that room holds, before and after the typing: an empty one is not always '')
+	const chatBefore = (await picture(room))?.chat;
+	await press(`input[data-note="reason:${rq}"]`);
+	await p.keyboard.type(REASON[0], { delay: 15 });
+	const typing = await lb();
+	const chat = (await picture(room))?.chat;
+	await p.keyboard.press('Enter');
+	const saved1 = await until(async () => {
+		const x = await lb();
+		return x && x.said.includes('Saved.') && x;
+	}, 8000, 'the reason to be saved').catch(async () => (await lb()) || {});
+	await shot('reason_typed');
+	await shot('reason_typed_panel', saved1.box);
+	await press(`input[data-note="reason:${rq}"]`);
+	await p.keyboard.press('Control+A');
+	await p.keyboard.type(REASON[1], { delay: 15 });
+	await press(`button[data-save="reason:${rq}"]`);
+	await until(async () => (await lb())?.inputs.some(([, v]) => v === REASON[1]) && (await lb()).said.includes('Saved.'), 8000, 'the changed reason to be saved').catch(() => say1('the changed reason was not saved'));
+	const notes = await until(() => {
+		const n = events(room).events.filter((e) => e.k === 'note');
+		return n.length >= 2 && n;
+	}, 15000, 'the notes in the saved game on the box', 500).catch(() => events(room).events.filter((e) => e.k === 'note'));
+	out.steps.reason = { step: differ[0], rqid: rq, whileTyping: { step: typing?.step, field: typing?.inputs, showdownsChatBoxBefore: chatBefore, showdownsChatBox: chat }, said: saved1.said, onTheBox: notes.map(({ seq, t, ...e }) => e) };
+	const wantNote = (text) => ({ k: 'note', on: 'decision', rqid: rq, turn: turns[differ[0]], text, why: 'reason' });
+	if (JSON.stringify(notes.map(({ seq, t, ...e }) => e)) !== JSON.stringify(REASON.map(wantNote))) say1(`the notes in the saved game: ${JSON.stringify(notes)}`);
+	if (typing?.step !== differ[0] || typing.inputs[0]?.[1] !== REASON[0] || !chat?.boxes || chat.text !== chatBefore?.text || /Testing/.test(chat.text)) say1(`while typing: step ${typing?.step}, the field holds ${JSON.stringify(typing?.inputs)}, Showdown's chat box holds ${JSON.stringify(chat)}`);
+	const afterEnd = events(room).events;
+	if (afterEnd.findIndex((e) => e.k === 'note') < afterEnd.findIndex((e) => e.k === 'end')) say1('a note stands before the game\'s end');
+
+	// THE PAGE SENT NOTHING in this whole stretch: opening, every step, the jumps, the client's own control, the notes
+	out.steps.sentWhileLookingBack = frames.slice(windowOne);
+	if (frames.length !== windowOne) say1(`the page sent ${frames.length - windowOne} frame(s) while looking back: ${JSON.stringify(frames.slice(windowOne, windowOne + 3))}`);
+
+	// ---- 7. the battle's room is closed (the person's own click; the client says its own goodbye to the server): the panel carries on alone
+	const beforeClose = frames.length;
+	await p.click(`button[name=closeRoom][value="${room}"]`);
+	await until(() => p.evaluate((r) => !(window.app || window.PS).rooms[r], room), 10000, 'the battle\'s room to close');
+	await sleep(1200);
+	const leaving = frames.slice(beforeClose);
+	const windowTwo = frames.length;
+	const still = await lb();
+	const aside = differ[0] + 1 < N ? differ[0] + 1 : differ[0] - 1;
+	await press(aside > differ[0] ? '[data-nav=forward]' : '[data-nav=back]');
+	const alone = await until(async () => {
+		const x = await lb();
+		return x && x.step === aside && x.line === GONE && x;
+	}, 8000, 'the panel to say that the picture is gone').catch(async () => (await lb()) || {});
+	await shot('room_closed');
+	await p.keyboard.press(aside > differ[0] ? 'ArrowLeft' : 'ArrowRight');
+	const alone2 = await at(differ[0]);
+	out.steps.closed = { stillLookingBack: !!still, sentByTheClientOnClosing: leaving, line: alone.line, thenBack: [alone2.at, alone2.line, alone2.inputs], sentAfter: frames.length - windowTwo };
+	if (!still || alone.line !== GONE || alone2.line !== GONE || alone2.inputs[0]?.[1] !== REASON[1]) say1(`with the room closed: ${JSON.stringify(out.steps.closed)}`);
+	if (leaving.some((f) => !/\/leave\b/.test(f))) say1(`closing the room sent more than the client's own leave: ${JSON.stringify(leaving)}`);
+	if (frames.length !== windowTwo) say1(`the page sent ${frames.length - windowTwo} frame(s) while looking back alone`);
+	await press('[data-nav=close]');
+	await until(async () => (await lb()) === null, 5000, 'the look-back to close by its button').catch(() => say1('the Close button did not close the look-back'));
+
+	// ---- 8. after a reload: from the Ready panel's last game, out of this browser's own compact copy
+	// (the newer client lives at its own address: a reload of the page it is on by now, the site's root, would load the
+	// older one, so its page is loaded anew, which for the add-on is the same thing: a new page, nothing in memory)
+	if (p.client === 'newer') {
+		await p.goto(`https://localhost--${o.port}.psim.us/preactalpha`, { waitUntil: 'domcontentloaded' });
+		await p.waitForFunction(() => !!window.PS?.connection?.connected, null, { timeout: 60000 });
+	} else {
+		await p.reload({ waitUntil: 'domcontentloaded' });
+		await p.waitForFunction(() => window.app?.socket?.readyState === 1 && window.app.user?.get('userid'), null, { timeout: 60000 });
+	}
+	const ready = await until(async () => {
+		const x = await homeLook(p);
+		return x && /^Last game: lost, played to the end/.test(x.last || '') && x.buttons.includes('Look back at it') && x;
+	}, 60000, 'the Ready panel with the last game').catch(async () => (await homeLook(p)) || {});
+	await shot('ready_last_game');
+	await sleep(1500);                       // (the client has said what it says on connecting)
+	const windowThree = frames.length;
+	await pressHome(p, '.lg button', 'Look back at it');
+	const again = await at(-1);
+	await sleep(400);
+	await shot('after_reload_summary');
+	await p.keyboard.press('ArrowRight');
+	const r0 = await at(0, false);
+	for (let i = 1; i <= differ[0]; i++) await p.keyboard.press('ArrowRight');
+	const r1 = await at(differ[0], false);
+	await shot('after_reload_step');
+	out.steps.reloaded = { ready: ready.last, band: again.band, at: again.at, summary: again.summary, line: again.line, first: [r0.at, r0.line, r0.picks, r0.chose], disagreement: [r1.at, r1.inputs, r1.kind], sent: frames.length - windowThree };
+	if (again.band !== 'Looking back: your last game' || again.at !== `Summary (${N} choices)` || again.line !== ALONE || r0.line !== ALONE || r0.at !== `Turn ${turns[0]} (choice 1 of ${N})` || r0.picks < 1
+		|| r1.inputs[0]?.[1] !== REASON[1]) say1(`after a reload: ${JSON.stringify(out.steps.reloaded)}`);
+	if (frames.length !== windowThree) say1(`the page sent ${frames.length - windowThree} frame(s) while looking back after a reload`);
+
+	// ---- 9. a new battle starts: the look-back closes by itself, and the panel is the battle's
+	const name = `bench${tag}r`;
+	await p.evaluate((n) => (window.app || window.PS).send(`/trn ${n},0,`), name);
+	await p.waitForFunction((n) => (window.app ? window.app.user.get('name') : window.PS.user.name) === n, name, { timeout: 20000 });
+	const openStill = !!(await lb());
+	const bot = await startBot({ port: o.port, name: `lbot${tag}n`, games: 1, seed: 9 });
+	const rooms = await battleRooms(p);
+	await challenge(p, { opponent: `lbot${tag}n`, team: teams[0] });
+	const fresh = await until(async () => (await battleRooms(p)).find((r) => !rooms.includes(r)), 60000, 'a new battle to start');
+	await focusRoom(p, fresh);
+	const live = await until(async () => {
+		const x = await look(p);
+		return x && x.room === fresh && x.id && x.rows > 0 && x;
+	}, 120000, 'advice in the new battle').catch(() => null);
+	await shot('new_battle');
+	bot.stop();
+	out.steps.closedByItself = { openBeforeTheBattle: openStill, lookBackAfter: !!(await lb()), battlePanel: live && { room: live.room, picks: live.rows } };
+	if (!openStill || (await lb()) !== null || !live) say1(`a new battle: ${JSON.stringify(out.steps.closedByItself)}`);
+	// (the add-on sent no choice of its own in the whole scene: every /choose on the socket is the harness's)
+	out.sent = { choices: frames.filter((f) => /\|\/choose /.test(f)).length, byTheHarness: sentInAll };
+	if (out.sent.choices !== sentInAll) say1(`on the socket: ${JSON.stringify(out.sent)}`);
 	out.pageErrors = p.errors.filter((e) => !/AbortError: The play|NotAllowedError|NotSupportedError/.test(e)).slice(0, 3);
 	out.ok = !out.problems.length && !out.pageErrors.length;
 	say(out);

@@ -16,6 +16,9 @@ What each route does:
     /v1/infer            one observation row -> the named arrays of ``main.assist.readout``
     /v1/model/file       one browser file of a catalogue model
     /v1/halt             a refusal met by the extension's own (in-browser) reader, recorded as a T28 halt
+    /v1/save             one piece of one of the owner's games (``saved_games.py``)
+    /v1/game             one of the owner's OWN saved games, by its id, for the look-back: its compact copy, and the
+                         box's one question about it when there is one. Read only: it writes nothing
 
 A reader refusal records the T28 halt exactly as ``main.live`` does, and while a halt is active no reader opens.
 """
@@ -40,7 +43,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from main.assist.catalogue import CatalogueError, Model, catalogue_key, load_catalogue
-from main.assist.saved_games import SaveError, Saver
+from main.assist.saved_games import SaveError, Saver, game_file, lookback, read_ask, read_game
 from main.live.halt import read_halt, record_halt
 from main.live.reader import LiveReader, ReaderRefusal, is_room_line
 
@@ -275,6 +278,25 @@ def save_route(saver: Saver, body: Dict[str, Any]) -> Dict[str, Any]:
         raise ApiError(exc.status, exc.code, exc.message, **exc.more) from None
 
 
+def game_route(saver: Saver, body: Dict[str, Any]) -> Dict[str, Any]:
+    """``/v1/game``: one of the owner's own saved games for the look-back. The request names a game only by its ID, which
+    must be exactly 20 hex digits, so it can reach nothing but that game's own file in the games folder; the file is
+    read through ``saved_games.read_game`` (every hash and the chain verified) and nothing is written. The answer is the
+    compact look-back copy (``saved_games.lookback``: no raw array of the network) and ``ask``: the object of a
+    well-formed ``<game id>.ask.json`` beside the game's file, or null."""
+    gid = body.get("game")
+    if not isinstance(gid, str) or not re.fullmatch(r"[0-9a-f]{20}", gid):
+        raise ApiError(400, "bad_request", "'game' must be a game's id: 20 hex digits")
+    path = game_file(saver.root, gid)
+    if path is None:
+        raise ApiError(404, "no_game", "this box holds no such game")
+    try:
+        game = read_game(path)
+    except (OSError, ValueError) as exc:
+        raise ApiError(500, "damaged", f"the saved file of game {gid} cannot be read: {exc}") from None
+    return {"game": gid, "lookback": lookback(game), "ask": read_ask(saver.root, gid)}
+
+
 class _NoReaders:
     def close_all(self) -> None:
         pass
@@ -314,6 +336,7 @@ class Service:
             "/v1/reader/choose": self.reader_choose, "/v1/reader/label": self.reader_label,
             "/v1/reader/close": self.reader_close, "/v1/infer": self.infer, "/v1/halt": self.halt,
             "/v1/save": lambda body: save_route(self.saver, body),
+            "/v1/game": lambda body: game_route(self.saver, body),
         }
 
     # the T28 halt ------------------------------------------------------------------------------------------------

@@ -6,7 +6,7 @@
 # WORK    a scratch folder of your own (logs, browser profiles, screenshots, the build cache, the test service's token
 #         and saved games all go under it; nothing is written anywhere else)
 # SCENES  all (default), or a comma list of: buttons fit trap views play lose p2 sub marked browser forfeit
-#         forfeit_newer play_newer home home_newer proof
+#         forfeit_newer play_newer home home_newer lookback lookback_newer finished finished_newer proof
 #
 # It builds the zip from the COMMITTED tree of this checkout (it refuses a dirty one: a zip is only ever what a commit
 # says), unzips it, starts its OWN servers on 127.0.0.1 (a Showdown server, the add-on's service, and the forwarder
@@ -97,6 +97,12 @@ scene forfeit_newer --backend=box --scene=forfeit --client=newer
 scene play_newer --backend=box --games=1 --client=newer
 scene home --backend=box --scene=home
 scene home_newer --backend=box --scene=home --client=newer
+scene lookback --backend=box --scene=lookback --pair="$FX/pairs.json" --case=frail
+scene lookback_newer --backend=box --scene=lookback --pair="$FX/pairs.json" --case=frail --client=newer
+for c in older newer; do
+	name=finished$([ $c = newer ] && echo _newer); want "$name" || continue; mkdir -p "$SH/$name"; echo "== $name $(date +%T)"
+	$LO node "$HERE/finished.mjs" $COMMON --client=$c --shots="$SH/$name" --profile="$WORK/profiles/${V}_${name}_$T" --out="$WORK/logs/bench_${V}_$name.json" > "$WORK/logs/bench_${V}_$name.log" 2>&1; verdict "$name" $?
+done
 if want proof; then
 	mkdir -p "$SH/proof"; echo "== proof $(date +%T)"; rm -f "$WORK/logs/proof_$V.jsonl"
 	$LO node "$HERE/proof.mjs" $COMMON --profile="$WORK/profiles/${V}_proof_$T" --shots="$SH/proof" --out="$WORK/logs/proof_$V.jsonl" --backend=box --only=reload,guess --frames="$WORK/logs/proof_frames_$V" > "$WORK/logs/proof_$V.log" 2>&1

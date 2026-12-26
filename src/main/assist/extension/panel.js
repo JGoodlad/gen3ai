@@ -134,6 +134,36 @@ section.ins .cap { padding-top: 0; }
 .it.bad .w { color: #ffb4a9; } .it.warn .w { color: #f0c26e; } .it .dim { font-size: 11px; }
 .lg { font-size: 12px; color: #c9d1db; padding: 6px 0 0; margin-top: 4px; border-top: 1px solid #262b33; overflow-wrap: anywhere; }
 .lg .fold { font-size: 12px; }
+/* THE LOOK-BACK after a game (the panel in another mode): a coloured band, so that it is never taken for live advice;
+   the way through the choices; the win estimate over the game; one line about Showdown's own picture. */
+.p:focus { outline: none; } .p[data-lookback="1"]:focus-visible { outline: 2px solid #7db4ff; outline-offset: -2px; }
+.p.min .lbh { display: none; }
+.lbh { flex: 0 0 auto; border-bottom: 1px solid #353b45; }
+.band { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 12px; background: #6b4f12; color: #fff3d6; font-weight: 650; font-size: 12.5px; }
+.band span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.band button { background: rgba(0, 0, 0, .28); border-color: rgba(255, 255, 255, .35); color: #fff; padding: 1px 9px; font-weight: 400; }
+.band button:hover { background: rgba(0, 0, 0, .45); }
+.nav { display: flex; align-items: center; gap: 4px 6px; padding: 6px 12px 3px; flex-wrap: wrap; }
+.nav .at { flex: 1; min-width: 150px; text-align: center; font-weight: 650; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav button:disabled { opacity: .4; cursor: default; }
+.nav .fold { font-size: 12px; } .nav .gap { flex: 1; }
+.wl { padding: 0 12px 3px; } .wl svg { display: block; overflow: visible; }
+.wl .cap2 { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: #8b95a3; } .wl .cap2 b { color: #c3cad4; font-weight: 400; }
+.wl circle.hit { cursor: pointer; }
+.picl { padding: 3px 12px 6px; font-size: 11.5px; color: #97a1af; } .picl.warn { color: #e3c58a; }
+.three { font-size: 12px; color: #c9d1db; padding: 7px 0 7px; border-top: 1px solid #353b45; }
+.body > .three { border-top: 0; border-bottom: 1px solid #262b33; }
+.three > div { padding: 1.5px 0; } .three .k { color: #8b95a3; } .three h3 { margin-bottom: 3px; }
+.three .wf { color: #aab3c0; font-size: 11.5px; padding: 0 0 0 10px; }
+.why2 { display: flex; gap: 6px; align-items: center; padding: 3px 0 1px; }
+.why2 input { flex: 1; min-width: 0; font: inherit; color: #e8eaed; background: #1c2027; border: 1px solid #3c4452; border-radius: 6px; padding: 3px 7px; }
+.why2 input:focus { outline: 2px solid #7db4ff; outline-offset: 0; }
+.three .q { color: #e3c58a; padding-top: 5px; }
+.rep { font-size: 12px; color: #c9d1db; padding: 6px 0; border-top: 1px solid #262b33; } .rep b { display: block; color: #aab3c0; font-weight: 600; margin-bottom: 2px; }
+.crow { display: grid; grid-template-columns: 44px 14px 1fr; gap: 4px; width: 100%; text-align: left; background: none; border: 0; border-radius: 4px; padding: 2px 3px; font-size: 12px; color: #c9d1db; }
+.crow:hover { background: #20252d; } .crow.on { background: #2a3442; color: #fff; } .crow .dim { font-variant-numeric: tabular-nums; }
+.crow .x { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .crow .no { color: #e3c58a; }
+.sm div { padding: 1.5px 0; } .sm .fold { font-size: 12.5px; text-align: left; }
 `;
 	const N = globalThis.Gen3Numbers;
 	const R = globalThis.Gen3Rules;
@@ -191,6 +221,31 @@ section.ins .cap { padding-top: 0; }
 		h('div', { class: 'n' }, label, extra), h('div', { class: 't' }, h('i', { style: `width:${Math.max(1, p * 100).toFixed(1)}%` })), h('div', { class: 'v' }, pct(p)));
 	const tag = (t) => h('span', { class: 'tag' }, t);
 	const section = (title, note, ...kids) => h('section', {}, h('h3', {}, title, note && h('span', {}, note)), ...kids);
+	/** An element of a small drawing (the win estimate's line). */
+	const svg = (name, props, ...kids) => {
+		const e = document.createElementNS ? document.createElementNS('http://www.w3.org/2000/svg', name) : document.createElement(name);
+		for (const [k, v] of Object.entries(props || {})) {
+			if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+			else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v);
+		}
+		for (const c of kids.flat(4)) if (c !== null && c !== undefined && c !== false) e.append(c);
+		return e;
+	};
+	const LB = globalThis.Gen3Lookback;
+	/** The look-back: how long its opening and a question to the page are waited for; how many lines of "What followed"
+	 *  stand open, by how much window there is; why a game cannot be looked back at, in plain words. */
+	const LOOK_WAIT_MS = 12000;
+	const PICTURE_WAIT_MS = 1500;
+	const FOLLOWED = { roomy: 6, normal: 4, tight: 2, tiny: 1, bare: 0 };
+	const NO_LOOK = {
+		'old-box': 'This game is on the box; looking back at it is available after the box\'s service is updated.',
+		'no-game': 'This game is no longer kept in this browser, and the box does not hold it.',
+		'box-away': 'This game is no longer kept in this browser, and the box does not answer right now. Try again when it does.',
+		'no-box': 'This game is no longer kept in this browser, and no box is set up to read it from.',
+		damaged: 'This game is no longer kept in this browser, and the box could not read its copy of it.',
+		none: 'There is no finished game to look back at.',
+		silent: 'The add-on does not answer: reload this page.',
+	};
 
 	globalThis.Gen3Panel = class {
 		/** `version`: the add-on's, from its manifest (the content script reads it there; it is never typed here).
@@ -216,8 +271,12 @@ section.ins .cap { padding-top: 0; }
 			this.at = null;                   // where the person put it: {x, y, w?, h?, keep?}; null: automatic
 			this.pushed = false;              // the last drop lay over the battle's buttons and was moved off them
 			this.two = false;                 // drawn in two columns
-			this.more = { pick: false, intent: false, grid: false };      // which folded lists the player opened
+			this.more = { pick: false, intent: false, grid: false, followed: false };      // which folded lists the player opened
 			this.dense = 'normal';
+			this.lb = null;                   // THE LOOK-BACK, when the panel is in that mode (`openLook`); null: not
+			this.lbN = 0;
+			// (the look-back's keys: heard first of all on the page, so that none of them reaches Showdown)
+			if (typeof addEventListener === 'function') for (const type of ['keydown', 'keyup', 'keypress']) addEventListener(type, (e) => this.keys(e), true);
 		}
 
 		mount() {
@@ -431,6 +490,7 @@ section.ins .cap { padding-top: 0; }
 		 *  show; a turn being read keeps the shape of the turn before. */
 		twoFor(v, cols) {
 			if (!v || cols !== 2 || this.min) return false;
+			if (v.lookback) return true;         // (the look-back: two columns wherever the rule or the person's width gives two)
 			return (v.status === 'reading' && this.two) || (v.status === 'ready' && !v.simple && !v.rules && !this.gone);
 		}
 
@@ -617,7 +677,13 @@ section.ins .cap { padding-top: 0; }
 		lastGame(last, note) {
 			if (this.checks) this.checks = { ...this.checks, last };
 			this.homeNote = note || null;
-			if (this.isHome) this.draw();
+			// (the look-back's first page sets and removes the same mark: it says what the store now holds)
+			const lb = this.lb;
+			if (lb?.copy && last?.game === lb.game) {
+				if (LB.inconclusive(lb.copy) !== (last.mark === true)) lb.copy.marks.push({ k: 'mark', on: 'game', mark: 'inconclusive', set: last.mark === true });
+				lb.markNote = note || null;
+			}
+			if (this.isHome || lb) this.draw();
 		}
 
 		/** Start showing the home panel before any battle has spoken (the content script calls it once the page has a root). */
@@ -628,7 +694,9 @@ section.ins .cap { padding-top: 0; }
 		view(v) {
 			this.views.set(v.room, v);
 			this.latest = v.room;
-			this.draw();
+			// (a battle of your own has started, or is being played: the look-back closes by itself)
+			if (this.lb && v.mine) this.closeLook();
+			else this.draw();
 		}
 
 		auto(on, why) {
@@ -672,6 +740,10 @@ section.ins .cap { padding-top: 0; }
 			const v = this.current();
 			const home = document.getElementById('gd');       // the demo's three buttons: nothing to say over them
 			if (this.host) this.host.style.display = home && !home.hidden ? 'none' : '';
+			if (this.lb) {
+				this.drawLook();
+				return;
+			}
 			if (!v) {
 				if (this.homeOn) this.drawHome();
 				return;
@@ -723,6 +795,8 @@ section.ins .cap { padding-top: 0; }
 			this.el.dataset.cols = this.two ? 2 : 1;
 			this.el.dataset.home = '';
 			this.el.dataset.forced = '';
+			this.el.dataset.lookback = '';
+			this.el.tabIndex = -1;
 			this.el.dataset.room = v.room;
 			this.el.dataset.decision = v.id || '';
 			// only the demo page's Watch scene has it (`v.autoplay`); in a battle of your own the add-on informs and never acts
@@ -767,6 +841,11 @@ section.ins .cap { padding-top: 0; }
 			this.timer = setInterval(() => {
 				const home = document.getElementById('gd');
 				const v = this.current();
+				// (the look-back: drawn again when its place would change, or when an answer it waits for is overdue)
+				if (this.lb) {
+					if (!this.dragging && (this.lookRoom() !== this.lb.layRoom || this.rule !== JSON.stringify(this.ruled(this.lb.layRoom)) || this.lookOverdue())) this.draw();
+					return;
+				}
 				// (the home panel: drawn again only when what it says has changed, and moved when its rule says so)
 				if (!v && this.homeOn) {
 					if (!this.dragging) this.draw();
@@ -835,6 +914,8 @@ section.ins .cap { padding-top: 0; }
 				h('div', { class: l.saved.tone === 'ok' ? 'dim' : 'miss' }, `${l.saved.text}.`),
 				l.marked ? h('div', {}, 'Marked inconclusive: neither a win nor a loss. ', l.canMark && act('Remove the mark', false))
 					: l.offer && l.canMark ? h('div', {}, `${l.why} If you left for an outside reason, `, act('mark it inconclusive', true), '.') : null,
+				// (the look-back: every choice of this game, with what the panel showed at it)
+				h('div', {}, h('button', { class: 'fold', 'data-look': l.game, title: 'Step through the choices of this game, with what the panel showed at each.', onclick: () => this.openLook({ game: l.game }) }, 'Look back at it')),
 				this.homeNote && h('div', { class: 'miss' }, this.homeNote));
 			const min = () => {
 				this.homeMin = !this.homeMin;
@@ -844,6 +925,8 @@ section.ins .cap { padding-top: 0; }
 				this.draw();
 			};
 			this.el.dataset.home = '1';
+			this.el.dataset.lookback = '';
+			this.el.tabIndex = -1;
 			this.el.dataset.room = '';
 			this.el.dataset.decision = '';
 			this.el.dataset.cols = 1;
@@ -900,13 +983,423 @@ section.ins .cap { padding-top: 0; }
 			// disconnect. Never after a win however it came, a loss played to the end or a tie, nor when how it ended or by
 			// whom is not known. A mark that is on can always be removed.
 			const offer = v.canMark && !v.inconclusive ? H.offers(v.end) : null;
-			if (!offer && !v.inconclusive && !v.markNote) return null;
+			// THE LOOK-BACK is offered here, quietly, for a game of yours that was saved (`v.game`), while no battle is being played
+			const look = v.game && ![...this.views.values()].some((x) => x.mine)
+				&& h('div', { class: 'look' }, h('button', { class: 'fold', title: 'Step through the choices of this game, with what the panel showed at each.', onclick: () => this.openLook({ game: v.game, room: v.room }) }, 'Look back at this game'));
+			if (!offer && !v.inconclusive && !v.markNote && !look) return null;
 			const act = (label, set) => h('button', { class: 'fold', onclick: () => this.on.gameMark(v.room, set) }, label);
 			const left = offer === 'forfeit' ? 'You forfeited this game.' : 'You lost this game on the timer.';
-			return h('div', { class: 'note after', title: 'An inconclusive game counts as neither a win nor a loss in anything that reads your saved games; its turns stay fully usable. The number of such games is shown beside your record.' },
-				v.inconclusive ? ['Marked inconclusive: neither a win nor a loss. ', v.canMark && act('Remove the mark', false)]
-					: offer ? [`${left} If you left for an outside reason, `, act('mark it inconclusive', true), ': it then counts as neither a win nor a loss.'] : null,
-				v.markNote && h('div', { class: 'miss' }, v.markNote));
+			return h('div', { class: 'note after' },
+				(offer || v.inconclusive) && h('div', { title: 'An inconclusive game counts as neither a win nor a loss in anything that reads your saved games; its turns stay fully usable. The number of such games is shown beside your record.' },
+					v.inconclusive ? ['Marked inconclusive: neither a win nor a loss. ', v.canMark && act('Remove the mark', false)]
+						: [`${left} If you left for an outside reason, `, act('mark it inconclusive', true), ': it then counts as neither a win nor a loss.']),
+				v.markNote && h('div', { class: 'miss' }, v.markNote), look);
+		}
+
+		// ---------------------------------------------------------------------------------------- THE LOOK-BACK
+		// After a game the panel can step back through its CHOICES (`lookback.js` holds the copy it reads and every
+		// sentence). It is the panel in another mode: the same place, size and resize rules, the same drawing code for a
+		// step (from the data the panel was drawn from at that choice, as saved: nothing is calculated, decoded or asked of
+		// the box while looking back), under a coloured band. Nothing of it is a view of a battle: it is never in
+		// `this.views`, so nothing of it reaches Showdown's own buttons.
+
+		/** Open the look-back at a finished game: by its id (the home panel's last game), or the battle's room (after a game).
+		 *  Not while a battle of your own is being played. */
+		openLook({ game = null, room = null }) {
+			if ([...this.views.values()].some((v) => v.mine)) return false;
+			this.lb = { n: ++this.lbN, game, room: null, state: 'opening', since: Date.now(), at: -1, copy: null, steps: [], more: {}, pic: null, asked: null, drafts: {}, said: {}, noting: {}, focus: true };
+			this.more.followed = false;
+			this.on.look?.({ n: this.lb.n, game, room });
+			this.draw();
+			return true;
+		}
+
+		/** Close it (its own button; by itself when a battle starts): the panel is the battle's or the home panel again. */
+		closeLook() {
+			const lb = this.lb;
+			if (!lb) return;
+			this.lb = null;
+			this.homeDrawn = null;
+			if (lb.room) this.on.picture?.({ t: 'unwatch', room: lb.room });
+			this.draw();
+		}
+
+		/**
+		 * The core's answer (it may come twice: this browser's copy at once, then what the box adds): {n, game, copy, room:
+		 * the battle room of this game on this page or null, last: it is the last game, canMark, canNote, why: why there
+		 * is no copy, more: {ask, luck, turns} as far as the box sent them}.
+		 */
+		look(m) {
+			const lb = this.lb;
+			if (!lb || m.n !== lb.n) return;
+			if (m.more && typeof m.more === 'object') {
+				for (const k of ['luck', 'turns']) if (Object.hasOwn(m.more, k)) lb.more[k] = m.more[k];
+				if (LB.ask(m.more.ask)) lb.more.ask = LB.ask(m.more.ask);
+			}
+			if (m.copy !== undefined && !lb.copy) {
+				if (LB.sound(m.copy)) {
+					Object.assign(lb, { copy: m.copy, game: m.game, steps: LB.steps(m.copy), state: 'open', room: m.room || null, isLast: !!m.last, canMark: !!m.canMark, canNote: !!m.canNote });
+					if (lb.room) {
+						// Showdown's own picture of this game: where it is now, and word of every move the person makes with its controls
+						this.on.picture?.({ t: 'watch', room: lb.room });
+						this.askPicture('where');
+					}
+				} else Object.assign(lb, { state: 'none', why: NO_LOOK[m.why] ? m.why : 'none' });
+			}
+			this.draw();
+		}
+
+		/** Go to a choice (-1: the first page). `move`: also put Showdown's picture at that choice's turn. */
+		lookGo(i, move = true) {
+			const lb = this.lb;
+			if (!lb?.copy) return;
+			const to = Math.max(-1, Math.min(lb.copy.steps.length - 1, i));
+			if (to === lb.at) return;
+			this.more.followed = false;
+			lb.at = to;
+			if (move && to >= 0 && lb.room) this.askPicture('goto', lb.copy.steps[to].turn);
+			this.draw();
+		}
+
+		/** Ask `picture.js` (through the page's own script) where the picture is, or to go to the start of a turn. */
+		askPicture(t, turn = null) {
+			const lb = this.lb;
+			lb.asked = { n: ++this.lbN, t, at: Date.now() };
+			lb.pic = null;
+			this.on.picture?.({ t, n: lb.asked.n, room: lb.room, ...(t === 'goto' ? { turn } : {}) });
+		}
+
+		/** Its answer: where the picture is now. The panel says so, whatever it is. */
+		pictureAt(m) {
+			const lb = this.lb;
+			if (!lb?.room || m.room !== lb.room || m.n !== lb.asked?.n) return;
+			const asked = lb.asked.t;
+			lb.asked = null;
+			// (the room must hold THIS game: a battle with another number of turns is not it)
+			if (asked === 'where' && m.ok && Number.isInteger(lb.copy.end?.turns) && m.last !== lb.copy.end.turns) {
+				this.on.picture?.({ t: 'unwatch', room: lb.room });
+				lb.room = null;
+			} else {
+				lb.pic = { ...m, by: asked === 'goto' ? 'goto' : 'moved' };
+				// (what the picture is known to show: a later word that it "moved" is followed only when this has changed)
+				lb.picKey = m.ok ? (asked === 'goto' ? `${m.turn}:true:false` : `${m.turn}:${!!m.atStart}:${!!m.atEnd}`) : null;
+			}
+			this.draw();
+		}
+
+		/** The person used Showdown's own replay controls: the panel follows, to the first choice of the turn the picture
+		 *  shows (turn by turn while it plays). It never moves the picture in answer. */
+		pictureMoved(m) {
+			const lb = this.lb;
+			if (!lb?.copy || !lb.room || m.room !== lb.room || lb.asked || m.moving) return;
+			const key = m.ok ? `${m.turn}:${!!m.atStart}:${!!m.atEnd}` : null;
+			const known = lb.picKey !== null && lb.picKey !== undefined;
+			const changed = key !== lb.picKey;
+			lb.picKey = key;
+			if (!changed) return;
+			lb.pic = { ...m, by: 'moved' };
+			// (after a step the picture did not take, the first word only says where it is: the person's step is not undone)
+			if (m.ok && known && Number.isInteger(m.turn) && lb.copy.steps[lb.at]?.turn !== m.turn) {
+				lb.at = LB.follow(lb.copy, m.turn);
+				this.more.followed = false;
+			}
+			this.draw();
+		}
+
+		/** Whether a note was saved (`{n, ok, why}`), for the line under its field. */
+		noted(m) {
+			const lb = this.lb;
+			const p = lb?.noting[m.n];
+			if (!p) return;
+			delete lb.noting[m.n];
+			if (m.ok) {
+				LB.fold(lb.copy, { k: 'note', ...p.event });
+				delete lb.drafts[p.key];
+				lb.said[p.key] = p.event.text ? 'Saved.' : 'Taken back.';
+			} else lb.said[p.key] = m.why || 'It could not be saved.';
+			this.draw();
+		}
+
+		/** Save what is typed in a note's field (Enter, or its button): a reason at a choice, or an answer to the box's question. */
+		saveNote(key) {
+			const lb = this.lb;
+			const [why, id] = key.split(':');
+			const s = lb?.copy?.steps.find((x) => String(x.rqid) === id);
+			if (!s || !lb.canNote) return;
+			const asked = why === 'answer' ? lb.more.ask : null;
+			const stored = LB.noteOf(s, why, asked?.id);
+			const typed = lb.drafts[key] ?? stored;
+			const event = LB.noteEvent({ rqid: s.rqid, turn: s.turn, text: typed.trim() ? typed : '', why, asked });
+			if (!event || event.text === stored) return;
+			const n = ++this.lbN;
+			lb.noting[n] = { key, event };
+			lb.said[key] = 'Saving…';
+			this.on.note?.({ n, game: lb.game, ...event });
+			setTimeout(() => this.lb === lb && lb.noting[n] && this.noted({ n, ok: false, why: 'It could not be saved: the add-on did not answer.' }), 4000);
+			this.draw();
+		}
+
+		/**
+		 * THE LOOK-BACK'S KEYS, heard before anything else on the page: while the panel has focus, the left and right
+		 * arrows step back and forward (Home: the first page; End: the last choice), Enter in a field saves it, and no key
+		 * pressed in the panel reaches Showdown (its own shortcuts, and its habit of putting what is typed into its chat).
+		 */
+		keys(e) {
+			if (!this.lb || !this.el || !e.composedPath?.().includes(this.el)) return;
+			e.stopImmediatePropagation();
+			if (e.type !== 'keydown') return;
+			const on = e.composedPath()[0];
+			if (on?.tagName === 'INPUT') {
+				if (e.key === 'Enter' && on.dataset?.note) {
+					e.preventDefault();
+					this.saveNote(on.dataset.note);
+				}
+				return;
+			}
+			if (e.altKey || e.ctrlKey || e.metaKey || !this.lb.copy) return;
+			const to = { ArrowLeft: this.lb.at - 1, ArrowRight: this.lb.at + 1, Home: -1, End: this.lb.copy.steps.length - 1 }[e.key];
+			if (to === undefined) return;
+			e.preventDefault();
+			this.lookGo(to);
+		}
+
+		/** The battle room the look-back stands beside: its own game's when that is on screen, else whichever battle is. */
+		lookRoom() {
+			const shown = this.shownRooms();
+			return this.lb.room && shown.includes(this.lb.room) ? this.lb.room : shown[0] ?? null;
+		}
+
+		/** An answer the look-back waits for is overdue, and the panel has not said so yet. */
+		lookOverdue() {
+			const lb = this.lb;
+			const late = (lb.state === 'opening' && Date.now() - lb.since > LOOK_WAIT_MS) || (!!lb.asked && Date.now() - lb.asked.at > PICTURE_WAIT_MS);
+			return late && !lb.late;
+		}
+
+		/** Draw the look-back where the battle panel stands, by the same rule, as dense as its window needs. */
+		drawLook() {
+			const lb = this.lb;
+			this.isHome = false;
+			this.mount();
+			this.watchRoom();
+			lb.late = (lb.state === 'opening' && Date.now() - lb.since > LOOK_WAIT_MS) || (!!lb.asked && Date.now() - lb.asked.at > PICTURE_WAIT_MS);
+			if (lb.state === 'opening' && lb.late) Object.assign(lb, { state: 'none', why: 'silent' });
+			lb.layRoom = this.lookRoom();
+			const lay = this.layout(lb.layRoom, { lookback: true });
+			const was = this.el.dataset.lookback === '1' && this.el.dataset.step === String(lb.at) ? this.el.querySelector('.body') : null;
+			const scroll = was?.scrollTop || 0;
+			// (what is typed stays under the hand through a redraw: the field that had the focus has it again, the caret where it was)
+			const held = this.shadow?.activeElement;
+			const typing = held?.dataset?.note ? { key: held.dataset.note, from: held.selectionStart, to: held.selectionEnd } : null;
+			const inside = !!held || lb.focus;
+			lb.focus = false;
+			const steps = ['roomy', 'normal', 'tight', 'tiny', 'bare'];
+			for (let round = 0; round < 2; round++) {
+				// how much room the decision has: the window, less the bar, the foot and the look-back's own head
+				const room = (lay.height ?? innerHeight - lay.top - 16) - 40 - 34 - (lb.headH ?? 130);
+				const fits = lay.cols === 2 ? 'roomy' : room >= 900 ? 'roomy' : room >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
+				for (let at = steps.indexOf(fits); ; at++) {
+					this.dense = steps[at];
+					if (this.paintLook(room, scroll, lay) || at === steps.length - 1) break;
+				}
+				const head = this.el.querySelector('.lbh')?.offsetHeight;
+				if (!head || Math.abs(head - (lb.headH ?? 130)) <= 2) break;
+				lb.headH = head;
+			}
+			if (typing) {
+				const field = [...this.el.querySelectorAll('input')].find((x) => x.dataset.note === typing.key);
+				field?.focus({ preventScroll: true });
+				field?.setSelectionRange?.(typing.from, typing.to);
+			} else if (inside) this.el.focus?.({ preventScroll: true });
+		}
+
+		/** Paint the look-back at the density set; true when the part that never scrolls fits its room. */
+		paintLook(room, scroll, lay) {
+			const lb = this.lb;
+			this.pinned = [];
+			this.two = lb.state === 'open' && this.twoFor({ lookback: true }, lay.cols);
+			const width = lay.sized || lay.dragged || this.two ? lay.width : Math.min(lay.width, ONE);
+			Object.assign(this.el.style, { left: `${lay.dragged || lay.anchor === 'left' ? lay.left : lay.left + lay.width - width}px`, top: `${lay.top}px`, right: 'auto', width: `${width - 2}px`,
+				height: lay.height && !this.min ? `${lay.height}px` : '', maxHeight: lay.height && !this.min ? 'none' : `calc(100vh - ${lay.top + 12}px)`, display: '' });
+			this.el.classList.toggle('sized', !!lay.height && !this.min);
+			this.el.classList.toggle('min', this.min);
+			this.el.classList.toggle('two', this.two);
+			Object.assign(this.el.dataset, { cols: this.two ? 2 : 1, home: '', forced: '', room: lb.room || '', decision: '', lookback: '1', step: String(lb.at) });
+			this.el.tabIndex = 0;
+			const { now, body, foot } = this.lookParts();
+			this.el.replaceChildren(
+				...['l', 'r', 'b', 'bl', 'br'].map((edge) => h('div', { class: `rz ${edge}`, title: 'Drag to resize the panel. A double click on its title bar puts place and size back.', onpointerdown: (ev) => this.resize(ev, edge) })),
+				h('div', { class: 'bar', title: 'Drag to move the panel; drag an edge or a lower corner to resize it. Double-click here to put place and size back beside the battle.', onpointerdown: (e) => this.drag(e), ondblclick: (e) => this.home(e) },
+					h('b', {}, 'gen3ai', this.version && h('span', {}, ` ${this.version}`)), h('span', { class: 'turn' }, 'Looking back'),
+					h('button', { 'aria-label': this.min ? 'Open the panel' : 'Shrink the panel', onclick: () => {
+						this.minUser = !this.min;
+						this.draw();
+					} }, this.min ? '+' : '–')),
+				this.lookHead(width),
+				h('div', { class: 'cols' },
+					// (the look-back's head takes room the live panel has: in the shortest windows the decision's part is no taller
+					// than what is left, and scrolls, so that nothing is pushed out of the panel)
+					now.length > 0 && h('div', { class: `now${this.dense === 'bare' ? ' bare' : ''}`, style: `max-height:${this.two ? Math.max(90, room) : Math.max(90, room - { roomy: 140, normal: 140, tight: 50, tiny: 12, bare: 12 }[this.dense])}px` }, now),
+					h('div', { class: 'body', style: this.two ? `max-height:${Math.max(90, room)}px` : null }, body)),
+				h('div', { class: 'foot' }, h('span', { class: 'm' }, foot)));
+			this.el.querySelector('.body').scrollTop = scroll;
+			const pinned = this.el.querySelector('.now');
+			return !pinned || pinned.scrollHeight <= pinned.clientHeight + 1;
+		}
+
+		/** The look-back's head, across the panel: the band, the way through the choices, the win estimate, the picture's line. */
+		lookHead(width) {
+			const lb = this.lb;
+			const band = h('div', { class: 'band' }, h('span', {}, lb.state !== 'open' ? 'Looking back' : lb.isLast ? 'Looking back: your last game' : 'Looking back: an earlier game of yours'),
+				h('button', { 'data-nav': 'close', title: 'Close the look-back', onclick: () => this.closeLook() }, 'Close'));
+			if (lb.state !== 'open') return h('div', { class: 'lbh' }, band);
+			const n = lb.copy.steps.length;
+			const st = lb.steps[lb.at] || null;
+			const next = LB.nextDisagreement(lb.copy, lb.at);
+			const go = (label, to, nav, title) => h('button', { 'data-nav': nav, title, disabled: to < -1 || to >= n || to === lb.at, onclick: () => this.lookGo(to) }, label);
+			const pic = LB.pictureLine({ st, room: lb.room, pic: lb.pic, late: lb.late });
+			return h('div', { class: 'lbh' }, band,
+				h('div', { class: 'nav' }, go('‹ Back', lb.at - 1, 'back', 'The choice before (the left arrow key)'),
+					h('span', { class: 'at', 'data-at': lb.at }, st ? st.label : `Summary (${n} choice${n === 1 ? '' : 's'})`),
+					go('Forward ›', lb.at + 1, 'forward', 'The next choice (the right arrow key)')),
+				h('div', { class: 'nav' }, h('button', { class: 'fold', 'data-nav': 'summary', disabled: lb.at === -1, onclick: () => this.lookGo(-1) }, 'Summary'), h('span', { class: 'gap' }),
+					next >= 0 ? h('button', { class: 'fold', 'data-nav': 'disagreement', title: 'The next choice of yours that was seen and was not our pick', onclick: () => this.lookGo(next) }, 'Next disagreement')
+						: h('span', { class: 'dim', style: 'font-size:12px' }, 'no later disagreement')),
+				// (in a short window the win estimate's line gives its room to the decision; the first page keeps it)
+				(lb.at < 0 || !SHORT.includes(this.dense)) && this.winLine(width - 2 - 24),
+				pic && h('div', { class: `picl ${pic.tone}`, 'data-picture': pic.tone }, pic.text));
+		}
+
+		/** The win estimate over the game as a small line: a point for each choice that has one (a click goes to it), the choice on screen marked. */
+		winLine(width) {
+			const lb = this.lb;
+			const pts = LB.winLine(lb.copy);
+			if (pts.length < 2) return null;
+			const [W, H2, P] = [Math.max(120, Math.round(width)), 36, 5];
+			const n = lb.copy.steps.length;
+			const x = (i) => P + (W - 2 * P) * (n > 1 ? i / (n - 1) : 0.5);
+			const y = (w) => P + (H2 - 2 * P) * (1 - w);
+			const here = pts.find((p) => p.i === lb.at);
+			return h('div', { class: 'wl' },
+				h('div', { class: 'cap2' }, h('span', {}, 'We win (estimate), choice by choice'), h('b', {}, here ? `${LB.pct(here.win)} here` : `${LB.pct(pts[0].win)} → ${LB.pct(pts.at(-1).win)}`)),
+				svg('svg', { width: W, height: H2, viewBox: `0 0 ${W} ${H2}`, role: 'img', 'aria-label': 'The win estimate at each choice of the game' },
+					svg('line', { x1: P, x2: W - P, y1: y(0.5), y2: y(0.5), stroke: '#3c4452', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
+					svg('polyline', { points: pts.map((p) => `${x(p.i).toFixed(1)},${y(p.win).toFixed(1)}`).join(' '), fill: 'none', stroke: '#58c08a', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }),
+					pts.map((p) => [
+						svg('circle', { cx: x(p.i).toFixed(1), cy: y(p.win).toFixed(1), r: p.i === lb.at ? 4.5 : 2.2, fill: p.i === lb.at ? '#fff' : '#58c08a', stroke: p.i === lb.at ? '#58c08a' : 'none', 'stroke-width': 2, ...(p.i === lb.at ? { 'data-here': p.i } : {}) }),
+						// (a larger, unseen circle takes the click)
+						svg('circle', { class: 'hit', 'data-choice': p.i, cx: x(p.i).toFixed(1), cy: y(p.win).toFixed(1), r: Math.max(4, Math.min(9, (W - 2 * P) / Math.max(1, n - 1) / 2)), fill: 'transparent', onclick: () => this.lookGo(p.i) },
+							svg('title', {}, `${lb.steps[p.i].label}: we win ${LB.pct(p.win)}`)),
+					])));
+		}
+
+		/** What the look-back shows: {now: the part that never scrolls, body: the reference, foot}. */
+		lookParts() {
+			const lb = this.lb;
+			if (lb.state === 'opening') return { now: [], body: [h('div', { class: 'msg' }, 'Opening this game…')], foot: '' };
+			if (lb.state === 'none') return { now: [], body: [h('div', { class: 'msg', 'data-nolook': lb.why }, NO_LOOK[lb.why])], foot: '' };
+			const c = lb.copy;
+			if (lb.at < 0) return { now: this.lookSummary(), body: [this.lookChoices()], foot: c.head ? `saved by add-on ${c.head.addon ?? '?'}${c.head.model?.name ? `; advice from ${c.head.model.name}` : ''}` : '' };
+			const s = c.steps[lb.at];
+			const v = LB.view(s);
+			// THE PANEL AS IT WAS: today's drawing code over the data saved at that choice, and nothing else
+			const decision = !v ? [h('div', { class: 'msg', 'data-noadvice': '1' }, LB.noAdvice(s).replace(/^./, (x) => x.toUpperCase()), '.')] : v.simple ? this.simple(v) : [this.lastTurn(v), this.ours(v), this.expected(v)];
+			const numbers = v && !v.simple ? this.numbers(v) : null;
+			const reference = v && !v.simple ? [!v.forced && !v.hidden && numbers && this.switchIns(numbers, v.intent), this.team(v), this.sets(v),
+				h('div', { class: 'note' }, 'As the panel showed it at this choice. Damage, KO chances and speed are arithmetic for the set shown; everything else was the model\'s belief, not fact.')] : [this.lookChoices()];
+			// Two columns: the three lines stand under the decision, in its column. One column: the decision alone is the part
+			// that never scrolls and stays complete, as beside a live battle, and the three lines head what scrolls below it.
+			const three = this.lookThree(lb.at);
+			return { now: this.two ? [...decision, three] : decision, body: this.two ? reference : [three, ...reference], foot: v?.model ? `${v.model.name}, ${v.backend === 'box' ? 'on the box' : 'in this browser'}, at this choice` : '' };
+		}
+
+		/**
+		 * Under the decision, three plain lines from the saved game: what you chose against our pick, what they did against
+		 * what was expected, and what followed. They state what happened; they do not say which choice was better. Then
+		 * the box's report on this choice (only when the game's data carries one), your reason, and the box's question.
+		 */
+		lookThree(i) {
+			const lb = this.lb;
+			const s = lb.copy.steps[i];
+			const mine = LB.chose(lb.copy, i);
+			const theirs = LB.they(lb.copy, i);
+			const lines = LB.followed(lb.copy, i);
+			const open = this.more.followed ? lines.length : Math.min(lines.length, FOLLOWED[this.dense]);
+			const pair = (x, cls) => [x[0], x[1] && [h('span', { class: 'dim' }, ' · '), h('span', { class: cls }, x[1])]];
+			const rep = LB.stepReport(lb.more.turns, s.rqid);
+			const ask = lb.more.ask?.rqid === s.rqid ? lb.more.ask : null;
+			return h('div', { class: 'three' },
+				// (said to be THIS choice's: the lines at the top of the panel as it was are about the turn before it)
+				h('h3', {}, 'This choice', h('span', {}, 'from the saved game')),
+				h('div', { 'data-line': 'chose', 'data-kind': mine.kind }, pair(mine.said, '')),
+				h('div', { 'data-line': 'they' }, pair(theirs.said, theirs.hit === true ? 'hit' : theirs.hit === false ? 'miss' : '')),
+				h('div', { 'data-line': 'followed' }, h('span', { class: 'k' }, lines.length ? 'What followed: ' : 'What followed: the battle\'s lines show nothing more before the next choice.'),
+					lines.length > open || (this.more.followed && lines.length > FOLLOWED[this.dense]) ? this.fold('followed', this.more.followed ? 'show fewer' : open ? `show ${lines.length - open} more` : `show ${lines.length} lines`) : null),
+				lines.slice(0, open).map((t) => h('div', { class: 'wf' }, t)),
+				rep && this.lookReport(rep),
+				LB.disagreed(s) && this.noteField(s, 'reason', null, 'Why? (optional)', 'Your reason for this choice, in your own words'),
+				ask && [h('div', { class: 'q', 'data-ask': ask.id }, 'A question from the box about this choice: ', ask.text), this.noteField(s, 'answer', ask, 'Your answer (optional)', 'Your answer, in your own words')]);
+		}
+
+		/** One optional line of the owner's own words, saved as typed: a reason, or an answer. */
+		noteField(s, why, asked, label, hint) {
+			const lb = this.lb;
+			const key = `${why}:${s.rqid}`;
+			const stored = LB.noteOf(s, why, asked?.id);
+			if (!lb.canNote) return h('div', { class: 'dim' }, stored ? `${label.replace(' (optional)', '')} ${stored}` : 'A note cannot be saved for this game from this browser (saving is off, or its record here is gone).');
+			// (the field has the row: its label stands in it while it is empty, and before it, short, once it holds words)
+			const value = lb.drafts[key] ?? stored;
+			return [h('div', { class: 'why2' }, value && h('span', { class: 'k' }, label.replace(' (optional)', '')),
+				h('input', { type: 'text', maxlength: LB.NOTE_MAX, value, placeholder: label, 'data-note': key, 'aria-label': hint, title: `${hint}. Saved as typed with this game, on your box; Enter saves, and an empty line takes it back.`,
+					oninput: (e) => {
+						lb.drafts[key] = e.target.value;
+						lb.said[key] = null;
+					} }),
+				h('button', { 'data-save': key, onclick: () => this.saveNote(key) }, 'Save')),
+			lb.said[key] && h('div', { class: /^(Saved|Taken back|Saving)/.test(lb.said[key]) ? 'dim' : 'miss', 'data-said': key }, lb.said[key])];
+		}
+
+		/** A report of the box's, as plain text (`lookback.js` `report`): drawn only when the game's data carries it. */
+		lookReport(rep) {
+			return h('div', { class: 'rep' }, rep.title && h('b', {}, rep.title), rep.lines.map((t) => h('div', {}, t)));
+		}
+
+		/** THE FIRST PAGE, before choice 1: how the game ended, the mark, how often you chose our pick, where the win estimate moved most. */
+		lookSummary() {
+			const lb = this.lb;
+			const c = lb.copy;
+			const m = LB.summary(c);
+			const offer = !m.marked && lb.canMark ? H.offers(c.end) : null;
+			const act = (label, set) => h('button', { class: 'fold', onclick: () => this.on.lastMark?.(lb.game, set) }, label);
+			const to = (i, label) => h('button', { class: 'fold', 'data-choice': i, onclick: () => this.lookGo(i) }, label);
+			const result = c.end ? H.ended(c.end).replace(/^./, (x) => x.toUpperCase()) : 'How this game ended was not saved';
+			const luck = Object.hasOwn(lb.more, 'luck') ? LB.report(lb.more.luck) : null;
+			const ask = lb.more.ask;
+			const at = ask ? c.steps.findIndex((s) => s.rqid === ask.rqid) : -1;
+			const open = at >= 0 && !LB.noteOf(c.steps[at], 'answer', ask.id);
+			return [h('section', { class: 'sm', 'data-summary': '1' }, h('h3', {}, 'This game', h('span', {}, `${m.turns} turn${m.turns === 1 ? '' : 's'}, ${m.choices} choice${m.choices === 1 ? '' : 's'}`)),
+				h('div', { class: 'big', 'data-result': '1' }, result, '.'),
+				m.marked ? h('div', { 'data-mark': 'on' }, 'Marked inconclusive: neither a win nor a loss. ', lb.canMark && act('Remove the mark', false))
+					: offer ? h('div', { 'data-mark': 'offer' }, `${offer === 'forfeit' ? 'You forfeited it.' : 'You lost it on the timer.'} If you left for an outside reason, `, act('mark it inconclusive', true), '.') : null,
+				lb.markNote && h('div', { class: 'miss' }, lb.markNote),
+				LB.countsInWords(m).map((t) => h('div', { 'data-counts': '1' }, t)),
+				at >= 0 && h('div', { class: 'q', 'data-waiting': ask.id }, open ? 'One question from the box is waiting: ' : 'You answered the box\'s question: ', to(at, lb.steps[at].label), '.')),
+			m.moves.length > 0 && section('Where the win estimate moved most', 'from one choice to the next',
+				m.moves.map((x) => h('div', { 'data-move': x.i }, to(x.i, `After ${lb.steps[x.i].label.replace(/^T/, 't')}`), `: ${LB.pct(x.from)} → ${LB.pct(x.to)}`))),
+			luck && this.lookReport(luck),
+			h('div', { class: 'note' }, 'Forward, or the right arrow key, steps through your choices, each with the panel as it was. Nothing here is live advice.')];
+		}
+
+		/** Every choice of the game in a line each: a click goes to it. */
+		lookChoices() {
+			const lb = this.lb;
+			const m = LB.summary(lb.copy);
+			return section('The choices', m.disagreements ? `${m.disagreements} not our pick` : 'none differed from our pick', lb.copy.steps.map((s, i) => {
+				const said = LB.chose(lb.copy, i);
+				return h('button', { class: `crow${i === lb.at ? ' on' : ''}`, 'data-choice': i, title: `${lb.steps[i].label}. ${said.said.filter(Boolean).join(': ')}`, onclick: () => this.lookGo(i) },
+					h('span', { class: 'dim' }, `T${s.turn}`), h('span', { class: said.kind === 'differed' ? 'no' : 'dim' }, { agreed: '=', differed: '≠', read: '·', unseen: '·', noadvice: '–' }[said.kind]),
+					h('span', { class: 'x' }, said.said[0].replace(/^You chose /, ''), said.kind === 'differed' && h('span', { class: 'dim' }, ` · ${said.said[1]}`)));
+			}));
 		}
 
 		/** Three questions in plain words, for someone who has never played. */
@@ -946,6 +1439,7 @@ section.ins .cap { padding-top: 0; }
 		expected(v) {
 			const title = 'What they will do this turn';
 			if (v.forced) return section(title, null, h('div', { class: 'dim' }, 'You are replacing a Pokémon, so they have no move to choose now.'));
+			if (v.hidden && v.lookback) return section(title, null, h('div', { class: 'dim' }, 'Hidden at this choice: Guess first was on, and you had not guessed.'));
 			if (v.hidden) {
 				return section('What do you expect them to do?', null, h('div', { class: 'opts' },
 					v.options.map((o) => h('button', { class: o.seen ? '' : 'unseen', title: o.seen ? 'They have shown this' : 'Not shown yet',
@@ -1170,7 +1664,7 @@ section.ins .cap { padding-top: 0; }
 		}
 
 		ours(v) {
-			if (v.hidden) return section('Our pick', null, h('div', { class: 'dim' }, 'Shown after your guess.'));
+			if (v.hidden) return section('Our pick', null, h('div', { class: 'dim' }, v.lookback ? 'Hidden at this choice: Guess first was on, and you had not guessed.' : 'Shown after your guess.'));
 			const c = this.numbers(v);
 			const foe = c?.them.find((m) => m.active && !m.fainted);
 			const hit = c?.out.find((x) => x.active);

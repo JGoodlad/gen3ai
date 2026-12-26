@@ -48,4 +48,4 @@ await saver.ready;
 const removed = await saver.markEnded(marked.game, { at: 7, on: 'game', mark: 'inconclusive', set: false, by: 'panel', offered: 'forfeit', turn: marked.turn, win: marked.win });
 await saver.flush();
 stages.removed = pieces.length;
-console.log(JSON.stringify({ pieces, stages, ok: [set, removed], last: [ended, afterRestart, marked, await saver.last()], held: [...store.keys()].filter((k) => !k.startsWith('done:')), token: TOKEN }));
+console.log(JSON.stringify({ pieces, stages, ok: [set, removed], last: [ended, afterRestart, marked, await saver.last()], held: [...store.keys()].filter((k) => k.startsWith('piece:') || k.startsWith('open:')), token: TOKEN }));

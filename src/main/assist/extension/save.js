@@ -10,9 +10,11 @@
 // The rules (which lines are kept) are `tables.json`'s `save`, written by `saved_games.rules()`.
 
 import './choice.js';
+import './lookback.js';
 import { choiceToken, inferChoice, inferredToken } from './session.js';
 
 const { splitChoice } = globalThis.Gen3Choice;
+const LOOK = globalThis.Gen3Lookback;                 // the look-back copy of a finished game (`lookback.js`)
 
 const IDENT = /^(\[of\] )?(p[12])([a-c]?): (.*)$/;
 const enc = new TextEncoder();
@@ -160,6 +162,13 @@ export function outlineOf(o) {
 const IDLE_MS = 10 * 60 * 1000;
 const KEEP_OPEN_MS = 7 * 24 * 3600 * 1000;
 const KEEP_DONE_MS = 30 * 24 * 3600 * 1000;
+const KEEP_LOOKS = 5;                 // how many finished games OF ONE PLACE keep their look-back copy in this browser
+/** ... and how many bytes those of one place may take together (a copy is about 40 KB a choice: 2 to 4 MB for a long
+ *  game). The copies are a store of their own: they are never counted against the room kept for the pieces of the
+ *  owner's games that the box has not taken yet (`cap`, `pending`). */
+const LOOKS_BYTES = 12 << 20;
+// what may follow a game's end, each in a piece of its own: the owner's marks, and their typed notes (the look-back)
+const AFTER_END = new Set(['mark', 'note']);
 
 /**
  * store: {get(key), put(key, value), del(key), keys()} over this add-on's own storage (nothing else is kept there).
@@ -263,7 +272,8 @@ export class Saver {
 
 	/** The id of the game this battle is saved as, or null. */
 	gameOf(key) {
-		return this.games.get(key)?.st?.id ?? null;
+		const g = this.games.get(key);
+		return g?.st?.id ?? g?.over ?? null;
 	}
 
 	/**
@@ -298,6 +308,20 @@ export class Saver {
 	 * this browser's store when a game ends and after each later mark. Resolves as `mark` does: true once it is stored.
 	 */
 	markEnded(id, m, waitMs = 1200) {
+		return this.afterEndOf(id, { k: 'mark', ...m }, waitMs);
+	}
+
+	/**
+	 * A NOTE on a game that is over (the look-back: the owner's typed reason for a choice, or their answer to the box's
+	 * question): `{at, on: 'decision', rqid, turn, text, why, asked?}`, written as typed, in a piece of its own chained
+	 * on the game's last piece, from the same stored record a mark after the end is written from. The last note of a
+	 * request counts and an empty text withdraws it. Resolves true once it is in this browser's store.
+	 */
+	noteEnded(id, m, waitMs = 1200) {
+		return this.afterEndOf(id, { k: 'note', ...m }, waitMs);
+	}
+
+	afterEndOf(id, event, waitMs) {
 		return new Promise((done) => {
 			let said = false;
 			const ack = (ok) => {
@@ -306,7 +330,7 @@ export class Saver {
 				done(!!ok);
 			};
 			setTimeout(() => ack(false), waitMs);
-			const item = { k: 'mark', ...m, ack };
+			const item = { ...event, ack };
 			if (!this.on) {
 				ack(false);
 				return;
@@ -358,7 +382,7 @@ export class Saver {
 			}
 			let g = this.games.get(key);
 			if (!g) {
-				if (!item || item.k === 'mark') {       // (a mark never begins a game's record)
+				if (!item || AFTER_END.has(item.k)) {       // (a mark or a note never begins a game's record)
 					item?.ack?.(false);
 					return;
 				}
@@ -368,7 +392,7 @@ export class Saver {
 			g.info = info;
 			if (g.dead) {
 				// the game is over and its record closed: a mark is still taken, as a piece of its own after the end
-				if (item?.k === 'mark' && g.st?.ended) {
+				if (AFTER_END.has(item?.k) && g.st?.ended) {
 					this.busy++;
 					g.chain = g.chain.then(() => this.afterEnd(g, item)).catch((e) => {
 						this.failed = e?.message || String(e);
@@ -378,6 +402,10 @@ export class Saver {
 						this.tell(key);
 					});
 				} else item?.ack?.(false);
+				return;
+			}
+			if (item?.k === 'note') {            // (a note is written after the end only)
+				item.ack(false);
 				return;
 			}
 			if (item) g.held.push(item);
@@ -418,6 +446,7 @@ export class Saver {
 			const id = await gameId(this.token, f.server, f.room, t0);
 			if (await this.store.get(`done:${id}`)) {
 				g.dead = true;
+				g.over = id;                 // (which finished game this battle is: the look-back asks)
 				g.held = [];
 				return;
 			}
@@ -439,17 +468,22 @@ export class Saver {
 		}
 		// (the game ended under what was waiting: a mark is still taken, after the end; the rest is nobody's)
 		for (const it of g.held.splice(0)) {
-			if (it.k === 'mark' && g.st?.ended) await this.afterEnd(g, it);
+			if (AFTER_END.has(it.k) && g.st?.ended) await this.afterEnd(g, it);
 			else it.ack?.(false);
 		}
 		if (wrote && !g.dead) await this.keep(g.st);
 		for (const ack of acks) ack(!g.dead || !!g.st?.ended);
 	}
 
-	/** A mark after the game's end: one event, in a piece of its own. */
+	/** A mark or a note after the game's end: one event, in a piece of its own. */
 	async afterEnd(g, it) {
 		const { k, at, ack, ...fields } = it;
-		await this.emit(g, { k: 'mark', t: at, ...fields });
+		// (a note is the owner's own words: one that holds a battle's address cannot be saved, and is refused, not cut)
+		if (k === 'note' && ROOM_ID.test(JSON.stringify(fields))) {
+			ack(false);
+			return;
+		}
+		await this.emit(g, { k: k === 'note' ? 'note' : 'mark', t: at, ...fields });
 		if (fields.on === 'game' && fields.mark === 'inconclusive') g.st.mark = !!fields.set;
 		await this.close(g);
 		ack(true);
@@ -701,6 +735,7 @@ export class Saver {
 			const sha = await sha256(body);
 			await this.store.put(`piece:${st.id}:${pad(st.k)}`, { v: 1, game: st.id, piece: st.k, turn: st.pieceTurn, sha256: sha, prev: st.prev, body, bytes: st.bytes, at: this.now() });
 			this.bump(st.id, 1);
+			await this.foldLook(st);
 			Object.assign(st, { k: st.k + 1, prev: sha, events: [], bytes: 0, pieceTurn: st.turn });
 		}
 		if (st.ended) {
@@ -713,6 +748,97 @@ export class Saver {
 			g.dead = true;         // (what is still waiting is `drain`'s to answer: a mark is taken after the end, the rest is dropped)
 		} else await this.keep(st);
 		this.flush();
+	}
+
+	// ------------------------------------------------------------------------------------------ the look-back copy
+	/**
+	 * THE LOOK-BACK COPY (`lookback.js`): made from the very events of each piece as it is closed, so from what the box
+	 * is sent, the other player's name already replaced. While a game runs, what the copy needs of its events waits
+	 * under `lookopen:<game id>`; at the game's end the copy is made and kept under `look:<game id>` for the last
+	 * `KEEP_LOOKS` games; a mark or a note after the end is added to it. A failure here never reaches the saving.
+	 */
+	async foldLook(st) {
+		try {
+			const events = st.events.map((ln) => LOOK.reduce(JSON.parse(ln))).filter(Boolean);
+			if (!events.length) return;
+			const done = await this.store.get(`look:${st.id}`);
+			if (done) {
+				if (events.map((e) => LOOK.fold(done.copy, e)).some(Boolean)) await this.store.put(`look:${st.id}`, done);
+				return;
+			}
+			let held = (await this.store.get(`lookopen:${st.id}`))?.events || [];
+			for (const e of events) {
+				// (a step is drawn from the LAST `shown` of its request: the earlier ones are not kept)
+				if (e.k === 'shown') held = held.filter((x) => !(x.k === 'shown' && x.rqid === e.rqid));
+				held.push(e);
+			}
+			if (!events.some((e) => e.k === 'end')) {
+				await this.store.put(`lookopen:${st.id}`, { at: this.now(), events: held });
+				return;
+			}
+			const copy = LOOK.copy(held, st.id);
+			await this.store.put(`look:${st.id}`, { at: this.now(), copy, bytes: JSON.stringify(copy).length });
+			await this.store.del(`lookopen:${st.id}`);
+			await this.keepLooks(st.id);
+		} catch { /* the copy is a convenience: the game itself is on its way to the box */ }
+	}
+
+	/**
+	 * Which finished games keep a copy: of EACH PLACE (the real site, the demo page, a server of our own) the last
+	 * `KEEP_LOOKS` by when they ended, and no more of them than fit `LOOKS_BYTES` together; the newest of a place is
+	 * always kept. A demo or a local game never pushes out a copy of a game on the real site. (`mine`: the one just made.)
+	 */
+	async keepLooks(mine) {
+		const places = new Map();
+		for (const key of await this.store.keys()) {
+			if (!key.startsWith('look:')) continue;
+			const id = key.slice('look:'.length);
+			const rec = await this.store.get(key);
+			const done = await this.store.get(`done:${id}`);
+			const where = done?.where ?? rec?.copy?.head?.where ?? '?';
+			if (!places.has(where)) places.set(where, []);
+			places.get(where).push({ key, ended: id === mine ? Infinity : done?.endedAt ?? 0, bytes: rec?.bytes ?? JSON.stringify(rec?.copy ?? null).length });
+		}
+		for (const held of places.values()) {
+			held.sort((a, b) => b.ended - a.ended);
+			let bytes = 0;
+			for (const [i, h] of held.entries()) {
+				bytes += h.bytes;
+				if (i >= KEEP_LOOKS || (i > 0 && bytes > LOOKS_BYTES)) await this.store.del(h.key);
+			}
+		}
+	}
+
+	/** Whether a mark or a note can still be chained on this finished game (`afterEndOf`): saving is on, and the game
+	 *  ended in this run of the add-on or left its record in the store. */
+	async takesAfterEnd(id) {
+		if (!this.on) return false;
+		const live = [...this.games.values()].find((g) => g.st?.id === id);
+		if (live) return !!live.st.ended;
+		try {
+			const r = await this.store.get(`done:${id}`);
+			return !!(r && Number.isInteger(r.k) && r.end);
+		} catch {
+			return false;
+		}
+	}
+
+	/** The look-back copy of a finished game held in this browser, or null. */
+	async look(id) {
+		try {
+			return (await this.store.get(`look:${id}`))?.copy ?? null;
+		} catch {
+			return null;
+		}
+	}
+
+	/** A copy the box sent of a game this browser no longer holds one of: kept, so that a note written now is in it. */
+	async keepLook(id, copy) {
+		try {
+			if (!LOOK.sound(copy) || !(await this.store.get(`done:${id}`))) return;
+			await this.store.put(`look:${id}`, { at: this.now(), copy, bytes: JSON.stringify(copy).length });
+			await this.keepLooks(id);
+		} catch { /* as above */ }
 	}
 
 	// ------------------------------------------------------------------------------------------ the trip to the box
@@ -777,6 +903,12 @@ export class Saver {
 					if (now - ((await this.store.get(key))?.at || 0) > KEEP_DONE_MS) await this.store.del(key);
 					continue;
 				}
+				// (a look-back copy goes with its game's record; one of a game that is no longer open here was never finished)
+				if (key.startsWith('look:') || key.startsWith('lookopen:')) {
+					const id = key.slice(key.indexOf(':') + 1);
+					if (!(await this.store.get(`${key.startsWith('look:') ? 'done' : 'open'}:${id}`))) await this.store.del(key);
+					continue;
+				}
 				if (key.startsWith('piece:')) {             // a piece the box never took, a month on: it goes, so that it cannot fill the store for ever
 					const p = await this.store.get(key);
 					if (p && now - (p.at || 0) > KEEP_DONE_MS) {
@@ -811,7 +943,8 @@ export class Saver {
 
 	/** Delete everything held here that the box has not confirmed (the settings page's button). */
 	async forget() {
-		for (const key of await this.store.keys()) if (key.startsWith('piece:') || key.startsWith('open:')) await this.store.del(key);
+		// (and the look-back copies: after this button nothing of a game's content is held in this browser)
+		for (const key of await this.store.keys()) if (['piece:', 'open:', 'look:', 'lookopen:'].some((p) => key.startsWith(p))) await this.store.del(key);
 		// (a finished game whose pieces were just deleted has nothing on the box to chain a mark on any more)
 		for (const id of this.left.keys()) if (await this.store.get(`done:${id}`)) await this.store.put(`done:${id}`, { at: this.now() });
 		this.after.clear();

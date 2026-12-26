@@ -81,7 +81,7 @@ relatives of this network, never from this exact file.
 | **Protect, Detect, Endure** | The chance it works this turn, on both sides, whenever that is not certain: each success in a row halves it (1, 1/2, 1/4, never under 1/8), the three moves share the count, and any turn without a success starts it again. A KO figure against a Pokemon that has shown Endure, or probably has it (the network gives it a half or more), says that Endure would leave it at 1 HP, with those odds | The simulator's own rule (`run_protect`). The count is the reader's; a Protect that fails by moving last is not predicted |
 | **A pick that does nothing** | A pick that cannot work on their active Pokemon says so and why: "fails on Machamp (already badly poisoned); burns Nidoking if they switch to it (93%)". Covered: a status already there, a type or an ability that stops it, Safeguard, Mist, a Substitute, Sleep Clause (a Pokemon asleep by its own Rest does not count, nor one whose Natural Cure wakes it as it leaves), and a damaging move the target is immune to. The 93% is the network's chance of that switch. When the network expects a switch at all (a half or more), every pick says what it does to the Pokemon expected in | For the moves that give a status, confusion, Leech Seed, Attract, Yawn, a stat drop, Roar and Whirlwind, Taunt and Torment, each verdict is held equal to the move USED in Showdown's simulator (`e2e/hit_fuzz.mjs`). Other moves that do no damage get no verdict. When the reason rests on an ability that is only assumed, it says on how many of the likely sets it fails. A damaging move's chance to freeze under Freeze Clause is a note beside it |
 | **A status they can cure** | Under a move of yours that gives a status (Toxic, Will-O-Wisp, Thunder Wave, a sleep move), when their active Pokemon can lift it again: "they have shown Refresh and can cure it", "they have shown Rest and can sleep it off", "Natural Cure: cured when it switches out" (the ability was shown, or is the only one its species can have). When it has not shown the move or the ability but may have it (20 % or more), "may have Refresh (23%)" is the network's own belief in the move, and "may have Natural Cure (61% of Blissey)" is Smogon's share of the ability, named as that; neither figure is changed. One line, what is certain before what is likely. Nothing is said under a move that fails on them anyway, nor of a sleep move against Rest | Which status each lifts is the simulator's rule, held equal to a turn played in it for every status: Refresh lifts paralysis, a burn and both poisonings, never sleep or a freeze; Rest replaces the same four by its own sleep (not for a holder of Insomnia or Vital Spirit); Natural Cure lifts all six as the Pokemon leaves. Not covered: Heal Bell and Aromatherapy, Shed Skin, a berry, their Pokemon on the bench |
-| **A move that cannot be chosen** | A move a Taunt stops (two turns in gen 3: every move that does no damage), the move a Disable is on, every move but the one an Encore holds, the move used last under Torment, a move the other side's Imprison shares, every move but the one a Choice Band locked: marked "cannot be used: Taunt" on their expected moves (below the ones they can use, with the network's own figure) and on yours, with one line saying which state it is and, for Taunt, that it ends after this turn. A Choice Band they have NOT shown is an "if", never a fact: "locked out if it holds a Choice Band (96% do)", by Smogon's share of the item, and such a move stays where the network ranked it. Nothing of theirs is moved on a guess: only what is certain stands below the rest | The simulator's `move_usable`. Yours come from the request itself; theirs from what the battle showed (the reading does not keep which move a Disable or an Encore is on: that is followed line by line) |
+| **A move that cannot be chosen** | A move a Taunt stops (two turns in gen 3: every move that does no damage), the move a Disable is on, every move but the one an Encore holds, the move used last under Torment, a move the other side's Imprison shares, every move but the one a Choice Band locked: marked "cannot be used: Taunt" on their expected moves (below the ones they can use, with the network's own figure) and on yours, with one line saying which state it is and, for Taunt, that it ends after this turn. A Choice Band they have NOT shown is an "if", never a fact: "locked out if it holds a Choice Band (96% do)", by Smogon's share of the item, and such a move stays where the network ranked it. Once their Pokemon has chosen two different moves since it came in, the Band is ruled out and the "if" is gone (this is the panel's own view of the position; the network's input is not made from it). Nothing of theirs is moved on a guess: only what is certain stands below the rest | The simulator's `move_usable`. Yours come from the request itself; theirs from what the battle showed (the reading does not keep which move a Disable or an Encore is on: that is followed line by line) |
 | **Numbers** (in "Their sets") | The one set the "likeliest set" figures use: nature, EVs, item, ability, each marked shown / assumed / set by you | The default spread is the usual one that best fits what the network believes about that Pokemon (Smogon's usage, times the network's probability for the nature, times the fit to its five believed stats; the network says nothing about HP). IVs are taken as 31; Return and Frustration at full power; a Hidden Power at power 70 |
 | **Who moves first** | Your Speed against theirs, with stat stages and paralysis counted | A plain answer only when every likely spread agrees; otherwise the share of the usual spreads that outspeed you. Quick Claw and priority moves are named beside it, never folded in |
 | **Last turn** | Two lines above "Our pick": what they did against what the network expected, and what you chose against our pick. Each percentage stands beside the action it is the chance of: "They used Surf (31%) · expected Protect (44%)" | It states what happened. It does not say which choice was better. A choice the add-on did not see sent (the timer's) is read from the battle and says so; when the battle does not show it either, "your choice was not seen"; one the server turned down reads "The server refused switch to X" |
@@ -171,10 +171,55 @@ halt. Nothing is sent to Showdown, and nothing about the page goes to the box: t
 refused request.
 
 Under the line, for ten minutes after a game of yours ended (later: among the details), is **the last game**: "Last game:
-lost, you forfeited", whether it is on the box, and the mark "inconclusive" where it is offered (below). It is the last game
-played ON THAT PLACE (the real site, the demo page, a server of your own): a game from another place never stands for it,
-and a game that ended under 1.3.1 or 1.3.2, whose record does not say where it was played, is shown nowhere. It is read
-from this browser's store, so it is there after a reload of the page and after a restart of the add-on.
+lost, you forfeited", whether it is on the box, the mark "inconclusive" where it is offered (below), and **Look back
+at it** (the next part). It is the last game played ON THAT PLACE (the real site, the demo page, a server of your own):
+a game from another place never stands for it, and a game that ended under 1.3.1 or 1.3.2, whose record does not say
+where it was played, is shown nowhere. It is read from this browser's store, so it is there after a reload of the page
+and after a restart of the add-on.
+
+**Looking back after a game.** "Look back at it" on the last game, and "Look back at this game" in the battle panel
+once a game of yours is over, turn the panel into the look-back: the same panel, in the same place and size, under a
+coloured band that says "Looking back: your last game", so that it is never taken for live advice. Nothing of it is
+drawn on Showdown's buttons. It closes by its **Close** button, and by itself when a battle of yours starts.
+
+- **One step is one choice, not one turn**: a replacement after a faint is a choice of its own. The label says both:
+  "Turn 9 (choice 12 of 31)". **Back** and **Forward** step through them; so do the left and right arrow keys while
+  the panel has the focus (Home: the first page; End: the last choice). No key pressed in the panel reaches Showdown.
+- **A step shows the panel as it was**: drawn by the same code from the data saved when the panel was last drawn for
+  that choice. Nothing is calculated again and no newer model is asked, so it is what you saw, with that model's
+  figures. A choice that had no advice says so, with the reason that was saved. In two columns the decision stands at
+  the left with the lines below under it, and the reference at the right; in one column the decision is the part that
+  never scrolls, as beside a live battle. The look-back's own head takes about 110 px the live panel has: in a short
+  window the win estimate's line gives way, and in the shortest of all (under about 450 px) the decision scrolls.
+- **Under the decision, three plain lines from the saved game.** "You chose Ice Beam · our pick was Surf (50%)", or
+  "our pick too"; a choice the add-on did not see sent but the battle shows says "read from the battle, not a click"
+  and counts as neither agreement nor disagreement. "They used Drill Peck (30%) · expected Spikes (60%)": what they
+  did beside what the network expected, each percentage beside its action. "What followed": the battle's own lines up
+  to the next choice, in plain words, folded when long. They state what happened, never which choice was better.
+- **Next disagreement** goes to the next choice that was seen and was not our pick. **The win estimate** over the game
+  is a small line with a point for each choice; a click on a point goes to that choice, and the one on screen is marked.
+- **The first page** (before choice 1) is the summary: the result and how it ended, the turns, the mark "inconclusive"
+  (set and removed by the rule under "Saved games"), "N of M choices were our pick" with how many were not seen, and
+  the three largest moves of the win estimate from one choice to the next, each a link to its choice. Beside it, every
+  choice in a line.
+- **Why? (optional).** At a choice that was seen and was not our pick there is one line for your reason. It is saved as
+  typed with the game (Enter, or Save); typing again replaces it, and an empty line takes it back. When the box has
+  ONE question about the game, the first page says that it is waiting, and its choice shows it with one line for the
+  answer. Neither is ever required.
+- **Showdown's own picture follows.** While the finished battle is still open on the page, each step also puts
+  Showdown's picture of it at the START of that choice's turn, paused, and the panel says in one line where the
+  picture then is, read back from the client: "Showdown's picture shows the start of turn 9." A choice inside a turn
+  says so: "…; this choice came after Skarmory fainted." If the picture is elsewhere or could not be moved, the line
+  says that instead ("Showdown's picture is at turn 7."); the panel never shows one turn beside another without
+  saying so. Use Showdown's own replay buttons and the panel follows, to the first choice of the turn they show.
+  After a reload, or once the battle's tab is closed, the look-back works alone and says so in one line.
+- **Where the game comes from.** This browser keeps a compact copy of its last five finished games OF EACH PLACE (the
+  real site, the demo page, a server of your own: a demo game never pushes out one of your own), and of one place no
+  more than fit 12 MB together (a copy is about 40 KB a choice); so the look-back works after a reload and with the box
+  off. The copies are apart from the room kept for games the box has not taken yet. For an older game it asks the box; a box whose service is older than
+  this add-on says "This game is on the box; looking back at it is available after the box's service is updated."
+- **Places for the box's reports.** The first page has a place for a report on the whole game (`luck`) and each step
+  one for a report on that choice (`turns`). A place is drawn only when the game's data from the box carries it.
 
 The home panel becomes the battle panel by itself when a battle starts, and comes back after it. It stands at the top
 right; where it would meet Showdown's **Battle!** button, the format picker or the team picker (measured on the page, in
@@ -206,13 +251,21 @@ id and sha256), what the panel was drawn from, and whether our pick was on scree
 | **The switch** | Settings, "Save my games to my box": on by default, and active only when a box address and token are set. The panel's foot says quietly "saving". Off stops recording at once |
 | **Browser first** | Each event is stored in the add-on's own store the moment it happens; at every turn the piece is closed, hashed and sent. A piece leaves the browser only when the box answers with the same sha256. With the box away, pieces wait (64 MB at most; then recording pauses and the panel says so; nothing held is dropped) |
 | **A save that fails** | Never delays or stops advice: the battle does not wait for it, and no error of it reaches the battle |
-| **Delete** | One game: delete its file. All: empty the folder. The pieces still waiting in a browser: the settings page's button. Nothing else holds a copy |
+| **Delete** | One game: delete its file (and its `.ask.json`, if there is one). All: empty the folder. In a browser: the settings page's button deletes the pieces still waiting there and the look-back copies of its last five games. Nothing else holds a copy |
 | **Find a game** | `python -m main.assist game battle-gen3ou-12345` prints its file (the room id is never stored: the file's name starts with a hash of it keyed by the box's token). `--turn 12` prints that turn in words (`saved_games.describe_turn`), `--turn -1` every turn |
 
 **On the box.** The service saves at `/v1/save`. A second, tiny process does nothing else, so games are kept while the main
 service is down or being updated: `python -m main.assist save --port 9372 --lan` (no model, no reader; the same token; 127.0.0.1
 and the home address only; every other route answers 404). The add-on tries port 9372 on the box's host first, then the box's own
 address. `--save-cap-gb` bounds the folder (default 5); a full folder refuses and the panel says so.
+
+**Reading a game back** (the look-back): the main service, and only it, answers `/v1/game` with `{"game": "<game id>"}`.
+The token as on every route; the id must be exactly a game's id (20 hex digits), so the request can name nothing but
+that game's own file in the games folder, which is read through `saved_games.read_game` (every hash verified). It
+writes nothing. The answer is `{"game", "lookback", "ask"}`: the game's look-back copy (below), and the box's ONE
+question about the game when a file `<game id>.ask.json` beside the game's file holds exactly
+`{"id": "<at most 40 of a-z, 0-9, ->", "rqid": <the request it is about>, "text": "<at most 300 characters>"}`; a file
+that is missing, unreadable or shaped otherwise is no question (`null`), and never an error.
 
 **The format** (`gen3ai-owner-game`, version 1; `saved_games.read_game` verifies and reads it). JSON Lines. A line is a piece
 header (`piece`, `turn`, `events`, `bytes`, `sha256`, `prev`: the hash of the piece before) followed by that piece's events, one
@@ -228,13 +281,23 @@ a line, numbered by `seq` from 0 over the whole game:
 | `screen` | whether our pick could be seen (panel open, tab in front, guess-first not hiding it), and why not: `panel` (`full`, `simple`, `minimised`), `tab` (`visible`, `hidden`, or `null` when the page did not say); `outline`: what was drawn on Showdown's own buttons (`false`: nothing; `{pick, dashed, ranks: [[token, rank, dashed]]}`: the ring's token, or `null` when no button was ringed, and each rank shown; `null`: a page that does not say, before 1.3.0) |
 | `decision` | a summary, derivable from the events before it: `choices` (each `stood`, `changed`, `cancelled` or `refused`), `seen` (a choice of the client's stood), `final` (its token), `pick`, `agreed`, how long the pick had been visible, and `panel` / `tab` / `outline` as the last `screen` event had them at the choice that stood (`null`: no choice stood, or nothing was written about the screen). `final` and every `token` are the reader's own tokens, the strings of `advice.frame.tokens` (`move thunderbolt`, `switch Flygon`). When no choice was seen (the timer chose, the page was not listening) `final` is `null` and `agreed` is `null`, never agreement; what the battle's own lines then show our side doing is `inferred`, marked as that |
 | `end`, `gap` | the result (`result`: `win`, `loss` or `tie`; `turns`; `decisions`), `how` it came (`normal`, `forfeit`, `inactivity`: the timer or a disconnect) and `by` whom (`us`, `them`, `null`), all as the server said it. One exception, marked `said: false`: you forfeited and the room was closed before the server's result came back (the client's "Close after forfeiting"; a room that was left is sent nothing more), so the end is written from the forfeit your page sent: `loss`, `forfeit`, `us`. `gap`: a stretch that was not recorded and why |
-| `mark` | your own taps. Every one has `on`, and may follow `end` (each mark after an end is a piece of its own). `on: "leave"` and `on: "game"` are written; `on: "decision"` is reserved for the marks under Showdown's buttons. `on: "decision"`: `rqid`, `turn`, `mark` (`sure`, `unsure`, `testing`), `token` (the action the tap played). An untouched decision has no event and is never `sure`; the last one of a request counts, and `decision.mark` repeats it for the choice that stood (`null`: not marked). `on: "leave"`: the one button the add-on adds to Showdown's own forfeit popup, "Forfeit, mark inconclusive". `state: "intent"` with `turn`, `rqid` and `win` (the network's win estimate at that moment, `null` when there was none) is written, and stored, before that popup's own Forfeit button is pressed; `state: "void"` follows if the game then did not end by your forfeit and you played on. `on: "game"`: `mark: "inconclusive"`, `set` (`true` or `false`), `by` (`leave`: the game ended by your forfeit after an intent that was not void; `panel`: set or removed by hand after the game, in the battle panel or on the home panel's last game), `offered` (why the mark could be offered: `forfeit`, your own; `inactivity`, your own timer or disconnect; `null` only on a mark from before 1.3.1, which offered it after any game), `turn`, `win` (the estimate when you left: the intent's, else the last advice's). Written after `end`; the last one counts (`saved_games.inconclusive` is that rule) |
-| `note` | reserved: your own typed reason. It may follow `end` |
+| `mark` | your own taps. Every one has `on`, and may follow `end` (each mark after an end is a piece of its own). `on: "leave"` and `on: "game"` are written; `on: "decision"` is reserved for the marks under Showdown's buttons. `on: "decision"`: `rqid`, `turn`, `mark` (`sure`, `unsure`, `testing`), `token` (the action the tap played). An untouched decision has no event and is never `sure`; the last one of a request counts, and `decision.mark` repeats it for the choice that stood (`null`: not marked). `on: "leave"`: the one button the add-on adds to Showdown's own forfeit popup, "Forfeit, mark inconclusive". `state: "intent"` with `turn`, `rqid` and `win` (the network's win estimate at that moment, `null` when there was none) is written, and stored, before that popup's own Forfeit button is pressed; `state: "void"` follows if the game then did not end by your forfeit and you played on. `on: "game"`: `mark: "inconclusive"`, `set` (`true` or `false`), `by` (`leave`: the game ended by your forfeit after an intent that was not void; `panel`: set or removed by hand after the game, in the battle panel, on the home panel's last game or on the look-back's first page), `offered` (why the mark could be offered: `forfeit`, your own; `inactivity`, your own timer or disconnect; `null` only on a mark from before 1.3.1, which offered it after any game), `turn`, `win` (the estimate when you left: the intent's, else the last advice's). Written after `end`; the last one counts (`saved_games.inconclusive` is that rule) |
+| `note` | your own words about one choice, typed in the look-back. Always after `end`, each in a piece of its own chained on the game's last piece (as a mark after the end). `on: "decision"`, `rqid` and `turn` (the request the choice answered, and its turn), `text` (exactly as typed, at most 500 characters; it may hold a name you typed), `why`: `reason` (typed at a choice of yours that was not our pick) or `answer` (to the box's question, with `asked: {id, text}`: the question as it was shown). The LAST note of a request counts, for each `why` (an answer: for each question's id), and an empty `text` takes it back (`saved_games.notes` is that rule for the reasons) |
 
 **After a game ends** this browser keeps one small record of it for 30 days (`done:<game id>` in the add-on's store): the
 number of the next piece, the last piece's sha256, the number of the next event, the turn, how it ended, the win estimate
 it was left at and whether it is marked. No line of the battle and no name is in it. A mark after the end is written from
-that record (`extension/save.js` `markEnded`), so it does not need the game in memory. 1.3.1 adds no field to the saved format.
+that record (`extension/save.js` `markEnded`, and `noteEnded` for a note), so it does not need the game in memory.
+
+**The look-back copy.** For its last five finished games this browser also keeps a compact copy (`look:<game id>` in
+the same store), made from the very events of each piece as it is closed, so with the other player's name already
+replaced. `saved_games.lookback` makes the same from a game's file, and `/v1/game` answers it:
+`{"v": 1, "game", "head": {where, side, rated, addon, model}, "end": the end event or null, "marks": the game and leave
+marks, "steps": [...]}`, one step for each CHOICE (each `decision` event): `{"rqid", "turn", "shown": the view of the
+last shown event of that request or null, "advice": {status, why, win, pick, net_pick, probs} or null, "decision": the
+decision event, "marks", "notes", "lines": the battle's kept lines after that request up to the next choice's}`. It
+holds nothing the saved game does not: no row of the reader, no array of the network, no request, nothing the page
+sent. The two makers are held equal on one recorded game (`testdata/lookback_fixture.json`).
 
 **Inconclusive games.** A game whose last `mark` with `on: "game"` says `set: true` was left for an outside reason. The
 mark is OFFERED only after a game that ended by your own forfeit, or by your own timer or disconnect (`end.how` is
@@ -267,6 +330,21 @@ of this is one small file, `extension/press.js`; no other file can press anythin
 the socket stays closed as before. An inconclusive game counts as neither a win nor a loss for anything that reads your
 saved games; after a game that ended by your own forfeit, timer or disconnect the panel offers the same mark quietly, and
 takes it off again (the rule is under "Saved games").
+
+**The one thing of Showdown's that the add-on moves.** In the look-back, a step also puts Showdown's own picture of that
+battle at the start of the step's turn. That is one small file, `extension/picture.js`, beside `press.js` the only other
+one that acts on the client at all, and it acts only on a battle that is OVER: the battle's own lines must hold its
+result, and the client itself must say that nothing is asked of you any more (the newer client holds no request; the
+older client's room says the battle ended), looked at again before and after every step. On such a battle it calls
+the client's own pause and its own "go to turn", waits, and reads back where the picture is; the panel says that, never
+what it hoped for. It presses nothing, sends and receives nothing, creates nothing, never reaches a moment inside a
+turn, and cannot touch a battle that is running: there it answers "not finished" and calls nothing. It runs in the
+page's own world, as it must to reach the client's battle, and talks to the add-on over a channel of its own on which
+it can be told four things: where is the picture, go to the start of a turn, watch it, stop watching
+(`extension_test.py` holds that no other file names those functions, and that this one names no others;
+`js_tests/picture.test.mjs` plays each case). Nothing here saves the picture anywhere, and the add-on shows no viewer
+of saved games inside Showdown's page: Showdown's own "Upload and share replay" button stays the only way a game of
+yours is ever published, and only by your own click.
 
 ## Showdown's rules
 
@@ -363,6 +441,20 @@ so a failure there cannot stop or halt the advice. Its proofs, all run by `exten
 - `js_tests/numbers.test.mjs`, `js_tests/panel.test.mjs`, `js_tests/hook.test.mjs`: the words, the assumed sets, what the decision
   (the part of the panel that never scrolls) and the reference each hold, where the panel goes, and that no page but the
   Watch scene can send.
+- `js_tests/lookback.test.mjs`: the look-back. `extension/lookback.js` holds the copy's maker and every sentence (a plain
+  script the pages load, imported by the core through `save.js`: events in, plain data out; it reads no page and asks
+  nothing), `panel.js` draws it, `content.js` holds the picture's channel, and the core answers the game (`look`) and
+  saves a note (`note`). `js_tests/lookback_game.mjs` records one small game with the add-on's own saver, with every
+  kind of choice, into `testdata/lookback_fixture.json`; the test holds the saver's kept copy, the maker and the file
+  equal, and `saved_games_test.py` holds the box's maker and its `/v1/game` route to the same file (a wrong token, an id
+  that is not one, a path, a game that is not there, the question passed on or ignored, nothing written). On a stand-in
+  page where every means of a calculation, a decoder or a call to the box is a trap, the test steps through the game:
+  a step is drawn from the last shown data of its request and from nothing else; "You chose" in every case; the
+  first page's counts; a report's place only with its key; a note's shape, chained after the end from the stored
+  record; the picture's line for every answer; following Showdown's own controls; closing by itself.
+- `js_tests/picture.test.mjs`: `picture.js` on stand-ins for both clients' battle rooms: a battle that is not finished is
+  never touched, a finished one is paused before it is moved, a seek is waited for, and the answer is "ok" only when the
+  picture is paused at exactly that turn's first line.
 - `js_tests/checks.test.mjs`: the home panel. The checks are `extension/checks.js`, a module the core calls with what it
   needs (the settings, a fresh hello, a function that POSTs to an address, the stored models, the saver's count, the halt, a
   clock) and that answers plain data; the words are `extension/health.js`, a plain script the pages load: data and the
@@ -410,6 +502,14 @@ core restarted, after a reload), and "reload this page" once the add-on was relo
 the header of `e2e/bench.mjs`). The helpers refuse a box address on
 whose host the owner's save port listens. At every decision the bench and the proof also read what is on the client's own buttons from outside the add-on: the ring
 is on the button of the panel's first pick, the ranks are the panel's first picks, and both are gone once the choice is made.
+Its look-back scene, on either client, plays a game with real faints to its end by the panel's LAST pick (our Pokemon
+faint and are replaced), opens the look-back from the after-game panel, steps through every choice with the buttons and
+back with the arrow keys, and at every step reads the client's OWN "Turn N" badge: it shows the step's turn, or the
+panel says in words that the choice came inside that turn; "Next disagreement" and a click on the win line land on the
+right choice; the client's own replay button is pressed once and the panel follows; a reason is typed (nothing of it
+reaches Showdown's chat box) and read back from the saved game on the box; the battle's room is closed and the panel
+carries on alone; the page is loaded again and the look-back opens from the Ready panel's last game; a new battle
+starts and it closes by itself. The frames the page sent are counted in each stretch of looking back: none.
 `e2e/fit.mjs` needs no server: the panel's own code in a real Chromium, on a stand-in page with a battle and controls of the
 real sizes, drawn from the fullest decision the add-on can produce: at every one of those sizes the decision must fit
 without scrolling, the panel must meet neither the battle nor a stand-in for Showdex's panel, and have two columns exactly
@@ -417,7 +517,9 @@ where the rule says; then a window with no room, a drag and the double click tha
 Lobby open (the place over the Lobby, resizing by a side and a corner, a drop over the buttons moved onto the log's column,
 a second one left alone and remembered, the snap to the column, the least size, the page changing under a chosen place,
 and no click reaching the page beneath a drag). The rule itself is
-`Gen3Panel.place` in `extension/panel.js` (arithmetic on boxes; `js_tests/panel.test.mjs` sweeps it). `e2e/demo.mjs` plays the
+`Gen3Panel.place` in `extension/panel.js` (arithmetic on boxes; `js_tests/panel.test.mjs` sweeps it). `e2e/finished.mjs` leaves a finished battle open in its tab (the client's own forfeit, the room kept) and holds
+that Home then shows "Ready" with the last game and the battle's tab the finished game again, on both clients.
+`e2e/demo.mjs` plays the
 demo page's three scenes (Autoplay must be there in Watch and nowhere else); `e2e/proof.mjs` holds the hand-clicked scenarios
 (a reload mid-battle, guess-first, the halt, a new best model); `e2e/live_parity.py` and `e2e/parity.mjs` compare rows with
 `main.live.client`'s.

@@ -408,3 +408,135 @@ def test_a_saved_turn_reads_in_words():
         assert f"the pick had been on screen 3.2 s{said}\n" in G.describe_turn(again, 2) + "\n", more
     old = {**game, "events": [{k: v for k, v in e.items() if k not in ("panel", "tab")} if e["k"] == "decision" else e for e in game["events"] if e["k"] != "screen"]}
     assert "when you chose" not in G.describe_turn(old, 2)
+
+
+# -- the look-back --------------------------------------------------------------------------------------------------------
+FIXTURE = src_path("main", "assist", "testdata", "lookback_fixture.json")
+
+
+def _fixture() -> Dict[str, Any]:
+    return json.loads(FIXTURE.read_text())
+
+
+def _fixture_on_the_box(root: Path) -> Dict[str, Any]:
+    """The shared fixture's game written to ``root`` by the box's own saver, as the add-on sends it: the game up to its
+    end in one piece, then each event that followed the end (the mark, the notes) in a piece of its own."""
+    fx = _fixture()
+    ev = fx["events"]
+    end = next(i for i, e in enumerate(ev) if e["k"] == "end")
+    sv, prev = G.Saver(root), None
+    for k, part in enumerate([ev[:end + 1], *([e] for e in ev[end + 1:])]):
+        p = piece(k, part, prev=prev, game=fx["game"])
+        assert sv.save(p)["next"] == k + 1
+        prev = p["sha256"]
+    return fx
+
+
+def test_the_boxs_look_back_copy_is_the_add_ons(tmp_path):
+    """``testdata/lookback_fixture.json``: one small saved game's events and its compact look-back copy, recorded by the
+    add-on's own saver (``js_tests/lookback_game.mjs``). ``js_tests/lookback.test.mjs`` holds the add-on's maker
+    (``extension/lookback.js`` ``copy``) to it; this holds the box's (``saved_games.lookback``): from the events, and from
+    the game read back off the disk with every hash verified."""
+    fx = _fixture()
+    assert G.lookback({"game": fx["game"], "events": fx["events"]}) == fx["lookback"]
+    _fixture_on_the_box(tmp_path)
+    (f,) = tmp_path.iterdir()
+    game = G.read_game(f)
+    assert game["events"] == fx["events"] and G.lookback(game) == fx["lookback"]
+    copy = fx["lookback"]
+    # by hand: a step is a CHOICE (the replacement inside turn 2 is one), each with the last data the panel was drawn from
+    assert [(s["rqid"], s["turn"]) for s in copy["steps"]] == [(2, 1), (4, 2), (5, 2), (7, 3), (9, 4), (11, 5)]
+    assert copy["steps"][0]["shown"]["pick"][0]["p"] == 0.5 and copy["steps"][3]["shown"] is None
+    assert copy["steps"][3]["advice"] == {"status": "unreachable", "why": "the box at http://box.example:9371 did not answer (timeout)",
+                                          "win": None, "pick": None, "net_pick": None, "probs": None}
+    # never the network's raw arrays, the reader's row or a request; and a reload's lines are not there a second time
+    text = json.dumps(copy)
+    assert '"b64"' in json.dumps(fx["events"]) and '"b64"' not in text and "|request|" not in text and '"frame"' not in text
+    assert sum(ln == "|init|battle" for s in copy["steps"] for ln in s["lines"]) == 0
+    # the owner's typed notes: after the end, the last one of a request counts, an empty one withdraws
+    assert [e["k"] for e in game["events"]][-6:] == ["end", "mark", "note", "note", "note", "note"]
+    assert {rqid: e["text"] for rqid, e in G.notes(game).items()} == {4: "Ice Beam for the freeze: Surf does not KO either"}
+    said = G.describe_turn(game, 2)
+    assert "your reason for the choice of request 4 (turn 2): 'Ice Beam for the freeze: Surf does not KO either'" in said
+    assert "you withdrew your answer on the choice of request 9 (turn 4) to the question 'Why did you stay in on turn 4?'" in G.describe_turn(game, 4)
+
+
+def _main_service(root: Path) -> Any:
+    return S.Service("m", [], pool=S.ReaderPool(object), engine=object(), saver=G.Saver(root))
+
+
+def test_the_read_route_answers_one_of_the_owners_own_games_by_its_id_and_reaches_nothing_else(tmp_path, monkeypatch):
+    """``/v1/game`` on the main service: the token as every route, the id exactly 20 hex digits, the file read through
+    ``read_game`` from the games folder. A wrong token is 401; an id that is not one, or a path, is refused by its shape
+    before a file is looked for; a game that is not there is 404; and the route writes nothing. The save-only service
+    does not answer it."""
+    monkeypatch.setattr(S, "catalogue_key", lambda: ())
+    root = tmp_path / "games"
+    fx = _fixture_on_the_box(root)
+    gid = fx["game"]
+    # (what a path trick would reach, were the id ever used as a path: a game's file one folder up, and a plain file)
+    outside = tmp_path / f"{'a' * 20}.jsonl"
+    outside.write_bytes((root / f"{gid}.jsonl.gz").read_bytes())
+    (tmp_path / "x").write_text("not a game")
+    srv, call = _serve(_main_service(root))
+    try:
+        before = _tree(tmp_path)
+        assert call("/v1/game", {"game": gid}) == (200, {"game": gid, "lookback": fx["lookback"], "ask": None})
+        for token in ("x" * 40, None):
+            st, err = call("/v1/game", {"game": gid}, token=token)
+            assert (st, err["error"]["code"]) == (401, "token") and "lookback" not in err
+        for bad in ("../x", f"../{'a' * 20}", f"{gid}/../{gid}", f"/{gid}", f"{gid}.jsonl.gz", gid.upper(), gid[:19], gid + "0", gid + "\n", " " + gid,
+                    "g" * 20, "", None, 7, [gid], {"id": gid}, str(root / gid)):
+            st, err = call("/v1/game", {"game": bad})
+            assert (st, err["error"]["code"]) == (400, "bad_request"), bad
+        assert call("/v1/game", {})[0] == 400
+        st, err = call("/v1/game", {"game": "a" * 20})           # a well-formed id of a game this folder does not hold
+        assert (st, err["error"]["code"]) == (404, "no_game")
+        assert _tree(tmp_path) == before, "the read route wrote something"
+        # a game still being played (not gzipped yet) is the owner's own too
+        assert G.Saver(root).save(first())["next"] == 1
+        st, body = call("/v1/game", {"game": GAME})
+        assert st == 200 and body["lookback"]["steps"] == [] and body["lookback"]["end"] is None and body["ask"] is None
+    finally:
+        srv.stop()
+    srv, call = _serve(S.SaveOnly(G.Saver(root)))
+    try:
+        st, err = call("/v1/game", {"game": gid})
+        assert (st, err["error"]["code"]) == (404, "route"), "the save-only service has the one route"
+    finally:
+        srv.stop()
+
+
+def test_the_boxs_one_question_is_passed_on_when_its_file_is_well_formed_and_ignored_when_not(tmp_path, monkeypatch):
+    """``<game id>.ask.json`` beside the game's file: exactly ``{"id", "rqid", "text"}``. The route passes that object on
+    and nothing else of the file; a file that is missing, unreadable, too large or shaped otherwise is no question, and
+    never fails the route."""
+    monkeypatch.setattr(S, "catalogue_key", lambda: ())
+    fx = _fixture_on_the_box(tmp_path)
+    gid = fx["game"]
+    f = tmp_path / f"{gid}.ask.json"
+    good = {"id": f"{gid}-t4", "rqid": 9, "text": "Why did you stay in on turn 4?"}
+    srv, call = _serve(_main_service(tmp_path))
+    try:
+        ask = lambda: call("/v1/game", {"game": gid})                                   # noqa: E731
+        f.write_text(json.dumps(good))
+        assert ask() == (200, {"game": gid, "lookback": fx["lookback"], "ask": good})
+        f.write_text(json.dumps(good, indent=2) + "\n")
+        assert ask()[1]["ask"] == good
+        for bad in (json.dumps({**good, "more": 1}), json.dumps({"id": good["id"], "rqid": 9}), json.dumps({**good, "id": "Not An Id"}), json.dumps({**good, "id": "x" * 41}),
+                    json.dumps({**good, "rqid": "9"}), json.dumps({**good, "rqid": True}), json.dumps({**good, "text": ""}), json.dumps({**good, "text": "x" * 301}),
+                    json.dumps([good]), json.dumps("a question"), "{not json", "", json.dumps({**good, "text": "x" * 200}) + " " * 5000):
+            f.write_text(bad)
+            st, body = ask()
+            assert st == 200 and body["ask"] is None and body["lookback"] == fx["lookback"], bad[:60]
+        f.unlink()
+        f.mkdir()                                                                      # (not a file at all)
+        assert ask()[1]["ask"] is None
+        f.rmdir()
+        assert ask()[1]["ask"] is None
+        # another game's question is not this game's
+        (tmp_path / f"{'b' * 20}.ask.json").write_text(json.dumps(good))
+        assert ask()[1]["ask"] is None
+    finally:
+        srv.stop()
+    assert G.read_ask(tmp_path, "../" + gid) is None and G.game_file(tmp_path, "../" + gid) is None

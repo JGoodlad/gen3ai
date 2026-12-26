@@ -24,10 +24,13 @@ const SAVE_PORT = 9372;                               // `python -m main.assist 
 const SAVE_EVERY_MS = 60 * 1000;
 const FORFEIT_WAIT_MS = 3000;                         // how long the server's result is waited for after our own forfeit went out
 const HEALTH_WAIT_MS = 5000;                          // how long one check of the home panel waits for the box
+const LOOK_WAIT_MS = 8000;                            // how long the look-back waits for the box's copy of a game
+const GAME_ID = /^[0-9a-f]{20}$/;
 
 const ready = holdPorts(chrome.runtime.onConnect);      // first of all: everything below takes a moment
 const RULES = globalThis.Gen3Rules;                     // the notice about Showdown's rules: its text's number, and whether it was accepted
 const HEALTH = globalThis.Gen3Health;                   // the home panel's words, and when a finished game may be offered the mark "inconclusive"
+const LOOKBACK = globalThis.Gen3Lookback;               // the look-back after a game: its copy's shape and a note's (`lookback.js`, loaded by `save.js`)
 
 const tables = await (await fetch('tables.json')).json();
 const ADDON = (await (await fetch('manifest.json')).json()).version;     // (this page has no chrome.runtime.getManifest)
@@ -81,8 +84,11 @@ const saver = new Saver({
 		try {
 			for (const b of key ? [battles.get(key)] : battles.values()) {
 				const text = b && saver.status(b.key)?.text;
-				if (b && b.saveText !== text) {
+				// (and which saved game the battle is, once that is known: the panel offers the look-back by it)
+				const game = b && saver.gameOf(b.key);
+				if (b && (b.saveText !== text || (b.gameSaid ?? null) !== game)) {
 					b.saveText = text;
+					b.gameSaid = game;
 					push(b);
 				}
 			}
@@ -530,8 +536,9 @@ function view(b, reading = false) {
 	// (after the game: how it ended, and whether it is, or can be, marked inconclusive)
 	if (s.ended) {
 		// (a game marked inconclusive was left, not lost: the winner's line comes back when the mark is taken off)
+		// (`game`: the saved game this battle is, for the look-back the panel then offers; null when it was not saved)
 		return { ...v, status: 'ended', reason: b.inconclusive ? 'You left this battle.' : endedText(s), end: s.endHow || null, inconclusive: !!b.inconclusive, canMark: s.playing === true && saver.marksAfterEnd(b.key),
-			markNote: b.markNote || null };
+			markNote: b.markNote || null, game: s.playing === true ? saver.gameOf(b.key) : null };
 	}
 	if (s.playing === false) return { ...v, status: 'watching', reason: 'You are watching this battle, not playing it: no advice.' };
 	if (s.lost) return { ...v, status: 'offline', reason: s.lostWhy || 'Waiting for the box to answer again.' };
@@ -734,6 +741,73 @@ const actions = {
 		await tell();
 		// (the mark is in this browser's store; once the box has taken it, or has not within a moment, the panel says which)
 		if (ok) Promise.race([saver.flush(), new Promise((r) => setTimeout(r, 3 * HEALTH_WAIT_MS))]).then(tell);
+	},
+	/**
+	 * THE LOOK-BACK after a game asks for the game's compact copy (`lookback.js`): by the game's id (the home panel's
+	 * last game) or by the room of a battle of this page that is over (the after-game panel). This browser's own copy
+	 * is answered at once (it keeps one for its last five games). The box is then asked, once, for what only it has: its
+	 * copy when this browser has none (a game saved by an older add-on, or one no longer kept here), and its one question
+	 * about the game and its reports, when it has any. A box whose service does not know the route yet is said as that.
+	 * Nothing is sent to Showdown, and the box is asked nothing more while the look-back is open.
+	 */
+	async look(page, m) {
+		const tell = (x) => {
+			try {
+				page.port.postMessage({ t: 'look', n: m.n, ...x });
+			} catch { /* the tab has closed */ }
+		};
+		const from = typeof m.room === 'string' ? [...battles.values()].find((x) => x.page === page && x.room === m.room && x.session?.ended) : null;
+		const game = typeof m.game === 'string' && GAME_ID.test(m.game) ? m.game : from ? saver.gameOf(from.key) : null;
+		if (!game) {
+			tell({ game: null, copy: null, why: 'none' });
+			return;
+		}
+		// (a game that has just ended: its last turn may still be on its way into this browser's store)
+		for (let i = 0; i < 20 && !saver.settled(); i++) await new Promise((r) => setTimeout(r, 100));
+		// the battle room of THIS game on this page, when it is still open there: Showdown's own picture of it can follow
+		const held = [...battles.values()].find((x) => x.page === page && x.session?.ended && saver.gameOf(x.key) === game);
+		const last = await saver.last(await placeWhenKnown(page));         // (of this page's own place)
+		const about = { game, room: held ? held.room : null, last: last?.game === game, canMark: last?.game === game && !!last.canMark, canNote: await saver.takesAfterEnd(game) };
+		const local = await saver.look(game);
+		if (local) tell({ ...about, copy: local });
+		let r = null;
+		let code = cfg.url && cfg.token ? null : 'unset';
+		if (!code) {
+			try {
+				r = await new Box({ url: cfg.url, token: cfg.token, timeoutMs: LOOK_WAIT_MS }).call('/v1/game', { game });
+			} catch (e) {
+				code = e.code || 'error';
+			}
+		}
+		if (r && r.game === game) {
+			const more = Object.fromEntries(['ask', 'luck', 'turns'].filter((k) => Object.hasOwn(r, k) && r[k] !== null).map((k) => [k, r[k]]));
+			if (local) tell({ game, more });
+			else if (LOOKBACK.sound(r.lookback)) {
+				await saver.keepLook(game, r.lookback);
+				tell({ ...about, copy: r.lookback, more });
+			} else tell({ ...about, copy: null, why: 'damaged' });
+		} else if (!local) tell({ ...about, copy: null, why: { unset: 'no-box', route: 'old-box', no_game: 'no-game', damaged: 'damaged' }[code] || 'box-away' });
+	},
+	/**
+	 * The look-back saves a NOTE of the owner's with the game (README "Saved games", the `note` event): their reason for
+	 * a choice, or their answer to the box's question, as typed, in a piece of its own after the game's end. The page is
+	 * told whether it is in this browser's store; it then goes to the box as every piece does.
+	 */
+	async note(page, m) {
+		const ev = LOOKBACK.noteEvent({ rqid: m.rqid, turn: m.turn, text: m.text, why: m.why, asked: m.asked });
+		let ok = false;
+		let why = 'It could not be saved: this is not a note on a choice.';
+		if (ev && typeof m.game === 'string' && GAME_ID.test(m.game)) {
+			// (nothing shaped like a battle's address is ever stored: said, so that the words are not lost without a word)
+			if (/battle-[a-z0-9]+-[0-9]+/.test(JSON.stringify(ev))) why = 'A note cannot hold a battle\'s address (battle-…-123): take that out and save again.';
+			else {
+				ok = await saver.noteEnded(m.game, { at: Date.now(), ...ev });
+				why = ok ? null : 'It could not be saved: this browser no longer holds what it needs of this game, or saving is off.';
+			}
+		}
+		try {
+			page.port.postMessage({ t: 'noted', n: m.n, ok, why });
+		} catch { /* the tab has closed */ }
 	},
 	waited(page, m) {
 		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);

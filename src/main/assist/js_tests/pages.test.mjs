@@ -78,7 +78,11 @@ function contentPage(opts = {}, where = { origin: 'https://play.pokemonshowdown.
 		page.document.visibilityState = on ? 'visible' : 'hidden';
 		for (const f of page.heardOn.visibilitychange || []) f();
 	};
-	const hook = { postMessage() {} };
+	const hook = { said: [], postMessage(m) { hook.said.push(m); } };
+	// (the page's own world: `hook.js` takes the first channel by its tag, `picture.js` the second by its own)
+	const picture = { said: [], postMessage(m) { picture.said.push(m); } };
+	const channels = [hook, picture];
+	const posted = [];
 	class Gen3Panel {
 		constructor(on, version, opts) {
 			Object.assign(this, { on, version, opts, min: false, host: { style: {} }, drawn: [], views: new Map(), isHome: false, checks: [], asked: null, gone: null, lasts: [] });
@@ -98,6 +102,11 @@ function contentPage(opts = {}, where = { origin: 'https://play.pokemonshowdown.
 		asking(at) { this.asked = at; }
 		health(d) { this.checks.push(d); }
 		lastGame(last, note) { this.lasts.push([last, note]); }
+		// (the look-back, `js_tests/lookback.test.mjs` has the real one: here, what it is told)
+		look(m) { (this.looks ??= []).push(m); }
+		noted(m) { (this.notes ??= []).push(m); }
+		pictureAt(m) { (this.pictures ??= []).push(['at', m]); }
+		pictureMoved(m) { (this.pictures ??= []).push(['moved', m]); }
 	}
 	// (`press.js` is loaded just before it: here a stand-in that keeps what it was given, `js_tests/press.test.mjs` has the real one)
 	const Gen3Press = { ForfeitOption: class {
@@ -115,9 +124,10 @@ function contentPage(opts = {}, where = { origin: 'https://play.pokemonshowdown.
 		shown(room) { return page.outline && { ...page.outline, room }; }
 	}
 	vm.runInNewContext(read('content.js'), { chrome: c, Gen3Panel, Gen3Press, Gen3Buttons, document: page.document, location: where, sessionStorage: { getItem: () => null }, MutationObserver: class { observe() {} },
-		MessageChannel: class { constructor() { Object.assign(this, { port1: hook, port2: {} }); } }, postMessage() {}, crypto: { getRandomValues: (a) => a.fill(++page.drawn) },
+		MessageChannel: class { constructor() { Object.assign(this, { port1: channels.shift(), port2: { of: posted.length } }); } }, postMessage: (tag, origin, ports) => posted.push([tag, origin, ports.length]),
+		crypto: { getRandomValues: (a) => a.fill(++page.drawn) },
 		setTimeout: t.setTimeout, setInterval: (f) => page.every.push(f), Date: { now: () => page.now }, console });
-	page.hook = hook;
+	Object.assign(page, { hook, picture, posted });
 	return page;
 }
 
@@ -356,4 +366,38 @@ test('a page whose add-on was updated under it says so without the core, and ask
 	// (until 1.3.2 the demo's page had none, and a finished game stayed on screen there after its battle was closed)
 	const demo = contentPage({}, { origin: 'http://192.0.2.7:9722', port: '9722' }, 'simple');
 	assert.deepEqual({ ...demo.panel.opts }, { home: true });
+});
+
+// THE LOOK-BACK (`panel.js` draws it, `lookback.js` words it): what the page's script passes on for it, and to whom.
+test('the look-back: the core is asked for the game and told a note; Showdown\'s picture is told four things and nothing else; nothing goes to the buttons', async () => {
+	const page = contentPage();
+	await settle(page.c, page.t);
+	const port = page.c.ports[0];
+	// two channels into the page's own world, each handed over by its own tag: the hook's, and the picture's
+	assert.deepEqual(page.posted, [['gen3ai-hook', 'https://play.pokemonshowdown.com', 1], ['gen3ai-picture', 'https://play.pokemonshowdown.com', 1]]);
+	const { on } = page.panel;
+	// opening: one question to the core, by the game's id or the battle's room
+	on.look({ n: 3, game: '0123456789abcdef0123', room: undefined, more: 'not passed on' });
+	on.note({ n: 4, game: '0123456789abcdef0123', rqid: 4, turn: 2, text: 'as typed ', why: 'reason', asked: undefined, more: 'not passed on' });
+	assert.deepEqual(port.said.filter((m) => ['look', 'note'].includes(m.t)).map((m) => JSON.parse(JSON.stringify(m))),
+		[{ t: 'look', n: 3, game: '0123456789abcdef0123' }, { t: 'note', n: 4, game: '0123456789abcdef0123', rqid: 4, turn: 2, text: 'as typed ', why: 'reason' }]);
+	// the core's answers reach the panel
+	port.hear({ t: 'look', n: 3, game: '0123456789abcdef0123', copy: { v: 1 }, room: 'battle-gen3ou-1' });
+	port.hear({ t: 'noted', n: 4, ok: true, why: null });
+	assert.deepEqual([page.panel.looks.length, page.panel.looks[0].room, page.panel.notes[0].ok], [1, 'battle-gen3ou-1', true]);
+	// Showdown's picture: where, go to the start of a turn, watch, stop watching; anything else is not said at all
+	for (const m of [{ t: 'where', n: 5, room: 'battle-gen3ou-1' }, { t: 'goto', n: 6, room: 'battle-gen3ou-1', turn: 9, more: 'not passed on' }, { t: 'watch', room: 'battle-gen3ou-1' }, { t: 'unwatch', room: 'battle-gen3ou-1' },
+		{ t: 'send', room: 'battle-gen3ou-1', text: 'battle-gen3ou-1|/choose move 1' }, { t: 'play', room: 'battle-gen3ou-1' }, { t: 'click', room: 'battle-gen3ou-1' }]) on.picture(m);
+	assert.deepEqual(page.picture.said.map((m) => JSON.parse(JSON.stringify(m))), [{ t: 'where', n: 5, room: 'battle-gen3ou-1' }, { t: 'goto', n: 6, room: 'battle-gen3ou-1', turn: 9 }, { t: 'watch', room: 'battle-gen3ou-1' },
+		{ t: 'unwatch', room: 'battle-gen3ou-1' }]);
+	// what the picture answers goes to the panel, which says it in words
+	page.picture.onmessage({ data: { t: 'at', n: 6, room: 'battle-gen3ou-1', ok: true, turn: 9, paused: true } });
+	page.picture.onmessage({ data: { t: 'moved', room: 'battle-gen3ou-1', ok: true, turn: 7, atStart: true } });
+	page.picture.onmessage({ data: { t: 'something else' } });
+	assert.deepEqual(page.panel.pictures.map(([what, m]) => [what, m.turn]), [['at', 9], ['moved', 7]]);
+	// NOTHING OF THE LOOK-BACK REACHES THE BUTTONS LAYER: it is drawn only from a battle's own view, when the core sends one
+	assert.equal(page.onButtons, null);
+	assert.equal(page.ringSet, undefined);
+	// and nothing was written to the hook (the one way to a socket), nor any event made up for the core
+	assert.deepEqual([page.hook.said.length, port.said.filter((m) => m.t === 'ev').length], [0, 0]);
 });

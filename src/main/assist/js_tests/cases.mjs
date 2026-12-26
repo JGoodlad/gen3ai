@@ -335,6 +335,34 @@ const cases = {
 		assert.deepEqual(t.them.find((m) => m.active).natural_cure, { sure: true, p: 1 });
 		facts.cure = { turn3: said(at[3], ['toxic'], card('swampert', ['refresh']))[0][1], turn7: said(at[7], ['toxic'], card('celebi'))[0][1], turn8: said(at[8], ['spore'], card('blissey'))[0][1] };
 	},
+	// A Choice Band they have not shown is only assumed, and two different moves in one stay rule it out: their
+	// Aerodactyl uses Substitute, then Double-Edge.
+	async band(rec) {
+		const more = { aerodactyl: ['substitute', 'doubleedge', 'earthquake', 'rockslide'], snorlax: ['bodyslam', 'rest', 'curse', 'earthquake'] };
+		const at = await read(rec, assumed({}, more));
+		const cannot = (r) => Object.fromEntries(r.in.find((x) => x.active).moves.map((m) => [m.id, m.cannot ? [m.cannot.why, m.cannot.p] : null]));
+		const said = (r) => r.them.find((m) => m.active).said;
+		const share = (id) => sets.species[id].items.find(([item]) => item === 'choiceband')?.[2] ?? 0;
+		const band = share('aerodactyl');
+		assert.ok(band > 0.5 && band < 1, `most Aerodactyl hold a Choice Band by Smogon's usage (${band})`);
+		// turn 2: it has used Substitute. IF it holds a Choice Band it can only repeat that: an if, with Smogon's share
+		assert.deepEqual(cannot(at[2]), { substitute: null, doubleedge: ['Choice Band', band], earthquake: ['Choice Band', band], rockslide: ['Choice Band', band] });
+		assert.deepEqual(said(at[2]).filter((x) => /Choice Band/.test(x)), [`locked into Substitute if it holds a Choice Band (${Math.round(band * 100)}% of Aerodactyl do, by Smogon's usage)`]);
+		// turn 3: it has used Double-Edge as well. Two different moves in one stay: no Choice Band, so nothing is locked out
+		assert.ok(rec.messages.flat().includes('|move|p2a: Aerodactyl|Double-Edge|p1a: Skarmory'));
+		assert.deepEqual(cannot(at[3]), { substitute: null, doubleedge: null, earthquake: null, rockslide: null });
+		assert.deepEqual(said(at[3]).filter((x) => /Choice Band/.test(x)), []);
+		// turn 4: and so it stays while it is in
+		assert.deepEqual(cannot(at[4]), { substitute: null, doubleedge: null, earthquake: null, rockslide: null });
+		// turn 6: another Pokemon came in and has used ONE move: its stay is its own, and one move rules nothing out
+		const lax = share('snorlax');
+		assert.ok(Object.keys(cannot(at[6])).length >= 4);
+		assert.deepEqual(cannot(at[6]), Object.fromEntries(Object.keys(cannot(at[6])).map((id) => [id, id === 'bodyslam' || !(lax > 0) ? null : ['Choice Band', lax]])));
+		// with the true set entered (no item) nothing was ever locked
+		const t = await read(rec, truth(rec));
+		assert.deepEqual(cannot(t[2]), { substitute: null, doubleedge: null, earthquake: null, rockslide: null });
+		facts.band = { share: band, turn2: said(at[2]), turn3: said(at[3]) };
+	},
 	// What else stops a move being chosen (a Disable, an Encore, a Choice Band that is assumed or known, Torment), and a
 	// Pokemon that has shown Endure against a KO figure.
 	async locks(rec) {
