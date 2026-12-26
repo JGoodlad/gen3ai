@@ -1,0 +1,37 @@
+DESCRIPTIVE, NOT BLIND. The same files' banked games against Kakuna on the unfamiliar panels (the read pin 15136b61, other deals), split by `main.wide_teams` (gen3_wide_team_v1) into deals where NEITHER team is wide and deals where BOTH are. Both sides draw from one panel, so team strength is balanced in each rate. These rates were known before this page was written; they are a description and never the verdict.
+the pool the module read: {'version': 'gen3_wide_team_v1', 'n_teams': 719, 'n_species': 69, 'n_moves': 109, 'species_sha256': '6d837241c9307457e2b4a4022931d2000d10ad98a3bdaa722e3d2f1a7e599a2b', 'moves_sha256': '352b248b36d32aa4328ddb60a1b2ffa94b2bb940a8963e2f13b8da57cbfa327f'}
+wide teams by panel: forum72 20 of 72, heldout72_hpfix 19 of 72, p72 39 of 72; U 78 of 216
+
+Z1's deals (unit seeds 400-459), the nominated finals: z12_kakuna_2026-12-19, regime {'kakuna': 'eb565bf20ca656ed'}, files ['nom_s7371', 'nom_s7372', 'nom_s7373']
+  forum72+heldout72_hpfix+p72        neither wide  54.47 % (1476 games a file) | both wide  48.34 % (604) | gap  +6.13 pp | teams resampled 90 % [+0.21, +12.41] (2000 draws) | cluster sandwich 90 % [+1.77, +10.48] (dyadic)
+  forum72+heldout72_hpfix            neither wide  55.47 % (1244 games a file) | both wide  47.44 % (208) | gap  +8.03 pp | teams resampled 90 % [-0.02, +15.47] (2000 draws) | cluster sandwich 90 % [+2.71, +13.35] (our_team)
+  forum72                            neither wide  57.08 % (650 games a file) | both wide  45.60 % (106) | gap +11.48 pp | teams resampled 90 % [+0.46, +20.47] (2000 draws) | cluster sandwich 90 % [+4.20, +18.76] (our_team)
+  heldout72_hpfix                    neither wide  53.70 % (594 games a file) | both wide  49.35 % (102) | gap  +4.36 pp | teams resampled 90 % [-9.09, +16.59] (2000 draws) | cluster sandwich 90 % [-3.32, +12.03] (our_team)
+  p72                                neither wide  49.14 % (232 games a file) | both wide  48.82 % (396) | gap  +0.32 pp | teams resampled 90 % [-10.29, +11.34] (2000 draws) | cluster sandwich 90 % [-6.86, +7.49] (our_team)
+  WITHIN-PANEL mean, forum72+heldout72_hpfix+p72 the mean of each panel's own gap, panels at equal weight: gap  +5.38 pp | cluster sandwich 90 % [+1.16, +9.61] (our_team)
+  WITHIN-PANEL mean, forum72+heldout72_hpfix   the mean of each panel's own gap, panels at equal weight: gap  +7.92 pp | cluster sandwich 90 % [+2.66, +13.17] (our_team)
+
+Z1's deals, P*: z12_kakuna_2026-12-19, regime {'kakuna': 'eb565bf20ca656ed'}, files ['pstar']
+  forum72+heldout72_hpfix+p72        neither wide  52.98 % (1476 games a file) | both wide  45.03 % (604) | gap  +7.95 pp | teams resampled 90 % [+0.42, +15.64] (2000 draws) | cluster sandwich 90 % [+3.50, +12.39] (our_team)
+  forum72+heldout72_hpfix            neither wide  53.70 % (1244 games a file) | both wide  45.19 % (208) | gap  +8.51 pp | teams resampled 90 % [-2.26, +17.84] (2000 draws) | cluster sandwich 90 % [+2.43, +14.58] (our_team)
+  forum72                            neither wide  56.31 % (650 games a file) | both wide  44.34 % (106) | gap +11.97 pp | teams resampled 90 % [-1.74, +24.44] (2000 draws) | cluster sandwich 90 % [+2.68, +21.26] (our_team)
+  heldout72_hpfix                    neither wide  50.84 % (594 games a file) | both wide  46.08 % (102) | gap  +4.76 pp | teams resampled 90 % [-11.99, +20.20] (2000 draws) | cluster sandwich 90 % [-3.89, +13.42] (dyadic)
+  p72                                neither wide  49.14 % (232 games a file) | both wide  44.95 % (396) | gap  +4.19 pp | teams resampled 90 % [-8.53, +17.97] (2000 draws) | cluster sandwich 90 % [-3.74, +12.12] (our_team)
+  WITHIN-PANEL mean, forum72+heldout72_hpfix+p72 the mean of each panel's own gap, panels at equal weight: gap  +6.97 pp | cluster sandwich 90 % [+2.17, +11.78] (our_team)
+  WITHIN-PANEL mean, forum72+heldout72_hpfix   the mean of each panel's own gap, panels at equal weight: gap  +8.37 pp | cluster sandwich 90 % [+2.31, +14.42] (our_team)
+
+X76's read's deals (unit seeds 180-239), the nominated finals: x76_kakuna_2026-12-12, regime {'kakuna': '5840e458780b1586'}, files ['lo2_s7371', 'lo2_s7372', 'lo2_s7373']
+  forum72+heldout72_hpfix+p72        neither wide  54.39 % (1578 games a file) | both wide  50.86 % (502) | gap  +3.53 pp | teams resampled 90 % [-3.30, +9.03] (2000 draws) | cluster sandwich 90 % [-0.80, +7.86] (our_team)
+  forum72+heldout72_hpfix            neither wide  55.23 % (1312 games a file) | both wide  52.93 % (148) | gap  +2.31 pp | teams resampled 90 % [-8.02, +10.64] (2000 draws) | cluster sandwich 90 % [-3.37, +7.98] (our_team)
+  forum72                            neither wide  56.24 % (662 games a file) | both wide  51.19 % (84) | gap  +5.05 pp | teams resampled 90 % [-8.76, +15.54] (2000 draws) | cluster sandwich 90 % [-2.47, +12.58] (our_team)
+  heldout72_hpfix                    neither wide  54.21 % (650 games a file) | both wide  55.21 % (64) | gap  -1.00 pp | teams resampled 90 % [-18.06, +15.21] (2000 draws) | cluster sandwich 90 % [-10.22, +8.21] (dyadic)
+  p72                                neither wide  50.25 % (266 games a file) | both wide  50.00 % (354) | gap  +0.25 pp | teams resampled 90 % [-9.70, +10.14] (2000 draws) | cluster sandwich 90 % [-7.34, +7.84] (our_team)
+  WITHIN-PANEL mean, forum72+heldout72_hpfix+p72 the mean of each panel's own gap, panels at equal weight: gap  +1.43 pp | cluster sandwich 90 % [-3.15, +6.01] (our_team)
+  WITHIN-PANEL mean, forum72+heldout72_hpfix   the mean of each panel's own gap, panels at equal weight: gap  +2.03 pp | cluster sandwich 90 % [-3.74, +7.79] (our_team)
+
+Z3a's deals (unit seeds 460-519), forum72: mean(br) - mean(c50), D_scratch's six files; z3a_b1_breadth_50m_2026-12-19, regime {'kakuna': '3a44637480dfe027'}
+  every deal (Z3a's `breadth_narrow_F`)     1200 games a file |  +1.67 pp | cluster sandwich 90 % [-0.10, +3.44] (our_team)
+  we pilot a wide team (the plan's cut)      292 games a file |  +3.08 pp | cluster sandwich 90 % [+0.05, +6.12] (dyadic)
+  Kakuna pilots a wide team                  294 games a file |  +0.11 pp | cluster sandwich 90 % [-3.83, +4.06] (our_team)
+  both teams wide                             78 games a file |  -0.43 pp | cluster sandwich 90 % [-6.39, +5.53] (our_team)
+  neither team wide                          692 games a file |  +1.49 pp | cluster sandwich 90 % [-0.91, +3.90] (our_team)

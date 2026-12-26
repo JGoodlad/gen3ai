@@ -1,0 +1,61 @@
+playpath code: /home/goodlad/dev/gen3ai-reads/wide_reads_f1e7aa16/src/main/reads/playpath.py
+side pin f1e7aa16fbc8f6f399e484516c69e1a325a0c009: parents ['15136b61634b667bb9da5ccc6647ff9265238829'] (one parent: the read pin)
+git diff 15136b616..f1e7aa16f: 156 files; 144 are the two panels' team files (all added: True); the rest:
+   M	designs/research_state/heldout_panels.json
+   A	designs/research_state/measurements/wide_panel_2026-12-25/README.md
+   A	designs/research_state/measurements/wide_panel_2026-12-25/anchors_nonwide72_kakuna.json
+   A	designs/research_state/measurements/wide_panel_2026-12-25/anchors_wide72_kakuna.json
+   A	designs/research_state/measurements/wide_panel_2026-12-25/draw_log.jsonl
+   A	designs/research_state/measurements/wide_panel_2026-12-25/nonwide72_manifest.json
+   A	designs/research_state/measurements/wide_panel_2026-12-25/scripts/make_kakuna_cells.py
+   A	designs/research_state/measurements/wide_panel_2026-12-25/scripts/make_wide_panels.py
+   A	designs/research_state/measurements/wide_panel_2026-12-25/wide72_manifest.json
+   M	src/main/heldout_panels_test.py
+   M	src/main/x35/kakuna.py
+   M	src/main/x35/kakuna_test.py
+src/main/x35/kakuna.py: 9 lines added, 0 removed; the added lines:
+   +#: MATCHED cells: HELD-OUT panels (``heldout_panels.json``) that are NOT part of D1's H or of U. ``wide72`` and its
+   +#: matched control ``nonwide72`` (``measurements/wide_panel_2026-12-25``) are read as a DIFFERENCE between them.
+   +MATCHED_CELLS: Dict[str, PanelCell] = {
+   +    "wide72": PanelCell(f"{_MEAS}/wide_panel_2026-12-25/anchors_wide72_kakuna.json",
+   +                        "a9ec8f24e033c9b830c9a907aa49e7653cf9b087117a395c875f819ee68883dc"),
+   +    "nonwide72": PanelCell(f"{_MEAS}/wide_panel_2026-12-25/anchors_nonwide72_kakuna.json",
+   +                           "1d5a99acefc41d3cd44d2cb6200198664fdcb3d201853b260ee04285cdce7914"),
+   +}
+   +PANEL_CELLS.update(MATCHED_CELLS)
+play path at the read pin: 1747 files, digest 4e548728aa19008159b47e6c602e5a7bbe98d23068fbf8179a69028cacd9b289
+play path at the side pin: 1747 files, digest 462a7b4c3eb021a7835f90855eaab4a93dcd0544d1ea559148858206e6f3b4a5
+play-path files that differ: 2
+   changed designs/research_state/heldout_panels.json
+   changed src/main/x35/kakuna.py
+---- the same, by the registering branch's playpath code ----
+playpath code: /home/goodlad/dev/gen3ai-worktrees/wide_stage_a/src/main/reads/playpath.py
+side pin f1e7aa16fbc8f6f399e484516c69e1a325a0c009: parents ['15136b61634b667bb9da5ccc6647ff9265238829'] (one parent: the read pin)
+git diff 15136b616..f1e7aa16f: 156 files; 144 are the two panels' team files (all added: True); the rest:
+   M	designs/research_state/heldout_panels.json
+   A	designs/research_state/measurements/wide_panel_2026-12-25/README.md
+   A	designs/research_state/measurements/wide_panel_2026-12-25/anchors_nonwide72_kakuna.json
+   A	designs/research_state/measurements/wide_panel_2026-12-25/anchors_wide72_kakuna.json
+   A	designs/research_state/measurements/wide_panel_2026-12-25/draw_log.jsonl
+   A	designs/research_state/measurements/wide_panel_2026-12-25/nonwide72_manifest.json
+   A	designs/research_state/measurements/wide_panel_2026-12-25/scripts/make_kakuna_cells.py
+   A	designs/research_state/measurements/wide_panel_2026-12-25/scripts/make_wide_panels.py
+   A	designs/research_state/measurements/wide_panel_2026-12-25/wide72_manifest.json
+   M	src/main/heldout_panels_test.py
+   M	src/main/x35/kakuna.py
+   M	src/main/x35/kakuna_test.py
+src/main/x35/kakuna.py: 9 lines added, 0 removed; the added lines:
+   +#: MATCHED cells: HELD-OUT panels (``heldout_panels.json``) that are NOT part of D1's H or of U. ``wide72`` and its
+   +#: matched control ``nonwide72`` (``measurements/wide_panel_2026-12-25``) are read as a DIFFERENCE between them.
+   +MATCHED_CELLS: Dict[str, PanelCell] = {
+   +    "wide72": PanelCell(f"{_MEAS}/wide_panel_2026-12-25/anchors_wide72_kakuna.json",
+   +                        "a9ec8f24e033c9b830c9a907aa49e7653cf9b087117a395c875f819ee68883dc"),
+   +    "nonwide72": PanelCell(f"{_MEAS}/wide_panel_2026-12-25/anchors_nonwide72_kakuna.json",
+   +                           "1d5a99acefc41d3cd44d2cb6200198664fdcb3d201853b260ee04285cdce7914"),
+   +}
+   +PANEL_CELLS.update(MATCHED_CELLS)
+play path at the read pin: 1747 files, digest 4e548728aa19008159b47e6c602e5a7bbe98d23068fbf8179a69028cacd9b289
+play path at the side pin: 1747 files, digest 462a7b4c3eb021a7835f90855eaab4a93dcd0544d1ea559148858206e6f3b4a5
+play-path files that differ: 2
+   changed designs/research_state/heldout_panels.json
+   changed src/main/x35/kakuna.py

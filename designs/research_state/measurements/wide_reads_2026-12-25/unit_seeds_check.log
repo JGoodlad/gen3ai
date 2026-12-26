@@ -1,0 +1,6 @@
+1. main.deals on the committed tree:
+   problems of any claim: 0
+   read_spec_gap.json: unit seeds 840-899; deals 2400; fresh True; shares a deal with []; problems []
+   read_spec_lever.json: unit seeds 1200-1229; deals 600; fresh True; shares a deal with []; problems []
+   read_spec_lever_nonwide.json: unit seeds 1200-1229; deals 600; fresh True; shares a deal with []; problems []
+2. cell directories under /home/goodlad/gen3ai_archive (pruned: x75_kakuna_L2_2026-12-07, cool, foulplay_r1, plain1, x78, x78_notes): 26685 named <label>__<panel>__<seed>; with a seed in 840-899 or 1200-1229: 0

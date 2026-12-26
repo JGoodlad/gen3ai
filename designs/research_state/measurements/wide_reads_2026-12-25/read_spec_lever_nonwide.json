@@ -1,0 +1,248 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "wide_lever_nonwide_kakuna_2026-12-25",
+ "prereg": "designs/research_state/measurements/wide_reads_2026-12-25/PREREG.md",
+ "pin": "f1e7aa16fbc8f6f399e484516c69e1a325a0c009",
+ "note": "Leg ii-b of the wide reads, REPORTED and never in the GO rule: leg ii's nineteen files on nonwide72, the matched control panel, on leg ii's unit seeds 1200-1229 (another panel, so other deals), 600 games a file, 11,400 games; the side pin f1e7aa16. It answers whether a gain of the lever on wide72 is a gain on WIDE teams or on any unfamiliar ladder team: each contrast here, and its wide72-minus-nonwide72 difference. THE REGISTERED STATISTICS ARE NOT THIS RULE'S: rule b1_kakuna classifies contrasts of arms on equally weighted panels and knows neither a difference between panels nor a threshold, so it plays, guards and assembles the read and its verdict line is REPORTED; the registered numbers are computed from the record's `inputs` by this folder's wide_rule.py (PREREG sections 4 to 7).",
+ "models": {
+  "proc_s3501": {
+   "arm": "proc",
+   "seed": 3501,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "312612745844914259f2383de8965c6f913fbea3fac005f267d428c1ecd6079e",
+    "path": "models/rb_x35_n1p_s3501/final_model.zip"
+   }
+  },
+  "proc_s3502": {
+   "arm": "proc",
+   "seed": 3502,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "4d0f4bdb63094ba7008a9292096149e0765fd1fed86edcba6bb69dd673d833d1",
+    "path": "models/rb_x35_n1p_s3502/final_model.zip"
+   }
+  },
+  "proc_s3503": {
+   "arm": "proc",
+   "seed": 3503,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "b96d4eae6e92a154cda7076aeb41739fd812426c7101c8086b1ba2f9c2ab79d4",
+    "path": "models/rb_x35_n1p_s3503/final_model.zip"
+   }
+  },
+  "proc_s3504": {
+   "arm": "proc",
+   "seed": 3504,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "a4a8f9aa0f23baba74cd30079f276548b8811604fcb29606cf20a15d24e4d015",
+    "path": "models/rb_x35_n1p_s3504/final_model.zip"
+   }
+  },
+  "proc_s3505": {
+   "arm": "proc",
+   "seed": 3505,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "712756dad974aaf3a8cf009c612acb8e19bc3c55be49c67c8c5e5bf16932a8af",
+    "path": "models/rb_x35_n1p_s3505/final_model.zip"
+   }
+  },
+  "c0_s3501": {
+   "arm": "c0",
+   "seed": 3501,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "09a6a2df48509a59fd9aefe6d20d9722aad6717f1730c6dfd75274446b283303",
+    "path": "models/rb_x35_c0_s3501/final_model.zip"
+   }
+  },
+  "c0_s3502": {
+   "arm": "c0",
+   "seed": 3502,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "7e9a9890e2b397de6d8b87588c597d7f53e39b84efd3d1080305f77dbf22feec",
+    "path": "models/rb_x35_c0_s3502/final_model.zip"
+   }
+  },
+  "c0_s3503": {
+   "arm": "c0",
+   "seed": 3503,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "99096be8eccfc1cef4268ab4d6de15063a386cda475e72340212fdbf3a1b7e26",
+    "path": "models/rb_x35_c0_s3503/final_model.zip"
+   }
+  },
+  "c0_s3504": {
+   "arm": "c0",
+   "seed": 3504,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "26835480f06840020880b3dd0e4de0558d9677ff1529360b99994dcf1dfa5fae",
+    "path": "models/rb_x35_c0_s3504/final_model.zip"
+   }
+  },
+  "c0_s3505": {
+   "arm": "c0",
+   "seed": 3505,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "bb10cd96b4c5f7e79fcc8256884685053c2ac3c142f6a14c996f809e0b2626a0",
+    "path": "models/rb_x35_c0_s3505/final_model.zip"
+   }
+  },
+  "c0_s3506": {
+   "arm": "c0",
+   "seed": 3506,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "21409eee22839b3c6040c43b7b58d7886c49569d6dd288353beb36ec7976b560",
+    "path": "models/rb_x35_c0_s3506/final_model.zip"
+   }
+  },
+  "c0_s3507": {
+   "arm": "c0",
+   "seed": 3507,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "455f73c8d2bd570bf3eca176e3e3953a9b9ac5c059ec35a9a40169a4da1687af",
+    "path": "models/rb_x35_c0_s3507/final_model.zip"
+   }
+  },
+  "c0_s3508": {
+   "arm": "c0",
+   "seed": 3508,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "8db0a96e55b751fdfac18bc7fe2cbabf5dd5ce7eddd7560f04bea3fa41fb262e",
+    "path": "models/rb_x35_c0_s3508/final_model.zip"
+   }
+  },
+  "br_s5105": {
+   "arm": "br",
+   "seed": 5105,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "09774228297dde6c4038c0ad980d797d7364cebb6077e38a95de4746d052b513",
+    "path": "models/rb_b1br_s5105/checkpoints/checkpoint_50000082_steps.zip"
+   }
+  },
+  "br_s5106": {
+   "arm": "br",
+   "seed": 5106,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "756bddc0ce398c980fb78960b3aa12e5206a750aebc26ac746c895bc04909fc5",
+    "path": "models/rb_b1br_s5106/checkpoints/checkpoint_50000139_steps.zip"
+   }
+  },
+  "br_s5112": {
+   "arm": "br",
+   "seed": 5112,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "426e44334e00d3826097a99838dd36978f327c7a003cc4046f8b5b167510a340",
+    "path": "models/rb_b1br_s5112/checkpoints/checkpoint_50000126_steps.zip"
+   }
+  },
+  "c50_s5101": {
+   "arm": "c50",
+   "seed": 5101,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "f706243d811a3767ff7cc107eb09ced8d71e2e646c8a0c8902fee7fd4fdbbf8f",
+    "path": "models/rb_b1c_s5101/checkpoints/checkpoint_50000412_steps.zip"
+   }
+  },
+  "c50_s5102": {
+   "arm": "c50",
+   "seed": 5102,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "c46ddab83c0b6473ea2e0a040bc321717cd89177271fd47977a7f771bfcacb45",
+    "path": "models/rb_b1c_s5102/checkpoints/checkpoint_50000041_steps.zip"
+   }
+  },
+  "c50_s5110": {
+   "arm": "c50",
+   "seed": 5110,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "cbcccec7e4822a034f36586e11b47d2154b26b8d2fc046e0845753efb9bc171f",
+    "path": "models/rb_b1c_s5110/checkpoints/checkpoint_50000220_steps.zip"
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "nonwide72"
+   ],
+   "unit_seeds": "1200-1229",
+   "models": [
+    "proc_s3501",
+    "proc_s3502",
+    "proc_s3503",
+    "proc_s3504",
+    "proc_s3505",
+    "c0_s3501",
+    "c0_s3502",
+    "c0_s3503",
+    "c0_s3504",
+    "c0_s3505",
+    "c0_s3506",
+    "c0_s3507",
+    "c0_s3508",
+    "br_s5105",
+    "br_s5106",
+    "br_s5112",
+    "c50_s5101",
+    "c50_s5102",
+    "c50_s5110"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "D_fork_nonwide": {
+     "arms": {
+      "proc": 1,
+      "c0": -1
+     },
+     "panels": [
+      "nonwide72"
+     ]
+    },
+    "D_scratch_nonwide": {
+     "arms": {
+      "br": 1,
+      "c50": -1
+     },
+     "panels": [
+      "nonwide72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "D_scratch_nonwide"
+   ],
+   "nets": {},
+   "level": 0.9,
+   "games_per_panel": 600,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261227
+   }
+  }
+ }
+}

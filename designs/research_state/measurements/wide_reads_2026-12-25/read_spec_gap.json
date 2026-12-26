@@ -1,0 +1,99 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "wide_gap_kakuna_2026-12-25",
+ "prereg": "designs/research_state/measurements/wide_reads_2026-12-25/PREREG.md",
+ "pin": "f1e7aa16fbc8f6f399e484516c69e1a325a0c009",
+ "note": "Leg i of the wide reads (Stage A of the wider-game plan): X74's three nominated round-4 finals (460M) and P* against Kakuna on wide72 and on its matched control nonwide72, both sides drawing from the panel, the same unit seeds 840-899 on both panels (played by no registered read), 1,200 games a file a panel, 9,600 games; the side pin f1e7aa16 = 15136b61 (the read pin of X72, X74, X75, X76, Z1 and Z3) plus the one commit registering the two panels and their Kakuna cells. The wide gap G = the finals' mean rate on nonwide72 minus on wide72. THE REGISTERED STATISTICS ARE NOT THIS RULE'S: rule b1_kakuna classifies contrasts of arms on equally weighted panels and knows neither a difference between panels nor a threshold, so it plays, guards and assembles the read and its verdict line is REPORTED; the registered numbers are computed from the record's `inputs` by this folder's wide_rule.py (PREREG sections 4 to 7).",
+ "models": {
+  "nom_s7371": {
+   "arm": "nom",
+   "seed": 7371,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18",
+    "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/final_model.zip"
+   }
+  },
+  "nom_s7372": {
+   "arm": "nom",
+   "seed": 7372,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "f9ca2dd0cb37d55b70d23c4c361dff36106e30b813794d76d64a126d13742a9c",
+    "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/final_model.zip"
+   }
+  },
+  "nom_s7373": {
+   "arm": "nom",
+   "seed": 7373,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "e1f7ba5c61a133ea235966d97266abeb8a6b624ef867f48158a7d3c78e77735c",
+    "path": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/final_model.zip"
+   }
+  },
+  "pstar": {
+   "arm": "pstar",
+   "seed": 2601,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "814823c514fb791e3c6e671ba126f7d0fd90733098b0539bb85babe7c5ab91ed",
+    "path": "models/rb_x26_s2601/checkpoints/checkpoint_280000170_steps.zip"
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "nonwide72",
+    "wide72"
+   ],
+   "unit_seeds": "840-899",
+   "models": [
+    "nom_s7371",
+    "nom_s7372",
+    "nom_s7373",
+    "pstar"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "cand_nonwide72": {
+     "arms": {
+      "nom": 1,
+      "pstar": -1
+     },
+     "panels": [
+      "nonwide72"
+     ]
+    },
+    "cand_wide72": {
+     "arms": {
+      "nom": 1,
+      "pstar": -1
+     },
+     "panels": [
+      "wide72"
+     ]
+    }
+   },
+   "reported_contrasts": [
+    "cand_wide72"
+   ],
+   "nets": {},
+   "level": 0.9,
+   "games_per_panel": 1200,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261225
+   }
+  }
+ }
+}

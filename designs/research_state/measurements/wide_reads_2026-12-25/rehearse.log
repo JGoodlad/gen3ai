@@ -1,0 +1,108 @@
+REHEARSAL ON SYNTHETIC RECORDS: no game, no state, no file of the read. Each record is built with planted truths and decided by the rule's own `decide` on the leg's registered params (its REPORTED bootstrap cut to 200 draws), then given to `verdict` as a real record would be.
+
+=== planted: the finals lose 5 pp on wide72; proc +3 pp over c0 on both panels ===
+wide reads: legs registered ['gap', 'lever', 'lever_nonwide']; engine {'gap': 'SYNTHETIC', 'lever': 'SYNTHETIC', 'lever_nonwide': 'SYNTHETIC'}
+  the rule's own verdict line of gap (REPORTED, two-way, 0.90): cand_nonwide72 SPANS-ZERO
+  the rule's own verdict line of lever (REPORTED, two-way, 0.90): D_fork POSITIVE
+  the rule's own verdict line of lever_nonwide (REPORTED, two-way, 0.90): D_fork_nonwide POSITIVE
+GO RULE leg_i: G = +7.389 pp against 3 pp: PASSES
+GO RULE leg_ii: D_fork = +2.929 pp against 1 pp: PASSES
+GO RULE: GO. GO: the wide gap G is 3 pp or more and the procedural forks minus their controls on wide72 is +1.0 pp or more (point estimates)
+  note: the owner may also say GO for the ladder's sake alone
+  note: Stage B is NOT approved by this read: its outcome goes to the owner
+  G                                +7.39 pp  files-fixed 90 % [+4.42, +10.36] (dyadic) | two-way [+3.77, +11.00] (5.0 df)
+  G_pstar                          +5.08 pp  files-fixed 90 % [+0.71, +9.46] (dyadic)
+  G_nom_minus_pstar                +2.31 pp  files-fixed 90 % [-1.11, +5.72] (dyadic) | two-way [-6.46, +11.07] (2.0 df)
+  L_nom_nonwide72                 +50.64 pp  files-fixed 90 % [+48.37, +52.91] (dyadic) | two-way [+48.07, +53.21] (7.1 df)
+  L_pstar_nonwide72               +48.42 pp  files-fixed 90 % [+45.33, +51.51] (our_team)
+  cand_nonwide72                   +2.22 pp  files-fixed 90 % [-0.14, +4.58] (our_team) | two-way [-3.91, +8.36] (2.0 df)
+  L_nom_wide72                    +43.25 pp  files-fixed 90 % [+41.27, +45.23] (our_team) | two-way [+40.60, +45.90] (3.3 df)
+  L_pstar_wide72                  +43.33 pp  files-fixed 90 % [+40.19, +46.47] (dyadic)
+  cand_wide72                      -0.08 pp  files-fixed 90 % [-3.13, +2.97] (dyadic) | two-way [-6.35, +6.19] (2.0 df)
+  D_fork                           +2.93 pp  files-fixed 90 % [+0.76, +5.09] (dyadic) | two-way [+0.20, +5.66] (11.7 df)
+  D_scratch                        -2.11 pp  files-fixed 90 % [-4.76, +0.54] (our_team) | two-way [-6.18, +1.95] (4.0 df)
+  L_proc_wide72                   +49.53 pp  files-fixed 90 % [+47.12, +51.95] (dyadic) | two-way [+46.33, +52.74] (9.9 df)
+  L_c0_wide72                     +46.60 pp  files-fixed 90 % [+44.21, +49.00] (dyadic) | two-way [+44.19, +49.02] (46.3 df)
+  L_br_wide72                     +46.78 pp  files-fixed 90 % [+44.18, +49.37] (dyadic) | two-way [+43.29, +50.27] (3.4 df)
+  L_c50_wide72                    +48.89 pp  files-fixed 90 % [+45.80, +51.98] (dyadic) | two-way [+45.40, +52.38] (7.2 df)
+  D_fork_nonwide                   +2.92 pp  files-fixed 90 % [+0.94, +4.90] (our_team) | two-way [+0.29, +5.55] (11.0 df)
+  D_scratch_nonwide                +4.28 pp  files-fixed 90 % [+1.60, +6.95] (our_team) | two-way [+0.34, +8.22] (4.0 df)
+  D_fork_wide_minus_nonwide        +0.01 pp  files-fixed 90 % [-2.88, +2.90] (dyadic) | two-way [-3.47, +3.49] (11.0 df)
+  D_scratch_wide_minus_nonwide     -6.39 pp  files-fixed 90 % [-10.13, -2.65] (our_team) | two-way [-12.05, -0.73] (4.0 df)
+  L_proc_nonwide72                +53.57 pp  files-fixed 90 % [+50.57, +56.57] (dyadic) | two-way [+50.38, +56.75] (18.0 df)
+  G_proc                           +4.03 pp  files-fixed 90 % [+0.21, +7.86] (dyadic) | two-way [-0.62, +8.69] (12.5 df)
+  L_c0_nonwide72                  +50.65 pp  files-fixed 90 % [+47.93, +53.36] (dyadic) | two-way [+47.92, +53.37] (53.2 df)
+  G_c0                             +4.04 pp  files-fixed 90 % [+0.44, +7.64] (dyadic) | two-way [+0.41, +7.67] (60.7 df)
+  L_br_nonwide72                  +53.28 pp  files-fixed 90 % [+50.23, +56.33] (dyadic) | two-way [+49.62, +56.93] (5.2 df)
+  G_br                             +6.50 pp  files-fixed 90 % [+2.52, +10.48] (dyadic) | two-way [+1.49, +11.51] (4.3 df)
+  L_c50_nonwide72                 +49.00 pp  files-fixed 90 % [+46.40, +51.60] (our_team) | two-way [+45.68, +52.32] (4.0 df)
+  G_c50                            +0.11 pp  files-fixed 90 % [-3.73, +3.95] (dyadic) | two-way [-4.42, +4.64] (5.8 df)
+  G of nom_s7371                   +7.67 pp  files-fixed 90 % [+3.76, +11.58] (dyadic)
+  G of nom_s7372                   +7.58 pp  files-fixed 90 % [+3.26, +11.91] (our_team)
+  G of nom_s7373                   +6.92 pp  files-fixed 90 % [+2.61, +11.22] (dyadic)
+  kind a (24 teams) piloting_shift   +0.05 pp  files-fixed 90 % [-3.00, +3.10] (our_team)
+  kind a (24 teams) facing_shift   -0.34 pp  files-fixed 90 % [-2.94, +2.25] (dyadic)
+  kind a (24 teams) G_k            +7.68 pp  files-fixed 90 % [+2.98, +12.39] (our_team)
+  kind b (24 teams) piloting_shift   -0.87 pp  files-fixed 90 % [-3.70, +1.95] (our_team)
+  kind b (24 teams) facing_shift   -0.32 pp  files-fixed 90 % [-2.81, +2.17] (dyadic)
+  kind b (24 teams) G_k            +8.58 pp  files-fixed 90 % [+4.49, +12.67] (dyadic)
+  kind c (24 teams) piloting_shift   +0.71 pp  files-fixed 90 % [-1.85, +3.27] (our_team)
+  kind c (24 teams) facing_shift   +0.57 pp  files-fixed 90 % [-2.36, +3.49] (dyadic)
+  kind c (24 teams) G_k            +6.11 pp  files-fixed 90 % [+1.52, +10.70] (dyadic)
+
+=== planted: no wide gap and no lever effect ===
+wide reads: legs registered ['gap', 'lever', 'lever_nonwide']; engine {'gap': 'SYNTHETIC', 'lever': 'SYNTHETIC', 'lever_nonwide': 'SYNTHETIC'}
+  the rule's own verdict line of gap (REPORTED, two-way, 0.90): cand_nonwide72 SPANS-ZERO
+  the rule's own verdict line of lever (REPORTED, two-way, 0.90): D_fork SPANS-ZERO
+  the rule's own verdict line of lever_nonwide (REPORTED, two-way, 0.90): D_fork_nonwide SPANS-ZERO
+GO RULE leg_i: G = +2.194 pp against 3 pp: DOES NOT PASS
+GO RULE leg_ii: D_fork = -0.154 pp against 1 pp: DOES NOT PASS
+GO RULE: NO-GO. NO-GO: team width is not what limits us against Kakuna
+  note: the owner may also say GO for the ladder's sake alone
+  note: Stage B is NOT approved by this read: its outcome goes to the owner
+  G                                +2.19 pp  files-fixed 90 % [-0.85, +5.24] (dyadic) | two-way [-1.41, +5.80] (4.9 df)
+  G_pstar                          -0.92 pp  files-fixed 90 % [-5.45, +3.62] (dyadic)
+  G_nom_minus_pstar                +3.11 pp  files-fixed 90 % [-0.45, +6.67] (dyadic) | two-way [-5.87, +12.09] (2.0 df)
+  L_nom_nonwide72                 +50.64 pp  files-fixed 90 % [+48.37, +52.91] (dyadic) | two-way [+48.07, +53.21] (7.1 df)
+  L_pstar_nonwide72               +48.42 pp  files-fixed 90 % [+45.33, +51.51] (our_team)
+  cand_nonwide72                   +2.22 pp  files-fixed 90 % [-0.14, +4.58] (our_team) | two-way [-3.91, +8.36] (2.0 df)
+  L_nom_wide72                    +48.44 pp  files-fixed 90 % [+46.39, +50.50] (dyadic) | two-way [+45.85, +51.04] (3.8 df)
+  L_pstar_wide72                  +49.33 pp  files-fixed 90 % [+45.97, +52.69] (dyadic)
+  cand_wide72                      -0.89 pp  files-fixed 90 % [-4.10, +2.32] (dyadic) | two-way [-7.46, +5.68] (2.0 df)
+  D_fork                           -0.15 pp  files-fixed 90 % [-2.39, +2.09] (our_team) | two-way [-3.28, +2.98] (13.4 df)
+  D_scratch                        -2.28 pp  files-fixed 90 % [-4.85, +0.29] (our_team) | two-way [-6.23, +1.67] (4.0 df)
+  L_proc_wide72                   +51.20 pp  files-fixed 90 % [+48.81, +53.59] (dyadic) | two-way [+47.99, +54.41] (9.8 df)
+  L_c0_wide72                     +51.35 pp  files-fixed 90 % [+48.97, +53.74] (dyadic) | two-way [+48.73, +53.98] (33.4 df)
+  L_br_wide72                     +51.11 pp  files-fixed 90 % [+48.68, +53.54] (dyadic) | two-way [+47.76, +54.46] (3.2 df)
+  L_c50_wide72                    +53.39 pp  files-fixed 90 % [+50.36, +56.42] (dyadic) | two-way [+49.94, +56.83] (7.0 df)
+  D_fork_nonwide                   -0.41 pp  files-fixed 90 % [-2.28, +1.46] (our_team) | two-way [-3.08, +2.26] (11.0 df)
+  D_scratch_nonwide                +4.28 pp  files-fixed 90 % [+1.60, +6.95] (our_team) | two-way [+0.34, +8.22] (4.0 df)
+  D_fork_wide_minus_nonwide        +0.26 pp  files-fixed 90 % [-2.64, +3.16] (our_team) | two-way [-3.48, +4.00] (11.0 df)
+  D_scratch_wide_minus_nonwide     -6.56 pp  files-fixed 90 % [-10.24, -2.87] (our_team) | two-way [-12.13, -0.98] (4.0 df)
+  L_proc_nonwide72                +50.23 pp  files-fixed 90 % [+47.30, +53.16] (dyadic) | two-way [+47.17, +53.29] (16.8 df)
+  G_proc                           -0.97 pp  files-fixed 90 % [-4.73, +2.79] (dyadic) | two-way [-5.54, +3.61] (11.8 df)
+  L_c0_nonwide72                  +50.65 pp  files-fixed 90 % [+47.93, +53.36] (dyadic) | two-way [+47.92, +53.37] (53.2 df)
+  G_c0                             -0.71 pp  files-fixed 90 % [-4.30, +2.88] (dyadic) | two-way [-4.33, +2.91] (62.0 df)
+  L_br_nonwide72                  +53.28 pp  files-fixed 90 % [+50.23, +56.33] (dyadic) | two-way [+49.62, +56.93] (5.2 df)
+  G_br                             +2.17 pp  files-fixed 90 % [-1.70, +6.04] (dyadic) | two-way [-2.73, +7.07] (4.3 df)
+  L_c50_nonwide72                 +49.00 pp  files-fixed 90 % [+46.40, +51.60] (our_team) | two-way [+45.68, +52.32] (4.0 df)
+  G_c50                            -4.39 pp  files-fixed 90 % [-8.18, -0.60] (dyadic) | two-way [-8.88, +0.10] (5.7 df)
+  G of nom_s7371                   +1.92 pp  files-fixed 90 % [-2.02, +5.85] (our_team)
+  G of nom_s7372                   +3.08 pp  files-fixed 90 % [-1.24, +7.40] (our_team)
+  G of nom_s7373                   +1.58 pp  files-fixed 90 % [-2.76, +5.93] (dyadic)
+  kind a (24 teams) piloting_shift   +0.87 pp  files-fixed 90 % [-2.17, +3.90] (our_team)
+  kind a (24 teams) facing_shift   -0.39 pp  files-fixed 90 % [-3.14, +2.36] (dyadic)
+  kind a (24 teams) G_k            +1.72 pp  files-fixed 90 % [-2.91, +6.35] (our_team)
+  kind b (24 teams) piloting_shift   -0.22 pp  files-fixed 90 % [-3.16, +2.73] (dyadic)
+  kind b (24 teams) facing_shift   -1.15 pp  files-fixed 90 % [-3.40, +1.10] (dyadic)
+  kind b (24 teams) G_k            +3.56 pp  files-fixed 90 % [-0.53, +7.66] (dyadic)
+  kind c (24 teams) piloting_shift   -0.59 pp  files-fixed 90 % [-3.26, +2.09] (our_team)
+  kind c (24 teams) facing_shift   +1.33 pp  files-fixed 90 % [-1.79, +4.45] (dyadic)
+  kind c (24 teams) G_k            +1.45 pp  files-fixed 90 % [-3.79, +6.69] (dyadic)
+
+VOID as registered (one file played on other bytes): gap: the files played are not the registered bytes: ['pstar']
+
+VOID as registered (not COMPLETE): gap: the record's completeness is 'INCOMPLETE_BY_STOP', not COMPLETE
+
+VOID as registered (another spec): gap: the record's spec_sha256 '0000000000000000000000000000000000000000000000000000000000000000' is not the registered 3ac1cd3f09d8f4e8f651a6b4ac47fe4df816b5cb0c6410e75186569b14444284
+a VOID leg ii-b leaves the GO line standing and reports no leg ii-b number: lever_nonwide: cells_inconclusive: ['x']

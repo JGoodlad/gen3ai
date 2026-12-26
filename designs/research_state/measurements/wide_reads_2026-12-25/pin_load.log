@@ -1,0 +1,193 @@
+
+read_spec_gap.json (wide_gap_kakuna_2026-12-25), sha256 3ac1cd3f09d8f4e8f651a6b4ac47fe4df816b5cb0c6410e75186569b14444284
+  kakuna   nom_s7371    arm nom    step 460,088,622 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/final_model.zip
+  kakuna   nom_s7372    arm nom    step 460,062,308 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/final_model.zip
+  kakuna   nom_s7373    arm nom    step 460,062,946 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/final_model.zip
+  kakuna   pstar        arm pstar  step 280,000,170 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x26_s2601/checkpoints/checkpoint_280000170_steps.zip
+  group kakuna: ONE (model_loader, policy_mode) [('bare', 'eval')]
+
+read_spec_lever.json (wide_lever_kakuna_2026-12-25), sha256 39d2c3c124cc07af7ed00d7cbe339ed99f4d1b0c8cf0405ba1a60e4f55d3ea55
+  kakuna   proc_s3501   arm proc   step 300,061,625 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3501/final_model.zip
+  kakuna   proc_s3502   arm proc   step 300,061,852 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3502/final_model.zip
+  kakuna   proc_s3503   arm proc   step 300,061,085 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3503/final_model.zip
+  kakuna   proc_s3504   arm proc   step 300,061,235 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3504/final_model.zip
+  kakuna   proc_s3505   arm proc   step 300,062,207 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3505/final_model.zip
+  kakuna   c0_s3501     arm c0     step 300,061,940 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3501/final_model.zip
+  kakuna   c0_s3502     arm c0     step 300,061,805 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3502/final_model.zip
+  kakuna   c0_s3503     arm c0     step 300,061,491 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3503/final_model.zip
+  kakuna   c0_s3504     arm c0     step 300,062,191 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3504/final_model.zip
+  kakuna   c0_s3505     arm c0     step 300,062,098 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3505/final_model.zip
+  kakuna   c0_s3506     arm c0     step 300,061,133 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3506/final_model.zip
+  kakuna   c0_s3507     arm c0     step 300,061,396 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3507/final_model.zip
+  kakuna   c0_s3508     arm c0     step 300,061,502 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3508/final_model.zip
+  kakuna   br_s5105     arm br     step  50,000,082 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1br_s5105/checkpoints/checkpoint_50000082_steps.zip
+  kakuna   br_s5106     arm br     step  50,000,139 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1br_s5106/checkpoints/checkpoint_50000139_steps.zip
+  kakuna   br_s5112     arm br     step  50,000,126 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1br_s5112/checkpoints/checkpoint_50000126_steps.zip
+  kakuna   c50_s5101    arm c50    step  50,000,412 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1c_s5101/checkpoints/checkpoint_50000412_steps.zip
+  kakuna   c50_s5102    arm c50    step  50,000,041 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1c_s5102/checkpoints/checkpoint_50000041_steps.zip
+  kakuna   c50_s5110    arm c50    step  50,000,220 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1c_s5110/checkpoints/checkpoint_50000220_steps.zip
+  group kakuna: ONE (model_loader, policy_mode) [('bare', 'eval')]
+
+read_spec_lever_nonwide.json (wide_lever_nonwide_kakuna_2026-12-25), sha256 2bfba5333e0533d98b27d3aa18fdaf8002b51c12ecc89186451d9c8f35cfe950
+  kakuna   proc_s3501   arm proc   step 300,061,625 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3501/final_model.zip
+  kakuna   proc_s3502   arm proc   step 300,061,852 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3502/final_model.zip
+  kakuna   proc_s3503   arm proc   step 300,061,085 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3503/final_model.zip
+  kakuna   proc_s3504   arm proc   step 300,061,235 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3504/final_model.zip
+  kakuna   proc_s3505   arm proc   step 300,062,207 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3505/final_model.zip
+  kakuna   c0_s3501     arm c0     step 300,061,940 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3501/final_model.zip
+  kakuna   c0_s3502     arm c0     step 300,061,805 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3502/final_model.zip
+  kakuna   c0_s3503     arm c0     step 300,061,491 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3503/final_model.zip
+  kakuna   c0_s3504     arm c0     step 300,062,191 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3504/final_model.zip
+  kakuna   c0_s3505     arm c0     step 300,062,098 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3505/final_model.zip
+  kakuna   c0_s3506     arm c0     step 300,061,133 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3506/final_model.zip
+  kakuna   c0_s3507     arm c0     step 300,061,396 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3507/final_model.zip
+  kakuna   c0_s3508     arm c0     step 300,061,502 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_x35_c0_s3508/final_model.zip
+  kakuna   br_s5105     arm br     step  50,000,082 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1br_s5105/checkpoints/checkpoint_50000082_steps.zip
+  kakuna   br_s5106     arm br     step  50,000,139 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1br_s5106/checkpoints/checkpoint_50000139_steps.zip
+  kakuna   br_s5112     arm br     step  50,000,126 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1br_s5112/checkpoints/checkpoint_50000126_steps.zip
+  kakuna   c50_s5101    arm c50    step  50,000,412 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1c_s5101/checkpoints/checkpoint_50000412_steps.zip
+  kakuna   c50_s5102    arm c50    step  50,000,041 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1c_s5102/checkpoints/checkpoint_50000041_steps.zip
+  kakuna   c50_s5110    arm c50    step  50,000,220 loader=bare     policy_mode=eval   sha256 = spec  /home/goodlad/dev/gen3ai/models/rb_b1c_s5110/checkpoints/checkpoint_50000220_steps.zip
+  group kakuna: ONE (model_loader, policy_mode) [('bare', 'eval')]
+
+LOAD-OK: 23 file(s), 0 problem(s)
+{
+ "/home/goodlad/dev/gen3ai/models/rb_b1br_s5105/checkpoints/checkpoint_50000082_steps.zip": {
+  "sha256": "09774228297dde6c4038c0ad980d797d7364cebb6077e38a95de4746d052b513",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 50000082
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_b1br_s5106/checkpoints/checkpoint_50000139_steps.zip": {
+  "sha256": "756bddc0ce398c980fb78960b3aa12e5206a750aebc26ac746c895bc04909fc5",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 50000139
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_b1br_s5112/checkpoints/checkpoint_50000126_steps.zip": {
+  "sha256": "426e44334e00d3826097a99838dd36978f327c7a003cc4046f8b5b167510a340",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 50000126
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_b1c_s5101/checkpoints/checkpoint_50000412_steps.zip": {
+  "sha256": "f706243d811a3767ff7cc107eb09ced8d71e2e646c8a0c8902fee7fd4fdbbf8f",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 50000412
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_b1c_s5102/checkpoints/checkpoint_50000041_steps.zip": {
+  "sha256": "c46ddab83c0b6473ea2e0a040bc321717cd89177271fd47977a7f771bfcacb45",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 50000041
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_b1c_s5110/checkpoints/checkpoint_50000220_steps.zip": {
+  "sha256": "cbcccec7e4822a034f36586e11b47d2154b26b8d2fc046e0845753efb9bc171f",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 50000220
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x26_s2601/checkpoints/checkpoint_280000170_steps.zip": {
+  "sha256": "814823c514fb791e3c6e671ba126f7d0fd90733098b0539bb85babe7c5ab91ed",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 280000170
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3501/final_model.zip": {
+  "sha256": "09a6a2df48509a59fd9aefe6d20d9722aad6717f1730c6dfd75274446b283303",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061940
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3502/final_model.zip": {
+  "sha256": "7e9a9890e2b397de6d8b87588c597d7f53e39b84efd3d1080305f77dbf22feec",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061805
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3503/final_model.zip": {
+  "sha256": "99096be8eccfc1cef4268ab4d6de15063a386cda475e72340212fdbf3a1b7e26",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061491
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3504/final_model.zip": {
+  "sha256": "26835480f06840020880b3dd0e4de0558d9677ff1529360b99994dcf1dfa5fae",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300062191
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3505/final_model.zip": {
+  "sha256": "bb10cd96b4c5f7e79fcc8256884685053c2ac3c142f6a14c996f809e0b2626a0",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300062098
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3506/final_model.zip": {
+  "sha256": "21409eee22839b3c6040c43b7b58d7886c49569d6dd288353beb36ec7976b560",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061133
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3507/final_model.zip": {
+  "sha256": "455f73c8d2bd570bf3eca176e3e3953a9b9ac5c059ec35a9a40169a4da1687af",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061396
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_c0_s3508/final_model.zip": {
+  "sha256": "8db0a96e55b751fdfac18bc7fe2cbabf5dd5ce7eddd7560f04bea3fa41fb262e",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061502
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3501/final_model.zip": {
+  "sha256": "312612745844914259f2383de8965c6f913fbea3fac005f267d428c1ecd6079e",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061625
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3502/final_model.zip": {
+  "sha256": "4d0f4bdb63094ba7008a9292096149e0765fd1fed86edcba6bb69dd673d833d1",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061852
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3503/final_model.zip": {
+  "sha256": "b96d4eae6e92a154cda7076aeb41739fd812426c7101c8086b1ba2f9c2ab79d4",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061085
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3504/final_model.zip": {
+  "sha256": "a4a8f9aa0f23baba74cd30079f276548b8811604fcb29606cf20a15d24e4d015",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300061235
+ },
+ "/home/goodlad/dev/gen3ai/models/rb_x35_n1p_s3505/final_model.zip": {
+  "sha256": "712756dad974aaf3a8cf009c612acb8e19bc3c55be49c67c8c5e5bf16932a8af",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 300062207
+ },
+ "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/final_model.zip": {
+  "sha256": "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 460088622
+ },
+ "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/final_model.zip": {
+  "sha256": "f9ca2dd0cb37d55b70d23c4c361dff36106e30b813794d76d64a126d13742a9c",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 460062308
+ },
+ "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/final_model.zip": {
+  "sha256": "e1f7ba5c61a133ea235966d97266abeb8a6b624ef867f48158a7d3c78e77735c",
+  "model_loader": "bare",
+  "policy_mode": "eval",
+  "step": 460062946
+ }
+}

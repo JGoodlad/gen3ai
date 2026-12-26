@@ -1,0 +1,22 @@
+code: /home/goodlad/dev/gen3ai-reads/wide_reads_f1e7aa16/src/main/x35/kakuna.py
+scan_move_probe: /home/goodlad/dev/gen3ai-reads/wide_reads_f1e7aa16/src/rust_sim/target/release/scan_move_probe
+
+wide72: 72 committed team files in designs/research_state/measurements/wide_panel_2026-12-25/teams_wide72; the pin's content digest 3ca0eb3bd561be578ae568aef480cc63a6af1a975189cbc637a019f51b937e28 (registry 3ca0eb3bd561be578ae568aef480cc63a6af1a975189cbc637a019f51b937e28); loader count 72
+  1. pinned validator: 72 of 72 ok
+  2. engine oracle, species: 79 of 79 ids `ran` | 3. data facade: 79 of 79 resolve
+  2. engine oracle, move: 119 of 119 ids `ran` | 3. data facade: 119 of 119 resolve
+  2. engine oracle, item: 12 of 12 ids `ran` | 3. data facade: 12 of 12 resolve
+  2. engine oracle, ability: 44 of 44 ids `ran` | 3. data facade: 44 of 44 resolve
+  4. our side: 72 packs built of 72; the validator refused 0; packs that play differently once re-packed: 0; one validator, two packs equal: True
+  5. the peer's pack oracle: 72 of 72 pastes pack as Showdown reads them
+
+nonwide72: 72 committed team files in designs/research_state/measurements/wide_panel_2026-12-25/teams_nonwide72; the pin's content digest 100284146d28bf90a4961d1e3c26b24ce8af08d0a7214797900432550ce2ba57 (registry 100284146d28bf90a4961d1e3c26b24ce8af08d0a7214797900432550ce2ba57); loader count 72
+  1. pinned validator: 72 of 72 ok
+  2. engine oracle, species: 42 of 42 ids `ran` | 3. data facade: 42 of 42 resolve
+  2. engine oracle, move: 84 of 84 ids `ran` | 3. data facade: 84 of 84 resolve
+  2. engine oracle, item: 7 of 7 ids `ran` | 3. data facade: 7 of 7 resolve
+  2. engine oracle, ability: 28 of 28 ids `ran` | 3. data facade: 28 of 28 resolve
+  4. our side: 72 packs built of 72; the validator refused 0; packs that play differently once re-packed: 0; one validator, two packs equal: True
+  5. the peer's pack oracle: 72 of 72 pastes pack as Showdown reads them
+
+COVERAGE-OK: 0 problem(s) over 144 teams

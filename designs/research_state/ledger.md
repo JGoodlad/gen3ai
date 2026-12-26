@@ -37617,3 +37617,55 @@ View: `designs/endstate/human_data_architecture.md` §0 (status box), §5 and it
 `designs/endstate/design_human_replay_lever.md` (Decision record).
 
 Tag: **DECISION · rowsets `hr_spec_v1.r1` / `r2` / `r3` RETIRED (a label; nothing refused, nothing rebuilt) · on `wide72` + `nonwide72` · r3's kept teams measured clean at radius 3, r1 / r2's rows not re-checked · the clone `hclone_hr_spec_v1_r2_s5901` stays registered**
+
+### 2026-12-25 · REGISTRATION · **WIDE-A, Stage A of the wider-game plan: the nominated finals' gap between `nonwide72` and `wide72` against Kakuna, and the procedural forks against their controls on `wide72` (full tier; blind: before any game; zero GPU; a GO rule on two point estimates)**
+
+**The registration** ([`measurements/wide_reads_2026-12-25/PREREG.md`](measurements/wide_reads_2026-12-25/PREREG.md);
+the Stage A worker's design, accepted by the coordinator with the wider-game plan of 2026-12-25). No game of the read
+was played for it and no blind experiment's file was opened.
+
+**The question.** Before any GPU hour is spent on wide teams: how much lower do our strongest networks score against
+Kakuna on wide teams than on matched teams that are not wide, and do networks we already trained on wider teams do
+better on wide teams than their controls?
+
+**The design.** Three reads under rule `b1_kakuna`, one look, both sides drawing from the panel.
+- Leg i: X74's three nominated finals and P\* on `nonwide72` and `wide72`, unit seeds 840 to 899, 1,200 games a file
+  a panel. `G` = the finals' mean rate on `nonwide72` minus on `wide72`.
+- Leg ii: the five P\* + 20M forks trained with half procedural teams minus the eight forks on the pool alone
+  (`D_fork`), and BOUNDARY-1's breadth cell minus its control cell at 50M (`D_scratch`, reported), on `wide72`, unit
+  seeds 1200 to 1229, 600 games a file.
+- Leg ii-b, reported and strikeable before the page lands: the same nineteen files on `nonwide72`.
+- **The GO rule, on point estimates:** GO iff `G` is 3 pp or more and `D_fork` is +1.0 pp or more; a value within
+  0.005 pp of its threshold does not pass. Otherwise NO-GO, and the record says "team width is not what limits us
+  against Kakuna". A GO only proposes WIDE-1 (about 18 GPU-h) to the owner.
+- 23 files, 1,620 units, 32,400 games (21,000 without leg ii-b); about 29 to 31 hours of one lane at three units at
+  once.
+
+**What was found while preparing it.**
+- **A panel registered after the read pin cannot be played by a data-only commit**: a Kakuna unit plays a panel only
+  when a table in `src/main/x35/kakuna.py` names it, and that file is on the reads' play path. By the worker's
+  ruling the reads play at a side pin, the read pin of Z1 plus one commit: the two registry rows, the panel folder,
+  two anchors configs and nine added table lines (no function touched). Its play path differs from the read pin's in
+  two files, both registrations; its engine stamp is Z1's. The side pin's own checks, with no game: its validator,
+  its engine's coverage oracle, its data facade and both sides' pack checks pass all 144 teams, and its loader
+  reads all 23 files the same way, so one group holds the forks and BOUNDARY-1's files.
+- **The reach, measured on banked reads' unit rows with the registered estimator.** `G` has a standard error of
+  2.36 pp at 1,200 games a file a panel, 51 % of its variance carried by the teams (1.68 pp would remain with
+  unlimited games). P(`G` ≥ 3) is 0.10 at a true gap of 0, 0.50 at 3 pp and 0.80 at 5 pp: no size among 600, 800
+  and 1,200 meets "0.80 at a true 5 with 0.10 at a true 0" (0.801 and 0.101 at 1,200). `D_fork` at 600 games a
+  file: a +3 pp lever passes 0.95, a lever with no effect 0.21. A simulation with known truth confirms the
+  sandwich (true SD 2.27 to 2.36 pp against 2.41) and shows the plan's team bootstrap too wide (3.30 against 2.50).
+- **The descriptive prior mixes panels.** The plan's banked gap of the finals, both teams wide against neither,
+  reproduces through the registered module (+6.13 pp on Z1's deals, +3.53 on X76's read's), but most both-wide deals
+  are `p72`'s and most neither-wide deals are the other two panels'. As the mean of each panel's own gap it is +5.38
+  pp [+1.16, +9.61] and +1.43 pp [−3.15, +6.01] (90 %, cluster sandwich); on `heldout72_hpfix`, the new panels'
+  source, +4.4 and −1.0 pp.
+
+**Not done, and the operator's:** the two team sets are installed in neither Metamon's cache nor our byte-copy
+directory; no unit of either cell has played, so the per-panel regime ids are unread; the side pin exists only in
+this box's repository until its tag is pushed. The PREREG's §12 is the checklist, with a 360-game smoke at a seed in
+no read.
+
+View: `designs/STATUS.md` §2 ("Running now", CPU lanes); `designs/research_state/EXPERIMENT_BACKLOG.md` §1 (WIDE-A).
+
+Tag: **WIDE-A · REGISTRATION · full tier, blind · three `b1_kakuna` reads at the side pin (the read pin + one registration commit), engine as Z1's · leg i 4 files × 2 panels × 1,200, seeds 840-899; legs ii and ii-b 19 files × 600, seeds 1200-1229 · 32,400 games, 0 GPU-h · GO iff `G` ≥ 3 pp and `D_fork` ≥ +1.0 pp (point estimates) · one look · adopts nothing, Stage B not approved**
