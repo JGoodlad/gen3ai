@@ -530,7 +530,7 @@ fi
 # (CARGO_TARGET_DIR forced, exactly as the resolvers force it — never another checkout's target, the 2026-09-09 symlink
 # incident), all `--locked` (against the COMMITTED Cargo.lock, never rewriting it):
 #   * RELEASE   — training's resolver, `main.anchors` (sim_bridge, live_reader, search_driver, core_events, the offline
-#     tools), the searched-play path (`main.value_search.playout.release_lib`: rust_env's cdylib) and bot_reader;
+#     tools), the searched-play path (`main.value_search.playout.engine_lib`: rust_env's cdylib) and bot_reader;
 #   * SELFCHECK — what EVERY pytest session execs (the root conftest sets POKESIM_EMISSION_SELFCHECK=1), plus rust_env's
 #     test binaries. Without these the routine gate's first Rust-backed tests build them MID-GATE, on the gate's own
 #     cores, while other workers wait on cargo's lock. Measured 2026-10-12, cold, on the 3 agent cores beside a live
@@ -588,7 +588,7 @@ else
     run env CARGO_TARGET_DIR="$SIM_CRATE/target" cargo build "${SELFCHECK[@]}" --locked \
         --manifest-path "$SIM_CRATE/Cargo.toml"
     # The searched-play path (`main.anchors --our-search`, S-U; `main.value_search`) loads rust_env's RELEASE cdylib
-    # (`main.value_search.playout.release_lib`), and a selfcheck build is not it; the same build as `ensure_built("release")`.
+    # (`main.value_search.playout.engine_lib`), and a selfcheck build is not it; the same build as `ensure_built("release")`.
     run env CARGO_TARGET_DIR="$ENV_CRATE/target" cargo build --release --locked --lib --bin rust_env_proc --bin bot_reader \
         --manifest-path "$ENV_CRATE/Cargo.toml"
     did "release: rust_env cdylib (libpokesim_env.so, what --our-search loads) + rust_env_proc + bot_reader built"

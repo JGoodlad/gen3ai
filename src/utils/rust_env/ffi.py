@@ -228,9 +228,10 @@ def load(path: Path, *, nan_poison: Optional[bool] = None, check: bool = True) -
     path = Path(path)
     if not path.is_absolute():
         raise FfiLoadError(f"the rust env library must be loaded by ABSOLUTE path, got {path}")
-    if not path.exists():
-        from utils.rust_env.build import build_command
+    from utils.rust_env.build import acquire_in_test_session, build_command
 
+    acquire_in_test_session(path)
+    if not path.exists():
         raise FfiLoadError(f"{path} does not exist — build it: {build_command(path.parent.name)}")
     lib = ctypes.CDLL(str(path), mode=ctypes.RTLD_LOCAL)
     for f in FUNCTIONS:

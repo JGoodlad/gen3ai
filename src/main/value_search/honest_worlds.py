@@ -616,9 +616,9 @@ class HonestSampler:
             return None
         if self._playout_core is None:
             from utils.rust_env.successors import SearchCore
-            from main.value_search.playout import release_lib
+            from main.value_search.playout import engine_lib
 
-            self._playout_core = SearchCore(lib=self._playout_lib or release_lib())
+            self._playout_core = SearchCore(lib=self._playout_lib or engine_lib())
         req = {"log": lg, "at": len(lg["cmds"]), "side": side, "actions": None, "seeds": [None], "stall": None,
                "max_turns": 999, "keep_cmds": False}
         try:

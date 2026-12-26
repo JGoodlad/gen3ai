@@ -127,11 +127,11 @@ class Reroller:
     """Re-rolls one update from full states (module docstring). One search handle; single caller."""
 
     def __init__(self, forward: Forward, lib: Any = None):
-        from main.value_search.playout import release_lib
+        from main.value_search.playout import engine_lib
         from utils.rust_env.successors import SearchCore
 
         self.forward = forward
-        self.core = SearchCore(lib=lib if lib is not None else release_lib())
+        self.core = SearchCore(lib=lib if lib is not None else engine_lib())
         self.rows_forwarded = 0
         self.branches = 0
 

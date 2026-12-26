@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import subprocess
 from typing import Dict, List
 
@@ -35,7 +34,7 @@ import pytest
 
 from agents.gen3_data import hidden_power
 from utils.bridge.hp_set_check import check_teams
-from utils.bridge.sim_bridge_bin import _BRIDGE_JS, _ENV_OVERRIDE, expected_bin_path
+from utils.bridge.sim_bridge_bin import _BRIDGE_JS, resolve_sim_bridge_bin
 from utils.teambuilder import Gen3Teambuilder
 
 pytestmark = pytest.mark.sim
@@ -106,17 +105,6 @@ def _node() -> List[str]:
     return ["node", _BRIDGE_JS]
 
 
-def _prebuilt_rust() -> str:
-    override = os.environ.get(_ENV_OVERRIDE)
-    if override and os.path.exists(override):
-        return override
-    path = expected_bin_path("sim_bridge")
-    if not path.is_file():
-        pytest.skip(f"no pre-built rust sim_bridge (set {_ENV_OVERRIDE} or build src/rust_sim); "
-                    "skipping to avoid a cargo build in the routine suite")
-    return str(path)
-
-
 @pytest.mark.parametrize("paste", [AERO_BRACKET, AERO_SPACE], ids=["bracket", "space"])
 def test_our_pack_is_the_validators_ivs_for_both_spellings(paste: str) -> None:
     (verdict,) = check_teams([paste])
@@ -144,7 +132,7 @@ def test_the_three_readings_play_differently_in_showdown_and_training_plays_a() 
 
 @pytest.mark.parametrize("arm", ["a", "c", "b"])
 def test_the_rust_engine_plays_each_reading_byte_for_byte_as_showdown(arm: str) -> None:
-    rust = [_prebuilt_rust()]
+    rust = [str(resolve_sim_bridge_bin())]
     p1 = {"a": _pack(AERO_BRACKET), "c": PACK_C, "b": PACK_B}[arm]
     celebi = _pack(CELEBI)
     node_out, rust_out = _play(_node(), p1, celebi), _play(rust, p1, celebi)

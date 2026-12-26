@@ -32,9 +32,9 @@ class BotReaderBinaryError(RuntimeError):
 
 
 def profile() -> str:
-    from utils.bridge.sim_bridge_bin import selfcheck_requested
+    from utils.rust_env.build import session_profile
 
-    return "selfcheck" if selfcheck_requested() else "release"
+    return session_profile()
 
 
 def expected_path(prof: str = "") -> Path:

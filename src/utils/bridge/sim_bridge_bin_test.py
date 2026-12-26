@@ -199,9 +199,6 @@ def test_rust_bridge_emits_a_parseable_recon_record(tmp_path):
     :class:`ReconstructionRecord`, because the only claim worth pinning is that the real
     consumer can use it — a self-consistent JSON blob that ``start_options()`` chokes on would
     pass a shallower test.
-
-    Skipped (not failed) when the binary is unavailable: the Rust toolchain is not a hard
-    dependency of the Python unit suite.
     """
     import base64
     import json
@@ -210,10 +207,7 @@ def test_rust_bridge_emits_a_parseable_recon_record(tmp_path):
     from utils.bridge.reconstruction import ReconstructionRecord
     from utils.bridge.sim_bridge_bin import resolve_sim_bridge_bin
 
-    try:
-        binary = resolve_sim_bridge_bin()
-    except Exception as exc:  # pragma: no cover - env-dependent
-        pytest.skip(f"sim_bridge binary unavailable: {exc}")
+    binary = resolve_sim_bridge_bin()
 
     team = "Aipom||Leftovers|RunAway|return,splash|Hardy|85,85,85,85,85,85|M||||"
     start = {

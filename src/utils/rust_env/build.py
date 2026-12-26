@@ -14,6 +14,13 @@ that crate's own ``target/`` (``CARGO_TARGET_DIR`` is forced there, because that
 look; never another checkout's — the 09-09 rust-target incident). A cold build is ~10 s (measured
 2026-09-30); a warm one is a no-op. The loaders' stamp check (``stamp.check_stamp``) still refuses a
 build that is not this tree's, so this can only ever turn "missing / stale" into "current".
+
+WHICH BUILD, and TESTS. :func:`session_profile` is the one rule for code that is not told a profile: the
+self-check build under ``$POKESIM_EMISSION_SELFCHECK=1`` (every pytest session, the root conftest), else the
+release build. Inside a pytest process both loaders pass the path to :func:`acquire_in_test_session` first, so
+a test that reaches the env core by any road gets that build BUILT, and a test that reaches the other one is
+refused on every box: a release library left over from other work never hides it (2026-12-26: 14 tests of
+``main.luck`` loaded the release library, which only a fresh worktree lacks).
 """
 from __future__ import annotations
 
@@ -33,6 +40,11 @@ PROFILE_FLAGS = {
 }
 
 BUILD_TIMEOUT_S = 1800.0
+
+
+#: The root conftest sets this to its OWN pid in every pytest process (xdist workers included). A child process
+#: inherits the variable but not the pid, so a CLI a test spawns keeps the profile it was given.
+TEST_SESSION_PID_ENV = "GEN3AI_TEST_SESSION_PID"
 
 
 class EnvCoreBuildError(RuntimeError):
@@ -64,6 +76,33 @@ def artifacts(profile: str) -> Tuple[Path, Path]:
     from utils.rust_env import ffi, proc
 
     return proc.default_path(profile), ffi.default_path(profile)
+
+
+def session_profile() -> str:
+    """The profile this process runs when its caller names none: ``selfcheck`` under
+    ``$POKESIM_EMISSION_SELFCHECK=1`` (every pytest session), else ``release``."""
+    from utils.bridge.sim_bridge_bin import selfcheck_requested
+
+    return "selfcheck" if selfcheck_requested() else "release"
+
+
+def acquire_in_test_session(path: Path) -> None:
+    """The loaders' first step (``ffi.load`` / ``proc.ProcCore``); a no-op outside a pytest process.
+
+    Inside one, a path in THIS checkout's ``src/rust_env/target/<profile>/`` is BUILT when ``<profile>`` is the
+    session's (a warm ``cargo build`` is ~20 ms) and REFUSED otherwise. Any other path (a copy, a fake) passes."""
+    if os.environ.get(TEST_SESSION_PID_ENV) != str(os.getpid()):
+        return
+    path = Path(path)
+    if path.parent.parent != crate_dir().resolve() / "target":
+        return
+    profile, want = path.parent.name, session_profile()
+    if profile != want:
+        raise EnvCoreBuildError(
+            f"a test loaded the {profile!r} build of the Rust env core ({path}); a pytest session runs the {want!r} "
+            "build and nothing builds the other one for it, so this passes only where a leftover build exists. "
+            "Take the profile from utils.rust_env.build.session_profile(), or pass the library in.")
+    ensure_built(profile)
 
 
 def _cargo() -> Optional[str]:

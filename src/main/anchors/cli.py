@@ -421,10 +421,10 @@ def _preflight_search_engine(*, dry_run: bool) -> None:
     --with-rust` builds (a selfcheck build is not it). Load it (the existing stamp guard: missing / foreign / stale
     refuses) BEFORE any unit starts: unchecked, each unit died with rc 2 ~6 CPU-s in, after the model and the peer
     were already up. `--dry-run` prints the refusal and goes on (it creates nothing)."""
-    from main.value_search.playout import release_lib
+    from main.value_search.playout import engine_lib
 
     try:
-        release_lib()
+        engine_lib()
     except ImportError as exc:        # FfiLoadError and StampMismatch are both ImportErrors
         msg = (f"--our-search needs this checkout's RELEASE Rust env library, and it is not usable: {exc}\n"
                "  build it: scripts/bootstrap.sh --skip-env --with-rust --no-check")

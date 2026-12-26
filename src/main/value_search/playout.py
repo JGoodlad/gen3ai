@@ -66,14 +66,21 @@ class Request:
     seed: str
 
 
-def release_lib():
-    """THIS checkout's RELEASE ``libpokesim_env.so``, stamp-checked (:func:`utils.rust_env.ffi.load`: a missing, foreign
-    or stale build is refused, naming the rebuild). The one place the search's engine library is chosen, so a
+def engine_lib():
+    """THIS checkout's ``libpokesim_env.so``, stamp-checked (:func:`utils.rust_env.ffi.load`: a missing, foreign or
+    stale build is refused, naming the rebuild). The one place the search's engine library is chosen, so a
     preflight (``main.anchors --our-search``) and the engines load exactly the same file.
-    Built by ``scripts/bootstrap.sh --with-rust``."""
-    from utils.rust_env import ffi as F
 
-    return F.load(F.default_path("release"))
+    The RELEASE build, made by ``scripts/bootstrap.sh --with-rust`` and never compiled here (a game waits on this).
+    Under ``$POKESIM_EMISSION_SELFCHECK=1`` (every pytest session) the self-check build, built first, as every other
+    Rust artifact a test resolves (``utils.rust_env.build.session_profile``)."""
+    from utils.rust_env import ffi as F
+    from utils.rust_env.build import ensure_built, session_profile
+
+    profile = session_profile()
+    if profile == "selfcheck":
+        ensure_built(profile)
+    return F.load(F.default_path(profile))
 
 
 class LeafEngine:
@@ -82,7 +89,7 @@ class LeafEngine:
     def __init__(self, forward: Forward, n_cores: int = 16, lib=None):
         from utils.rust_env.successors import SearchCore
 
-        self.lib = lib if lib is not None else release_lib()
+        self.lib = lib if lib is not None else engine_lib()
         self.cores = [SearchCore(lib=self.lib) for _ in range(n_cores)]
         self.forward = dedup_forward(forward)
         self.off = clock_offset()
@@ -220,7 +227,7 @@ def referee(forward: Forward, log: dict, at: int, side: str, seeds: Sequence[str
     across actions, as the battle's dice are. Production's stall forfeit applies to ``side``."""
     from utils.rust_env.successors import SearchCore, SuccessorsError, _raise, production_stall
 
-    lib = lib if lib is not None else release_lib()
+    lib = lib if lib is not None else engine_lib()
     fwd = dedup_forward(forward)
     me = 0 if side == "p1" else 1
     bot = None if opp_bot is None else {"side": "p2" if me == 0 else "p1", "name": str(opp_bot.name),

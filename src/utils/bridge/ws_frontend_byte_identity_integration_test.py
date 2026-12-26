@@ -20,25 +20,15 @@ exactly as `bridge_impl_parity_test` does, so the unit suite never triggers a bu
 from __future__ import annotations
 
 import asyncio
-import os
 
 import pytest
 
-from utils.bridge.sim_bridge_bin import _ENV_OVERRIDE
 from utils.bridge.ws_frontend import ShowdownFrontEnd
 from utils.bridge.ws_frontend_replay import BattleCapture, check_capture
 from utils.team_loader import TeamLoader
 from utils.teambuilder import Gen3Teambuilder
 
 pytestmark = pytest.mark.sim
-
-def _prebuilt_rust_available() -> bool:
-    override = os.environ.get(_ENV_OVERRIDE)
-    if override and os.path.exists(override):
-        return True
-    from utils.bridge.sim_bridge_bin import expected_bin_path
-
-    return expected_bin_path("sim_bridge").is_file()
 
 
 async def _one_seeded_battle(impl: str) -> BattleCapture:
@@ -98,9 +88,6 @@ async def test_the_front_ends_protocol_is_byte_identical_to_the_node_bridges():
 
 @pytest.mark.slow  # ship gate (2026-10-19): 27 s beside a live run
 async def test_the_rust_backed_front_end_is_byte_identical_to_the_node_bridge():
-    if not _prebuilt_rust_available():
-        pytest.skip(f"no pre-built rust sim_bridge (set {_ENV_OVERRIDE} or build src/rust_sim); "
-                    "skipping to avoid a cargo build in the routine suite")
     capture = await _one_seeded_battle("rust")
     verdict = await check_capture(capture)
     assert verdict is None, verdict

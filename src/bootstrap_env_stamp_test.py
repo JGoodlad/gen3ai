@@ -362,7 +362,7 @@ def test_a_reader_that_stops_early_does_not_kill_the_bootstrap(clone, tmp_path):
 
 
 def test_with_rust_builds_the_RELEASE_env_library_the_searched_play_path_loads(clone):
-    """`main.anchors --our-search` loads rust_env's RELEASE `libpokesim_env.so` (`main.value_search.playout.release_lib`);
+    """`main.anchors --our-search` loads rust_env's RELEASE `libpokesim_env.so` (`main.value_search.playout.engine_lib`);
     `--with-rust` built only the selfcheck profile of that crate, so each searched unit died with rc 2 ~6 CPU-s in.
     A dry run (the plan) must name the release build of the env crate, into the env crate's own target/."""
     _plant_stamp(clone["stamp_dir"], _ENV_YML)

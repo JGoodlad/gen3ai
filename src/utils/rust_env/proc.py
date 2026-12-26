@@ -253,9 +253,10 @@ class ProcCore:
         self.binary = Path(binary) if binary is not None else default_path()
         if not self.binary.is_absolute():
             raise ProcLoadError(f"the rust env child must be spawned by ABSOLUTE path, got {self.binary}")
-        if not self.binary.exists():
-            from utils.rust_env.build import build_command
+        from utils.rust_env.build import acquire_in_test_session, build_command
 
+        acquire_in_test_session(self.binary)
+        if not self.binary.exists():
             raise ProcLoadError(f"{self.binary} does not exist — build it: {build_command(self.binary.parent.name)}")
         self.spec_json = spec_json
         self.nan_poison = nan_poison

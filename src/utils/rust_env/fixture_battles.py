@@ -23,12 +23,14 @@ FIXTURE_BOT = {"kind": "bot", "bot": "heuristic", "seed": 3, "streams": "episode
 NAMES = ("fixone", "fixtwo")
 
 
-def _lib(profile: str, lib=None):
+def _lib(profile: Optional[str], lib=None):
+    """``lib``, else this checkout's build of ``profile`` (default: ``build.session_profile()``), built first."""
     if lib is not None:
         return lib
     from utils.rust_env import ffi
-    from utils.rust_env.build import ensure_built
+    from utils.rust_env.build import ensure_built, session_profile
 
+    profile = profile or session_profile()
     ensure_built(profile)
     return ffi.load(ffi.default_path(profile))
 
@@ -38,7 +40,7 @@ Policy = Callable[[np.ndarray, np.ndarray], Sequence[int]]
 
 
 def play_rows(n_battles: int, *, seed: int, n_teams: Optional[int] = 12, turn_limit: int = 250, n_envs: int = 2,
-              policy: Optional[Policy] = None, self_play: bool = False, profile: str = "release",
+              policy: Optional[Policy] = None, self_play: bool = False, profile: Optional[str] = None,
               lib=None, teams: Optional[Sequence[str]] = None) -> List[Tuple[np.ndarray, np.ndarray]]:
     """Play ``n_battles`` seeded games; per finished game (in finish order) p1's ``(obs (k, OBS_DIM) f32, mask (k,
     11) bool)``. A p1 decision at ``turn >= turn_limit`` is the stall forfeit (no row), as in training.
@@ -117,7 +119,7 @@ def play_rows(n_battles: int, *, seed: int, n_teams: Optional[int] = 12, turn_li
     return out
 
 
-def spread_rows(n_rows: int, *, n_battles: int, seed: int, lib=None, profile: str = "release"
+def spread_rows(n_rows: int, *, n_battles: int, seed: int, lib=None, profile: Optional[str] = None
                 ) -> Tuple[np.ndarray, np.ndarray]:
     """``n_rows`` rows taken EVENLY across each of ``n_battles`` seeded games (early, mid and late states)."""
     games = play_rows(n_battles, seed=seed, lib=lib, profile=profile)

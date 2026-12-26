@@ -567,15 +567,12 @@ class WorldSampler:
             return None
         if self._playout_core is None:
             from utils.rust_env import ffi as F
-            from utils.rust_env.build import ensure_built
+            from utils.rust_env.build import ensure_built, session_profile
             from utils.rust_env.successors import SearchCore
 
             lib = self._playout_lib
             if lib is None:
-                import os
-
-                profile = "selfcheck" if os.environ.get("POKESIM_EMISSION_SELFCHECK") == "1" else "release"
-                lib = F.load(ensure_built(profile)[1])
+                lib = F.load(ensure_built(session_profile())[1])
             self._playout_core = SearchCore(lib=lib)
         req = {"log": log, "at": int(at), "side": side, "actions": None, "seeds": [None], "stall": None,
                "max_turns": 999, "keep_cmds": False}

@@ -98,13 +98,13 @@ CASES: Dict[str, tuple] = {
 
 def build(name: str, scan: int = 600, core=None) -> dict:
     """The case's core input log (the first scanned seed whose game shows the pattern). Raises when none does."""
-    from main.value_search.playout import release_lib
+    from main.value_search.playout import engine_lib
     from utils.rust_env.successors import SearchCore, play_out
 
     p1, p2, mine, pattern = CASES[name]
     log = {"format_id": "gen3ou", "seed": "1,2,3,4", "names": ["Viewer", "Opponent"], "teams": [p1, p2], "cmds": []}
     own = core is None
-    core = core or SearchCore(lib=release_lib())
+    core = core or SearchCore(lib=engine_lib())
     try:
         count: Dict[int, int] = {}
 

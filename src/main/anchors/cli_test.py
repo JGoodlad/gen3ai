@@ -957,7 +957,7 @@ def test_our_search_refuses_BEFORE_any_unit_when_the_release_engine_library_is_u
     def missing():
         raise ffi.FfiLoadError("/x/src/rust_env/target/release/libpokesim_env.so does not exist - build it")
 
-    monkeypatch.setattr(playout, "release_lib", missing)
+    monkeypatch.setattr(playout, "engine_lib", missing)
     with pytest.raises(SystemExit) as e:
         build_plan(_search_argv(), cfg)
     assert "RELEASE" in str(e.value) and "bootstrap.sh" in str(e.value) and "does not exist" in str(e.value)
@@ -973,10 +973,10 @@ def test_our_search_refuses_a_STALE_release_library_and_goes_on_with_a_current_o
     def stale():
         raise StampMismatch("libpokesim_env.so: STALE RUST BUILD - src differs - rebuild it")
 
-    monkeypatch.setattr(playout, "release_lib", stale)
+    monkeypatch.setattr(playout, "engine_lib", stale)
     with pytest.raises(SystemExit, match="STALE RUST BUILD"):
         build_plan(_search_argv(), cfg)
-    monkeypatch.setattr(playout, "release_lib", lambda: object())
+    monkeypatch.setattr(playout, "engine_lib", lambda: object())
     assert build_plan(_search_argv(), cfg).our_search == "r0s4@10"
 
 

@@ -110,6 +110,13 @@ if not os.environ.get("GEN3AI_TEST_ALLOW_THREADS"):
 # setdefault: an explicit `POKESIM_EMISSION_SELFCHECK=0` (a deliberate production-binary check) wins.
 os.environ.setdefault("POKESIM_EMISSION_SELFCHECK", "1")
 
+# --- ... and the env core's LIBRARY a test loads in process is that same build, built first ------
+#
+# `utils.rust_env.build.acquire_in_test_session` (called by both loaders) reads this pid: inside a pytest
+# process it builds the session's profile and refuses the other one, so a test never depends on a build that
+# happens to be on the box. A child process has another pid and is untouched.
+os.environ["GEN3AI_TEST_SESSION_PID"] = str(os.getpid())
+
 # --- A test never runs a STALE Rust build (`utils.rust_env.stamp`) --------------------------------
 #
 # `POKESIM_ALLOW_STALE_BUILD=1` is the loud opt-out that lets a Rust binary / library whose sources are not this
