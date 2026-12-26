@@ -124,7 +124,8 @@
    "live_reader_sha256": "1a91cbeb419ecd3c7a1aa37a7019bf8274430e17442f3da3197748950480593a",
    "layout_hash": "fbc5c674056d762df1d7abdbb04b3a53dbcbd8ba739e053bb9afce6fb90323ec",
    "location": "~/gen3ai_archive/x59s/hr_spec_v1.r1/rows/",
-   "status": "measurement",
+   "status": "retired",
+   "retired": "2026-12-25: the held-out panels wide72 and nonwide72 were registered; this rowset excluded the five held-out panels of its build, not those two (the schema's rule: a new held-out panel retires it). Not rebuilt. Its rows were NOT re-checked against the two panels",
    "use": "X59-S: the S-H and S-P rows; S-S's row counts (designs/research_state/measurements/x59s_matched_students_2026-10-25/PREREG.md); superseded for training by hr_spec_v1.r2 (Amendment 2b); the audit's universe"
   },
   "hr_spec_v1.r2": {
@@ -169,7 +170,8 @@
    "live_reader_sha256": "1a91cbeb419ecd3c7a1aa37a7019bf8274430e17442f3da3197748950480593a",
    "layout_hash": "fbc5c674056d762df1d7abdbb04b3a53dbcbd8ba739e053bb9afce6fb90323ec",
    "location": "~/gen3ai_archive/x59s/hr_spec_v1.r2/rows/",
-   "status": "measurement",
+   "status": "retired",
+   "retired": "2026-12-25: as r1 (derived from it): wide72 and nonwide72 were registered after its build. Not rebuilt. Its rows were NOT re-checked against the two panels; the clone hclone_hr_spec_v1_r2_s5901 was trained on them and stays registered",
    "use": "X59-S after REVIEW E: the S-H, S-P and S-P0 rows; S-S's row counts (PREREG Amendment 2b)"
   },
   "hr_spec_v1.r3": {
@@ -205,7 +207,8 @@
    "tier_sha256": "31ca149cc4c09a03b09929eb62eccb7c6c38030cb460556a66ad8c25fd0a4dcb",
    "c_game_commit": "da36173c9f21f980b714e93fd4529cff84fc815e (the fill's code; re-run at 0b9e6f354, C-GAME's counters equal r1's on its parts 0 and 1)",
    "location": "~/gen3ai_archive/human_teams/hr_spec_v1.r3/ (LOCAL ONLY: human data is never committed)",
-   "status": "measurement",
+   "status": "retired",
+   "retired": "2026-12-25: wide72 and nonwide72 were registered after its build. Not rebuilt. Its 2,295 kept teams are MEASURED clean against both panels at its own nets' radii (no kept team shares 3 or more mon sets with a team of either: the panels' draw excluded every such neighbour, wide_panel_2026-12-25); what a rebuild would re-apply and this did not is section 3.1's revealed-fit exclusion on the logs",
    "use": "X60-T's H-TEAMS corpus (design_human_replay_lever.md \u00a76.4), = X61's n1_hrep_v1 under one id; reached only by --human-data teams:, never by --team-mix; R72 is drawn from it"
   }
  },

@@ -37585,3 +37585,35 @@ that one constant is updated or the manifest sha256 leaves the identity (its dat
 panels of their build, not these two: their own entry.
 
 Tag: **BUILT · `wide72` + `nonwide72` · held out from training, outside U · one walk of `hl_05_26`, seed 20261225, 712 examined · 24 / 24 / 24 wide and 72 non-wide · five corpora rebuilt, data and tier sha256 unchanged · no game, no model, no result read**
+
+### 2026-12-25 · DECISION · **The human rowsets `hr_spec_v1.r1`, `.r2` and `.r3` are marked RETIRED on the registration of `wide72` and `nonwide72` (the registry's own rule); nothing is rebuilt, and nothing in code refuses them**
+
+**What.** `designs/research_state/human_replay_snapshots.json`: the three rowsets' `status` goes from `measurement`
+to `retired`, each with a dated reason. Their `panel_exclusion_set` names the five held-out panels of their build;
+the registry's schema says "a new held-out panel retires it", and the doc gate's T5
+(`src/human_data_doc_gate_test.py`) fails a rowset that is neither retired nor rebuilt against the current held-out
+panels. The worker's decision (2026-12-25), put to the orchestrator: retire, do not rebuild.
+
+**What it changes in practice: a label, and a duty on the next registration.**
+- **Nothing is refused.** The only reader of a rowset's status is that gate. `--human-data
+  teams:hr_spec_v1.r3@<share>` still loads (its corpus is verified against the sha256 stub in
+  `src/utils/team_corpora/human_corpora.json`, which does not join the rowset registry), on a new launch, a resume
+  or a fork. The registered clone `hclone_hr_spec_v1_r2_s5901` keeps its own status `measurement` and still loads for
+  `init:` / `opp:`. No test, stub, model, baseline or read spec had to change; the pinned status line
+  "rowsets / models registered : 3 / 1" stands (it counts retired rowsets).
+- **What stops being licensed** until a rowset is rebuilt: a NEW arm on `teams:hr_spec_v1.r3`, or on the clone
+  (trained on r2), that is read on `wide72` or `nonwide72`, unless its registration states the exposure. No run
+  names the clone today, and X60-T's arms are trained and read.
+- **What is known clean.** r3's 2,295 kept teams share at most 2 mon sets with any team of either new panel: the
+  panels' draw excluded every candidate within 3 mon sets of an r3 team (11 of 712 examined; counts only). What a
+  rebuild of r3 would add is the revealed-fit exclusion on the logs. r1 and r2's ROWS (1,330,809 and 1,201,538
+  training rows) were NOT re-checked: a battle whose revealed sets fit a `wide72` / `nonwide72` team at 3 or more
+  may be among them, and the clone saw r2.
+- **A rebuild** is a new rowset id and a code change (`main.human_data.hteams` hard-codes the id, X60-T's kit its
+  clause); it re-runs seats, the fill, a pin check and two soaks for the teams, a full scan for the rows. Nothing
+  waits on it.
+
+View: `designs/endstate/human_data_architecture.md` §0 (status box), §5 and its Decision record;
+`designs/endstate/design_human_replay_lever.md` (Decision record).
+
+Tag: **DECISION · rowsets `hr_spec_v1.r1` / `r2` / `r3` RETIRED (a label; nothing refused, nothing rebuilt) · on `wide72` + `nonwide72` · r3's kept teams measured clean at radius 3, r1 / r2's rows not re-checked · the clone `hclone_hr_spec_v1_r2_s5901` stays registered**
