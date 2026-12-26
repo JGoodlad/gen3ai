@@ -265,6 +265,27 @@ rebuilt and nothing re-rolled. It gets the list of the chance events its lines s
 for, marked `is_luck_figure: false`. A count of them is not luck. Not listed, because a log cannot show them: damage
 rolls, Speed ties, Quick Claw.
 
+### 8.1 A player's own replay, with the requests rebuilt (`replay_view.py`, `picks.py`)
+
+A replay downloaded by a player shows that player's HP exactly, and its `|t:|` lines mark where each server message
+began; only the requests are missing. With the player's team, `replay_view.rebuild` makes them again with the
+simulator itself, one write at a time: a full state that reproduces every line so far is advanced over the write's
+battle lines by the fresh-dice matcher, and when all of them are reproduced the line the simulator prints next is
+that write's request (`LearningMatcher`). The player's choice for an update is read off the write's own lines; a
+choice that never executed (knocked out or unable to move first) is unseen, and the first of the Pokemon's moves
+that reproduces the lines stands in, marked. The rebuild stops at the first write no state reproduces, names the
+line, and yields nothing after it.
+
+Everything it yields is REBUILT and labelled so. A request is the simulator's, from the player's true team and the
+same visible history: it equals the server's wherever the pinned simulator and the server agree and the request does
+not depend on something hidden (`trapped` under an unrevealed trapping ability).
+
+`picks.Panel` reads a row the way the add-on's panel does (`main.assist.readout`'s arrays, the decoder's rules):
+our pick with every legal action's odds, the win estimate, what the opponent is expected to do, its active
+Pokemon's believed moves, nature and Speed. `picks.decision_table` lists them for every decision of a game (a saved
+game's own frames through `picks.saved_frames`, or a rebuilt replay's through `replay_view.frames`) beside the
+player's choice and what the opponent was seen to do. It states the network's numbers; it carries no verdict.
+
 ### 8.2 The public server's spellings (`drift.py`)
 
 The public site runs Showdown master and the simulator is the pin. A line master only SPELLS differently is put back
@@ -312,12 +333,13 @@ update) takes that step's mean over the others, so it still counts towards the s
   hidden-sets distance are all measured there.
 - **One game is a small sample.** Luck has an SD of about 29 points a game; the headline is rounded to 5 points and
   given with its range.
-- **No verdict on choices.** Whether a choice was good is a separate product, not built.
+- **No verdict on choices.** `picks.decision_table` lists the network's picks beside the player's; whether an
+  override was good is a separate product, not built.
 - **A rule the public server changed** (Encore's length, White Herb's timing, a knocked-off Pokemon taking a new
   item, the e-Reader berries) stops the replay at its line; the game is scored up to it.
 - **A line of ours that depends on the opponent's exact hidden HP or stats** (Mirror Coat, Counter, a drain, recoil,
   Pain Split, Endeavor, Leech Seed) is reproduced only by re-matching the hits on that opponent on other dice
-  (`fit.hidden_hp_search`, in the write-by-write build of the hidden-sets builder); when
+  (`fit.hidden_hp_search`, in the write-by-write build of both the hidden-sets builder and the replay rebuild); when
   its budget runs out the game stops at that line, named.
 - **A refused choice of the viewer's** re-rolls to nothing and is scored as zero luck; a reconnect that lost an
   update's request stops the analysis at that turn.
@@ -329,11 +351,16 @@ update) takes that step's mean over the others, so it still counts towards the s
 ## 11. Tests
 
 `src/main/luck/*_test.py` are unit tests: the event walk, the steps, the team rebuild, the saved-game reader, the
-public server's spellings, the report's wording, the event list and the material score. One file carries the `sim` marker and runs the real
+public server's spellings, the report's wording, the event list, the material score, the replay log's reading
+(`replay_view_test.py`) and the choice table's reading of lines (`picks_test.py`). Two files carry the `sim`
+marker and run the real
 simulator on the planted games of `planted.py`, with a forward that answers 0.5 everywhere:
 
-`planted_integration_test.py`, the whole tracker: a crit that lost the game takes the game's luck, a crit that
+- `planted_integration_test.py`, the whole tracker: a crit that lost the game takes the game's luck, a crit that
   changed nothing and a miss that did not matter are credited nothing, an early wake is luck only because the sleep
   counter is drawn again (the same game with the redraw off scores zero), the ledger closes, the realised line
   replays to the game's own next row, the record is a function of its inputs, and a game written in the saved format
   reads back to the same lines.
+- `replay_view_integration_test.py`: a planted game written as a player's own replay gets every request back byte
+  for byte (a last choice that never executed is a marked stand-in), a line the simulator does not print stops the
+  rebuild at its turn and is named, and the choice table has one row a decision and no verdict.
