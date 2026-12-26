@@ -19,8 +19,8 @@ I pending          # where every finished game stands, grouped by its next step,
 | 2 | `I skip ID --why "nothing to review"` | for a game `pending` lists under **skip** (nothing differs, nothing failed by rule, no swing, no note) |
 | 3 | dispatch ONE reviewer (`opus-high`) with the prompt: *"Run `I brief ID [ID ...]` (the full command) and do exactly what it prints; you are `<type>`; reply with your counts, every refusal word for word, and what the format would not take"* | the reviewer writes pass one blind, runs `I patterns ID` (which closes pass one and shows the register), writes pass two (every open pattern accounted for), and runs `I check ID` until it passes. A short game you may review yourself, by the same brief |
 | 4 | `I check ID ...` | the checker, again, yourself: exit 0 and "the review is taken", or the refusals word for word (warnings are not refusals). A refused review goes back to the reviewer (`SendMessage`) with the refusals; never edit a review yourself. **Run `I facts` before dispatching, not between review and merge**: a refreshed sheet makes the check stale |
-| 5 | `I merge ID ...` | the checked reviews into the register: new patterns, what counts for and against, the one question |
-| 6 | `I summary ID ...` | prints ONE screen for the owner about these games (also kept in `summaries/`): send it; then `I sent ID ...` |
+| 5 | `I merge ID ...` | the checked reviews into the register: new patterns, what counts for and against, the one question. Also writes each reviewed game's own text, `summaries/<id>.txt`, which the add-on's look-back shows |
+| 6 | `I summary ID ...` | prints ONE screen for the owner about these games: send it; then `I sent ID ...`. `I summary --write-missing` (no ID) writes every reviewed game's own text that is missing or out of date, for example after a `reword` |
 | 7 | `I answer ID "their words" [--reason "the kind of reason"]` | when the owner answers the game's question (asked in the summary, or typed in the add-on's look-back, which `I facts` picks up by itself) |
 
 Then `I pending` again: it must say `nothing else is pending`, or name only games that wait for the owner's answer.

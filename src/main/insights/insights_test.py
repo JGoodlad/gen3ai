@@ -11,6 +11,7 @@ from main.assist import games as V
 from main.assist.games_test import GAME, OTHER, Game, mon, readers  # noqa: F401  (readers: the autouse fixture the games need)
 from main.insights import __main__ as M
 from main.insights import facts as F
+from main.insights import one_game
 from main.insights import pipeline as P
 from main.insights import register as R
 from main.insights import review as W
@@ -418,7 +419,8 @@ def test_a_game_goes_through_every_step_and_pending_reads_where_it_stands_from_t
                  "and 1 more, most of them leads noticed in one game only"):
         assert part in said, part
     assert len(said.splitlines()) <= 8, "one screen"
-    assert (root / store.SUMMARIES / f"{GAME}.txt").read_text() == said
+    mine, other = (one_game.path(root, g).read_text() for g in (GAME, OTHER))
+    assert "A made-up pattern" in mine and "A made-up pattern" not in other and "1 of 1 decisions" in other, "each file is about its own game"
     run(capsys, root, games, "sent", GAME, OTHER)
     assert step() == {GAME: "answer", OTHER: "done"}
     assert "asked about turn 3: What did you expect Swampert to do?" in run(capsys, root, games, "pending")
@@ -562,3 +564,85 @@ def test_a_sheet_made_again_after_a_review_was_taken_is_said_and_a_real_error_st
     (root / store.LOG).write_text("".join(json.dumps({**e, "facts_sha256": now} if e.get("facts_sha256") == was else e) + "\n" for e in log))
     c = W.check(root, GAME)
     assert not c["ok"] and "saw quotes 97.3%" in c["refused"][0]["why"]
+
+
+# -- the text about one game -----------------------------------------------------------------------------------------------
+def reviewed(capsys: Any, root: Path, games: Path, gid: str, two: Dict[str, Any], one: Any = None) -> None:
+    write_review(root, one or [obs()], {"links": []}, gid)
+    run(capsys, root, games, "patterns", gid)
+    write_review(root, one or [obs()], two, gid)
+    run(capsys, root, games, "check", gid)
+    run(capsys, root, games, "merge", gid)
+
+
+def test_merge_writes_each_game_a_text_about_that_game_alone_in_plain_words(dirs, capsys):
+    root, games = dirs
+    play(games, OTHER, t=1_798_000_100_000)
+    run(capsys, root, games, "facts")
+    reviewed(capsys, root, games, GAME, {**NEW, "question": {"turn": 3, "observation": "o1", "text": "What did you expect Swampert to do?"}})
+    path = one_game.path(root, GAME)
+    said = path.read_text()
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600 and not one_game.path(root, OTHER).exists(), "a game without a review has no text"
+    for part in ("You chose as the model did on 2 of 4 decisions. You chose differently on turns 1 and 3.",
+                 "On turn 3 your choice could not work as things stood: Swampert was already paralysed. It can still have been meant for a Pokemon coming in.",
+                 "moved most on turn 1 (from 60% to 42%).", "- Turns 1 and 3: A made-up pattern.", "A question about turn 3: What did you expect Swampert to do?"):
+        assert part in said, part
+    assert "made-up-one" not in said and GAME[:8] not in said and not W.VERDICT.search(said.replace("Nobody knows yet which choices were right.", ""))
+    # the other game holds the same pattern the other way round: its text says so, and names nothing of the first game
+    reviewed(capsys, root, games, OTHER, {"links": [{"observation": "o1", "pattern": "made-up-one", "stance": "against", "turns": [1]}], "against": [], "question": None})
+    other = one_game.path(root, OTHER).read_text()
+    assert "- Turn 1, where this did NOT happen: A made-up pattern." in other and "A question" not in other
+    assert path.read_text() == said, "a second game's review leaves the first game's text alone"
+    run(capsys, root, games, "summary", GAME, OTHER)
+    assert (path.read_text(), one_game.path(root, OTHER).read_text()) == (said, other), "one combined screen is printed; the files stay one a game"
+    run(capsys, root, games, "answer", GAME, "I expected Skarmory")
+    assert "You answered: \"I expected Skarmory\"" in path.read_text()
+
+
+def test_write_missing_writes_what_is_missing_or_old_and_nothing_else(dirs, capsys):
+    root, games = dirs
+    play(games, OTHER, t=1_798_000_100_000)
+    run(capsys, root, games, "facts")
+    reviewed(capsys, root, games, GAME, NEW)
+    path = one_game.path(root, GAME)
+    said = path.read_text()
+    assert run(capsys, root, games, "summary", "--write-missing").startswith("0 texts written")
+    for spoil in (path.unlink, lambda: path.write_text("a text about several games")):
+        spoil()
+        assert run(capsys, root, games, "summary", "--write-missing").startswith("1 texts written")
+        assert path.read_text() == said and stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert not one_game.path(root, OTHER).exists()
+    for argv in (("summary",), ("summary", GAME, "--write-missing")):
+        assert "refused: summary takes the games, or --write-missing alone" in run(capsys, root, games, *argv, code=2)
+
+
+def test_a_retracted_note_goes_and_a_note_with_an_internal_name_or_about_the_record_is_only_counted(dirs, capsys):
+    root, games = dirs
+    run(capsys, root, games, "facts")
+    reviewed(capsys, root, games, GAME, NEW)
+    path = one_game.path(root, GAME)
+    for title in ("At the X99 pin a made-up thing", "A made-up |cant| line", "See made-up-one-again", "The made_up_field", "The owner's bad choice"):
+        R.append(root, [{"ev": "reword", "pattern": "made-up-one", "title": title, "reason": "a test"}], "a test")
+        one_game.write_missing(root)
+        assert title not in path.read_text() and "1 more note is not shown here." in path.read_text(), title
+    R.append(root, [{"ev": "reword", "pattern": "made-up-one", "title": "Will-O-Wisp, a made-up title", "reason": "a test"}], "a test")
+    one_game.write_missing(root)
+    assert "- Turns 1 and 3: Will-O-Wisp, a made-up title." in path.read_text()
+    R.append(root, [{"ev": "reword", "pattern": "made-up-one", "title": "Is it made up?", "reason": "a test"}], "a test")
+    one_game.write_missing(root)
+    assert "- Turns 1 and 3: Is it made up?\n" in path.read_text()
+    n = next(e["n"] for e in R.load(root) if e["ev"] == "attach")
+    R.append(root, [{"ev": "retract", "target": n, "reason": "a test"}], "a test")
+    one_game.write_missing(root)
+    assert "noticed" not in path.read_text() and "not shown" not in path.read_text()
+
+
+def test_a_long_review_keeps_whole_notes_inside_what_the_look_back_shows(dirs, capsys):
+    root, games = dirs
+    run(capsys, root, games, "facts")
+    many = [obs(id=f"o{i}") for i in range(1, 10)]
+    reviewed(capsys, root, games, GAME, {**NEW, "links": [{"observation": o["id"], "new_pattern": {"id": f"made-up-{o['id']}", "title": f"Made up {o['id']} " + "word " * 200}} for o in many]}, many)
+    said = one_game.path(root, GAME).read_text()
+    shown = [ln for ln in said.splitlines() if ln.startswith("- ")]
+    assert 0 < len(shown) < 9 and len(said) <= one_game.LIMIT and f"{9 - len(shown)} more notes are not shown here." in said
+    assert all(ln.endswith("word .") or ln.endswith("word.") for ln in shown)

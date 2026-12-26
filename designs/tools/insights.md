@@ -98,6 +98,15 @@ answer may carry the KIND of reason in a few recurring words (`--reason "a bet o
 behind"`) and then also the win estimate at that turn, so that reasons of one kind can be split by how the game stood
 (`weekly` lists them).
 
+**The text about one game** (`one_game.py`, `summaries/<id>.txt`) is what the add-on's look-back shows beside that game
+(`/v1/game`, plain text, at most 6,000 characters), so it is about that game alone and for the player: the result, where
+the choices differed, the luck, what could not work, the largest moves of the estimate, each note by its pattern's title
+with its turns (and "did NOT happen" where the turns count against), the question and its answer. No pattern id, no state
+or count, no verdict. The register decides which turns count, so a retracted note goes. A note about the record
+(`panel`), or whose title holds an internal name or a verdict, is only counted; too long, whole notes go. Made by code;
+rewritten by `facts`, `merge`, `answer` and `summary --write-missing` whenever it differs from what the files say now.
+The screen `summary ID ...` prints for several games is the operator's message and is not kept.
+
 ## 4. The register
 
 `register.jsonl`: one event a line with its number, time and author (`register.py`'s docstring lists them:
@@ -188,7 +197,7 @@ pair of scripts on the same library. The three tests' rules, results and tables 
 - Tests: `src/main/insights/insights_test.py`, on synthetic games: the sheet's content and that its numbers index is
   exactly what its text prints; every refusal of the checker; the closed pass one; the register's derived counts,
   retraction, merge, states and filter; the whole pipeline step by step through `pending`; the question file and an
-  answer typed in the look-back; everything written private and nothing but the question file into the games' folder.
+  answer typed in the look-back; the text about one game; everything written private and nothing but the question file into the games' folder.
   The bank's pure files each have a `*_test.py` beside them; its scripts are checked by the checks they carry (§5).
 - Not built, on purpose: a service, a database, a dashboard, automatic dispatch, a judge of its own, automatic merging
   or promotion, a query language over the bank, opponent profiles, tolerance on numbers, review of live games, a

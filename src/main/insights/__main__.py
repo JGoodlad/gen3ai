@@ -8,6 +8,7 @@
     python -m main.insights merge ID [ID ...]       # checked reviews into the register
     python -m main.insights skip ID [ID ...] --why TEXT
     python -m main.insights summary ID [ID ...]     # one screen for the owner;  then:  sent ID [ID ...]
+    python -m main.insights summary --write-missing # each reviewed game's own text, where it is missing or out of date
     python -m main.insights answer ID "TEXT" [--reason "KIND"]   # the owner's answer to the game's one question
     python -m main.insights weekly [--days 7]
     python -m main.insights register show [PATTERN] | register add 'JSON' | register apply FILE.json
@@ -26,6 +27,7 @@ from typing import Any, List, Optional
 
 from main.assist import saved_games as G
 from main.insights import facts as F
+from main.insights import one_game
 from main.insights import pipeline as P
 from main.insights import register as R
 from main.insights import review as W
@@ -52,6 +54,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--reason", help="with answer: the kind of reason, in a few words that recur (\"a bet on a switch\", \"took a risk because behind\")")
     ap.add_argument("--days", type=int, default=7)
     ap.add_argument("--reopen", action="store_true", help="with patterns: show the register again although pass one changed (the review is then not blind)")
+    ap.add_argument("--write-missing", action="store_true", help="with summary, without an ID: write every reviewed game's own text that is missing or out of date")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     root, games_dir = store.root(a.root), a.games if a.games is not None else G.games_dir()
@@ -99,7 +102,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 raise R.Refused("skip needs --why")
             R.append(root, [{"ev": "skipped", "game": g, "why": a.why} if a.verb == "skip" else {"ev": "sent", "game": g} for g in ids(a.args)], a.by)
         elif a.verb == "summary":
-            say(P.summary(root, ids(a.args)))
+            if bool(a.args) == a.write_missing:
+                raise R.Refused("summary takes the games, or --write-missing alone")
+            say(f"{len(one_game.write_missing(root))} texts written in {root / store.SUMMARIES}" if a.write_missing else P.summary(root, ids(a.args)))
         elif a.verb == "answer":
             (gid,) = ids(a.args[:1])
             if len(a.args) != 2:

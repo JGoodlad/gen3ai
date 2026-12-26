@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from main.assist import games as V
 from main.insights import facts as F
+from main.insights import one_game
 from main.insights import register as R
 from main.insights import review as W
 from main.insights import store
@@ -85,7 +86,7 @@ def sync_asks(root: Path, games_dir: Path, by: str = "the owner, in the look-bac
 
 def make_facts(root: Path, games_dir: Path, ids: Optional[List[str]] = None) -> List[Dict[str, Any]]:
     """Writes the fact sheet of each named game (default: of every game whose sheet is missing or out of date), after taking
-    in any answer the owner typed in the look-back."""
+    in any answer the owner typed in the look-back; then brings the reviewed games' texts up to date."""
     sync_asks(root, games_dir)
     v = R.view(R.load(root))
     made = []
@@ -95,6 +96,7 @@ def make_facts(root: Path, games_dir: Path, ids: Optional[List[str]] = None) -> 
         stale = old is None or old.get("schema") != F.SCHEMA or old["sources"] != F.sources(g["game"], g["path"], g["record"]["note"], q)
         if (ids is None and stale) or (ids is not None and g["game"] in ids):
             made.append(F.write(root, g["record"], g["path"], q))
+    one_game.write_missing(root)
     return made
 
 
@@ -195,7 +197,8 @@ def _result(h: Dict[str, Any]) -> str:
 
 def summary(root: Path, ids: List[str], most: int = 6) -> str:
     """One screen for the owner about these games: what happened, what was noticed (by the name of its pattern; no verdicts),
-    which established patterns the games added to, at most one question a game."""
+    which established patterns the games added to, at most one question a game. Each game's own file is not this text but the
+    one about that game alone (``one_game``)."""
     v = R.view(R.load(root))
     pats = v["patterns"]
     out: List[str] = []
@@ -231,10 +234,9 @@ def summary(root: Path, ids: List[str], most: int = 6) -> str:
                        + (f"; the bet came off {p['came_off']['came off']} of {sum(p['came_off'].values())} times" if p["came_off"] else ""))
     rest = len(moved) - len(known[:most])
     out += [f"  and {rest} more, most of them leads noticed in one game only"] if rest else []
-    text = "\n".join(out)
     for gid in ids:
-        store.write(root / store.SUMMARIES / f"{gid}.txt", text + "\n")
-    return text
+        one_game.write(root, gid, v)
+    return "\n".join(out)
 
 
 def weekly(root: Path, days: int = 7, now: Optional[float] = None) -> str:
