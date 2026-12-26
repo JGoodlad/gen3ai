@@ -52,17 +52,25 @@ def test_a_players_replay_gets_its_requests_back_byte_for_byte(tmp_path):
 
 
 def test_a_line_the_simulator_does_not_print_stops_the_rebuild_and_is_named(tmp_path):
+    """No world prints the line, so the search always spends its whole budget: 4 steps say what 40 did, at a tenth of
+    the time. The control: the same log WITHOUT the line rebuilds to its end on that budget, so the line stops it."""
     g = G.from_log(P.build("harmless_crit"), "p1")
     path = tmp_path / "replay.log"
     lines = [ln for ln in g.info.lines if not ln.startswith("|request|")]
-    at = max(i for i, ln in enumerate(lines) if ln.startswith("|move|p2a: Milotic"))
-    lines.insert(at + 1, "|-activate|p2a: Milotic|ability: Something New")
-    path.write_text("\n".join(lines) + "\n")
     from main.value_search.honest_inc import HonestIncSampler
 
-    smp = HonestIncSampler(playout_check=False, max_steps=40, chain_feeds=200_000)
-    rb = RV.rebuild(str(path), g.info.team, sampler=smp)
+    def rebuilt() -> RV.Rebuilt:
+        path.write_text("\n".join(lines) + "\n")
+        return RV.rebuild(str(path), g.info.team, sampler=HonestIncSampler(playout_check=False, max_steps=4))
+
+    control = rebuilt()
+    assert control.stop is None and control.game.info.lines == g.info.lines and control.game.result == g.result
+    at = max(i for i, ln in enumerate(lines) if ln.startswith("|move|p2a: Milotic"))
+    unknown = "|-activate|p2a: Milotic|ability: Something New"
+    lines.insert(at + 1, unknown)
+    rb = rebuilt()
     assert rb.stop is not None and rb.stop["turn"] == 1
+    assert rb.stop["game_line"] == unknown and rb.stop["simulator_line"].startswith("|-damage|p1a: Jolteon|")
     assert rb.game.result is None and rb.game.ended_by == "open", "nothing after the line is read"
     assert len(rb.game.steps) == 1 and rb.game.steps[0].cmd is None
 
