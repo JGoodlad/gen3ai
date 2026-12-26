@@ -1,0 +1,156 @@
+# wide72 and nonwide72: a held-out panel of wide teams and its matched control (2026-12-25)
+
+**Status: THE RULE ONLY. No team is drawn at this commit.** The draw, the two manifests, the draw log and the
+registry rows land in the next commit; "The draw" below is filled then, and nothing above it changes.
+
+**Why.** Our training pool under-represents wide teams: 12 % of pool teams against 30 to 47 % of the teams people
+build (the wider-game plan of 2026-12-25, its §1). A *wide* team holds a species the pool lacks, or a move it lacks, or
+one of 18 moves whose state our self-play games almost never produce (`gen3_wide_team_v1`,
+[`src/main/wide_teams.py`](../../../../src/main/wide_teams.py)). Stage A of that plan measures our networks against
+Kakuna (Metamon's strongest public model) on wide teams people played, before any training is spent on width.
+
+**What the two panels are.**
+
+- **`wide72`**: 72 wide teams, 24 of each kind: (a) a species the pool lacks, (b) a move the pool lacks (Hidden Power
+  is one move whatever its type), (c) one of the 18 rare-state moves. A team's kind is the first that applies.
+- **`nonwide72`**: its MATCHED CONTROL: 72 teams that are not wide, from the same source, the same seeded order, the
+  same Hidden Power repair, the same exclusions and the same validation. The two panels differ only in the wide rule.
+
+The quantity they exist for is a DIFFERENCE: a network's score on `nonwide72` minus its score on `wide72`. Neither
+panel is part of U (the three unfamiliar panels `heldout72_hpfix`, `forum72`, `p72`), and no meter that reports "U"
+may count them. Both are held out from training: registered in
+[`heldout_panels.json`](../../heldout_panels.json) BEFORE any training corpus is cut from wide teams, so every later
+corpus builder and the `--team-mix` startup guard exclude them and their near neighbours.
+
+## The draw rule (written 2026-12-25 18:25 PST, BEFORE any team was drawn; `scripts/make_wide_panels.py`)
+
+**Blind.** No strength rule, no rating table, no win rate and no banked result of any kind enters the draw. The script
+reads team text.
+
+**Source.** Metamon's public `hl_05_26/gen3ou` team set, the archived copy `heldout72` was drawn from
+(`~/gen3ai_archive/metamon_cache_2026-09-24/teams/hl_05_26/gen3ou`): 22,862 files `team_NNNNNN.gen3ou_team` (the
+directory's `index.csv` is not a team).
+
+**Order.** The file names sorted, then shuffled ONCE with `random.Random(20261225)`. The list is walked ONCE, and
+that one walk fills both panels. Nothing is hand-picked.
+
+**The team text.** Each candidate is repaired and sanitised exactly as `heldout72_hpfix` was:
+`agents.gen3_data.hp_repair.repair_team` (`gen3_hp_repair_v1`) with `team_seed(20261225, team id)`, which types only
+an UNTYPED Hidden Power whose IVs are absent or all 31 (side by EVs, nature and moves; type by the species' Smogon
+usage on that side); then `heldout72`'s sanitiser with the validator's IV table (nickname-free, every Hidden Power
+spelled `Hidden Power [Type]` with that type's `IVs:` line, one blank line between mons, one newline at the end).
+Every rule below reads this text.
+
+**The class.** `main.wide_teams.classify` against the pool AS LOADED (`TeamLoader(data/teams).get_all_teams()`: 719
+teams, 69 species, 109 moves at this commit; the manifests record the sha256 of both sets). A wide team's class is its
+kind (a, b or c); any other team's class is `nonwide`.
+
+**Each candidate, in order, meets these rules; the first that applies is its fate, written to `draw_log.jsonl`:**
+
+1. `not_six`: not exactly six Pokémon. Rejected.
+2. `quota_full`: its class is full (24 of kind a, 24 of b, 24 of c for `wide72`; 72 `nonwide` for `nonwide72`).
+   Skipped.
+3. The EXCLUSIONS (matcher `gen3_team_overlap_v1`: a mon set is the normalised species and its sorted moves, Hidden
+   Power typed; "radius 4" = an exact copy or 4 or more mon sets shared with ONE team; "radius 3" = 3 or more).
+   Rejected at the first that holds:
+   1. `pool`: radius 4 against the training pool.
+   2. `panel`: radius 4 against every registered panel (`home72`, `away`, `heldout72`, `heldout72_hpfix`, `forum72`,
+      `p72`, the sealed `forum216b`) and every diagnostic panel (`rc72`, `rc72b`).
+   3. `corpus_r4`: radius 4 against the kept teams of every training corpus: `w_forum_v1` (tier ABC),
+      `d3_setmut_v1`, `n1_proc_v1`, `x62_recomb_v1`, `x63_union_v1` (all teams).
+   4. `human_corpus_r4`: radius 4 against the local human corpus `hr_spec_v1.r3`.
+   5. `corpus_r3`: radius 3 against `n1_proc_v1` and `x62_recomb_v1`, the two corpora whose own builders refuse a
+      held-out neighbour at 3.
+   6. `n1p72_r3`: radius 3 against `n1p72`, the held-out procedural panel `n1_proc_v1`'s build draws first.
+   7. `human_corpus_r3`: radius 3 against `hr_spec_v1.r3` (its builder's second net is at 3).
+   8. `w_forum_source`: radius 4 against every source row of `w_forum_v1` that survives its pool and panel rules
+      (the rows it hands to the validator: the kept teams, the teams its curator cap left out, and the few it drops
+      later), recomputed from `build_w_forum`'s own functions with the panels of its build.
+   9. `pool_sets`: more than 2 of its six mon sets are mon sets of the pool (of any pool team).
+4. VALIDATION, on the same text. Rejected at the first that fails:
+   1. `validator`: the pinned `TeamValidator('gen3ou')` through `src/rust_sim/harness/ladder_corpus_filter.js`, as
+      the corpus builders call it (Showdown must import six Pokémon).
+   2. `engine`: a species, move, item or ability the Rust engine does not run (`scan_move_probe`, the corpus builders'
+      coverage oracle, asked live).
+   3. `level`: a Pokémon not at level 100 by Showdown's packed team (`build_w_forum.level_defects`); the outputs are
+      re-checked with `utils.team_corpora.check_label_encodable`.
+   4. `hidden_power`: a Hidden Power that does not play its named type at power 70 as written, or whose IVs the
+      validator rewrites (`utils.bridge.hp_set_check`, `heldout72_hpfix`'s third check).
+5. `drawn`: radius 4 against a team already drawn into EITHER new panel. Rejected.
+6. Accepted: into `wide72` if wide, into `nonwide72` if not.
+
+The walk stops at the candidate that fills the last open class. Each panel is then checked by the registry's own
+distinct-teams guard (`main.heldout_panels.check_distinct`, no exception allowed). If the source runs out first the
+script fails and nothing is written: the rule has no fallback, and a shortfall is reported, not patched.
+
+**The human corpus enters as counts.** `hr_spec_v1.r3` is human replay data and never leaves this machine. The script
+reads it for rules 3.4 and 3.7 only; the manifests record its size and sha256 and how many candidates those rules
+removed, and the draw log names the rule beside the PUBLIC candidate's file name. No team text, id or account of the
+human corpus is written anywhere.
+
+**Why the exclusions are this strict.** Registering a panel changes the registry's sha256, which every corpus
+manifest pins, so each of the five corpora is rebuilt by its own builder. Runs have trained on those corpora, so their
+bytes must not move. Radius 4 against the kept teams is not enough for that, for three measured reasons:
+
+- `build_w_forum` applies its panel rule BEFORE its seeded shuffle and curator cap. A panel team near any source row
+  that reaches the shuffle re-permutes a whole tier: with one such row removed, 856 corpus ids changed and 1,471 of
+  1,981 rows moved (rule 3.8).
+- `build_x62_recomb` refuses, while it draws, any partial six that shares 3 mon sets with one held-out team (it did so
+  1,602 times against the panels of its build), and every set it draws is a pool mon set. A panel team with at most 2
+  pool mon sets can never trigger it (rule 3.9).
+- `build_n1_proc` and the human corpus's second net use radius 3, and `n1_proc_v1`'s build also draws the frozen
+  panel `n1p72` (rules 3.5 to 3.7).
+
+So after the draw, every corpus's data sha256 and tier sha256 must come out of its own builder unchanged. A change
+would be a build error to report, never a reason to redraw.
+
+**History of the design.** The first design had a forum-built half, drawn from the 1,963 forum teams that
+`w_forum_v1`'s curator cap left out. It was dropped before any draw: those teams sit inside `w_forum_v1`'s shuffle, so
+registering any of them changes that corpus; only three curators were eligible; and 290 of their 309 wide teams hold
+3 or more pool mon sets. No corpus builder is changed by this panel.
+
+## What a reader must know about these teams
+
+- **They are replay reconstructions.** `hl_05_26` teams are rebuilt from ladder replays: the Pokémon, moves and
+  items a replay showed are the player's, and every field it did not show is a draw from usage statistics. A wide
+  feature can therefore be a fill and not the player's choice (a kind (b) or (c) move more easily than a kind (a)
+  species, which the replay shows). `heldout72_hpfix` (H) has the same nature.
+- **The source is Kakuna's kind of data.** Metamon builds its training data from replays of this kind, so these
+  teams resemble what Kakuna was trained on more than a forum team does.
+- **Both properties are shared by the two panels**, which come from one walk of one list, so they cancel in the
+  difference `nonwide72` minus `wide72`. Neither panel's LEVEL is comparable with U's.
+- **`nonwide72` is not a panel of familiar teams.** Rule 3.9 applies to both panels: every team holds at most 2 mon
+  sets the pool holds. Both panels are therefore further from the pool, set by set, than a typical ladder team (in the
+  whole source, 8,738 of 15,787 non-wide candidates and 2,833 of 7,075 wide ones hold 3 or more pool mon sets). The
+  control differs from `wide72` in width, not in familiarity of sets.
+- **Hidden Power.** `hl_05_26` spells Hidden Power without a type in most files. The repair draws a type from Smogon
+  usage; the player's own type was not recorded.
+- **"Wide" is relative to the pool at this commit.** The manifests carry the pool's fingerprints. If the pool changes,
+  a team's kind can change; the tests fail then, and the panels stay what they are.
+
+## What was counted before the rule was fixed
+
+Text only, the whole source, no order, no validator (`scripts/make_wide_panels.py --supply`; the manifests repeat it):
+
+| class | candidates | pass every exclusion |
+|---|---|---|
+| a (a species the pool lacks) | 1,523 | 1,040 |
+| b (a move the pool lacks) | 1,540 | 934 |
+| c (a rare-state move) | 4,012 | 2,112 |
+| nonwide | 15,787 | 6,657 |
+
+Rule 3.9 (`pool_sets`) removes the most (11,571 candidates fail it); rule 3.8 (`w_forum_source`) is the first rule
+failed by 28 candidates and is failed at all by 387. Supply is not a constraint on either panel.
+
+## Files
+
+| file | what |
+|---|---|
+| `scripts/make_wide_panels.py` | the draw (`--supply` counts only; `--check` exits 1 unless the committed files reproduce). It needs the source archive and the local human corpus, so it reproduces on this machine only |
+| `teams_wide72/`, `teams_nonwide72/` | the panels, `team_NNNNNN.txt` (the source file's stem) |
+| `wide72_manifest.json`, `nonwide72_manifest.json` | per team: the source file and its sha256, the written file's sha256, its place in the order, kind, the features that make it wide, whether Hidden Power was repaired and every repair draw; the pool fingerprints; every reference with its identity; the supply; the fates by class |
+| `draw_log.jsonl` | every examined candidate, in order: its class and its fate |
+
+## The draw
+
+Not run at this commit.
