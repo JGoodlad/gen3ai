@@ -197,8 +197,18 @@
 	const repeatBrief = (chance) => `works ${pct(chance)} now`;
 
 	/**
+	 * Under a move of ours that damages their active Pokemon: it can turn the hit back on us, doubled. b: `advice.js`'s
+	 * {by, sure, p}; `p` is the figure "Their sets" gives a move it has not shown (`believed`), unchanged.
+	 */
+	function back(b) {
+		const name = b.by === 'mirrorcoat' ? 'Mirror Coat' : 'Counter';
+		return b.sure ? `they have shown ${name}` : `may have ${name} (${pct(b.p)})`;
+	}
+
+	/**
 	 * Under a move of ours that gives a status: their active Pokemon can lift it again. c: `advice.js`'s {by, sure, p}.
-	 * A move's `p` is the network's belief, Natural Cure's is Smogon's share of the ability; neither is changed.
+	 * A move's `p` is the figure "Their sets" gives it (`believed`), Natural Cure's is Smogon's share of the ability;
+	 * neither is changed.
 	 */
 	function cure(c) {
 		// (a share of Smogon's usage names whose it is, as the trap line does: "61% of Blissey"; a move's figure, the network's
@@ -214,6 +224,41 @@
 		const has = e.shown ? `${foe} has shown Endure` : `${foe} probably has Endure (${pct(e.p)})`;
 		return `not a KO if it uses Endure: ${has}, which leaves it at 1 HP and works ${pct(e.chance)} now`;
 	}
+
+	/**
+	 * THE ONE PLACE THAT DECIDES which guesses about an opposing Pokemon's unshown moves are shown: "Their sets", the
+	 * Counter / Mirror Coat line, the cure line, Endure against a KO figure and which of their unshown moves get numbers
+	 * all read this, never `card.guesses` or `card.setSource` directly. card: the decoder's card (`decode.js` `mons`),
+	 * whose `guesses` are always the network's belief, and `setSource`, which the core puts on it
+	 * (`setsource.js`): the ladder set table's answer {source: 'ladder' | 'usage', why, n, guesses, days, test}, or
+	 * {source: 'network'} where the table does not apply. -> {source, guesses, why, n, days, test}; `source` is null for
+	 * a card saved before the table existed (it is drawn as it was then, with no label).
+	 */
+	function believed(card) {
+		const s = card?.setSource;
+		if (s && (s.source === 'ladder' || s.source === 'usage') && Array.isArray(s.guesses)) {
+			return { source: s.source, guesses: s.guesses, why: s.why ?? null, n: s.n ?? null, days: s.days ?? null, test: s.test === true };
+		}
+		return { source: s ? 'network' : null, guesses: card?.guesses || [], why: null, n: null, days: null, test: false };
+	}
+
+	const SOURCE = { ladder: 'counted from ladder games', usage: 'from usage statistics', network: 'the model\'s guess' };
+	/** The small label under a Pokemon's moves in "Their sets": where its guesses come from (null: a card saved before). */
+	function setSource(b) {
+		return b.source ? `${SOURCE[b.source]}${b.test ? ' (test flag)' : ''}` : null;
+	}
+	/** The same label's tooltip. */
+	function setSourceFull(b) {
+		const when = b.days ? ` (${b.days[0]} to ${b.days[1]})` : '';
+		const sets = (n) => `${Number(n).toLocaleString('en-US')} set${n === 1 ? '' : 's'}`;
+		const text = b.source === 'ladder' ? `The shares are counted from whole sets of four moves seen in rated games on Showdown${when}: ${sets(b.n)} hold the moves it has shown. A set that showed all four moves is counted, so long games and sets whose four moves all get used weigh more; Choice Band sets and sweepers that use one move weigh less.`
+			: b.source === 'usage' ? `${b.why === 'none_shown' ? 'Nothing shown yet' : b.why === 'no_table' ? 'Too few ladder games of this species were counted' : `Fewer than 5 sets counted in ladder games hold the moves it has shown (${sets(b.n ?? 0)})`}: Smogon's usage statistics for the species.`
+				: b.source === 'network' ? 'The network\'s own belief. Sets counted from ladder games are used only in games on Showdown, with a box whose service has them.' : '';
+		return text + (b.test ? ' TEST FLAG: the box answered with the ladder table for a game that is not on Showdown only because its service was started with --set-table-for-test-servers.' : '');
+	}
+	/** Beside a move in "What they will do" that the ladder table gives under 5 % on a set with the moves it has shown. */
+	const rare = (r) => `rare on this set (${pct(r.p)})`;
+	const rareFull = (r) => `Of the sets counted in ladder games that hold the moves it has shown, ${pct(r.p)} carry this move. The network's figure for it is its own, unchanged.`;
 
 	/** An opponent's Hidden Power by type: the likeliest type's figure when it is not the worst one, and the range over all. */
 	function byType(m) {
@@ -334,5 +379,6 @@
 		return { text, short, detail, first };
 	}
 
-	globalThis.Gen3Numbers = { num, span, pct, ko, headline, detail, brief, shorter, full, speed, danger, leading, unsure, deadOn, mark, held, heldBrief, purpose, cure, repeat, repeatBrief, endure, people, peopleFull };
+	globalThis.Gen3Numbers = { num, span, pct, ko, headline, detail, brief, shorter, full, speed, danger, leading, unsure, deadOn, mark, held, heldBrief, purpose, cure, back, repeat, repeatBrief, endure, people, peopleFull,
+		believed, setSource, setSourceFull, rare, rareFull };
 })();

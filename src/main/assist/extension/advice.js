@@ -16,13 +16,22 @@ export const EXPECT_SWITCH = 0.5;
 /** A move the network gives at least this much is one their Pokemon "probably has". */
 export const PROBABLY_HAS = 0.5;
 
+/** What "Their sets" shows of a Pokemon's unshown moves (`numbers.js` `believed`): the ladder set table's answer
+ *  where it applies, else the network's belief. Every line below about a move they have not shown reads this. */
+const believed = (card) => globalThis.Gen3Numbers.believed(card);
+const guessOf = (card, id) => believed(card).guesses.find((m) => m.id === id)?.p ?? 0;
+
+/** A move in "What they will do" to which the ladder table gives less than this on the set shown is marked "rare on
+ *  this set (3%)"; the row, its place and the network's figure stay as they are. */
+export const RARE_ON_SET = 0.05;
+
 /** A cure their Pokemon has not shown is said from this much belief up ("may have Refresh (23%)"). */
 export const MAY_CURE = 0.2;
 
 /**
  * What their active Pokemon has that would lift the status a move of ours gives: {by, sure, p} or null.
  * cures  what WOULD lift it, by the simulator's rules (`rules.rs` `cured_by`: 'refresh', 'rest', 'naturalcure')
- * card   the decoder's card of that Pokemon: the moves it has shown, the network's belief in the ones it has not
+ * card   the decoder's card of that Pokemon: the moves it has shown, and what "Their sets" gives the ones it has not
  * own    its Natural Cure in the position's numbers ({sure, p}: known, or Smogon's share of the ability), if any
  * One is named: a certain one before a likely one, then the likelier; `p` is the figure as it was given, unchanged.
  */
@@ -34,11 +43,27 @@ export function cureOf(cures, card, own, holder = null) {
 			if (own && (own.sure || own.p >= MAY_CURE)) found.push({ by, sure: !!own.sure, p: own.p, ...(holder && !own.sure ? { of: holder } : {}) });
 		} else if (card?.seen.some((m) => m.id === by)) found.push({ by, sure: true, p: 1 });
 		else {
-			const p = card?.guesses.find((m) => m.id === by)?.p ?? 0;
+			const p = guessOf(card, by);
 			if (p >= MAY_CURE) found.push({ by, sure: false, p });
 		}
 	}
 	return found.sort((a, b) => (b.sure - a.sure) || (b.p - a.p))[0] ?? null;
+}
+
+/** Counter or Mirror Coat their Pokemon has not shown is said from this much belief up ("may have Counter (23%)"). */
+export const MAY_RETURN = 0.1;
+
+/**
+ * Whether their active Pokemon has the move that would turn a hit of ours back on us: {by, sure, p} or null.
+ * by    the move that WOULD return it, by the simulator's rules (`rules.rs` `returned_by`: 'counter', 'mirrorcoat')
+ * card  the decoder's card of that Pokemon: the moves it has shown, and what "Their sets" gives the ones it has not
+ * `p` is that figure, as it was given, unchanged.
+ */
+export function backOf(by, card) {
+	if (!by || !card) return null;
+	if (card.seen.some((m) => m.id === by)) return { by, sure: true, p: 1 };
+	const p = guessOf(card, by);
+	return p >= MAY_RETURN ? { by, sure: false, p } : null;
 }
 
 /**
@@ -70,6 +95,8 @@ export const deadOn = (m) => globalThis.Gen3Numbers.deadOn(m);
  * calc     the position's numbers (`board.rs` `position`), or null / {error}
  * mons     the decoder's cards of their revealed Pokemon
  * people   the opponent is a person (the public site), not one of our own bots: see `AGAINST_PEOPLE`
+ * setFigure (card, move id) -> the ladder table's figure for that move on the set shown, or null where the table did not
+ *          answer for that Pokemon (`setsource.js`); only for the "rare on this set" mark
  * -> {pick, intent, ours, theirs}
  *    pick, intent   the same rows, each with what applies to it (below), the ones that can happen first
  *    ours, theirs   what holds that side in: {verdict, by, p, removed (the share of the switches taken out, when it is
@@ -85,20 +112,29 @@ export const deadOn = (m) => globalThis.Gen3Numbers.deadOn(m);
  *    cure    {by, sure, p, of?}: a move of ours that gives a status, and their active Pokemon can lift it again (`cureOf`):
  *            it has shown Refresh or Rest, has Natural Cure, or may have one of them (`MAY_CURE`). Never on a move
  *            that does nothing to it anyway (`dead.all`)
+ *    back    {by, sure, p}: a move of ours that damages their active Pokemon, which has shown Counter or Mirror Coat,
+ *            whichever returns that move, or may have it (`backOf`, `MAY_RETURN`). Never on a move that does nothing to
+ *            it (`dead.all`), and never where the hit is a KO whatever set it has (it does not live to answer)
  *    unsure  the row may well not do what it says (drawn dashed on Showdown's buttons)
  *    people  (their FIRST expected action, named, at 90 % or more, against a person) how often such a call came true:
  *            `againstPeople`; the same on a pick's `swap` when it rests on such a switch
+ *    rare    {p}: (a move of theirs they have not shown) the ladder table gives it under `RARE_ON_SET` on the set shown
  */
-export function annotate({ pick, intent, calc, mons = [], people = false }) {
+export function annotate({ pick, intent, calc, mons = [], people = false, setFigure = null }) {
 	if (!pick) return { pick, intent, ours: null, theirs: null };
-	if (!calc || calc.error) return { pick, intent, ours: null, theirs: null };
+	const foe = mons.find((m) => m.active && !m.fainted);
+	// (a move they have not shown that the ladder table finds rare on this set: marked, never moved or changed)
+	const rare = (r) => {
+		const p = r.kind === 'move' && !r.seen && foe && setFigure ? setFigure(foe, r.id) : null;
+		return typeof p === 'number' && p < RARE_ON_SET ? { ...r, rare: { p } } : r;
+	};
+	if (!calc || calc.error) return { pick, intent: intent && intent.map(rare), ours: null, theirs: null };
 	const mine = calc.out?.find((x) => x.active);            // our moves into their active Pokemon
 	const hits = calc.in?.find((x) => x.active);             // theirs into ours
-	const foe = mons.find((m) => m.active && !m.fainted);
 	const them = calc.them?.find((m) => m.active && !m.fainted);   // the same Pokemon in the position's numbers
 	const switches = (intent || []).filter((r) => r.kind === 'switch' && r.id).sort((a, b) => b.p - a.p);
 	const total = (intent || []).filter((r) => r.kind === 'switch' || r.kind === 'other_species').reduce((s, r) => s + r.p, 0);
-	const endureP = foe?.seen.some((m) => m.id === 'endure') ? 1 : (foe?.guesses.find((m) => m.id === 'endure')?.p ?? 0);
+	const endureP = foe?.seen.some((m) => m.id === 'endure') ? 1 : guessOf(foe, 'endure');
 	// their first expected action, when it is one named move or switch and the opponent is a person
 	const first = people && intent ? [...intent].sort((a, b) => b.p - a.p)[0] : null;
 	const sure = first && first.id && (first.kind === 'move' || first.kind === 'switch') ? againstPeople(first.kind, first.p) : null;
@@ -139,6 +175,10 @@ export function annotate({ pick, intent, calc, mons = [], people = false }) {
 		}
 		const cure = dead?.all ? null : cureOf(m.cures, foe, them?.natural_cure, them?.species || foe?.species || null);
 		if (cure) o.cure = cure;
+		// (a KO for every set it may have: `range` is over the likely sets, `ko` the one shown when there is no range)
+		const kills = (m.range ? m.range.ko_one[0] : m.ko?.one ?? 0) >= 1;
+		const back = dead?.all || kills ? null : backOf(m.back, foe);
+		if (back) o.back = back;
 		if (m.chance !== undefined && m.chance < 1) o.chance = m.chance;
 		if (endureP >= PROBABLY_HAS && ((m.ko?.one ?? 0) > 0 || (m.range?.ko_one[1] ?? 0) > 0)) o.endure = { shown: endureP >= 1, p: endureP, chance: calc.protect?.theirs?.chance ?? 1 };
 		if (o.mark || dead?.all || (dead && dead.fails * 2 >= dead.sets) || (o.chance ?? 1) <= 0.5) o.unsure = true;
@@ -148,7 +188,7 @@ export function annotate({ pick, intent, calc, mons = [], people = false }) {
 	[ours, trapOurs] = held(calc.trap?.ours, ours, (r) => r.kind === 'switch');
 
 	let theirs = intent && intent.map((r0) => {
-		const r = sure && r0 === first ? { ...r0, people: sure } : r0;
+		const r = rare(sure && r0 === first ? { ...r0, people: sure } : r0);
 		if (r.kind !== 'move') return r;
 		const m = hits?.moves.find((x) => sameMove(x.id, r.id));
 		if (!m) return r;

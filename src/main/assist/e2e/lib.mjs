@@ -270,7 +270,9 @@ export function outlineProblems(x, tokens) {
 		if (row.some((b) => Math.abs(b.rect.y - row[0].rect.y) > 0.6)) out.push(`the client's ${kind}buttons are not in one row`);
 	}
 	if (x.space && x.h >= 700 && x.own.some((b) => b.rect.y + b.rect.h > x.h + 0.5)) out.push('a button of the client\'s is out of view');
-	const same = (a, b) => a === b || (a.startsWith('move hiddenpower') && b.startsWith('move hiddenpower'));
+	// (the request names Return and Frustration with their power, and the client's button carries that name: "Return 102")
+	const bare = (t) => t.replace(/^(move (?:return|frustration))\d+$/, '$1');
+	const same = (a, b) => bare(a) === bare(b) || (a.startsWith('move hiddenpower') && b.startsWith('move hiddenpower'));
 	const button = (t) => x.own.find((b) => !b.off && same(b.token, t));
 	const first = tokens[0] && button(tokens[0]);
 	if (first) {

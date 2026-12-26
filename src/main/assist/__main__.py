@@ -6,6 +6,7 @@
     python -m main.assist status           # "open battles: N" of the running service: exit 0 none, 3 some, 2 no answer
     python -m main.assist save --port 9372 # ONLY the save routes (the owner's games, and test games apart): no model, no reader (--lan too)
     python -m main.assist game ROOM        # the saved game(s) of a room id (battle-gen3ou-12345); --server HOST:PORT for our own
+    python -m main.assist --port 9387 --set-table-for-test-servers   # THE BENCH ONLY: the ladder set table for any game
 """
 from __future__ import annotations
 
@@ -70,8 +71,9 @@ def status(port: int) -> int:
     return 3 if n else 0
 
 
-def main(argv: Optional[List[str]] = None) -> int:
-    from main.assist.service import DEFAULT_PORT, ReaderPool, Service, load_token
+def parser() -> argparse.ArgumentParser:
+    """The command line, apart from :func:`main` so that a test can read its defaults without starting anything."""
+    from main.assist.service import DEFAULT_PORT
     ap = argparse.ArgumentParser(prog="python -m main.assist", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", nargs="?", choices=("serve", "token", "status", "save", "game"), default="serve")
@@ -88,6 +90,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--record", type=Path, default=None, metavar="DIR", help="TEST RUNS ONLY (set "
                     "GEN3AI_ASSIST_RECORD_FOR_TEST=1): keep every battle's lines and rows in DIR for the parity check. "
                     "They hold the opponent's name, so it refuses anywhere else")
+    ap.add_argument("--set-table-for-test-servers", action="store_true", help="THE BENCH ONLY: answer /v1/sets with the "
+                    "ladder set table for games that are NOT on the public server too (off by default; every such answer, "
+                    "and the add-on's saved view, says test flag). Never in the owner's service unit or scripts")
+    return ap
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    from main.assist.service import ReaderPool, Service, load_token
+    ap = parser()
     a = ap.parse_args(argv)
     if a.cmd == "token":
         print(load_token(rotate=a.rotate))
@@ -124,11 +135,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     from main.assist.catalogue import load_catalogue
     print("[assist] checking the model files against the catalogue ...", flush=True)
     best, models = load_catalogue()
-    svc = Service(best, models, pool=ReaderPool(record=a.record), saver=saver, other=other)
+    from main.assist.ladder_sets import LadderSets, LadderSetsError
+    sets, sets_error = None, None
+    try:
+        sets = LadderSets()
+    except LadderSetsError as exc:          # refused: the panel keeps the network's belief, and says so
+        sets_error = str(exc)
+    svc = Service(best, models, pool=ReaderPool(record=a.record), saver=saver, other=other, sets=sets, sets_error=sets_error,
+                  set_test_flag=a.set_table_for_test_servers)
     svc.engine.readout(best)
     from main.live.reader import live_reader_argv
     live_reader_argv()                            # builds the reader now, or says why it cannot
     said = [f"[assist] ready. Models: {', '.join(m.name + (' (best)' if m.id == best else '') for m in models)}"]
+    said.append(f"[assist] the ladder set table: {'sha256 ' + sets.sha256[:12] + ', counted to ' + sets.days[-1] if sets else 'NONE, ' + str(sets_error)}")
+    if a.set_table_for_test_servers:
+        said.append("[assist] TEST FLAG ON (--set-table-for-test-servers): the ladder set table answers for games that are NOT "
+                    "on the public server too. For the bench only; every such answer says test flag")
     h = svc.halt_state()
     if h is not None:
         said.append(f"[assist] LIVE PLAY IS HALTED, so there is no advice until it is fixed: {h['reason']}")

@@ -1,13 +1,14 @@
 // The add-on's engine room: one page of its own that outlives every Showdown tab. It keeps each battle's reading, asks
 // the backend (the box, or the network in this browser) at each decision, and tells the tabs what to draw.
-import { annotate } from './advice.js';
 import { Box, BoxError } from './box.js';
 import * as browser from './browser.js';
 import { Calc } from './calc.js';
 import { runChecks } from './checks.js';
 import { Decoder } from './decode.js';
+import { adviceRecord, present as presentFor } from './present.js';
 import { cleanHost, hostOf, liveCount, placeOf as placeFor, Saver, sender } from './save.js';
 import { BattleSession, endedText, FORMAT, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
+import { SETS_WAIT_MS, SetSource } from './setsource.js';
 import './health.js';
 import * as models from './models.js';
 import { holdPorts } from './ports.js';
@@ -385,6 +386,33 @@ async function settle(b) {
 	await autoplay(b);
 }
 
+// ---------------------------------------------------------------------------------------------- their sets
+// THE LADDER SET TABLE (`setsource.js`): asked of the box when an opposing Pokemon's shown moves change, never waited for.
+const setSource = new SetSource();
+/** Put on each card what "Their sets" shows (`setSource`), and ask the box for what is not known yet; once its answer
+ *  is in, the open decision is drawn again from the same network answer. -> the table's figures, for the rare mark. */
+function attachSets(b, mons) {
+	return setSource.attach(mons, { hello: box.client ? box.hello : null, place: placeOf(b), name: (id) => decoder.moveName(id),
+		call: (body) => box.client.call('/v1/sets', body, SETS_WAIT_MS),
+		then: () => queue(b, async () => {
+			if (b.basis && b.answer?.id === b.basis.d.id && b.session?.decision?.id === b.basis.d.id) await present(b, b.basis);
+		}) });
+}
+
+/**
+ * The open decision as it is shown, from the network's answer `x` (`present.js`; kept in `b.basis`, so that it can be
+ * drawn again from the same answer when the table's answer comes): the panel, the saved game and the marks all read the
+ * one object it makes. -> the annotated rows, or null when the decision changed meanwhile.
+ */
+async function present(b, x) {
+	const r = await presentFor({ decoder, x, attach: (mons) => attachSets(b, mons), people: !isOurs(b),
+		position: (mons, expected) => calc.position(b.key, b.session, mons, b.edits, expected), stale: () => b.session.decision?.id !== x.d.id });
+	if (!r) return null;
+	b.basis = x;
+	b.answer = r.answer;
+	return r.adv;
+}
+
 async function ask(b, d) {
 	try {
 		const be = await backend();
@@ -396,20 +424,14 @@ async function ask(b, d) {
 		const forced = !!b.session.request?.forceSwitch;
 		const intent = forced ? null : decoder.intent(out);
 		const options = forced ? [] : guessOptions(decoder, slots);
-		const mons = decoder.mons(out, slots);
 		const ms = Math.round(performance.now() - t);
-		const numbers = await calc.position(b.key, b.session, mons, b.edits, (intent || []).filter((r) => r.kind === 'move').map((r) => r.id));
-		if (b.session.decision?.id !== d.id) return;
-		b.note = null;
-		// The network's own rows, then what the rules say about each (`advice.js`): which cannot happen, which probably
-		// cannot, what a pick is for. Made here ONCE: the panel, the saved game and the marks all read this one object.
-		// Its percentages are the network's, never changed; `net` keeps every row as the network gave it.
-		b.lastWin = out.win_prob[0];           // (kept past the game's end: the estimate a game was left at)
+		// The network's own rows; `net` keeps every row as the network gave it.
 		const net = decoder.pick(out, d.frame, b.session.request);
-		const adv = annotate({ pick: net, intent, calc: numbers, mons, people: !isOurs(b) });
-		b.answer = { id: d.id, backend: be.kind, model: { name: be.model.name, id: be.model.id, best: be.model.best, sha256 },
-			ms, forced, intent: adv.intent, options, win: out.win_prob[0],
-			team: decoder.expectedTeam(out, slots), mons, pick: adv.pick, held: { ours: adv.ours, theirs: adv.theirs }, calc: numbers };
+		const x = { d, be, sha256, out, slots, intent, options, forced, ms, net };
+		const adv = await present(b, x);
+		if (!adv) return;
+		b.note = null;
+		b.lastWin = out.win_prob[0];           // (kept past the game's end: the estimate a game was left at)
 		// what we picked here, kept to set beside what the player then chooses (the "last turn" line): the first row shown,
 		// which is the network's first choice among the ones that can happen
 		const top = b.answer.pick[0];
@@ -420,11 +442,7 @@ async function ask(b, d) {
 			b.pred = { id: d.id, turn: d.frame.turn, options, probs };
 		} else b.pred = null;
 		b.guess = b.guess?.id === d.id ? b.guess : null;
-		const f = d.frame;
-		saver.advice(b.key, factsOf(b), { at: asked, rqid: f.rqid, status: 'ok', model: { id: be.model.id, name: be.model.name, sha256 },
-			frame: { b64: f.b64, mask: f.mask, tokens: f.tokens, turn: f.turn, rqid: f.rqid, n: f.n }, out,
-			probs: Object.fromEntries(net.map((r) => [r.token, r.p])), win: out.win_prob[0], pick: top ? top.token : null,
-			net_pick: net[0] && net[0].token !== top?.token ? net[0].token : null, ms });
+		saver.advice(b.key, factsOf(b), adviceRecord(x, b.answer, asked));
 	} catch (e) {
 		if (!(e instanceof BoxError)) throw e;
 		b.note = e.message;

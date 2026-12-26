@@ -363,6 +363,44 @@ const cases = {
 		assert.deepEqual(cannot(t[2]), { substitute: null, doubleedge: null, earthquake: null, rockslide: null });
 		facts.band = { share: band, turn2: said(at[2]), turn3: said(at[3]) };
 	},
+	// Under a damaging move of ours, whether their active Pokemon has shown, or may
+	// have, the move that turns THAT move back.
+	async counter(rec) {
+		const more = { swampert: ['counter', 'mirrorcoat', 'substitute', 'earthquake'] };
+		const at = await read(rec, assumed({}, more));
+		const back = (r) => Object.fromEntries(r.out.find((x) => x.active).moves.map((m) => [m.id.replace(/^hiddenpower.*/, 'hiddenpower'), m.back ?? null]));
+		const card = (seen = [], guesses = []) => ({ id: 'swampert', species: 'Swampert', active: true, fainted: false, seen: seen.map((m) => ({ id: m, name: m })), guesses });
+		const said = (r, c) => Object.fromEntries(annotate({ pick: r.out.find((x) => x.active).moves.map((m, i) => ({ kind: 'move', token: `move ${m.id}`, label: m.id, id: m.id, p: [0.4, 0.3, 0.2, 0.1][i] })),
+			intent: [{ kind: 'move', id: 'earthquake', label: 'Earthquake', seen: true, p: 1 }], calc: r, mons: [c] }).pick.map((x) => [x.id.replace(/^hiddenpower.*/, 'hiddenpower'), x.back ? N.back(x.back) : null]));
+		const has = (line) => rec.messages.flat().includes(line);
+		// turn 1, our Swampert: Earthquake is Physical, Surf Special; Hidden Power is Counter's though this one is Grass
+		// (Special); Protect does no damage. Nothing is shown yet: the network's belief decides, from 10% up
+		assert.deepEqual(back(at[1]), { earthquake: 'counter', surf: 'mirrorcoat', hiddenpower: 'counter', protect: null });
+		assert.equal(mine(at[1], 'hiddenpowergrass').cat, 'Special');
+		assert.deepEqual(said(at[1], card()), { earthquake: null, surf: null, hiddenpower: null, protect: null });
+		assert.deepEqual(said(at[1], card([], [{ id: 'counter', name: 'Counter', p: 0.23 }, { id: 'mirrorcoat', name: 'Mirror Coat', p: 0.09 }])),
+			{ earthquake: 'may have Counter (23%)', surf: null, hiddenpower: 'may have Counter (23%)', protect: null });
+		// it used Counter on our Earthquake (the record: 222 of our 404 HP, twice what it took): shown from now on
+		assert.ok(has('|move|p1a: Swampert|Earthquake|p2a: Swampert') && has('|move|p2a: Swampert|Counter|p1a: Swampert') && has('|-damage|p1a: Swampert|182/404'));
+		// turn 2, the same Pokemon of ours, now with Counter shown
+		assert.deepEqual(said(at[2], card(['counter'])), { earthquake: 'they have shown Counter', surf: null, hiddenpower: 'they have shown Counter', protect: null });
+		// turn 3, our Gengar: a Ghost is not hit by Counter, so its Sludge Bomb (Physical) and its Hidden Power return
+		// nothing; Thunderbolt does nothing to a Ground type; Ice Punch (Special) is Mirror Coat's
+		assert.deepEqual(back(at[3]), { sludgebomb: null, thunderbolt: null, hiddenpower: null, icepunch: 'mirrorcoat' });
+		assert.equal(mine(at[3], 'thunderbolt').kind, 'immune');
+		assert.deepEqual(said(at[3], card(['counter'])), { sludgebomb: null, thunderbolt: null, hiddenpower: null, icepunch: null });
+		// turn 4, our Tyranitar: a Dark type is not hit by Mirror Coat, so Crunch (Special in gen 3) returns nothing;
+		// Earthquake and Rock Slide are Counter's; Dragon Dance does no damage
+		assert.deepEqual(back(at[4]), { crunch: null, earthquake: 'counter', rockslide: 'counter', dragondance: null });
+		assert.equal(mine(at[4], 'crunch').cat, 'Special');
+		assert.deepEqual(said(at[4], card(['counter'])), { crunch: null, earthquake: 'they have shown Counter', rockslide: 'they have shown Counter', dragondance: null });
+		// turn 5: it is behind a Substitute now. A hit the Substitute takes returns nothing, whatever it has shown
+		assert.ok(has('|-start|p2a: Swampert|Substitute'));
+		assert.ok(mine(at[5], 'earthquake').sub, 'the reading holds its Substitute');
+		assert.deepEqual(back(at[5]), { crunch: null, earthquake: null, rockslide: null, dragondance: null });
+		assert.deepEqual(said(at[5], card(['counter', 'mirrorcoat'])), { crunch: null, earthquake: null, rockslide: null, dragondance: null });
+		facts.counter = { turn1: back(at[1]), turn2: said(at[2], card(['counter'])), turn3: back(at[3]), turn4: back(at[4]), turn5: back(at[5]) };
+	},
 	// What else stops a move being chosen (a Disable, an Encore, a Choice Band that is assumed or known, Torment), and a
 	// Pokemon that has shown Endure against a KO figure.
 	async locks(rec) {

@@ -3,7 +3,7 @@
 // the public server (its client page is loaded for its static files only, as in `lib.mjs`).
 //   node bench.mjs --port=9741 --url=http://127.0.0.1:9381 --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE
 //                  [--backend=box|browser] [--games=1] [--turns=60] [--pick=last] [--height=1000] [--at=1,2,4,7,11,16]
-//                  [--scene=trap --trap=FILE] [--scene=views] [--scene=forfeit] [--scene=home] [--scene=lookback] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES]
+//                  [--scene=trap --trap=FILE] [--scene=views] [--scene=forfeit] [--scene=home] [--scene=lookback] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES | --need=WORDS_WITH_UNDERSCORES] [--reach=replacement|nicknames|sets]
 //                  [--rqid=plain] [--client=newer] [--scene=notsaved] [--scene=split]
 //                  [--others=off]
 // EVERY BENCH GAME IS A TEST GAME: our own server is not Showdown, so the add-on saves its games only with "save other games
@@ -1177,6 +1177,43 @@ if (o.scene === 'views') {
 	process.exit(r.ok ? 0 : 1);
 }
 
+/** `--reach=sets`: what the saved game says drew each opposing Pokemon's set line, checked against the service itself. */
+async function setsReached(room, game) {
+	let views = [];
+	try {
+		views = eventsIn(gameFile(room)).filter((e) => e.k === 'shown').map((e) => e.view);
+	} catch (e) {
+		game.problems.push(`NOT REACHED: the saved game could not be read (${e.message.slice(0, 200)})`);
+		return;
+	}
+	const mons = views.flatMap((v) => v.mons || []);
+	game.sources = [...new Set(mons.map((m) => `${m.id}: ${m.setSource ? `${m.setSource.source}${m.setSource.test ? ' (test flag)' : ''}` : 'none'}`))];
+	const lad = mons.filter((m) => m.setSource?.source === 'ladder' && m.seen.length > 0);
+	if (!lad.length) {
+		game.problems.push(`NOT REACHED: no saved view says a set line was counted from ladder games (${game.sources.join('; ')})`);
+		return;
+	}
+	if (!lad.every((m) => m.setSource.test === true)) game.problems.push('a set line counted from ladder games on our own server does not say test flag');
+	if (mons.some((m) => !m.setSource)) game.problems.push('a saved view holds a Pokemon whose source is not said');
+	const m = lad.at(-1);
+	const fold = (id) => (id.startsWith('hiddenpower') ? 'hiddenpower' : id.replace(/\d+$/, ''));
+	const shown = [...new Set(m.seen.map((x) => fold(x.id)))].sort();
+	const token = fs.readFileSync(o.token, 'utf8').trim();
+	const r = await fetch(`${o.url}/v1/sets`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+		body: JSON.stringify({ where: 'local', mons: [{ species: m.id, shown }] }) }).then((x) => x.json());
+	const a = r.sets?.[0];
+	const by = Object.fromEntries(a?.moves || []);
+	game.checked = { species: m.id, shown, n: m.setSource.n, service_n: a?.n ?? null, guesses: m.setSource.guesses.map((x) => [x.id, x.p, by[x.id] ?? null]) };
+	if (!a || a.source !== 'ladder' || a.test_flag !== true || a.n !== m.setSource.n || !m.setSource.guesses.length || m.setSource.guesses.some((x) => by[x.id] !== x.p)) {
+		game.problems.push(`the saved set line is not the service's answer: ${JSON.stringify(game.checked)}`);
+	}
+	// the panel drew the words and a guess with the table's figure, under an opposing Pokemon that had shown a move
+	const pct = (p) => `${Math.round(p * 100)}%`;
+	const drawn = (game.setsPanel || []).find((t) => /counted from ladder games \(test flag\)/.test(t));
+	if (!drawn) game.problems.push(`the panel never drew "counted from ladder games (test flag)" under a Pokemon (${JSON.stringify(game.setsPanel)})`);
+	else if (!lad.some((x) => x.setSource.guesses.some((q) => drawn.includes(`${q.name} ${pct(q.p)}`)))) game.problems.push(`the panel's guesses are not the table's figures: ${drawn}`);
+}
+
 for (let g = 0; g < Number(o.games || 1); g++) {
 	// (--pair=FILE --case=NAME: both teams from FILE's {NAME: {ours, theirs, script?}} instead of the pool's, leads first;
 	// `script`: the opponent's first choices)
@@ -1275,9 +1312,12 @@ for (let g = 0; g < Number(o.games || 1); g++) {
 			await p.setViewportSize({ width: 1500, height: Number(o.height || 1000) });
 			await sleep(400);
 		}
-		// (--shot=WORDS: also photograph the first decision whose panel says these words, e.g. "its Substitute")
-		const said = o.shot && !game.said && v.text.includes(o.shot.replace(/_/g, ' '));
+		// (--shot=WORDS: also photograph the first decision whose panel says these words, e.g. "its Substitute".
+		// --need=WORDS: the same, and the game FAILS when no decision's panel says them)
+		const said = (o.need || o.shot) && !game.said && v.text.includes((o.need || o.shot).replace(/_/g, ' '));
 		if (said) game.said = n;
+		// (--reach=sets: each Pokemon of "Their sets" at the decision that first said the words, as the panel drew it)
+		if (said && o.reach === 'sets') game.setsPanel = await p.evaluate(() => [...document.getElementById('gen3ai-panel').shadowRoot.querySelectorAll('.mon')].map((m) => m.innerText.replace(/\s+/g, ' ')));
 		if (SHOTS.has(n) || (forced && game.forced === 1) || said) {
 			await sleep(700);                // let the client's picture catch up with the turn
 			await p.screenshot({ path: `${o.shots}/bench_${BACKEND}_g${g}_d${n}${forced ? '_forced' : ''}.png` });
@@ -1339,6 +1379,25 @@ for (let g = 0; g < Number(o.games || 1); g++) {
 	// (The calculation answered at every decision: the speed line is there whenever both sides have a Pokemon out, and a
 	// failure of it is a problem of its own above. A damage FIGURE is not required: a turn of Spikes, Toxic and Protect
 	// against Curse and Soft-Boiled has none to show, and `noNumbers` keeps what those decisions said.)
+	// WHAT THE SCENE IS NAMED FOR MUST HAVE BEEN REACHED: a game that never came to it is reported as NOT REACHED, never
+	// as passed. --need=WORDS: a decision whose panel says them. --reach=replacement: a fainted Pokemon of ours was
+	// replaced (the losing game). --reach=nicknames: their Pokemon carry typed nicknames (the pair's own), at least one
+	// came out, and the saved game holds its species and none of the nicknames.
+	if (o.need && !game.said) game.problems.push(`NOT REACHED: the panel never said "${o.need.replace(/_/g, ' ')}"`);
+	if (o.reach === 'replacement' && game.forced < 1) game.problems.push('NOT REACHED: no Pokemon of ours fainted and was replaced');
+	// --reach=sets (the ladder set table, served by a service started WITH --set-table-for-test-servers): the saved game's
+	// view says, for an opposing Pokemon that showed a move, that its set line was counted from ladder games and that the
+	// test flag was why; the panel drew that Pokemon's guesses with the same figures; and the service, asked here
+	// directly for the same species and shown moves, gives exactly those figures
+	if (o.reach === 'sets') await setsReached(room, game);
+	if (o.reach === 'nicknames') {
+		const nicks = (pair?.theirs || '').split(']').map((t) => t.split('|')).filter((f) => f[0] && f[1]).map((f) => ({ nick: f[0], species: f[1] }));
+		const text = JSON.stringify(eventsIn(gameFile(room)));
+		const out = nicks.filter((x) => text.includes(`p2a: ${x.species}`));
+		game.nicknames = { typed: nicks.length, cameOut: out.map((x) => x.species), leaked: nicks.filter((x) => text.includes(x.nick)).map((x) => x.nick) };
+		if (!nicks.length || !out.length) game.problems.push(`NOT REACHED: none of their nicknamed Pokemon is in the saved game (${JSON.stringify(game.nicknames)})`);
+		if (game.nicknames.leaked.length) game.problems.push(`the saved game holds a typed nickname: ${game.nicknames.leaked}`);
+	}
 	game.ok = !game.problems.length && !errors.length && game.decisions > 3 && game.autoplayButton === 0 && mine === game.sent && game.withSpeed >= game.decisions - game.forced - 1;
 	failed += !game.ok;
 	say(game);

@@ -8,7 +8,7 @@
 //! verdict on a move against the move USED in Showdown's simulator (`e2e/hit_fuzz.mjs`).
 use crate::calc::{Field, Mon};
 use pokesim::damage::type_effectiveness;
-use pokesim::dex::{Dex, Type};
+use pokesim::dex::{Dex, MoveCategory, Type};
 
 // ------------------------------------------------------------------------------------------------ trapping
 /// `turn/switch.rs` `is_trapped`, its ability arm: the foe's ability that holds a Pokemon of these types and this
@@ -279,6 +279,42 @@ pub fn cured_by(id: &str, ability: &str, dex: &Dex) -> Vec<&'static str> {
     CURES.iter().copied().filter(|by| cures(by, st) && !(*by == "rest" && cannot_rest)).collect()
 }
 
+// ------------------------------------------------------------------------------------------------ what turns a hit back
+/// Counter and Mirror Coat return, doubled, the damage a move dealt their user this turn. For a move that damages its
+/// target directly: which of the two ("counter", "mirrorcoat"), used by the target the same turn, turns that hit back
+/// on the move's user; `None` when neither can. It says what WOULD return it, not that the target has
+/// the move: that is the caller's to know (the moves it has shown, the network's belief in the others).
+///
+/// The simulator's rule (`turn/status.rs` `record_reactive_hit`, the gen 3 conditions' `onDamage`), by the category
+/// gen 3 gives the move from its TYPE (`category`: the one the damage was calculated with):
+///   - Counter      <- a Physical move, OR Hidden Power of any type ("a bare Hidden Power is countered
+///     unconditionally", even when its type makes it Special). Seismic Toss, Night Shade, Sonic Boom, Super Fang,
+///     Endeavor and Struggle are Physical.
+///   - Mirror Coat  <- a Special move that is NOT Hidden Power. Dragon Rage and Psywave are Special.
+/// Then the returning move must be able to hit the user at all: it goes through the fixed-damage path's type
+/// immunity (`run_fixed_damage_move`), so Counter (Fighting) does nothing to a Ghost and Mirror Coat (Psychic)
+/// nothing to a Dark type (`user_types`; `user_identified`: a Foresight or Odor Sleuth on the user lifts the Ghost's).
+///
+/// The caller answers for what this cannot see: a hit that does no damage never arms either ("a ZERO-damage hit
+/// NEVER records"), nor does one a Substitute takes ("a sub-absorbed hit never fires the mon's Damage event").
+/// Left out here because nothing of it can come back: Future Sight and Doom Desire (they land at a later turn's end:
+/// "no future-resolve site calls this") and Self-Destruct and Explosion (their user has fainted: nothing is left to
+/// hit). Not answered for: a several-hit move that breaks a Substitute and goes on to hit the Pokemon behind it.
+pub fn returned_by(id: &str, category: MoveCategory, user_types: &[Type], user_identified: bool, dex: &Dex) -> Option<&'static str> {
+    if matches!(id, "futuresight" | "doomdesire" | "selfdestruct" | "explosion") {
+        return None;
+    }
+    let by = if category == MoveCategory::Physical || id.starts_with("hiddenpower") {
+        "counter"
+    } else if category == MoveCategory::Special {
+        "mirrorcoat"
+    } else {
+        return None;
+    };
+    let t = dex.moves(by)?.move_type?;
+    (type_effectiveness(dex, t, user_types, user_identified) > 0.0).then_some(by)
+}
+
 // ------------------------------------------------------------------------------------------------ moves that cannot be chosen
 /// Why a Pokemon cannot use one of its moves this turn (`state.rs` `MonState::move_usable`, and Imprison's own gate in
 /// `helpers.rs`), in a word or two; `None`: nothing the reading holds stops it.
@@ -458,6 +494,83 @@ mod tests {
             assert!(!lifts(with, name, st, Choice::Move(0), Choice::Move(0)));
         }
         assert!(CURES.iter().all(|by| !cures(by, "")) && !cures("softboiled", "tox"));
+    }
+
+    const RETURNS: [&str; 2] = ["counter", "mirrorcoat"];
+
+    /// The simulator's answer to "does `by` turn this hit back": `user` (no item, so that nothing heals it) uses its first
+    /// move on a foe that uses `by` the same turn (Counter and Mirror Coat move last), and loses HP; where the foe uses a move that does nothing
+    /// instead, it loses none. `sub`: the foe put a Substitute up the turn before. Several seeds: a move can miss.
+    fn turned_back(user: &str, foe: &str, by: &str, sub: bool) -> bool {
+        let lost = |their: usize, seed: u32| {
+            let player = |t: String| PlayerOptions { name: "x".into(), team: PackedTeam(t) };
+            let ours = format!("{user}]Magikarp|||swiftswim|tackle|Hardy||||||");
+            let theirs = format!("{foe}|||shadowtag|counter,mirrorcoat,substitute,splash|Hardy||||||]Skarmory|||keeneye|tackle|Hardy||||||");
+            let opts = BattleOptions { format_id: "gen3ou".into(), seed: Some(format!("[{seed},2,3,4]")), p1: player(ours), p2: player(theirs) };
+            let mut state = BattleState::start_with_switchins(&opts, dex()).expect("the battle starts");
+            let mut script = Vec::new();
+            if sub {
+                script.push(ScriptDecision::both(Choice::Move(1), Choice::Move(2)));
+            }
+            script.push(ScriptDecision::both(Choice::Move(0), Choice::Move(their)));
+            state.run_full_battle(&script, dex());
+            let (u, f) = (&state.sides[0].pokemon[0], &state.sides[1].pokemon[0]);
+            // (what comes back is twice the hit: it may well take the user down, which is HP lost all the same)
+            assert!(!f.fainted, "{user} into {foe}: the foe is still standing to answer");
+            // (the hit landed on the foe itself: it is what the question is about; a Substitute's cost is a quarter)
+            let hurt = f.hp < f.maxhp - if sub { f.maxhp / 4 } else { 0 };
+            (u.hp < u.maxhp, hurt)
+        };
+        let their = if by == "counter" { 0 } else { 1 };
+        assert!((1..=8).all(|seed| !lost(3, seed).0), "{user}: its own move costs it nothing (the control)");
+        assert!(sub || (1..=8).any(|seed| lost(3, seed).1), "{user} into {foe}: the move does damage to it");
+        (1..=8).any(|seed| lost(their, seed).0)
+    }
+
+    #[test]
+    fn counter_and_mirror_coat_turn_back_what_the_simulators_turn_back() {
+        // (user, its move and a move that does nothing; the category gen 3 gives the move from its type)
+        let (p, s) = (MoveCategory::Physical, MoveCategory::Special);
+        let cases = [
+            ("Weezing", "sludgebomb", p), ("Snorlax", "bodyslam", p), ("Starmie", "surf", s), ("Zapdos", "thunderbolt", s),
+            // Hidden Power: Counter whatever its type, Mirror Coat never
+            ("Zapdos", "hiddenpowerice", s), ("Snorlax", "hiddenpowerfighting", p), ("Starmie", "hiddenpowergrass", s),
+            // the fixed amounts go by their type as well
+            ("Blissey", "seismictoss", p), ("Blissey", "nightshade", p), ("Blissey", "sonicboom", p), ("Blissey", "superfang", p),
+            ("Starmie", "dragonrage", s), ("Starmie", "psywave", s),
+            // a Ghost is not hit by Counter, a Dark type not by Mirror Coat; each is by the other
+            ("Gengar", "sludgebomb", p), ("Gengar", "thunderbolt", s), ("Gengar", "hiddenpowerice", s), ("Houndoom", "flamethrower", s), ("Houndoom", "sludgebomb", p),
+            ("Sableye", "sludgebomb", p), ("Sableye", "flamethrower", s),
+        ];
+        let mut said = Vec::new();
+        for (species, mv, category) in cases {
+            let user = format!("{species}|||keeneye|{mv},splash|Hardy||||||");
+            let types = dex().species(&species.to_lowercase()).expect("a species").types.clone();
+            let got = returned_by(mv, category, &types, false, dex());
+            for by in RETURNS {
+                assert_eq!(got == Some(by), turned_back(&user, "Wobbuffet", by, false), "{species}'s {mv} and their {by}");
+            }
+            said.push((species, mv, got));
+        }
+        // by name, so that the table above cannot lose its teeth
+        let of = |sp: &str, mv: &str| said.iter().find(|(a, b, _)| *a == sp && *b == mv).expect("a case").2;
+        assert_eq!([of("Weezing", "sludgebomb"), of("Starmie", "surf"), of("Zapdos", "hiddenpowerice"), of("Blissey", "seismictoss"), of("Starmie", "dragonrage")],
+            [Some("counter"), Some("mirrorcoat"), Some("counter"), Some("counter"), Some("mirrorcoat")]);
+        assert_eq!([of("Gengar", "sludgebomb"), of("Gengar", "thunderbolt"), of("Gengar", "hiddenpowerice"), of("Houndoom", "flamethrower"), of("Houndoom", "sludgebomb")],
+            [None, Some("mirrorcoat"), None, None, Some("counter")]);
+        assert_eq!([of("Sableye", "sludgebomb"), of("Sableye", "flamethrower")], [None, None], "a Ghost that is Dark as well is hit by neither");
+        // a hit its Substitute takes turns nothing back (the caller's part of the rule: `calc::damage` asks only with none up)
+        for (species, mv) in [("Weezing", "sludgebomb"), ("Starmie", "surf")] {
+            let user = format!("{species}|||keeneye|{mv},splash|Hardy||||||");
+            assert!(RETURNS.iter().all(|by| !turned_back(&user, "Wobbuffet", by, true)), "{species}'s {mv} into a Substitute");
+        }
+        // what lands later, and what leaves nothing to hit; a move that does no damage has no category to ask with
+        for id in ["futuresight", "doomdesire", "selfdestruct", "explosion"] {
+            assert_eq!(returned_by(id, if id == "futuresight" { s } else { p }, &[Type::Normal], false, dex()), None);
+        }
+        assert_eq!(returned_by("toxic", MoveCategory::Status, &[Type::Normal], false, dex()), None);
+        // a Ghost that was identified (Foresight, Odor Sleuth) is hit by Counter again: the simulator's own type table
+        assert_eq!(returned_by("sludgebomb", p, &[Type::Ghost, Type::Poison], true, dex()), Some("counter"));
     }
 
     #[test]

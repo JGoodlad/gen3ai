@@ -382,13 +382,20 @@ def test_the_defects_seen_in_real_games_stay_fixed(reader_wasm, tmp_path):
     and what the panel must say at the decision where it went wrong: a KO through a Substitute, a Hidden Power answered
     for one believed type, an Explosion with no number, a switch out of a Magnet Pull shown as playable and a second Protect
     as certain, a taunted Pokemon's Calm Mind listed, a status move into a Pokemon that already has a status, a Toxic into a
-    Swampert that had just used Refresh shown bare, a Choice Band taken for likely after two different moves; and the moves
+    Swampert that had just used Refresh shown bare, a Choice Band taken for likely after two different moves, a hit that Counter or
+    Mirror Coat turns back; and the moves
     a Disable, an Encore, a Choice Band or Torment stop, and
     Endure against a KO figure. Every recorded case is also re-made
     from its script and must come out the same: a record nobody can make again proves nothing."""
     (tmp_path / "sets.json").write_text(json.dumps(tables.build_sets()))
     out = json.loads(node(str(HERE / "js_tests" / "cases.mjs"), reader_wasm, str(repo_path("data", "pokemon")), str(tmp_path / "sets.json")).splitlines()[-1])
-    assert out["failed"] == 0 and out["cases"] >= 9
+    assert out["failed"] == 0 and out["cases"] >= 10
+    # (Counter for a Physical move and for Hidden Power, Mirror Coat for a Special one; a Ghost and a Dark type of ours are
+    # not hit by them; behind a Substitute nothing returns)
+    assert out["facts"]["counter"]["turn1"] == {"earthquake": "counter", "surf": "mirrorcoat", "hiddenpower": "counter", "protect": None}
+    assert out["facts"]["counter"]["turn2"]["earthquake"] == "they have shown Counter" and out["facts"]["counter"]["turn2"]["surf"] is None
+    assert out["facts"]["counter"]["turn3"] == {"sludgebomb": None, "thunderbolt": None, "hiddenpower": None, "icepunch": "mirrorcoat"}
+    assert out["facts"]["counter"]["turn4"]["crunch"] is None and set(out["facts"]["counter"]["turn5"].values()) == {None}
     # (a Choice Band they have not shown is an "if" after one move, and ruled out after two different ones in one stay)
     assert len(out["facts"]["band"]["turn2"]) == 1 and "if it holds a Choice Band" in out["facts"]["band"]["turn2"][0] and out["facts"]["band"]["turn3"] == []
     assert out["facts"]["cure"]["turn3"] == "they have shown Refresh and can cure it"
@@ -513,3 +520,37 @@ def test_the_readouts_outputs_are_the_ones_the_extension_reads():
     js = (EXT / "network.js").read_text()
     names = re.findall(r"'(\w+)'", js[js.index("["):js.index("]")])
     assert names == [n for n, _ in OUTPUTS]
+
+
+def test_the_networks_part_is_byte_for_byte_the_same_with_the_ladder_set_table_on_and_off():
+    """THE LADDER SET TABLE changes what "Their sets" and the lines about unshown moves say, never the network's part.
+    The recorded decisions of ``readout.npz`` are drawn by the core's own code (``extension/present.js``) with no table
+    and with the box's answers made by ``ladder_sets.py`` itself, and saved by the add-on's saver
+    (``js_tests/sets_identity.mjs``): the network's rows, its percentages, the pick, the win estimate, the forecast's
+    names, order and shares, the trapping marks and every saved ``advice`` event are equal; the saved ``shown`` view
+    says per opposing Pokemon which source drew its set line; and the table did answer (no vacuous pass)."""
+    from main.assist.ladder_sets import LadderSets
+    z = np.load(HERE / "testdata" / "readout.npz")
+    rows = [_arrays(z, k) for k in range(6)]
+    enc = [{"row": S.encode_arrays({"r": r["row"].astype(np.float32)})["r"],
+            "outputs": S.encode_arrays({n: v for n, v in r.items() if n not in ("row", "mask")}), "mask": r["mask"].astype(int).tolist()} for r in rows]
+    decoded = json.loads(node(str(HERE / "js_tests" / "decode.mjs"), stdin=json.dumps(enc)))
+    table = LadderSets()
+    fold = lambda m: "hiddenpower" if m.startswith("hiddenpower") else m      # noqa: E731
+    for e, d in zip(enc, decoded):
+        e["answers"] = {}
+        for m in d["mons"]:
+            shown = sorted({fold(x["id"]) for x in m["seen"]})
+            e["answers"][f"{m['id']}|{','.join(shown)}"] = table.answer(m["id"], shown)
+    out = json.loads(node(str(HERE / "js_tests" / "sets_identity.mjs"), stdin=json.dumps(enc)).splitlines()[-1])
+    res = out["results"]
+    assert len(res) == 6
+    for r in res:
+        assert r["same"] and r["advice_equal"] and r["decoder_field_kept"], r
+        assert set(r["sources_off"]) == {"network"} and {s for _, s in r["sources"]} <= {"ladder", "usage"}, r
+    assert any(s == "ladder" for r in res for _, s in r["sources"]), "the table never answered: the comparison proves nothing"
+    assert any(r["guesses_differ"] for r in res) and any(r["lines_differ"] for r in res), "the table changed nothing that is shown"
+    saved = out["saved"]
+    assert len(saved["advice_on"]) == 6 and saved["advice_on"] == saved["advice_off"], "the saved advice events differ"
+    assert saved["shown_sources"] and all(src and set(src) <= {"ladder", "usage"} for src in saved["shown_sources"])
+    assert all(set(src) == {"network"} for src in saved["shown_sources_off"])

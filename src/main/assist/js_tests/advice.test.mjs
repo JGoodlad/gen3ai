@@ -3,7 +3,7 @@
 // with its share stated, one that probably cannot is marked and stands below the ones that can.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AGAINST_PEOPLE, againstPeople, annotate, deadOn } from '../extension/advice.js';
+import { AGAINST_PEOPLE, againstPeople, annotate, backOf, deadOn, MAY_RETURN } from '../extension/advice.js';
 
 const N = globalThis.Gen3Numbers;
 const mv = (id, o = {}) => ({ id, name: id, kind: 'damage', pct: [20, 25], ko: { one: 0, two: 0 }, ...o });
@@ -218,4 +218,45 @@ test('a status move of ours says when their active Pokemon can cure the status, 
 	assert.deepEqual(a.pick.map((r) => r.p), rows().map((r) => r.p));
 	assert.deepEqual(a.intent.map((r) => r.p), intent().map((r) => r.p));
 	assert.equal(N.cure({ by: 'refresh', sure: false, p: 0.23 }), 'may have Refresh (23%)');
+});
+
+// THE COUNTER / MIRROR COAT LINE. Which of the two turns a move of ours back is the
+// simulator's rule (`m.back`, from `rules.rs` `returned_by`: by the move's gen 3 category, Hidden Power, a Ghost's and
+// a Dark type's immunity, a Substitute); whether they have it is what they showed, or the network's own belief.
+test('a damaging move of ours says when their active Pokemon has shown, or may have, the move that turns it back', () => {
+	const position = (moves) => calc({ out: [{ to: 'swampert', active: true, moves }],
+		them: [{ id: 'swampert', species: 'Swampert', active: true, fainted: false, ability: { id: 'torrent', name: 'Torrent', src: 'assumed' } }] });
+	const card = (seen = [], guesses = []) => [{ id: 'swampert', species: 'Swampert', active: true, fainted: false, seen: seen.map((id) => ({ id, name: id })), guesses }];
+	const guess = (...g) => g.map(([id, p]) => ({ id, name: id, p }));
+	const rows = (ids) => ids.map((id, i) => ({ kind: 'move', token: `move ${id}`, label: id, id, p: [0.6, 0.3, 0.1][i] }));
+	const said = (moves, mons) => annotate({ pick: rows(moves.map((m) => m.id)), intent: intent(), calc: position(moves), mons }).pick.map((r) => (r.back ? N.back(r.back) : null));
+	const eq = mv('earthquake', { back: 'counter' });
+	const surf = mv('surf', { back: 'mirrorcoat' });
+
+	// shown Counter under a physical move, and nothing under the special one beside it; the other way round for Mirror Coat
+	assert.deepEqual(said([eq, surf], card(['counter'])), ['they have shown Counter', null]);
+	assert.deepEqual(said([eq, surf], card(['mirrorcoat'])), [null, 'they have shown Mirror Coat']);
+	assert.deepEqual(said([eq, surf], card(['counter', 'mirrorcoat'])), ['they have shown Counter', 'they have shown Mirror Coat']);
+	// not shown: the network's own belief, with its figure, from 10% up and never below
+	assert.equal(MAY_RETURN, 0.1);
+	assert.deepEqual(said([eq, surf], card([], guess(['counter', 0.23], ['mirrorcoat', 0.12]))), ['may have Counter (23%)', 'may have Mirror Coat (12%)']);
+	assert.deepEqual(said([eq, surf], card([], guess(['counter', 0.1], ['mirrorcoat', 0.09]))), ['may have Counter (10%)', null]);
+	assert.deepEqual(backOf('counter', card([], guess(['counter', 0.23]))[0]), { by: 'counter', sure: false, p: 0.23 });
+	assert.deepEqual(backOf('counter', card(['counter'], guess(['counter', 0.23]))[0]), { by: 'counter', sure: true, p: 1 }, 'shown counts, whatever the guess says');
+	// only what the simulator says returns THIS move: a move it names nothing for gets no line (a status move, a move
+	// into a Substitute, Shadow Ball from our Gengar), whatever they have shown
+	assert.deepEqual(said([mv('shadowball'), status('toxic', { does: 'badly poisons', fails: null })], card(['counter', 'mirrorcoat'])), [null, null]);
+	// a Hidden Power the simulator gives to Counter is Counter's, special type or not: the line follows `back`, not a category
+	assert.deepEqual(said([mv('hiddenpowerice', { back: 'counter', cat: 'Special' })], card(['counter', 'mirrorcoat'])), ['they have shown Counter']);
+	// no line when the move does nothing to them (immune), and none when it is a KO whatever set they have
+	assert.deepEqual(said([{ id: 'earthquake', name: 'earthquake', kind: 'immune', why: 'Levitate', back: 'counter' }], card(['counter'])), [null]);
+	assert.deepEqual(said([mv('earthquake', { back: 'counter', ko: { one: 1, two: 1 } })], card(['counter'])), [null]);
+	assert.deepEqual(said([mv('earthquake', { back: 'counter', ko: { one: 1, two: 1 }, range: { pct: [80, 130], ko_one: [0.4, 1], sets: 12, no_damage: 0, fails: 0 } })], card(['counter'])),
+		['they have shown Counter'], 'a KO on the set shown, not on every likely one: it may live to answer');
+	assert.deepEqual(said([mv('earthquake', { back: 'counter', range: { pct: [110, 130], ko_one: [1, 1], sets: 12, no_damage: 0, fails: 0 } })], card(['counter'])), [null]);
+	// with no card nothing is claimed; and the network's figures are as they were
+	assert.deepEqual(said([eq, surf], []), [null, null]);
+	const a = annotate({ pick: rows(['earthquake', 'surf']), intent: intent(), calc: position([eq, surf]), mons: card(['counter']) });
+	assert.deepEqual(a.pick.map((r) => r.p), [0.6, 0.3]);
+	assert.deepEqual(a.intent.map((r) => r.p), intent().map((r) => r.p));
 });

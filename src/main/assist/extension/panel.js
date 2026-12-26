@@ -1489,7 +1489,9 @@ section.ins .cap { padding-top: 0; }
 			const risks = !c || !hitsMe || !me ? [] : hitsMe.moves.filter((m) => N.danger(m) && !listed(m)).sort((a, b) => most(b) - most(a));
 			const chance = (m) => v.intent.find((r) => r.kind === 'move' && sameMove(m.id, r.id))?.p;
 			return section(title, `${pct(1 - sw)} a move, ${pct(sw)} a switch`,
-				rows.map((r, i) => [this.marked(bar(r.seen ? '' : 'guess', r.label, r.p, [r.kind.startsWith('other') ? null : r.seen ? null : tag('guess'), this.markTag(r, me?.species)], i === 0 && !r.mark), r), under(r),
+				rows.map((r, i) => [this.marked(bar(r.seen ? '' : 'guess', r.label, r.p, [r.kind.startsWith('other') ? null : r.seen ? null : tag('guess'), this.markTag(r, me?.species),
+					// (the ladder table finds the move rare on the set shown: a mark beside the network's figure, which is unchanged)
+					r.rare && h('span', { class: 'tag rare', title: N.rareFull(r.rare) }, N.rare(r.rare))], i === 0 && !r.mark), r), under(r),
 					// (against a person, a call this sure: how often such calls came true; the figure itself is not changed)
 					// (in the shortest window of all it gives way, like every second line)
 					r.people && this.dense !== 'bare' && h('div', { class: 'sub for', title: N.peopleFull(r.people) }, h('span', { class: 'more' }, N.people(r.people)))]),
@@ -1640,10 +1642,13 @@ section.ins .cap { padding-top: 0; }
 			};
 			const join = (els) => els.flatMap((e, i) => (i ? [', ', e] : [e]));
 			const seen = m.seen.map((x) => h('span', { class: 'seen' }, x.name));
-			const maybe = m.guesses.map((x) => h('span', { class: 'maybe' }, `${x.name} ${pct(x.p)}`));
+			// (what is shown of the moves it has not shown, and where it comes from, is decided in one place: `believed`)
+			const guess = N.believed(m);
+			const maybe = guess.guesses.map((x) => h('span', { class: 'maybe' }, `${x.name} ${pct(x.p)}`));
+			const from = N.setSource(guess);
 			const item = m.item.seen ? [h('span', { class: 'seen' }, m.item.name === 'No item' ? 'none left' : m.item.name + (m.item.used ? ' (used up)' : ''))]
 				: join(m.item.guesses.filter((x) => x.p >= 0.05).map((x) => h('span', { class: 'maybe' }, `${x.name} ${pct(x.p)}`)));
-			const likely = m.guesses.filter((x) => x.p >= 0.5).slice(0, 4 - m.seen.length);
+			const likely = guess.guesses.filter((x) => x.p >= 0.5).slice(0, 4 - m.seen.length);
 			const brief = m.fainted ? ['fainted'] : join([...m.seen.map((x) => h('span', { class: 'seen' }, x.name)), ...likely.map((x) => h('span', { class: 'maybe' }, x.name))]);
 			const spe = Math.round(m.stats.spe);
 			const c = this.numbers(v);
@@ -1662,7 +1667,8 @@ section.ins .cap { padding-top: 0; }
 				h('div', { onclick: flip, role: 'button', tabindex: 0, onkeydown: (e) => (e.key === 'Enter' ? flip() : null) },
 					h('span', { class: 'who' }, m.species), m.active && tag('active'), h('span', { class: 'brief' }, open ? null : brief), h('span', { class: 'dim' }, open ? '–' : '+')),
 				open && h('dl', { class: 'kv' },
-					h('dt', {}, 'Moves'), h('dd', {}, join([...seen, ...maybe]), !seen.length && !maybe.length && 'no guess above 10%'),
+					h('dt', {}, 'Moves'), h('dd', {}, join([...seen, ...maybe]), !seen.length && !maybe.length && 'no guess above 10%',
+						from && h('div', { class: 'dim src', title: N.setSourceFull(guess) }, from)),
 					h('dt', {}, 'Item'), h('dd', {}, held || (item.length ? item : 'no guess above 5%')),
 					h('dt', {}, 'Nature'), h('dd', {}, join(m.nature.filter((x) => x.p >= 0.1).map((x) => h('span', { class: 'maybe' }, `${x.name} ${pct(x.p)}`)))),
 					h('dt', {}, 'Speed'), h('dd', { title: `believed at level 100: Atk ${Math.round(m.stats.atk)}, Def ${Math.round(m.stats.def)}, SpA ${Math.round(m.stats.spa)}, SpD ${Math.round(m.stats.spd)}, Spe ${spe}` },
@@ -1689,7 +1695,7 @@ section.ins .cap { padding-top: 0; }
 					// that their active Pokemon can lift the status the pick gives; what the pick is for when it does nothing to
 					// their active Pokemon, or when a switch is expected; a protecting move's chance; and Endure against a KO figure
 					const mt = r.swap && c.out.find((x) => x.to === r.swap.id)?.moves.find((x) => sameMove(x.id, r.id));
-					const why = [r.cure && N.cure(r.cure), N.purpose(r, m, mt, foe.species), r.chance !== undefined && (tightNow ? N.repeatBrief(r.chance) : N.repeat(r.chance, false)), r.endure && N.endure(r.endure, foe.species)].filter(Boolean);
+					const why = [r.cure && N.cure(r.cure), r.back && N.back(r.back), N.purpose(r, m, mt, foe.species), r.chance !== undefined && (tightNow ? N.repeatBrief(r.chance) : N.repeat(r.chance, false)), r.endure && N.endure(r.endure, foe.species)].filter(Boolean);
 					// (the reason it does nothing is in the sentence: the bare "fails: …" line above it would say it twice)
 					return [!(r.dead?.all && N.headline(m, foe.species).tone === 'none') && this.line(m, foe.species),
 						why.length > 0 && h('div', { class: 'sub for', title: why.join('\n') }, h('span', { class: 'more' }, why.join(' · ')))];

@@ -230,6 +230,10 @@ pub fn outcome_fields(out: &Outcome, o: &mut String) {
     if !out.cures.is_empty() {
         o.push_str(&format!(",\"cures\":[{}]", out.cures.iter().map(|c| format!("\"{c}\"")).collect::<Vec<_>>().join(",")));
     }
+    // a hit that damages the target itself: the move of the target's own that would turn it back (`rules::returned_by`)
+    if let Some(by) = out.back {
+        o.push_str(&format!(",\"back\":\"{by}\""));
+    }
     if let Some(c) = out.chance {
         o.push_str(&format!(",\"chance\":{c}"));
     }

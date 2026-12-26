@@ -215,11 +215,14 @@ pub struct Outcome {
     /// For a move that gives a major status: what of the target's own would lift that status again
     /// (`rules::cured_by`: "refresh", "rest", "naturalcure"). Whether the target HAS any of them is not said here.
     pub cures: Vec<&'static str>,
+    /// For a move that damages the target itself this turn: the move of the target's own that would turn the hit back
+    /// on its user (`rules::returned_by`: "counter", "mirrorcoat"). Whether the target HAS that move is not said here.
+    pub back: Option<&'static str>,
 }
 
 impl Outcome {
     fn of(kind: Kind) -> Outcome {
-        Outcome { kind, accuracy: None, notes: Vec::new(), sub: None, effect: None, chance: None, cures: Vec::new() }
+        Outcome { kind, accuracy: None, notes: Vec::new(), sub: None, effect: None, chance: None, cures: Vec::new(), back: None }
     }
     fn not(why: &str) -> Outcome {
         Outcome::of(Kind::NotCalculated(why.to_string()))
@@ -511,6 +514,18 @@ pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> 
         Kind::Damage(_) => out.notes.extend(crate::rules::freeze_note(&id, field).map(String::from)),
         _ => {}
     }
+    // a hit that damages the target itself: what of the target's own would turn it back (`rules::returned_by`). Never
+    // one that does no damage (those are not `Damage` or a fixed amount here) and never one its Substitute takes.
+    // (a fixed amount carries no category in `Kind`: it is the one gen 3 gives the move from its type, as the
+    // simulator's recorder is given it)
+    let category = match &out.kind {
+        Kind::Damage(d) => Some(d.category),
+        Kind::Fixed(_) | Kind::FixedRange(_) => dex.moves(&id).map(|m| derive_category(3, 1, m.move_type)),
+        _ => None,
+    };
+    if let (Some(category), true, None) = (category, aimed, def.substitute) {
+        out.back = crate::rules::returned_by(&id, category, &att.types, att.foresight, dex);
+    }
     let Some(sub) = def.substitute else { return out };
     if !aimed || BYPASS_SUB.contains(&id.as_str()) || id == "whirlwind" {
         return out;
@@ -707,7 +722,7 @@ fn damage_bare(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) ->
         return Outcome::of(Kind::Status);
     }
 
-    let mut out = Outcome { kind: Kind::Status, accuracy: None, notes, sub: None, effect: None, chance: None, cures: Vec::new() };
+    let mut out = Outcome { kind: Kind::Status, accuracy: None, notes, sub: None, effect: None, chance: None, cures: Vec::new(), back: None };
     // Thunder: never misses in rain, 50 in sun
     let (never_miss, accuracy) = match (id.as_str(), weather) {
         ("thunder", Some(Wx::Rain)) => (true, md.accuracy),

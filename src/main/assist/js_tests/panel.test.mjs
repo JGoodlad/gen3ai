@@ -259,6 +259,30 @@ test('under a status move of ours the panel draws the line the advice object car
 		/they have shown Refresh and can cure it · does nothing to Skarmory either \(Poison and Steel types cannot be poisoned\), their likeliest switch \(93%\)/);
 });
 
+test('under a damaging move of ours the panel draws the line the advice object carries: they can turn it back', () => {
+	const v = view();
+	const ours = (x, dense) => {
+		const d = draw(x, dense);
+		d.p.more = { pick: true, intent: false, grid: false };
+		const e = new El('div');
+		e.append(...[d.p.ours(x)].flat(4).filter(Boolean));
+		return e.text;
+	};
+	// the panel works nothing out: with no `back` on a row it says nothing of the kind
+	assert.doesNotMatch(ours(v, 'roomy'), /Counter|Mirror Coat/);
+	const first = v.pick.findIndex((r) => r.kind === 'move');
+	const label = v.pick[first].label;
+	const withBack = (back) => ({ ...v, pick: v.pick.map((r, i) => (i === first ? { ...r, back } : r)) });
+	for (const dense of ['roomy', 'normal', 'tight', 'tiny']) {
+		const t = ours(withBack({ by: 'counter', sure: true, p: 1 }), dense);
+		assert.ok(t.indexOf('they have shown Counter') > t.indexOf(label), `${dense}: under ${label}`);
+		assert.equal((t.match(/they have shown Counter/g) || []).length, 1, `${dense}: under that one move`);
+	}
+	assert.match(ours(withBack({ by: 'mirrorcoat', sure: true, p: 1 }), 'normal'), /they have shown Mirror Coat/);
+	assert.match(ours(withBack({ by: 'counter', sure: false, p: 0.23 }), 'normal'), /may have Counter \(23%\)/);
+	assert.match(ours(withBack({ by: 'mirrorcoat', sure: false, p: 0.12 }), 'normal'), /may have Mirror Coat \(12%\)/);
+});
+
 test('against a person, their first expected action says how often calls that sure came true; the figure is untouched', () => {
 	const v = view();
 	v.intent = [{ ...v.intent[0], p: 0.93, people: { kind: 'move', right: 77.1, n: 218 } }, ...v.intent.slice(1)];

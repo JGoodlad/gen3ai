@@ -9,6 +9,7 @@
 // one most consistent with the network's belief about the Pokemon's stats; the range is over every spread, item and
 // ability listed.
 import { calcStats } from './team.js';
+import './numbers.js';
 
 const STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
 const FLAT = { spreads: [['Hardy', [84, 84, 84, 84, 84, 84], 0]], items: [], abilities: [], none: true };
@@ -102,13 +103,14 @@ const HP_TYPES = ['Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghos
 const ALWAYS = ['explosion', 'selfdestruct'];
 
 /**
- * The moves of theirs to answer for beyond the ones shown: every move the network gives a tenth or more, the ones it
- * names as candidates for this turn (`extra`), and Explosion / Self-Destruct when Smogon lists them for the species.
- * A number costs nothing to work out; a dangerous move with no number does.
+ * The moves of theirs to answer for beyond the ones shown: every move "Their sets" gives a tenth or more (`numbers.js`
+ * `believed`: the ladder set table's figure where it applies, else the network's), the ones the network names as
+ * candidates for this turn (`extra`), and Explosion / Self-Destruct when Smogon lists them for the species. A number
+ * costs nothing to work out; a dangerous move with no number does.
  */
 export function likelyMoves(card, extra = [], usual = []) {
 	const bare = (id) => (id.startsWith('hiddenpower') ? 'hiddenpower' : id);
-	const out = [...card.guesses.filter((g) => g.p >= LIKELY_MOVE).map((g) => g.id), ...extra, ...(card.open > 0 ? usual.filter((id) => ALWAYS.includes(id)) : [])].map(bare);
+	const out = [...globalThis.Gen3Numbers.believed(card).guesses.filter((g) => g.p >= LIKELY_MOVE).map((g) => g.id), ...extra, ...(card.open > 0 ? usual.filter((id) => ALWAYS.includes(id)) : [])].map(bare);
 	return [...new Set(out)].filter((id) => id && !card.seen.some((m) => bare(m.id) === id));
 }
 

@@ -20,6 +20,8 @@ What each route does:
     /v1/save/other       one piece of a test game (not on Showdown) into a folder of its own, never the owner's
     /v1/game             one of the owner's OWN saved games, by its id, for the look-back: its compact copy, and the
                          box's one question about it when there is one. Read only: it writes nothing
+    /v1/sets             the opposing Pokemon's likely moves from THE LADDER SET TABLE (``ladder_sets.py``), for games
+                         on the public server only (``--set-table-for-test-servers``, for the bench: any game)
 
 A reader refusal records the T28 halt exactly as ``main.live`` does, and while a halt is active no reader opens.
 """
@@ -44,6 +46,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from main.assist.catalogue import CatalogueError, Model, catalogue_key, load_catalogue
+from main.assist.ladder_sets import LadderSets, sets_route
 from main.assist.saved_games import SaveError, Saver, game_file, lookback, read_ask, read_game
 from main.live.halt import read_halt, record_halt
 from main.live.reader import LiveReader, ReaderRefusal, is_room_line
@@ -329,8 +332,12 @@ class Service:
 
     def __init__(self, best: str, models: List[Model], *, pool: Optional[ReaderPool] = None, engine: Optional[Any] = None,
                  private_ports: Sequence[int] = (), own_hosts: Sequence[str] = (), saver: Optional[Saver] = None,
-                 other: Optional[Saver] = None) -> None:
+                 other: Optional[Saver] = None, sets: Optional[LadderSets] = None, sets_error: Optional[str] = None,
+                 set_test_flag: bool = False) -> None:
         self.best = best
+        # THE LADDER SET TABLE (`ladder_sets.py`), loaded and hash-checked by the caller; None: this box has none (and
+        # `sets_error` says why, when it was refused). `set_test_flag`: --set-table-for-test-servers, for the bench only
+        self.sets, self.sets_error, self.set_test_flag = sets, sets_error, bool(set_test_flag)
         self.saver = saver or Saver()
         self.other = other or Saver(other=True)
         # Showdown servers on THIS box (the demo's): treated like a local one. Built from this box's own addresses, never
@@ -349,6 +356,7 @@ class Service:
             "/v1/reader/close": self.reader_close, "/v1/infer": self.infer, "/v1/halt": self.halt,
             **save_routes(self.saver, self.other),
             "/v1/game": lambda body: game_route(self.saver, body),
+            "/v1/sets": lambda body: sets_route(self.sets, self.set_test_flag, body),
         }
 
     # the T28 halt ------------------------------------------------------------------------------------------------
@@ -397,7 +405,10 @@ class Service:
         self.follow_catalogue()
         return {"service": "gen3ai-assist", "api": 1, "catalogue_error": self.catalogue_error, "reader_build": self.build, "best": self.best,
                 "models": [m.public() for m in self.models.values()], "halt": self.halt_state(), "private": self.private,
-                "open_battles": self.pool.open_count()}
+                "open_battles": self.pool.open_count(),
+                # (the add-on asks /v1/sets only of a box that says it has the table: an older box says nothing here)
+                "sets": None if self.sets is None else {**self.sets.about(), "test_flag": self.set_test_flag},
+                "sets_error": self.sets_error}
 
     def reader_open(self, body: Dict[str, Any]) -> Dict[str, Any]:
         self._refuse_if_halted()

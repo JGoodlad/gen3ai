@@ -17,6 +17,10 @@ export function decodeArrays(outputs) {
 const HP = 237;   // the untyped Hidden Power's move number
 /** A Hidden Power type the network gives at least this much is one the damage numbers must cover. */
 export const HP_TYPE_FLOOR = 0.03;
+/** A Pokemon's guessed moves: the ones not shown with at least this much, at most `GUESS_MAX` of them, the likeliest
+ *  first. The same rule for the network's belief here and for the ladder set table's answer (`setsource.js`). */
+export const GUESS_FLOOR = 0.1;
+export const GUESS_MAX = 6;
 
 export class Decoder {
 	constructor(tables) {
@@ -104,7 +108,9 @@ export class Decoder {
 		return Array.from(arr.subarray(j * W, (j + 1) * W), (p, num) => ({ num, p })).sort((a, b) => b.p - a.p || a.num - b.num).slice(0, n);
 	}
 
-	/** One card per revealed Pokemon: what it showed, and what the network guesses for the rest. */
+	/** One card per revealed Pokemon: what it showed, and what the network guesses for the rest. `guesses` is always the
+	 *  network's belief; what the panel shows is decided in one place, `numbers.js` `believed` (the core may put the
+	 *  ladder set table's answer beside it, as `setSource`). */
 	mons(out, slots) {
 		const cards = slots.filter((s) => s.known).map((s) => {
 			const seenKeys = new Set(s.seen.map((n) => (this.t.hp_nums.includes(n) ? HP : n)));
@@ -117,7 +123,7 @@ export class Decoder {
 			// every type the network gives its Hidden Power a real chance of (the type is never shown in gen 3)
 			const hpTypes = hpRow.types.filter((t) => t.p >= HP_TYPE_FLOOR).map((t) => ({ type: t.type, p: t.p }));
 			const open = 4 - seen.length;
-			const guesses = open > 0 ? belief.filter((m) => !seenKeys.has(m.num) && m.p >= 0.1).slice(0, 6)
+			const guesses = open > 0 ? belief.filter((m) => !seenKeys.has(m.num) && m.p >= GUESS_FLOOR).slice(0, GUESS_MAX)
 				.map((m) => ({ id: m.id, name: label(m), p: m.p })) : [];
 			const [atk, def, spa, spd, spe] = out.spread.subarray(s.slot * 5, s.slot * 5 + 5);
 			return {
