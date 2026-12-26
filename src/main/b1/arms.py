@@ -54,7 +54,7 @@ CORPUS_IDENT: Dict[str, Any] = {
     "corpus": CORPUS, "tier": CORPUS_TIER, "n": 12000, "schema": "gen3_team_corpus_v1",
     "data_sha256": "99e3425aa687e7d0663525e4ab1df2a3cb52c8d6bf162df35da0bccf7c20bad6",
     "tier_sha256": "d59f44f0b33bd3532a2434b4b9cc4d77da6b871e4a642dd71a9b38d3d875314f",
-    "manifest_sha256": "4db822ba1e0cf2e21d3ab7780ab42017ae3b02b15b3687661961b1c8e191e067",
+    "manifest_sha256": "459d201a2fbf94d696c41071ca76b24d50de2209a2a72e06fba612954cb5a391",
 }
 
 #: What EVERY run types beside ``--arch production`` (PREREG §18 Amendment 2): the experiment's entropy coefficient
