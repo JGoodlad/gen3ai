@@ -983,7 +983,12 @@ unit the runner checks the config's sha256, the panel's registry entry and commi
 also passes `--capture-dir <unit>/capture`, so each game's two teams are on record (F-DV-17). A DIAGNOSTIC cell
 (`kakuna.DIAGNOSTIC_CELLS`: `rc72b`, the H-CTX read's recombined pool sets, config
 `measurements/hctx_rc72_2026-10-26/anchors_rc72b_kakuna.json`; `rc72` is its retired first draw) runs the same way; its panel is registered in
-`diagnostic_panels.json`, which the exclusion rule never reads. `python -m main.x35.kakuna
+`diagnostic_panels.json`, which the exclusion rule never reads. A MATCHED cell (`kakuna.MATCHED_CELLS`: `wide72` and
+its control `nonwide72`, configs `measurements/wide_panel_2026-12-25/anchors_<panel>_kakuna.json`) is a held-out panel
+that is NOT part of U: it runs the same way, is never named by `--teamsets unfamiliar`, and is read only as the
+difference between the two panels; its two team dirs are installed by
+`python designs/research_state/measurements/wide_panel_2026-12-25/scripts/make_kakuna_cells.py install` (2026-12-25:
+not yet installed, so `panels` reports both as missing). `python -m main.x35.kakuna
 d1h --on <arm> --off C0` writes D1's H input (per seed final and panel, wins / n, ties beside); `python -m
 main.x35.readout decide-d1` reads it (module `main.x35.d1`: the equal-weight panel mean, its stratified variance, the
 effective-size Newcombe interval and the registered classes).

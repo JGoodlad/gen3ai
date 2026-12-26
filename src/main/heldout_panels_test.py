@@ -312,7 +312,8 @@ def test_the_draw_log_accounts_for_both_wide_panels():
 
 
 def test_neither_wide_panel_is_part_of_u_or_sealed_or_duplicated():
-    """Held out, playable by name, and outside every hard-coded list of the unfamiliar panels."""
+    """Held out, playable by name, and outside every hard-coded list of the unfamiliar panels. Each has a Kakuna cell
+    (the Stage A reads play it), in ``MATCHED_CELLS``: a table of its own, so no list of U gains a panel."""
     from main.b1 import cross as X
     from main.offpool_belief import OFFPOOL_PANELS
     from main.x35 import kakuna as KA
@@ -320,5 +321,6 @@ def test_neither_wide_panel_is_part_of_u_or_sealed_or_duplicated():
     for name in WIDE_PANELS:
         assert name in H.panel_names(held_out_only=True) and name not in H.SEALED and name not in H.KNOWN_DUPLICATES
         H.check_unsealed(name)
-        assert name not in KA.UNFAMILIAR and name not in KA.PANEL_CELLS and name not in OFFPOOL_PANELS
+        assert name not in KA.UNFAMILIAR and name not in KA.DIAGNOSTIC_CELLS and name not in OFFPOOL_PANELS
+        assert name in KA.MATCHED_CELLS and KA.PANEL_CELLS[name] is KA.MATCHED_CELLS[name]
         assert name not in X.PANELS and name not in X.VIEWS["U"]
