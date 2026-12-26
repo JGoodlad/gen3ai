@@ -10,8 +10,9 @@ Gate (d) — the SHADOW (our checkpoint on the legacy poke-env client with a Rus
 decisions, 0 differences, ``designs/research_state/measurements/pokeenv_p4_live_2026-10-07/``) and was retired with
 that client in P6 of the poke-env retirement (2026-10-08).
 
-The server is never the pinned ``deps/``: it is a master checkout (``--showdown``, default
-``~/.cache/gen3ai/p4/showdown-master``) started with ``--no-security`` on a 9XXX port and stopped BY PID. The halt
+The server is never the pinned ``deps/``: it is a BUILT master checkout (``--showdown``, default
+``~/.cache/gen3ai/p4/showdown-master``) started through ``utils.showdown_server`` (``--no-security``, a 9XXX port, no
+outgoing connection but loopback, its config and logs under ``<out>/master_server``) and stopped BY PID. The halt
 marker of THIS harness is gate-local (``<out>/live_halt.json``): a halt here is the gate's finding, root-caused before
 P6, and never blocks another agent's live tool (stated in the measurement README).
 
@@ -32,6 +33,7 @@ from typing import Any, Dict, List, Optional
 
 from main.live.gate_peer import BOTS
 from utils import cpu_lane
+from utils.showdown_server import LocalShowdown, ShowdownServerError
 
 DEFAULT_SHOWDOWN = Path.home() / ".cache" / "gen3ai" / "p4" / "showdown-master"
 
@@ -58,28 +60,28 @@ def master_valid_teams(showdown: Path, teams: List[str]) -> Dict[str, Any]:
     return {"valid": ok, "rejected": bad}
 
 
-def start_master(showdown: Path, port: int, log: Path) -> subprocess.Popen:
+def start_master(showdown: Path, port: int, out: Path) -> LocalShowdown:
+    """The master server, started the one way every local Showdown server is (``utils.showdown_server``): no outgoing
+    connection but loopback (each refused attempt a line in ``<out>/master_server/refused_connections.jsonl``), its own
+    generated config and logs under ``<out>/master_server`` (Showdown's defaults, so the room lines are the ones a
+    public server sends), bound to 127.0.0.1. Its output is ``<out>/master_server.log``."""
     from main.play import check_port
     check_port(port)
-    fh = open(log, "w")
-    proc = subprocess.Popen(["node", "pokemon-showdown", "start", "--no-security", str(port)], cwd=str(showdown),
-                            stdout=fh, stderr=subprocess.STDOUT)
-    deadline = time.time() + 120
-    import socket
-    while time.time() < deadline:
-        if proc.poll() is not None:
-            raise RuntimeError(f"the master server exited {proc.returncode}; see {log}")
-        with socket.socket() as s:
-            if s.connect_ex(("127.0.0.1", port)) == 0:
-                time.sleep(1.0)
-                return proc
-        time.sleep(0.5)
-    proc.kill()
-    raise RuntimeError(f"the master server never listened on {port}; see {log}")
+    try:
+        srv = LocalShowdown(showdown, port, out / "master_server", log_path=out / "master_server.log").start()
+    except ShowdownServerError as exc:
+        raise RuntimeError(f"the master server: {exc}") from exc
+    time.sleep(1.0)
+    return srv
 
 
-def stop(proc: Optional[subprocess.Popen]) -> None:
-    if proc is None or proc.poll() is not None:
+def stop(proc: "Optional[subprocess.Popen | LocalShowdown]") -> None:
+    if proc is None:
+        return
+    if isinstance(proc, LocalShowdown):
+        proc.stop(grace_s=20)
+        return
+    if proc.poll() is not None:
         return
     proc.terminate()
     try:
@@ -235,7 +237,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     uri = f"ws://127.0.0.1:{a.port}/showdown/websocket"
     cells: Dict[str, Any] = {}
     halts: List[Dict[str, Any]] = []
-    srv = start_master(showdown, a.port, out / "master_server.log")
+    srv = start_master(showdown, a.port, out)
     try:
         jobs = [("bot", b) for b in a.bots.split(",") if b and a.games_per_bot > 0]
         jobs += [("metamon", m) for m in a.metamon.split(",") if m and a.metamon_games > 0]
@@ -275,11 +277,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"[master] {cell}: {cells[cell]}", flush=True)
     finally:
         stop(srv)
+    refused = srv.refusals()
+    print(f"[master] the server's outgoing attempts, all refused: {len(refused)} "
+          f"({', '.join(sorted({str(r['host']) for r in refused})) or 'none'}); {srv.guard_log}", flush=True)
     summary = {
         "gate": "P4 (c) master Node series", "showdown_master": sha, "model": a.model,
         "pool_teams": len(pool), "master_valid_teams": len(teams), "master_rejected_teams": len(val["rejected"]),
         "cells": cells, "our_decisions": rec.decisions, "t28_halts": halts,
         "marker": read_halt(),
+        "server_refused_connections": len(refused),
         "verdict_c": "PASS" if not halts and all("error" not in v for v in cells.values()) else "FAIL",
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")

@@ -136,7 +136,20 @@ per bot without a rebuild); the identity against the deleted Python-bot client:
   trapped` (Arena Trap, Shadow Tag, Magnet Pull or Imprison met by the choice we sent): it is fed as its own
   message, the corrected `|request|` follows, and the decision is taken again. The timer's five `|inactive|` texts
   are dropped by `ROOM_SKIP`.
-- **A local Showdown server is not silent.** Started as `master_series.start_master` starts it, master's server (and,
-  by the same code, the pinned one) tries the public site by itself: the ladder-season fetch and the login server's
-  statistics report (`pokemonshowdown.com`, `play.pokemonshowdown.com`) and the Tor exit list. The 2026-12-25
-  acceptance run refused all 62 attempts in-process with a preload; nothing in the repo does.
+- **A local Showdown server tries the public site by itself, and one started through our starter is refused.** With the
+  default config the server (the pin and master alike) sends, unasked: a Tor exit-list GET (`check.torproject.org`, at
+  start, from the main process and each network worker), an `invalidatecss` POST to the login server
+  (`play.pokemonshowdown.com`, at start), a user-count report there every 10 minutes (a date and a number), and the
+  ladder-season GETs (`pokemonshowdown.com`, one a format, hourly; first on the pin's first client message, 5 s after
+  start on master); for a client address that is not loopback also a reverse lookup of that address and a probe of its
+  port 80. None carries a player name or a battle result: those leave only with `Config.remoteladder` (names and score
+  after a rated battle) or a replay upload (`/savereplay`, `Config.autosavereplays`, a staff action), which no starter
+  of ours sets or sends. Our Python starters go through `utils.showdown_server.LocalShowdown` (`master_series`,
+  `main.anchors --server node`, the add-on's demo; NOT yet the add-on's browser bench `src/main/assist/e2e/run_all.sh`
+  nor `package.json`'s hand-run `showdown` script, whose servers still call out): a preload
+  (`src/utils/showdown_netguard.js`) refuses each connection, lookup or datagram whose target is not loopback, in the
+  process, before a packet or a DNS query, and writes it with its stack to `<state dir>/refused_connections.jsonl`; the
+  server keeps running and plays (`src/main/live/showdown_server_integration_test.py`). The same starter gives the
+  server its own root under the caller's state directory (a generated `config/config.js`, its logs, a pid file, one
+  server a directory), binds 127.0.0.1 unless the caller names an address, and never builds or writes the checkout. NOT
+  covered: a program the server starts that is not Node (`git fetch` behind the admin command `/updateserver`).

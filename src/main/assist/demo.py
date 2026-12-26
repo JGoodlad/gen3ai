@@ -4,7 +4,10 @@
 
 It starts, on this box and nowhere else:
 
-* a private Showdown server (the pinned ``deps/pokemon-showdown``, no accounts), port 9721;
+* a private Showdown server (the pinned ``deps/pokemon-showdown``, no accounts), port 9721, started the one way every
+  local Showdown server is (``utils.showdown_server``): the home network's computers can reach it, every connection it
+  tries to make to another host is refused and written down, and its config, logs and pid file are in ``--dir``
+  (default :data:`DEMO_DIR`), which ONE demo holds at a time;
 * its client page with three buttons, port 9722: watch the network play, play against it, guess against it;
 * the add-on's service (``main.assist``), port 9371;
 * one computer opponent per game, made when a button is pressed: ``main.live.client.LiveClient`` with a scripted bot, the
@@ -15,7 +18,9 @@ the address is printed, so a printed address means a working demo.
 
 THE PAGE'S FILES are the public client's own static files (scripts, sprites, sounds), fetched once from
 play.pokemonshowdown.com and kept in :data:`CACHE`; a file seen before needs no internet. Nothing is sent there: no
-login, no battle, no request but GETs of static files under :data:`STATIC`.
+login, no battle, no request but GETs of static files under :data:`STATIC` (this process's own, not the server's).
+EVERY such fetch is said in this window, one line naming the file and that it was not on the box, and a line at start
+says how many of the page's files are already here.
 """
 from __future__ import annotations
 
@@ -38,11 +43,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from utils.paths import src_path
+from utils.paths import repo_path, src_path
+from utils.showdown_server import EVERY_ADDRESS, HEADLESS_CONFIG, LocalShowdown, ShowdownServerError
 
 PAGE = src_path("main", "assist", "demo_page")
 CACHE = Path.home() / ".cache" / "gen3ai" / "chrome_addon" / "demo_static"
+#: The demo's own directory (its Showdown server's config, logs and pid file), unless ``--dir`` names another. One
+#: demo holds it at a time: a second one is refused before it reads or writes anything there.
+DEMO_DIR = Path.home() / ".cache" / "gen3ai" / "assist_demo"
 UPSTREAM = "https://play.pokemonshowdown.com/"
+#: The public site's static host, as the demo's log names it.
+HOST = urllib.parse.urlsplit(UPSTREAM).hostname
 #: The only paths ever fetched or served from the cache: the client's static files.
 STATIC = re.compile(r"^(?:js|style|data|sprites|audio|fx|config)/[A-Za-z0-9_./@-]+$|^(?:favicon(?:-\d+)?\.(?:ico|png)|pokemonshowdownbeta(?:@2x)?\.png)$")
 TYPES = {".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".gif": "image/gif", ".jpg": "image/jpeg",
@@ -164,11 +175,26 @@ class StaticFiles:
     """The public client's static files, kept on disk. A cached file is found by the hash of its path, so no request
     names a file on this box."""
 
-    def __init__(self, root: Path = CACHE, fetch: Optional[Callable[[str], bytes]] = None) -> None:
+    def __init__(self, root: Path = CACHE, fetch: Optional[Callable[[str], bytes]] = None,
+                 say: Optional[Callable[[str], None]] = None) -> None:
         self.root = root
         self.fetch = fetch or self._fetch
+        self.say = say or (lambda text: print(f"[demo] {text}", flush=True))
         self.missing: Dict[str, float] = {}
         self.fetched = 0
+
+    def _file(self, path: str) -> Path:
+        return self.root / hashlib.sha256(path.encode()).hexdigest()
+
+    def has(self, path: str) -> bool:
+        """Is this file on the box already (no fetch either way)?"""
+        return self._file(path).exists()
+
+    def report(self, names: List[str]) -> str:
+        """The line said at start: how many of the page's files are here, and what happens to one that is not."""
+        here = sum(self.has(n) for n in names)
+        return (f"the page's files: {here} of the {len(names)} it names are on this box already; one that is missing, now "
+                f"or when a browser asks for it, is fetched from {HOST} (its static files, nothing else) and named here")
 
     @staticmethod
     def _fetch(path: str) -> bytes:
@@ -179,16 +205,19 @@ class StaticFiles:
     def get(self, path: str) -> Optional[bytes]:
         if path != "" and (not STATIC.match(path) or ".." in path):
             return None
-        f = self.root / hashlib.sha256(path.encode()).hexdigest()
+        f = self._file(path)
         if f.exists():
             return f.read_bytes()
         if time.monotonic() - self.missing.get(path, -1e9) < 60:
             return None
+        name = path or "the client's page (/)"
         try:
             data = self.fetch(path)
-        except (OSError, urllib.error.URLError, ValueError):
+        except (OSError, urllib.error.URLError, ValueError) as exc:
             self.missing[path] = time.monotonic()
+            self.say(f"cache miss: {name} is not on this box, and {HOST} did not give it ({type(exc).__name__}: {str(exc)[:80]})")
             return None
+        self.say(f"cache miss: {name} was not on this box; fetched from {HOST} ({len(data):,} bytes) and kept")
         self.root.mkdir(parents=True, exist_ok=True)
         tmp = f.with_name(f"{f.name}.{threading.get_ident()}.tmp")
         tmp.write_bytes(data)
@@ -277,35 +306,39 @@ class PageServer(ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
-def reap_left_over(pidfile: Path, port: int) -> bool:
-    """Stop the Showdown server an earlier demo left behind (its window was killed outright). Only the process that demo
-    recorded, and only while its command line still is that server's."""
+def demo_server(directory: Path, port: int = SERVER_PORT) -> LocalShowdown:
+    """The demo's Showdown server, not started: the pin, on every address of this box (other computers open the page
+    and their browsers dial it), with the room lines the demo has always had. Its state is ``<directory>/showdown``."""
+    return LocalShowdown(repo_path("deps", "pokemon-showdown"), port, directory / "showdown", bind=EVERY_ADDRESS,
+                         config=HEADLESS_CONFIG)
+
+
+def claim_directory(directory: Path) -> LocalShowdown:
+    """Take ``directory`` for this demo, or exit: a demo that is running keeps it, and a second one is refused before it
+    reads the pid file there. Then stop the server an earlier demo of this directory left behind, if its window was
+    killed outright. Returns the server, not started."""
     try:
-        pid = int(pidfile.read_text())
-        cmd = Path(f"/proc/{pid}/cmdline").read_bytes().decode().split("\0")
-    except (OSError, ValueError):
-        return False
-    if not any(c.endswith("pokemon-showdown") for c in cmd) or str(port) not in cmd:
-        return False
-    os.kill(pid, signal.SIGTERM)
-    for _ in range(50):
-        if not Path(f"/proc/{pid}").exists():
-            break
-        time.sleep(0.1)
-    return True
+        server = demo_server(directory)
+        server.claim()
+        if server.reap_left_over():
+            print("[demo] stopped the server an earlier demo left behind", flush=True)
+    except ShowdownServerError as exc:
+        raise SystemExit(f"{exc}\n(a second demo needs its own --dir)") from exc
+    return server
 
 
 # -- the command ------------------------------------------------------------------------------------------------------
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="scripts/assist_demo.sh", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=None, help="the add-on service's port (default 9371)")
+    ap.add_argument("--dir", default=str(DEMO_DIR), help="this demo's own directory: its Showdown server's config, logs and pid file "
+                    "(default %(default)s). One demo holds a directory at a time")
     a = ap.parse_args(argv)
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     from main.assist.__main__ import keep_off_the_trainer, lan_address
     cores = keep_off_the_trainer()               # before anything is started: children and threads inherit it
     if cores:
         print(f"[demo] a training run is live: the demo stays on cores {cores}", flush=True)
-    from main.anchors.server import ShowdownServer
     from main.assist.catalogue import load_catalogue
     from main.assist.service import DEFAULT_PORT, EXTENSION_ID, AssistServer, Service, load_token, own_hosts
     from main.live.halt import refuse_if_halted
@@ -318,9 +351,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ip = lan_address()
     if ip is None:
         raise SystemExit("this box has no network address, so no other computer could open the demo")
-    pidfile = CACHE.parent / "demo_showdown.pid"
-    if reap_left_over(pidfile, SERVER_PORT):
-        print("[demo] stopped the server an earlier demo left behind", flush=True)
+    server = claim_directory(Path(a.dir).expanduser())
     for p, what in ((SERVER_PORT, "the private Showdown server"), (PAGE_PORT, "the page"), (port, "the add-on's service (is scripts/assist.sh running? stop it: the demo starts its own)")):
         if not bindable(p):
             raise SystemExit(f"port {p} is taken, and it is needed for {what}")
@@ -340,10 +371,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         live_reader_argv(), bot_reader_argv()                              # built now if they are not
         teams = demo_teams()
         say("2/6 starting the private Showdown server")
-        server = ShowdownServer(SERVER_PORT, log_path=CACHE.parent / "demo_showdown.log")
         stops.append(("the Showdown server", server.stop))
         server.start()
-        pidfile.write_text(str(server.pid))
         say("3/6 starting the add-on's service")
         svc = Service(best, models, private_ports=(SERVER_PORT,), own_hosts=own_hosts(ip))
         svc.engine.readout(best)
@@ -353,11 +382,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             stops.append((f"the service on {h}", srv.stop))
         say("4/6 preparing the page")
         files = StaticFiles()
+        had_page = files.has("")
         public = files.get("")
         if public is None:
             raise SystemExit("the page's files are not on this box yet and play.pokemonshowdown.com did not answer: the first start needs the internet")
         text = build_page(public.decode(), SERVER_PORT)
         need = re.findall(r'(?:src|href)="/ps/([^"?]+)', text)
+        say("    " + files.report(sorted(set(need))) + ("" if had_page else " (the page itself was fetched just now)"))
         absent = [n for n in need if files.get(n) is None and STATIC.match(n) and n != "js/lib/ps-polyfill.js"]
         if absent:
             raise SystemExit(f"the page needs {absent[:4]}, which are not on this box, and play.pokemonshowdown.com did not give them")
@@ -399,7 +430,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             except Exception as exc:  # noqa: BLE001 - keep stopping the others
                 print(f"[demo] stopping {what}: {exc}", file=sys.stderr)
         if stops:
-            say("stopped everything it started.")
+            refused = server.refusals()
+            say(f"stopped everything it started. The Showdown server tried {len(refused)} connections to other hosts; "
+                f"each was refused ({server.guard_log}).")
 
 
 if __name__ == "__main__":

@@ -596,10 +596,10 @@ seed per battle and has no capture, so both are REFUSED there rather than ignore
 
 | | **`rust` (the DEFAULT)** | **`node` (the opt-out)** |
 |---|---|---|
-| what runs | `utils.bridge.ws_frontend --impl rust` — IN the anchors process with our core slot (the default), its own subprocess with the live client; each battle is backed by ONE `sim_bridge` child | `deps/pokemon-showdown` — a whole Showdown server |
-| memory | **40 MB mean / 166 MB peak** server tree over 100 games | **3,227 MB mean / 3,551 MB peak** — 80× the mean |
-| wall, 100 games | **126 s** | 203 s |
-| needs `node` on PATH | only for the `/utm` team validation (a short-lived process per distinct team, cached) | yes, plus the submodule's `dist/` + `node_modules/` |
+| what runs | `utils.bridge.ws_frontend --impl rust` — IN the anchors process with our core slot (the default), its own subprocess with the live client; each battle is backed by ONE `sim_bridge` child | `deps/pokemon-showdown` — a whole Showdown server, started through `utils.showdown_server` (the one way a local Showdown server is started): bound to 127.0.0.1, every connection it tries to make to another host refused and written to `<out>/showdown_server/refused_connections.jsonl`, its generated config, logs and pid file under `<out>/showdown_server/` (never the checkout's), `dist/` never rebuilt |
+| memory | **40 MB mean / 166 MB peak** server tree over 100 games | **3,227 MB mean / 3,551 MB peak** — 80× the mean (2026-09-20, when the server read the main checkout's hand-edited config: 4 network and 14 simulator processes. **UNVERIFIED** since: the starter's generated config runs Showdown's default of one each, 9 child processes in all; to be measured the next time a `--server node` read runs) |
+| wall, 100 games | **126 s** | 203 s (same date and config; **UNVERIFIED** for the starter's one-each shape, to be measured with the memory figure) |
+| needs `node` on PATH | only for the `/utm` team validation (a short-lived process per distinct team, cached) | yes, plus the submodule's BUILT `dist/` + `node_modules/` (the start refuses without them, naming `scripts/bootstrap.sh`) |
 | reproducible | `--seed-base` / `--capture-dir` | no counterpart |
 | stamped on every row | `server_impl=rust`, `server_version=ws_frontend[in-process]@<head>+rust:<bridge binary>` (core slot) or `ws_frontend@…` (subprocess) | `server_impl=node`, `server_version=showdown:<pin>` |
 

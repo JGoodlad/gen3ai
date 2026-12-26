@@ -50,6 +50,7 @@ from typing import IO, Dict, List, Optional, Tuple
 
 from utils.paths import repo_path, src_root
 from utils.ports import PORT_LOCK_DIR, RESERVED_PORTS, claim
+from utils.showdown_server import HEADLESS_CONFIG, LocalShowdown, ShowdownServerError
 
 
 #: The websocket path every Showdown server serves.
@@ -287,31 +288,77 @@ class ShowdownServer(ManagedServer):
     """A Showdown server from ``deps/pokemon-showdown``, started and stopped by its own PID.
 
     The ``--server node`` opt-out: a whole Node process, kept because a differential needs a
-    reference transport that is not ours.
+    reference transport that is not ours. It is started the ONE way every local Showdown server is
+    (:class:`utils.showdown_server.LocalShowdown`): no outgoing connection but loopback (a refused
+    attempt is a line in ``<state_dir>/refused_connections.jsonl``), its own generated config and
+    its own logs under ``state_dir`` (default ``showdown_server/`` beside the log), bound to
+    127.0.0.1. The config is :data:`utils.showdown_server.HEADLESS_CONFIG`: the room lines every
+    read on this transport has seen (the main checkout's hand-edited ``config.js``, which a server
+    used to read whichever checkout started it).
     """
 
     label = "Showdown server"
     log_name = "showdown.log"
 
     def __init__(self, port: int, node: str = "node", log_path: Optional[Path] = None,
-                 start_timeout_s: float = 120.0) -> None:
+                 start_timeout_s: float = 120.0, state_dir: Optional[Path] = None) -> None:
         super().__init__(port, log_path=log_path, start_timeout_s=start_timeout_s)
         self.node = node
+        if state_dir is None and log_path is not None:
+            state_dir = Path(log_path).parent / "showdown_server"
+        self.state_dir = Path(state_dir) if state_dir is not None else None
+        self._local: Optional[LocalShowdown] = None
+
+    @property
+    def local(self) -> LocalShowdown:
+        """The server's launch (argv, environment, state directory). A server that is only DESCRIBED
+        (``version()``, the plan) needs no state directory; one that is started does."""
+        if self._local is None:
+            if self.state_dir is None:
+                raise ServerError(
+                    "the Showdown server needs a state directory for its config and logs: pass "
+                    "state_dir, or a log_path (it then takes showdown_server/ beside the log)")
+            try:
+                self._local = LocalShowdown(
+                    repo_path("deps", "pokemon-showdown"), self.port, self.state_dir, node=self.node,
+                    config=HEADLESS_CONFIG, log_path=self.log_path)
+            except ShowdownServerError as exc:
+                raise ServerError(str(exc)) from exc
+        return self._local
 
     def argv(self) -> List[str]:
         """The exact command. ``--no-security`` is what lets guest accounts battle locally; the
         port is POSITIONAL (Showdown has no ``--port`` flag)."""
-        entry = repo_path("deps", "pokemon-showdown", "pokemon-showdown")
-        return [self.node, str(entry), "start", "--no-security", str(self.port)]
+        return self.local.argv()
+
+    def env(self) -> Dict[str, str]:
+        return self.local.env()
 
     def preflight(self) -> None:
-        entry = repo_path("deps", "pokemon-showdown", "pokemon-showdown")
-        if not entry.exists():
-            raise ServerError(
-                f"{entry} is missing — run `git submodule update --init`. In a worktree the "
-                "dist/ and node_modules/ symlinks are needed too (root CLAUDE.md § Git Worktree "
-                "Setup)."
-            )
+        try:
+            self.local.preflight()
+        except ShowdownServerError as exc:
+            raise ServerError(str(exc)) from exc
+
+    def start(self) -> "ShowdownServer":
+        self.preflight()
+        try:
+            self.proc = self.local.spawn()
+        except ShowdownServerError as exc:
+            raise ServerError(str(exc)) from exc
+        self.wait_ready()
+        return self
+
+    def stop(self, grace_s: float = 10.0) -> None:
+        local, proc = self._local, self.proc
+        if proc is not None:
+            self.last_pid = proc.pid
+        self.proc = None
+        if local is not None:
+            local.stop(grace_s)
+
+    def _log_tail(self, n: int = 15) -> str:
+        return self.local.log_tail(n) if self._local is not None else super()._log_tail(n)
 
     def version(self) -> str:
         return f"showdown:{showdown_pin()}"

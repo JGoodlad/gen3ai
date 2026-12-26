@@ -39,6 +39,7 @@ from main.anchors.server import (
 )
 from utils import ports
 from utils.contention import scale_timeout
+from utils.paths import repo_path
 
 
 @pytest.mark.parametrize("port", sorted(RESERVED_PORTS))
@@ -195,13 +196,47 @@ def test_an_unwritable_lock_dir_fails_closed_rather_than_picking_unclaimed(tmp_p
         pick_port([9660, 9669], blocker / "locks")
 
 
-def test_the_argv_starts_OUR_pinned_submodule_with_the_port_positional() -> None:
+def test_the_argv_starts_OUR_pinned_submodule_with_the_port_positional(tmp_path) -> None:
     """Showdown has no `--port` flag; the port is positional. `--no-security` is what lets guest
-    accounts battle locally, and it is why the server writes no battle logs (de-risk H6)."""
-    argv = ShowdownServer(9501, node="node").argv()
+    accounts battle locally, and it is why the server writes no battle logs (de-risk H6). The entry
+    is the state directory's own link to the pin's script, and `--skip-build` keeps a start from
+    rewriting the pin's `dist/` (`utils.showdown_server`)."""
+    srv = ShowdownServer(9501, node="node", log_path=tmp_path / "showdown.log")
+    argv = srv.argv()
     assert argv[0] == "node"
-    assert argv[1].endswith("deps/pokemon-showdown/pokemon-showdown")
-    assert argv[2:] == ["start", "--no-security", "9501"]
+    assert argv[1] == str(tmp_path / "showdown_server" / "root" / "pokemon-showdown")
+    assert argv[2:] == ["start", "--skip-build", "--no-security", "9501"]
+    assert srv.local.showdown == repo_path("deps", "pokemon-showdown")
+
+
+def test_the_node_server_is_started_the_one_guarded_way_with_its_state_beside_its_log(tmp_path) -> None:
+    """`--server node` goes through `utils.showdown_server`: the connection guard preloaded, loopback only, the
+    config generated under the read's own directory with the room lines this transport has always had."""
+    from utils import showdown_server as SS
+
+    srv = build_server("node", 9501, out_dir=tmp_path)
+    assert srv.log_path == tmp_path / "showdown.log" and srv.state_dir == tmp_path / "showdown_server"
+    env = srv.env()
+    assert f'--require "{SS.GUARD}"' in env["NODE_OPTIONS"] and "--preserve-symlinks" in env["NODE_OPTIONS"]
+    assert env[SS.GUARD_LOG_ENV] == str(tmp_path / "showdown_server" / "refused_connections.jsonl")
+    text = srv.local.config_text()
+    assert 'exports.bindaddress = "127.0.0.1";' in text and "exports.reportbattlejoins = false;" in text
+    assert srv.local.config == {**SS.BASE_CONFIG, **SS.HEADLESS_CONFIG}
+    assert srv.version().startswith("showdown:"), "the row's transport identity is still the pin"
+    assert not (tmp_path / "showdown_server").exists(), "describing a server writes nothing"
+
+
+def test_a_node_server_without_a_state_directory_can_be_described_but_not_started() -> None:
+    srv = build_server("node", 9501)                 # the plan's use: `.version()` only
+    assert srv.version().startswith("showdown:")
+    with pytest.raises(ServerError, match="needs a state directory"):
+        srv.start()
+    assert srv.pid is None
+
+
+def test_a_state_directory_under_deps_is_refused_as_a_server_error() -> None:
+    with pytest.raises(ServerError, match="never live in a Showdown checkout or under deps/"):
+        ShowdownServer(9501, state_dir=repo_path("deps", "pokemon-showdown", "logs")).argv()
 
 
 def test_server_uri_is_the_shape_both_clients_dial() -> None:

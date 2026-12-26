@@ -76,6 +76,35 @@ def test_only_the_clients_static_files_are_fetched_and_each_once(tmp_path):
     assert len(asked) == 2 and all(re.fullmatch(r"[0-9a-f]{64}", p.name) for p in (tmp_path / "c").iterdir())
 
 
+def test_a_fetch_from_the_public_site_is_said_each_time_and_a_file_on_the_box_says_nothing(tmp_path):
+    """The demo's own GETs of the public client's static files are the one thing it still asks another host for: each
+    is one line naming the file and that it was a cache miss; a cached file, and a miss asked again inside the minute,
+    say nothing. The fetch is a stub: no network."""
+    said: List[str] = []
+
+    def fetch(path: str) -> bytes:
+        if path.endswith("gone.png"):
+            raise OSError("HTTP Error 404")
+        return b"12345" * 300
+    s = D.StaticFiles(tmp_path / "c", fetch, say=said.append)
+    assert s.get("js/client.js") is not None
+    assert said == ["cache miss: js/client.js was not on this box; fetched from play.pokemonshowdown.com (1,500 bytes) and kept"]
+    assert s.get("js/client.js") is not None and D.StaticFiles(tmp_path / "c", fetch, say=said.append).get("js/client.js")
+    assert len(said) == 1, "a file on the box is served without a word, by this demo and by the next one"
+    assert s.get("sprites/gone.png") is None is s.get("sprites/gone.png")
+    assert said[1:] == ["cache miss: sprites/gone.png is not on this box, and play.pokemonshowdown.com did not give it (OSError: HTTP Error 404)"]
+    assert s.get("") is not None and said[2].startswith("cache miss: the client's page (/) was not on this box; fetched from ")
+    assert s.get("../etc/passwd") is None and len(said) == 3, "a path that is never fetched is never said"
+    # the line at start: what is here, and what a missing file will do
+    assert s.has("js/client.js") and not s.has("js/other.js") and not s.has("sprites/gone.png")
+    assert s.report(["js/client.js", "js/other.js", "sprites/gone.png"]) == (
+        "the page's files: 1 of the 3 it names are on this box already; one that is missing, now or when a browser asks "
+        "for it, is fetched from play.pokemonshowdown.com (its static files, nothing else) and named here")
+    assert len(said) == 3, "the report fetches nothing"
+    printed = D.StaticFiles(tmp_path / "d", fetch)             # the default says it in the demo's window
+    assert printed.say is not said.append and D.HOST == "play.pokemonshowdown.com"
+
+
 @pytest.fixture
 def page(tmp_path):
     made: List[str] = []
@@ -115,26 +144,31 @@ def test_the_page_server_serves_its_page_and_starts_only_the_three_scenes(page):
     assert made == ["watch", "guess"]
 
 
-def test_only_the_recorded_server_of_an_earlier_demo_is_stopped(tmp_path):
-    import subprocess
-    import sys
-    f = tmp_path / "pid"
-    assert not D.reap_left_over(f, 9721)
-    sleeper = "import time; time.sleep(60)"
-    mine = subprocess.Popen([sys.executable, "-c", sleeper, "/x/pokemon-showdown", "start", "9721"])
-    other = subprocess.Popen([sys.executable, "-c", sleeper, "9721"])
+def test_the_demos_server_is_the_pin_on_every_address_with_its_state_in_the_demos_own_directory(tmp_path):
+    """The demo's Showdown server goes through `utils.showdown_server`: guarded, reachable from the home network, its
+    config, logs and pid file under `--dir` (never `~/.cache/gen3ai/chrome_addon`, where an older demo may be running),
+    and a second demo on the same directory is refused before it writes or stops anything."""
+    from utils import showdown_server as SS
+    srv = D.demo_server(tmp_path / "demo")
+    assert srv.showdown == D.repo_path("deps", "pokemon-showdown") and srv.port == D.SERVER_PORT == 9721
+    assert srv.bind == "0.0.0.0" and srv.state_dir == tmp_path / "demo" / "showdown"
+    assert srv.pid_file.parent == srv.log_path.parent == srv.guard_log.parent == tmp_path / "demo" / "showdown"
+    assert srv.config == {**SS.BASE_CONFIG, **SS.HEADLESS_CONFIG}
+    assert not SS._inside(D.DEMO_DIR, SS.LEGACY_DEMO_DIR), "the default is not the old demo's directory"
+    with pytest.raises(SS.ShowdownServerError, match="started before 2026-12-27"):
+        D.demo_server(SS.LEGACY_DEMO_DIR)
+    srv.claim()
     try:
-        f.write_text(str(other.pid))
-        assert not D.reap_left_over(f, 9721) and other.poll() is None
-        f.write_text(str(mine.pid))
-        assert not D.reap_left_over(f, 9999) and mine.poll() is None
-        threading.Thread(target=mine.wait, daemon=True).start()
-        assert D.reap_left_over(f, 9721)
-        assert mine.wait(10) != 0
+        left = tmp_path / "demo" / "showdown" / "server.pid"
+        left.write_text("1")
+        with pytest.raises(SystemExit, match="a second demo needs its own --dir"):
+            D.claim_directory(tmp_path / "demo")
+        assert left.read_text() == "1"
     finally:
-        for p in (mine, other):
-            p.kill()
-            p.wait()
+        srv.release()
+    mine = D.claim_directory(tmp_path / "demo")      # the first demo is gone: the directory is free again
+    assert mine.pid_file.read_text() == "1", "pid 1 is not this directory's server: it is left alone"
+    mine.release()
 
 
 def test_the_demos_teams_are_in_the_validated_pool():

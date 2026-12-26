@@ -57,6 +57,17 @@ against an older network, with the score. No account and no team building. Ctrl-
 
 The page is for people on the home network; do not forward its ports. Its pictures and scripts are the public Showdown
 client's, kept on the box after the first time ([`demo.py`](demo.py)), so a game sends nothing to the public server.
+Fetching one of those files is the only thing the demo asks another host for, and it says so each time: a line at
+start with how many of the page's files are already on the box, then one `cache miss:` line naming each file it
+fetches from `play.pokemonshowdown.com`.
+The private Showdown server is started through the guarded starter (`utils.showdown_server`): by itself it would
+call the public site (the login server, the season ladder, the Tor exit list); each such connection is refused inside
+the server and listed in `refused_connections.jsonl`, and the count is printed when the demo stops.
+
+The demo's own directory is `~/.cache/gen3ai/assist_demo` (`--dir` names another): the server's config, logs and pid
+file are in its `showdown/`. One demo holds a directory at a time, so a second one (a test beside the living-room
+demo) is refused before it touches the first one's files, and needs its own `--dir`. A demo started before
+2026-12-27 kept those files in `~/.cache/gen3ai/chrome_addon`; nothing is started there any more.
 
 **Simple view** (a switch at the bottom of the panel, on in the demo) shows three things in plain words: what we think
 they'll do, what we'd do, and who's winning.
