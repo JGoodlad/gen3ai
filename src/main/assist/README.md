@@ -115,6 +115,32 @@ the width the panel is really drawn with, so a one-column panel (a finished game
 the window's right edge. While you drag, nothing under the
 pointer can be clicked.
 
+**Your own size for the battle.** Between Showdown's battle and its battle log lies a thin line of the add-on's own, shown
+when the pointer is on it; its tooltip says "gen3ai: drag to make the battle bigger or smaller beside its log.
+Double-click: Showdown's own size." Drag it: the battle side (the picture and the move and switch buttons together) grows
+or shrinks, and the log takes the rest of the battle's room. Showdown's own columns (the battle's room beside the Lobby)
+stay as Showdown makes them. While you drag, nothing under the pointer can be clicked; a double click on the line puts
+Showdown's own size back. From 0.8 times Showdown's size up to the largest that leaves the log 300 px wide (what the
+panel's narrowest column needs when it must stand over the log, as beside Showdex) and the buttons inside the window:
+in a 2560 x 1392 window with the Lobby open 1.37 on the site's own page (2.25 on the newer client at `/preactalpha`),
+in 1500 x 900 1.20 (1.02). Your size is kept for the next games and page loads, one for each
+window size class (under 1280 px wide, 1280 to 1919, 1920 and over). A window or a side room that leaves less room gets
+the largest that fits, never less than Showdown's own size, and your size comes back when there is room again. It is in
+place from the page's load and changes only while you drag, when the window changes, or, when a side room opens or
+closes, once no choice is open. Looks only: one stylesheet of the add-on's gives the battle side a zoom and moves the
+log's left edge; the buttons are Showdown's own and a click lands on the one under the pointer. It is offered on both
+clients, only in Showdown's usual layout (the log beside the battle) at Showdown's own scale: in another layout (a narrow
+window), or on a page that is not exactly what it was made for, nothing is changed and there is no line. The panel, the
+ring and the ranks follow the battle at your size. One setting turns it off (the settings page, "Let me resize the battle
+beside its log").
+
+Known limits, each Showdown's own positioning measuring the enlarged battle at its own size (left as Showdown draws it):
+on the site's own page the Timer button's popup overlaps the button's lower edge by 4 px at 1.23, 7 px at 1.3 and 8 px at
+1.4 (at 0.8 it opens 4 px below it; on the newer client it touches the button up to 1.3); the field tooltip under the
+"Turn N" badge overlaps the badge's lower edge by 3 px at 1.3, 6 px at 1.4 and 30 px at 2.28; the tooltip of a Pokemon in
+the picture opens higher or lower as the size changes, always inside the window and never over the Pokemon. The pictures
+are bitmaps: a large battle looks coarse.
+
 **Our pick and what they will do this turn stay on screen**, with the current matchup's damage, KO chance and speed, whatever
 is open or scrolled in the reference: the decision does not scroll and sizes itself to the window (fewer rows and one
 line each on a short window or at 125 % or 150 % zoom; "show more" opens the rest; in the shortest window of all, our first pick
@@ -135,10 +161,11 @@ Nothing is on the buttons while a turn is being read, before your guess in Guess
 choice the server refused (until there is new advice), or when there is no advice. They take no click and cover no text
 of Showdown's. So that the ring has air, the same setting puts a little room between Showdown's buttons: 10 px between
 the move buttons, 8 px between the switch buttons (each a few pixels narrower: every button keeps its place, order and
-row) and, in a window at least 700 px high, room above each row for the ranks. That is the one thing of Showdown's page
-that is changed, looks only. It is there from the page's load and goes in or out only between turns, never while you
-choose; on a page whose buttons are not exactly the sizes it was made for it is never used, and the ring is then drawn
-inside the button's edge. One setting turns all of it off (the add-on's settings page).
+row) and, in a window at least 700 px high, room above each row for the ranks; all of it times your own size for the
+battle (above). That and your size for the battle are the only things of Showdown's page that are changed, looks only.
+It is there from the page's load and goes in or out only between turns, never while you choose; on a page whose buttons
+are not exactly the sizes it was made for (Showdown's own, times your size for the battle) it is never used, and the ring
+is then drawn inside the button's edge. One setting turns all of it off (the add-on's settings page).
 
 **You versus the model.** Tick **Guess first** and the prediction and the pick stay hidden until you say what you expect. The
 buttons are their shown moves, the species' usual moves (Smogon usage, not the network), and the Pokemon seen. Both of you
@@ -161,10 +188,12 @@ with a tick and its age, or the reason:
 | The box | a fresh hello with the token. With the network in this browser instead: the chosen model is stored here | "The box at ADDRESS does not answer: check that it is on and its service is running." · "The box at ADDRESS refused the token: copy the token again into the add-on's settings." · "NAME is not stored in this browser: download it in the add-on's settings." |
 | The model | the name of the one that gives the advice | |
 | Saving | a real request to the save route that WRITES NOTHING: a body that cannot be a piece, which the box refuses by its shape before it opens a file (`extension/checks.js` `SAVE_PROBE`; a wrong token is a different answer). Asked of the places a piece is sent to, in that order. Then how many turns wait in this browser | Amber, never red: "Advice works; saving does not answer: 3 saved turns wait in this browser." Saving switched off in the settings is said plainly and is no fault |
+| This page | whether the page's own host is Showdown's (`play.pokemonshowdown.com`, "Saved games" below). No row on Showdown's page | On the demo's page, green: "Ready. Demo games are not saved." (it is known for what it is). On any other host, amber: "Advice works; games on this page are not saved: HOST is not one of Showdown's own." (so a Showdown that moved its host is seen at once). With "save other games too" on, a grey row instead, never a fault: "Games on this page are saved as test games, apart from yours (HOST is not one of Showdown's own): the box takes them, into its folder for test games", or how many test turns wait in this browser and why |
+| Test games | only with "save other games too" on: the same probe of the test games' route, and how many test turns wait in this browser, counted apart from yours | Grey, never amber or red: "Test games are saved apart from yours: 3 test turns wait in this browser: no such route" |
 | The halt | whether all advice is stopped | "Advice is stopped: REASON. It comes back when that is fixed on the box." |
 
-The checks are made when the panel opens, when the tab comes back to the front, about once a minute while the tab is in
-front, and at once when the settings are saved; never while the tab is hidden, and never beside a battle. **Only a check
+The checks are made when the panel opens, when the page first connects to a server, when the tab comes back to the
+front, about once a minute while the tab is in front, and at once when the settings are saved; never while the tab is hidden, and never beside a battle. **Only a check
 that passed and is at most two and a half minutes old is green**: an older one reads "Checking…", and one the add-on does
 not answer within ten seconds "The add-on does not answer: reload this page." "Ready" needs the first two rows and no
 halt. Nothing is sent to Showdown, and nothing about the page goes to the box: the question is the hello and that one
@@ -172,7 +201,8 @@ refused request.
 
 Under the line, for ten minutes after a game of yours ended (later: among the details), is **the last game**: "Last game:
 lost, you forfeited", whether it is on the box, the mark "inconclusive" where it is offered (below), and **Look back
-at it** (the next part). It is the last game played ON THAT PLACE (the real site, the demo page, a server of your own):
+at it** (the next part). It is the last game played ON THAT PLACE (the real site, the demo page, a server of your own,
+another server):
 a game from another place never stands for it, and a game that ended under 1.3.1 or 1.3.2, whose record does not say
 where it was played, is shown nowhere. It is read from this browser's store, so it is there after a reload of the page
 and after a restart of the add-on.
@@ -187,7 +217,8 @@ drawn on Showdown's buttons. It closes by its **Close** button, and by itself wh
   the panel has the focus (Home: the first page; End: the last choice). No key pressed in the panel reaches Showdown.
 - **A step shows the panel as it was**: drawn by the same code from the data saved when the panel was last drawn for
   that choice. Nothing is calculated again and no newer model is asked, so it is what you saw, with that model's
-  figures. A choice that had no advice says so, with the reason that was saved. In two columns the decision stands at
+  figures. One line of the live panel is left out: "last turn", which is about the choice before and stands on the
+  step before. A choice that had no advice says so, with the reason that was saved. In two columns the decision stands at
   the left with the lines below under it, and the reference at the right; in one column the decision is the part that
   never scrolls, as beside a live battle. The look-back's own head takes about 110 px the live panel has: in a short
   window the win estimate's line gives way, and in the shortest of all (under about 450 px) the decision scrolls.
@@ -216,7 +247,9 @@ drawn on Showdown's buttons. It closes by its **Close** button, and by itself wh
 - **Where the game comes from.** This browser keeps a compact copy of its last five finished games OF EACH PLACE (the
   real site, the demo page, a server of your own: a demo game never pushes out one of your own), and of one place no
   more than fit 12 MB together (a copy is about 40 KB a choice); so the look-back works after a reload and with the box
-  off. The copies are apart from the room kept for games the box has not taken yet. For an older game it asks the box; a box whose service is older than
+  off. The copies are apart from the room kept for games the box has not taken yet. The copy is made from what is
+  saved, so a game that is NOT saved (a game that is not on Showdown, while "save other games too" is off) has no
+  look-back and is not offered one; a test game has one from this browser's copy, never from the box. For an older game it asks the box; a box whose service is older than
   this add-on says "This game is on the box; looking back at it is available after the box's service is updated."
 - **Places for the box's reports.** The first page has a place for a report on the whole game (`luck`) and each step
   one for a report on that choice (`turns`). A place is drawn only when the game's data from the box carries it.
@@ -247,17 +280,24 @@ id and sha256), what the panel was drawn from, and whether our pick was on scree
 |---|---|
 | **Where** | On the box only: `~/.cache/gen3ai/chrome_addon/owner_games/<game id>.jsonl` while the battle runs, `.jsonl.gz` once it is over. Folder 700, files 600; outside this repo, outside `models/`, outside everything the prober serves (a test holds all three) |
 | **Never written** | The other player's name (it becomes `Opponent`), the nicknames they typed (each becomes its species), their avatar, chat, joins and leaves, timer talk, room HTML, private messages, and the room's id. The browser replaces them before it stores anything; the box checks again and refuses a piece that still holds one, writing nothing of it. Kept lines are an allowlist (`saved_games.KEEP`): a line of a kind nobody classified is dropped with a marker, never kept by default |
-| **Which battles** | Only ones you hold a seat in, on the public site or the demo (`head.where` says which). A battle you watch is never saved, nor the demo's Watch scene (those choices are not yours) |
+| **Which battles** | Only ones you hold a seat in, ON SHOWDOWN: the page's host and the game connection's host both on Showdown's own list, `saved_games.SHOWDOWN_HOSTS` (`play.pokemonshowdown.com` for the page, `sim3.psim.us` for the game, from Showdown's published client `config/config.js`, read 2026-12-25; `tables.json` carries the same list to the add-on, and a test holds them equal). A game anywhere else (a third-party server, a server of your own, the demo, or a Showdown that moved a host) is not saved: the panel's foot says, in grey, "not saved: not a game on Showdown", and "Ready" on such a page is amber. A battle you watch is never saved, nor the demo's Watch scene (those choices are not yours) |
 | **The switch** | Settings, "Save my games to my box": on by default, and active only when a box address and token are set. The panel's foot says quietly "saving". Off stops recording at once |
+| **Test games** | Settings, "Save other games too, as test games": OFF by default; for the bench and tests on the Mac. Games that are not on Showdown are then saved APART from yours in every way: their own keys in the browser's store, their own allowance there (4 MB; when it is full further test games are not recorded at all, and the foot says "not saved: test games fill their room in this browser"), their own trip to the box on `/v1/save/other` (yours go first and never wait for them), their own counts in every status (grey, never a fault of yours), and on the box their own folder, `GEN3AI_ASSIST_OTHER_GAMES_DIR` (default `~/.cache/gen3ai/chrome_addon/bench_games`). A box whose service is older (1.2.2: one route) answers that route 404, so test games then wait in the browser and can never reach your folder |
 | **Browser first** | Each event is stored in the add-on's own store the moment it happens; at every turn the piece is closed, hashed and sent. A piece leaves the browser only when the box answers with the same sha256. With the box away, pieces wait (64 MB at most; then recording pauses and the panel says so; nothing held is dropped) |
 | **A save that fails** | Never delays or stops advice: the battle does not wait for it, and no error of it reaches the battle |
 | **Delete** | One game: delete its file (and its `.ask.json`, if there is one). All: empty the folder. In a browser: the settings page's button deletes the pieces still waiting there and the look-back copies of its last five games. Nothing else holds a copy |
 | **Find a game** | `python -m main.assist game battle-gen3ou-12345` prints its file (the room id is never stored: the file's name starts with a hash of it keyed by the box's token). `--turn 12` prints that turn in words (`saved_games.describe_turn`), `--turn -1` every turn |
 
-**On the box.** The service saves at `/v1/save`. A second, tiny process does nothing else, so games are kept while the main
-service is down or being updated: `python -m main.assist save --port 9372 --lan` (no model, no reader; the same token; 127.0.0.1
-and the home address only; every other route answers 404). The add-on tries port 9372 on the box's host first, then the box's own
-address. `--save-cap-gb` bounds the folder (default 5); a full folder refuses and the panel says so.
+**On the box.** The service saves your games at `/v1/save` and test games at `/v1/save/other`, each into its own folder. A
+second, tiny process does nothing else, so games are kept while the main service is down or being updated:
+`python -m main.assist save --port 9372 --lan` (the same two routes; no model, no reader; the same token; 127.0.0.1 and the home
+address only; every other route answers 404). The add-on tries port 9372 on the box's host first, then the box's own address,
+each route remembering where it last worked. `--save-cap-gb` bounds your folder (default 5; the test games' folder 1); a full
+folder refuses and the panel says so. **The box checks a NEW game itself** (its first piece, before anything is written): your
+folder takes it only when its head says Showdown, both listed hosts in `settings.hosts`, or, from an add-on before 1.4.1 (no
+hosts), `where: "public"`; hosts that are there but not both listed are refused even when it says public (`not_showdown`). The
+test games' folder takes only a game that is NOT Showdown's (`showdown`). A game the folder already holds goes on as before,
+and nothing changes for later pieces.
 
 **Reading a game back** (the look-back): the main service, and only it, answers `/v1/game` with `{"game": "<game id>"}`.
 The token as on every route; the id must be exactly a game's id (20 hex digits), so the request can name nothing but
@@ -273,7 +313,7 @@ a line, numbered by `seq` from 0 over the whole game:
 
 | `k` | What |
 |---|---|
-| `head` | our seat and name, where, rated, the packed team as the client sent it (or `null`: never a guess), the model (id, sha256), the versions (add-on, format, reader and calculation build, sets, the box's reader), the settings as they were when the game STARTED (`settings`: the view at a decision is `screen.panel` / `decision.panel`). Again after a reload (`rejoin`) |
+| `head` | our seat and name, `where` (`public`: Showdown, both hosts listed; `demo`: the demo's page; `local`: a server of ours; `other`: anything else), rated, the packed team as the client sent it (or `null`: never a guess), the model (id, sha256), the versions (add-on, format, reader and calculation build, sets, the box's reader), the settings as they were when the game STARTED (`settings`: the view at a decision is `screen.panel` / `decision.panel`), and in them, from 1.4.1, `settings.hosts`: `{page, server}`, the page's host and the game connection's host, host names only (never a port, a path or the room; `null` when not known). They sit inside `settings` because the 1.2.2 box refuses a head key it does not know. Again after a reload (`rejoin`) |
 | `in` | one server message: `lines` (the kept lines in order, the bare divider line included), `n` (how many it had), `dropped` (`{at, kind}` for each line not kept, so the grouping can be rebuilt), `t`, `conn` |
 | `out` | one thing the client sent: `text` exactly (`/choose move 2\|38`, `/undo`; the real site sends the request id as its number, a dot and sixteen hex digits, `/choose switch 2\|2.fedcba9876543210`), `rqid` (the request's number: the part before the dot), `rqid_from` (`text`; `open`: the message named no request, so the open one; `unread`: its request id could not be read, so the open one). A click for a request that is no longer open is kept here and is no choice of the open decision |
 | `advice` | the add-on's answer for a request: `frame` (the reader's row as its exact little-endian bytes in base64, mask, `tokens`), `out` (every array the network returned: `{dtype, n, b64}`), `probs` (the network's own figure for every legal action), `win`, `pick` (the first option SHOWN: the network's first choice among those that can happen), `net_pick` (its own first choice, only when a trap took that out or moved it down), the model; or why there is none |
@@ -286,8 +326,9 @@ a line, numbered by `seq` from 0 over the whole game:
 
 **After a game ends** this browser keeps one small record of it for 30 days (`done:<game id>` in the add-on's store): the
 number of the next piece, the last piece's sha256, the number of the next event, the turn, how it ended, the win estimate
-it was left at and whether it is marked. No line of the battle and no name is in it. A mark after the end is written from
-that record (`extension/save.js` `markEnded`, and `noteEnded` for a note), so it does not need the game in memory.
+it was left at, whether it is marked, where it was played, and `kind: "other"` for a test game (whose mark or note then
+goes the test games' way). No line of the battle and no name is in it. A mark after the end is written from that record
+(`extension/save.js` `markEnded`, and `noteEnded` for a note), so it does not need the game in memory.
 
 **The look-back copy.** For its last five finished games this browser also keeps a compact copy (`look:<game id>` in
 the same store), made from the very events of each piece as it is closed, so with the other player's name already
@@ -430,6 +471,12 @@ so a failure there cannot stop or halt the advice. Its proofs, all run by `exten
   what is drawn belongs to the request whose number the page saw last. The second file runs it in a real Chromium over the
   controls exactly as each public client writes them (ring on the right button, ranks, dashed, every case where nothing may
   be drawn, redraws, a click reaching the button, the layer below the client's popups).
+- `js_tests/split.test.mjs`, the second half of `e2e/buttons.mjs` and the bench's split scene: your own size for the battle
+  (`split.js`). The rule is plain arithmetic (`Gen3Split.largest`, `scaleFor`, `classOf`, `fits`, `decide`: the limits,
+  the size classes, what is remembered, when nothing is applied); `e2e/buttons.mjs` puts the stylesheet over both clients'
+  own markup of a battle room at 0.8, 1.3 and the largest (the battle side and the log's edge, the room between the buttons
+  at the client's sizes times the scale, the ring round the right button, a real click at every button's centre and
+  corners reaching it, the line dragged and double-clicked, pages it must leave alone).
 - `js_tests/press.test.mjs`: `press.js` on a stand-in for the page built from both public clients' own popup markup: a script's
   click does nothing, a double click presses once, nothing is pressed unless the mark was stored, the mark is saved for the
   battle the popup is about or no button is added, and nothing that differs from the client's forfeit popup gets one.
@@ -482,6 +529,14 @@ a second argument names single scenes). It builds the zip from the committed tre
 Showdown server and service on 127.0.0.1 and the forwarder that lets the test browser reach the service as 127.0.0.3, plays
 THAT zip in every scene below, and stops what it started by PID. Verdicts land in `WORK/logs`, screenshots in
 `WORK/shots/<version>/<scene>`: look at them before a build is published. Its teams are `e2e/fixtures/`.
+**Every bench game is a test game** (our own server is not Showdown): `configure` in `e2e/lib.mjs` switches "save other
+games too" on, the run's service keeps the games in `WORK/other_games` (`GEN3AI_ASSIST_OTHER_GAMES_DIR`), and the scenes
+read them back from there. A standing check: `WORK/owner_games`, where the run's service would put the owner's games, must
+be empty at the start (else the run refuses) and at the end (else it fails). The `notsaved` scene, on both clients, plays
+with the setting off as the add-on comes: the foot says "not saved: not a game on Showdown" in grey, "Ready" on the home
+screen is amber with its line, and nothing of the game is in either folder or in the browser's store. The real site cannot
+be played: that a game there is saved to `/v1/save` exactly as before, its head with the two hosts, is proven by unit
+tests with Showdown's host names (`js_tests/hosts.test.mjs`).
 
 The browser runs need Playwright in a directory of its own (never the repo or the shared environment) and a local
 Showdown server. `e2e/bench.mjs` loads the add-on as packed (the unzipped zip) and plays whole battles by hand, as a person
@@ -494,7 +549,12 @@ ours (`e2e/lib.mjs`). The page sends the request id of every
 choice as the real site does (a dot and random text after the number, taken off again before our server): `e2e/lib.mjs`.
 The bench can drive the Preact client (`/preactalpha`) instead of the site's own page; its forfeit scene plays "Forfeit, mark
 inconclusive" with real mouse clicks on either (one battle, a plain forfeit and the after-game mark, two battles at once) and
-reads the saved games back; its views scene, what a saved game says was on screen; its home scene, on either client, the
+reads the saved games back; its split scene, on either client in the owner's window (2560 x 1392, the Lobby open),
+drags the line with the mouse to 1.3, to the largest and to 0.8 and at each clicks every move and switch button at its
+centre and corners (each choice held back from the server and taken back with the client's own Cancel, then a turn
+played with a real click), with the ring, the ranks and the panel off the battle checked at each of those decisions, the
+client's tooltip and forfeit popup in place, the double click, the ratio again after a reload and the setting; its views scene, what a saved game says was on screen (and its head's two hosts, as Chrome
+gave them); its home scene, on either client, the
 home panel: "Ready" from real checks against the run's own service, the Battle button and the two pickers never met at
 three window sizes (and the panel moved where the top right is taken), a wrong token's line and "Ready" again with no
 reload, the battle panel taking over and giving way, the last game's mark set and removed (at once, after the add-on's

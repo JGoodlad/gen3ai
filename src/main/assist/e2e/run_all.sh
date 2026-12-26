@@ -6,7 +6,12 @@
 # WORK    a scratch folder of your own (logs, browser profiles, screenshots, the build cache, the test service's token
 #         and saved games all go under it; nothing is written anywhere else)
 # SCENES  all (default), or a comma list of: buttons fit trap views play lose p2 sub marked browser forfeit
-#         forfeit_newer play_newer home home_newer lookback lookback_newer finished finished_newer proof
+#         forfeit_newer play_newer home home_newer lookback lookback_newer finished finished_newer notsaved notsaved_newer split split_newer proof
+#
+# Every bench game is a TEST game (our own server is not Showdown): the add-on is set to "save other games too", and the
+# service keeps them in WORK/other_games. STANDING CHECK: WORK/owner_games, the run's folder for the owner's games, is
+# empty at the start (else it refuses to run) and must be empty at the end (else the run FAILS): nothing a bench plays may
+# ever land where real games go. `notsaved` plays with the setting off, as the add-on comes.
 #
 # It builds the zip from the COMMITTED tree of this checkout (it refuses a dirty one: a zip is only ever what a commit
 # says), unzips it, starts its OWN servers on 127.0.0.1 (a Showdown server, the add-on's service, and the forwarder
@@ -18,7 +23,7 @@
 # Playwright (node_modules and browsers); ASSIST_VENDOR, an earlier build's vendor/ort to take onnxruntime-web from.
 # With servers of yours already listening on both ports (an earlier run left with KEEP_SERVERS=1) they are used, and left.
 set -u
-[ $# -ge 1 ] || { sed -n '2,18p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,24p' "$0"; exit 2; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=$(cd "$HERE/../../../.." && pwd)
 mkdir -p "$1" && WORK=$(cd "$1" && pwd)
@@ -31,7 +36,10 @@ export PYTHONPATH=$W/src CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 CARGO_BUILD_J
 export PY=${GEN3AI_PYTHON:-/home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3}
 export PLAYWRIGHT_BROWSERS_PATH=$PW/browsers NODE_PATH=$PW/pw/node_modules
 export GEN3AI_ASSIST_TOKEN_FILE=$WORK/state/token GEN3AI_LIVE_HALT_FILE=$WORK/state/halt.json GEN3AI_ASSIST_CACHE=$WORK/addon_cache GEN3AI_ASSIST_GAMES_DIR=$WORK/owner_games
-mkdir -p "$WORK"/{state,logs,profiles,owner_games,addon_cache}
+export GEN3AI_ASSIST_OTHER_GAMES_DIR=$WORK/other_games
+mkdir -p "$WORK"/{state,logs,profiles,owner_games,other_games,addon_cache}
+owner_files() { find "$GEN3AI_ASSIST_GAMES_DIR" -mindepth 1 | head -20; }
+[ -z "$(owner_files)" ] || { echo "the run's owner folder $GEN3AI_ASSIST_GAMES_DIR is not empty (an earlier run left games there): look at them, then empty it"; owner_files; exit 2; }
 cd "$W" || exit 2
 # (low priority, on the cores an agent may use: the split has one owner)
 LO="nice -n 19 taskset -c $("$PY" -m utils.core_split agent-cpus)"
@@ -103,10 +111,16 @@ for c in older newer; do
 	name=finished$([ $c = newer ] && echo _newer); want "$name" || continue; mkdir -p "$SH/$name"; echo "== $name $(date +%T)"
 	$LO node "$HERE/finished.mjs" $COMMON --client=$c --shots="$SH/$name" --profile="$WORK/profiles/${V}_${name}_$T" --out="$WORK/logs/bench_${V}_$name.json" > "$WORK/logs/bench_${V}_$name.log" 2>&1; verdict "$name" $?
 done
+scene notsaved --backend=box --scene=notsaved --others=off
+scene notsaved_newer --backend=box --scene=notsaved --others=off --client=newer
+scene split --backend=box --scene=split
+scene split_newer --backend=box --scene=split --client=newer
 if want proof; then
 	mkdir -p "$SH/proof"; echo "== proof $(date +%T)"; rm -f "$WORK/logs/proof_$V.jsonl"
 	$LO node "$HERE/proof.mjs" $COMMON --profile="$WORK/profiles/${V}_proof_$T" --shots="$SH/proof" --out="$WORK/logs/proof_$V.jsonl" --backend=box --only=reload,guess --frames="$WORK/logs/proof_frames_$V" > "$WORK/logs/proof_$V.log" 2>&1
 	verdict proof $?
 fi
+# THE STANDING CHECK: nothing a bench played is in the owner's folder
+if [ -n "$(owner_files)" ]; then echo "== owner folder NOT EMPTY: a bench game reached where real games go:"; owner_files; FAILED+=("owner_folder"); else echo "== owner folder empty ($GEN3AI_ASSIST_GAMES_DIR)"; fi
 echo "== done $(date +%T): ${#FAILED[@]} failed ${FAILED[*]:-}"
 [ ${#FAILED[@]} -eq 0 ]

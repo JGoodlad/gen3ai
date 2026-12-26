@@ -18,12 +18,12 @@ export const SAVE_PROBE_SAYS = ["shape", "version"];
  * message}` and never throws.
  * -> {state: 'ok' | 'down' | 'token' | 'error', base, tried, why}
  */
-export async function probeSave(bases, post) {
+export async function probeSave(bases, post, path = '/v1/save') {
 	const tried = [];
 	let why = null;
 	for (const base of bases) {
 		tried.push(base);
-		const r = await post(base, '/v1/save', SAVE_PROBE);
+		const r = await post(base, path, SAVE_PROBE);
 		if (!r.ok && SAVE_PROBE_SAYS.includes(r.code)) return { state: 'ok', base, tried, why: null };
 		if (!r.ok && (r.code === 'network' || r.code === 'route')) {       // nobody there, or a service without the route: the next place
 			why = r.message || why;
@@ -43,18 +43,20 @@ export async function probeSave(bases, post) {
  *   mode      'box' | 'browser': where the network runs
  *   hello     async () => {ok, code, message}: a fresh `/v1/hello` with the token (the core keeps what it answers)
  *   bases     () => the places a piece is sent to, in order
+ *   otherBases () => the same for test games (`/v1/save/other`): asked only when "save other games too" is on
+ *   page      the page asking: {host, demo, showdown: whether its host is one of Showdown's own}
  *   post      see `probeSave`
  *   model     async () => the chosen model {name, sha256, best} or null (asked after the hello: its catalogue names it)
  *   kept      () => the models stored in this browser, by sha256
  *   fetching  () => a download under way {name, got, total, error} or null
- *   saving    async () => the saver's own count {pieces, pending, cap, box, failed, stuck}
+ *   saving    async () => the saver's own count {pieces, pending, cap, box, failed, stuck, other: the same of test games}
  *   flush     async () => offer the box what waits here (asked only when the save route has just answered)
  *   halt      () => what stops all advice {reason, battle, time} or null
  *   last      async () => the last game saved, or null (`save.js` `Saver.last`)
  *   now       () => milliseconds
  * -> plain data; every part carries `at`, the moment it was checked.
  */
-export async function runChecks({ version, cfg, mode, hello, bases, post, model, kept, fetching, saving, flush, halt, last, now }) {
+export async function runChecks({ version, cfg, mode, hello, bases, otherBases = () => [], page = null, post, model, kept, fetching, saving, flush, halt, last, now }) {
 	const set = !!(cfg.url && cfg.token);
 	const askBox = async () => {
 		if (!set) return { state: 'unset', url: cfg.url || null, why: null, at: now() };
@@ -66,17 +68,25 @@ export async function runChecks({ version, cfg, mode, hello, bases, post, model,
 		if (!set) return { state: 'unset', base: null, tried: [], why: null, at: now() };
 		return { ...(await probeSave(bases(), post)), at: now() };
 	};
-	const [box, probe] = await Promise.all([askBox(), askSave()]);
+	// test games: their own route, asked only when they are saved at all (the owner's route above is asked as before)
+	const others = cfg.saveGames !== false && set && cfg.saveOthers === true;
+	const askOther = async () => (others ? { ...(await probeSave(otherBases(), post, '/v1/save/other')), at: now() } : null);
+	const [box, probe, otherProbe] = await Promise.all([askBox(), askSave(), askOther()]);
 	const m = await model();
 	const got = fetching();
 	const chosen = !m ? null : { name: m.name, best: !!m.best, stored: mode === 'browser' ? !!kept()[m.sha256] : null,
 		fetching: got && !got.error && got.name === m.name ? { got: got.got, total: got.total } : null };
 	let held = await saving();
-	if (probe.state === 'ok' && held.pieces > 0) {
+	if ((probe.state === 'ok' && held.pieces > 0) || (otherProbe?.state === 'ok' && held.other?.pieces > 0)) {
 		await flush();
 		held = await saving();
 	}
 	const save = { ...probe, pieces: held.pieces || 0, bytes: held.pending || 0, paused: held.pending >= held.cap, failed: held.failed || null, stuck: held.stuck || 0, waits: held.box || null };
+	// test games, counted apart from the owner's: whether they are saved, what the box said of their route, what waits
+	const o = held.other || {};
+	const other = { on: others, state: otherProbe?.state ?? null, why: otherProbe?.why ?? null, pieces: o.pieces || 0, bytes: o.pending || 0, full: (o.pending || 0) >= (o.cap ?? Infinity),
+		waits: o.box || null, stuck: o.stuck || 0 };
 	const h = halt();
-	return { v: 1, at: now(), version, mode, box, model: chosen, save, halt: h ? { reason: h.reason ?? null, battle: h.battle ?? null, time: h.time ?? null } : null, last: await last() };
+	return { v: 1, at: now(), version, mode, box, model: chosen, save, other, page: page ? { host: page.host ?? null, demo: !!page.demo, showdown: !!page.showdown } : null,
+		halt: h ? { reason: h.reason ?? null, battle: h.battle ?? null, time: h.time ?? null } : null, last: await last() };
 }

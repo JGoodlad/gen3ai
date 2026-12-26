@@ -1,6 +1,7 @@
 """The owner's saved games: what the add-on sends turn by turn, checked and kept on this box.
 
-One file per game, ``<game id>.jsonl`` in :func:`games_dir`: JSON Lines, append-only. A line is a PIECE HEADER (it has
+One file per game, ``<game id>.jsonl`` in :func:`games_dir` (games on Showdown, the owner's) or :func:`other_games_dir` (test
+games: anything else, saved only when the add-on's setting "save other games too" is on): JSON Lines, append-only. A line is a PIECE HEADER (it has
 ``"piece"``) followed by that piece's events, exactly ``bytes`` bytes whose sha256 the header states; each header names
 the piece before it by hash. This folder's ``README.md`` describes the format, under its heading on saved games; :func:`read_game` is the way in.
 
@@ -28,6 +29,8 @@ OPPONENT = "Opponent"
 #: A piece's events, in bytes. (A request to the service may be 4 MB; the events travel as one JSON string inside it.)
 MAX_PIECE = 3 << 20
 DEFAULT_CAP_GB = 5.0
+#: How much the test games (:func:`other_games_dir`) may fill.
+DEFAULT_OTHER_CAP_GB = 1.0
 
 #: Lines that are NOT kept, and what the marker left in their place says. Everything a room adds around a battle.
 DROP: Dict[str, str] = {
@@ -75,16 +78,49 @@ HEAD_KEYS = frozenset({"seq", "k", "t", "v", "model", "where", "side", "name", "
                        "joined_at_turn", "settings", "rejoin"})
 
 
+#: SHOWDOWN'S OWN HOSTS, the one list (the add-on reads it from ``tables.json``, written from :func:`rules`). From Showdown's
+#: published client, https://play.pokemonshowdown.com/config/config.js, read on 2026-12-25: the page's host is
+#: ``Config.routes.client``, the game server's host ``Config.defaultserver.host``. A game is Showdown's only when its page
+#: is on ``page`` AND its game connection on ``server``; anything else is not saved by default, and never into the owner's
+#: folder. When Showdown moves a host, games stop being saved and the add-on says so on the panel and in "Ready".
+SHOWDOWN_HOSTS: Dict[str, Tuple[str, ...]] = {"page": ("play.pokemonshowdown.com",), "server": ("sim3.psim.us",)}
+#: A host name as the head carries it: a name or an address, never a port, a path or a scheme.
+HOST = re.compile(r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*|\[[0-9a-f:.]{2,45}\])$")
+
+
 def rules() -> Dict[str, Any]:
     """The rules as ``tables.json`` carries them to the add-on."""
     return {"opponent": OPPONENT, "keep": sorted(KEEP), "drop": dict(sorted(DROP.items())), "side_idents": sorted(SIDE_IDENTS),
-            "verbatim": sorted(VERBATIM), "messages": list(MESSAGES), "errors": list(ERRORS), "max_piece": MAX_PIECE}
+            "verbatim": sorted(VERBATIM), "messages": list(MESSAGES), "errors": list(ERRORS), "max_piece": MAX_PIECE,
+            "hosts": {k: list(v) for k, v in SHOWDOWN_HOSTS.items()}}
+
+
+def hosts_of(head: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The hosts a game's head names (``settings.hosts``: {page, server}), or None when it names none (an add-on before
+    1.4.1). They sit inside ``settings`` because the 1.2.2 box refuses any head key it does not know."""
+    s = head.get("settings")
+    return s.get("hosts") if isinstance(s, dict) and "hosts" in s else None
+
+
+def is_showdown(head: Dict[str, Any]) -> bool:
+    """Whether a game's head says it was played on Showdown: both hosts on :data:`SHOWDOWN_HOSTS`, or, from an add-on before
+    1.4.1 (no hosts), ``where: "public"``. Hosts that are there but not both listed are not Showdown's, whatever ``where`` says."""
+    h = hosts_of(head)
+    if h is None:
+        return head.get("where") == "public"
+    return isinstance(h, dict) and h.get("page") in SHOWDOWN_HOSTS["page"] and h.get("server") in SHOWDOWN_HOSTS["server"]
 
 
 def games_dir() -> Path:
-    """Where the games are kept: beside the add-on's other files, outside the repo, ``models/`` and the prober's roots."""
+    """Where the owner's games are kept: beside the add-on's other files, outside the repo, ``models/`` and the prober's roots."""
     env = os.environ.get("GEN3AI_ASSIST_GAMES_DIR")
     return Path(env) if env else Path.home() / ".cache" / "gen3ai" / "chrome_addon" / "owner_games"
+
+
+def other_games_dir() -> Path:
+    """Where test games are kept (``/v1/save/other``): never the owner's folder."""
+    env = os.environ.get("GEN3AI_ASSIST_OTHER_GAMES_DIR")
+    return Path(env) if env else Path.home() / ".cache" / "gen3ai" / "chrome_addon" / "bench_games"
 
 
 def to_id(s: str) -> str:
@@ -244,10 +280,16 @@ def read_game(path: Path) -> Dict[str, Any]:
 
 
 class Saver:
-    """Appends pieces to the games' files. One at a time: a save is a few milliseconds."""
+    """Appends pieces to the games' files. One at a time: a save is a few milliseconds.
 
-    def __init__(self, root: Optional[Path] = None, cap_gb: float = DEFAULT_CAP_GB) -> None:
-        self.root = root if root is not None else games_dir()
+    ``other``: this folder takes test games (``/v1/save/other``) instead of the owner's. Either way the FIRST piece of a
+    game this folder does not hold yet must say where it was played: the owner's folder takes only a game on Showdown
+    (:func:`is_showdown`), the other folder only one that is not. Nothing else changes for later pieces, and a game
+    already here goes on as it is."""
+
+    def __init__(self, root: Optional[Path] = None, cap_gb: float = DEFAULT_CAP_GB, *, other: bool = False) -> None:
+        self.other = other
+        self.root = root if root is not None else other_games_dir() if other else games_dir()
         self.cap = int(cap_gb * (1 << 30))
         self._lock = threading.Lock()
         self._species: Optional[FrozenSet[str]] = None
@@ -300,6 +342,8 @@ class Saver:
             head = events[0]
         if head.get("k") != "head" or head.get("side") not in ("p1", "p2") or not isinstance(head.get("name"), str):
             raise SaveError(400, "head", "a game begins with its head: our seat and name")
+        if not heads:
+            self._admit(head)
         if ROOM_ID.search(raw.decode()):
             raise SaveError(422, "names", "the piece holds a room id; nothing was written")
         self._species = self._species or _species_ids()
@@ -335,6 +379,19 @@ class Saver:
             finally:
                 os.close(fd)
         return {"game": game, "piece": k, "sha256": sha, "next": k + 1}
+
+
+    def _admit(self, head: Dict[str, Any]) -> None:
+        """A NEW game: whether it belongs in this folder, by where its head says it was played."""
+        h = hosts_of(head)
+        if h is not None and not (isinstance(h, dict) and set(h) == {"page", "server"}
+                                  and all(v is None or (isinstance(v, str) and len(v) <= 253 and HOST.match(v)) for v in h.values())):
+            raise SaveError(422, "hosts", "the head's hosts are not two host names; nothing was written")
+        said = f"page {h.get('page')}, server {h.get('server')}" if h is not None else f"where {head.get('where')!r} and no hosts"
+        if self.other and is_showdown(head):
+            raise SaveError(422, "showdown", f"a game on Showdown ({said}) is the owner's: it is never saved with the test games")
+        if not self.other and not is_showdown(head):
+            raise SaveError(422, "not_showdown", f"this folder keeps games played on Showdown only; this one says {said}")
 
 
 # -- a saved turn in words --------------------------------------------------------------------------------------------

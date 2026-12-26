@@ -42,7 +42,14 @@
 	try {
 		kept = localStorage;
 	} catch { /* no storage on this page: the setting is asked for anew at each load */ }
-	const buttons = new globalThis.Gen3Buttons({ store: kept });
+	// your own ratio between the battle and its log (`split.js`): its stylesheet is in place from the page's load; the panel
+	// and the marks on the buttons follow when it changes (the panel measures the battle where it is drawn)
+	const split = new globalThis.Gen3Split({ store: kept, onChange: () => {
+		if (panel.views.size) panel.draw();
+		buttons.lay();
+	} });
+	const buttons = new globalThis.Gen3Buttons({ store: kept, scale: () => split.scale });
+	split.start();
 	buttons.start();
 
 	// "Forfeit, mark inconclusive" in Showdown's own forfeit popup (`press.js`, the one file that presses a control of the
@@ -165,6 +172,7 @@
 				for (const e of log) core.postMessage(e);
 				askHealth();               // (a question asked before the core was up went nowhere)
 			} else if (m.t === 'health') panel.health(m.health);
+			else if (m.t === 'split') split.setOn(m.on);
 			else if (m.t === 'last') panel.lastGame(m.last, m.note);
 			else if (m.t === 'recheck') askHealth();
 			else if (m.t === 'look') panel.look(m);

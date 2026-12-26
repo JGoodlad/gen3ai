@@ -24,7 +24,12 @@
 			},
 			"backend": "box",
 			"joined_at_turn": 1,
-			"settings": {}
+			"settings": {
+				"hosts": {
+					"page": "play.pokemonshowdown.com",
+					"server": "sim3.psim.us"
+				}
+			}
 		},
 		{
 			"seq": 1,
@@ -934,7 +939,12 @@
 			},
 			"backend": "box",
 			"joined_at_turn": 4,
-			"settings": {},
+			"settings": {
+				"hosts": {
+					"page": "play.pokemonshowdown.com",
+					"server": "sim3.psim.us"
+				}
+			},
 			"rejoin": true
 		},
 		{

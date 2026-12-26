@@ -131,7 +131,7 @@ async function record(events) {
 	} });
 	saver.configure({ on: true, token: TOKEN });
 	const session = { side: null, name: null, playing: null, ended: false };
-	const info = () => ({ ...session, watch: false, server: 'public', where: 'public', room: ROOM, rated: true, format: 'gen3ou', team: OURS, backend: 'browser',
+	const info = () => ({ ...session, watch: false, server: 'public', where: 'public', hosts: { page: 'play.pokemonshowdown.com', server: 'sim3.psim.us' }, room: ROOM, rated: true, format: 'gen3ou', team: OURS, backend: 'browser',
 		versions: { addon: 'test' }, settings: { simple: false, guess_first: false } });
 	let at = 1798000000000;
 	let pseq = 0;

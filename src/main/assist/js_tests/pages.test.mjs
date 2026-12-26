@@ -122,8 +122,15 @@ function contentPage(opts = {}, where = { origin: 'https://play.pokemonshowdown.
 		sawIn(text) { page.heard.push(text); }
 		show(views) { page.onButtons = [...views]; }
 		shown(room) { return page.outline && { ...page.outline, room }; }
+		lay() { page.laid = (page.laid || 0) + 1; }
 	}
-	vm.runInNewContext(read('content.js'), { chrome: c, Gen3Panel, Gen3Press, Gen3Buttons, document: page.document, location: where, sessionStorage: { getItem: () => null }, MutationObserver: class { observe() {} },
+	// (`split.js` likewise: `js_tests/split.test.mjs` and the bench's split scene have the real one)
+	class Gen3Split {
+		constructor(o) { page.splitGiven = o; page.split = this; this.scale = 1.3; }
+		start() { page.splitStarted = !page.buttonsStarted; }        // (before the buttons: its stylesheet is in place first)
+		setOn(on) { (page.splitSet ??= []).push(on); }
+	}
+	vm.runInNewContext(read('content.js'), { chrome: c, Gen3Panel, Gen3Press, Gen3Buttons, Gen3Split, document: page.document, location: where, sessionStorage: { getItem: () => null }, MutationObserver: class { observe() {} },
 		MessageChannel: class { constructor() { Object.assign(this, { port1: channels.shift(), port2: { of: posted.length } }); } }, postMessage: (tag, origin, ports) => posted.push([tag, origin, ports.length]),
 		crypto: { getRandomValues: (a) => a.fill(++page.drawn) },
 		setTimeout: t.setTimeout, setInterval: (f) => page.every.push(f), Date: { now: () => page.now }, console });
@@ -240,6 +247,28 @@ test('the buttons are given each message from the server and the panel\'s views,
 	page.document.visibilityState = 'hidden';
 	tellSeen();
 	assert.deepEqual(outlines(), [false, { pick: 'move surf', dashed: false, ranks: [['move surf', 1, false]], room: v.room }, false]);
+});
+
+// Your own ratio between the battle and its log (`split.js`): started from the page's load, before the buttons; the
+// setting comes from the core on every connection and whenever it is changed; the buttons are judged at its scale;
+// when the scale changes, the panel and the marks on the buttons are laid anew.
+test('the split is started first, told the setting by the core, and the buttons and the panel follow its scale', async () => {
+	const page = contentPage();
+	await settle(page.c, page.t);
+	assert.equal(page.splitStarted, true);
+	assert.ok('store' in page.splitGiven);
+	assert.equal(page.buttonsGiven.scale(), 1.3);
+	page.c.ports[0].hear({ t: 'split', on: false });
+	page.c.ports[0].hear({ t: 'split', on: true });
+	assert.deepEqual(page.splitSet, [false, true]);
+	let drawn = 0;
+	page.panel.draw = () => drawn++;
+	page.splitGiven.onChange();
+	assert.equal(drawn, 0, 'no battle: the panel is not drawn anew');
+	page.panel.views.set('battle-gen3ou-1', { room: 'battle-gen3ou-1' });
+	page.splitGiven.onChange();
+	assert.equal(drawn, 1);
+	assert.equal(page.laid, 2);
 });
 
 test('the panel is handed the add-on\'s version from the manifest, never a typed one', async () => {

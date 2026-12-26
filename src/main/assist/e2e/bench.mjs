@@ -4,7 +4,12 @@
 //   node bench.mjs --port=9741 --url=http://127.0.0.1:9381 --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE
 //                  [--backend=box|browser] [--games=1] [--turns=60] [--pick=last] [--height=1000] [--at=1,2,4,7,11,16]
 //                  [--scene=trap --trap=FILE] [--scene=views] [--scene=forfeit] [--scene=home] [--scene=lookback] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES]
-//                  [--rqid=plain] [--client=newer]
+//                  [--rqid=plain] [--client=newer] [--scene=notsaved] [--scene=split]
+//                  [--others=off]
+// EVERY BENCH GAME IS A TEST GAME: our own server is not Showdown, so the add-on saves its games only with "save other games
+// too", which `configure` switches on (`--others=off` leaves it off, as the `notsaved` scene does). They go to the service's
+// folder for test games (GEN3AI_ASSIST_OTHER_GAMES_DIR), where the scenes read them back; nothing a bench plays may ever
+// land in the owner's folder (GEN3AI_ASSIST_GAMES_DIR), which `run_all.sh` checks is empty at the end of a run.
 // The battles are played BY THE HARNESS, as a person would: it reads the panel's first pick and sends that choice through
 // the page's own client. The add-on itself must never send one: every /choose frame on the socket is counted against
 // the harness's own sends. Each decision is checked for numbers, timed, and some are photographed. STANDING, at every
@@ -63,7 +68,8 @@ const look = (p) => p.evaluate(() => {
 		room: el.dataset.room, id: el.dataset.decision, text: el.innerText, rows: r.querySelectorAll('.mine .n').length,
 		buttons: [...r.querySelectorAll('button')].map((b) => b.textContent.trim()), tokens: [...r.querySelectorAll('.mine[data-token]')].map((x) => x.dataset.token),
 		subs: r.querySelectorAll('.sub').length, dmg: r.querySelectorAll('.sub.dmg').length, unknown: [...r.querySelectorAll('.sub.unknown')].map((x) => x.innerText),
-		saving: [r.querySelector('.foot .sv')?.className.replace('sv ', '') || null, r.querySelector('.foot .sv')?.title || null],
+		saving: [r.querySelector('.foot .sv')?.className.replace('sv ', '') || null, r.querySelector('.foot .sv')?.title || null, r.querySelector('.foot .sv')?.dataset.kind ?? null,
+			r.querySelector('.foot .sv')?.textContent ?? null, r.querySelector('.foot .sv') ? getComputedStyle(r.querySelector('.foot .sv')).color : null],
 		grid: r.querySelectorAll('.grid .c').length, speed: r.querySelector('.spd')?.innerText || null, noNumbers: /No damage numbers/.test(el.innerText),
 		seen: /all six seen/.test(el.innerText) ? 6 : Number(/(\d) seen,/.exec(el.innerText)?.[1] ?? 0), open: r.querySelectorAll('.mon .kv').length,
 		percentInTeam: /%/.test([...r.querySelectorAll('section')].find((x) => /^Their team/.test(x.innerText))?.innerText || ''),
@@ -79,11 +85,20 @@ const look = (p) => p.evaluate(() => {
 	};
 });
 
+/** A battle's saved game file, found on the box as its tools find it, in the TEST games' folder (a bench game is never the
+ *  owner's), or in `dir`. Throws when there is none. */
+const gameFile = (room, dir = process.env.GEN3AI_ASSIST_OTHER_GAMES_DIR) => {
+	if (!dir) throw new Error('GEN3AI_ASSIST_OTHER_GAMES_DIR is not set: where the bench\'s test games are is not known');
+	return execFileSync(process.env.PY || 'python3', ['-m', 'main.assist', 'game', room, '--server', `localhost:${o.port}`], { encoding: 'utf8', env: { ...process.env, GEN3AI_ASSIST_GAMES_DIR: dir } })
+		.trim().split('\n').at(-1);
+};
+const eventsIn = (file) => {
+	const raw = fs.readFileSync(file);
+	return (file.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n').filter(Boolean).map((ln) => JSON.parse(ln)).filter((e) => e.k);
+};
 /** A battle's saved game, read on the box as its tools read it: its marks, how it ended, and the forfeits the page sent. */
 const saved = (room) => {
-	const file = execFileSync(process.env.PY || 'python3', ['-m', 'main.assist', 'game', room, '--server', `localhost:${o.port}`], { encoding: 'utf8' }).trim().split('\n').at(-1);
-	const raw = fs.readFileSync(file);
-	const events = (file.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n').filter(Boolean).map((ln) => JSON.parse(ln)).filter((e) => e.k);
+	const events = eventsIn(gameFile(room));
 	return { marks: events.filter((e) => e.k === 'mark').map((e) => ({ on: e.on, state: e.state, set: e.set, by: e.by, offered: e.offered, turn: e.turn, win: e.win === null || e.win === undefined ? e.win : 'a number' })),
 		end: events.filter((e) => e.k === 'end').map((e) => [e.result, e.how, e.by]), forfeits: events.filter((e) => e.k === 'out' && e.text.startsWith('/forfeit')).length };
 };
@@ -131,7 +146,7 @@ const pressHome = (p, sel, label = null) => p.evaluate(({ s, t }) => {
 }, { s: sel, t: label });
 
 const b = await browser({ profile: o.profile, viewport: { width: 1500, height: Number(o.height || 1000) } });
-const cfg = await configure(b, { url: o.url, token: fs.readFileSync(o.token, 'utf8').trim() });
+const cfg = await configure(b, { url: o.url, token: fs.readFileSync(o.token, 'utf8').trim(), others: o.others !== 'off' });
 if (!/^Connected/.test(cfg.status)) throw new Error(`settings: ${cfg.status}`);
 await cfg.page.evaluate((v) => document.querySelector(`#b-${v}`).click(), BACKEND);
 await sleep(500);
@@ -148,6 +163,20 @@ const frames = p.sent;
 const received = p.received;
 const REAL = /\|\/choose [^|"]*\|\d+\.[0-9a-f]{16}/;
 let failed = 0;
+
+// SCENE split (--scene=split, either client): your own ratio between the battle and its log, in the owner's window,
+// every action a real mouse action (`split_scene.mjs` says what is held).
+if (o.scene === 'split') {
+	const { splitScene } = await import('./split_scene.mjs');
+	let ok = false;
+	try {
+		ok = await splitScene({ b, p, o, cfg, teams, tag, version, look, say });
+	} catch (e) {
+		say({ scenario: 'split', client: p.client, ok: false, error: String(e.stack || e).slice(0, 800) });
+	}
+	await b.close();
+	process.exit(ok ? 0 : 1);
+}
 
 // SCENE trap (--scene=trap --trap=FILE): our active is held by their ability (Magnet Pull on a Steel type, Arena Trap on a
 // grounded one), which the request only hints at ("maybeTrapped"). The harness clicks a switch as a person would; the
@@ -409,7 +438,7 @@ if (o.scene === 'home') {
 	const ready = await homeIs((x) => x.tone === 'ok' && x.line === 'Ready', 'the home panel to say Ready');
 	await shot('1_ready');
 	await pressHome(p, '.hl');
-	const open = await homeIs((x) => Object.keys(x.items).length === 5, 'the details to open', 5000);
+	const open = await homeIs((x) => Object.keys(x.items).length === 6, 'the details to open', 5000);
 	await shot('2_details');
 	out.steps.ready = { ...brief(ready), title: ready.title, age: ready.age, z: ready.z, items: open.items };
 	const it = open.items || {};
@@ -418,6 +447,9 @@ if (o.scene === 'home') {
 	// (and it is what is on top where it stands: beside Showdex its home page lay over the panel, washed out and out of reach)
 	if (!ready.onTop) out.problems.push('the home panel is not what is on top where it stands');
 	if (!(it.page?.[0] === 'ok' && it.box?.[0] === 'ok' && it.model?.[0] === 'ok' && it.save?.[0] === 'ok' && it.halt?.[0] === 'ok')) out.problems.push(`not every item is a tick: ${JSON.stringify(it)}`);
+	// (this page is not Showdown's: with "save other games too" its games are test games, said in grey, and never a fault)
+	const host = `localhost--${o.port}.psim.us`;
+	if (it.where?.[0] !== 'off' || it.where?.[1] !== `Games on this page are saved as test games, apart from yours (${host} is not one of Showdown's own): the box takes them, into its folder for test games`) out.problems.push(`the line about this page's games: ${JSON.stringify(it.where)}`);
 	if (!it.box?.[1].includes(o.url) || !it.save?.[1].includes(o.url)) out.problems.push(`the box or the save route that was checked is not this run's service: ${JSON.stringify([it.box, it.save])}`);
 	if (!/checked (just now|\d+ s ago)/.test(it.box?.[1] || '')) out.problems.push('a tick without its age');
 	await pressHome(p, '.hl');
@@ -656,7 +688,7 @@ if (o.scene === 'lookback') {
 	}, room);
 	/** The saved game of a room, read on the box as its tools read it: every event. */
 	const events = (room) => {
-		const file = execFileSync(process.env.PY || 'python3', ['-m', 'main.assist', 'game', room, '--server', `localhost:${o.port}`], { encoding: 'utf8' }).trim().split('\n').at(-1);
+		const file = gameFile(room);          // (a bench game is a test game: in the test games' folder)
 		const raw = fs.readFileSync(file);
 		return { over: file.endsWith('.gz'), events: (file.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n').filter(Boolean).map((ln) => JSON.parse(ln)).filter((e) => e.k) };
 	};
@@ -752,7 +784,8 @@ if (o.scene === 'lookback') {
 	}
 	if (first.moves.length !== Math.min(3, N - 1)) say1(`${first.moves.length} largest moves of the win estimate are listed`);
 	if (first.rows !== N) say1(`${first.rows} choices are listed beside the summary, the game has ${N}`);
-	if (first.cols !== 2) say1(`at 2560 x 1392 the look-back has ${first.cols} column(s)`);
+	// (not beside another add-on's panel: there the panel takes the free stretch next to it, as in a live battle)
+	if (!process.env.ASSIST_BESIDE && first.cols !== 2) say1(`at 2560 x 1392 the look-back has ${first.cols} column(s)`);
 
 	// ---- 3. every choice, forward with the buttons (2560 px) and back with the arrow keys (1500 px)
 	const walked = [];
@@ -783,7 +816,7 @@ if (o.scene === 'lookback') {
 	for (let i = 0; i < N; i++) {
 		await press('[data-nav=forward]');
 		const x = await check(i, 'forward');
-		if (i === 0 && x.cols !== 2) say1(`a step at 2560 x 1392 has ${x.cols} column(s)`);
+		if (i === 0 && !process.env.ASSIST_BESIDE && x.cols !== 2) say1(`a step at 2560 x 1392 has ${x.cols} column(s)`);
 		if (i < 3 || i === firstInside || i === N - 1 || i === differ[0]) await shot(`step_${i + 1}${i === firstInside ? '_replacement' : ''}`);
 		if (i === firstInside) await shot('replacement_panel', x.box);
 	}
@@ -979,12 +1012,91 @@ if (o.scene === 'lookback') {
 	process.exit(out.ok ? 0 : 1);
 }
 
+// SCENE notsaved (--scene=notsaved --others=off): the setting "save other games too" OFF, as the add-on comes. A game on our
+// own server is not on Showdown: a few turns are played, and at every decision the foot says "not saved: not a game on
+// Showdown", in grey; on the home screen "Ready" is amber with its line; nothing of the game is in either folder on the
+// box, and nothing of it waits in this browser's store (read in the add-on's own IndexedDB).
+if (o.scene === 'notsaved') {
+	const out = { scenario: 'notsaved', client: p.client, backend: BACKEND, version, steps: {}, problems: [] };
+	if (o.others !== 'off') out.problems.push('the scene is for the setting off: pass --others=off');
+	const bot = await startBot({ port: o.port, name: `nbot${tag}`, games: 1, seed: 3 });
+	const before = await battleRooms(p);
+	await challenge(p, { opponent: `nbot${tag}`, team: teams[0] });
+	const room = await until(async () => (await battleRooms(p)).find((r) => !before.includes(r)), 60000, 'a battle to start');
+	await focusRoom(p, room);
+	let last = null;
+	const feet = [];
+	for (let n = 1; n <= Number(o.turns || 4); n++) {
+		const v = await until(async () => {
+			const x = await look(p);
+			return x && x.room === room && x.id && x.id !== last && x.rows > 0 && x;
+		}, 120000, `advice at decision ${n}`);
+		last = v.id;
+		feet.push(v.saving);
+		if (n === 2) await p.screenshot({ path: `${o.shots}/notsaved_foot.png` });
+		await choose(p, room, v.tokens[0]);
+	}
+	out.steps.feet = feet;
+	const want = ['notsaved', 'other', 'not saved: not a game on Showdown', 'rgb(111, 122, 136)'];
+	if (!feet.every((f) => JSON.stringify([f[0], f[2], f[3], f[4]]) === JSON.stringify(want))) out.problems.push(`the foot: ${JSON.stringify(feet)}`);
+	// the game is left (forfeited through the client's own popup) and the home screen is looked at
+	await p.click(`button[name=closeRoom][value="${room}"]`);
+	await until(() => p.evaluate(() => [...document.querySelectorAll('.ps-popup')].some((x) => /Forfeiting makes you lose the battle/.test(x.textContent))), 10000, 'the client\'s forfeit popup');
+	await p.click(p.client === 'newer' ? '.ps-popup button[data-cmd="/closeand /inopener /closeand /forfeit"]' : '.ps-popup form button[type=submit]');
+	await until(() => frames.some((f) => f.includes(`${room}|/forfeit`)), 10000, 'the forfeit to be sent');
+	bot.stop();
+	await p.evaluate(() => (window.app || window.PS).focusRoom(''));
+	const host = `localhost--${o.port}.psim.us`;
+	const line = `Advice works; games on this page are not saved: ${host} is not one of Showdown's own.`;
+	const home = await until(async () => {
+		const x = await homeLook(p);
+		return x && x.tone === 'warn' && x.line === line && x;
+	}, 40000, 'the home panel to be amber with its line').catch(async (e) => {
+		out.problems.push(`${e.message}: ${JSON.stringify(await homeLook(p))}`);
+		return (await homeLook(p)) || {};
+	});
+	await p.screenshot({ path: `${o.shots}/notsaved_home.png` });
+	await pressHome(p, '.hl');
+	const open = await until(async () => {
+		const x = await homeLook(p);
+		return x && Object.keys(x.items).length === 6 && x;
+	}, 5000, 'the details to open').catch(() => ({}));
+	await p.screenshot({ path: `${o.shots}/notsaved_home_details.png` });
+	out.steps.home = { tone: home.tone, line: home.line, items: open.items, last: home.last };
+	if (open.items?.where?.[0] !== 'warn' || open.items?.save?.[0] !== 'ok') out.problems.push(`the items: ${JSON.stringify(open.items)}`);
+	if (home.last) out.problems.push(`a last game is shown though none was saved: ${home.last}`);
+	// nothing in either folder on the box, and nothing in this browser's store
+	const none = (dir) => {
+		try {
+			return gameFile(room, dir);
+		} catch {
+			return null;
+		}
+	};
+	out.steps.files = { owner: none(process.env.GEN3AI_ASSIST_GAMES_DIR), tests: none(process.env.GEN3AI_ASSIST_OTHER_GAMES_DIR) };
+	if (!process.env.GEN3AI_ASSIST_GAMES_DIR || !process.env.GEN3AI_ASSIST_OTHER_GAMES_DIR) out.problems.push('the two folders are not known to the bench');
+	if (out.steps.files.owner || out.steps.files.tests) out.problems.push(`the game is on the box: ${JSON.stringify(out.steps.files)}`);
+	out.steps.store = await cfg.page.evaluate(() => new Promise((ok, bad) => {
+		const r = indexedDB.open('gen3ai');
+		r.onerror = () => bad(r.error);
+		r.onsuccess = () => {
+			const tx = r.result.transaction('saves', 'readonly');
+			const q = tx.objectStore('saves').getAllKeys();
+			q.onsuccess = () => ok(q.result);
+		};
+	}));
+	if (out.steps.store.length) out.problems.push(`this browser's store holds ${JSON.stringify(out.steps.store)}`);
+	out.pageErrors = p.errors.filter((e) => !/AbortError: The play|NotAllowedError|NotSupportedError/.test(e)).slice(0, 3);
+	out.ok = !out.problems.length && !out.pageErrors.length;
+	say(out);
+	await b.close();
+	process.exit(out.ok ? 0 : 1);
+}
+
 // SCENE views (--scene=views): what a saved game says was on screen at each choice. A choice in the full panel with the tab
 // in front (the pick can be seen), one in the Simple view (it can, and the game says "simple"), one with the tab in the
 // background (it cannot, and the game says why). The saved game is then read on the box, as the tools read it.
 if (o.scene === 'views') {
-	const { execFileSync } = await import('node:child_process');
-	const zlib = await import('node:zlib');
 	const bot = await startBot({ port: o.port, name: `vbot${tag}`, games: 1, seed: 1 });
 	const before = await battleRooms(p);
 	await challenge(p, { opponent: `vbot${tag}`, team: teams[0] });
@@ -1047,16 +1159,18 @@ if (o.scene === 'views') {
 	let saved = null;
 	let why = null;
 	try {
-		const file = execFileSync(process.env.PY || 'python3', ['-m', 'main.assist', 'game', room, '--server', `localhost:${o.port}`], { encoding: 'utf8' }).trim().split('\n').at(-1);
-		const raw = fs.readFileSync(file);
-		const events = (file.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n').filter(Boolean).map((ln) => JSON.parse(ln)).filter((e) => e.k);
-		saved = { head: events.find((e) => e.k === 'head')?.settings, decisions: events.filter((e) => e.k === 'decision').map((d) => ({ panel: d.panel, tab: d.tab, pick_visible_at_choice: d.pick_visible_at_choice, seen: d.seen, final: d.final,
+		const events = eventsIn(gameFile(room));
+		saved = { head: events.find((e) => e.k === 'head')?.settings, where: events.find((e) => e.k === 'head')?.where, decisions: events.filter((e) => e.k === 'decision').map((d) => ({ panel: d.panel, tab: d.tab, pick_visible_at_choice: d.pick_visible_at_choice, seen: d.seen, final: d.final,
 			ms: d.pick_visible_ms_before_choice })), outs: events.filter((e) => e.k === 'out').map((e) => [e.rqid_from, /\|\d+\.[0-9a-f]{16}$/.test(e.text)]) };
 	} catch (e) {
 		why = e.message.slice(0, 300);
 	}
 	const r = { scenario: 'views', backend: BACKEND, version, room, steps, saved, why, pageErrors: p.errors.filter((e) => !/AbortError: The play|NotAllowedError|NotSupportedError/.test(e)).slice(0, 3) };
+	// (the head's hosts, as real Chrome gave them: the page's own host, from the tab's address, and the game connection's)
+	r.hosts = saved?.head?.hosts ?? null;
 	r.ok = !!saved && !r.pageErrors.length && steps.every((s, i) => saved.decisions[i] && Object.entries(s.want).every(([k, want]) => saved.decisions[i][k] === want) && saved.decisions[i].seen)
+		&& JSON.stringify(r.hosts) === JSON.stringify({ page: `localhost--${o.port}.psim.us`, server: 'localhost' }) && saved.where === 'local'
+		&& !Object.keys(saved.head).filter((k) => !['simple', 'guess_first', 'hosts'].includes(k)).length
 		&& saved.decisions[0].ms > 500 && saved.decisions[1].ms > 500 && saved.outs.length >= 3 && saved.outs.every(([from, real]) => from === 'text' && (real || o.rqid === 'plain'));
 	say(r);
 	await b.close();
@@ -1117,6 +1231,11 @@ for (let g = 0; g < Number(o.games || 1); g++) {
 		if (!['saving', 'saved', 'waiting'].includes(v.saving[0]) && !game.saveSaid) {
 			game.saveSaid = true;
 			game.problems.push(`decision ${n}: the game is not being saved (${v.saving[0]}: ${v.saving[1]})`);
+		}
+		// (and as a TEST game: every bench game is on a server of ours, never Showdown; its word is grey, never amber)
+		if ((v.saving[2] !== 'other' || !/test game/.test(v.saving[3] || '') || v.saving[4] !== 'rgb(111, 122, 136)') && !game.kindSaid) {
+			game.kindSaid = true;
+			game.problems.push(`decision ${n}: the foot does not say a test game in grey (${JSON.stringify(v.saving)})`);
 		}
 		// STANDING: the panel stands beside the battle, never on it or on its controls (nor on another add-on's panel); it
 		// is open; with a side room open it stands over that, off the battle log, in two columns where 700 px are free

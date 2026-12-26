@@ -94,7 +94,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 .winl { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #c3cad4; } .winl b { color: #fff; white-space: nowrap; }
 .foot { padding: 7px 12px; border-top: 1px solid #2a2f38; font-size: 11.5px; color: #8b95a3; display: flex; gap: 10px; align-items: center; }
 .foot .m { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.foot .sv { color: #6f7a88; white-space: nowrap; } .foot .sv.paused, .foot .sv.stuck, .foot .sv.failed { color: #d9a45a; }
+.foot .sv { color: #6f7a88; white-space: nowrap; } .foot .sv.paused, .foot .sv.stuck, .foot .sv.failed { color: #d9a45a; } .foot .sv[data-kind=other] { color: #6f7a88; flex-basis: 100%; order: -1; } .foot:has(.sv[data-kind=other]) { flex-wrap: wrap; row-gap: 4px; }
 .tabs { display: flex; gap: 5px; padding: 6px 0 0; } .tabs button.on { background: #3a5a8c; }
 .sub { font-size: 11.5px; color: #c9d1db; padding: 0 0 3px; margin-top: -1px; display: flex; gap: 0 6px; flex-wrap: wrap; align-items: baseline; }
 .sub b { color: #fff; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -822,13 +822,24 @@ section.ins .cap { padding-top: 0; }
 					h('div', { class: 'body', style: this.two ? `max-height:${Math.max(200, room)}px` : this.height ? `min-height:${this.height}px` : null }, reading ? null : below)),
 				h('div', { class: 'foot' }, h('span', { class: 'm', title: v.model ? `sha256 ${v.model.sha256 || ''}` : '' },
 					v.model ? `${v.model.name}, ${v.backend === 'box' ? 'on the box' : 'in this browser'}, ${v.ms} ms` : ''),
-				v.saving && h('span', { class: `sv ${v.saving.state}`, title: `${v.saving.text}. Your games are saved to your box, the other player's name replaced; the switch is in the add-on's settings.` },
-					{ saving: 'saving', saved: 'saved', waiting: 'saving here', paused: 'saving paused', stuck: 'saved here only', failed: 'not saving' }[v.saving.state]),
+				v.saving && this.saving(v.saving),
 				this.sw('Simple view', 'simple', v.simple), this.sw('Guess first', 'guess', v.guessFirst)),
 			].filter(Boolean));
 			this.el.querySelector('.body').scrollTop = scroll;
 			const now = this.el.querySelector('.now');
 			return !now || now.scrollHeight <= now.clientHeight + 1;
+		}
+
+		/** The foot's word on saving. A game that is not on Showdown, or a test game, is said in grey: never as a fault. */
+		saving(sv) {
+			const test = sv.kind === 'other';
+			const label = sv.state === 'notsaved' ? sv.text
+				: test ? { saving: 'saving as a test game', saved: 'saved as a test game', waiting: 'test game waits here', paused: 'test games paused', stuck: 'test game here only', failed: 'test game not saving' }[sv.state]
+					: { saving: 'saving', saved: 'saved', waiting: 'saving here', paused: 'saving paused', stuck: 'saved here only', failed: 'not saving' }[sv.state];
+			const why = sv.state === 'notsaved' ? 'Only your games on Showdown (play.pokemonshowdown.com) are saved to your box; the add-on\'s settings can save other games too, as test games, apart from yours.'
+				: test ? 'Test games are saved apart from your games, into the box\'s folder for test games; the switch is in the add-on\'s settings.'
+					: 'Your games are saved to your box, the other player\'s name replaced; the switch is in the add-on\'s settings.';
+			return h('span', { class: `sv ${sv.state}`, 'data-kind': test ? 'other' : null, title: `${sv.text.replace(/^not saved/, 'Not saved')}. ${why}` }, label);
 		}
 
 		sw(label, key, on) {
@@ -1303,7 +1314,9 @@ section.ins .cap { padding-top: 0; }
 			const s = c.steps[lb.at];
 			const v = LB.view(s);
 			// THE PANEL AS IT WAS: today's drawing code over the data saved at that choice, and nothing else
-			const decision = !v ? [h('div', { class: 'msg', 'data-noadvice': '1' }, LB.noAdvice(s).replace(/^./, (x) => x.toUpperCase()), '.')] : v.simple ? this.simple(v) : [this.lastTurn(v), this.ours(v), this.expected(v)];
+			const decision = !v ? [h('div', { class: 'msg', 'data-noadvice': '1' }, LB.noAdvice(s).replace(/^./, (x) => x.toUpperCase()), '.')] : v.simple ? this.simple(v) : [this.ours(v), this.expected(v)];
+			// (not the live panel's "last turn" line: it is about the choice BEFORE, which the step before shows, and above this
+			// choice's own three lines it read as a second answer to the same question)
 			const numbers = v && !v.simple ? this.numbers(v) : null;
 			const reference = v && !v.simple ? [!v.forced && !v.hidden && numbers && this.switchIns(numbers, v.intent), this.team(v), this.sets(v),
 				h('div', { class: 'note' }, 'As the panel showed it at this choice. Damage, KO chances and speed are arithmetic for the set shown; everything else was the model\'s belief, not fact.')] : [this.lookChoices()];

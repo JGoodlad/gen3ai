@@ -67,7 +67,14 @@ const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
 function draw({ cfg, box, catalogue, tally, backend, browser, kept, fetching, halt, saving }) {
 	$('saveGames').checked = cfg.saveGames !== false;
+	$('saveOthers').checked = cfg.saveOthers === true;
+	const o = saving?.other;
+	$('others').textContent = !o || cfg.saveOthers !== true ? '' : !o.on ? 'Not active while your games are not saved.'
+		: o.failed ? `Recording a test game failed: ${o.failed}`
+		: o.pending >= o.cap ? `Test games fill their room in this browser (${mb(o.pending)}): no more are saved until the box takes them.`
+		: o.pieces ? `${o.pieces} test turn${o.pieces === 1 ? '' : 's'} (${mb(o.pending)}) wait in this browser${o.box ? `: ${o.box}` : ''}.` : 'No test game waits in this browser.';
 	$('onButtons').checked = cfg.onButtons !== false;
+	$('split').checked = cfg.split !== false;
 	$('saving').textContent = !saving ? '' : cfg.saveGames === false ? 'Off: nothing is recorded.' : !cfg.url ? 'Not active: no box address is set, so nothing is recorded.'
 		: saving.failed ? `This browser's store failed: ${saving.failed}`
 		: saving.pending >= saving.cap ? `Paused: ${mb(saving.pending)} are waiting for the box, which is the most this browser holds. Nothing more is recorded until the box takes them.`
@@ -140,7 +147,9 @@ $('delay').addEventListener('change', (e) => {
 });
 $('check').addEventListener('click', () => core.postMessage({ t: 'check' }));
 $('saveGames').addEventListener('change', (e) => core.postMessage({ t: 'save', patch: { saveGames: e.target.checked } }));
+$('saveOthers').addEventListener('change', (e) => core.postMessage({ t: 'save', patch: { saveOthers: e.target.checked } }));
 $('onButtons').addEventListener('change', (e) => core.postMessage({ t: 'save', patch: { onButtons: e.target.checked } }));
+$('split').addEventListener('change', (e) => core.postMessage({ t: 'save', patch: { split: e.target.checked } }));
 $('forget').addEventListener('click', () => {
 	if (confirm('Delete the saved turns that this browser still holds? What the box already has stays on the box.')) core.postMessage({ t: 'forget' });
 });

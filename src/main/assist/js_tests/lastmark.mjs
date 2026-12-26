@@ -16,7 +16,7 @@ const start = () => {
 	saver.configure({ on: true, token: TOKEN });
 	return saver;
 };
-const facts = (more = {}) => () => ({ side: 'p1', name: 'Us Two', playing: true, ended: false, watch: false, server: 'public', where: 'public', room: 'battle-gen3ou-77', rated: false,
+const facts = (more = {}) => () => ({ side: 'p1', name: 'Us Two', playing: true, ended: false, watch: false, server: 'public', where: 'public', hosts: { page: 'play.pokemonshowdown.com', server: 'sim3.psim.us' }, room: 'battle-gen3ou-77', rated: false,
 	format: 'gen3ou', team: null, backend: 'box', versions: { addon: 'test' }, settings: {}, ...more });
 
 // one game: it starts, a decision is advised, and the owner forfeits

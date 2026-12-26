@@ -69,8 +69,12 @@ export async function refuseOwnersSavePort(url) {
 	}
 }
 
-/** Fill in the settings page as a person would. */
-export async function configure(b, { url, token }) {
+/**
+ * Fill in the settings page as a person would. `others`: switch on "save other games too" (the default here: a test
+ * browser plays on our own server, which is not Showdown, so its games are saved only as test games, into the service's
+ * folder for them, never the owner's). `others: false` leaves the add-on as it comes.
+ */
+export async function configure(b, { url, token, others = true }) {
 	await refuseOwnersSavePort(url);
 	// a fresh install opens the settings page by itself (and would reload one opened here a moment earlier): use that one
 	const mine = () => b.ctx.pages().find((x) => x.url().endsWith('/options.html'));
@@ -85,6 +89,11 @@ export async function configure(b, { url, token }) {
 		throw new Error(`${e.message}: ${await p.textContent('#status')} (the page loaded ${loads} more times)`);
 	});
 	const status = await p.textContent('#status');
+	if (others) {
+		await p.check('#saveOthers');
+		// (the core has it once the page is drawn again from its state: the line under the switch is written only then)
+		await until(async () => (await p.isChecked('#saveOthers')) && (await p.textContent('#others')).trim() !== '', 10000, 'the setting "save other games too"');
+	}
 	return { page: p, status };
 }
 
@@ -107,10 +116,18 @@ export async function showdown(b, { port, name, before = () => {}, suffix = true
 	const p = await b.ctx.newPage();
 	p.sent = [];
 	p.received = [];
+	// (`p.hold = true`: the choices the page sends, and its take-backs, are kept in `p.held` and never reach the server, so
+	// that a test can click every button of one decision for real, each followed by the client's own Cancel)
+	p.hold = false;
+	p.held = [];
 	await p.routeWebSocket(/\/showdown\//, (ws) => {
 		const server = ws.connectToServer();
 		ws.onMessage((m) => {
 			p.sent.push(String(m));
+			if (p.hold && /\|\/(choose|undo|cancel)\b/.test(String(m))) {
+				p.held.push(String(m));
+				return;
+			}
 			server.send(stripSuffix(m));
 		});
 		server.onMessage((m) => {

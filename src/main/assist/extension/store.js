@@ -33,7 +33,8 @@ export const clear = (store) => run(store, 'readwrite', (s) => s.clear());
 export const all = (store) => run(store, 'readonly', (s) => s.getAll());
 export const keys = (store) => run(store, 'readonly', (s) => s.getAllKeys());
 
-// (`rulesAccepted`: the number of the notice's text that was accepted, `rules.js`; 1.2.2 stored `rulesSeen: true` instead, which it still reads)
-export const DEFAULTS = { url: '', token: '', backend: 'box', model: 'best', guessFirst: false, rulesAccepted: null, rulesAcceptedAt: null, simple: false, autoDelay: 1, saveGames: true, onButtons: true };
+// (`rulesAccepted`: the number of the notice's text that was accepted, `rules.js`; 1.2.2 stored `rulesSeen: true` instead, which it still reads.
+// `saveOthers`: "save other games too", games that are not on Showdown, as test games apart from the owner's: off unless set)
+export const DEFAULTS = { url: '', token: '', backend: 'box', model: 'best', guessFirst: false, rulesAccepted: null, rulesAcceptedAt: null, simple: false, autoDelay: 1, saveGames: true, saveOthers: false, onButtons: true, split: true };
 export const settings = async () => ({ ...DEFAULTS, ...(await get('kv', 'settings')) });
 export const saveSettings = async (patch) => put('kv', 'settings', { ...(await settings()), ...patch });

@@ -40,11 +40,23 @@
 		<label class="inline"><input id="onButtons" type="checkbox"> Show our pick on Showdown's move and switch buttons</label>
 	</section>
 	<section>
+		<h2>Your own size for the battle</h2>
+		<p class="dim">In a battle, a thin line between Showdown's battle and its battle log shows when the pointer is on it. Drag it to make the battle
+			(the picture and its move and switch buttons together) bigger or smaller; the log takes the rest. A double click on the line puts Showdown's own size back.
+			Your size is kept for the next games, separately for small, medium and large windows. Looks only: the buttons are the same and are pressed the same way.
+			Offered only in Showdown's usual layout, with the log beside the battle.</p>
+		<label class="inline"><input id="split" type="checkbox"> Let me resize the battle beside its log</label>
+	</section>
+	<section>
 		<h2>Your saved games</h2>
-		<p class="dim">Every battle you play yourself is saved to your box, turn by turn: the battle's messages, your choices and what the add-on showed.
+		<p class="dim">Every battle you play yourself on Showdown (play.pokemonshowdown.com) is saved to your box, turn by turn: the battle's messages, your choices and what the add-on showed.
 			The other player's name and the nicknames they typed are replaced before anything is stored; chat is never saved; a battle you only watch is never saved.</p>
 		<label class="inline"><input id="saveGames" type="checkbox"> Save my games to my box</label>
 		<p id="saving" role="status" class="dim"></p>
+		<p class="dim">Games on any other server (another site, a server of your own, the demo) are not saved. For tests they can be, as test games:
+			apart from yours, sent to their own place on the box and kept in a folder of their own, never with your games.</p>
+		<label class="inline"><input id="saveOthers" type="checkbox"> Save other games too, as test games</label>
+		<p id="others" role="status" class="dim"></p>
 		<p><button id="forget" type="button">Delete the games waiting in this browser</button></p>
 	</section>
 	<section>

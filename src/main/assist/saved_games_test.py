@@ -238,8 +238,8 @@ def _serve(svc: Any):
     return srv, call
 
 
-def test_the_save_only_service_answers_the_one_route_and_nothing_else(tmp_path):
-    srv, call = _serve(S.SaveOnly(G.Saver(tmp_path)))
+def test_the_save_only_service_answers_the_save_routes_and_nothing_else(tmp_path):
+    srv, call = _serve(S.SaveOnly(G.Saver(tmp_path), G.Saver(tmp_path / "tests", other=True)))
     try:
         assert call("/v1/save", first()) == (200, {"game": GAME, "piece": 0, "sha256": first()["sha256"], "next": 1})
         assert call("/v1/save", first())[0] == 200 and len(G.read_game(tmp_path / f"{GAME}.jsonl")["pieces"]) == 1
@@ -266,8 +266,9 @@ def _tree(root: Path) -> List[Any]:
     return sorted((str(p.relative_to(root)), p.stat().st_size, p.stat().st_mtime_ns) for p in root.rglob("*"))
 
 
-@pytest.mark.parametrize("make", [lambda root: S.SaveOnly(G.Saver(root)),
-                                  lambda root: S.Service("m", [], pool=S.ReaderPool(object), engine=object(), saver=G.Saver(root))],
+@pytest.mark.parametrize("make", [lambda root: S.SaveOnly(G.Saver(root), G.Saver(root.parent / f"{root.name}_tests", other=True)),
+                                  lambda root: S.Service("m", [], pool=S.ReaderPool(object), engine=object(), saver=G.Saver(root),
+                                                         other=G.Saver(root.parent / f"{root.name}_tests", other=True))],
                          ids=["the save-only service", "the main service"])
 def test_the_home_panels_save_probe_writes_nothing_and_is_told_apart_from_a_wrong_token(tmp_path, monkeypatch, make):
     """The home panel asks whether the box would take a game by POSTing a body that cannot be a piece. The route answers
@@ -540,3 +541,115 @@ def test_the_boxs_one_question_is_passed_on_when_its_file_is_well_formed_and_ign
     finally:
         srv.stop()
     assert G.read_ask(tmp_path, "../" + gid) is None and G.game_file(tmp_path, "../" + gid) is None
+
+
+# -- where a game was played: the owner's folder and the test games' folder (add-on 1.4.1) ------------------------------
+SHOWDOWN = {"page": "play.pokemonshowdown.com", "server": "sim3.psim.us"}
+BENCH = {"page": "localhost--9745.psim.us", "server": "localhost"}
+#: What the 1.2.2 box (fd8172ee8, the service the owner runs today) takes as a head's keys: it refuses any other.
+HEAD_KEYS_122 = frozenset({"seq", "k", "t", "v", "model", "where", "side", "name", "rated", "format", "team", "versions", "backend",
+                           "joined_at_turn", "settings", "rejoin"})
+
+
+def headed(where: str = "public", hosts: Optional[Dict[str, Any]] = None, game: str = GAME) -> Dict[str, Any]:
+    """A game's first piece, its head from an add-on before 1.4.1 (no hosts) or from 1.4.1 (``settings.hosts``)."""
+    head = {**HEAD, "where": where, "settings": {"simple": False, **({"hosts": hosts} if hosts is not None else {})}}
+    return piece(0, [head, lines(1, *FIRST)], game=game)
+
+
+def test_showdowns_hosts_are_one_list_read_by_the_add_on_and_the_box_alike():
+    """The list lives once (``saved_games.SHOWDOWN_HOSTS``, with its source and date); ``tables.json`` carries it to the add-on,
+    which decides from it what is saved as the owner's. They must be the same list, or one side would save what the other refuses."""
+    t = json.loads(src_path("main", "assist", "extension", "tables.json").read_text())
+    assert t["save"]["hosts"] == {k: list(v) for k, v in G.SHOWDOWN_HOSTS.items()} == {"page": ["play.pokemonshowdown.com"], "server": ["sim3.psim.us"]}
+    src = src_path("main", "assist", "saved_games.py").read_text()
+    assert "https://play.pokemonshowdown.com/config/config.js" in src and "2026-12-25" in src
+    # the new head fields sit inside `settings`: the box keeps no new head key, so the 1.2.2 box takes a 1.4.1 real game
+    assert G.HEAD_KEYS == HEAD_KEYS_122
+    js = src_path("main", "assist", "extension", "save.js").read_text()
+    assert "settings: { ...(f.settings || {}), hosts }" in js
+
+
+def test_the_owners_folder_takes_a_new_game_only_when_its_head_says_showdown(tmp_path):
+    """A NEW game's first piece: an old-style head (no hosts) with ``where: "public"``, or a 1.4.1 head with both of Showdown's
+    hosts. Anything else is refused, nothing written: unlisted hosts even when it says public, no hosts and not public,
+    one host alone, hosts that are not host names."""
+    assert G.Saver(tmp_path / "owner").save(headed("public", game="a" * 20))["next"] == 1, "an old-style public head"
+    assert G.Saver(tmp_path / "owner").save(headed("public", SHOWDOWN, game="b" * 20))["next"] == 1, "a 1.4.1 head on Showdown"
+    bad = [("unlisted hosts saying public", "public", BENCH, "not_showdown"), ("not public, no hosts", "demo", None, "not_showdown"),
+           ("local, no hosts", "local", None, "not_showdown"), ("the page alone", "public", {"page": SHOWDOWN["page"], "server": "sim4.psim.us"}, "not_showdown"),
+           ("the server alone", "public", {"page": "someserver.psim.us", "server": SHOWDOWN["server"]}, "not_showdown"),
+           ("unknown page", "public", {"page": None, "server": SHOWDOWN["server"]}, "not_showdown"),
+           ("a port", "public", {"page": "play.pokemonshowdown.com:443", "server": "sim3.psim.us"}, "hosts"),
+           ("a path", "public", {"page": "play.pokemonshowdown.com/x", "server": "sim3.psim.us"}, "hosts"),
+           ("more than two", "public", {**SHOWDOWN, "room": "x"}, "hosts"), ("not a dict", "public", "play.pokemonshowdown.com", "hosts")]
+    for what, where, hosts, code in bad:
+        before = sorted(p.name for p in (tmp_path / "owner").iterdir())
+        with pytest.raises(G.SaveError) as e:
+            G.Saver(tmp_path / "owner").save(headed(where, hosts, game="c" * 20))
+        assert (e.value.status, e.value.code) == (422, code), what
+        assert sorted(p.name for p in (tmp_path / "owner").iterdir()) == before, f"{what}: something was written"
+    with pytest.raises(G.SaveError) as e:
+        G.Saver(tmp_path / "never").save(headed("local", BENCH))
+    assert e.value.code == "not_showdown" and "page localhost--9745.psim.us, server localhost" in e.value.message and not (tmp_path / "never").exists()
+
+
+def test_nothing_changes_for_a_game_already_in_the_owners_folder(tmp_path):
+    """Only a NEW game is asked where it was played: a game the folder holds goes on as before (an old one carries no hosts;
+    a later head, after a reload, is a piece after the first)."""
+    sv = G.Saver(tmp_path)
+    a = sv.save(headed("public"))
+    rejoin = {**HEAD, "seq": 2, "rejoin": True, "where": "local", "settings": {"hosts": BENCH}}
+    b = piece(1, [rejoin, lines(3, "|turn|2")], prev=a["sha256"])
+    assert sv.save(b)["next"] == 2 and len(G.read_game(tmp_path / f"{GAME}.jsonl")["pieces"]) == 2
+
+
+def test_test_games_go_to_a_folder_of_their_own_and_never_a_game_on_showdown(tmp_path, monkeypatch):
+    """``/v1/save/other``: its own folder (``GEN3AI_ASSIST_OTHER_GAMES_DIR``, by default ``bench_games`` beside the owner's),
+    never the owner's; it refuses a game on Showdown, new style or old, so that a real game cannot end up with the tests."""
+    monkeypatch.delenv("GEN3AI_ASSIST_OTHER_GAMES_DIR", raising=False)
+    assert G.other_games_dir() == Path.home() / ".cache" / "gen3ai" / "chrome_addon" / "bench_games" != G.games_dir()
+    monkeypatch.setenv("GEN3AI_ASSIST_OTHER_GAMES_DIR", str(tmp_path / "tests"))
+    monkeypatch.setenv("GEN3AI_ASSIST_GAMES_DIR", str(tmp_path / "owner"))
+    other = G.Saver(other=True)
+    assert other.root == tmp_path / "tests" and G.Saver().root == tmp_path / "owner"
+    for where, hosts, game in (("local", BENCH, "1" * 20), ("other", {"page": "someserver.psim.us", "server": "someserver.example"}, "2" * 20),
+                               ("demo", None, "3" * 20), ("public", {"page": SHOWDOWN["page"], "server": "sim4.psim.us"}, "4" * 20)):
+        assert other.save(headed(where, hosts, game=game))["next"] == 1
+    assert sorted(p.stem for p in (tmp_path / "tests").iterdir()) == ["1" * 20, "2" * 20, "3" * 20, "4" * 20]
+    for where, hosts in (("public", SHOWDOWN), ("public", None)):
+        with pytest.raises(G.SaveError) as e:
+            other.save(headed(where, hosts, game="5" * 20))
+        assert (e.value.status, e.value.code) == (422, "showdown")
+    assert not (tmp_path / "owner").exists(), "the test games' saver wrote into the owner's folder"
+    with pytest.raises(ValueError):
+        S.save_routes(G.Saver(tmp_path / "same"), G.Saver(tmp_path / "same", other=True))
+    with pytest.raises(ValueError):
+        S.save_routes(G.Saver(tmp_path / "a", other=True), G.Saver(tmp_path / "b", other=True))
+
+
+@pytest.mark.parametrize("make", [lambda o, t: S.SaveOnly(G.Saver(o), G.Saver(t, other=True)),
+                                  lambda o, t: S.Service("m", [], pool=S.ReaderPool(object), engine=object(), saver=G.Saver(o), other=G.Saver(t, other=True))],
+                         ids=["the save-only service", "the main service"])
+def test_both_services_have_the_two_save_routes_each_into_its_own_folder(tmp_path, monkeypatch, make):
+    """The owner's separate save-only process gets the same two routes as the main service (a test game from the Mac then
+    lands with the tests on whichever answers first, and a real game cannot be sent anywhere but the owner's folder)."""
+    monkeypatch.setattr(S, "catalogue_key", lambda: ())
+    owner, tests = tmp_path / "owner", tmp_path / "tests"
+    srv, call = _serve(make(owner, tests))
+    try:
+        assert call("/v1/save/other", headed("local", BENCH, game="1" * 20))[0] == 200
+        st, err = call("/v1/save", headed("local", BENCH, game="2" * 20))
+        assert (st, err["error"]["code"]) == (422, "not_showdown")
+        st, err = call("/v1/save/other", headed("public", SHOWDOWN, game="3" * 20))
+        assert (st, err["error"]["code"]) == (422, "showdown")
+        assert call("/v1/save", headed("public", SHOWDOWN, game="4" * 20))[0] == 200
+        assert [p.stem for p in owner.iterdir()] == ["4" * 20] and [p.stem for p in tests.iterdir()] == ["1" * 20]
+        # the home panel's probe of the test games' route: "there", and nothing written
+        before = _tree(tmp_path)
+        st, err = call("/v1/save/other", _probe()["body"])
+        assert st == 400 and err["error"]["code"] in _probe()["says"] and _tree(tmp_path) == before
+        st, err = call("/v1/save/others", {})
+        assert (st, err["error"]["code"]) == (404, "route")
+    finally:
+        srv.stop()

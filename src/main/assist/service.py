@@ -16,7 +16,8 @@ What each route does:
     /v1/infer            one observation row -> the named arrays of ``main.assist.readout``
     /v1/model/file       one browser file of a catalogue model
     /v1/halt             a refusal met by the extension's own (in-browser) reader, recorded as a T28 halt
-    /v1/save             one piece of one of the owner's games (``saved_games.py``)
+    /v1/save             one piece of one of the owner's games: games on Showdown only (``saved_games.py``)
+    /v1/save/other       one piece of a test game (not on Showdown) into a folder of its own, never the owner's
     /v1/game             one of the owner's OWN saved games, by its id, for the look-back: its compact copy, and the
                          box's one question about it when there is one. Read only: it writes nothing
 
@@ -271,7 +272,8 @@ def own_hosts(lan: Optional[str]) -> Tuple[str, ...]:
 
 
 def save_route(saver: Saver, body: Dict[str, Any]) -> Dict[str, Any]:
-    """``/v1/save``: one piece of one of the owner's games (``saved_games.py``). Said twice, it is written once."""
+    """``/v1/save`` (the owner's folder) or ``/v1/save/other`` (test games): one piece of one game (``saved_games.py``).
+    Said twice, it is written once."""
     try:
         return saver.save(body)
     except SaveError as exc:
@@ -302,13 +304,21 @@ class _NoReaders:
         pass
 
 
-class SaveOnly:
-    """``python -m main.assist save``: the same server with ONE route. No model, no reader, nothing else answers."""
+def save_routes(saver: Saver, other: Saver) -> Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]]:
+    """The two save routes, each with its own folder: a piece is never handed from one to the other."""
+    if other.other is not True or saver.other is not False or other.root.resolve() == saver.root.resolve():
+        raise ValueError("the test games' saver must be an other=True saver with a folder of its own")
+    return {"/v1/save": lambda body: save_route(saver, body), "/v1/save/other": lambda body: save_route(other, body)}
 
-    def __init__(self, saver: Optional[Saver] = None) -> None:
+
+class SaveOnly:
+    """``python -m main.assist save``: the same server with the two save routes only. No model, no reader, nothing else."""
+
+    def __init__(self, saver: Optional[Saver] = None, other: Optional[Saver] = None) -> None:
         self.saver = saver or Saver()
+        self.other = other or Saver(other=True)
         self.pool = _NoReaders()
-        self.routes: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {"/v1/save": lambda body: save_route(self.saver, body)}
+        self.routes: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = save_routes(self.saver, self.other)
 
     def file_of(self, body: Dict[str, Any]) -> Path:
         raise ApiError(404, "route", "no such route")
@@ -318,9 +328,11 @@ class Service:
     """The routes, as plain functions of a parsed body (the tests call :meth:`handle` with no socket)."""
 
     def __init__(self, best: str, models: List[Model], *, pool: Optional[ReaderPool] = None, engine: Optional[Any] = None,
-                 private_ports: Sequence[int] = (), own_hosts: Sequence[str] = (), saver: Optional[Saver] = None) -> None:
+                 private_ports: Sequence[int] = (), own_hosts: Sequence[str] = (), saver: Optional[Saver] = None,
+                 other: Optional[Saver] = None) -> None:
         self.best = best
         self.saver = saver or Saver()
+        self.other = other or Saver(other=True)
         # Showdown servers on THIS box (the demo's): treated like a local one. Built from this box's own addresses, never
         # from a request, so a public server can never be on the list.
         self.private = [f"{h}:{int(p)}" for h in own_hosts for p in private_ports]
@@ -335,7 +347,7 @@ class Service:
             "/v1/hello": self.hello, "/v1/reader/open": self.reader_open, "/v1/reader/feed": self.reader_feed,
             "/v1/reader/choose": self.reader_choose, "/v1/reader/label": self.reader_label,
             "/v1/reader/close": self.reader_close, "/v1/infer": self.infer, "/v1/halt": self.halt,
-            "/v1/save": lambda body: save_route(self.saver, body),
+            **save_routes(self.saver, self.other),
             "/v1/game": lambda body: game_route(self.saver, body),
         }
 

@@ -201,6 +201,191 @@ async function spaceOf(client, check) {
 	await p.close();
 }
 
+/**
+ * THE BATTLE AT THE PERSON'S OWN SCALE (`extension/split.js`), over each client's own markup of a battle room (the
+ * picture, the controls, the log, its input box and its user list, laid out with the client's own numbers): at 0.8, 1.3
+ * and the largest the room allows, the battle side is zoomed as one piece and the log starts at its edge; the room
+ * between the buttons is judged at the client's sizes times the scale and goes in between turns; the ring is round the
+ * button the request names; a real click at the button's centre and its corners reaches that button; a row that
+ * breaks still takes the room out at once. The line between the battle and the log is dragged with the mouse and the
+ * battle follows; a double click puts Showdown's own size back; a page that is not the client's own layout at its own
+ * scale gets nothing, and no line.
+ */
+const splitCode = fs.readFileSync(path.join(EXT, 'split.js'), 'utf8');
+const ROOMS = {
+	older: (html) => `<div id="room-${ROOM}" class="ps-room ps-room-opaque"><div class="battle" style="transform: none;"><div class="innerbattle"></div></div><div class="foehint" style="transform: none;"></div>`
+		+ `<div class="battle-log"><div class="battle-options"><button name="openBattleOptions">Battle Options</button></div><div class="inner message-log">Turn 1</div></div><div class="battle-log-add"><form class="chatbox"><textarea></textarea></form></div>`
+		+ `<ul class="battle-userlist userlist userlist-minimized"><li>2 users</li></ul><div class="battle-controls" style="top: 370px;">${html}</div></div>`,
+	newer: (html, width = 640) => `<div id="room-${ROOM}" class="ps-room ps-room-light"><div class="scrollable-battle-container" style="width: ${width}px;"><div><div class="battle"><div class="innerbattle"></div></div></div>`
+		+ `<div class="battle-controls-container"><div class="battle-controls wide-controls" style="top: ${width * 370 / 640}px; width: ${width}px;">${html}</div></div></div>`
+		+ `<div class="battle-log hasuserlist" style="left: ${width}px; top: 0px; bottom: 40px;"><div class="inner">Turn 1</div></div><div class="chat-log-add" style="left: ${width}px;"><form class="chatbox"><textarea></textarea></form></div>`
+		+ `<div class="userlist userlist-hidden" style="left: ${width}px; top: 0px;"><button>2 users</button></div></div>`,
+};
+const ROOM_CSS = `<!doctype html><meta charset="utf-8"><style>
+body { margin: 0; font: 9pt Verdana, sans-serif; background: #e8ecf2; }
+.ps-room { position: absolute; left: -1px; top: 56px; width: 1181px; bottom: 0; }
+.ps-room .battle { position: absolute; left: 0; top: 0; width: 640px; height: 360px; background: #9bc; }
+.innerbattle { position: relative; width: 640px; height: 360px; }
+.battle-controls { position: absolute; left: 0; top: 370px; width: 640px; }
+.ps-room .battle-log { position: absolute; top: 0; left: 640px; right: 0; bottom: 40px; background: #fff; }
+.ps-room .battle-log-add, .chat-log-add { position: absolute; bottom: 0; left: 640px; right: 0; height: 40px; }
+.ps-room .battle-userlist, .userlist { position: absolute; top: 0; left: 641px; margin: 0; }
+.scrollable-battle-container { position: absolute; top: 0; bottom: 0; left: 0; overflow: auto; overflow-x: hidden; }
+.small-layout .battle-log, .small-layout .battle-log-add, .small-layout .battle-userlist { display: none; }
+.whatdo { padding: 4px; height: 14px; }
+button { font: inherit; box-sizing: border-box; }
+.moveselect, .switchselect { margin: 0; height: 31px; font-size: 9pt; }
+.movemenu, .switchmenu { padding-left: 4px; }
+.movemenu button { float: left; width: 155px; height: 40px; margin: 4px 4px 0 0; position: relative; }
+.switchmenu button { float: left; width: 102px; height: 30px; margin: 4px 4px 0 0; position: relative; overflow: hidden; white-space: pre; }
+.movemenu::after, .switchmenu::after { content: ''; display: block; clear: both; }
+.switchcontrols { clear: both; }
+.movewarning { display: block; clear: both; }
+</style>`;
+
+async function scaledOf(client, check) {
+	const open = async (kept, room = ROOMS[client](controls[client]())) => {
+		const p = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
+		p.on('pageerror', (e) => errors.push(`${client} scaled: ${e}`));
+		await p.setContent(ROOM_CSS + room);
+		await p.addScriptTag({ content: splitCode });
+		await p.addScriptTag({ content: code });
+		await p.evaluate(({ r, k }) => {
+			window.kept = { ...k };
+			const store = { getItem: (x) => window.kept[x] ?? null, setItem: (x, v) => { window.kept[x] = String(v); }, removeItem: (x) => { delete window.kept[x]; } };
+			window.clicks = [];
+			document.addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b) window.clicks.push(b.getAttribute('data-tooltip')); });
+			window.sp = new Gen3Split({ store, onChange: () => window.b?.lay() });
+			window.b = new Gen3Buttons({ store, scale: () => window.sp.scale });
+			window.sp.start();
+			window.b.start();
+			window.b.sawIn(`>${r}\n|request|{"rqid":5}`);
+		}, { r: ROOM, k: kept });
+		await new Promise((r) => setTimeout(r, 450));
+		return p;
+	};
+	const between = (p) => p.evaluate(() => {
+		const c = document.querySelector('.battle-controls');
+		window.held = c.innerHTML;
+		c.innerHTML = '<div class="controls"><p><em>Waiting for opponent...</em></p></div>';
+	});
+	const again = (p) => p.evaluate(() => { document.querySelector('.battle-controls').innerHTML = window.held; });
+	const look = async (p, v, ms = 300) => {
+		if (v !== undefined) await p.evaluate((x) => window.b.show(x ? [x] : []), v);
+		await new Promise((r) => setTimeout(r, ms));
+		return p.evaluate(() => {
+			const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+			const q = (sel) => document.querySelector(sel);
+			const row = (sel) => [...document.querySelectorAll(`${sel} button`)].map((b) => ({ tip: b.getAttribute('data-tooltip'), rect: rect(b) }));
+			const line = document.getElementById('gen3ai-split')?.shadowRoot?.querySelector('.line');
+			return { scale: window.sp.scale, sheet: q('style[data-gen3ai=split]')?.textContent || '', space: !!q('style[data-gen3ai=space]'), battle: rect(q('.battle')), controls: rect(q('.battle-controls')),
+				log: rect(q('.battle-log')), add: rect(q('.battle-log-add, .chat-log-add')), users: rect(q('.battle-userlist, .userlist')), moves: row('.movemenu'), switches: row('.switchmenu'),
+				line: line && getComputedStyle(line).display !== 'none' ? { ...rect(line), title: line.title } : null, kept: { ...window.kept },
+				rings: [...(document.getElementById('gen3ai-buttons')?.shadowRoot?.querySelectorAll('.ring') || [])].map((e) => ({ token: e.dataset.token, rect: rect(e) })) };
+		});
+	};
+	const near = (a, b, t = 1) => Math.abs(a - b) <= t;
+	const gaps = (r) => r.slice(1).map((x, i) => +(x.rect.x - (r[i].rect.x + r[i].rect.w)).toFixed(1));
+	const around = (x, tip, out) => {
+		const b = [...x.moves, ...x.switches].find((q) => q.tip === tip)?.rect;
+		return x.rings.length === 1 && !!b && near(x.rings[0].rect.x, b.x - out, 0.6) && near(x.rings[0].rect.w, b.w + 2 * out, 0.6) && near(x.rings[0].rect.y, b.y - out, 0.6);
+	};
+	// (the stand-in room is 1180 wide in a window 1000 high: the largest scale is (1180 - 300) / 640 = 1.37)
+	for (const s of [0.8, 1.3, 1.37, 1.6]) {
+		const want = Math.min(s, 1.37);
+		const p = await open({ 'gen3ai-split-mid': String(s) });
+		let x = await look(p, view());
+		check(`scaled ${s}: the stylesheet is in from the load at ${want}, the battle side zoomed as one piece, the log at its edge`, x.scale === want && near(x.battle.w, 640 * want) && near(x.controls.w, 640 * want)
+			&& near(x.controls.y - x.battle.y, 370 * want, 1.5) && near(x.log.x, x.battle.x + 640 * want, 1.5) && near(x.add.x, x.log.x, 1.5) && near(x.users.x, x.log.x, 2), { scale: x.scale, battle: x.battle, controls: x.controls, log: x.log, add: x.add, users: x.users });
+		check(`scaled ${s}: the first turn, Showdown's own buttons at ${want}: the ring is inside the button's edge`, !x.space && x.moves.every((q) => near(q.rect.w, 155 * want, 0.6)) && around(x, 'move|Earthquake|0', 0), { space: x.space, w: x.moves.map((q) => q.rect.w), rings: x.rings });
+		const plainLefts = [...x.moves, ...x.switches].map((q) => q.rect.x);
+		// (compared within 0.6 px, never rounded: a left edge at 746.5 and one at 746.49 are the same edge)
+		const sameLefts = (y) => [...y.moves, ...y.switches].every((q, i) => near(q.rect.x, plainLefts[i], 0.6));
+		await between(p);
+		x = await look(p);
+		check(`scaled ${s}: between turns the room between the buttons goes in (judged at the client's sizes times ${want})`, x.space, x.kept);
+		await again(p);
+		x = await look(p, view());
+		check(`scaled ${s}: 10 and 8 px times the scale between the buttons, every button keeps its left edge and its row, the ring is round the button`, JSON.stringify(gaps(x.moves)) === JSON.stringify([1, 2, 3].map(() => +(10 * want).toFixed(1)))
+			&& gaps(x.switches).every((g) => near(g, 8 * want, 0.2)) && sameLefts(x)
+			&& [x.moves, x.switches].every((r) => r.every((q) => near(q.rect.y, r[0].rect.y, 0.6))) && around(x, 'move|Earthquake|0', 3), { gaps: [gaps(x.moves), gaps(x.switches)], rings: x.rings });
+		// a real click at the centre and at each corner of every button that can be pressed reaches that button
+		const want2 = [];
+		for (const q of [...x.moves, ...x.switches].filter((b) => b.tip !== 'switchpokemon|0')) {
+			const r = q.rect;
+			for (const [px, py] of [[r.x + r.w / 2, r.y + r.h / 2], [r.x + 3, r.y + 3], [r.x + r.w - 3, r.y + 3], [r.x + 3, r.y + r.h - 3], [r.x + r.w - 3, r.y + r.h - 3]]) {
+				await p.mouse.click(px, py);
+				want2.push(q.tip);
+			}
+		}
+		const got = await p.evaluate(() => window.clicks.splice(0));
+		check(`scaled ${s}: a real click at the centre and the corners of every button reaches that button`, JSON.stringify(got) === JSON.stringify(want2), { got: got.length, want: want2.length });
+		// the line, between the battle side and the log
+		check(`scaled ${s}: the line is offered at the battle's edge, clear of the buttons, and says what it does`, !!x.line && near(x.line.x + 2, x.log.x, 1.5) && x.line.x >= Math.max(...x.moves.map((q) => q.rect.x + q.rect.w))
+			&& /drag to make the battle bigger or smaller beside its log\. Double-click: Showdown's own size\./.test(x.line.title), { line: x.line, log: x.log });
+		if (s === 1.3) {
+			await p.screenshot({ path: `${o.shots}/scaled_${client}_1.3.png`, clip: { x: 0, y: 40, width: 1200, height: 700 } });
+			// a row that breaks takes the room out at once, at this scale too
+			await p.evaluate(() => { document.querySelector('.battle-controls .movemenu button').style.setProperty('width', '170px', 'important'); });
+			x = await look(p);
+			check('scaled 1.3: a row that breaks takes the room out at once', !x.space, x.space);
+			await p.evaluate(() => { document.querySelector('.battle-controls .movemenu button').style.width = ''; });
+		}
+		await p.close();
+	}
+
+	// ---- the line dragged with the mouse, a double click, the setting
+	let p = await open({});
+	let x = await look(p, view());
+	check('drag: with nothing remembered, Showdown\'s own page: an empty stylesheet', x.scale === 1 && x.sheet === '' && near(x.battle.w, 640), x.scale);
+	const y = x.line.y + 300;
+	await p.mouse.move(x.line.x + 3, y);
+	await p.mouse.down();
+	await p.mouse.move(700, y, { steps: 3 });
+	const mid = await p.evaluate(() => { const at = document.elementFromPoint(400, 600); return { host: at?.id, shield: !!document.getElementById('gen3ai-split').shadowRoot.querySelector('.shield') }; });
+	await p.mouse.move(832, y, { steps: 4 });
+	await p.mouse.up();
+	x = await look(p);
+	check('drag: during the drag a sheet of the add-on\'s own lies under the pointer', mid.shield && mid.host === 'gen3ai-split', mid);
+	check('drag: let go at 832 px, the battle is 1.3 times its size and the log starts there', x.scale === 1.3 && near(x.battle.w, 832) && near(x.log.x, x.battle.x + 832, 1.5), { scale: x.scale, log: x.log });
+	check('drag: remembered for this window\'s size class', x.kept['gen3ai-split-mid'] === '1.3', x.kept);
+	check('drag: nothing beneath was clicked', (await p.evaluate(() => window.clicks.length)) === 0, null);
+	await p.mouse.move(x.line.x + 3, y);
+	await p.mouse.down();
+	await p.mouse.move(1300, y, { steps: 4 });
+	await p.mouse.up();
+	x = await look(p);
+	check('drag: never past the largest (the log keeps 300 px)', x.scale === 1.37 && x.log.w >= 300, { scale: x.scale, log: x.log.w });
+	await p.mouse.move(x.line.x + 3, y);
+	await p.mouse.down();
+	await p.mouse.move(100, y, { steps: 4 });
+	await p.mouse.up();
+	x = await look(p);
+	check('drag: never under 0.8', x.scale === 0.8, x.scale);
+	await p.mouse.dblclick(x.line.x + 3, y);
+	x = await look(p);
+	check('drag: a double click on the line puts Showdown\'s own size back, and forgets the ratio', x.scale === 1 && x.sheet === '' && !('gen3ai-split-mid' in x.kept), { scale: x.scale, kept: x.kept });
+	await p.evaluate(() => window.sp.setOn(false));
+	await p.evaluate(() => { window.kept['gen3ai-split-mid'] = '1.3'; window.sp.look(true); });
+	x = await look(p);
+	check('setting off: nothing applied and no line', x.scale === 1 && x.sheet === '' && !x.line, { scale: x.scale, line: x.line });
+	await p.evaluate(() => window.sp.setOn(true));
+	x = await look(p);
+	check('setting on again: the remembered ratio', x.scale === 1.3, x.scale);
+	await p.close();
+
+	// ---- pages that are not the client's own layout at its own scale: nothing, and no line
+	const notOurs = client === 'older' ? [['the older client\'s small layout', ROOMS.older(controls.older()).replace('ps-room ps-room-opaque', 'ps-room ps-room-opaque small-layout')],
+		['a battle of another size', ROOMS.older(controls.older()).replace('<div class="innerbattle">', '<div class="innerbattle" style="height: 300px">')]]
+		: [['the newer client at its own scale below 1', ROOMS.newer(controls.newer(), 621)], ['a battle of another size', ROOMS.newer(controls.newer()).replace('<div class="innerbattle">', '<div class="innerbattle" style="height: 300px">')]];
+	for (const [what, html] of notOurs) {
+		p = await open({ 'gen3ai-split-mid': '1.3' }, html);
+		x = await look(p, view());
+		check(`nothing on ${what}: an empty stylesheet and no line`, x.scale === 1 && x.sheet === '' && !x.line, { scale: x.scale, line: x.line });
+		await p.close();
+	}
+}
+
 const browser = await chromium.launch({ channel: 'chromium', headless: true });
 const failed = [];
 const results = [];
@@ -337,6 +522,7 @@ for (const client of ['older', 'newer']) {
 	await p.screenshot({ path: `${o.shots}/buttons_${client}_forced.png`, clip: { x: 0, y: 400, width: 660, height: 230 } });
 	await p.close();
 	await spaceOf(client, check);
+	await scaledOf(client, check);
 }
 await browser.close();
 console.log(JSON.stringify({ checks: results.length, failed: failed.length, pageErrors: errors }));

@@ -2,7 +2,10 @@
 // clock in, ONE line and its items out. Nothing here asks anything or reads the page. Two rules shape it:
 //   - only a check that passed, and is no older than `STALE_MS`, is ever green; every green says how old it is;
 //   - "Ready" needs everything advice depends on (this page's add-on, the box or the model in this browser, no halt).
-//     A problem with saving alone is amber: advice works, and the games wait in this browser.
+//     A problem with saving alone is amber: advice works, and the games wait in this browser. So is a page whose host is
+//     not one of Showdown's own: its games are not saved (a Showdown that moved a host is seen at once). The demo's page
+//     alone is green there ("Ready. Demo games are not saved."): it is known for what it is. Test games
+//     ("save other games too") are counted apart and said in grey: they never turn "Ready" amber or red.
 // It also holds the one rule for when a finished game may be offered the mark "inconclusive" (`offers`): the battle
 // panel after a game and the home panel's last game both ask here. Loaded as a plain script on the pages, and
 // imported by the core.
@@ -21,6 +24,14 @@
 		return `${Math.floor(s / 86400)} days ago`;
 	};
 	const turns = (n) => `${n} saved turn${n === 1 ? '' : 's'}`;
+	const testTurns = (n) => `${n} test turn${n === 1 ? '' : 's'}`;
+	/** What becomes of test games, after a colon: where they go, or what waits and why. */
+	const tests = (o) => {
+		if (o.full) return `test games fill their room in this browser (${testTurns(o.pieces)} wait there), so no more are saved until the box takes them`;
+		if (o.pieces) return `${testTurns(o.pieces)} wait in this browser: ${o.waits || (o.state === 'ok' ? 'the box has not taken them yet' : `the box does not take test games yet${o.why ? ` (${o.why})` : ''}`)}`;
+		if (o.state === 'ok') return 'the box takes them, into its folder for test games';
+		return `the box does not take test games yet${o.why ? ` (${o.why})` : ''}, so they will wait in this browser`;
+	};
 
 	/**
 	 * Whether a finished game may be OFFERED the mark "inconclusive", and why: only a game that ended by the owner's own
@@ -113,6 +124,21 @@
 			const why = s.stuck ? `the box will not take ${s.stuck} game${s.stuck === 1 ? '' : 's'} (it holds a different copy): delete them in the add-on's settings` : s.waits || 'the box has not taken them yet';
 			put('save', 'warn', `The box accepts games (${s.base}), but ${here}: ${why}`, null, `Advice works; games wait in this browser (${turns(n)}): ${why}.`);
 		} else put('save', 'ok', `Saving: the box accepts games (${s.base}), and nothing waits in this browser`, s.at);
+		// 4b. this page: only a game on Showdown is saved as yours; test games are said in grey, apart
+		const pg = data.page;
+		let demo = false;
+		const o = data.other || { on: false, pieces: 0 };
+		const saving = s.state !== 'off' && s.state !== 'unset';
+		if (pg && !pg.showdown && saving) {
+			const not = `${pg.host || 'its address'} is not one of Showdown's own`;
+			// (the demo's page is known for what it is, and that its games are not saved is the rule there, not a fault:
+			// said calmly, and "Ready" stays green. Any other host that is not Showdown's stays amber.)
+			if (!o.on && pg.demo) {
+				put('where', 'off', 'Demo games are not saved', null);
+				demo = true;
+			} else if (!o.on) put('where', 'warn', `Games on this page are not saved: ${not}`, null, `Advice works; games on this page are not saved: ${not}.`);
+			else put('where', 'off', `Games on this page are saved as test games, apart from yours (${not}): ${tests(o)}`, null);
+		} else if (saving && o.on && o.pieces) put('other', 'off', `Test games are saved apart from yours: ${tests(o)}`, null);
 		// 5. the halt
 		const h = data.halt;
 		if (h) {
@@ -130,7 +156,7 @@
 		}
 		if (bad.length) return { tone: 'bad', line: bad[0], short: 'Not ready', age: at(data.at), items, last };
 		if (warn.length) return { tone: 'warn', line: warn[0], short: 'Advice works', age: at(data.at), items, last };
-		return { tone: 'ok', line: 'Ready', short: 'Ready', age: at(data.at), items, last };
+		return { tone: 'ok', line: demo ? 'Ready. Demo games are not saved.' : 'Ready', short: 'Ready', age: at(data.at), items, last };
 	}
 
 	globalThis.Gen3Health = { STALE_MS, SILENT_MS, RECENT_MS, ago, offers, ended, line };

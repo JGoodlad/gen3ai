@@ -4,7 +4,7 @@
     python -m main.assist --lan            # also reachable from the home network
     python -m main.assist token            # print the token the extension needs (--rotate makes a new one)
     python -m main.assist status           # "open battles: N" of the running service: exit 0 none, 3 some, 2 no answer
-    python -m main.assist save --port 9372 # ONLY the route that saves the owner's games: no model, no reader (--lan too)
+    python -m main.assist save --port 9372 # ONLY the save routes (the owner's games, and test games apart): no model, no reader (--lan too)
     python -m main.assist game ROOM        # the saved game(s) of a room id (battle-gen3ou-12345); --server HOST:PORT for our own
 """
 from __future__ import annotations
@@ -97,7 +97,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if a.record is not None and os.environ.get("GEN3AI_ASSIST_RECORD_FOR_TEST") != "1":
         ap.error("--record keeps the other player's name on disk: it is for test runs against our own bots only "
                  "(GEN3AI_ASSIST_RECORD_FOR_TEST=1). The owner's games are saved by the add-on, names replaced.")
-    from main.assist.saved_games import DEFAULT_CAP_GB, Saver, find, games_dir
+    from main.assist.saved_games import DEFAULT_CAP_GB, DEFAULT_OTHER_CAP_GB, Saver, find, games_dir
     if a.cmd == "game":
         if not a.room:
             ap.error("game: which room? (battle-gen3ou-12345)")
@@ -113,9 +113,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"no saved game of that room in {games_dir()}", file=sys.stderr)
         return 0 if found else 1
     saver = Saver(cap_gb=a.save_cap_gb if a.save_cap_gb is not None else DEFAULT_CAP_GB)
+    other = Saver(cap_gb=DEFAULT_OTHER_CAP_GB, other=True)        # test games: a folder of their own, never the owner's
     if a.cmd == "save":
         from main.assist.service import SaveOnly
-        return serve(ap, a, SaveOnly(saver), [f"[assist] SAVING ONLY: the one route is /v1/save, into {saver.root}"])
+        return serve(ap, a, SaveOnly(saver, other), [f"[assist] SAVING ONLY: /v1/save into {saver.root}; test games (/v1/save/other) into {other.root}"])
     os.environ["CUDA_VISIBLE_DEVICES"] = ""      # play never touches the GPU
     cores = keep_off_the_trainer()
     if cores:
@@ -123,7 +124,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     from main.assist.catalogue import load_catalogue
     print("[assist] checking the model files against the catalogue ...", flush=True)
     best, models = load_catalogue()
-    svc = Service(best, models, pool=ReaderPool(record=a.record), saver=saver)
+    svc = Service(best, models, pool=ReaderPool(record=a.record), saver=saver, other=other)
     svc.engine.readout(best)
     from main.live.reader import live_reader_argv
     live_reader_argv()                            # builds the reader now, or says why it cannot

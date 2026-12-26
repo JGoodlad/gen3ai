@@ -6,7 +6,7 @@ import * as browser from './browser.js';
 import { Calc } from './calc.js';
 import { runChecks } from './checks.js';
 import { Decoder } from './decode.js';
-import { liveCount, Saver } from './save.js';
+import { cleanHost, hostOf, liveCount, placeOf as placeFor, Saver, sender } from './save.js';
 import { BattleSession, endedText, FORMAT, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
 import './health.js';
 import * as models from './models.js';
@@ -55,30 +55,19 @@ const calc = new Calc(tables, own ? (q, ops) => browser.openReader(tables, q, op
 
 // ---------------------------------------------------------------------------------------------- saving the owner's games
 // (`save.js`; nothing here is awaited by a battle, and none of it can throw into one)
-let saveBase = null;
-/** Where a piece is sent, in order: the place that worked last, the save-only service on the box's host, the box's own address. */
+/** Where a piece is sent, in order (after the place that worked last for its route, `save.js` `sender`): the save-only
+ *  service on the box's host, the box's own address. */
 function saveBases() {
 	const at = new URL(cfg.url);
-	return [...new Set([saveBase, `${at.protocol}//${at.hostname}:${SAVE_PORT}`, cfg.url.replace(/\/+$/, '')].filter(Boolean))];
+	return [`${at.protocol}//${at.hostname}:${SAVE_PORT}`, cfg.url.replace(/\/+$/, '')];
 }
-async function sendPiece(piece) {
-	if (!cfg.url || !cfg.token) throw new BoxError('network', 'no box address is set', 0);
-	let last = null;
-	for (const base of saveBases()) {
-		try {
-			const r = await new Box({ url: base, token: cfg.token, timeoutMs: 15000 }).call('/v1/save', piece);
-			saveBase = base;
-			return r;
-		} catch (e) {
-			last = e;
-			if (e.code !== 'network' && e.code !== 'route') throw e;      // it answered, and said no
-			if (saveBase === base) saveBase = null;
-		}
-	}
-	throw last;
-}
+const toBox = { bases: saveBases, unset: () => !cfg.url || !cfg.token, call: (base, path, piece) => new Box({ url: base, token: cfg.token, timeoutMs: 15000 }).call(path, piece) };
+// the owner's games (on Showdown) and test games (anything else, only with "save other games too"): two routes, each
+// with its own memory of where it worked; a test game's piece is never handed to the owner's route
+const sendPiece = sender('/v1/save', toBox);
+const sendOther = sender('/v1/save/other', toBox);
 const saver = new Saver({
-	rules: tables.save, send: sendPiece,
+	rules: tables.save, send: sendPiece, sendOther,
 	store: { get: (k) => store.get('saves', k), put: (k, v) => store.put('saves', k, v), del: (k) => store.del('saves', k), keys: () => store.keys('saves') },
 	onChange: (key) => {
 		try {
@@ -96,7 +85,7 @@ const saver = new Saver({
 		} catch { /* nothing to tell yet */ }
 	},
 });
-const setSaving = () => saver.configure({ on: cfg.saveGames !== false && !!cfg.url, token: cfg.token });
+const setSaving = () => saver.configure({ on: cfg.saveGames !== false && !!cfg.url, token: cfg.token, others: cfg.saveOthers === true });
 setSaving();
 /** Whose battle this is and where, asked by the saver when it writes. Never the room's id beyond the saver's keyed hash. */
 const factsOf = (b) => () => {
@@ -104,6 +93,8 @@ const factsOf = (b) => () => {
 	// (`settled`: the session has got as far as its first request, where it learns which team is ours, or has given up)
 	return { side: s?.side || null, name: s?.name || null, playing: s?.playing ?? null, ended: !!s?.ended, settled: !!(s?.team || s?.dead || s?.ended), watch: !!b.watch || !!b.page.mode?.watch || !!b.page.auto,
 		server: isOurs(b) ? `${b.host}:${b.port}` : 'public', where: placeOf(b), room: b.room, rated: s?.rated ?? null, format: FORMAT,
+		// the page's host and the game connection's host: host names only, never a port, a path or the room
+		hosts: { page: b.page.host ?? null, server: cleanHost(b.host) },
 		team: s?.team || null, backend: b.backend || kind(),
 		model: b.answer?.model ? { id: b.answer.model.id, name: b.answer.model.name, sha256: b.answer.model.sha256 } : lastModel,
 		// (the calculation is part of this add-on's WebAssembly reader, so it is that build; `sets`: the Smogon sets it assumes from)
@@ -244,11 +235,13 @@ const keyOf = (host, room) => `${host}/${room}`;
 /** A server on this computer, or one the box says it runs itself: ours, so no public-server rule applies. */
 let ownServers = ((await store.get('kv', 'catalogue'))?.private) || [];
 const isOurs = (b) => LOCAL.has(b.host) || ownServers.includes(`${b.host}:${b.port}`);
-/** Where a battle is played: the demo's page, another server of ours, or the public site. */
-const placeOf = (b) => (b.page.mode ? 'demo' : isOurs(b) ? 'local' : 'public');
+/** Where a battle is played (`save.js` `placeOf`): the demo's page, another server of ours, Showdown (its page and its game
+ *  connection both on Showdown's own hosts), or another server. */
+const placeOf = (b) => placeFor({ demo: !!b.page.mode, ours: isOurs(b), page: b.page.host, server: b.host }, tables.save.hosts);
 /** The same for a page with no battle on screen (its home screen), by the servers it is connected to; '?' while it is
  *  connected to none: the home panel's last game is the last one played on THAT place, never one from another. */
-const placeOfPage = (page) => (page.mode ? 'demo' : !page.conns.size ? '?' : [...page.conns.values()].some((c) => isOurs(c)) ? 'local' : 'public');
+const placeOfPage = (page) => (page.mode ? 'demo' : !page.conns.size ? '?' : [...page.conns.values()].some((c) => isOurs(c)) ? 'local'
+	: [...page.conns.values()].some((c) => placeFor({ page: page.host, server: c.host }, tables.save.hosts) === 'public') ? 'public' : 'other');
 /** A page that has just loaded is connected to no server for a moment: its place is waited for briefly, so that the
  *  home panel's FIRST answer already holds the right last game (the next check is a minute away). */
 const PLACE_WAIT_MS = 4000;
@@ -576,9 +569,17 @@ function push(b, reading = false) {
 // ---------------------------------------------------------------------------------------------- the tabs
 function onEvent(page, ev, seq, watch = false) {
 	if (ev.t === 'conn') {
+		const first = !page.conns.size;
 		page.conns.set(ev.c, { host: ev.host.toLowerCase(), port: ev.port || '', account: null });
 		tellStatus(page);
 		warm();
+		// (a home panel checked before the page had a connection was told no place, so no last game: it checks again now,
+		// rather than a minute later. The page asks only if it shows the home panel and is in front.)
+		if (first) {
+			try {
+				page.port.postMessage({ t: 'recheck' });
+			} catch { /* the tab has closed */ }
+		}
 		return;
 	}
 	const conn = page.conns.get(ev.c);
@@ -695,11 +696,20 @@ const actions = {
 				hello: () => refreshCatalogue({ quick: true }),
 				bases: () => {
 					try {
-						return saveBases();
+						return sendPiece.bases();
 					} catch {
 						return [];
 					}
 				},
+				otherBases: () => {
+					try {
+						return sendOther.bases();
+					} catch {
+						return [];
+					}
+				},
+				// the page asking: its host (never more of its address), and whether it is one of Showdown's own
+				page: { host: page.host ?? null, demo: !!page.mode, showdown: !!page.host && tables.save.hosts.page.includes(page.host) },
 				post: (base, path, body) => new Box({ url: base, token: cfg.token, timeoutMs: HEALTH_WAIT_MS }).call(path, body)
 					.then(() => ({ ok: true }), (e) => ({ ok: false, code: e.code || 'error', message: e.message })),
 				model: async () => {
@@ -829,8 +839,10 @@ const actions = {
 };
 
 function onPage(port, said = []) {
-	const page = { port, conns: new Map(), auto: false, seen: 0, mode: null };
+	// (`host`: the host of the page itself, from the address Chrome gives for the tab that connected: never more of it)
+	const page = { port, conns: new Map(), auto: false, seen: 0, mode: null, host: hostOf(port.sender?.url) };
 	pages.add(page);
+	port.postMessage({ t: 'split', on: cfg.split !== false });          // (your own ratio between the battle and its log: the setting)
 	const hear = (m) => {
 		if (m.t === 'ev') {
 			if (m.seq <= page.seen) return;
@@ -881,6 +893,13 @@ function onOptions(port, said = []) {
 				setSaving();
 				if ('url' in m.patch || 'token' in m.patch) connectBox();
 				if ('onButtons' in m.patch) for (const b of battles.values()) push(b);
+				if ('split' in m.patch) {
+					for (const p of pages) {
+						try {
+							p.port.postMessage({ t: 'split', on: cfg.split !== false });
+						} catch { /* the tab has closed */ }
+					}
+				}
 				await refreshCatalogue();
 				// (a home panel on screen checks again at once: a corrected address or token turns it green without a reload)
 				for (const p of pages) {

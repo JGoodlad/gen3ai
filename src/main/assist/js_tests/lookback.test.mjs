@@ -396,6 +396,22 @@ test('a step is drawn from the last `shown` of its request by the panel\'s own c
 	assert.equal(h.el.all('opts').length, 0);
 });
 
+test('a step leaves out the live panel\'s "last turn" line: the step before shows that choice', () => {
+	const copy = fresh();
+	const last = { turn: 1, theirs: { text: 'used Spikes', modelP: 0.6, modelHit: true, model: 'Spikes', modelTopP: 0.6 }, ours: { chose: 'Surf', same: true, pick: 'Surf', pickP: 0.5 } };
+	copy.steps[1].shown.last = last;
+	const { p, el, key } = lookPanel({ copy });
+	key('ArrowRight');
+	key('ArrowRight');
+	assert.equal(el.all('at')[0].text, 'Turn 2 (choice 2 of 6)');
+	// the saved data holds the line, and the live panel's own code draws it from that data ...
+	assert.match(p.lastTurn(copy.steps[1].shown).text, /They used Spikes \(60%\).*as expected.*You chose Surf.*our pick too/s);
+	// ... but the look-back does not: this choice is said once, under "This choice"
+	assert.equal(el.all('lt').length, 0);
+	assert.doesNotMatch(el.all('now')[0].text, /You chose Surf/);
+	assert.match(el.all('now')[0].text, /Our pick/);
+});
+
 test('in one column the decision alone is the part that never scrolls; the three lines head what scrolls; a short window gives up the win line', () => {
 	const one = lookPanel({ cols: 1, dense: 'normal' });
 	one.key('ArrowRight');

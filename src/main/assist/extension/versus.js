@@ -72,12 +72,12 @@ export function ourSide(mine, chose) {
 export const topKey = (p) => Object.entries(p).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
 /**
- * Where a scored turn was played: 'public' | 'demo' | 'local' (the saved games' `head.where`). A record from before the
+ * Where a scored turn was played: 'public' | 'demo' | 'local' | 'other' (the saved games' `head.where`). A record from before the
  * field existed says only its socket's host: the public site's are play.pokemonshowdown.com and *.psim.us, and every
  * other one (the box's address, localhost) was a server of ours.
  */
 export function playedOn(rec) {
-	if (['public', 'demo', 'local'].includes(rec.where)) return rec.where;
+	if (['public', 'demo', 'local', 'other'].includes(rec.where)) return rec.where;
 	const host = String(rec.battle ?? '').split('/')[0].toLowerCase();
 	return host === 'play.pokemonshowdown.com' || host.endsWith('.psim.us') ? 'public' : 'local';
 }

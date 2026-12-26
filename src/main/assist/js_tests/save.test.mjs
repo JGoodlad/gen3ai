@@ -17,7 +17,7 @@ function memory() {
 	const m = new Map();
 	return { m, get: async (k) => structuredClone(m.get(k)), put: async (k, v) => void m.set(k, structuredClone(v)), del: async (k) => void m.delete(k), keys: async () => [...m.keys()] };
 }
-const facts = (more = {}) => () => ({ side: 'p1', name: 'Me', playing: true, ended: false, watch: false, server: 'public', where: 'public', room: 'battle-gen3ou-77', rated: false,
+const facts = (more = {}) => () => ({ side: 'p1', name: 'Me', playing: true, ended: false, watch: false, server: 'public', where: 'public', hosts: { page: 'play.pokemonshowdown.com', server: 'sim3.psim.us' }, room: 'battle-gen3ou-77', rated: false,
 	format: 'gen3ou', team: null, backend: 'box', versions: {}, settings: {}, ...more });
 function make({ store = memory(), send = async (p) => ({ game: p.game, piece: p.piece, sha256: p.sha256 }), cap } = {}) {
 	const saver = new Saver({ rules, store, send, now: () => 5000, ...(cap ? { cap } : {}) });
@@ -529,9 +529,12 @@ async function chained(sent) {
 test('a public win, then a demo loss: Home on the public site shows the win, the demo page the loss, and neither the other\'s', async () => {
 	const store = memory();
 	const sent = [];
+	const tests = [];
 	let clock = 1000;
-	const saver = new Saver({ rules, store, now: () => clock, send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
-	saver.configure({ on: true, token: TOKEN });
+	// (the demo's game is a test game since 1.4.1: saved only with "save other games too", and only to the other route)
+	const saver = new Saver({ rules, store, now: () => clock, send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }),
+		sendOther: async (p) => (tests.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	saver.configure({ on: true, token: TOKEN, others: true });
 	const play = async (key, room, where, endLines, at) => {
 		clock = at;
 		const f = (more = {}) => facts({ room, where, server: where === 'public' ? 'public' : '192.0.2.7:9721', ...more });
@@ -547,6 +550,8 @@ test('a public win, then a demo loss: Home on the public site shows the win, the
 	assert.deepEqual([pub.where, pub.end.result, pub.endedAt], ['public', 'win', 1000]);
 	assert.deepEqual([demo.where, demo.end.result, demo.end.how, demo.endedAt], ['demo', 'loss', 'forfeit', 2000]);
 	assert.notEqual(pub.game, demo.game);
+	assert.deepEqual([...new Set(sent.map((p) => p.game))], [pub.game], 'the owner\'s route had the public game only');
+	assert.deepEqual([...new Set(tests.map((p) => p.game))], [demo.game], 'the demo\'s game went to the test games\' route only');
 	assert.equal(await saver.last('local'), null, 'no game was played on a local server');
 	assert.equal(await saver.last('?'), null, 'a page connected to no server yet is shown no game');
 	// after a restart of the add-on the same
@@ -608,6 +613,9 @@ test('after a restart of the add-on the last game\'s mark is written from the st
 	assert.equal(await saver.markEnded(l.game, GAMEMARK(true, 7)), true);
 	await saver.flush();
 	assert.equal((await saver.last()).mark, true);
+	// (the record written again with the mark still says where the game was played: 1.4.1's bench found it lost, and the
+	// home panel then showed no last game at all after a mark set from it)
+	assert.equal((await saver.last('public'))?.game, l.game, 'still the last game on the public site');
 	// twice in one run: the second mark is chained on the first
 	assert.equal(await saver.markEnded(l.game, GAMEMARK(false, 8)), true);
 	await saver.flush();
@@ -617,6 +625,7 @@ test('after a restart of the add-on the last game\'s mark is written from the st
 	assert.equal(await saver.markEnded(l.game, GAMEMARK(true, 9)), true);
 	await saver.flush();
 	assert.deepEqual([(await saver.last()).mark, (await saver.last()).waiting], [true, 0]);
+	assert.equal((await saver.last('public'))?.game, l.game);
 	const ev = await chained(sent);
 	assert.equal(sent.length, before + 3, 'each mark is a piece of its own');
 	assert.deepEqual(ev.slice(-4).map((e) => [e.k, e.t, e.set ?? e.result]), [['end', 5, 'loss'], ['mark', 7, true], ['mark', 8, false], ['mark', 9, true]]);

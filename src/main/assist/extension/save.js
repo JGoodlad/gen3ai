@@ -1,7 +1,10 @@
 // The owner's own games, saved turn by turn: this browser's store first, then the box.
 //
-// What is saved and in what shape is `../saved_games.py` (the box's half) and the README's "Saved games". Three rules
-// shape this file:
+// What is saved and in what shape is `../saved_games.py` (the box's half) and the README's "Saved games". Only a game on
+// Showdown (its page and its game connection both on `tables.json`'s `save.hosts`) is the owner's, sent to `/v1/save`.
+// Any other game is a TEST game: recorded only when the setting "save other games too" is on, and kept apart from the
+// owner's in every way (its own keys in the store, its own allowance, its own trip to the box on `/v1/save/other`, its own
+// counts), so that test games waiting for days can never pause, delay or fail a real game. Three rules shape this file:
 //   - the other player's name and typed nicknames are replaced BEFORE anything is stored (`Redactor`), and the room's
 //     id is never stored at all (a game's id is a keyed hash of it);
 //   - a piece leaves this browser's store only when the box answers with the same sha256;
@@ -32,6 +35,67 @@ export async function roomKey(token, server, room) {
 export async function gameId(token, server, room, t0) {
 	const k = await roomKey(token, server, room);
 	return k + (await sha256(`${k}|${t0}`)).slice(0, 8);
+}
+
+// ------------------------------------------------------------------------------------------ where a game is played
+/** A host name as a saved game's head carries it: a name or an address, never a port, a path or a scheme
+ *  (`saved_games.HOST`, the box's own check). Anything else is null. */
+const HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*|\[[0-9a-f:.]{2,45}\])$/;
+export function cleanHost(h) {
+	if (typeof h !== 'string') return null;
+	const x = h.trim().toLowerCase().replace(/\.$/, '');
+	return x.length <= 253 && HOST.test(x) ? x : null;
+}
+/** The host of a page's address, and nothing more of it; null when it has none. */
+export function hostOf(url) {
+	try {
+		return cleanHost(new URL(url).hostname);
+	} catch {
+		return null;
+	}
+}
+/** Whether a game is on Showdown: its page AND its game connection on Showdown's own hosts (`list`: `tables.json`'s `save.hosts`). */
+export const isShowdown = (hosts, list) => !!(hosts && list && list.page.includes(hosts.page) && list.server.includes(hosts.server));
+/**
+ * Where a game is played, which decides whether it is saved as the owner's and whose "last game" a home screen shows:
+ *   demo    the demo's page (it said so)
+ *   local   a server of ours (`isOurs`)
+ *   public  Showdown: the page's host and the game connection's host both on the list
+ *   other   anything else: a third-party server, or a Showdown that moved a host
+ */
+export function placeOf({ demo = false, ours = false, page = null, server = null }, list) {
+	if (demo) return 'demo';
+	if (ours) return 'local';
+	return isShowdown({ page: cleanHost(page), server: cleanHost(server) }, list) ? 'public' : 'other';
+}
+
+/**
+ * What sends a piece to ONE route of the box (`/v1/save` or `/v1/save/other`), trying the places in order: the one
+ * that worked last for THIS route, then `bases()`. A place that is not there (`network`) or answers without the route
+ * (`route`: an older service) is passed over; any other answer is the box's, and thrown. Each route remembers its
+ * own place, so a refusal on one never moves the other. `call(base, path, piece)` -> the box's answer, or throws {code, message}.
+ */
+export function sender(path, { bases, call, unset = () => false }) {
+	let at = null;
+	const order = () => [...new Set([at, ...bases()].filter(Boolean))];
+	const send = async (piece) => {
+		if (unset()) throw Object.assign(new Error('no box address is set'), { code: 'network' });
+		let last = null;
+		for (const base of order()) {
+			try {
+				const r = await call(base, path, piece);
+				at = base;
+				return r;
+			} catch (e) {
+				last = e;
+				if (e.code !== 'network' && e.code !== 'route') throw e;      // it answered, and said no
+				if (at === base) at = null;
+			}
+		}
+		throw last;
+	};
+	send.bases = order;
+	return send;
 }
 
 /** A typed array as the saved game holds it. */
@@ -159,6 +223,14 @@ export function outlineOf(o) {
 	return { pick: token(o.pick), dashed: o.dashed === true,
 		ranks: o.ranks.slice(0, 3).filter((r) => Array.isArray(r) && token(r[0]) && [1, 2, 3].includes(r[1])).map((r) => [r[0], r[1], r[2] === true]) };
 }
+// The two kinds of game, each with keys of its own in the store: nothing of a test game is ever under a real game's keys.
+const PIECE = { real: 'piece:', other: 'other-piece:' };
+const OPEN = { real: 'open:', other: 'other-open:' };
+const kindOfKey = (key) => (key.startsWith('piece:') || key.startsWith('open:') ? 'real' : key.startsWith('other-piece:') || key.startsWith('other-open:') ? 'other' : null);
+/** A game's kind, from its state: an add-on that did not know test games recorded real games only, and wrote no kind. */
+const kindOf = (st) => (st?.kind === 'other' ? 'other' : 'real');
+// what the box answers when it is away or full: everything of that route waits here
+const AWAY = ['network', 'token', 'full', 'internal', 'origin', 'host', 'route'];
 const IDLE_MS = 10 * 60 * 1000;
 const KEEP_OPEN_MS = 7 * 24 * 3600 * 1000;
 const KEEP_DONE_MS = 30 * 24 * 3600 * 1000;
@@ -171,12 +243,21 @@ const LOOKS_BYTES = 12 << 20;
 const AFTER_END = new Set(['mark', 'note']);
 
 /**
- * store: {get(key), put(key, value), del(key), keys()} over this add-on's own storage (nothing else is kept there).
- * send:  async (piece) => the box's answer {game, piece, sha256}; throws {code, message} (`network` = try again later).
+ * store:     {get(key), put(key, value), del(key), keys()} over this add-on's own storage (nothing else is kept there).
+ * send:      async (piece) => the box's answer {game, piece, sha256}; throws {code, message} (`network` = try again later).
+ *            The owner's games only (`/v1/save`).
+ * sendOther: the same for test games (`/v1/save/other`); null: test games wait here.
+ * cap / otherCap: how many bytes may wait here for the box, real games and test games each on their own.
  */
 export class Saver {
-	constructor({ rules, store, send, now = () => Date.now(), cap = 64 << 20, onChange = () => {} }) {
-		Object.assign(this, { rules, store, send, now, cap, onChange });
+	constructor({ rules, store, send, sendOther = null, now = () => Date.now(), cap = 64 << 20, otherCap = 4 << 20, onChange = () => {} }) {
+		Object.assign(this, { rules, store, send, sendOther, now, cap, otherCap, onChange });
+		this.others = false;         // the setting "save other games too"
+		this.otherPending = 0;       // bytes of test games held here that the box has not confirmed
+		this.otherBox = null;        // why the box does not take test games, or null
+		this.otherStuck = new Map(); // test game id -> why the box will not take its pieces
+		this.otherFailed = null;     // what went wrong recording a test game
+		this.loops = { real: { running: null, again: false }, other: { running: null, again: false } };
 		this.games = new Map();      // battle key -> its recorder
 		this.on = false;
 		this.token = '';
@@ -192,28 +273,39 @@ export class Saver {
 		this.ready = this.count();
 	}
 
-	configure({ on, token }) {
+	configure({ on, token, others = false }) {
 		this.on = !!on && !!token;
 		this.token = token || '';
+		this.others = this.on && !!others;
 		if (!this.on) {
 			this.games.clear();
 			this.after.clear();
+		} else if (!this.others) {
+			// the setting was switched off: a test game being recorded stops here (what is stored still goes to the box)
+			for (const g of this.games.values()) if (g.st && kindOf(g.st) === 'other') g.dead = true;
 		}
 	}
 
 	async count() {
 		try {
-			let n = 0;
+			const n = { real: 0, other: 0 };
 			for (const key of await this.store.keys()) {
-				if (!key.startsWith('piece:') && !key.startsWith('open:')) continue;
+				const kind = kindOfKey(key);
+				if (!kind) continue;
 				const v = await this.store.get(key);
-				n += v?.bytes || 0;
-				if (key.startsWith('piece:')) this.bump(key.split(':')[1], 1);
+				n[kind] += v?.bytes || 0;
+				if (key.startsWith(PIECE[kind])) this.bump(key.split(':')[1], 1);
 			}
-			this.pending = n;
+			this.pending = n.real;
+			this.otherPending = n.other;
 		} catch (e) {
 			this.failed = e.message;
 		}
+	}
+
+	/** Whether a game is the owner's (`real`: on Showdown) or a test game (`other`), from what the core says of it. */
+	kindOf(f) {
+		return f.where === 'public' && isShowdown({ page: cleanHost(f.hosts?.page), server: cleanHost(f.hosts?.server) }, this.rules.hosts) ? 'real' : 'other';
 	}
 
 	tell(key) {
@@ -281,7 +373,7 @@ export class Saver {
 	 * restart of the add-on. -> {game, endedAt, end: {result, how, by}, turn, win, mark: true | false | null (the last
 	 * game mark), waiting: how many of its pieces still wait here for the box, stuck: why the box will not take them or
 	 * null, canMark} or null. The record is `done:<game id>`: what a mark after the end needs, and nothing of the game.
-	 * `where`: the place asked for ('public', 'demo', 'local'): only a game PLAYED THERE is the last game there. A demo
+	 * `where`: the place asked for ('public', 'demo', 'local', 'other'): only a game PLAYED THERE is the last game there. A demo
 	 * or a local game never stands for a public one (1.3.2 showed a demo game as the last one on the real site). A record that does not say where it was played (written by 1.3.1 or 1.3.2) is shown nowhere.
 	 */
 	async last(where = undefined) {
@@ -296,7 +388,7 @@ export class Saver {
 			}
 			if (!best) return null;
 			return { game: best.game, where: best.where ?? null, endedAt: best.endedAt, end: best.end, turn: best.turn, win: best.win ?? null, mark: best.mark ?? null,
-				waiting: this.left.get(best.game) || 0, stuck: this.stuck.get(best.game) || null, canMark: this.on };
+				waiting: this.left.get(best.game) || 0, stuck: this.stuck.get(best.game) || this.otherStuck.get(best.game) || null, canMark: this.on };
 		} catch {
 			return null;
 		}
@@ -343,22 +435,25 @@ export class Saver {
 				return;
 			}
 			this.busy++;
+			let g = null;
 			this.tail = (this.tail || this.ready).then(async () => {
-				let g = this.after.get(id);
+				g = this.after.get(id);
 				if (!g) {
 					const r = await this.store.get(`done:${id}`);
 					if (!r || !Number.isInteger(r.k) || !r.end) {
 						ack(false);
 						return;
 					}
+					// (`kind`: a test game's mark is a test game's piece, never under a real game's keys; `where`: the record written
+					// again after the mark still says where the game was played, so it stays that place's last game)
 					g = { key: null, held: [], dead: true, st: { id, k: r.k, prev: r.prev, seq: r.seq, turn: r.turn, pieceTurn: r.turn, events: [], bytes: 0, ended: true, endedAt: r.endedAt,
-						end: r.end, mark: r.mark ?? null, win: r.win ?? null, where: r.where ?? null } };
+						end: r.end, mark: r.mark ?? null, win: r.win ?? null, where: r.where ?? null, ...(r.kind === 'other' ? { kind: 'other' } : {}) } };
 					this.after.set(id, g);
 				}
 				await this.afterEnd(g, item);
 			}).catch((e) => {
 				this.after.delete(id);          // (what is held in memory may be ahead of the store: read again next time)
-				this.failed = e?.message || String(e);
+				this.fail(g, e);
 				ack(false);
 			}).finally(() => {
 				this.busy--;
@@ -395,7 +490,7 @@ export class Saver {
 				if (AFTER_END.has(item?.k) && g.st?.ended) {
 					this.busy++;
 					g.chain = g.chain.then(() => this.afterEnd(g, item)).catch((e) => {
-						this.failed = e?.message || String(e);
+						this.fail(g, e);
 						item.ack(false);
 					}).finally(() => {
 						this.busy--;
@@ -412,13 +507,20 @@ export class Saver {
 			if (!g.held.length) return;
 			this.busy++;
 			g.chain = g.chain.then(() => this.drain(g)).catch((e) => {
-				this.failed = e?.message || String(e);
+				this.fail(g, e);
 				for (const it of g.held.splice(0)) it.ack?.(false);
 			}).finally(() => {
 				this.busy--;
 				this.tell(key);
 			});
 		} catch { /* saving never reaches the battle */ }
+	}
+
+	/** Something went wrong recording a game: a test game's failure is said of test games only, never of real ones. */
+	fail(g, e) {
+		const why = e?.message || String(e);
+		if (g?.st && kindOf(g.st) === 'other') this.otherFailed = why;
+		else this.failed = why;
 	}
 
 	// ------------------------------------------------------------------------------------------ the recorder
@@ -432,8 +534,16 @@ export class Saver {
 			return;
 		}
 		if (!f.side || f.playing !== true || !f.name) return;
+		// not a game on Showdown, and test games are not saved: nothing of it is recorded, and nothing is sent anywhere
+		if (!g.st && this.kindOf(f) === 'other' && !this.others) {
+			g.dead = true;
+			g.skip = 'host';
+			for (const it of g.held.splice(0)) it.ack?.(false);
+			return;
+		}
 		if (!g.st && f.settled === false) return;       // the head waits for the first request: by then the team we sent is known
 		if (!g.st) {
+			const kind = this.kindOf(f);
 			let t0 = null;
 			for (const it of g.held) {
 				const ln = it.k === 'in' && it.lines.find((x) => x.startsWith('|t:|'));
@@ -450,8 +560,16 @@ export class Saver {
 				g.held = [];
 				return;
 			}
-			g.st = (await this.store.get(`open:${id}`)) || { id, side: f.side, seq: 0, k: 0, prev: null, events: [], bytes: 0, turn: 0, pieceTurn: 0, pages: {}, dec: null,
-				decisions: 0, ended: false, gap: null, advised: null, screen: null };
+			const open = await this.store.get(`${OPEN[kind]}${id}`);
+			// test games have an allowance of their own: when it is full, a test game that has not begun is not recorded
+			if (!open && kind === 'other' && this.otherPending >= this.otherCap) {
+				g.dead = true;
+				g.skip = 'full';
+				for (const it of g.held.splice(0)) it.ack?.(false);
+				return;
+			}
+			g.st = open || { id, side: f.side, seq: 0, k: 0, prev: null, events: [], bytes: 0, turn: 0, pieceTurn: 0, pages: {}, dec: null,
+				decisions: 0, ended: false, gap: null, advised: null, screen: null, ...(kind === 'other' ? { kind: 'other' } : {}) };
 			g.red = new Redactor(this.rules, f.side, f.name);
 		}
 		let wrote = false;
@@ -491,7 +609,7 @@ export class Saver {
 
 	async keep(st) {
 		st.at = this.now();
-		await this.store.put(`open:${st.id}`, st);
+		await this.store.put(`${OPEN[kindOf(st)]}${st.id}`, st);
 	}
 
 	async emit(g, ev) {
@@ -507,14 +625,18 @@ export class Saver {
 		if (st.events.length && st.bytes + n > this.rules.max_piece) await this.close(g);
 		st.events.push(line);
 		st.bytes += n;
-		this.pending += n;
+		if (kindOf(st) === 'other') this.otherPending += n;
+		else this.pending += n;
 		return st.seq++;
 	}
 
 	head(g, f, t, rejoin, first) {
 		const turns = first.filter((ln) => ln.startsWith('|turn|')).map((ln) => Number(ln.split('|')[2]));
+		// (`settings.hosts`: the page's host and the game connection's host, host names only. Inside `settings` because the
+		// 1.2.2 box refuses a head with any key it does not know: a real game must be saved by it as before.)
+		const hosts = { page: cleanHost(f.hosts?.page), server: cleanHost(f.hosts?.server) };
 		const ev = { k: 'head', t, v: 1, where: f.where, side: f.side, name: f.name, model: f.model ?? null, rated: f.rated ?? null, format: f.format, team: f.team ? { packed: f.team, from: 'utm' } : null,
-			versions: f.versions, backend: f.backend, joined_at_turn: rejoin ? g.st.turn : Math.max(0, ...turns), settings: f.settings };
+			versions: f.versions, backend: f.backend, joined_at_turn: rejoin ? g.st.turn : Math.max(0, ...turns), settings: { ...(f.settings || {}), hosts } };
 		if (rejoin) ev.rejoin = true;
 		g.st.where = f.where ?? null;          // (the place the game is played on: its record after the end is shown only there)
 		return this.emit(g, ev);
@@ -540,7 +662,8 @@ export class Saver {
 			const ids = Object.keys(st.pages);
 			if (ids.length > 4) delete st.pages[ids[0]];
 		};
-		if (this.pending >= this.cap) {               // the box has not taken what is here: nothing more is added, and the gap is marked
+		// the box has not taken what is here: nothing more is added, and the gap is marked (each kind by its own allowance)
+		if (kindOf(st) === 'other' ? this.otherPending >= this.otherCap : this.pending >= this.cap) {
 			it.refused = true;
 			st.gap ??= { from_t: it.at };
 			if (it.k === 'in') g.red.learn(it.lines);
@@ -733,7 +856,7 @@ export class Saver {
 		if (st.events.length) {
 			const body = st.events.join('');
 			const sha = await sha256(body);
-			await this.store.put(`piece:${st.id}:${pad(st.k)}`, { v: 1, game: st.id, piece: st.k, turn: st.pieceTurn, sha256: sha, prev: st.prev, body, bytes: st.bytes, at: this.now() });
+			await this.store.put(`${PIECE[kindOf(st)]}${st.id}:${pad(st.k)}`, { v: 1, game: st.id, piece: st.k, turn: st.pieceTurn, sha256: sha, prev: st.prev, body, bytes: st.bytes, at: this.now() });
 			this.bump(st.id, 1);
 			await this.foldLook(st);
 			Object.assign(st, { k: st.k + 1, prev: sha, events: [], bytes: 0, pieceTurn: st.turn });
@@ -743,8 +866,8 @@ export class Saver {
 			// ended (the home panel's "last game"): no line of the battle, no name
 			st.endedAt ??= this.now();
 			await this.store.put(`done:${st.id}`, { at: this.now(), endedAt: st.endedAt, k: st.k, prev: st.prev, seq: st.seq, turn: st.turn, end: st.end ?? null, mark: st.mark ?? null, win: st.win ?? null,
-				where: st.where ?? null });
-			await this.store.del(`open:${st.id}`);
+				where: st.where ?? null, ...(kindOf(st) === 'other' ? { kind: 'other' } : {}) });
+			await this.store.del(`${OPEN[kindOf(st)]}${st.id}`);
 			g.dead = true;         // (what is still waiting is `drain`'s to answer: a mark is taken after the end, the rest is dropped)
 		} else await this.keep(st);
 		this.flush();
@@ -842,25 +965,32 @@ export class Saver {
 	}
 
 	// ------------------------------------------------------------------------------------------ the trip to the box
+	/** Offer the box what waits here: real games and test games on two trips of their own, so that neither waits for the other. */
 	flush() {
-		if (this.flushing) {
-			this.again = true;
-			return this.flushing;
+		return Promise.all([this.loop('real'), this.loop('other')]);
+	}
+
+	loop(kind) {
+		const l = this.loops[kind];
+		if (l.running) {
+			l.again = true;
+			return l.running;
 		}
-		this.flushing = (async () => {
+		l.running = (async () => {
 			try {
 				do {
-					this.again = false;
-					await this.flushOnce();
-				} while (this.again);
+					l.again = false;
+					await (kind === 'real' ? this.flushOnce() : this.flushOther());
+				} while (l.again);
 			} catch (e) {
-				this.failed = e?.message || String(e);
+				if (kind === 'real') this.failed = e?.message || String(e);
+				else this.otherFailed = e?.message || String(e);
 			} finally {
-				this.flushing = null;
+				l.running = null;
 				this.tell(null);
 			}
 		})();
-		return this.flushing;
+		return l.running;
 	}
 
 	async flushOnce() {
@@ -874,7 +1004,7 @@ export class Saver {
 			try {
 				r = await this.send({ v: p.v, game: p.game, piece: p.piece, turn: p.turn, sha256: p.sha256, prev: p.prev, body: p.body });
 			} catch (e) {
-				if (['network', 'token', 'full', 'internal', 'origin', 'host', 'route'].includes(e.code) || !e.code) {
+				if (AWAY.includes(e.code) || !e.code) {
 					this.box = e.message || String(e);      // the box is away, or full: everything waits here
 					return;
 				}
@@ -893,6 +1023,38 @@ export class Saver {
 		}
 	}
 
+	/** The test games' trip: only ever to `sendOther` (`/v1/save/other`), never to the owner's route. */
+	async flushOther() {
+		if (!this.sendOther) return;
+		const keys = (await this.store.keys()).filter((k) => k.startsWith(PIECE.other)).sort();
+		for (const key of keys) {
+			const game = key.split(':')[1];
+			if (this.otherStuck.has(game)) continue;
+			const p = await this.store.get(key);
+			if (!p) continue;
+			let r;
+			try {
+				r = await this.sendOther({ v: p.v, game: p.game, piece: p.piece, turn: p.turn, sha256: p.sha256, prev: p.prev, body: p.body });
+			} catch (e) {
+				if (AWAY.includes(e.code) || !e.code) {
+					this.otherBox = e.message || String(e);     // the box does not take test games (an older service has no route): they wait here
+					return;
+				}
+				this.otherStuck.set(game, e.message);
+				continue;
+			}
+			if (r?.sha256 !== p.sha256 || r.game !== p.game || r.piece !== p.piece) {
+				this.otherStuck.set(game, 'the box answered with another hash');
+				continue;
+			}
+			await this.store.del(key);
+			this.bump(game, -1);
+			this.otherPending = Math.max(0, this.otherPending - (p.bytes || 0));
+			this.sent.set(game, p.turn);
+			this.otherBox = null;
+		}
+	}
+
 	/** Every so often: a game nobody is playing any more is closed, old leftovers go. */
 	async tidy() {
 		try {
@@ -903,22 +1065,25 @@ export class Saver {
 					if (now - ((await this.store.get(key))?.at || 0) > KEEP_DONE_MS) await this.store.del(key);
 					continue;
 				}
-				// (a look-back copy goes with its game's record; one of a game that is no longer open here was never finished)
+				// (a look-back copy goes with its game's record; one of a game that is no longer open here, as a real game or
+				// as a test game, was never finished)
 				if (key.startsWith('look:') || key.startsWith('lookopen:')) {
 					const id = key.slice(key.indexOf(':') + 1);
-					if (!(await this.store.get(`${key.startsWith('look:') ? 'done' : 'open'}:${id}`))) await this.store.del(key);
+					const held = key.startsWith('look:') ? await this.store.get(`done:${id}`) : (await this.store.get(`${OPEN.real}${id}`)) || (await this.store.get(`${OPEN.other}${id}`));
+					if (!held) await this.store.del(key);
 					continue;
 				}
-				if (key.startsWith('piece:')) {             // a piece the box never took, a month on: it goes, so that it cannot fill the store for ever
+				if (key.startsWith('piece:') || key.startsWith(PIECE.other)) {      // a piece the box never took, a month on: it goes, so that it cannot fill the store for ever
 					const p = await this.store.get(key);
 					if (p && now - (p.at || 0) > KEEP_DONE_MS) {
 						await this.store.del(key);
 						this.bump(p.game, -1);
-						this.pending = Math.max(0, this.pending - (p.bytes || 0));
+						if (key.startsWith('piece:')) this.pending = Math.max(0, this.pending - (p.bytes || 0));
+						else this.otherPending = Math.max(0, this.otherPending - (p.bytes || 0));
 					}
 					continue;
 				}
-				if (!key.startsWith('open:')) continue;
+				if (!key.startsWith('open:') && !key.startsWith(OPEN.other)) continue;
 				const st = await this.store.get(key);
 				if (!st || now - (st.at || 0) < IDLE_MS) continue;
 				const g = live.get(st.id);
@@ -944,22 +1109,30 @@ export class Saver {
 	/** Delete everything held here that the box has not confirmed (the settings page's button). */
 	async forget() {
 		// (and the look-back copies: after this button nothing of a game's content is held in this browser)
-		for (const key of await this.store.keys()) if (['piece:', 'open:', 'look:', 'lookopen:'].some((p) => key.startsWith(p))) await this.store.del(key);
+		for (const key of await this.store.keys()) if (kindOfKey(key) || key.startsWith('look:') || key.startsWith('lookopen:')) await this.store.del(key);
 		// (a finished game whose pieces were just deleted has nothing on the box to chain a mark on any more)
 		for (const id of this.left.keys()) if (await this.store.get(`done:${id}`)) await this.store.put(`done:${id}`, { at: this.now() });
 		this.after.clear();
 		for (const g of this.games.values()) g.dead = true;
 		this.pending = 0;
+		this.otherPending = 0;
 		this.stuck.clear();
+		this.otherStuck.clear();
 		this.left.clear();
 	}
 
 	// ------------------------------------------------------------------------------------------ what it says
-	/** For the panel's foot: null when this battle is not being saved. */
+	/**
+	 * For the panel's foot: null when this battle is not being saved and there is nothing to say. `kind: 'other'`: a test
+	 * game, or a game that is not saved because it is not on Showdown; its states are said of test games only.
+	 */
 	status(key) {
 		if (!this.on) return null;
 		const g = this.games.get(key);
+		if (g?.skip === 'host' || (g && !g.st && !g.dead && !this.others && this.isOther(g))) return { state: 'notsaved', kind: 'other', text: 'not saved: not a game on Showdown' };
+		if (g?.skip === 'full') return { state: 'notsaved', kind: 'other', text: 'not saved: test games fill their room in this browser' };
 		if (!g || (g.dead && !g.st)) return null;
+		if (kindOf(g.st) === 'other' || (!g.st && this.isOther(g))) return this.otherStatus(g);
 		const mb = (this.pending / (1 << 20)).toFixed(this.pending < (10 << 20) ? 1 : 0);
 		if (this.failed) return { state: 'failed', text: `Not saving this game: ${this.failed}` };
 		if (this.pending >= this.cap) return { state: 'paused', text: `Game saving is paused: ${mb} MB are waiting for the box` };
@@ -972,11 +1145,37 @@ export class Saver {
 		return { state: 'saving', text: to === undefined ? 'Saving this game' : `Saving this game (on the box to turn ${to})` };
 	}
 
+	isOther(g) {
+		try {
+			return this.kindOf(g.info()) === 'other';
+		} catch {
+			return false;
+		}
+	}
+
+	otherStatus(g) {
+		const st = g.st;
+		const mb = (this.otherPending / (1 << 20)).toFixed(1);
+		const o = (state, text) => ({ state, kind: 'other', text });
+		if (this.failed) return o('failed', `Not saving this test game: ${this.failed}`);
+		if (this.otherFailed) return o('failed', `Not saving this test game: ${this.otherFailed}`);
+		if (!st) return o('saving', 'Saving this test game');
+		if (this.otherStuck.has(st.id)) return o('stuck', `Test game saved here, not on the box: ${this.otherStuck.get(st.id)}`);
+		if (!st.ended && this.otherPending >= this.otherCap) return o('paused', `Test game saving is paused: ${mb} MB of test games wait for the box`);
+		const waits = this.left.get(st.id) || 0;
+		if (st.ended) return waits ? o('waiting', `Test game saved here; the box has not taken it yet${this.otherBox ? ` (${this.otherBox})` : ''}`) : o('saved', 'Test game saved on the box, with the test games');
+		if (this.otherBox) return o('waiting', `Saving this test game here: the box does not take test games yet (${this.otherBox})`);
+		const to = this.sent.get(st.id);
+		return o('saving', to === undefined ? 'Saving this test game' : `Saving this test game (on the box to turn ${to})`);
+	}
+
 	/** For the settings page. */
 	async state() {
 		const keys = await this.store.keys().catch(() => []);
+		// (`other`: the test games, counted apart: nothing of them is in the real counts)
 		return { on: this.on, pending: this.pending, pieces: keys.filter((k) => k.startsWith('piece:')).length, cap: this.cap, box: this.box, failed: this.failed,
-			stuck: this.stuck.size };
+			stuck: this.stuck.size, other: { on: this.others, pending: this.otherPending, pieces: keys.filter((k) => k.startsWith(PIECE.other)).length, cap: this.otherCap,
+				box: this.otherBox, failed: this.otherFailed, stuck: this.otherStuck.size } };
 	}
 
 	/** True when nothing of a finished game is still on its way into this browser's store. */

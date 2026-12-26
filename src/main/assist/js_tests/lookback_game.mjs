@@ -40,8 +40,11 @@ export const eventsOf = (pieces) => pieces.flatMap((p) => p.body.split('\n').fil
 
 /** A saver over `store`; `pieces`: what the box took. */
 export function saverOver(store, pieces, now = () => 5000) {
-	const saver = new Saver({ rules, store, now, send: async (p) => (pieces.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
-	saver.configure({ on: true, token: TOKEN });
+	// (a game on Showdown goes the owner's way; a demo game or one on a server of ours is a test game, saved because the
+	// setting is on here: the box, in this file, takes both)
+	const take = async (p) => (pieces.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 });
+	const saver = new Saver({ rules, store, now, send: take, sendOther: take });
+	saver.configure({ on: true, token: TOKEN, others: true });
 	return saver;
 }
 
@@ -49,7 +52,8 @@ export function saverOver(store, pieces, now = () => 5000) {
 export async function play({ after = true, room = 'battle-gen3ou-77', key = 'b', store = memory(), pieces = [], now = () => 5000, where = 'public' } = {}) {
 	const saver = saverOver(store, pieces, now);
 	let ended = false;
-	const facts = () => ({ side: 'p1', name: 'Me', playing: true, ended, watch: false, server: 'public', where, room, rated: false, format: 'gen3ou', team: null, backend: 'box',
+	const hosts = where === 'public' ? { page: 'play.pokemonshowdown.com', server: 'sim3.psim.us' } : { page: 'box.example', server: 'box.example' };
+	const facts = () => ({ side: 'p1', name: 'Me', playing: true, ended, watch: false, server: 'public', where, hosts, room, rated: false, format: 'gen3ou', team: null, backend: 'box',
 		versions: { addon: '1.4.0', format: 1 }, settings: {}, model: MODEL });
 	let n = 0;
 	let t = 100;

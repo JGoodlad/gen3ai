@@ -20,9 +20,10 @@
 // tall enough, room above each row for the ranks. Looks only: the same buttons, in the same order, pressed the same
 // way. It is in place from the page's load, so nothing moves while a person aims; it is put in or taken out only
 // between turns, never with a choice open. It is used only on a page whose buttons have been seen, unchanged, at
-// exactly the sizes this rule was made for; and if a row ever breaks onto a second line, leaves its box or the window
-// with it, it is taken out at once and stays out until the window changes. Without it the ring is drawn inside the
-// button's edge instead of round it.
+// exactly the sizes this rule was made for, times the scale the person gave the battle side (`split.js`: its zoom
+// scales this stylesheet's own sizes with everything else); and if a row ever breaks onto a second line, leaves its box
+// or the window with it, it is taken out at once and stays out until the window changes. Without it the ring is drawn
+// inside the button's edge instead of round it.
 //
 // What is drawn belongs to ONE request: the advice names the request it answers, and the page itself reads the number
 // of the request it passed on last for that room (`sawIn`). When the two differ (a new turn has begun and the advice
@@ -174,9 +175,10 @@
 	const SEEN = `${THEIRS.box}:${THEIRS.move}/${THEIRS.moveStep}:${THEIRS.sw}/${THEIRS.swStep}`;
 
 	globalThis.Gen3Buttons = class {
-		/** store: where the setting and "this page is known" are kept for the next page load (the page's localStorage). */
-		constructor({ doc = document, win = globalThis, store = null } = {}) {
-			Object.assign(this, { doc, win, store, host: null, layer: null, views: [], drawn: new Map(), open: new Map(), was: '', style: null, ringOn: true, known: false, unfit: false });
+		/** store: where the setting and "this page is known" are kept for the next page load (the page's localStorage).
+		 *  scale: the scale the battle side is drawn at now (`split.js`; 1 is Showdown's own). */
+		constructor({ doc = document, win = globalThis, store = null, scale = () => 1 } = {}) {
+			Object.assign(this, { doc, win, store, scale, host: null, layer: null, views: [], drawn: new Map(), open: new Map(), was: '', style: null, ringOn: true, known: false, unfit: false });
 			try {
 				this.ringOn = store?.getItem(KEY_RING) !== 'off';
 				this.known = store?.getItem(KEY_PAGE) === SEEN;
@@ -219,9 +221,11 @@
 			const r = this.rows();
 			if (r?.open) {
 				const near = (a, b) => Math.abs(a - b) < 0.6;
-				const sizes = this.spaced ? [OURS.move, OURS.sw] : [THEIRS.move, THEIRS.sw];
-				const inRow = (bs, w, step) => bs.every((b, i) => near(b.width, w) && near(b.top, bs[0].top) && (i === 0 || near(b.left - bs[i - 1].left, step)) && b.left >= r.box.left - 0.5 && b.right <= r.box.right + 0.5);
-				const asMade = near(r.box.width, THEIRS.box) && r.moves.length <= 4 && r.switches.length <= 6 && inRow(r.moves, sizes[0], THEIRS.moveStep) && inRow(r.switches, sizes[1], THEIRS.swStep);
+				// (the client's own sizes times the battle side's scale: at 1.3 a move button is 201.5 px wide on the screen)
+				const k = this.scale() || 1;
+				const sizes = (this.spaced ? [OURS.move, OURS.sw] : [THEIRS.move, THEIRS.sw]).map((w) => w * k);
+				const inRow = (bs, w, step) => bs.every((b, i) => near(b.width, w) && near(b.top, bs[0].top) && (i === 0 || near(b.left - bs[i - 1].left, step * k)) && b.left >= r.box.left - 0.5 && b.right <= r.box.right + 0.5);
+				const asMade = near(r.box.width, THEIRS.box * k) && r.moves.length <= 4 && r.switches.length <= 6 && inRow(r.moves, sizes[0], THEIRS.moveStep) && inRow(r.switches, sizes[1], THEIRS.swStep);
 				// (out of view counts against the room above the rows only where that room is given: a window this tall)
 				const inView = this.win.innerHeight < OURS.tall || [...r.moves, ...r.switches].every((b) => b.bottom <= this.win.innerHeight + 0.5);
 				if (this.spaced && !(asMade && inView)) {
