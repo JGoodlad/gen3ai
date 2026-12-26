@@ -276,4 +276,47 @@ rate the controller settles at (REPORTED); the pace guard and the kit's check-ru
 
 ## 12. Amendments
 
-None.
+### Amendment 1 (2026-12-26): a waiver of two provenance stamps in the kit's cross-run guard, found at the plan
+
+**What happened.** The three runs trained to 50M with every guard OK (16.45 GPU-h). At 09:18:47 the look's `plan` refused, before
+any game was played: "rb_x78_s540N: its last process differs from rb_b1c_s5101's in ['arch_source', 'recipe_source'] (beyond its
+own keys and the declared lever)", for all three runs. Those two keys are provenance stamps, `production_config@<blob>`: the git blob
+of `designs/production_config.json` at the run's own pin, `d22145ff7843` at the arm's pin `57f25b6f` and `8a9be0753ba9` at the
+control's `15136b61`. The two files differ in exactly one line, `"adv_filter_fraction": 1.0` in `recipe.fresh`: the filter's own
+default (off), added with the flag. The launch dry runs had already shown every architecture key equal to the production mirror and
+every differing recipe knob typed.
+
+**Why the rehearsal missed it.** The kit's guard (`main.b1.fresh.cross_problems`) assumes the arm trained at the control's pin. X78
+is the first fresh arm at a different training pin. The look rehearsal (§10) put Q5-N in the arm's place, and Q5-N shares the
+control's pin, so its stamps matched.
+
+**The change, by the orchestrator's ruling (option d), in [`x78_look.py`](x78_look.py) only.** `src/main/b1` stays frozen until this
+look is read. `pair_doc` passes `waived_cross` as `check_sides`' own `cross=` hook. Dropping the strings after `check_sides` returns
+was ruled out because `check_sides` returns before the checkpoints' sha256 and the duplicate-checkpoint guard when any problem is
+reported. `waived_cross`:
+1. waives nothing when any run's fact is missing or has no recorded process: the kit's strings then stand, with the original reason;
+2. requires both stamps to read `production_config@d22145ff7843` on all three arm runs and `production_config@8a9be0753ba9` on all
+   three control runs, from the runs' own recorded last processes;
+3. requires, from git, that those blobs are the two pins' files and that the parsed files differ in exactly
+   `recipe.fresh.adv_filter_fraction` (absent, then 1.0);
+4. calls the kit's unchanged `cross_problems` and drops only its exact string for each of the three registered arm runs with drift
+   `['arch_source', 'recipe_source']`. Exactly three must be dropped, otherwise it refuses. One more drifting key makes another string,
+   which refuses.
+Anything else refuses as before. The waiver (keys, both values, the pins, the one-key difference and the strings dropped in each cross)
+is written into `plan.json` as `provenance_waiver`.
+
+**Checked.** [`waiver_check.py`](waiver_check.py), [`waiver_check.log`](waiver_check.log): 12 of 12 cases on the kit's own functions.
+- Refused: a third drifting key, a wrong stamp on the arm or the control runs, a second difference between the two files, a blob that
+  is not the stamp's, and a kit that yields two of the three strings.
+- A run fact without its process waives nothing.
+- Through `check_sides` with the waiver: every run's fact carries a sha256, and two equal checkpoints still refuse.
+
+A real `plan` on the CPU from the amendment's worktree, written to a scratch folder, passed every other guard: the lever check, the
+6 + 1 crosses, BOUNDARY-1's 50M bytes, and the lever's 508 of 508 filtered updates a run. Every cross carries six distinct sha256.
+The waiver dropped exactly three strings in each of the six crosses.
+
+**Unchanged.** No decision rule, panel, step, seed, pair count, rho formula or other guard has changed. No game had been played.
+No score, win figure or eval row was opened.
+
+**After this look.** A separate unit: `main.b1.fresh` compares provenance stamps by their content, with a rehearsal whose arm has a
+different pin.

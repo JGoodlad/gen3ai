@@ -24,6 +24,15 @@ THE TWO PINS. The arm trains at ARM_PIN (the control's launch pin plus the filte
 every game is played at B1_PIN by one engine. The kit's loader refuses such an arm file (FRAME §2 item 1), so `load` validates it as
 the kit does with the control's pin in its place and then sets the arm's pin; each side is guarded at its own pin. PREREG §3 says why
 this control may serve. Everything else guarded by the kit is guarded by its own functions.
+
+THE PROVENANCE WAIVER (PREREG §12, Amendment 1, 2026-12-26). The kit's cross-run guard compares each run's last process with the
+first control run's, and two of those keys are provenance stamps, `arch_source` and `recipe_source` = "production_config@<blob>":
+the git blob of designs/production_config.json at the run's own pin. The two pins' files differ by the filter's own default, so the
+stamps can never match here. `waived_cross` (check_sides' own `cross=` hook, so the sha256 and duplicate-checkpoint guards still run)
+drops exactly the kit's string "<arm run>: its last process differs from <control>'s in ['arch_source', 'recipe_source'] (beyond its
+own keys and the declared lever)" for the three registered arm runs, and only after it has checked both stamps on all six runs' own
+recorded processes and that the two pins' parsed files differ in exactly recipe.fresh.adv_filter_fraction (absent -> 1.0). Any
+other difference, value or string refuses as before; a missing run fact waives nothing. The waiver is written into plan.json.
 """
 import argparse
 import dataclasses
@@ -81,6 +90,83 @@ def guard(spec, lc, k9b=None):
         return F.check_cell_run(run_dir, run, pin=spec.pin, step=step, argvs=[F.fresh_argv(spec, run, s) for s in A.PHASE_STEPS],
                                 expected=lc["expected"][run.run], k9b=k9b)
     return g
+
+
+# ------------------------------------------------------------------------------------------------ the provenance waiver (§12 Amendment 1)
+WAIVER_KEYS = ("arch_source", "recipe_source")
+ARM_STAMP, CONTROL_STAMP = "production_config@d22145ff7843", "production_config@8a9be0753ba9"
+CONFIG_PATH = "designs/production_config.json"
+CONFIG_DIFF = [["recipe.fresh.adv_filter_fraction", "absent", 1.0]]
+WAIVED = []
+
+
+def git_show(pin, path):
+    return subprocess.run(["git", "-C", str(HERE), "show", f"{pin}:{path}"], capture_output=True, text=True, check=True).stdout
+
+
+def git_blob(pin, path):
+    return subprocess.run(["git", "-C", str(HERE), "rev-parse", f"{pin}:{path}"], capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def leaf_diff(a, b, path=""):
+    """Every leaf where two parsed JSON documents differ, as [path, value at a or "absent", value at b or "absent"]."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for k in sorted(set(a) | set(b), key=str):
+            q = f"{path}.{k}" if path else str(k)
+            if k not in a:
+                out.append([q, "absent", b[k]])
+            elif k not in b:
+                out.append([q, a[k], "absent"])
+            else:
+                out.extend(leaf_diff(a[k], b[k], q))
+        return out
+    return [] if json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True) else [[path, a, b]]
+
+
+def config_waiver(arm_pin, control_pin, show=git_show, blob=git_blob):
+    """The two pins' production_config.json: the blobs the stamps name, and a parsed difference of exactly CONFIG_DIFF."""
+    bad = [f"{CONFIG_PATH} at {pin[:8]} is blob {blob(pin, CONFIG_PATH)[:12]}, not the stamp's {stamp.split('@')[1]}"
+           for pin, stamp in ((arm_pin, ARM_STAMP), (control_pin, CONTROL_STAMP))
+           if not blob(pin, CONFIG_PATH).startswith(stamp.split("@")[1])]
+    diff = leaf_diff(json.loads(show(control_pin, CONFIG_PATH)), json.loads(show(arm_pin, CONFIG_PATH)))
+    if json.dumps(diff) != json.dumps(CONFIG_DIFF):
+        bad.append(f"{CONFIG_PATH} differs between the pins in {json.dumps(diff)}, not exactly {json.dumps(CONFIG_DIFF)}")
+    if bad:
+        raise Refused("the provenance waiver: " + "; ".join(bad))
+    return diff
+
+
+def waived_cross(spec, facts, where, control_pin=F.B1_LAUNCH_PIN, show=git_show, blob=git_blob, kit=None):
+    """check_sides' ``cross=``: the kit's cross_problems, less the three registered stamp strings (module docstring)."""
+    kit = kit or F.cross_problems
+    have = {f["run"]: f for s in FR.SIDES for f in facts[s]}
+    arm_runs, ctl_runs = [r.run for r in spec.fresh], [r.run for r in F.banked_runs(spec, None)]
+    if not all(r in have and "_cli" in have[r] for r in arm_runs + ctl_runs):
+        return kit(spec, facts)              # another guard already failed: its reason stands, nothing is waived
+    bad = [f"{r}: {k} is {have[r]['_cli'].get(k)!r}, not {want!r}"
+           for runs, want in ((arm_runs, ARM_STAMP), (ctl_runs, CONTROL_STAMP)) for r in runs for k in WAIVER_KEYS
+           if have[r]["_cli"].get(k) != want]
+    if bad:
+        raise Refused("the provenance waiver: " + "; ".join(bad))
+    diff = config_waiver(spec.pin, control_pin, show, blob)
+    control = next(f["run"] for f in facts[FR.BANKED] if "_cli" in f)
+    want = {f"{r}: its last process differs from {control}'s in {list(WAIVER_KEYS)} (beyond its own keys and the declared lever)"
+            for r in arm_runs}
+    probs = kit(spec, facts)
+    dropped = sorted(p for p in probs if p in want)
+    if dropped != sorted(want):
+        raise Refused(f"the provenance waiver: {len(dropped)} of the {len(want)} expected stamp strings in the kit's cross-run "
+                      f"guard; the recorded stamps and the kit disagree: " + "; ".join(probs))
+    WAIVED.append({"arm_at": where[0], "control_at": where[1], "config_diff": diff, "dropped": dropped})
+    return [p for p in probs if p not in want]
+
+
+def waiver_record(spec, control_pin=F.B1_LAUNCH_PIN):
+    return {"amendment": "PREREG §12, Amendment 1 (2026-12-26)", "keys": list(WAIVER_KEYS), "arm_stamp": ARM_STAMP,
+            "control_stamp": CONTROL_STAMP, "arm_pin": spec.pin, "control_pin": control_pin, "config_path": CONFIG_PATH,
+            "config_diff": CONFIG_DIFF, "crosses": list(WAIVED)}
 
 
 def checked_lever(spec, tree):
@@ -141,7 +227,8 @@ def write(out, doc, panels, tag):
 
 
 def pair_doc(models, spec, lc, arm_at, ctl_at):
-    facts, probs = F.check_sides(models, spec, lc, {FR.FRESH: arm_at, FR.BANKED: ctl_at}, None, guard=guard(spec, lc))
+    facts, probs = F.check_sides(models, spec, lc, {FR.FRESH: arm_at, FR.BANKED: ctl_at}, None, guard=guard(spec, lc),
+                                 cross=lambda s, f: waived_cross(s, f, (arm_at, ctl_at)))
     if probs:
         raise Refused(f"arm at {arm_at:,}, control at {ctl_at:,}: " + "; ".join(probs))
     return F.look_doc(played_as(spec), LOOK, arm_at, lc, facts, {"checked": False, "why": "no BOUNDARY-1 look read the control at this step"}, None)
@@ -178,7 +265,8 @@ def plan(a):
         bad = G.lever(models / r.run)
         if bad:
             raise Refused(f"{r.run}: the lever was not effective: " + "; ".join(bad))
-    rec.update(control_steps={str(m): c for m, c in steps.items()}, reported=reported(models, spec))
+    rec.update(control_steps={str(m): c for m, c in steps.items()}, reported=reported(models, spec),
+               provenance_waiver=waiver_record(spec))
     (out / "plan.json").write_text(json.dumps(rec, indent=1, default=str))
     print(json.dumps({k: rec[k] for k in ("rho_runs", "rho_control_collection", "rho", "control_steps")}))
     return 0
