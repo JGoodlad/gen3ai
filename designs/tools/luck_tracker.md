@@ -352,8 +352,8 @@ update) takes that step's mean over the others, so it still counts towards the s
 
 `src/main/luck/*_test.py` are unit tests: the event walk, the steps, the team rebuild, the saved-game reader, the
 public server's spellings, the report's wording, the event list, the material score, the replay log's reading
-(`replay_view_test.py`) and the choice table's reading of lines (`picks_test.py`). Two files carry the `sim`
-marker and run the real
+(`replay_view_test.py`), the choice table's reading of lines (`picks_test.py`) and the expected estimate's
+arithmetic with a stand-in re-roller (`expect_test.py`). Three files carry the `sim` marker and run the real
 simulator on the planted games of `planted.py`, with a forward that answers 0.5 everywhere:
 
 - `planted_integration_test.py`, the whole tracker: a crit that lost the game takes the game's luck, a crit that
@@ -364,3 +364,37 @@ simulator on the planted games of `planted.py`, with a forward that answers 0.5 
 - `replay_view_integration_test.py`: a planted game written as a player's own replay gets every request back byte
   for byte (a last choice that never executed is a marked stand-in), a line the simulator does not print stops the
   rebuild at its turn and is named, and the choice table has one row a decision and no verdict.
+- `expect_integration_test.py`, on the planted game where a choice is worth the game: Thunderbolt 1.0, Agility
+  0.25 (lost to Surf, level against Recover, at even odds), and the four parts of §12 as exact figures.
+
+## 12. The expected next estimate of a choice (`expect.py`): built and timed, not yet a product
+
+The same re-roll asked another question: what was a choice worth BEFORE the opponent's choice and the dice were
+known. `expect.expected` gives `E(a)`: the viewer's next estimate after its action `a`, averaged over full states
+that agree with what was visible AT THAT TURN (`fit.fit`, carried from write to write; not the end of the game), the
+opponent's choice by the network's own odds for it in each state (`Reroller.opponent_odds`), and dice seeds that are
+the same for every action, so a difference of two actions is paired. A turn's change then splits exactly
+(`expect.decompose`), `a` the action played and `a*` the network's pick:
+
+| part | is |
+|---|---|
+| `E(a*) - now` | the estimate's own drift |
+| `E(a) - E(a*)` | what the choice cost or gained |
+| `E(a given their choice) - E(a)` | their actual choice against the network's odds for it |
+| `next - E(a given their choice)` | the dice |
+
+**Measured** (`other_figures.json` beside §6's; 8 banked games from one seat, 334 decisions, one thread, 6 states, 8 seeds; 2026-12-25): states 0.04 s
+at the median and 1.4 s at the 90th percentile, but up to 377 s when a write forces a refit; playing out 3.9 s and
+6.7 s; no decision without usable states on these games. One standard error of `E` 0.2 points at the median and 2.4
+at the 90th percentile, of a difference 0.2 and 2.0; the noise is the states' disagreement, not the dice, so it falls
+with the square root of the number of states. The four parts add up at every decision. Per step their SDs are: drift
+7.4 points, their choice 6.2, dice 3.8, the choice 5.6 on departures. On 135 departures of a banked player from the
+network's pick the difference favoured the pick in half and the departure in half.
+
+**The free version** (148 banked games, 13,703 decisions): when the player's choice is the network's pick the next
+estimate is today's plus 0.5 points [+0.4, +0.6] on average, SD 9.0; when it is not, minus 1.0 [-1.2, -0.8], SD 8.6.
+Today's estimate is a nearly unbiased forecast when the pick is played and cannot price a departure.
+
+**It is not a verdict.** The judge is the estimate that made the pick. Whether the difference predicts results, in
+both directions, is a test that has not been run; until it passes nothing built on this may call a choice right or
+wrong.
