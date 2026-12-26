@@ -10,6 +10,7 @@ import re
 import subprocess
 import threading
 import zipfile
+from pathlib import Path
 from typing import Any, Dict, List
 
 import numpy as np
@@ -259,13 +260,44 @@ def test_the_addons_rows_are_the_live_clients(tmp_path, monkeypatch):
     assert flipped == out["frames"] or not check_battle(rec["room"], rec["name"], rec["team"], rec["messages"], choices, flipped)["ok"]
 
 
+def rust_tool(name: str) -> str:
+    """``cargo`` or ``rustup``, from the PATH or rustup's own folder. A machine without it FAILS here, naming what to install:
+    a skip would leave the reader and the calculation the add-on ships untested, and the run green."""
+    import shutil
+    home = Path.home() / ".cargo" / "bin" / name
+    found = shutil.which(name) or (str(home) if home.is_file() else None)
+    if found is None:
+        pytest.fail(f"{name} is not installed (looked on the PATH and in {home.parent}): these tests build the add-on's Rust reader. "
+                    "Install Rust with rustup (https://rustup.rs), then `rustup target add wasm32-wasip1`", pytrace=False)
+    return found
+
+
+def need_wasm_target() -> None:
+    """The Rust target the browser's reader is built for; a toolchain without it FAILS, naming the command that adds it."""
+    r = subprocess.run([rust_tool("rustup"), "target", "list", "--installed"], capture_output=True, text=True, check=False)
+    if "wasm32-wasip1" not in r.stdout.split():
+        pytest.fail(f"the Rust target wasm32-wasip1 is not installed: run `rustup target add wasm32-wasip1`. {r.stderr.strip()}".strip(), pytrace=False)
+
+
+def test_a_missing_rust_tool_or_target_fails_and_says_what_to_install(monkeypatch, tmp_path):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    for name in ("cargo", "rustup"):
+        with pytest.raises(pytest.fail.Exception, match=f"{name} is not installed .*rustup target add wasm32-wasip1"):
+            rust_tool(name)
+    fake = tmp_path / "rustup"                    # (a toolchain without the target)
+    fake.write_text("#!/bin/sh\necho x86_64-unknown-linux-gnu\n")
+    fake.chmod(0o755)
+    with pytest.raises(pytest.fail.Exception, match="wasm32-wasip1 is not installed: run `rustup target add wasm32-wasip1`"):
+        need_wasm_target()
+
+
 @pytest.fixture(scope="module")
 def reader_wasm(tmp_path_factory: pytest.TempPathFactory) -> str:
     """The module the add-on ships (the reader and the damage calculation), built once for the tests below."""
     from main.assist.build_browser import build_reader
-    installed = subprocess.run(["rustup", "target", "list", "--installed"], capture_output=True, text=True, check=False).stdout
-    if "wasm32-wasip1" not in installed:
-        pytest.skip("needs `rustup target add wasm32-wasip1`")
+    rust_tool("cargo")
+    need_wasm_target()
     out = tmp_path_factory.mktemp("wasm") / "reader.wasm"
     build_reader(out)
     return str(out)
@@ -482,13 +514,9 @@ def test_every_recorded_hit_is_one_of_the_rolls_shown_for_the_true_set(reader_wa
 def test_the_calculations_own_unit_tests_pass():
     """``reader_wasm``'s Rust unit tests (the KO arithmetic against a count over every roll), built for this machine."""
     import os
-    import shutil
 
     from main.assist.build_browser import CACHE
-    cargo = shutil.which("cargo")
-    if cargo is None:
-        pytest.skip("needs cargo")
-    r = subprocess.run([cargo, "test", "--release", "--locked"], cwd=HERE / "reader_wasm", capture_output=True, text=True, timeout=900,
+    r = subprocess.run([rust_tool("cargo"), "test", "--release", "--locked"], cwd=HERE / "reader_wasm", capture_output=True, text=True, timeout=900,
                        env={**os.environ, "CARGO_TARGET_DIR": str(CACHE / "cargo_target")})
     assert r.returncode == 0 and re.search(r"test result: ok\. [1-9]\d* passed; 0 failed", r.stdout), r.stdout[-3000:] + r.stderr[-3000:]
 

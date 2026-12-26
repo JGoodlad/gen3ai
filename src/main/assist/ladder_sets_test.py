@@ -80,7 +80,7 @@ def test_the_answer_lists_every_learnable_unshown_move_once_the_likeliest_first(
 
 # ---------------------------------------------------------------- the usage prior is the network's own
 def test_the_usage_prior_equals_the_networks_move_prior_for_every_species_of_the_table(table):
-    torch = pytest.importorskip("torch")
+    import torch
     from agents import gen3_data
     from agents.model.belief_tables import _ILLEGAL_PROB, _PRIOR_FLOOR, build_move_prior_logits
     from agents.model.dex_ids import HIDDEN_POWER_NUM, _hp_typed_nums
