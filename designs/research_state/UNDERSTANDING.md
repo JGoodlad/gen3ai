@@ -109,8 +109,10 @@ under `measurements/`. A number with no pointer is not a measurement.
 6. **The belief stack memorises the pool, but that is not where games are lost.** On unfamiliar opponents 63–85 %
    of the hidden slots hold the wrong species guess, yet mixing in the Smogon prior (λ = 0.25: U +1.50 pp [−2.74,
    +5.74]) or using the prior alone (λ = 1: −1.50 [−5.47, +2.47]) moves Kakuna games by nothing detectable at ±5 pp.
+   The nominated finals show the same on people's games: their move belief is below the plain usage prior there, and even
+   on our own teams it hardly knows which moves go together (§4.5).
    [MEASURED · calibration DESCRIPTIVE, games registered · ledger 2026-10-26 · *H3 … BANKED ON CALIBRATION*, *THE
-   BELIEF PRIOR MIX* (both λ)]
+   BELIEF PRIOR MIX* (both λ); 2026-12-25 · SET-BELIEF]
 7. **Kakuna is the right opponent.** Metamon's ensemble PastaMittens is not stronger for us (U −0.25 pp [−4.23,
    +3.73]), and P\* beats all three of Metamon's human-only models (0.666 / 0.631 / 0.790 on U). Foul Play has never
    played P\*. [MEASURED · Kakuna harness · `82f273eff`, `4d8d9eef8`, `df35d1bb0`]
@@ -371,8 +373,9 @@ replicated on the 1,600 PastaMittens twins · `c758fcb82`; `measurements/pilotin
   teams in the loop bring it to the prior with the head unchanged: N1-P +0.04 / −0.07 / −0.13, X60-T −0.05 / −0.29 /
   −0.84. A 0.25 prior floor on P\* stays WORSE (−0.17 / −0.30 / −0.79). No arm beats the prior off the pool, and the
   unshown-move leg is WORSE than its prior for every arm on H and P72 (its cause: the next bullet). Every belief leg is already
-  prior + a zero-initialised residual, so the defect is the label population, not the head: no head reshape for
-  BOUNDARY-1 (`../endstate/design_offpool_belief.md`). Still no strength claim: the two game reads above are NOT
+  prior + a zero-initialised residual, so the off-pool defect is the label population: no head reshape for
+  BOUNDARY-1 (`../endstate/design_offpool_belief.md`). The head has a second gap, on the pool too: it hardly reacts to
+  which move was shown (§4.5). Still no strength claim: the two game reads above are NOT
   DETECTED. [MEASURED · DESCRIPTIVE · `python -m main.offpool_belief`; ledger 2026-11-09 · *OFF-POOL BELIEF
   BASELINE*; `measurements/offpool_belief_baseline_2026-11-09/`]
 - **The move leg's deficit is an over-confident species × move table, not the pool's movesets (2026-11-10,
@@ -548,6 +551,25 @@ the species. Handing an untrained network the truth costs it 8.1 pp. [WITHIN FLO
 and species forks lose ≈ 2.4–2.6 pp: the network swaps its own inference for the told facts. Privileged information,
 if ever used, belongs in the critic. [NULL · PROVISIONAL (+3M from one 15M parent, no placebo) · `ffd2280ee`;
 `designs/endstate/design_hidden_info_binding.md` §8.7]
+
+**The belief does not know which moves go together (SET-BELIEF, light, 2026-12-25; X74's three 460M finals).** With one
+move shown, counting whole training sets predicts the rest better than the network by 1.0 nat a moment on our own games
+(all three finals), and swapping the shown move moves the belief 0.16 of what it moves counting. On public games at 1500+
+a table counted from older ladder games beats it by 2.1 to 2.3 nats, and the plain usage prior by 0.36 to 0.49.
+*Inferred:* one independent share a move cannot hold a conditional, and what the head learned on top of the prior is
+knowledge of our training teams (it gains 0.33 to 0.35 nats on them and costs 1.1 to 1.2 on people's). Wider teams
+in training bring a belief up to the prior off the pool (§3.1), not past it; whether they teach the conditional is unread. Better belief is not shown to be better play (the knock-ins above, §3.1's prior mix).
+[MEASURED · CPU, one lineage · `measurements/set_belief_2026-12-25/`; ledger 2026-12-25]
+
+**The forecast misses Explosion and over-reads switches (EXPLOSION and SWITCH, light, 2026-12-25 and 12-26; same finals).**
+It gives Explosion 0.0001 to 0.0003 on turns where past selves choose it on 9.0 %. Self-play is not short of it: our
+seats use it 0.88 [0.84, 0.91] times as often as people at 1500+. Where it says 0.80 for "any switch", past selves switch
+on 0.61 to 0.64 (reported after the score). *Inferred:* the cause of the first is the label at pin `9e97cad5`, empty whenever a switch-in follows
+the move; it may be part of the second (untested). BOUNDARY-1's finals, trained after that fix, do expect Explosion (0.19 to 0.22), but differ in more than the fix, and
+the test's own class is `LABEL-DOES-NOT-EXPLAIN`, from an arm that was badly put. People at 1500+ switch 6 to 9 points
+less than past selves where the model would, or expects them to: under the bar of 10, `UNCLEAR` twice. Read from a
+public log, only 46 to 49 % of its switch picks are its picks with full information, so such rows are not its advice.
+[MEASURED · CPU, one lineage · `measurements/explosion_2026-12-25/`, `measurements/switch_2026-12-25/`; ledger 2026-12-25, 2026-12-26]
 
 ### 4.6 The static-token screen (closed 2026-10-09)
 
@@ -750,7 +772,7 @@ registration) and what a deployable player needs (a game clock, the hardware) ar
   Δ_restriction. [SIGNIFICANT (data) / NOT DETECTED (rating) · in-house · same README; ledger 2026-11-03 · *X59-S's ≥ 1500
   follow-up*]
 - The X50 reads and the HOM's rows used the pre-fix intent masks (opponent Explosion / Self-Destruct and 12–17 % of
-  attacks unlabelled); no result is invalidated, but an extraction at HEAD is a different population. [ledger
+  attacks unlabelled); no result is invalidated, but an extraction at HEAD is a different population. X74's line trained on those masks (§4.5). [ledger
   2026-10-26 · FIX · *the obs / label GIGO audit*]
 
 ### 4.9 The entity toy: ahead at equal compute, behind at the plateau; depth 2 → 4 UNDECIDED
