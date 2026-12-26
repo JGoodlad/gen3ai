@@ -69,7 +69,7 @@ NEEDS = {"kind": ("kind", "what"), "pattern": ("id", "title", "kind", "whose", "
          "question": ("game", "turn", "asked"), "answer": ("game", "answer"), "merged": ("game",), "skipped": ("game", "why"), "sent": ("game",)}
 TEXTS = ("title", "claim", "for", "against", "test")
 MAY = {"pattern": ("conditions",), "reword": (*TEXTS, "conditions"), "attach": ("game", "turns", "date", "model_sha256", "conditions", "came_off", "note"), "state": ("result",),
-       "question": ("observation",), "answer": ("reason", "win"), "merged": ("pass1_sha256", "pass2_sha256", "attached"), "sent": ("summary",)}
+       "question": ("observation",), "answer": ("reason", "win"), "merged": ("pass1_sha256", "pass2_sha256", "facts_sha256", "attached"), "sent": ("summary",)}
 
 
 class Refused(Exception):

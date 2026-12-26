@@ -516,3 +516,49 @@ def test_pending_names_the_three_strongest_suggestions_and_counts_the_rest(dirs,
     said = run(capsys, root, games, "pending")
     assert [ln.split()[1] for ln in said.splitlines() if ln.startswith("suggested:")] == ["lead-4", "lead-2", "lead-1"]
     assert "1 noticed pattern has more counted against than for (drop or reword), the first: lead-3 (15 for, 16 against)" in said
+
+
+def test_a_review_the_register_has_taken_is_judged_against_the_register_it_was_written_for(dirs, capsys):
+    """Its own new pattern is merged away, reworded or dropped later: a check run again must not call the review wrong for that."""
+    root, games = dirs
+    run(capsys, root, games, "facts")
+    R.append(root, [{**PATTERN, "id": "before-it"}, {**PATTERN, "id": "right-before-it"}], "a test")
+    write_review(root, [obs()], {"links": []})
+    run(capsys, root, games, "patterns", GAME)
+    write_review(root, [obs()], {**NEW, "question": {"turn": 3, "observation": "o1", "text": "What did you expect Swampert to do?"}})
+    run(capsys, root, games, "check", GAME)
+    before, sheet = len(R.load(root)), store.sha256(F.paths(root, GAME)[0])
+    run(capsys, root, games, "merge", GAME, "--by", "a test")
+    assert "the register took this review already" in run(capsys, root, games, "merge", GAME, code=2)
+    log = R.load(root)
+    done, then = W.accepted(log, GAME, *(store.sha256(W.paths(root, GAME)[k]) for k in ("pass1", "pass2")))
+    assert len(then) == before and done["ev"] == "merged" and done["facts_sha256"] == sheet, "the log up to the merge's own first event, no further"
+    R.append(root, [{"ev": "merge", "pattern": "made-up-one", "into": "before-it", "reason": "one pattern"}], "a test")
+    said = run(capsys, root, games, "check", GAME)
+    assert "the review is taken" in said and f"event {done['n']}: judged against the register as it was then" in said
+    # a passage changed after the merge is a new review: today's register judges it, and its pattern is taken
+    two = store.read_json(W.paths(root, GAME)["pass2"])
+    write_review(root, [obs()], {**{k: two[k] for k in ("links", "against")}, "question": None})
+    assert "the id made-up-one is taken" in run(capsys, root, games, "check", GAME, code=1)
+
+
+def test_a_sheet_made_again_after_a_review_was_taken_is_said_and_a_real_error_still_refuses(dirs, capsys):
+    root, games = dirs
+    run(capsys, root, games, "facts")
+    write_review(root, [obs()], {"links": []})
+    run(capsys, root, games, "patterns", GAME)
+    write_review(root, [obs()], NEW)
+    run(capsys, root, games, "check", GAME)
+    run(capsys, root, games, "merge", GAME, "--by", "a test")
+    path = F.paths(root, GAME)[0]
+    sheet = store.read_json(path)
+    was = store.sha256(path)
+    sheet["numbers"]["3"].remove("97.3%")
+    store.write_json(path, sheet)
+    c = W.check(root, GAME)
+    assert c["ok"] and "made again since" in c["warnings"][0] and "saw quotes 97.3%" in c["warnings"][0]
+    log = R.load(root)                                                # the same sheet as at the merge: then the refusal is real
+    now = store.sha256(path)
+    (root / store.LOG).write_text("".join(json.dumps({**e, "facts_sha256": now} if e.get("facts_sha256") == was else e) + "\n" for e in log))
+    c = W.check(root, GAME)
+    assert not c["ok"] and "saw quotes 97.3%" in c["refused"][0]["why"]

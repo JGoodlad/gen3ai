@@ -82,6 +82,9 @@ Two files (their shapes: `review.py`'s docstring; the prompt gives an example of
   turn (a different choice, a rule failure, a swing), is not one short question, repeats a game's question, or asks
   whether a choice was right; and **words that call a choice right or wrong** (`review.VERDICT`) outside the owner's
   own quoted words, unless every turn cited carries a verdict of a judge that passed its test.
+- **A review the register has taken** is checked again against the register as it was before its own merge (its new pattern
+  may since have been merged away, reworded or dropped), and is never merged twice. If its sheet was made again since,
+  what no longer matches is a warning, not a refusal; on the same sheet a refusal is real.
 - **It warns, and takes the review,** when pass one followed an older prompt, when an observation of one side is linked
   to a pattern of another (the turns count there all the same), and above ten observations.
 - The word list is a net for the lazy case, not a proof; it is tuned from real reviews (§6).

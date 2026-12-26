@@ -276,12 +276,37 @@ def _load(p: Path) -> Tuple[Any, Optional[str]]:
         return None, f"it is not JSON ({exc})"
 
 
+def accepted(log: List[Dict[str, Any]], game: str, pass1: Optional[str], pass2: Optional[str]) -> Optional[Tuple[Dict[str, Any], List[Dict[str, Any]]]]:
+    """The ``merged`` event that took THESE two files into the register, and the log as it stood before that merge wrote
+    its first event; None when the review was never merged, or when a pass has changed since."""
+    done = [e for e in log if e["ev"] == "merged" and e["game"] == game and e.get("pass1_sha256") == pass1 and e.get("pass2_sha256") == pass2]
+    if not done or not pass1 or not pass2:
+        return None
+    first, left = done[0]["n"], done[0].get("attached", 0)
+    while first:                                                   # (a merge adds its events in one go: [kind,] pattern, attach ..., question, merged)
+        e, after = log[first - 1], log[first]
+        own = (e["ev"] == "question" and after is done[0] and e["game"] == game) or (e["ev"] == "attach" and left > 0 and e.get("game") == game) \
+            or (e["ev"] == "pattern" and after["ev"] == "attach" and after["pattern"] == e["id"]) or (e["ev"] == "kind" and after["ev"] == "pattern" and after["kind"] == e["kind"])
+        if not own:
+            break
+        left -= e["ev"] == "attach"
+        first -= 1
+    return done[0], log[:first]
+
+
 def check(root: Path, game: str, only_pass_one: bool = False) -> Dict[str, Any]:
-    """Checks a game's review against its fact sheet and the register, and writes the result beside it."""
+    """Checks a game's review against its fact sheet and the register, and writes the result beside it.
+
+    A review the register has taken already is judged against the register it was written for, not today's: its own new
+    pattern may since have been merged away, dropped or reworded. A refusal then is real, unless the fact sheet has been
+    made again since (``merged`` holds the hash of the sheet that was checked): the check says so and stands."""
     f = F.read(root, game)
     ps = paths(root, game)
-    v = R.view(R.load(root))
-    out: Dict[str, Any] = {"game": game, "at": store.now(), "ok": False, "refused": [], "warnings": [], "facts_sha256": store.sha256(F.paths(root, game)[0]),
+    log = R.load(root)
+    was = None if only_pass_one else accepted(log, game, store.sha256(ps["pass1"]), store.sha256(ps["pass2"]))
+    v = R.view(was[1] if was else log)
+    out: Dict[str, Any] = {"game": game, "at": store.now(), "ok": False, "refused": [], "warnings": [], "accepted": was and {"event": was[0]["n"], "at": was[0]["at"]},
+                           "facts_sha256": store.sha256(F.paths(root, game)[0]),
                            "pass1_sha256": store.sha256(ps["pass1"]), "pass2_sha256": None if only_pass_one else store.sha256(ps["pass2"]), "passes": 1 if only_pass_one else 2}
     if f is None:
         out["refused"].append({"where": "fact sheet", "why": "there is none: python -m main.insights facts " + game})
@@ -309,6 +334,9 @@ def check(root: Path, game: str, only_pass_one: bool = False) -> Dict[str, Any]:
             out["warnings"] += [f"{ln['observation']} is the {byid[ln['observation']]['whose']}'s and {ln['pattern']} is the {pats[ln['pattern']]['whose']}'s: its turns count there all the same"
                                 for ln in (two.get("links", []) if isinstance(two, dict) else []) if isinstance(ln, dict) and ln.get("pattern") in pats
                                 and ln.get("observation") in byid and byid[ln["observation"]]["whose"] != pats[ln["pattern"]]["whose"]]
+    if was and out["refused"] and was[0].get("facts_sha256") not in (None, out["facts_sha256"]):
+        out["warnings"] += [f"the fact sheet has been made again since the review was accepted; against today's sheet: {r['where']}: {r['why']}" for r in out["refused"]]
+        out["refused"] = []
     out["ok"] = not out["refused"]
     if not only_pass_one:
         for p in (ps["pass1"], ps["pass2"]):
@@ -319,7 +347,10 @@ def check(root: Path, game: str, only_pass_one: bool = False) -> Dict[str, Any]:
 
 
 def check_in_words(c: Dict[str, Any]) -> str:
-    head = f"{c['game']}: " + ("the review is taken" if c["ok"] else f"REFUSED, {len(c['refused'])} reasons") + (" (pass one only)" if c["passes"] == 1 else "")
+    head = f"{c['game']}: " + ("the review is taken" if c["ok"] else f"REFUSED, {len(c['refused'])} reasons")
+    if c.get("accepted"):
+        head += f" (accepted {c['accepted']['at'][:16]}, event {c['accepted']['event']}: judged against the register as it was then)"
+    head += (" (pass one only)" if c["passes"] == 1 else "")
     return "\n".join([head] + [f"  {r['where']}: {r['why']}" for r in c["refused"]] + [f"  warning: {w}" for w in c["warnings"]])
 
 
@@ -349,6 +380,9 @@ def _came_off(f: Dict[str, Any], turns: List[int], bet: Optional[str]) -> Option
 def events_of(root: Path, game: str) -> List[Dict[str, Any]]:
     """The register's events a checked review amounts to. Raises ``register.Refused`` when the check is not current."""
     ps = paths(root, game)
+    done = accepted(R.load(root), game, store.sha256(ps["pass1"]), store.sha256(ps["pass2"]))
+    if done:
+        raise R.Refused(f"{game}: the register took this review already (event {done[0]['n']}, {done[0]['at'][:16]})")
     c, why = _load(ps["check"])
     current = c and c["ok"] and c["passes"] == 2 and all(c[f"{k}_sha256"] == store.sha256(p) for k, p in (("pass1", ps["pass1"]), ("pass2", ps["pass2"]), ("facts", F.paths(root, game)[0])))
     if not current:
@@ -380,5 +414,5 @@ def events_of(root: Path, game: str) -> List[Dict[str, Any]]:
     q = two["question"]
     if q is not None:
         out.append({"ev": "question", "game": game, "turn": q["turn"], "asked": q["text"].strip(), **({"observation": q["observation"]} if q.get("observation") else {})})
-    out.append({"ev": "merged", "game": game, "pass1_sha256": c["pass1_sha256"], "pass2_sha256": c["pass2_sha256"], "attached": sum(e["ev"] == "attach" for e in out)})
+    out.append({"ev": "merged", "game": game, "pass1_sha256": c["pass1_sha256"], "pass2_sha256": c["pass2_sha256"], "facts_sha256": c["facts_sha256"], "attached": sum(e["ev"] == "attach" for e in out)})
     return out

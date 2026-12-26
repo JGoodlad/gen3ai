@@ -6,7 +6,7 @@ reads and writes files under `~/.cache/gen3ai/chrome_addon/insights/` (mode 700)
 starts with `pending` and goes on.
 
 ```bash
-I() { (cd <the checkout> && PYTHONPATH=$PWD/src CUDA_VISIBLE_DEVICES="" nice -n 19 \
+I() { (cd <the MAIN checkout> && PYTHONPATH=$PWD/src CUDA_VISIBLE_DEVICES="" nice -n 19 \
        taskset -c "$(python -m utils.core_split agent-cpus)" python -m main.insights "$@"); }   # `pending` prints this line in full
 I pending          # where every finished game stands, grouped by its next step, with the command for each group
 ```
