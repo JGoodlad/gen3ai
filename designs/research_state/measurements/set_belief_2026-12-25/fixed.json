@@ -1,0 +1,520 @@
+{
+ "written": "2026-12-25 19:41:32 PST",
+ "before_any_forward": true,
+ "min_step": 438000000,
+ "every_nth_game": 1,
+ "species25": [
+  {
+   "species": "tyranitar",
+   "num": 248,
+   "k1_moments": 4250,
+   "pool_sets": 456
+  },
+  {
+   "species": "swampert",
+   "num": 260,
+   "k1_moments": 4031,
+   "pool_sets": 423
+  },
+  {
+   "species": "metagross",
+   "num": 376,
+   "k1_moments": 3280,
+   "pool_sets": 325
+  },
+  {
+   "species": "jirachi",
+   "num": 385,
+   "k1_moments": 2370,
+   "pool_sets": 239
+  },
+  {
+   "species": "zapdos",
+   "num": 145,
+   "k1_moments": 2347,
+   "pool_sets": 220
+  },
+  {
+   "species": "salamence",
+   "num": 373,
+   "k1_moments": 2304,
+   "pool_sets": 241
+  },
+  {
+   "species": "celebi",
+   "num": 251,
+   "k1_moments": 2031,
+   "pool_sets": 212
+  },
+  {
+   "species": "skarmory",
+   "num": 227,
+   "k1_moments": 1861,
+   "pool_sets": 203
+  },
+  {
+   "species": "gengar",
+   "num": 94,
+   "k1_moments": 1722,
+   "pool_sets": 182
+  },
+  {
+   "species": "blissey",
+   "num": 242,
+   "k1_moments": 1608,
+   "pool_sets": 182
+  },
+  {
+   "species": "suicune",
+   "num": 245,
+   "k1_moments": 1521,
+   "pool_sets": 141
+  },
+  {
+   "species": "charizard",
+   "num": 6,
+   "k1_moments": 1350,
+   "pool_sets": 141
+  },
+  {
+   "species": "snorlax",
+   "num": 143,
+   "k1_moments": 1244,
+   "pool_sets": 136
+  },
+  {
+   "species": "jolteon",
+   "num": 135,
+   "k1_moments": 1062,
+   "pool_sets": 106
+  },
+  {
+   "species": "magneton",
+   "num": 82,
+   "k1_moments": 1034,
+   "pool_sets": 127
+  },
+  {
+   "species": "dugtrio",
+   "num": 51,
+   "k1_moments": 1023,
+   "pool_sets": 120
+  },
+  {
+   "species": "claydol",
+   "num": 344,
+   "k1_moments": 969,
+   "pool_sets": 117
+  },
+  {
+   "species": "aerodactyl",
+   "num": 142,
+   "k1_moments": 863,
+   "pool_sets": 90
+  },
+  {
+   "species": "starmie",
+   "num": 121,
+   "k1_moments": 773,
+   "pool_sets": 77
+  },
+  {
+   "species": "forretress",
+   "num": 205,
+   "k1_moments": 702,
+   "pool_sets": 82
+  },
+  {
+   "species": "gyarados",
+   "num": 130,
+   "k1_moments": 500,
+   "pool_sets": 53
+  },
+  {
+   "species": "cloyster",
+   "num": 91,
+   "k1_moments": 485,
+   "pool_sets": 52
+  },
+  {
+   "species": "heracross",
+   "num": 214,
+   "k1_moments": 424,
+   "pool_sets": 42
+  },
+  {
+   "species": "milotic",
+   "num": 350,
+   "k1_moments": 388,
+   "pool_sets": 44
+  },
+  {
+   "species": "moltres",
+   "num": 146,
+   "k1_moments": 339,
+   "pool_sets": 41
+  }
+ ],
+ "named_pairs": [
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "rockslide",
+   "a_num": 157,
+   "b": "flamethrower",
+   "b_num": 53,
+   "pool_sets_species": 456,
+   "pool_sets_a": 314,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 61,
+   "prior_b": 0.053082216531038284,
+   "count_b_given_a": 0.0003359633957660651,
+   "count_b": 0.13341957299795212,
+   "lift": -5.984251912967051,
+   "k1_moments_with_a": 935
+  },
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "earthquake",
+   "a_num": 89,
+   "b": "flamethrower",
+   "b_num": 53,
+   "pool_sets_species": 456,
+   "pool_sets_a": 304,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 61,
+   "prior_b": 0.053082216531038284,
+   "count_b_given_a": 0.0003469425917061326,
+   "count_b": 0.13341957299795212,
+   "lift": -5.952094801332519,
+   "k1_moments_with_a": 713
+  },
+  {
+   "species": "jirachi",
+   "species_num": 385,
+   "a": "wish",
+   "a_num": 273,
+   "b": "dynamicpunch",
+   "b_num": 223,
+   "pool_sets_species": 239,
+   "pool_sets_a": 111,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 40,
+   "prior_b": 0.025299739092588425,
+   "count_b_given_a": 0.00044778299278917566,
+   "count_b": 0.16618506007545716,
+   "lift": -5.916548542156159,
+   "k1_moments_with_a": 107
+  },
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "dragondance",
+   "a_num": 349,
+   "b": "flamethrower",
+   "b_num": 53,
+   "pool_sets_species": 456,
+   "pool_sets_a": 235,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 61,
+   "prior_b": 0.053082216531038284,
+   "count_b_given_a": 0.00044795119435475346,
+   "count_b": 0.13341957299795212,
+   "lift": -5.696569840515269,
+   "k1_moments_with_a": 799
+  },
+  {
+   "species": "skarmory",
+   "species_num": 227,
+   "a": "roar",
+   "a_num": 46,
+   "b": "whirlwind",
+   "b_num": 18,
+   "pool_sets_species": 203,
+   "pool_sets_a": 159,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 29,
+   "prior_b": 0.040968410670757294,
+   "count_b_given_a": 0.0005089243561584757,
+   "count_b": 0.14186310644556838,
+   "lift": -5.630318439631793,
+   "k1_moments_with_a": 101
+  },
+  {
+   "species": "metagross",
+   "species_num": 376,
+   "a": "agility",
+   "a_num": 97,
+   "b": "thunderpunch",
+   "b_num": 9,
+   "pool_sets_species": 325,
+   "pool_sets_a": 52,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 67,
+   "prior_b": 0.020000003278255463,
+   "count_b_given_a": 0.0007407408621576098,
+   "count_b": 0.20501529053992817,
+   "lift": -5.6231889928940895,
+   "k1_moments_with_a": 99
+  },
+  {
+   "species": "metagross",
+   "species_num": 376,
+   "a": "rockslide",
+   "a_num": 157,
+   "b": "thunderpunch",
+   "b_num": 9,
+   "pool_sets_species": 325,
+   "pool_sets_a": 50,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 67,
+   "prior_b": 0.020000003278255463,
+   "count_b_given_a": 0.0007692308953175178,
+   "count_b": 0.20501529053992817,
+   "lift": -5.585448664911242,
+   "k1_moments_with_a": 41
+  },
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "dragondance",
+   "a_num": 349,
+   "b": "roar",
+   "b_num": 46,
+   "pool_sets_species": 456,
+   "pool_sets_a": 235,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 53,
+   "prior_b": 0.05432695522904396,
+   "count_b_given_a": 0.00045845531838855665,
+   "count_b": 0.11595775962982115,
+   "lift": -5.533118427418252,
+   "k1_moments_with_a": 799
+  },
+  {
+   "species": "metagross",
+   "species_num": 376,
+   "a": "hiddenpower",
+   "a_num": 237,
+   "b": "toxic",
+   "b_num": 92,
+   "pool_sets_species": 325,
+   "pool_sets_a": 176,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 18,
+   "prior_b": 0.020000003278255463,
+   "count_b_given_a": 0.00022471913795792654,
+   "count_b": 0.05516819573870493,
+   "lift": -5.503290555348194,
+   "k1_moments_with_a": 233
+  },
+  {
+   "species": "magneton",
+   "species_num": 82,
+   "a": "thunderwave",
+   "a_num": 86,
+   "b": "rest",
+   "b_num": 156,
+   "pool_sets_species": 127,
+   "pool_sets_a": 72,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 17,
+   "prior_b": 0.020000003278255463,
+   "count_b_given_a": 0.0005405406291420395,
+   "count_b": 0.1320930233066396,
+   "lift": -5.49869187158388,
+   "k1_moments_with_a": 72
+  },
+  {
+   "species": "jirachi",
+   "species_num": 385,
+   "a": "protect",
+   "a_num": 182,
+   "b": "dynamicpunch",
+   "b_num": 223,
+   "pool_sets_species": 239,
+   "pool_sets_a": 68,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 40,
+   "prior_b": 0.025299739092588425,
+   "count_b_given_a": 0.0007228496883596693,
+   "count_b": 0.16618506007545716,
+   "lift": -5.437655965493177,
+   "k1_moments_with_a": 42
+  },
+  {
+   "species": "skarmory",
+   "species_num": 227,
+   "a": "drillpeck",
+   "a_num": 65,
+   "b": "whirlwind",
+   "b_num": 18,
+   "pool_sets_species": 203,
+   "pool_sets_a": 129,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 29,
+   "prior_b": 0.040968410670757294,
+   "count_b_given_a": 0.0006254719186375159,
+   "count_b": 0.14186310644556838,
+   "lift": -5.424111397848483,
+   "k1_moments_with_a": 364
+  },
+  {
+   "species": "jirachi",
+   "species_num": 385,
+   "a": "calmmind",
+   "a_num": 347,
+   "b": "dynamicpunch",
+   "b_num": 223,
+   "pool_sets_species": 239,
+   "pool_sets_a": 65,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 40,
+   "prior_b": 0.025299739092588425,
+   "count_b_given_a": 0.0007552160923160724,
+   "count_b": 0.16618506007545716,
+   "lift": -5.393853342834785,
+   "k1_moments_with_a": 237
+  },
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "hiddenpower",
+   "a_num": 237,
+   "b": "doubleedge",
+   "b_num": 38,
+   "pool_sets_species": 456,
+   "pool_sets_a": 148,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 161,
+   "prior_b": 0.12288080900907516,
+   "count_b_given_a": 0.001638410786787669,
+   "count_b": 0.3520649816987296,
+   "lift": -5.37008902608488,
+   "k1_moments_with_a": 137
+  },
+  {
+   "species": "swampert",
+   "species_num": 260,
+   "a": "protect",
+   "a_num": 182,
+   "b": "rest",
+   "b_num": 156,
+   "pool_sets_species": 423,
+   "pool_sets_a": 143,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 25,
+   "prior_b": 0.020000003278255463,
+   "count_b_given_a": 0.00027586211418283396,
+   "count_b": 0.058917647074250616,
+   "lift": -5.3639947809453385,
+   "k1_moments_with_a": 153
+  },
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "doubleedge",
+   "a_num": 38,
+   "b": "flamethrower",
+   "b_num": 53,
+   "pool_sets_species": 456,
+   "pool_sets_a": 161,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 61,
+   "prior_b": 0.053082216531038284,
+   "count_b_given_a": 0.0006513155402581384,
+   "count_b": 0.13341957299795212,
+   "lift": -5.322259900186901,
+   "k1_moments_with_a": 253
+  },
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "crunch",
+   "a_num": 242,
+   "b": "doubleedge",
+   "b_num": 38,
+   "pool_sets_species": 456,
+   "pool_sets_a": 130,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 161,
+   "prior_b": 0.12288080900907516,
+   "count_b_given_a": 0.001861830439531442,
+   "count_b": 0.3520649816987296,
+   "lift": -5.242255654574995,
+   "k1_moments_with_a": 523
+  },
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "pursuit",
+   "a_num": 228,
+   "b": "doubleedge",
+   "b_num": 38,
+   "pool_sets_species": 456,
+   "pool_sets_a": 128,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 161,
+   "prior_b": 0.12288080900907516,
+   "count_b_given_a": 0.0018904739847550025,
+   "count_b": 0.3520649816987296,
+   "lift": -5.226988182444207,
+   "k1_moments_with_a": 101
+  },
+  {
+   "species": "jirachi",
+   "species_num": 385,
+   "a": "psychic",
+   "a_num": 94,
+   "b": "dynamicpunch",
+   "b_num": 223,
+   "pool_sets_species": 239,
+   "pool_sets_a": 53,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 40,
+   "prior_b": 0.025299739092588425,
+   "count_b_given_a": 0.0009199905124577609,
+   "count_b": 0.16618506007545716,
+   "lift": -5.196493908676289,
+   "k1_moments_with_a": 118
+  },
+  {
+   "species": "tyranitar",
+   "species_num": 248,
+   "a": "doubleedge",
+   "a_num": 38,
+   "b": "roar",
+   "b_num": 46,
+   "pool_sets_species": 456,
+   "pool_sets_a": 161,
+   "pool_sets_a_and_b": 0,
+   "pool_sets_b": 53,
+   "prior_b": 0.05432695522904396,
+   "count_b_given_a": 0.0006665884077183309,
+   "count_b": 0.11595775962982115,
+   "lift": -5.158808487089884,
+   "k1_moments_with_a": 253
+  }
+ ],
+ "named_pairs_candidates": 1819,
+ "salamence": {
+  "species_num": 373,
+  "a": "brickbreak",
+  "a_num": 280,
+  "fire": [
+   [
+    "fireblast",
+    126
+   ],
+   [
+    "flamethrower",
+    53
+   ]
+  ],
+  "pool_sets": 241,
+  "pool_sets_brickbreak": 174,
+  "k1_moments_with_brickbreak": 327
+ },
+ "seed": 20261225
+}

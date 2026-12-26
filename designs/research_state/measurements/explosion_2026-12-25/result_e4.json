@@ -1,0 +1,2581 @@
+{
+ "schema": "explosion_e4_v1",
+ "written": "2026-12-25 21:46:28 PST",
+ "rule": "~/.cache/gen3ai/handoffs/explosion_2026-12-25/VERDICT_RULE.md (Amendment 1.2, Amendment 2)",
+ "lines": {
+  "b1_s5101": {
+   "plan": {
+    "checkpoint": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5101/checkpoints/checkpoint_300000050_steps.zip",
+    "runs": [
+     "rb_b1c_s5101"
+    ],
+    "min_step": 278000000,
+    "games": 1241,
+    "games_per_chunk": 60,
+    "pythonpath": "/home/goodlad/dev/gen3ai-worktrees/b1_look_pin/src",
+    "obs_total_dim": 2845
+   },
+   "census": {
+    "games": 1241,
+    "skip_requests_differ_from_rows": 25,
+    "games_used": 1216,
+    "rows": 52329,
+    "rows_numeric_move_command": 2
+   },
+   "class_counts": {
+    "not a named move": 12410,
+    "(i) Explosion / Self-Destruct": 612,
+    "(ii) Baton Pass": 141,
+    "(iii) another move, the mover fainted and was replaced": 3419,
+    "(iv) control: another move, no switch-in, no faint, no forced request of ours": 29705,
+    "(v) another move, a forced request of ours in the window (described)": 4461,
+    "other (e.g. a move then our Roar)": 1581
+   },
+   "rows": 52329,
+   "games_used": 1216,
+   "mover_species_agrees_with_obs": 1.0,
+   "all_games": {
+    "classes": {
+     "i": {
+      "n_turns": 612,
+      "n_games": 491,
+      "F": {
+       "value": 0.19038845810185498,
+       "lo": 0.17693797185517063,
+       "hi": 0.20477290366125978
+      },
+      "first_guess_share": {
+       "value": 0.24183006535947713,
+       "lo": 0.2093731831395349,
+       "hi": 0.27751319066983926
+      },
+      "holds_a_seat": 0.9950980392156863,
+      "executed_share": 0.7483660130718954,
+      "chosen_move_executed_share": 0.7483660130718954,
+      "F_executed": {
+       "value": 0.19555530264540513,
+       "lo": 0.18067819409200883,
+       "hi": 0.21074249070158443,
+       "n": 458
+      },
+      "F_not_executed": {
+       "value": 0.17502212822558239,
+       "lo": 0.14946348934647627,
+       "hi": 0.2024931463544798,
+       "n": 154
+      }
+     },
+     "ii": {
+      "n_turns": 141,
+      "n_games": 87,
+      "F": {
+       "value": 0.24830805817420812,
+       "lo": 0.20718478541104407,
+       "hi": 0.2936231938583324
+      },
+      "first_guess_share": {
+       "value": 0.3333333333333333,
+       "lo": 0.23809523809523808,
+       "hi": 0.44350241545893704
+      },
+      "holds_a_seat": 0.8652482269503546,
+      "executed_share": 0.9574468085106383,
+      "chosen_move_executed_share": 0.9574468085106383
+     },
+     "iii": {
+      "n_turns": 3419,
+      "n_games": 1139,
+      "F": {
+       "value": 0.2392951194828558,
+       "lo": 0.2316619593602129,
+       "hi": 0.24633625591968267
+      },
+      "first_guess_share": {
+       "value": 0.3571219654869845,
+       "lo": 0.3409328245977047,
+       "hi": 0.3731474752904679
+      },
+      "holds_a_seat": 0.89587598713074,
+      "executed_share": 0.4685580579116701,
+      "chosen_move_executed_share": 0.4685580579116701,
+      "F_executed": {
+       "value": 0.29598581016536907,
+       "lo": 0.28440517603839965,
+       "hi": 0.3081110609221262,
+       "n": 1602
+      },
+      "F_not_executed": {
+       "value": 0.18931246319590686,
+       "lo": 0.18117292954317754,
+       "hi": 0.1978863250689444,
+       "n": 1817
+      }
+     },
+     "iv": {
+      "n_turns": 29705,
+      "n_games": 1216,
+      "F": {
+       "value": 0.3135707231902028,
+       "lo": 0.30811883167120063,
+       "hi": 0.31931637503875765
+      },
+      "first_guess_share": {
+       "value": 0.4829826628513718,
+       "lo": 0.47245483381326914,
+       "hi": 0.49341883075313925
+      },
+      "holds_a_seat": 0.9073219996633564,
+      "executed_share": 0.9290691802726814,
+      "chosen_move_executed_share": 0.9290691802726814
+     },
+     "v": {
+      "n_turns": 4461,
+      "n_games": 1184,
+      "F": {
+       "value": 0.33248821158644815,
+       "lo": 0.3245863469492237,
+       "hi": 0.340654559700564
+      },
+      "first_guess_share": {
+       "value": 0.5054920421430172,
+       "lo": 0.49038768521775233,
+       "hi": 0.5212948235630268
+      },
+      "holds_a_seat": 0.8809683927370545,
+      "executed_share": 0.9751176866173503,
+      "chosen_move_executed_share": 0.9751176866173503
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.0002924831822170225,
+     "F_iv_matched_iii": {
+      "value": 0.3063751454844574,
+      "lo": 0.30053370788233696,
+      "hi": 0.31186981328873337
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.4717281078891042,
+      "lo": 0.4608276050230725,
+      "hi": 0.48173964710975276
+     },
+     "F_literal_matched_iii": {
+      "value": 0.3113593094436901,
+      "lo": 0.3058248491576929,
+      "hi": 0.3162743350318984
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.47819997531846004,
+      "lo": 0.46844724807892707,
+      "hi": 0.4868766475025426
+     },
+     "F_iv_matched_i": {
+      "value": 0.32684093699208105,
+      "lo": 0.31240369121367917,
+      "hi": 0.3390514261159238
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5027909680564887,
+      "lo": 0.4768505067307104,
+      "hi": 0.5267914260578744
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.6214226607736153,
+      "lo": 0.5758179689239332,
+      "hi": 0.6697844883232471
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.5126471399841358,
+      "lo": 0.4422995229365647,
+      "hi": 0.5885664678982361
+     },
+     "F_ii_over_F_iv": {
+      "value": 0.8104706332544359,
+      "lo": 0.6743481693195289,
+      "hi": 0.9595552355273435
+     },
+     "first_guess_ii_over_iv": {
+      "value": 0.7066217334916467,
+      "lo": 0.5055659424060519,
+      "hi": 0.9419853452388903
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.7810526506791832,
+      "lo": 0.7557836585230558,
+      "hi": 0.806054842291755
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.757050426961071,
+      "lo": 0.7211532134844618,
+      "hi": 0.7939130451433313
+     }
+    }
+   },
+   "boom_table": {
+    "all": {
+     "rows": 6669,
+     "games": 859,
+     "belief": {
+      "value": 0.8982529928059025,
+      "lo": 0.8881644789565216,
+      "hi": 0.907924601802158
+     },
+     "forecast": {
+      "value": 0.07764477791414916,
+      "lo": 0.07327885475315563,
+      "hi": 0.08240530421632207
+     },
+     "used": {
+      "value": 0.09176788124156546,
+      "lo": 0.08378284202055775,
+      "hi": 0.1000482956906535
+     },
+     "holds_a_seat": 0.9934023091917829,
+     "forecast_on_turns_it_was_used": 0.19038845810185498,
+     "forecast_on_turns_it_was_not": 0.06625314306606002,
+     "belief_on_turns_it_was_used": 0.8967275911408172,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.04065397381782532,
+      0.19321743249893186,
+      0.5062589788436889,
+      0.8522026538848877
+     ]
+    },
+    "above 67 %": {
+     "rows": 4312,
+     "games": 793,
+     "belief": {
+      "value": 0.9056054586168859,
+      "lo": 0.8947621387938629,
+      "hi": 0.9166269357451869
+     },
+     "forecast": {
+      "value": 0.05521046505764018,
+      "lo": 0.05115413187783098,
+      "hi": 0.05942535385624392
+     },
+     "used": {
+      "value": 0.04568645640074211,
+      "lo": 0.03951949596568964,
+      "hi": 0.05236995034980817
+     },
+     "holds_a_seat": 0.9967532467532467,
+     "forecast_on_turns_it_was_used": 0.16937395923553497,
+     "forecast_on_turns_it_was_not": 0.04974504382968264,
+     "belief_on_turns_it_was_used": 0.9154412206983148,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.02915403340011835,
+      0.13008900582790375,
+      0.4020595377683644,
+      0.8094077706336975
+     ]
+    },
+    "34-67 %": {
+     "rows": 1644,
+     "games": 586,
+     "belief": {
+      "value": 0.8883179920960702,
+      "lo": 0.8721155703743925,
+      "hi": 0.9030376128555789
+     },
+     "forecast": {
+      "value": 0.10784546036597986,
+      "lo": 0.09977054687061003,
+      "hi": 0.11694028000034422
+     },
+     "used": {
+      "value": 0.14720194647201945,
+      "lo": 0.1289285762436538,
+      "hi": 0.16873883680319243
+     },
+     "holds_a_seat": 0.9939172749391727,
+     "forecast_on_turns_it_was_used": 0.1963420684626403,
+     "forecast_on_turns_it_was_not": 0.09257001160749781,
+     "belief_on_turns_it_was_used": 0.8852094024277912,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.06797147169709206,
+      0.2553494185209274,
+      0.5774788445234297,
+      0.8255993723869324
+     ]
+    },
+    "below 34 %": {
+     "rows": 713,
+     "games": 367,
+     "belief": {
+      "value": 0.8766952208423631,
+      "lo": 0.8547666583303695,
+      "hi": 0.8967732455928786
+     },
+     "forecast": {
+      "value": 0.14368521983063876,
+      "lo": 0.13012556922055465,
+      "hi": 0.15719842002323364
+     },
+     "used": {
+      "value": 0.2426367461430575,
+      "lo": 0.20873004727129596,
+      "hi": 0.27960264078079183
+     },
+     "holds_a_seat": 0.9719495091164095,
+     "forecast_on_turns_it_was_used": 0.20599009145072775,
+     "forecast_on_turns_it_was_not": 0.12372458503383246,
+     "belief_on_turns_it_was_used": 0.8915299994976104,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.09208133816719055,
+      0.3498561143875123,
+      0.6369504928588866,
+      0.8522026538848877
+     ]
+    }
+   }
+  },
+  "b1_s5102": {
+   "plan": {
+    "checkpoint": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5102/checkpoints/checkpoint_300000143_steps.zip",
+    "runs": [
+     "rb_b1c_s5102"
+    ],
+    "min_step": 278000000,
+    "games": 1235,
+    "games_per_chunk": 60,
+    "pythonpath": "/home/goodlad/dev/gen3ai-worktrees/b1_look_pin/src",
+    "obs_total_dim": 2845
+   },
+   "census": {
+    "games": 1235,
+    "games_used": 1218,
+    "rows": 53228,
+    "skip_requests_differ_from_rows": 17,
+    "rows_numeric_move_command": 2
+   },
+   "class_counts": {
+    "not a named move": 12772,
+    "(i) Explosion / Self-Destruct": 630,
+    "(ii) Baton Pass": 135,
+    "(iii) another move, the mover fainted and was replaced": 3454,
+    "(iv) control: another move, no switch-in, no faint, no forced request of ours": 30214,
+    "(v) another move, a forced request of ours in the window (described)": 4464,
+    "other (e.g. a move then our Roar)": 1559
+   },
+   "rows": 53228,
+   "games_used": 1218,
+   "mover_species_agrees_with_obs": 1.0,
+   "all_games": {
+    "classes": {
+     "i": {
+      "n_turns": 630,
+      "n_games": 497,
+      "F": {
+       "value": 0.2157476853254059,
+       "lo": 0.2012024971618738,
+       "hi": 0.23158644560140645
+      },
+      "first_guess_share": {
+       "value": 0.3,
+       "lo": 0.2652020281063811,
+       "hi": 0.3370791047480971
+      },
+      "holds_a_seat": 0.9984126984126984,
+      "executed_share": 0.7682539682539683,
+      "chosen_move_executed_share": 0.7682539682539683,
+      "F_executed": {
+       "value": 0.21905905200834272,
+       "lo": 0.20161511461819884,
+       "hi": 0.23666304765146942,
+       "n": 484
+      },
+      "F_not_executed": {
+       "value": 0.2047702779655332,
+       "lo": 0.17919727018595696,
+       "hi": 0.23355682475345085,
+       "n": 146
+      }
+     },
+     "ii": {
+      "n_turns": 135,
+      "n_games": 90,
+      "F": {
+       "value": 0.3875086482467682,
+       "lo": 0.3208149031510286,
+       "hi": 0.4565297697513136
+      },
+      "first_guess_share": {
+       "value": 0.5185185185185185,
+       "lo": 0.41745550161812295,
+       "hi": 0.6198427189441988
+      },
+      "holds_a_seat": 0.8962962962962963,
+      "executed_share": 0.9407407407407408,
+      "chosen_move_executed_share": 0.9407407407407408
+     },
+     "iii": {
+      "n_turns": 3454,
+      "n_games": 1168,
+      "F": {
+       "value": 0.2633505130910262,
+       "lo": 0.2560703320962085,
+       "hi": 0.2710343165202124
+      },
+      "first_guess_share": {
+       "value": 0.40272148233931676,
+       "lo": 0.38629222627099413,
+       "hi": 0.41994378370431695
+      },
+      "holds_a_seat": 0.8980891719745223,
+      "executed_share": 0.46062536189924724,
+      "chosen_move_executed_share": 0.46062536189924724,
+      "F_executed": {
+       "value": 0.3159124990767143,
+       "lo": 0.30461095183956755,
+       "hi": 0.3268048586131755,
+       "n": 1591
+      },
+      "F_not_executed": {
+       "value": 0.21846263348650133,
+       "lo": 0.20959911386086993,
+       "hi": 0.22791582486527584,
+       "n": 1863
+      }
+     },
+     "iv": {
+      "n_turns": 30214,
+      "n_games": 1218,
+      "F": {
+       "value": 0.3396688499224235,
+       "lo": 0.332980665885211,
+       "hi": 0.34594029327542225
+      },
+      "first_guess_share": {
+       "value": 0.5122128814456874,
+       "lo": 0.5010198395749293,
+       "hi": 0.5227822740297899
+      },
+      "holds_a_seat": 0.910571258357053,
+      "executed_share": 0.9297014628979943,
+      "chosen_move_executed_share": 0.9297014628979943
+     },
+     "v": {
+      "n_turns": 4464,
+      "n_games": 1176,
+      "F": {
+       "value": 0.3556361250340946,
+       "lo": 0.34757116983219116,
+       "hi": 0.3633449869212043
+      },
+      "first_guess_share": {
+       "value": 0.5315860215053764,
+       "lo": 0.5165450855638437,
+       "hi": 0.5473955727586071
+      },
+      "holds_a_seat": 0.8819444444444444,
+      "executed_share": 0.9717741935483871,
+      "chosen_move_executed_share": 0.9717741935483871
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.0005790387955993051,
+     "F_iv_matched_iii": {
+      "value": 0.3319608961065615,
+      "lo": 0.32551606356084933,
+      "hi": 0.3379383423242841
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.49954022854220703,
+      "lo": 0.48830374870621324,
+      "hi": 0.5093743330584212
+     },
+     "F_literal_matched_iii": {
+      "value": 0.3363618423478645,
+      "lo": 0.33042103641090675,
+      "hi": 0.3419177022362105
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.5042822761617395,
+      "lo": 0.4941639451594981,
+      "hi": 0.5137760258646655
+     },
+     "F_iv_matched_i": {
+      "value": 0.35056408875655126,
+      "lo": 0.33350084480046105,
+      "hi": 0.3671611638175442
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5399181572718292,
+      "lo": 0.5127903035627387,
+      "hi": 0.5643403166662042
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.6499189749630919,
+      "lo": 0.6061610413159857,
+      "hi": 0.6986891501158803
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.6005522335518019,
+      "lo": 0.5306060248588002,
+      "hi": 0.6767598913291504
+     },
+     "F_ii_over_F_iv": {
+      "value": 1.1673322153051893,
+      "lo": 0.9673854859938155,
+      "hi": 1.3755756242611517
+     },
+     "first_guess_ii_over_iv": {
+      "value": 1.037991514780892,
+      "lo": 0.8362937463156214,
+      "hi": 1.2393602955993919
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.793317876231088,
+      "lo": 0.7689914179365049,
+      "hi": 0.8214400318825571
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.8061842857272307,
+      "lo": 0.7719056767160559,
+      "hi": 0.8447827845387533
+     }
+    }
+   },
+   "boom_table": {
+    "all": {
+     "rows": 6833,
+     "games": 872,
+     "belief": {
+      "value": 0.8842341135269074,
+      "lo": 0.8725380812453337,
+      "hi": 0.894579021414946
+     },
+     "forecast": {
+      "value": 0.0850986032293457,
+      "lo": 0.08053920750795913,
+      "hi": 0.08989728660903581
+     },
+     "used": {
+      "value": 0.09219961949363384,
+      "lo": 0.0847266900870726,
+      "hi": 0.10047807052592042
+     },
+     "holds_a_seat": 0.9997073027952583,
+     "forecast_on_turns_it_was_used": 0.2157476853254059,
+     "forecast_on_turns_it_was_not": 0.0718293912802053,
+     "belief_on_turns_it_was_used": 0.885496578143696,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.04510517790913582,
+      0.21813909709453586,
+      0.5441248440742494,
+      0.8933302760124207
+     ]
+    },
+    "above 67 %": {
+     "rows": 4610,
+     "games": 820,
+     "belief": {
+      "value": 0.876834995288072,
+      "lo": 0.8632667352164317,
+      "hi": 0.8897088451941417
+     },
+     "forecast": {
+      "value": 0.0668656624783282,
+      "lo": 0.06231413062961219,
+      "hi": 0.07143975406001257
+     },
+     "used": {
+      "value": 0.05401301518438178,
+      "lo": 0.04678058800045981,
+      "hi": 0.06179630795981018
+     },
+     "holds_a_seat": 0.9997830802603037,
+     "forecast_on_turns_it_was_used": 0.2198268372965715,
+     "forecast_on_turns_it_was_not": 0.058132038876002455,
+     "belief_on_turns_it_was_used": 0.8866338032771609,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.0341328214854002,
+      0.16261524856090545,
+      0.46426229327917085,
+      0.8933302760124207
+     ]
+    },
+    "34-67 %": {
+     "rows": 1534,
+     "games": 547,
+     "belief": {
+      "value": 0.9037856397723789,
+      "lo": 0.8897186584798248,
+      "hi": 0.9162949416070049
+     },
+     "forecast": {
+      "value": 0.10827754926837427,
+      "lo": 0.09996812710163969,
+      "hi": 0.11697258481079571
+     },
+     "used": {
+      "value": 0.1408083441981747,
+      "lo": 0.12199479279821454,
+      "hi": 0.16140398876808987
+     },
+     "holds_a_seat": 1.0,
+     "forecast_on_turns_it_was_used": 0.1893835555917273,
+     "forecast_on_turns_it_was_not": 0.09498551788305996,
+     "belief_on_turns_it_was_used": 0.8737529710480579,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.06863987073302269,
+      0.25023497045040133,
+      0.5710051959753042,
+      0.7494327425956726
+     ]
+    },
+    "below 34 %": {
+     "rows": 689,
+     "games": 371,
+     "belief": {
+      "value": 0.8902107373592475,
+      "lo": 0.8697589881647336,
+      "hi": 0.9085684762433733
+     },
+     "forecast": {
+      "value": 0.15548663463474607,
+      "lo": 0.1415277493251428,
+      "hi": 0.17041100072582263
+     },
+     "used": {
+      "value": 0.23947750362844702,
+      "lo": 0.20728199975642433,
+      "hi": 0.2759222335807184
+     },
+     "holds_a_seat": 0.9985486211901307,
+     "forecast_on_turns_it_was_used": 0.24410491672937165,
+     "forecast_on_turns_it_was_not": 0.12758202290647655,
+     "belief_on_turns_it_was_used": 0.8991538513220295,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.10132011026144028,
+      0.3681696474552156,
+      0.6481442236900331,
+      0.7993109822273254
+     ]
+    }
+   }
+  },
+  "b1_s5110": {
+   "plan": {
+    "checkpoint": "/home/goodlad/dev/gen3ai/models/rb_b1c_s5110/checkpoints/checkpoint_300000162_steps.zip",
+    "runs": [
+     "rb_b1c_s5110"
+    ],
+    "min_step": 278000000,
+    "games": 1222,
+    "games_per_chunk": 60,
+    "pythonpath": "/home/goodlad/dev/gen3ai-worktrees/b1_look_pin/src",
+    "obs_total_dim": 2845
+   },
+   "census": {
+    "games": 1222,
+    "skip_requests_differ_from_rows": 17,
+    "games_used": 1205,
+    "rows": 53734,
+    "rows_numeric_move_command": 1
+   },
+   "class_counts": {
+    "not a named move": 13351,
+    "(i) Explosion / Self-Destruct": 626,
+    "(ii) Baton Pass": 141,
+    "(iii) another move, the mover fainted and was replaced": 3284,
+    "(iv) control: another move, no switch-in, no faint, no forced request of ours": 30497,
+    "(v) another move, a forced request of ours in the window (described)": 4329,
+    "other (e.g. a move then our Roar)": 1506
+   },
+   "rows": 53734,
+   "games_used": 1205,
+   "mover_species_agrees_with_obs": 1.0,
+   "all_games": {
+    "classes": {
+     "i": {
+      "n_turns": 626,
+      "n_games": 500,
+      "F": {
+       "value": 0.20656214187631367,
+       "lo": 0.19359844936809592,
+       "hi": 0.2196793730769928
+      },
+      "first_guess_share": {
+       "value": 0.2827476038338658,
+       "lo": 0.24761669024045263,
+       "hi": 0.3179610530618181
+      },
+      "holds_a_seat": 0.9968051118210862,
+      "executed_share": 0.7795527156549521,
+      "chosen_move_executed_share": 0.7795527156549521,
+      "F_executed": {
+       "value": 0.21154488873196628,
+       "lo": 0.19744254455080212,
+       "hi": 0.2266926572543445,
+       "n": 488
+      },
+      "F_not_executed": {
+       "value": 0.18894199357516522,
+       "lo": 0.16344976955139484,
+       "hi": 0.21659749639241999,
+       "n": 138
+      }
+     },
+     "ii": {
+      "n_turns": 141,
+      "n_games": 88,
+      "F": {
+       "value": 0.30088548978017843,
+       "lo": 0.22924326563043737,
+       "hi": 0.38331849013405006
+      },
+      "first_guess_share": {
+       "value": 0.425531914893617,
+       "lo": 0.3116704941400063,
+       "hi": 0.5547092013888888
+      },
+      "holds_a_seat": 0.8581560283687943,
+      "executed_share": 0.950354609929078,
+      "chosen_move_executed_share": 0.950354609929078
+     },
+     "iii": {
+      "n_turns": 3284,
+      "n_games": 1138,
+      "F": {
+       "value": 0.25597745193093796,
+       "lo": 0.2483987749517036,
+       "hi": 0.26390216095977775
+      },
+      "first_guess_share": {
+       "value": 0.38976857490864797,
+       "lo": 0.3735519921647315,
+       "hi": 0.4063685588377533
+      },
+      "holds_a_seat": 0.908952496954933,
+      "executed_share": 0.4564555420219245,
+      "chosen_move_executed_share": 0.4564555420219245,
+      "F_executed": {
+       "value": 0.3086216900330857,
+       "lo": 0.2966014919654222,
+       "hi": 0.32043363159866567,
+       "n": 1499
+      },
+      "F_not_executed": {
+       "value": 0.21176808895327995,
+       "lo": 0.20289993239404946,
+       "hi": 0.22086095578352963,
+       "n": 1785
+      }
+     },
+     "iv": {
+      "n_turns": 30497,
+      "n_games": 1205,
+      "F": {
+       "value": 0.3339183847153434,
+       "lo": 0.3276398815587715,
+       "hi": 0.34025344568984667
+      },
+      "first_guess_share": {
+       "value": 0.505754664393219,
+       "lo": 0.4950696891334815,
+       "hi": 0.5163976363545478
+      },
+      "holds_a_seat": 0.9116962324163033,
+      "executed_share": 0.9311079778338853,
+      "chosen_move_executed_share": 0.9311079778338853
+     },
+     "v": {
+      "n_turns": 4329,
+      "n_games": 1173,
+      "F": {
+       "value": 0.33582833544444207,
+       "lo": 0.3280154406342697,
+       "hi": 0.34345019921062453
+      },
+      "first_guess_share": {
+       "value": 0.5128205128205128,
+       "lo": 0.4977782811031042,
+       "hi": 0.5283146752830957
+      },
+      "holds_a_seat": 0.8743358743358743,
+      "executed_share": 0.9732039732039732,
+      "chosen_move_executed_share": 0.9732039732039732
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.0009135200974421437,
+     "F_iv_matched_iii": {
+      "value": 0.3231315348057659,
+      "lo": 0.31680907828563193,
+      "hi": 0.3290320055157562
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.4919539084428276,
+      "lo": 0.48077709608474956,
+      "hi": 0.502545937496173
+     },
+     "F_literal_matched_iii": {
+      "value": 0.32589426815022765,
+      "lo": 0.3200324795066559,
+      "hi": 0.3311768418502065
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.49638918086861605,
+      "lo": 0.4858932256727708,
+      "hi": 0.5058959469497704
+     },
+     "F_iv_matched_i": {
+      "value": 0.33372530480978324,
+      "lo": 0.3188934967601024,
+      "hi": 0.34902168732082334
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5193601845142235,
+      "lo": 0.4944207090954165,
+      "hi": 0.5463528872957287
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.6392509539512384,
+      "lo": 0.5979691903408346,
+      "hi": 0.68267822849876
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.5747440948865341,
+      "lo": 0.5042821453235988,
+      "hi": 0.6493352712329334
+     },
+     "F_ii_over_F_iv": {
+      "value": 0.9311548313012546,
+      "lo": 0.7077381775154064,
+      "hi": 1.1918926402686705
+     },
+     "first_guess_ii_over_iv": {
+      "value": 0.8649832994325528,
+      "lo": 0.6330580326476278,
+      "hi": 1.1346647301132506
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.7921772540238321,
+      "lo": 0.7675372773373903,
+      "hi": 0.819238840760115
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.7922867736580751,
+      "lo": 0.7580251607720873,
+      "hi": 0.8292006734903126
+     }
+    }
+   },
+   "boom_table": {
+    "all": {
+     "rows": 6506,
+     "games": 835,
+     "belief": {
+      "value": 0.8046297069934937,
+      "lo": 0.7870742530381721,
+      "hi": 0.8215200801312906
+     },
+     "forecast": {
+      "value": 0.08159247506892561,
+      "lo": 0.07673264208843511,
+      "hi": 0.08690864900565862
+     },
+     "used": {
+      "value": 0.09621887488472179,
+      "lo": 0.0880805622614977,
+      "hi": 0.10436149148547781
+     },
+     "holds_a_seat": 0.9935444205348909,
+     "forecast_on_turns_it_was_used": 0.20656214187631367,
+     "forecast_on_turns_it_was_not": 0.06828788128977172,
+     "belief_on_turns_it_was_used": 0.8214040170085263,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.04188601300120354,
+      0.2092508301138878,
+      0.4978077709674833,
+      0.8388253450393677
+     ]
+    },
+    "above 67 %": {
+     "rows": 4422,
+     "games": 781,
+     "belief": {
+      "value": 0.7942679223862085,
+      "lo": 0.7724913023897838,
+      "hi": 0.8143404930444248
+     },
+     "forecast": {
+      "value": 0.05822288266337422,
+      "lo": 0.05403747806155827,
+      "hi": 0.062442654492812846
+     },
+     "used": {
+      "value": 0.05811849841700588,
+      "lo": 0.05091415117145008,
+      "hi": 0.06620229481981126
+     },
+     "holds_a_seat": 0.9932157394843962,
+     "forecast_on_turns_it_was_used": 0.17736043399544107,
+     "forecast_on_turns_it_was_not": 0.05087153795933072,
+     "belief_on_turns_it_was_used": 0.8101355257898637,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.030275100842118263,
+      0.14464243054389955,
+      0.38615672826766967,
+      0.8388253450393677
+     ]
+    },
+    "34-67 %": {
+     "rows": 1453,
+     "games": 522,
+     "belief": {
+      "value": 0.819847515140398,
+      "lo": 0.8006564523310991,
+      "hi": 0.8366590447377602
+     },
+     "forecast": {
+      "value": 0.12125328826270639,
+      "lo": 0.11266392630721538,
+      "hi": 0.1302451707886237
+     },
+     "used": {
+      "value": 0.15003441156228492,
+      "lo": 0.13168185336335492,
+      "hi": 0.17043076909432953
+     },
+     "holds_a_seat": 0.9944941500344116,
+     "forecast_on_turns_it_was_used": 0.22198733035047805,
+     "forecast_on_turns_it_was_not": 0.1034718945986301,
+     "belief_on_turns_it_was_used": 0.8137935204558011,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.08077690005302429,
+      0.2818740189075469,
+      0.5472202229499817,
+      0.7593621611595154
+     ]
+    },
+    "below 34 %": {
+     "rows": 631,
+     "games": 348,
+     "belief": {
+      "value": 0.8422023477160911,
+      "lo": 0.8222900256117095,
+      "hi": 0.86094781471397
+     },
+     "forecast": {
+      "value": 0.15403807894655605,
+      "lo": 0.1382653864452557,
+      "hi": 0.17077592067176783
+     },
+     "used": {
+      "value": 0.2393026941362916,
+      "lo": 0.20488875243805535,
+      "hi": 0.27922186509143027
+     },
+     "holds_a_seat": 0.993660855784469,
+     "forecast_on_turns_it_was_used": 0.233993584512184,
+     "forecast_on_turns_it_was_not": 0.12888540948736893,
+     "belief_on_turns_it_was_used": 0.8515701792051508,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      0.10312345623970032,
+      0.36065223813056946,
+      0.5966461002826698,
+      0.7846615314483643
+     ]
+    }
+   }
+  },
+  "x74_7371": {
+   "plan": {
+    "checkpoint": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7371/final_model.zip",
+    "runs": [
+     "rb_x74_swapdose_s7371",
+     "rb_x74_swapdose_s7372",
+     "rb_x74_swapdose_s7373"
+    ],
+    "min_step": 438000000,
+    "games": 3679,
+    "games_per_chunk": 60,
+    "pythonpath": "/home/goodlad/.cache/gen3ai/h1_opp_t/pin_9e97cad5/src",
+    "obs_total_dim": 2845
+   },
+   "census": {
+    "games": 3679,
+    "skip_requests_differ_from_rows": 52,
+    "games_used": 3627,
+    "rows": 153709,
+    "rows_numeric_move_command": 2
+   },
+   "class_counts": {
+    "not a named move": 31532,
+    "(i) Explosion / Self-Destruct": 1843,
+    "(ii) Baton Pass": 455,
+    "(iii) another move, the mover fainted and was replaced": 10884,
+    "(iv) control: another move, no switch-in, no faint, no forced request of ours": 90816,
+    "(v) another move, a forced request of ours in the window (described)": 13415,
+    "other (e.g. a move then our Roar)": 4764
+   },
+   "rows": 153709,
+   "games_used": 3627,
+   "mover_species_agrees_with_obs": 1.0,
+   "all_games": {
+    "classes": {
+     "i": {
+      "n_turns": 1843,
+      "n_games": 1462,
+      "F": {
+       "value": 0.0005470783019075179,
+       "lo": 0.00030535816595835956,
+       "hi": 0.0008502502652402757
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9967444384156267,
+      "executed_share": 0.7612588171459577,
+      "chosen_move_executed_share": 0.7612588171459577,
+      "F_executed": {
+       "value": 0.0005671375217638622,
+       "lo": 0.00032322525424164993,
+       "hi": 0.0009028994881799811,
+       "n": 1403
+      },
+      "F_not_executed": {
+       "value": 0.0004831167440474022,
+       "lo": 0.00010515147816281979,
+       "hi": 0.0010060506262032053,
+       "n": 440
+      }
+     },
+     "ii": {
+      "n_turns": 455,
+      "n_games": 307,
+      "F": {
+       "value": 0.009698340720214029,
+       "lo": 0.008195373860534127,
+       "hi": 0.011316012322193442
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9362637362637363,
+      "executed_share": 0.978021978021978,
+      "chosen_move_executed_share": 0.978021978021978
+     },
+     "iii": {
+      "n_turns": 10884,
+      "n_games": 3488,
+      "F": {
+       "value": 0.21193061098044946,
+       "lo": 0.20761898595318407,
+       "hi": 0.21616793964397338
+      },
+      "first_guess_share": {
+       "value": 0.29419331128261667,
+       "lo": 0.28572671100628105,
+       "hi": 0.30317490622884274
+      },
+      "holds_a_seat": 0.9065600882028666,
+      "executed_share": 0.452223447262036,
+      "chosen_move_executed_share": 0.452223447262036,
+      "F_executed": {
+       "value": 0.2733199203959566,
+       "lo": 0.2671968624372933,
+       "hi": 0.2795132364902208,
+       "n": 4922
+      },
+      "F_not_executed": {
+       "value": 0.16124993655188086,
+       "lo": 0.15625873578947092,
+       "hi": 0.16599366537443946,
+       "n": 5962
+      }
+     },
+     "iv": {
+      "n_turns": 90816,
+      "n_games": 3627,
+      "F": {
+       "value": 0.357785375037185,
+       "lo": 0.3536936597926053,
+       "hi": 0.36188871692377195
+      },
+      "first_guess_share": {
+       "value": 0.5195890591966174,
+       "lo": 0.5128272744810762,
+       "hi": 0.5257799641776529
+      },
+      "holds_a_seat": 0.9175035236081748,
+      "executed_share": 0.9325339147286822,
+      "chosen_move_executed_share": 0.9325339147286822
+     },
+     "v": {
+      "n_turns": 13415,
+      "n_games": 3526,
+      "F": {
+       "value": 0.29255475846054446,
+       "lo": 0.2882847676918742,
+       "hi": 0.29683477370586114
+      },
+      "first_guess_share": {
+       "value": 0.42005218039508013,
+       "lo": 0.41155167697590284,
+       "hi": 0.4284013231667135
+      },
+      "holds_a_seat": 0.8834886321282147,
+      "executed_share": 0.977115169586284,
+      "chosen_move_executed_share": 0.977115169586284
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.0,
+     "F_iv_matched_iii": {
+      "value": 0.3417086542902861,
+      "lo": 0.3380337094369604,
+      "hi": 0.3450573876679866
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.5036828147975696,
+      "lo": 0.4975564156836449,
+      "hi": 0.5093478600086105
+     },
+     "F_literal_matched_iii": {
+      "value": 0.3353480589617415,
+      "lo": 0.33212507677703057,
+      "hi": 0.33837256646915703
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.4923623682887813,
+      "lo": 0.48676310023374336,
+      "hi": 0.4975544384908122
+     },
+     "F_iv_matched_i": {
+      "value": 0.3848202894577158,
+      "lo": 0.37447833624154586,
+      "hi": 0.39477827617637745
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5463214541350973,
+      "lo": 0.5310852922228998,
+      "hi": 0.5610274323162775
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.0016010080372233346,
+      "lo": 0.0008995545817081088,
+      "hi": 0.002483137962875518
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_ii_over_F_iv": {
+      "value": 0.028381899604963352,
+      "lo": 0.02401937075023799,
+      "hi": 0.033138931865787105
+     },
+     "first_guess_ii_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.6202084972668312,
+      "lo": 0.6078787203456046,
+      "hi": 0.6332677169795887
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.5840844726871476,
+      "lo": 0.5670393815921019,
+      "hi": 0.6018294088012868
+     }
+    }
+   },
+   "boom_table": {
+    "all": {
+     "rows": 20590,
+     "games": 2567,
+     "belief": {
+      "value": 0.8312834341012342,
+      "lo": 0.8235219879635247,
+      "hi": 0.8384247310164951
+     },
+     "forecast": {
+      "value": 0.0003260163141294822,
+      "lo": 0.0002646270258872615,
+      "hi": 0.00039858356891711534
+     },
+     "used": {
+      "value": 0.08950947061680427,
+      "lo": 0.08529973179989805,
+      "hi": 0.09415393995461602
+     },
+     "holds_a_seat": 0.9942690626517727,
+     "forecast_on_turns_it_was_used": 0.0005470783019075179,
+     "forecast_on_turns_it_was_not": 0.0003042839172939927,
+     "belief_on_turns_it_was_used": 0.8113167710867465,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      6.132234830147354e-06,
+      0.00025725028244778564,
+      0.0047213059058413154,
+      0.25262126326560974
+     ]
+    },
+    "above 67 %": {
+     "rows": 13844,
+     "games": 2452,
+     "belief": {
+      "value": 0.8438600309290721,
+      "lo": 0.8350821239515379,
+      "hi": 0.8521301006722201
+     },
+     "forecast": {
+      "value": 0.00027193169608692215,
+      "lo": 0.000216551002113839,
+      "hi": 0.00033455658574406367
+     },
+     "used": {
+      "value": 0.04456804391794279,
+      "lo": 0.04087367752823475,
+      "hi": 0.04863906031153378
+     },
+     "holds_a_seat": 0.9937156891071944,
+     "forecast_on_turns_it_was_used": 0.0004335212846283567,
+     "forecast_on_turns_it_was_not": 0.0002643940249498491,
+     "belief_on_turns_it_was_used": 0.8454641291551275,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      6.109278047006228e-06,
+      0.00023200262658065203,
+      0.0040329218795523,
+      0.12712310254573822
+     ]
+    },
+    "34-67 %": {
+     "rows": 4549,
+     "games": 1687,
+     "belief": {
+      "value": 0.8128160120370487,
+      "lo": 0.8010365798854502,
+      "hi": 0.824481305087205
+     },
+     "forecast": {
+      "value": 0.0002818667956238572,
+      "lo": 0.00020688451024571916,
+      "hi": 0.0003707997522991019
+     },
+     "used": {
+      "value": 0.14926357441195867,
+      "lo": 0.1382215973269055,
+      "hi": 0.16054491968147008
+     },
+     "holds_a_seat": 0.9964827434601011,
+     "forecast_on_turns_it_was_used": 0.00033506222989915127,
+     "forecast_on_turns_it_was_not": 0.0002725335398427398,
+     "belief_on_turns_it_was_used": 0.809001712835799,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      6.083260814193636e-06,
+      0.0002534557948820293,
+      0.004295385219156728,
+      0.07258060574531555
+     ]
+    },
+    "below 34 %": {
+     "rows": 2197,
+     "games": 1149,
+     "belief": {
+      "value": 0.7902720078315192,
+      "lo": 0.7736945100280344,
+      "hi": 0.8056647958777637
+     },
+     "forecast": {
+      "value": 0.000758234617207902,
+      "lo": 0.00040407913541809027,
+      "hi": 0.0012065103962469528
+     },
+     "used": {
+      "value": 0.2489758761948111,
+      "lo": 0.2278416309850137,
+      "hi": 0.2707656254019563
+     },
+     "holds_a_seat": 0.9931725079654073,
+     "forecast_on_turns_it_was_used": 0.0009383462956093888,
+     "forecast_on_turns_it_was_not": 0.0006985248668529847,
+     "belief_on_turns_it_was_used": 0.7756732694856536,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      6.586057224922115e-06,
+      0.00039455264923162804,
+      0.009544374942779526,
+      0.25262126326560974
+     ]
+    }
+   },
+   "own_run_games_only": {
+    "classes": {
+     "i": {
+      "n_turns": 599,
+      "n_games": 478,
+      "F": {
+       "value": 0.0006006301791120901,
+       "lo": 0.00031513845269121434,
+       "hi": 0.0009414477169027529
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.998330550918197,
+      "executed_share": 0.7762938230383973,
+      "chosen_move_executed_share": 0.7762938230383973,
+      "F_executed": {
+       "value": 0.0005975186336723149,
+       "lo": 0.00029918928169281024,
+       "hi": 0.000968657355417634,
+       "n": 465
+      },
+      "F_not_executed": {
+       "value": 0.0006114277061978769,
+       "lo": 7.920158308233086e-05,
+       "hi": 0.001597528857082854,
+       "n": 134
+      }
+     },
+     "ii": {
+      "n_turns": 162,
+      "n_games": 114,
+      "F": {
+       "value": 0.009722961162957672,
+       "lo": 0.007493406594702373,
+       "hi": 0.012205347851187836
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9197530864197531,
+      "executed_share": 1.0,
+      "chosen_move_executed_share": 1.0
+     },
+     "iii": {
+      "n_turns": 3634,
+      "n_games": 1154,
+      "F": {
+       "value": 0.2141201891536885,
+       "lo": 0.20637450714706554,
+       "hi": 0.2214489624623406
+      },
+      "first_guess_share": {
+       "value": 0.2977435332966428,
+       "lo": 0.2817145481392136,
+       "hi": 0.3127774344565842
+      },
+      "holds_a_seat": 0.9075399009356081,
+      "executed_share": 0.45019262520638414,
+      "chosen_move_executed_share": 0.45019262520638414,
+      "F_executed": {
+       "value": 0.27799585398036386,
+       "lo": 0.26659084226631985,
+       "hi": 0.2891315217500975,
+       "n": 1636
+      },
+      "F_not_executed": {
+       "value": 0.16181759272904336,
+       "lo": 0.15314320402712697,
+       "hi": 0.17107313608306976,
+       "n": 1998
+      }
+     },
+     "iv": {
+      "n_turns": 29549,
+      "n_games": 1207,
+      "F": {
+       "value": 0.3608240553506237,
+       "lo": 0.3542292927477771,
+       "hi": 0.36788502566385795
+      },
+      "first_guess_share": {
+       "value": 0.5262783850553319,
+       "lo": 0.516409031764945,
+       "hi": 0.5360553167912523
+      },
+      "holds_a_seat": 0.9182036617144405,
+      "executed_share": 0.9316728146468578,
+      "chosen_move_executed_share": 0.9316728146468578
+     },
+     "v": {
+      "n_turns": 4510,
+      "n_games": 1173,
+      "F": {
+       "value": 0.29076413700010934,
+       "lo": 0.28371160514567545,
+       "hi": 0.29832703982425535
+      },
+      "first_guess_share": {
+       "value": 0.4124168514412417,
+       "lo": 0.39793559993606825,
+       "hi": 0.42772714785227994
+      },
+      "holds_a_seat": 0.8804878048780488,
+      "executed_share": 0.9815964523281596,
+      "chosen_move_executed_share": 0.9815964523281596
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.000275178866263071,
+     "F_iv_matched_iii": {
+      "value": 0.343813593286517,
+      "lo": 0.3371834398578718,
+      "hi": 0.34937187221631083
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.5086349952632523,
+      "lo": 0.49819196497885265,
+      "hi": 0.5178562138356503
+     },
+     "F_literal_matched_iii": {
+      "value": 0.3364238996096518,
+      "lo": 0.33043492369007643,
+      "hi": 0.3415475440577645
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.49429978775031375,
+      "lo": 0.4849235324019892,
+      "hi": 0.5027049051076408
+     },
+     "F_iv_matched_i": {
+      "value": 0.3774016284128546,
+      "lo": 0.36155171850354556,
+      "hi": 0.39289688768153896
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5375197393946283,
+      "lo": 0.5124180994648594,
+      "hi": 0.5613571624896304
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.0017469646076836614,
+      "lo": 0.0009091744847396548,
+      "hi": 0.0027490575225850183
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_ii_over_F_iv": {
+      "value": 0.02827974621368459,
+      "lo": 0.02183385908422085,
+      "hi": 0.035613795540161135
+     },
+     "first_guess_ii_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.622779882281302,
+      "lo": 0.6019972143155834,
+      "hi": 0.6455145102487028
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.5853776009701039,
+      "lo": 0.5556466755137546,
+      "hi": 0.6156902990206427
+     }
+    }
+   }
+  },
+  "x74_7372": {
+   "plan": {
+    "checkpoint": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7372/final_model.zip",
+    "runs": [
+     "rb_x74_swapdose_s7371",
+     "rb_x74_swapdose_s7372",
+     "rb_x74_swapdose_s7373"
+    ],
+    "min_step": 438000000,
+    "games": 3679,
+    "games_per_chunk": 60,
+    "pythonpath": "/home/goodlad/.cache/gen3ai/h1_opp_t/pin_9e97cad5/src",
+    "obs_total_dim": 2845
+   },
+   "census": {
+    "games": 3679,
+    "skip_requests_differ_from_rows": 52,
+    "games_used": 3627,
+    "rows": 153709,
+    "rows_numeric_move_command": 2
+   },
+   "class_counts": {
+    "not a named move": 31532,
+    "(i) Explosion / Self-Destruct": 1843,
+    "(ii) Baton Pass": 455,
+    "(iii) another move, the mover fainted and was replaced": 10884,
+    "(iv) control: another move, no switch-in, no faint, no forced request of ours": 90816,
+    "(v) another move, a forced request of ours in the window (described)": 13415,
+    "other (e.g. a move then our Roar)": 4764
+   },
+   "rows": 153709,
+   "games_used": 3627,
+   "mover_species_agrees_with_obs": 1.0,
+   "all_games": {
+    "classes": {
+     "i": {
+      "n_turns": 1843,
+      "n_games": 1462,
+      "F": {
+       "value": 0.00022101095599548034,
+       "lo": 0.0001691946351011722,
+       "hi": 0.0002787567542459816
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9972870320130223,
+      "executed_share": 0.7612588171459577,
+      "chosen_move_executed_share": 0.7612588171459577,
+      "F_executed": {
+       "value": 0.0002633026657689055,
+       "lo": 0.0001985556552658212,
+       "hi": 0.0003396149900101369,
+       "n": 1403
+      },
+      "F_not_executed": {
+       "value": 8.615807233158145e-05,
+       "lo": 5.808399499100632e-05,
+       "hi": 0.00011785822348199067,
+       "n": 440
+      }
+     },
+     "ii": {
+      "n_turns": 455,
+      "n_games": 307,
+      "F": {
+       "value": 0.011715857539836708,
+       "lo": 0.01002778843596135,
+       "hi": 0.01368750143693956
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9296703296703297,
+      "executed_share": 0.978021978021978,
+      "chosen_move_executed_share": 0.978021978021978
+     },
+     "iii": {
+      "n_turns": 10884,
+      "n_games": 3488,
+      "F": {
+       "value": 0.2219109936067091,
+       "lo": 0.2171782472678171,
+       "hi": 0.2266222861425594
+      },
+      "first_guess_share": {
+       "value": 0.3069643513414186,
+       "lo": 0.297685095041156,
+       "hi": 0.31600375394270047
+      },
+      "holds_a_seat": 0.9079382579933848,
+      "executed_share": 0.452223447262036,
+      "chosen_move_executed_share": 0.452223447262036,
+      "F_executed": {
+       "value": 0.28968350047158864,
+       "lo": 0.28282759989542006,
+       "hi": 0.29641830116115625,
+       "n": 4922
+      },
+      "F_not_executed": {
+       "value": 0.16596059461493834,
+       "lo": 0.16108523667649158,
+       "hi": 0.17107175462152863,
+       "n": 5962
+      }
+     },
+     "iv": {
+      "n_turns": 90816,
+      "n_games": 3627,
+      "F": {
+       "value": 0.36551208987522577,
+       "lo": 0.36117274524533527,
+       "hi": 0.3697379662745101
+      },
+      "first_guess_share": {
+       "value": 0.5239825581395349,
+       "lo": 0.5178798655735455,
+       "hi": 0.5300304136291144
+      },
+      "holds_a_seat": 0.9190010570824524,
+      "executed_share": 0.9325339147286822,
+      "chosen_move_executed_share": 0.9325339147286822
+     },
+     "v": {
+      "n_turns": 13415,
+      "n_games": 3526,
+      "F": {
+       "value": 0.30496472890112697,
+       "lo": 0.30061187137466716,
+       "hi": 0.30922642553712565
+      },
+      "first_guess_share": {
+       "value": 0.4369735370853522,
+       "lo": 0.42833470012780694,
+       "hi": 0.44536277057635315
+      },
+      "holds_a_seat": 0.8846067834513605,
+      "executed_share": 0.977115169586284,
+      "chosen_move_executed_share": 0.977115169586284
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.0,
+     "F_iv_matched_iii": {
+      "value": 0.35118835227529266,
+      "lo": 0.34755098959239583,
+      "hi": 0.3546132771739737
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.5097187297720316,
+      "lo": 0.5039321038452259,
+      "hi": 0.5151642725240297
+     },
+     "F_literal_matched_iii": {
+      "value": 0.344946638401253,
+      "lo": 0.34163979386114635,
+      "hi": 0.3480008474529664
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.49957325030732563,
+      "lo": 0.49441294461316454,
+      "hi": 0.5045028131199896
+     },
+     "F_iv_matched_i": {
+      "value": 0.38872973965622964,
+      "lo": 0.37872340294606865,
+      "hi": 0.3983349433647321
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5502770438937734,
+      "lo": 0.5348920238291279,
+      "hi": 0.5629975900038224
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.0006293231383204654,
+      "lo": 0.00048339734727145583,
+      "hi": 0.000792278943459857
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_ii_over_F_iv": {
+      "value": 0.03336060966695381,
+      "lo": 0.028681377787111998,
+      "hi": 0.038878785061792286
+     },
+     "first_guess_ii_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.6318859727806563,
+      "lo": 0.6185476161427487,
+      "hi": 0.6457248639862219
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.6022230171504712,
+      "lo": 0.5844389698717566,
+      "hi": 0.6208520523826867
+     }
+    }
+   },
+   "boom_table": {
+    "all": {
+     "rows": 20590,
+     "games": 2567,
+     "belief": {
+      "value": 0.8021694481046765,
+      "lo": 0.7925193423898147,
+      "hi": 0.8116887296052808
+     },
+     "forecast": {
+      "value": 0.00019582650475777897,
+      "lo": 0.0001314670289630499,
+      "hi": 0.00030437475112153373
+     },
+     "used": {
+      "value": 0.08950947061680427,
+      "lo": 0.08529973179989805,
+      "hi": 0.09415393995461602
+     },
+     "holds_a_seat": 0.9945118989800874,
+     "forecast_on_turns_it_was_used": 0.00022101095599548034,
+     "forecast_on_turns_it_was_not": 0.00019335064495988689,
+     "belief_on_turns_it_was_used": 0.7873666159830557,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      6.841066124252393e-06,
+      0.00019403390760999191,
+      0.0028293688897974797,
+      0.14675691723823547
+     ]
+    },
+    "above 67 %": {
+     "rows": 13844,
+     "games": 2452,
+     "belief": {
+      "value": 0.8061818761047895,
+      "lo": 0.7942989980350914,
+      "hi": 0.8172928523284406
+     },
+     "forecast": {
+      "value": 0.00012174119714061975,
+      "lo": 9.594422229703553e-05,
+      "hi": 0.00015217285049030305
+     },
+     "used": {
+      "value": 0.04456804391794279,
+      "lo": 0.04087367752823475,
+      "hi": 0.04863906031153378
+     },
+     "holds_a_seat": 0.9940046229413464,
+     "forecast_on_turns_it_was_used": 0.0002883761033243807,
+     "forecast_on_turns_it_was_not": 0.00011396817702151636,
+     "belief_on_turns_it_was_used": 0.8094038525702859,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      5.871555913472548e-06,
+      0.0001384958319249564,
+      0.001977657228708267,
+      0.08518470823764801
+     ]
+    },
+    "34-67 %": {
+     "rows": 4549,
+     "games": 1687,
+     "belief": {
+      "value": 0.7966436289066936,
+      "lo": 0.784261072819918,
+      "hi": 0.8086902877209824
+     },
+     "forecast": {
+      "value": 0.0003028946587100491,
+      "lo": 0.00017346020158161434,
+      "hi": 0.0005238496973691516
+     },
+     "used": {
+      "value": 0.14926357441195867,
+      "lo": 0.1382215973269055,
+      "hi": 0.16054491968147008
+     },
+     "holds_a_seat": 0.9969224005275885,
+     "forecast_on_turns_it_was_used": 0.00019408345004932274,
+     "forecast_on_turns_it_was_not": 0.00032198582426060037,
+     "belief_on_turns_it_was_used": 0.7829918707236699,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      1.0987681889673695e-05,
+      0.0003143110079690815,
+      0.004193822052329777,
+      0.14533013105392456
+     ]
+    },
+    "below 34 %": {
+     "rows": 2197,
+     "games": 1149,
+     "belief": {
+      "value": 0.7883273444624592,
+      "lo": 0.769015308771403,
+      "hi": 0.8055367886533882
+     },
+     "forecast": {
+      "value": 0.00044097168742645275,
+      "lo": 0.00018423542970880127,
+      "hi": 0.0008624999066291519
+     },
+     "used": {
+      "value": 0.2489758761948111,
+      "lo": 0.2278416309850137,
+      "hi": 0.2707656254019563
+     },
+     "holds_a_seat": 0.9927173418297679,
+     "forecast_on_turns_it_was_used": 0.00017845059152657626,
+     "forecast_on_turns_it_was_not": 0.0005280014083096238,
+     "belief_on_turns_it_was_used": 0.7679397001819623,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      9.01480689208256e-06,
+      0.00038893803721293854,
+      0.006171489972621199,
+      0.14675691723823547
+     ]
+    }
+   },
+   "own_run_games_only": {
+    "classes": {
+     "i": {
+      "n_turns": 610,
+      "n_games": 485,
+      "F": {
+       "value": 0.00019481177772794945,
+       "lo": 0.00013513702408928093,
+       "hi": 0.00026544024817056307
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9967213114754099,
+      "executed_share": 0.7475409836065574,
+      "chosen_move_executed_share": 0.7475409836065574,
+      "F_executed": {
+       "value": 0.00023368134184678695,
+       "lo": 0.00015605081011698912,
+       "hi": 0.00032495277570972333,
+       "n": 456
+      },
+      "F_not_executed": {
+       "value": 7.97174839734696e-05,
+       "lo": 3.6550004957501126e-05,
+       "hi": 0.00013892213581782499,
+       "n": 154
+      }
+     },
+     "ii": {
+      "n_turns": 169,
+      "n_games": 106,
+      "F": {
+       "value": 0.013301244068116889,
+       "lo": 0.01037559503402353,
+       "hi": 0.016717752642866342
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9230769230769231,
+      "executed_share": 0.9704142011834319,
+      "chosen_move_executed_share": 0.9704142011834319
+     },
+     "iii": {
+      "n_turns": 3610,
+      "n_games": 1175,
+      "F": {
+       "value": 0.22195333344611942,
+       "lo": 0.21415249231382605,
+       "hi": 0.23015891000115943
+      },
+      "first_guess_share": {
+       "value": 0.30969529085872577,
+       "lo": 0.29452120168314017,
+       "hi": 0.3253391907502419
+      },
+      "holds_a_seat": 0.9027700831024931,
+      "executed_share": 0.4523545706371191,
+      "chosen_move_executed_share": 0.4523545706371191,
+      "F_executed": {
+       "value": 0.28927593980031857,
+       "lo": 0.2767681667478021,
+       "hi": 0.30191127768230125,
+       "n": 1633
+      },
+      "F_not_executed": {
+       "value": 0.16634492870337425,
+       "lo": 0.1579629051793992,
+       "hi": 0.17474797853665242,
+       "n": 1977
+      }
+     },
+     "iv": {
+      "n_turns": 29834,
+      "n_games": 1214,
+      "F": {
+       "value": 0.36689136442962,
+       "lo": 0.35956816904836425,
+       "hi": 0.3742743458900022
+      },
+      "first_guess_share": {
+       "value": 0.5243011329355769,
+       "lo": 0.5143983768907167,
+       "hi": 0.5342908241651843
+      },
+      "holds_a_seat": 0.9169068847623517,
+      "executed_share": 0.9367500167594021,
+      "chosen_move_executed_share": 0.9367500167594021
+     },
+     "v": {
+      "n_turns": 4438,
+      "n_games": 1177,
+      "F": {
+       "value": 0.3005814656250692,
+       "lo": 0.2934398486590152,
+       "hi": 0.3077644364270271
+      },
+      "first_guess_share": {
+       "value": 0.43442992338891395,
+       "lo": 0.4189996025710171,
+       "hi": 0.44975954124525525
+      },
+      "holds_a_seat": 0.8835060838215413,
+      "executed_share": 0.9756647138350608,
+      "chosen_move_executed_share": 0.9756647138350608
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.0002770083102493075,
+     "F_iv_matched_iii": {
+      "value": 0.3539202236211276,
+      "lo": 0.34749559909269745,
+      "hi": 0.3596091637729899
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.5118428991902748,
+      "lo": 0.5023383766049148,
+      "hi": 0.5212300601563056
+     },
+     "F_literal_matched_iii": {
+      "value": 0.3459341737564346,
+      "lo": 0.33999486599780016,
+      "hi": 0.3511945596785027
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.499827847977442,
+      "lo": 0.490848867178071,
+      "hi": 0.5084301286201102
+     },
+     "F_iv_matched_i": {
+      "value": 0.3878568230924788,
+      "lo": 0.3688154343147758,
+      "hi": 0.4055724826353064
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5516516624601622,
+      "lo": 0.5246011541347564,
+      "hi": 0.5752724024263621
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.0005504398017574036,
+      "lo": 0.00038396729517351457,
+      "hi": 0.0007517960416052446
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_ii_over_F_iv": {
+      "value": 0.03758260528891364,
+      "lo": 0.029298042435438872,
+      "hi": 0.047343896490090506
+     },
+     "first_guess_ii_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.6271281453634052,
+      "lo": 0.6048433877140382,
+      "hi": 0.6502613382398007
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.6050592698436522,
+      "lo": 0.5735802324806931,
+      "hi": 0.6366259606676088
+     }
+    }
+   }
+  },
+  "x74_7373": {
+   "plan": {
+    "checkpoint": "/home/goodlad/gen3ai_archive/x74_swap_dose/finals/r4/rb_x74_swapdose_s7373/final_model.zip",
+    "runs": [
+     "rb_x74_swapdose_s7371",
+     "rb_x74_swapdose_s7372",
+     "rb_x74_swapdose_s7373"
+    ],
+    "min_step": 438000000,
+    "games": 3679,
+    "games_per_chunk": 60,
+    "pythonpath": "/home/goodlad/.cache/gen3ai/h1_opp_t/pin_9e97cad5/src",
+    "obs_total_dim": 2845
+   },
+   "census": {
+    "games": 3679,
+    "skip_requests_differ_from_rows": 52,
+    "games_used": 3627,
+    "rows": 153709,
+    "rows_numeric_move_command": 2
+   },
+   "class_counts": {
+    "not a named move": 31532,
+    "(i) Explosion / Self-Destruct": 1843,
+    "(ii) Baton Pass": 455,
+    "(iii) another move, the mover fainted and was replaced": 10884,
+    "(iv) control: another move, no switch-in, no faint, no forced request of ours": 90816,
+    "(v) another move, a forced request of ours in the window (described)": 13415,
+    "other (e.g. a move then our Roar)": 4764
+   },
+   "rows": 153709,
+   "games_used": 3627,
+   "mover_species_agrees_with_obs": 1.0,
+   "all_games": {
+    "classes": {
+     "i": {
+      "n_turns": 1843,
+      "n_games": 1462,
+      "F": {
+       "value": 0.0001770867185337784,
+       "lo": 9.353733718329535e-05,
+       "hi": 0.00029384060985184884
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9967444384156267,
+      "executed_share": 0.7612588171459577,
+      "chosen_move_executed_share": 0.7612588171459577,
+      "F_executed": {
+       "value": 0.0002125376974335155,
+       "lo": 0.00010452055960534112,
+       "hi": 0.00037805921832956047,
+       "n": 1403
+      },
+      "F_not_executed": {
+       "value": 6.40464380875712e-05,
+       "lo": 4.029086978406481e-05,
+       "hi": 9.572344605255041e-05,
+       "n": 440
+      }
+     },
+     "ii": {
+      "n_turns": 455,
+      "n_games": 307,
+      "F": {
+       "value": 0.013010942877735942,
+       "lo": 0.011009884511320468,
+       "hi": 0.015162618766764856
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9142857142857143,
+      "executed_share": 0.978021978021978,
+      "chosen_move_executed_share": 0.978021978021978
+     },
+     "iii": {
+      "n_turns": 10884,
+      "n_games": 3488,
+      "F": {
+       "value": 0.2241544253803975,
+       "lo": 0.21972622203832237,
+       "hi": 0.22854822382430348
+      },
+      "first_guess_share": {
+       "value": 0.31201764057331866,
+       "lo": 0.30328658062315644,
+       "hi": 0.32092538419867134
+      },
+      "holds_a_seat": 0.9071113561190739,
+      "executed_share": 0.452223447262036,
+      "chosen_move_executed_share": 0.452223447262036,
+      "F_executed": {
+       "value": 0.28047351032591517,
+       "lo": 0.27408113465756456,
+       "hi": 0.2869577195056757,
+       "n": 4922
+      },
+      "F_not_executed": {
+       "value": 0.17765953505804963,
+       "lo": 0.17270757485011434,
+       "hi": 0.18272389248310783,
+       "n": 5962
+      }
+     },
+     "iv": {
+      "n_turns": 90816,
+      "n_games": 3627,
+      "F": {
+       "value": 0.3658901299053908,
+       "lo": 0.3615731372097357,
+       "hi": 0.37003228127290794
+      },
+      "first_guess_share": {
+       "value": 0.5256232381959126,
+       "lo": 0.519312156009026,
+       "hi": 0.5314791148471012
+      },
+      "holds_a_seat": 0.9188909443269908,
+      "executed_share": 0.9325339147286822,
+      "chosen_move_executed_share": 0.9325339147286822
+     },
+     "v": {
+      "n_turns": 13415,
+      "n_games": 3526,
+      "F": {
+       "value": 0.30195565859869306,
+       "lo": 0.29773841764920583,
+       "hi": 0.3062385988805524
+      },
+      "first_guess_share": {
+       "value": 0.4266865449124115,
+       "lo": 0.4179621347845222,
+       "hi": 0.43503929597823393
+      },
+      "holds_a_seat": 0.8852776742452478,
+      "executed_share": 0.977115169586284,
+      "chosen_move_executed_share": 0.977115169586284
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.0,
+     "F_iv_matched_iii": {
+      "value": 0.3505168217947872,
+      "lo": 0.34669596831779864,
+      "hi": 0.35384186473246143
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.5109347027526779,
+      "lo": 0.5049311005439545,
+      "hi": 0.5161528860799481
+     },
+     "F_literal_matched_iii": {
+      "value": 0.34393378090097226,
+      "lo": 0.3405470709061026,
+      "hi": 0.3469274941022826
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.499455185858122,
+      "lo": 0.49400682161007875,
+      "hi": 0.5042263537115197
+     },
+     "F_iv_matched_i": {
+      "value": 0.40153352305973894,
+      "lo": 0.39110165817429404,
+      "hi": 0.4113483285926352
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5614476876861777,
+      "lo": 0.546333396372946,
+      "hi": 0.5743892778668166
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.0005052160339324746,
+      "lo": 0.0002664249985045668,
+      "hi": 0.0008389172648256051
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_ii_over_F_iv": {
+      "value": 0.03711931088246971,
+      "lo": 0.03141157500562473,
+      "hi": 0.04327778945313664
+     },
+     "first_guess_ii_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.6394969126806429,
+      "lo": 0.6264587077551134,
+      "hi": 0.6534385747539083
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.6106800710390449,
+      "lo": 0.5928886330199441,
+      "hi": 0.6290625047445053
+     }
+    }
+   },
+   "boom_table": {
+    "all": {
+     "rows": 20590,
+     "games": 2567,
+     "belief": {
+      "value": 0.8395191630157084,
+      "lo": 0.8317387701246706,
+      "hi": 0.8465938073994598
+     },
+     "forecast": {
+      "value": 0.0001150314308565705,
+      "lo": 9.221947201918248e-05,
+      "hi": 0.0001415156318783592
+     },
+     "used": {
+      "value": 0.08950947061680427,
+      "lo": 0.08529973179989805,
+      "hi": 0.09415393995461602
+     },
+     "holds_a_seat": 0.994900437105391,
+     "forecast_on_turns_it_was_used": 0.0001770867185337784,
+     "forecast_on_turns_it_was_not": 0.00010893083368427129,
+     "belief_on_turns_it_was_used": 0.8209356014829422,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      3.264735369157279e-06,
+      0.00010513392626307912,
+      0.0016276686242781635,
+      0.09702335298061371
+     ]
+    },
+    "above 67 %": {
+     "rows": 13844,
+     "games": 2452,
+     "belief": {
+      "value": 0.8490984596700617,
+      "lo": 0.8401727593505979,
+      "hi": 0.8575353546330514
+     },
+     "forecast": {
+      "value": 9.486743354944455e-05,
+      "lo": 7.721677202874211e-05,
+      "hi": 0.00011346924489890608
+     },
+     "used": {
+      "value": 0.04456804391794279,
+      "lo": 0.04087367752823475,
+      "hi": 0.04863906031153378
+     },
+     "holds_a_seat": 0.9940768563998844,
+     "forecast_on_turns_it_was_used": 0.00020641813284498248,
+     "forecast_on_turns_it_was_not": 8.966392697460923e-05,
+     "belief_on_turns_it_was_used": 0.8461669378342825,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      3.00078829695849e-06,
+      9.731191239552585e-05,
+      0.0015376637235749505,
+      0.052140794694423676
+     ]
+    },
+    "34-67 %": {
+     "rows": 4549,
+     "games": 1687,
+     "belief": {
+      "value": 0.8283521862905697,
+      "lo": 0.8174129057300915,
+      "hi": 0.8389218332501958
+     },
+     "forecast": {
+      "value": 0.00014523944268945093,
+      "lo": 8.692916215744256e-05,
+      "hi": 0.0002208403985290576
+     },
+     "used": {
+      "value": 0.14926357441195867,
+      "lo": 0.1382215973269055,
+      "hi": 0.16054491968147008
+     },
+     "holds_a_seat": 0.9973620575950758,
+     "forecast_on_turns_it_was_used": 7.740106584371472e-05,
+     "forecast_on_turns_it_was_not": 0.00015714183490605425,
+     "belief_on_turns_it_was_used": 0.8224232805060917,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      3.7721138141932897e-06,
+      0.00011476094368845233,
+      0.0017752557061612583,
+      0.09702335298061371
+     ]
+    },
+    "below 34 %": {
+     "rows": 2197,
+     "games": 1149,
+     "belief": {
+      "value": 0.8022787416410225,
+      "lo": 0.7828186945331352,
+      "hi": 0.8190256505573641
+     },
+     "forecast": {
+      "value": 0.00017954400841327457,
+      "lo": 9.65372720820499e-05,
+      "hi": 0.0002978741572140086
+     },
+     "used": {
+      "value": 0.2489758761948111,
+      "lo": 0.2278416309850137,
+      "hi": 0.2707656254019563
+     },
+     "holds_a_seat": 0.9949931725079654,
+     "forecast_on_turns_it_was_used": 0.00026774316377425433,
+     "forecast_on_turns_it_was_not": 0.000150304652060271,
+     "belief_on_turns_it_was_used": 0.7906287119299339,
+     "already_shown_rows": 0,
+     "forecast_quantiles_50_90_99_max": [
+      4.1995581341325305e-06,
+      0.00013464764924719935,
+      0.0021725139487534725,
+      0.08980298787355423
+     ]
+    }
+   },
+   "own_run_games_only": {
+    "classes": {
+     "i": {
+      "n_turns": 634,
+      "n_games": 499,
+      "F": {
+       "value": 0.00024985807725393366,
+       "lo": 7.116057584748847e-05,
+       "hi": 0.0005704464454623706
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9936908517350158,
+      "executed_share": 0.7602523659305994,
+      "chosen_move_executed_share": 0.7602523659305994,
+      "F_executed": {
+       "value": 0.0003138518720094562,
+       "lo": 8.249855964841227e-05,
+       "hi": 0.0007570290301364623,
+       "n": 482
+      },
+      "F_not_executed": {
+       "value": 4.693038598971081e-05,
+       "lo": 2.387571719569725e-05,
+       "hi": 8.379844557675626e-05,
+       "n": 152
+      }
+     },
+     "ii": {
+      "n_turns": 124,
+      "n_games": 87,
+      "F": {
+       "value": 0.012137528072813555,
+       "lo": 0.009091155761044745,
+       "hi": 0.015600180350327071
+      },
+      "first_guess_share": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "holds_a_seat": 0.9354838709677419,
+      "executed_share": 0.9596774193548387,
+      "chosen_move_executed_share": 0.9596774193548387
+     },
+     "iii": {
+      "n_turns": 3640,
+      "n_games": 1159,
+      "F": {
+       "value": 0.22549451573858686,
+       "lo": 0.21827893779204163,
+       "hi": 0.23357333000036481
+      },
+      "first_guess_share": {
+       "value": 0.31043956043956045,
+       "lo": 0.29593366371910734,
+       "hi": 0.32647924723840327
+      },
+      "holds_a_seat": 0.9123626373626373,
+      "executed_share": 0.4541208791208791,
+      "chosen_move_executed_share": 0.4541208791208791,
+      "F_executed": {
+       "value": 0.278212453766655,
+       "lo": 0.26668159789737644,
+       "hi": 0.28925173301714385,
+       "n": 1653
+      },
+      "F_not_executed": {
+       "value": 0.18163807308111504,
+       "lo": 0.17251699495916525,
+       "hi": 0.19072507821060913,
+       "n": 1987
+      }
+     },
+     "iv": {
+      "n_turns": 31433,
+      "n_games": 1206,
+      "F": {
+       "value": 0.36751275547915746,
+       "lo": 0.359671252514138,
+       "hi": 0.3750716804910393
+      },
+      "first_guess_share": {
+       "value": 0.5269302961855374,
+       "lo": 0.5159094961878316,
+       "hi": 0.5371698300078774
+      },
+      "holds_a_seat": 0.9207520758438583,
+      "executed_share": 0.929341774568129,
+      "chosen_move_executed_share": 0.929341774568129
+     },
+     "v": {
+      "n_turns": 4467,
+      "n_games": 1176,
+      "F": {
+       "value": 0.3081780992542046,
+       "lo": 0.3002114267601822,
+       "hi": 0.315639179046328
+      },
+      "first_guess_share": {
+       "value": 0.4363107230803671,
+       "lo": 0.421261159551313,
+       "hi": 0.45191383967728416
+      },
+      "holds_a_seat": 0.8876203268412804,
+      "executed_share": 0.9740317886724871,
+      "chosen_move_executed_share": 0.9740317886724871
+     }
+    },
+    "control": {
+     "iii_turns_whose_species_has_no_control": 0.0,
+     "F_iv_matched_iii": {
+      "value": 0.35252759527952393,
+      "lo": 0.3460282770527493,
+      "hi": 0.35839673652927956
+     },
+     "top1_iv_matched_iii": {
+      "value": 0.5137839701916733,
+      "lo": 0.5034179670638431,
+      "hi": 0.5238558955381356
+     },
+     "F_literal_matched_iii": {
+      "value": 0.3466979550399262,
+      "lo": 0.340674350750589,
+      "hi": 0.3520736109014029
+     },
+     "top1_literal_matched_iii": {
+      "value": 0.5037401166503851,
+      "lo": 0.4944342349143172,
+      "hi": 0.5127259218457733
+     },
+     "F_iv_matched_i": {
+      "value": 0.41115902072941146,
+      "lo": 0.39389698258435923,
+      "hi": 0.427866330941822
+     },
+     "top1_iv_matched_i": {
+      "value": 0.5743079044821061,
+      "lo": 0.5491491903853065,
+      "hi": 0.5982177893732992
+     }
+    },
+    "ratios": {
+     "F_i_over_F_iv": {
+      "value": 0.0007087617553905753,
+      "lo": 0.00020272440593042398,
+      "hi": 0.0016211798338695814
+     },
+     "first_guess_i_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_ii_over_F_iv": {
+      "value": 0.03443000841732558,
+      "lo": 0.025685543123924962,
+      "hi": 0.044368873710604856
+     },
+     "first_guess_ii_over_iv": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "F_iii_over_F_iv": {
+      "value": 0.6396506791469451,
+      "lo": 0.6179445014631741,
+      "hi": 0.664855992386917
+     },
+     "first_guess_iii_over_iv": {
+      "value": 0.6042219657490427,
+      "lo": 0.5752590463684333,
+      "hi": 0.6376184178460733
+     }
+    }
+   }
+  }
+ },
+ "e4_class_x74": {
+  "class": "LABEL-DOES-NOT-EXPLAIN",
+  "below_a_quarter_per_final_i_ii_iii": [
+   [
+    true,
+    true,
+    false
+   ],
+   [
+    true,
+    true,
+    false
+   ],
+   [
+    true,
+    true,
+    false
+   ]
+  ]
+ },
+ "e4_rule_applied_to_b1_descriptive": {
+  "class": "LABEL-DOES-NOT-EXPLAIN",
+  "below_a_quarter_per_final_i_ii_iii": [
+   [
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false
+   ],
+   [
+    false,
+    false,
+    false
+   ]
+  ],
+  "note": "no class is attached to BOUNDARY-1 by the rule; shown for reading only"
+ },
+ "seconds": 26.8
+}

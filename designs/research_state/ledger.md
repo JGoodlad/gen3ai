@@ -37420,3 +37420,106 @@ Training Oct on the orchestrator's request.
 View: `designs/ops/TRAINING_RUN_SOP.md` ("GPU fault"; its heading's list of dates gains this one when the SOP is next edited).
 
 Tag: **INCIDENT · GPU fault 2026-12-25 14:04:14 PST (GSP heartbeat, Xid 175, Xid 154), 20.7 powered hours after the last reboot · during PLAIN-1's profiling cell `collect_production`, no run live, nothing lost but the cell · marker written by the operator · a reboot, the owner's · fourth fault: 663 → 611 → 501 → 21 powered hours apart, all on the open kernel module**
+
+### 2026-12-25 · READ (light) · **The belief about the rest of an opponent's set does not know which moves go together: on our own games counting whole training sets beats it by 1.0 nat a moment on all three nominated finals (`COUNTING-BEATS-NETWORK`), it moves 0.16 of what counting moves when the shown move changes (`DOES-NOT-RESPOND`), and on public games a set table counted from older ladder games beats it by 2.1 to 2.3 nats while the plain usage prior beats it too**
+
+Rule written before any number, with eight dated amendments: [`VERDICT_RULE.md`](measurements/set_belief_2026-12-25/VERDICT_RULE.md)
+(the folder's README lists the files). Rows and forwards: `~/gen3ai_archive/insights_bank_2026-12-25/`, `MANIFEST.sha256` =
+`43d5fae13ecddb1423b020273e428f76c209bafc3ad8f0319494c10700328bb2`. Tool:
+`src/main/insights/bank/` (`designs/tools/insights.md` §5). X74's round-4 finals (`s7371` / `s7372` / `s7373`), read at their pin
+`9e97cad5` on the CPU; no game played, nothing trained. Intervals: 95 %, resampling games.
+
+**Measured, our own games** (38,481 first moments with one move shown, 25 species, 7,759 banked games at step >= 438M, true sets
+known; [`result.json`](measurements/set_belief_2026-12-25/result.json)). Log-likelihood of the unseen moves, network minus counting (the scored team left out): -1.000 [-1.017, -0.983] /
+-1.018 [-1.036, -1.001] / -0.994 [-1.011, -0.978] nats a moment; network minus its own Smogon prior: +1.13 to +1.16. Response to a swapped shown
+move, as a share of counting's: 0.162 / 0.158 / 0.167. Example: Salamence with Brick Break shown has a Fire move in 0.53 of the moments;
+counting says 0.64, the finals 0.31 / 0.31 / 0.44.
+
+**Measured, public games** (every rated log of 2026-12-01 to 12-25; the scored player 1500+; Pokemon that showed four moves: 414
+moments in 272 games; [`result_stage_b.json`](measurements/set_belief_2026-12-25/result_stage_b.json)). Network minus a table counted from older ladder games: -2.15 [-2.46, -1.87] / -2.23 [-2.55, -1.96] / -2.28
+[-2.60, -2.00]; minus the prior: -0.36 [-0.62, -0.12] / -0.44 [-0.71, -0.20] / -0.49 [-0.76, -0.26]. Without the four-move selection
+(4,581 moments; [`result_stage_b_addenda.json`](measurements/set_belief_2026-12-25/result_stage_b_addenda.json); mean log share of the moves shown later) the network stays below the prior: -0.27 / -0.27 / -0.30, every
+interval below 0. On our own teams the ladder table loses to the network by 0.19 to 0.22.
+
+**Inferred.** The belief is computed from each Pokemon's own token before attention, as one independent share a move over a per-species prior, so
+it can learn the training teams' habits but hardly a conditional. What it learned on top of the prior is knowledge of our
+teams: on the table it costs 1.1 to 1.2 nats on public games and gains 0.33 to 0.35 on ours.
+
+**Limits.** One lineage, three finals with common parents. Four-move truth favours long games and the table made of such sets; on
+unselected rows the table is about level with the prior. Better belief is not shown to be better play. Hidden Power was left out; the swap
+was not run on public rows.
+
+**What follows.** The add-on's panel counts their unshown moves from the ladder table (`f88cdf802`); a set prior inside the network is a design for a
+registered run (`FIXES.md` in the archive folder), not started.
+
+Tag: **SET-BELIEF · light · `COUNTING-BEATS-NETWORK` -1.0 nat, `DOES-NOT-RESPOND` 0.16 (own games) · `TABLE-BEATS-NETWORK-ON-PUBLIC` -2.1 to -2.3, network below the usage prior by 0.36 to 0.49 at 1500+ · belief, not play**
+
+### 2026-12-25 · READ (light) · **The nominated finals' forecast hardly ever expects Explosion (0.0001 to 0.0003 where it is chosen on 9.0 % of the turns), and not because self-play explodes less: our seats use it 0.88 times as often as people rated 1500+ (`ABOUT-AS-OFTEN`); at this line's pin the forecast's training label is empty whenever a switch-in follows the move, and BOUNDARY-1's finals, trained after that was fixed, do expect it**
+
+Rule and amendments: [`VERDICT_RULE.md`](measurements/explosion_2026-12-25/VERDICT_RULE.md); rows in the same archive folder and manifest. Same finals, pin and tool. "Explosion" is Explosion or
+Self-Destruct.
+
+**Measured.**
+- *Forecast, own games* (20,590 turns of past selves' true carriers, 2,567 games; in the SET-BELIEF read's `result.json`): 0.00033 / 0.00020 / 0.00012 against 0.090
+  [0.085, 0.094] chosen. `FORECAST-UNDER`.
+- *Use, own games against people* ([`result_e1.json`](measurements/explosion_2026-12-25/result_e1.json); uses a turn over the species' share of carriers, ten named species): 0.0742 against 0.0847
+  (54,449 public games at 1500+), R = 0.876 [0.842, 0.910], trainee and past selves
+  pooled as the rule says. `ABOUT-AS-OFTEN`. (Past selves alone: 0.0633, about 0.75.) From above 67 % HP people do it more: ours
+  0.67 times as often.
+- *Forecast against people* ([`result_e3.json`](measurements/explosion_2026-12-25/result_e3.json); December, 1500+; 5,687 turns of carrier species, 377 explosions): 0.0012 / 0.0003 / 0.0002 against 0.066 used;
+  on the turns it came: 0.0025 / 0.0004 / 0.0003.
+- *By kind of move* ([`result_e4.json`](measurements/explosion_2026-12-25/result_e4.json); mean forecast of the move that was chosen): Explosion 0.0005 / 0.0002 / 0.0002; Baton Pass 0.010 / 0.012 / 0.013; another
+  move whose user then fainted 0.21 / 0.22 / 0.22; the matched control 0.36 / 0.37 / 0.37. BOUNDARY-1's three finals on the same four: 0.19 to
+  0.22, 0.25 to 0.39, 0.24 to 0.26, 0.31 to 0.34.
+
+**The label.** At `9e97cad5` the intent label is UNKNOWN when the opponent's move is followed by a switch-in before our next decision; Explosion
+always is. Main keeps the move since `d8d674b99`.
+
+**The rule's class and the reading disagree, and both stand here.** E4's class is `LABEL-DOES-NOT-EXPLAIN`, by an arm that was badly put (the
+third kind is masked only part of the time, so "under a quarter" was never to be expected of it). The two kinds that are always masked
+are at 0 and 3 % of the control. **Inferred, not proven:** the label is the cause. There is no fork of this line with the
+fix alone; BOUNDARY-1 differs in more than the fix.
+
+**Limits.** People's games show what was carried out, not what was chosen. The carrier share is Smogon's, assumed equal in every band. Three
+finals, one lineage. Setting the forecast right by hand changes the pick on about 0.4 % of all decisions: a better panel, not a strength claim.
+
+**What follows.** A refit of the head alone on banked games is planned and waits for the owner's word.
+
+Tag: **EXPLOSION · light · `FORECAST-UNDER` (0.0002 against 0.090) · use `ABOUT-AS-OFTEN` as people, 0.876 [0.842, 0.910] · E4's class `LABEL-DOES-NOT-EXPLAIN` from an ill-posed arm; the always-masked kinds near 0 · cause inferred**
+
+### 2026-12-26 · READ (light) · **Do strong players switch out as much as the model would, and as much as it expects? On public December games at 1500+ they switch 6 to 9 points less than past selves do in the same kind of position, both where the model's pick is a switch (S1) and where it expects one (S2): below the registered bar of 10 points, so both read `UNCLEAR`. Added after the score: the forecast over-reads switches even among its own kind (0.80 forecast, 0.61 to 0.64 seen), and half of a spectator seat's switch picks are not the model's picks in its real seat**
+
+Rule written before any row; Amendment 1 before any count, Amendment 2 after the score and deciding nothing:
+[`VERDICT_RULE.md`](measurements/switch_2026-12-25/VERDICT_RULE.md); [`result_switch.json`](measurements/switch_2026-12-25/result_switch.json), [`tables.md`](measurements/switch_2026-12-25/tables.md),
+[`result_switch_seat.json`](measurements/switch_2026-12-25/result_switch_seat.json); rows in the same archive folder and manifest. The nominated finals at pin
+`9e97cad5`, CPU, nothing played or trained. People: every rated log of 2026-12-01 to 12-25 (2,928 games, 185,838 turn decisions), read from each
+seat by the spectator pipeline. Control: 919 past-self games through the same view. Averaged over strata of Pokemon left, share band and (S1) the
+number of the active's shown moves; 95 %, games resampled. Finals in the order `s7371` / `s7372` / `s7373`.
+
+**Measured.**
+
+| at 1500+ | people switched | control switched | difference |
+|---|---|---|---|
+| S1: the pick is a switch at 0.70 or more | 0.463 / 0.453 / 0.451 | 0.547 / 0.528 / 0.515 | -0.084 [-0.108, -0.062] / -0.075 [-0.098, -0.053] / -0.064 [-0.087, -0.043] |
+| S2: switches forecast at 0.70 or more | 0.596 / 0.617 / 0.602 | 0.659 / 0.707 / 0.677 | -0.063 [-0.108, -0.021] / -0.089 [-0.129, -0.050] / -0.075 [-0.124, -0.027] |
+
+- *By rating* the gap grows downwards: S1 -0.09 to -0.11 at 1300-1499, -0.12 to -0.14 below 1300; S2 -0.12 to -0.13 and -0.13 to -0.14.
+- *Instead of switching* (S1, 1500+): 24 % attacked, 24 % used another move, 4 % fainted first, 3 % could not act.
+- *How it went* (result minus win chance, attackers minus switchers, same strata): 1500+ +0.003 / +0.012 / +0.016 and 1300-1499 -0.005 / -0.013 / -0.010, every interval over 0;
+  below 1300 -0.064 / -0.056 / -0.062, every interval under 0. Not causal.
+- *A boosted active* (theirs, S2, 0.20 and above, 1500+): forecast 0.44, people left 0.21, past selves 0.22 to 0.27.
+- *The forecast in the model's real seat* (37,440 decisions against past selves): 0.80 forecast, 0.61 / 0.64 / 0.63 seen; 0.95 forecast, 0.78 / 0.78 / 0.80 seen; over
+  everything 0.26 against 0.21.
+- *The spectator seat*: 46 / 49 / 48 % of its switch picks at 0.70 or more are such picks in the real seat on the same decision; its win chance on them is 0.18 to 0.19 where the real
+  seat's is 0.49.
+
+**Inferred.** Strong players do stay in somewhat more than self-play does; how much of S1 is about the model's real picks is not
+known. Part of the forecast's excess may be the label gap of the entry above (at this pin a move followed by a switch-in has no
+label, so moves are missing from training and switches are not): plausible, not tested.
+
+**Limits.** S1 cannot be read as "the advice says switch and people stay". Past selves play greedily; against the finals' own share in the real seat the S1 gap is
+-0.056 / -0.101 / -0.085. One lineage. The win chance used to level positions is far off in this seat. Many splits: the splits are leads.
+
+**What follows.** No change of recipe. The forecast repair's test should score "any switch" too, before and after.
+
+Tag: **SWITCH · light · S1 `UNCLEAR` -0.06 to -0.08, S2 `UNCLEAR` -0.06 to -0.09 at 1500+ (bar -0.10) · after the score: the forecast says 0.80 where past selves switch 0.61 to 0.64 · the spectator seat's picks are half its own**

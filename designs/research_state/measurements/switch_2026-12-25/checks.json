@@ -1,0 +1,37 @@
+{
+ "written": "2026-12-26 00:58:30 PST",
+ "control_against_commands": {
+  "seats_without_a_command_join": 32,
+  "trapped: request False, walker False": 82704,
+  "trapped: request False, walker True": 48,
+  "trapped: request True, walker False": 7,
+  "trapped: request True, walker True": 1011,
+  "turns_with_a_command": 75770
+ },
+ "examples_of_disagreement": [],
+ "labels_people": {
+  "rows_with_a_known_label": 133280,
+  "of_them_a_move_or_switch_by_the_walker": 133280,
+  "switch_or_not_disagrees": 0
+ },
+ "labels_control": {
+  "rows_with_a_known_label": 63546,
+  "of_them_a_move_or_switch_by_the_walker": 63546,
+  "switch_or_not_disagrees": 0
+ },
+ "join_people": {
+  "max_forecast_difference_1e6": 0,
+  "seats": 5856,
+  "seats_without_a_result": 0,
+  "turn_rows": 185838
+ },
+ "join_control": {
+  "games": 919,
+  "max_forecast_difference_1e6": 0,
+  "real_rows": 41917,
+  "real_rows_not_joined_games": 16,
+  "seats": 1838,
+  "seats_without_a_result": 0,
+  "turn_rows": 83770
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "written": "2026-12-26",
+ "about": "derived numbers and bookkeeping reported beside result_stage_b.json",
+ "own_games_selection_shift_of_D_net_minus_table": {
+  "7371": -1.0625770216861188,
+  "7372": -1.0579724136195394,
+  "7373": -1.0915399986727252
+ },
+ "own_games_share_of_verdict_moments_reaching_four": 0.0656687716015696,
+ "decision_row_moments_vs_target": {
+  "moments": 414,
+  "games": 272,
+  "target": 3000,
+  "all_rated_moments": 2361
+ },
+ "wall_seconds_single_thread_nice19": {
+  "cargo_build_live_reader": 38,
+  "table": 160,
+  "public": 3592,
+  "selfspec": 1097,
+  "score": 190,
+  "smokes_and_misrun": 419,
+  "static_gates_and_tests": 324
+ },
+ "cleanup": {
+  "gates_failing_before": [
+   "env_files (bank_model, bank_pure, e4_pure as top-level imports) x2",
+   "ruff F401 in e4_forward.py",
+   "trace_summary_reader (bank_model.py:135)",
+   "home_path_literal (bank_model.py:38)"
+  ],
+  "after": "static tier + bank tests 2510 passed (commit f52543298); Stage B code: 2527 passed after one ruff fix (commit ad63c62a3)",
+  "smoke": "index 1-in-400 games (20 games, 184 moments) + final 7371 forward: every moment field equal, max abs logit difference 0 against Stage A's stored chunks"
+ },
+ "wall_seconds_total": 5820
+}

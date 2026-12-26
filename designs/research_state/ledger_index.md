@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,423-line file. **The ledger itself is append-only and is never edited by this**;
+37,526-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1104 headings · 1049 dated · 2026-08-01 → 2026-12-25 · ledger 37,423 lines.**
+**1107 headings · 1052 dated · 2026-08-01 → 2026-12-26 · ledger 37,526 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1124,3 +1124,6 @@ rename.
   - `L37279` · `2026-12-25` · REGISTRATION · **X78, the advantage filter (`--adv-filter-fraction 0.25`: each update trains on the quarter of its rows with the largest absolute advantage) from scratch, three seeds to 50M steps, against BOUNDARY-1's three banked production runs, at equal GPU time and at equal steps, with a guard on the critic (full tier; blind: before any training step and any game)**
   - `L37306` · `2026-12-25` · READ · **COOL's gate reads `AHEAD`: on G1's fixed-reference cross on unfamiliar teams, the three forks of the nominated finals trained +20M with the learning rate decayed by a cosine from 6.98e-5 to 1e-6 lead X76's round-1 control (the usual KL controller) by D = +1.53 in-house pp [+0.73, +2.32] (90 %), pairs +1.95 / +1.35 / +1.27; the registered next step is the Kakuna read, approved in principle and held until 2026-12-27 11:00 at the earliest. A lead on the in-house score on unfamiliar teams: not a Kakuna gain, and not a claim that this schedule beats the controller in general**
   - `L37352` · `2026-12-25` · INCIDENT · **The GPU faulted at 14:04 PST on 2026-12-25, 20.7 hours after the reboot that ended the last fault: the GSP heartbeat timed out, then Xid 175 and Xid 154 (GPU Reset Required), during a ten-minute profiling cell (PLAIN-1's `collect_production`); no training run was live and nothing is lost but that cell; the fourth fault of this shape on this card (2026-11-01, 11-28, 12-21), and the intervals are shrinking: about 660, 610 and 500 powered hours before the first three, 21 before this one**
+  - `L37424` · `2026-12-25` · READ (light) · **The belief about the rest of an opponent's set does not know which moves go together: on our own games counting whole training sets beats it by 1.0 nat a moment on all three nominated finals (`COUNTING-BEATS-NETWORK`), it moves 0.16 of what counting moves when the shown move changes (`DOES-NOT-RESPOND`), and on public games a set table counted from older ladder games beats it by 2.1 to 2.3 nats while the plain usage prior beats it too**
+  - `L37457` · `2026-12-25` · READ (light) · **The nominated finals' forecast hardly ever expects Explosion (0.0001 to 0.0003 where it is chosen on 9.0 % of the turns), and not because self-play explodes less: our seats use it 0.88 times as often as people rated 1500+ (`ABOUT-AS-OFTEN`); at this line's pin the forecast's training label is empty whenever a switch-in follows the move, and BOUNDARY-1's finals, trained after that was fixed, do expect it**
+  - `L37490` · `2026-12-26` · READ (light) · **Do strong players switch out as much as the model would, and as much as it expects? On public December games at 1500+ they switch 6 to 9 points less than past selves do in the same kind of position, both where the model's pick is a switch (S1) and where it expects one (S2): below the registered bar of 10 points, so both read `UNCLEAR`. Added after the score: the forecast over-reads switches even among its own kind (0.80 forecast, 0.61 to 0.64 seen), and half of a spectator seat's switch picks are not the model's picks in its real seat**
