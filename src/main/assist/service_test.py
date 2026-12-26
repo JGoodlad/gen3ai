@@ -6,6 +6,7 @@ import http.client
 import json
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -93,12 +94,18 @@ def http_svc(svc):
 
 
 # -- who may call ---------------------------------------------------------------------------------------------------
-def test_every_route_needs_the_token(http_svc, svc):
+def test_every_route_needs_the_token(http_svc, svc, monkeypatch):
+    # (a wrong token is answered after a pause, so that guessing is slow: the pause is counted here, not sat through)
+    waited: List[float] = []
+    monkeypatch.setattr(S, "time", SimpleNamespace(**{**vars(S.time), "sleep": waited.append}))
+    asked = 0
     for path in [*svc.routes, "/v1/model/file", "/nope"]:
         for tok in (None, "", "x" * 40, TOKEN[:-1]):
             status, _, body = http_svc(path, {"model": "m1", "file": "model.onnx"}, token=tok)
             assert status == 401 and b"weights" not in body, (path, tok)
-    assert http_svc("/v1/hello")[0] == 200
+            asked += 1
+    assert waited == [0.2] * asked, "each wrong token waits"
+    assert http_svc("/v1/hello")[0] == 200 and len(waited) == asked, "the right one does not"
 
 
 def test_a_web_page_is_refused_even_with_the_token(http_svc):
