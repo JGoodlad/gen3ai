@@ -492,6 +492,9 @@ def notes(game: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
 #: The box's one question about a game (``<game id>.ask.json`` beside the game's file): its id, and its longest text.
 ASK_ID = re.compile(r"[a-z0-9-]{1,40}")
 ASK_TEXT_MAX = 300
+#: The longest review the look-back is given, and what a longer one ends with.
+REVIEW_MAX = 6000
+REVIEW_CUT = "\n(cut here: the whole review is on the box)"
 
 
 def lookback(game: Dict[str, Any]) -> Dict[str, Any]:
@@ -554,6 +557,24 @@ def read_ask(root: Path, game: str) -> Optional[Dict[str, Any]]:
             and isinstance(x["text"], str) and 0 < len(x["text"]) <= ASK_TEXT_MAX):
         return None
     return {"id": x["id"], "rqid": x["rqid"], "text": x["text"]}
+
+
+def read_review(root: Path, game: str) -> Optional[str]:
+    """The box's written review of a game: ``insights/summaries/<game id>.txt`` beside the games folder ``root`` (what the
+    insights pipeline writes), as plain text of at most ``REVIEW_MAX`` characters, a longer one cut at the end of a line and
+    saying so. Read once; a file that is missing, unreadable, not UTF-8 or empty is no review."""
+    if not re.fullmatch(r"[0-9a-f]{20}", game):
+        return None
+    try:
+        with open(root.parent / "insights" / "summaries" / f"{game}.txt", "rb") as fh:
+            raw = fh.read(4 * REVIEW_MAX + 1)          # (a character is at most 4 bytes: never more than this is needed)
+        text = raw.decode("utf-8", errors="strict" if len(raw) <= 4 * REVIEW_MAX else "ignore").strip()
+    except (OSError, ValueError):
+        return None
+    if len(text) > REVIEW_MAX:
+        head = text[:REVIEW_MAX - len(REVIEW_CUT)]
+        text = (head[:head.rindex("\n")] if "\n" in head else head).rstrip() + REVIEW_CUT
+    return text or None
 
 
 def inconclusive(game: Dict[str, Any]) -> bool:

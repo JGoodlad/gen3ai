@@ -482,7 +482,7 @@ def test_the_read_route_answers_one_of_the_owners_own_games_by_its_id_and_reache
     srv, call = _serve(_main_service(root))
     try:
         before = _tree(tmp_path)
-        assert call("/v1/game", {"game": gid}) == (200, {"game": gid, "lookback": fx["lookback"], "ask": None})
+        assert call("/v1/game", {"game": gid}) == (200, {"game": gid, "lookback": fx["lookback"], "ask": None, "review": None})
         for token in ("x" * 40, None):
             st, err = call("/v1/game", {"game": gid}, token=token)
             assert (st, err["error"]["code"]) == (401, "token") and "lookback" not in err
@@ -521,7 +521,14 @@ def test_the_boxs_one_question_is_passed_on_when_its_file_is_well_formed_and_ign
     try:
         ask = lambda: call("/v1/game", {"game": gid})                                   # noqa: E731
         f.write_text(json.dumps(good))
-        assert ask() == (200, {"game": gid, "lookback": fx["lookback"], "ask": good})
+        assert ask() == (200, {"game": gid, "lookback": fx["lookback"], "ask": good, "review": None})
+        # the box's written review comes with it, from beside the games folder (an invented one: a real one is in no test)
+        summaries = tmp_path.parent / "insights" / "summaries"
+        summaries.mkdir(parents=True)
+        (summaries / f"{gid}.txt").write_text("An invented review.\nIts second line.\n")
+        assert ask() == (200, {"game": gid, "lookback": fx["lookback"], "ask": good, "review": "An invented review.\nIts second line."})
+        assert call("/v1/game", {"game": gid}, token="x" * 40)[0] == 401, "never without the token"
+        (summaries / f"{gid}.txt").unlink()
         f.write_text(json.dumps(good, indent=2) + "\n")
         assert ask()[1]["ask"] == good
         for bad in (json.dumps({**good, "more": 1}), json.dumps({"id": good["id"], "rqid": 9}), json.dumps({**good, "id": "Not An Id"}), json.dumps({**good, "id": "x" * 41}),
@@ -541,6 +548,39 @@ def test_the_boxs_one_question_is_passed_on_when_its_file_is_well_formed_and_ign
     finally:
         srv.stop()
     assert G.read_ask(tmp_path, "../" + gid) is None and G.game_file(tmp_path, "../" + gid) is None
+
+
+def test_the_look_back_is_given_the_box_s_review_of_the_game_when_there_is_one(tmp_path):
+    """``insights/summaries/<game id>.txt`` beside the games folder: plain text, at most 6,000 characters, cut at the end of
+    a line; nothing else is a review, and nothing about it is ever an error."""
+    root = tmp_path / "owner_games"
+    root.mkdir()
+    gid = "0123456789abcdef0123"
+    assert G.read_review(root, gid) is None                              # no folder at all
+    folder = tmp_path / "insights" / "summaries"
+    folder.mkdir(parents=True)
+    f = folder / f"{gid}.txt"
+    assert G.read_review(root, gid) is None
+    f.write_text("The game turned on turn 9.\n\nNext time: Surf (≈ 12 points).\n", encoding="utf-8")
+    assert G.read_review(root, gid) == "The game turned on turn 9.\n\nNext time: Surf (≈ 12 points)."
+    for bad in (b"", b" \n ", b"\xff\xfe not text"):
+        f.write_bytes(bad)
+        assert G.read_review(root, gid) is None
+    for line in ("a line of the review\n", "≈ une ligne très longue ≈\n"):
+        for n in (1000, 5000):
+            f.write_text(line * n, encoding="utf-8")
+            got = G.read_review(root, gid)
+            assert len(got) <= G.REVIEW_MAX and got.endswith("(cut here: the whole review is on the box)")
+            assert set(got.split("\n")[:-1]) == {line.strip()}, "cut at the end of a line"
+    f.write_text("x" * 6000)
+    assert G.read_review(root, gid) == "x" * 6000
+    f.write_text("x" * 6001)
+    assert len(G.read_review(root, gid)) == 6000
+    f.unlink()
+    f.mkdir()
+    assert G.read_review(root, gid) is None
+    (folder / "x.txt").write_text("another file")
+    assert G.read_review(root, "../summaries/x") is None and G.read_review(root, "x") is None
 
 
 # -- where a game was played: the owner's folder and the test games' folder (add-on 1.4.1) ------------------------------

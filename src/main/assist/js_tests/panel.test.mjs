@@ -585,6 +585,30 @@ test('which panel is drawn: the battle on screen, else a battle being played in 
 	delete page.document.querySelectorAll;
 });
 
+test('a team being made: the panel stays off all of the part one edits in, beside it or as its bar, and is where it was once that is closed', () => {
+	const rooms = [];
+	const at = (left, top, width, height) => ({ getClientRects: () => [1], getBoundingClientRect: () => ({ left, top, right: left + width, bottom: top + height, width, height }), closest: () => null, id: 'room-teambuilder' });
+	page.document.querySelectorAll = (sel) => (/room-team/.test(sel) ? rooms : []);
+	const p = new page.Gen3Panel(new Proxy({}, { get: () => () => {} }), '1.4.6', { home: true });
+	p.shownRooms = () => [];
+	const blocks = () => JSON.parse(JSON.stringify(p.homeBlocks()));
+	const place = (win) => JSON.parse(JSON.stringify(page.Gen3Panel.placeHome({ win, blocks: blocks(), size: { width: 300, height: 84 } })));
+	assert.deepEqual(blocks(), []);
+	// alone, the teambuilder fills the window; one edits in its first 676 px
+	rooms.push(at(-1, 56, 1501, 844));
+	assert.deepEqual(blocks(), [{ left: -1, top: 56, right: 675, bottom: 900 }]);
+	assert.deepEqual(place([1500, 900]), { left: 1188, top: 56, shrunk: false, hidden: false }, 'room beside it: nothing changes');
+	assert.deepEqual(place([900, 900]), { left: 678, top: 56, shrunk: true, hidden: false }, 'no room for the open panel: its bar, beside it');
+	// too narrow even for the bar: on the client's own top bar, as on the home screen
+	assert.equal(place([700, 900]).top, 4);
+	// beside a side room it is 660 px wide or less, and a room that is not on screen counts for nothing
+	rooms[0] = at(-1, 56, 500, 844);
+	assert.deepEqual(blocks(), [{ left: -1, top: 56, right: 499, bottom: 900 }]);
+	rooms[0] = { getClientRects: () => [], getBoundingClientRect: () => ({ left: 0, top: 0, right: 0, bottom: 0 }), closest: () => null };
+	assert.deepEqual(blocks(), []);
+	delete page.document.querySelectorAll;
+});
+
 test('the home panel\'s place: top right, else bottom right, else its bar where it meets nothing, and never on the Battle button or a picker', () => {
 	const place = (win, blocks, size = { width: 300, height: 90 }) => JSON.parse(JSON.stringify(page.Gen3Panel.placeHome({ win, blocks, size })));
 	// the pickers and the Battle button as both public clients put them, measured in the real pages (older; newer)

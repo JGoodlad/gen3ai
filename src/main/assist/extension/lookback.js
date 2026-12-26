@@ -331,6 +331,8 @@
 		const lines = (Array.isArray(x) ? x : x && typeof x === 'object' && Array.isArray(x.lines) ? x.lines : []).map(text).filter(Boolean).slice(0, 12);
 		return lines.length ? { title: Array.isArray(x) ? null : text(x.title), lines } : null;
 	}
+	/** The box's written review of the game, as the paragraphs and lines it was written in; null when there is none. */
+	const review = (x) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, 6000).split('\n').map((t) => t.trimEnd()) : null);
 	const stepReport = (turns, rqid) => (turns && typeof turns === 'object' && !Array.isArray(turns) && Object.hasOwn(turns, String(rqid)) ? report(turns[String(rqid)]) : null);
 
 	// ------------------------------------------------------------------------------------------ a step as the panel draws it
@@ -339,5 +341,5 @@
 		saving: null, rules: false, halt: null, autoplay: false, controls: null } : null);
 
 	globalThis.Gen3Lookback = { NOTE_MAX, ROOM, reduce, copy, fold, sound, steps, follow, disagreed, nextDisagreement, noAdvice, chose, they, lineInWords, followed, noteOf, noteEvent, ask, winLine,
-		inconclusive, summary, countsInWords, pictureLine, report, stepReport, view, pct };
+		inconclusive, summary, countsInWords, pictureLine, report, review, stepReport, view, pct };
 })();

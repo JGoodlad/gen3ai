@@ -297,12 +297,14 @@ drawn on Showdown's buttons. It closes by its **Close** button, and by itself wh
   look-back and is not offered one; a test game has one from this browser's copy, never from the box. For an older game it asks the box; a box whose service is older than
   this add-on says "This game is on the box; looking back at it is available after the box's service is updated."
 - **Places for the box's reports.** The first page has a place for a report on the whole game (`luck`) and each step
-  one for a report on that choice (`turns`). A place is drawn only when the game's data from the box carries it.
+  one for a report on that choice (`turns`). A place is drawn only when the game's data from the box carries it. When the
+  box has written a review of the game, the first page has a button that opens it, as plain text.
 
 The home panel becomes the battle panel by itself when a battle starts, and comes back after it. It stands at the top
 right; where it would meet Showdown's **Battle!** button, the format picker or the team picker (measured on the page, in
 both clients; the older client's "Join lobby chat" button counts as one of them) it stands at the bottom right, and where it would meet them there too it is its title bar alone at the
-first spot that meets none (it then still says "Ready" or not); it never covers them, and lies below Showdown's own
+first spot that meets none (it then still says "Ready" or not); it never covers them, nor, in the teambuilder, the part
+one edits in (the first 676 px of its room: the panel stands beside it, or shrinks to its bar by itself), and lies below Showdown's own
 popups. The "–" on its title bar shrinks it to that bar (kept), and it can be dragged (kept; a spot on one of the three is
 not). The demo's page has a start screen of its own, over which the panel is hidden; with that away it gets the
 home panel as every page does.
@@ -358,10 +360,12 @@ view, says test flag; the owner's unit file and scripts never carry it (a test h
 **Reading a game back** (the look-back): the main service, and only it, answers `/v1/game` with `{"game": "<game id>"}`.
 The token as on every route; the id must be exactly a game's id (20 hex digits), so the request can name nothing but
 that game's own file in the games folder, which is read through `saved_games.read_game` (every hash verified). It
-writes nothing. The answer is `{"game", "lookback", "ask"}`: the game's look-back copy (below), and the box's ONE
+writes nothing. The answer is `{"game", "lookback", "ask", "review"}`: the game's look-back copy (below), and the box's ONE
 question about the game when a file `<game id>.ask.json` beside the game's file holds exactly
 `{"id": "<at most 40 of a-z, 0-9, ->", "rqid": <the request it is about>, "text": "<at most 300 characters>"}`; a file
-that is missing, unreadable or shaped otherwise is no question (`null`), and never an error.
+that is missing, unreadable or shaped otherwise is no question (`null`), and never an error. `review` is the box's written
+review of the game, `insights/summaries/<game id>.txt` beside the games folder, as plain text of at most 6,000 characters
+(a longer one is cut at the end of a line and says so), or `null`.
 
 **The format** (`gen3ai-owner-game`, version 1; `saved_games.read_game` verifies and reads it). JSON Lines. A line is a piece
 header (`piece`, `turn`, `events`, `bytes`, `sha256`, `prev`: the hash of the piece before) followed by that piece's events, one
@@ -636,7 +640,8 @@ flag)" under an opposing Pokemon once it has shown a move, its guesses with the 
 same species and shown moves, and the saved view saying the source and the test flag (NOT REACHED when that never
 appears); its home scene, on either client, the
 home panel: "Ready" from real checks against the run's own service, the Battle button and the two pickers never met at
-three window sizes (and the panel moved where the top right is taken), a wrong token's line and "Ready" again with no
+three window sizes (and the panel moved where the top right is taken), nothing of the teambuilder under it (its list, a
+new team, the search for a Pokemon, at three widths with the side room closed or gone), a wrong token's line and "Ready" again with no
 reload, the battle panel taking over and giving way, the last game's mark set and removed (at once, after the add-on's
 core restarted, after a reload), and "reload this page" once the add-on was reloaded under the page (the options are in
 the header of `e2e/bench.mjs`). The helpers refuse a box address on

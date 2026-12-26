@@ -1,7 +1,7 @@
 {
 	"manifest_version": 3,
 	"name": "gen3ai for Pokemon Showdown",
-	"version": "1.4.5",
+	"version": "1.4.6",
 	"description": "Damage, KO chances and speed for a gen 3 OU battle on Showdown, beside what our network expects the opponent to do, their team and sets, and its own pick.",
 	"key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzfjgPi/0x8ZNV+6Goc0Lqu8TkwwX7pG8laRXZStPmn8hZk1BnJocN2gE7/Yr9qWsMo2rKKNHfia5LC167yBY8TwyyfhyAHbjXwDNGsUn/62vTwFHSyHXJDOpMEbyzkAWOtF9RQdhGRc6Qae/qQmSyr8ZSHA5+xtzFoYs5e+w5qJD/RVeOSSioni3hPyOnrQiXfDatWLwlV/YESF2vefXCqr+WEXvMpZktua5re0HNaqc5wh5Pu8Ck+cIBuCgllTJh0FYRkPyUIiURndjS+fSNFMkVerRh5RtcfJiuJMjzBm/CvpVkLhg8EtniXSh2eZX53T6x3jVTm95TQIlHeeB2wIDAQAB",
 	"minimum_chrome_version": "124",

@@ -826,7 +826,7 @@ const actions = {
 			}
 		}
 		if (r && r.game === game) {
-			const more = Object.fromEntries(['ask', 'luck', 'turns'].filter((k) => Object.hasOwn(r, k) && r[k] !== null).map((k) => [k, r[k]]));
+			const more = Object.fromEntries(['ask', 'luck', 'turns', 'review'].filter((k) => Object.hasOwn(r, k) && r[k] !== null).map((k) => [k, r[k]]));
 			if (local) tell({ game, more });
 			else if (LOOKBACK.sound(r.lookback)) {
 				await saver.keepLook(game, r.lookback);

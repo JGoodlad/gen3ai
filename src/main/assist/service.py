@@ -47,7 +47,7 @@ import numpy as np
 
 from main.assist.catalogue import CatalogueError, Model, catalogue_key, load_catalogue
 from main.assist.ladder_sets import LadderSets, sets_route
-from main.assist.saved_games import SaveError, Saver, game_file, lookback, read_ask, read_game
+from main.assist.saved_games import SaveError, Saver, game_file, lookback, read_ask, read_game, read_review
 from main.live.halt import read_halt, record_halt
 from main.live.reader import LiveReader, ReaderRefusal, is_room_line
 
@@ -287,8 +287,9 @@ def game_route(saver: Saver, body: Dict[str, Any]) -> Dict[str, Any]:
     """``/v1/game``: one of the owner's own saved games for the look-back. The request names a game only by its ID, which
     must be exactly 20 hex digits, so it can reach nothing but that game's own file in the games folder; the file is
     read through ``saved_games.read_game`` (every hash and the chain verified) and nothing is written. The answer is the
-    compact look-back copy (``saved_games.lookback``: no raw array of the network) and ``ask``: the object of a
-    well-formed ``<game id>.ask.json`` beside the game's file, or null."""
+    compact look-back copy (``saved_games.lookback``: no raw array of the network), ``ask``: the object of a
+    well-formed ``<game id>.ask.json`` beside the game's file, or null, and ``review``: the box's written review of the
+    game as plain text (``read_review``), or null."""
     gid = body.get("game")
     if not isinstance(gid, str) or not re.fullmatch(r"[0-9a-f]{20}", gid):
         raise ApiError(400, "bad_request", "'game' must be a game's id: 20 hex digits")
@@ -299,7 +300,7 @@ def game_route(saver: Saver, body: Dict[str, Any]) -> Dict[str, Any]:
         game = read_game(path)
     except (OSError, ValueError) as exc:
         raise ApiError(500, "damaged", f"the saved file of game {gid} cannot be read: {exc}") from None
-    return {"game": gid, "lookback": lookback(game), "ask": read_ask(saver.root, gid)}
+    return {"game": gid, "lookback": lookback(game), "ask": read_ask(saver.root, gid), "review": read_review(saver.root, gid)}
 
 
 class _NoReaders:

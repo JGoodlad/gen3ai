@@ -159,6 +159,7 @@ section.ins .cap { padding-top: 0; }
 .why2 input { flex: 1; min-width: 0; font: inherit; color: #e8eaed; background: #1c2027; border: 1px solid #3c4452; border-radius: 6px; padding: 3px 7px; }
 .why2 input:focus { outline: 2px solid #7db4ff; outline-offset: 0; }
 .three .q { color: #e3c58a; padding-top: 5px; }
+.rv { font-size: 12.5px; color: #c9d1db; white-space: pre-wrap; overflow-wrap: anywhere; } .rv .gap { height: 7px; }
 .rep { font-size: 12px; color: #c9d1db; padding: 6px 0; border-top: 1px solid #262b33; } .rep b { display: block; color: #aab3c0; font-weight: 600; margin-bottom: 2px; }
 .crow { display: grid; grid-template-columns: 44px 14px 1fr; gap: 4px; width: 100%; text-align: left; background: none; border: 0; border-radius: 4px; padding: 2px 3px; font-size: 12px; color: #c9d1db; }
 .crow:hover { background: #20252d; } .crow.on { background: #2a3442; color: #fff; } .crow .dim { font-variant-numeric: tabular-nums; }
@@ -194,6 +195,10 @@ section.ins .cap { padding-top: 0; }
 	const HOME_KEY = 'gen3ai-home-at';
 	const HOME_MIN = 'gen3ai-home-min';
 	const NEVER = 'button.mainmenu1, button.formatselect, button.teamselect';
+	/** The rooms a team is made in (`room-teambuilder`; the newer client opens each team in a `room-team-...`), and how wide the
+	 *  part is that one edits in: both clients lay the lists, the sets and the words of the search results out in the room's first 676 px. */
+	const TEAMS = '.ps-room[id^="room-team"]';
+	const TEAMS_W = 676;
 	const H = globalThis.Gen3Health;
 	const OTHERS = '[class*="showdex" i], [id*="showdex" i], [class*="calcdex" i], [id*="calcdex" i]';
 	const box = (e) => {
@@ -303,7 +308,8 @@ section.ins .cap { padding-top: 0; }
 		/**
 		 * THE HOME PANEL'S PLACE, as arithmetic on boxes (nothing here reads the page).
 		 * win     [width, height] of the window
-		 * blocks  what it must never cover: the Battle button, the format picker, the team picker (and a battle on screen)
+		 * blocks  what it must never cover: the Battle button, the format picker, the team picker, the part of the
+		 *         teambuilder one edits in (and a battle on screen)
 		 * size    the open panel as drawn: {width, height}
 		 * Top right, where the battle panel stands; if it would meet a block there, bottom right; if there too, its bar
 		 * alone (`shrunk`) at the first of a fixed list of spots where it meets none; and when even the bar fits nowhere,
@@ -335,6 +341,11 @@ section.ins .cap { padding-top: 0; }
 					r = { left: Math.max(r.left, c.left), top: Math.max(r.top, c.top), right: Math.min(r.right, c.right), bottom: Math.min(r.bottom, c.bottom) };
 				}
 				if (r.right > r.left && r.bottom > r.top) out.push(r);
+			}
+			// a team being made: the panel stays off all of the part one edits in, from top to bottom (beside it, or shrunk to its bar)
+			for (const e of document.querySelectorAll(TEAMS)) {
+				const r = e.getClientRects().length ? box(e) : null;
+				if (r && r.right > r.left && r.bottom > r.top) out.push({ left: r.left, top: r.top, right: Math.min(r.right, r.left + TEAMS_W), bottom: r.bottom });
 			}
 			for (const room of this.shownRooms()) out.push(...this.blocks(room));
 			return out;
@@ -1038,13 +1049,13 @@ section.ins .cap { padding-top: 0; }
 		/**
 		 * The core's answer (it may come twice: this browser's copy at once, then what the box adds): {n, game, copy, room:
 		 * the battle room of this game on this page or null, last: it is the last game, canMark, canNote, why: why there
-		 * is no copy, more: {ask, luck, turns} as far as the box sent them}.
+		 * is no copy, more: {ask, luck, turns, review} as far as the box sent them}.
 		 */
 		look(m) {
 			const lb = this.lb;
 			if (!lb || m.n !== lb.n) return;
 			if (m.more && typeof m.more === 'object') {
-				for (const k of ['luck', 'turns']) if (Object.hasOwn(m.more, k)) lb.more[k] = m.more[k];
+				for (const k of ['luck', 'turns', 'review']) if (Object.hasOwn(m.more, k)) lb.more[k] = m.more[k];
 				if (LB.ask(m.more.ask)) lb.more.ask = LB.ask(m.more.ask);
 			}
 			if (m.copy !== undefined && !lb.copy) {
@@ -1387,6 +1398,7 @@ section.ins .cap { padding-top: 0; }
 			const to = (i, label) => h('button', { class: 'fold', 'data-choice': i, onclick: () => this.lookGo(i) }, label);
 			const result = c.end ? H.ended(c.end).replace(/^./, (x) => x.toUpperCase()) : 'How this game ended was not saved';
 			const luck = Object.hasOwn(lb.more, 'luck') ? LB.report(lb.more.luck) : null;
+			const review = LB.review(lb.more.review);
 			const ask = lb.more.ask;
 			const at = ask ? c.steps.findIndex((s) => s.rqid === ask.rqid) : -1;
 			const open = at >= 0 && !LB.noteOf(c.steps[at], 'answer', ask.id);
@@ -1400,6 +1412,13 @@ section.ins .cap { padding-top: 0; }
 			m.moves.length > 0 && section('Where the win estimate moved most', 'from one choice to the next',
 				m.moves.map((x) => h('div', { 'data-move': x.i }, to(x.i, `After ${lb.steps[x.i].label.replace(/^T/, 't')}`), `: ${LB.pct(x.from)} → ${LB.pct(x.to)}`))),
 			luck && this.lookReport(luck),
+			// (the box's review of the whole game: its own words, read on a click, as plain text)
+			review && h('section', { class: 'rv', 'data-review': lb.reviewOpen ? 'open' : 'closed' },
+				h('button', { class: 'fold', 'aria-expanded': lb.reviewOpen ? 'true' : 'false', onclick: () => {
+					lb.reviewOpen = !lb.reviewOpen;
+					this.draw();
+				} }, lb.reviewOpen ? 'Hide the box\'s review of this game' : 'Read the box\'s review of this game'),
+				lb.reviewOpen && review.map((t) => (t ? h('div', {}, t) : h('div', { class: 'gap' })))),
 			h('div', { class: 'note' }, 'Forward, or the right arrow key, steps through your choices, each with the panel as it was. Nothing here is live advice.')];
 		}
 

@@ -480,6 +480,20 @@ test('a place for a report of the box\'s is drawn only when the game\'s data car
 		[{ title: null, lines: ['one line'] }, { title: null, lines: ['a', 'b'] }, null, { title: null, lines: ['x'] }, null, null]);
 });
 
+test('the box\'s review of the game: behind a click on the first page, as plain text; nothing at all without one', () => {
+	assert.equal(lookPanel().el.find((e) => e.attrs['data-review']).length, 0);
+	for (const none of ['', '  \n', 7, null, { lines: ['x'] }]) assert.equal(lookPanel({ more: { review: none } }).el.find((e) => e.attrs['data-review']).length, 0, JSON.stringify(none));
+	const { el, key } = lookPanel({ more: { review: 'The game turned on turn 9.\n\n1. <b>Stay in</b> with Surf.\n' } });
+	const at = () => el.find((e) => e.attrs['data-review'])[0];
+	assert.deepEqual([at().attrs['data-review'], at().text], ['closed', 'Read the box\'s review of this game']);
+	at().find((e) => e.tag === 'button')[0].on.click();
+	assert.equal(at().attrs['data-review'], 'open');
+	assert.equal(at().text, 'Hide the box\'s review of this gameThe game turned on turn 9.1. <b>Stay in</b> with Surf.', 'its own characters, never markup');
+	key('ArrowRight');
+	assert.equal(at(), undefined, 'it is of the whole game: not at a choice');
+	assert.equal(LB.review('x'.repeat(7000))[0].length, 6000);
+});
+
 test('a reason is offered only at a choice that was seen and was not our pick; it and an answer to the box\'s question are saved as typed', () => {
 	const { p, el, said, key, data } = lookPanel({ more: { ask: ASK } });
 	// the first page says a question is waiting (it was withdrawn: still open), with a link to its choice

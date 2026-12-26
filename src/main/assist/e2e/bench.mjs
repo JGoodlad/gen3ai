@@ -529,6 +529,47 @@ if (o.scene === 'home') {
 		if (name !== '560_scrolled' && first && first.box.top !== 56) out.problems.push(`${name}: the panel is not at the top right (top ${first.box.top})`);
 		if (name === '560_scrolled' && scrolled && scrolled.box.top === 56 && !scrolled.min) out.problems.push('560 scrolled: the panel stayed at the top right though the menu is there');
 	}
+
+	// 2b. THE TEAMBUILDER, with the side room open and then closed (the older client's then fills the window), its list, a new
+	// team and the search for a Pokemon: the panel is on top of nothing one can press, type in or read there, and is still
+	// drawn. What it must stay off is found HERE by the page's own controls, not by the numbers the add-on uses.
+	out.steps.teambuilder = [];
+	const team = () => p.evaluate(() => {
+		const host = document.getElementById('gen3ai-panel');
+		const el = host.shadowRoot.querySelector('.p');
+		const b = el.getBoundingClientRect();
+		const room = [...document.querySelectorAll('.ps-room')].find((e) => e.getClientRects().length && /team/.test(e.id));
+		// (the controls by their boxes, everything else by its words: a row of the search is as wide as the window, its words are not)
+		const things = room ? [...room.querySelectorAll('button, input, select, textarea')].filter((e) => e.getClientRects().length).map((e) => ({ e, q: e.getBoundingClientRect() })) : [];
+		const walk = document.createTreeWalker(room || document.head, NodeFilter.SHOW_TEXT);
+		const range = document.createRange();
+		for (let n = walk.nextNode(); room && n; n = walk.nextNode()) {
+			if (!n.nodeValue.trim()) continue;
+			range.selectNodeContents(n);
+			for (const q of range.getClientRects()) if (q.width > 0 && q.bottom > 0 && q.top < innerHeight) things.push({ e: n.parentElement, q });
+		}
+		const under = things.filter(({ q }) => q.left < b.right && b.left < q.right && q.top < b.bottom && b.top < q.bottom);
+		return { room: room?.id ?? null, roomBox: room && [Math.round(room.getBoundingClientRect().left), Math.round(room.getBoundingClientRect().right)], things: things.length, covers: under.map(({ e }) => (e.textContent || e.name || e.className).trim().slice(0, 30)),
+			drawn: getComputedStyle(el).display !== 'none' && host.style.display !== 'none', bar: el.classList.contains('min'), box: [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)] };
+	});
+	const press = (words) => p.evaluate((w) => {
+		const q = [...document.querySelectorAll('.ps-room button')].find((x) => x.getClientRects().length && new RegExp(w, 'i').test(x.textContent));
+		q?.click();
+		return !!q;
+	}, words);
+	await p.evaluate(() => (window.app ? window.app.joinRoom('teambuilder') : window.PS.join('teambuilder')));
+	for (const [step, words] of [['list', null], ['new team', '^\\s*New Team'], ['a Pokemon', 'Add Pok']]) {
+		if (words && !(await press(words))) out.problems.push(`NOT REACHED: the teambuilder's "${step}" (no button says ${words})`);
+		for (const [width, height] of [[1500, 900], [1000, 800], [900, 800]]) {
+			await p.setViewportSize({ width, height });
+			await sleep(900);
+			const x = await team();
+			out.steps.teambuilder.push({ step, width, ...x });
+			if (!x.room || x.things < 5) out.problems.push(`NOT REACHED: the teambuilder at "${step}", ${width} wide (${JSON.stringify(x)})`);
+			else if (x.covers.length || !x.drawn) out.problems.push(`the teambuilder at "${step}", ${width} wide: ${x.drawn ? `the panel covers ${x.covers.slice(0, 4)}` : 'the panel is not drawn'} (${x.box})`);
+			await shot(`3b_teambuilder_${step.replace(/ /g, '_')}_${width}`);
+		}
+	}
 	await p.setViewportSize({ width: 1500, height: Number(o.height || 1000) });
 	await toHome();
 	await sleep(600);
