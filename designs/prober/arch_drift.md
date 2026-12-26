@@ -94,6 +94,7 @@ re-judges a CACHED model per use, so a model cached for one use is judged again 
 | `main.probe_replay` | trace_replay | prints the badge |
 | `lookahead`, `better_line` (+ its `--interior-opponent ckpt` load) | fresh | `obs_semantics` (+ `opponent_obs_semantics`) |
 | `replay_counterfactual` (bare rollout models, decided from the records by `_play_semantics`) | fresh | `obs_semantics` (+ `opponent_obs_semantics`) |
+| the trace bank (`main/insights/bank/bank_model.py`, at a training pin) | trace_replay | the pin is named in the result file |
 | `main.harvest` scoring / its rollouts | stored_score / fresh | manifest `score.obs_semantics` / `rollout_obs_semantics` |
 | `main.harvest_meter`, `winprob_finetune` | stored_score | `report.json` `obs_semantics` |
 

@@ -205,6 +205,7 @@ _CALLERS = {
     ("main/prober/session/probes.py", "history_saliency"): A.USE_TRACE_REPLAY,
     ("main/prober/session/counterfactual.py", "lookahead"): A.USE_FRESH,
     ("main/prober/session/counterfactual.py", "better_line"): A.USE_FRESH,
+    ("main/insights/bank/bank_model.py", "load_probe"): A.USE_TRACE_REPLAY,
 }
 
 _CONSTS = {"USE_TRACE_REPLAY": A.USE_TRACE_REPLAY, "USE_FRESH": A.USE_FRESH, "USE_STORED_SCORE": A.USE_STORED_SCORE,
