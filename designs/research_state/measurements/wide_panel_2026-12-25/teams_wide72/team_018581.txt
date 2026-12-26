@@ -1,0 +1,59 @@
+Hypno @ Leftovers
+Ability: Insomnia
+EVs: 0 HP / 252 Atk / 0 Def / 0 SpA / 4 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Hypnosis
+- Belly Drum
+- Shadow Ball
+- Brick Break
+
+Gorebyss @ Mystic Water
+Ability: Swift Swim
+EVs: 8 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 248 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rain Dance
+- Hydro Pump
+- Safeguard
+- Ice Beam
+
+Qwilfish @ Choice Band
+Ability: Swift Swim
+EVs: 100 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 156 Spe
+Lonely Nature
+IVs: 31 HP / 31 Atk / 30 Def / 30 SpA / 30 SpD / 30 Spe
+- Self-Destruct
+- Hidden Power [Fighting]
+- Spikes
+- Shadow Ball
+
+Kabutops @ Salac Berry
+Ability: Swift Swim
+EVs: 12 HP / 252 Atk / 68 Def / 0 SpA / 0 SpD / 176 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rock Slide
+- Swords Dance
+- Flail
+- Brick Break
+
+Ludicolo @ Lum Berry
+Ability: Swift Swim
+EVs: 152 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 104 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Metronome
+- Rain Dance
+- Surf
+
+Regice @ Leftovers
+Ability: Clear Body
+EVs: 252 HP / 104 Atk / 0 Def / 152 SpA / 0 SpD / 0 Spe
+Quiet Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rain Dance
+- Ice Beam
+- Explosion
+- Rest

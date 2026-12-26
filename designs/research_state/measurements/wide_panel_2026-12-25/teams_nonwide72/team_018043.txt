@@ -1,0 +1,59 @@
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 28 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 228 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Calm Mind
+- Surf
+- Sleep Talk
+- Roar
+
+Claydol @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 216 Atk / 0 Def / 32 SpA / 0 SpD / 8 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Psychic
+- Earthquake
+- Rapid Spin
+- Explosion
+
+Blissey @ Leftovers
+Ability: Natural Cure
+EVs: 0 HP / 0 Atk / 252 Def / 252 SpA / 0 SpD / 4 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Ice Beam
+- Wish
+- Soft-Boiled
+- Seismic Toss
+
+Celebi @ Leftovers
+Ability: Natural Cure
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 220 SpD / 36 Spe
+Calm Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Giga Drain
+- Leech Seed
+- Recover
+- Psychic
+
+Forretress @ Leftovers
+Ability: Sturdy
+EVs: 252 HP / 0 Atk / 4 Def / 0 SpA / 252 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Rapid Spin
+- Explosion
+- Zap Cannon
+
+Metagross @ Leftovers
+Ability: Clear Body
+EVs: 252 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 4 Spe
+Quiet Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Explosion
+- Earthquake
+- Hidden Power [Grass]
+- Agility

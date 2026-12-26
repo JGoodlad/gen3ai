@@ -1,0 +1,59 @@
+Skarmory @ Leftovers
+Ability: Keen Eye
+EVs: 252 HP / 0 Atk / 4 Def / 0 SpA / 252 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Roar
+- Drill Peck
+- Toxic
+
+Aerodactyl @ Liechi Berry
+Ability: Pressure
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Jolly Nature
+IVs: 30 HP / 30 Atk / 30 Def / 30 SpA / 30 SpD / 31 Spe
+- Earthquake
+- Double-Edge
+- Hidden Power [Flying]
+- Rock Slide
+
+Lanturn @ Leftovers
+Ability: Volt Absorb
+EVs: 252 HP / 0 Atk / 4 Def / 252 SpA / 0 SpD / 0 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Toxic
+- Thunderbolt
+- Sleep Talk
+
+Gengar @ Leftovers
+Ability: Levitate
+EVs: 248 HP / 0 Atk / 44 Def / 8 SpA / 112 SpD / 96 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Explosion
+- Hidden Power [Grass]
+- Will-O-Wisp
+- Ice Punch
+
+Registeel @ Leftovers
+Ability: Clear Body
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 216 SpD / 40 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Explosion
+- Seismic Toss
+- Earthquake
+- Counter
+
+Tyranitar @ Leftovers
+Ability: Sand Stream
+EVs: 252 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 4 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Substitute
+- Focus Punch
+- Earthquake
+- Dragon Dance

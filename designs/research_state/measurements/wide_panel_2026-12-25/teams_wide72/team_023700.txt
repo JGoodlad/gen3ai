@@ -1,0 +1,59 @@
+Skarmory @ Leftovers
+Ability: Keen Eye
+EVs: 248 HP / 0 Atk / 0 Def / 0 SpA / 244 SpD / 16 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Roar
+- Protect
+- Drill Peck
+
+Banette @ Leftovers
+Ability: Insomnia
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 30 Def / 30 SpA / 30 SpD / 30 Spe
+- Will-O-Wisp
+- Shadow Ball
+- Hidden Power [Fighting]
+- Knock Off
+
+Zapdos @ Leftovers
+Ability: Pressure
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 252 SpD / 4 Spe
+Calm Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Baton Pass
+- Drill Peck
+- Hidden Power [Grass]
+
+Jolteon @ Leftovers
+Ability: Volt Absorb
+EVs: 4 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Roar
+- Thunder Wave
+- Baton Pass
+
+Tyranitar @ Leftovers
+Ability: Sand Stream
+EVs: 248 HP / 80 Atk / 0 Def / 0 SpA / 0 SpD / 180 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rock Slide
+- Hidden Power [Bug]
+- Fire Blast
+- Pursuit
+
+Swampert @ Leftovers
+Ability: Torrent
+EVs: 0 HP / 0 Atk / 108 Def / 252 SpA / 0 SpD / 148 Spe
+Rash Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Protect
+- Toxic
+- Roar
+- Hydro Pump

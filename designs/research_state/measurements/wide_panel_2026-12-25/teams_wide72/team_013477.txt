@@ -1,0 +1,59 @@
+Zapdos @ Leftovers
+Ability: Pressure
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 252 SpD / 4 Spe
+Calm Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Baton Pass
+- Thunder Wave
+- Hidden Power [Grass]
+
+Breloom @ Leftovers
+Ability: Effect Spore
+EVs: 0 HP / 252 Atk / 4 Def / 0 SpA / 0 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Spore
+- Stun Spore
+- Mach Punch
+- Hidden Power [Ghost]
+
+Forretress @ Leftovers
+Ability: Sturdy
+EVs: 252 HP / 0 Atk / 4 Def / 0 SpA / 252 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Explosion
+- Earthquake
+- Rapid Spin
+
+Houndoom @ Leftovers
+Ability: Flash Fire
+EVs: 56 HP / 0 Atk / 0 Def / 252 SpA / 12 SpD / 188 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Crunch
+- Pursuit
+- Will-O-Wisp
+- Fire Blast
+
+Swampert @ Salac Berry
+Ability: Torrent
+EVs: 248 HP / 0 Atk / 216 Def / 0 SpA / 44 SpD / 0 Spe
+Relaxed Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Roar
+- Substitute
+- Hydro Pump
+- Protect
+
+Gengar @ Leftovers
+Ability: Levitate
+EVs: 0 HP / 4 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Hasty Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Ice Punch
+- Fire Punch
+- Hidden Power [Grass]
+- Giga Drain

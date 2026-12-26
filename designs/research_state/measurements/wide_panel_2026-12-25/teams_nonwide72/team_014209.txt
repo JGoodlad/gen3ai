@@ -1,0 +1,59 @@
+Metagross @ Lum Berry
+Ability: Clear Body
+EVs: 208 HP / 0 Atk / 0 Def / 240 SpA / 0 SpD / 60 Spe
+Rash Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Meteor Mash
+- Explosion
+- Earthquake
+- Hidden Power [Fire]
+
+Tyranitar @ Leftovers
+Ability: Sand Stream
+EVs: 248 HP / 0 Atk / 0 Def / 212 SpA / 0 SpD / 48 Spe
+Quiet Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Fire Blast
+- Crunch
+- Earthquake
+- Focus Punch
+
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 0 HP / 4 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Rash Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Dragon Dance
+- Rock Slide
+- Hidden Power [Grass]
+- Earthquake
+
+Claydol @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 216 Atk / 0 Def / 32 SpA / 0 SpD / 8 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rapid Spin
+- Earthquake
+- Explosion
+- Refresh
+
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 240 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 16 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Calm Mind
+- Sleep Talk
+- Substitute
+
+Snorlax @ Leftovers
+Ability: Immunity
+EVs: 92 HP / 116 Atk / 144 Def / 0 SpA / 144 SpD / 12 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Focus Punch
+- Body Slam
+- Shadow Ball
+- Fire Blast

@@ -180,9 +180,14 @@ def test_pooling_counts_only_counted_units_and_feeds_g_k(tmp_path):
 def test_the_committed_panel_configs_are_the_pinned_ones_and_pilot_their_panel_on_both_sides():
     from main import heldout_panels as HP
 
-    # every held-out panel but the retired heldout72 and the SEALED ones (forum216b: X54's, never read before X54)
-    assert set(KA.PANEL_CELLS) - set(KA.DIAGNOSTIC_CELLS) == set(KA.UNFAMILIAR) == \
-        set(HP.panel_names(held_out_only=True)) - {"heldout72"} - set(HP.SEALED)
+    # every held-out panel but the retired heldout72, the SEALED ones (forum216b: X54's, never read before X54) and
+    # the wide panel with its matched control (wide72 / nonwide72: held out, read as a DIFFERENCE, never part of U)
+    not_u = {"heldout72", "wide72", "nonwide72"}
+    assert not_u <= set(HP.panel_names(held_out_only=True))
+    # the wide pair HAS Kakuna cells (the Stage A reads play it), in a table of its own so that U stays D1's three
+    assert set(KA.MATCHED_CELLS) == {"wide72", "nonwide72"} and not set(KA.MATCHED_CELLS) & set(KA.UNFAMILIAR)
+    assert set(KA.PANEL_CELLS) - set(KA.DIAGNOSTIC_CELLS) - set(KA.MATCHED_CELLS) == set(KA.UNFAMILIAR) == \
+        set(HP.panel_names(held_out_only=True)) - not_u - set(HP.SEALED)
     # a diagnostic cell is a DIAGNOSTIC panel (its own registry), never one the exclusion rule names
     assert set(KA.DIAGNOSTIC_CELLS) == set(HP.diagnostic_panel_names()) and \
         not set(KA.DIAGNOSTIC_CELLS) & set(HP.panel_names())

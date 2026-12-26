@@ -1,0 +1,59 @@
+Dugtrio @ Choice Band
+Ability: Arena Trap
+EVs: 0 HP / 252 Atk / 0 Def / 0 SpA / 4 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Substitute
+- Earthquake
+- Rock Slide
+- Hidden Power [Bug]
+
+Shedinja @ Scope Lens
+Ability: Wonder Guard
+EVs: 0 HP / 252 Atk / 0 Def / 4 SpA / 0 SpD / 252 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Protect
+- Hidden Power [Bug]
+- Shadow Ball
+- Toxic
+
+Starmie @ Leftovers
+Ability: Natural Cure
+EVs: 0 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Psychic
+- Thunderbolt
+- Ice Beam
+- Surf
+
+Slaking @ Choice Band
+Ability: Truant
+EVs: 0 HP / 252 Atk / 0 Def / 0 SpA / 4 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rock Slide
+- Earthquake
+- Brick Break
+- Return
+
+Exeggutor @ Leftovers
+Ability: Chlorophyll
+EVs: 52 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 204 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Hidden Power [Fire]
+- Sunny Day
+- Solar Beam
+- Sleep Powder
+
+Magneton @ Salac Berry
+Ability: Magnet Pull
+EVs: 0 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Protect
+- Rain Dance
+- Endure

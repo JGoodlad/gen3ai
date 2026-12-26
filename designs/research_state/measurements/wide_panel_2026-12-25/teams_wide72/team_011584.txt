@@ -1,0 +1,59 @@
+Smeargle @ Salac Berry
+Ability: Own Tempo
+EVs: 0 HP / 4 Atk / 0 Def / 0 SpA / 252 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spore
+- Spikes
+- Explosion
+- Destiny Bond
+
+Swampert @ Leftovers
+Ability: Torrent
+EVs: 252 HP / 0 Atk / 176 Def / 60 SpA / 0 SpD / 20 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Roar
+- Endeavor
+- Protect
+
+Aerodactyl @ Liechi Berry
+Ability: Pressure
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Jolly Nature
+IVs: 30 HP / 30 Atk / 30 Def / 30 SpA / 30 SpD / 31 Spe
+- Rock Slide
+- Substitute
+- Hidden Power [Flying]
+- Earthquake
+
+Glalie @ Leftovers
+Ability: Inner Focus
+EVs: 248 HP / 0 Atk / 124 Def / 0 SpA / 0 SpD / 136 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Substitute
+- Explosion
+- Taunt
+
+Gengar @ Leftovers
+Ability: Levitate
+EVs: 0 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Hidden Power [Grass]
+- Focus Punch
+- Fire Punch
+- Thunderbolt
+
+Tyranitar @ Lum Berry
+Ability: Sand Stream
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Rock Slide
+- Earthquake
+- Dragon Dance
+- Focus Punch

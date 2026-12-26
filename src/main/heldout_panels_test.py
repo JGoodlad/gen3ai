@@ -11,11 +11,13 @@ from utils.paths import repo_path
 def test_registry_verifies_against_the_committed_panels():
     got = H.verify()
     assert got == {"home72": 72, "away": 20, "heldout72": 72, "heldout72_hpfix": 72, "forum72": 72, "p72": 72,
-                   "forum216b": 216, "rc72": 72, "rc72b": 72}
+                   "forum216b": 216, "rc72": 72, "rc72b": 72, "wide72": 72, "nonwide72": 72}
 
 
 def test_held_out_panels_are_exactly_the_unfamiliar_ones():
-    assert set(H.panel_names(held_out_only=True)) == {"heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b"}
+    # wide72 / nonwide72: the wide panel and its matched control (registered 2026-12-25), held out and NOT part of U
+    assert set(H.panel_names(held_out_only=True)) == {"heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b",
+                                                      "wide72", "nonwide72"}
     # The in-pool panels exist, but nothing is refused for holding them (the pool does).
     assert set(H.panel_names()) - set(H.panel_names(held_out_only=True)) == {"home72", "away"}
 

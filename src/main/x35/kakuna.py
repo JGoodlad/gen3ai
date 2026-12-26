@@ -118,6 +118,15 @@ DIAGNOSTIC_CELLS: Dict[str, PanelCell] = {
                        "3c30dc01f76674f8754ce0a3e0750a3c7ebf61c8cc759dde08cc0f4f97691161"),
 }
 PANEL_CELLS.update(DIAGNOSTIC_CELLS)
+#: MATCHED cells: HELD-OUT panels (``heldout_panels.json``) that are NOT part of D1's H or of U. ``wide72`` and its
+#: matched control ``nonwide72`` (``measurements/wide_panel_2026-12-25``) are read as a DIFFERENCE between them.
+MATCHED_CELLS: Dict[str, PanelCell] = {
+    "wide72": PanelCell(f"{_MEAS}/wide_panel_2026-12-25/anchors_wide72_kakuna.json",
+                        "a9ec8f24e033c9b830c9a907aa49e7653cf9b087117a395c875f819ee68883dc"),
+    "nonwide72": PanelCell(f"{_MEAS}/wide_panel_2026-12-25/anchors_nonwide72_kakuna.json",
+                           "1d5a99acefc41d3cd44d2cb6200198664fdcb3d201853b260ee04285cdce7914"),
+}
+PANEL_CELLS.update(MATCHED_CELLS)
 #: D1's PRIMARY H panels, in the registered order.
 UNFAMILIAR = ("heldout72_hpfix", "forum72", "p72")
 UNIT_SEEDS = tuple(range(7))

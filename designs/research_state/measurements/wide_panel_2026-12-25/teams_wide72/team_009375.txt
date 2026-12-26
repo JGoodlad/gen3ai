@@ -1,0 +1,59 @@
+Marowak @ Thick Club
+Ability: Rock Head
+EVs: 128 HP / 216 Atk / 28 Def / 0 SpA / 0 SpD / 136 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Ancient Power
+- Earthquake
+- Hidden Power [Bug]
+- Swords Dance
+
+Raikou @ Leftovers
+Ability: Pressure
+EVs: 0 HP / 0 Atk / 0 Def / 252 SpA / 4 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 31 SpD / 31 Spe
+- Hidden Power [Ice]
+- Thunderbolt
+- Crunch
+- Substitute
+
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 0 HP / 4 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Naive Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Rock Slide
+- Earthquake
+- Hidden Power [Grass]
+- Dragon Claw
+
+Registeel @ Leftovers
+Ability: Clear Body
+EVs: 252 HP / 112 Atk / 0 Def / 0 SpA / 144 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunder Wave
+- Seismic Toss
+- Explosion
+- Counter
+
+Swampert @ Salac Berry
+Ability: Torrent
+EVs: 248 HP / 0 Atk / 204 Def / 0 SpA / 44 SpD / 12 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Toxic
+- Endeavor
+- Surf
+- Earthquake
+
+Skarmory @ Leftovers
+Ability: Keen Eye
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 252 SpD / 4 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Roar
+- Toxic
+- Protect

@@ -1,0 +1,59 @@
+Machamp @ Leftovers
+Ability: Guts
+EVs: 248 HP / 176 Atk / 20 Def / 0 SpA / 40 SpD / 24 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rock Slide
+- Bulk Up
+- Hidden Power [Ghost]
+- Cross Chop
+
+Celebi @ Leftovers
+Ability: Natural Cure
+EVs: 248 HP / 0 Atk / 68 Def / 0 SpA / 56 SpD / 136 Spe
+Calm Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Leech Seed
+- Baton Pass
+- Giga Drain
+- Recover
+
+Starmie @ Leftovers
+Ability: Natural Cure
+EVs: 4 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Surf
+- Hydro Pump
+- Rapid Spin
+- Thunderbolt
+
+Raikou @ Leftovers
+Ability: Pressure
+EVs: 0 HP / 0 Atk / 8 Def / 248 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Thunderbolt
+- Calm Mind
+- Hidden Power [Grass]
+- Crunch
+
+Porygon2 @ Leftovers
+Ability: Trace
+EVs: 252 HP / 0 Atk / 252 Def / 4 SpA / 0 SpD / 0 Spe
+Bold Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Thunder Wave
+- Recover
+- Hidden Power [Fire]
+- Toxic
+
+Jirachi @ Leftovers
+Ability: Serene Grace
+EVs: 0 HP / 0 Atk / 4 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Psychic
+- Calm Mind
+- Hidden Power [Grass]
+- Thunderbolt

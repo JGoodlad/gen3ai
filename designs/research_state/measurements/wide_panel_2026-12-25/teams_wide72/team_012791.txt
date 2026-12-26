@@ -1,0 +1,59 @@
+Flygon @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 0 Atk / 196 Def / 0 SpA / 28 SpD / 32 Spe
+Impish Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rock Slide
+- Double-Edge
+- Earthquake
+- Hidden Power [Bug]
+
+Skarmory @ Leftovers
+Ability: Keen Eye
+EVs: 252 HP / 0 Atk / 0 Def / 0 SpA / 252 SpD / 4 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Protect
+- Roar
+- Toxic
+
+Umbreon @ Leftovers
+Ability: Synchronize
+EVs: 252 HP / 0 Atk / 0 Def / 200 SpA / 56 SpD / 0 Spe
+Calm Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Wish
+- Pursuit
+- Protect
+- Baton Pass
+
+Dragonite @ Leftovers
+Ability: Inner Focus
+EVs: 44 HP / 124 Atk / 88 Def / 0 SpA / 252 SpD / 0 Spe
+Sassy Nature
+IVs: 30 HP / 30 Atk / 30 Def / 30 SpA / 30 SpD / 31 Spe
+- Thunder Wave
+- Heal Bell
+- Hidden Power [Flying]
+- Dragon Claw
+
+Gyarados @ Leftovers
+Ability: Intimidate
+EVs: 84 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 172 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 30 Def / 31 SpA / 30 SpD / 30 Spe
+- Hidden Power [Rock]
+- Dragon Dance
+- Earthquake
+- Rest
+
+Aerodactyl @ Choice Band
+Ability: Rock Head
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rock Slide
+- Double-Edge
+- Hidden Power [Bug]
+- Earthquake

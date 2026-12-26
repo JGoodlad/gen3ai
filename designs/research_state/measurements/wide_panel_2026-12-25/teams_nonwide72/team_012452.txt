@@ -1,0 +1,59 @@
+Skarmory @ Leftovers
+Ability: Keen Eye
+EVs: 248 HP / 0 Atk / 0 Def / 0 SpA / 248 SpD / 12 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Spikes
+- Drill Peck
+- Protect
+- Thief
+
+Magneton @ Salac Berry
+Ability: Magnet Pull
+EVs: 76 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 180 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Hidden Power [Fire]
+- Thunder Wave
+- Thunderbolt
+- Toxic
+
+Aerodactyl @ Liechi Berry
+Ability: Rock Head
+EVs: 0 HP / 224 Atk / 0 Def / 0 SpA / 32 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Double-Edge
+- Rock Slide
+- Hidden Power [Bug]
+- Earthquake
+
+Celebi @ Leftovers
+Ability: Natural Cure
+EVs: 248 HP / 0 Atk / 68 Def / 0 SpA / 56 SpD / 136 Spe
+Calm Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Leech Seed
+- Perish Song
+- Hidden Power [Fire]
+- Calm Mind
+
+Swampert @ Leftovers
+Ability: Torrent
+EVs: 0 HP / 0 Atk / 4 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Curse
+- Earthquake
+- Ice Beam
+- Focus Punch
+
+Blissey @ Leftovers
+Ability: Natural Cure
+EVs: 0 HP / 0 Atk / 252 Def / 248 SpA / 0 SpD / 8 Spe
+Modest Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Thunder Wave
+- Seismic Toss
+- Soft-Boiled
+- Thunderbolt

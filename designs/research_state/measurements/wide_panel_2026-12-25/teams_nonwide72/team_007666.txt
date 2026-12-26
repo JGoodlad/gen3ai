@@ -1,0 +1,59 @@
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 252 HP / 0 Atk / 0 Def / 96 SpA / 0 SpD / 160 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Toxic
+- Hidden Power [Grass]
+- Calm Mind
+- Surf
+
+Tyranitar @ Leftovers
+Ability: Sand Stream
+EVs: 248 HP / 0 Atk / 0 Def / 212 SpA / 0 SpD / 48 Spe
+Quiet Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Earthquake
+- Rock Slide
+- Dragon Dance
+- Hidden Power [Grass]
+
+Charizard @ Leftovers
+Ability: Blaze
+EVs: 0 HP / 4 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Mild Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Hidden Power [Grass]
+- Beat Up
+- Flamethrower
+- Focus Punch
+
+Metagross @ Leftovers
+Ability: Clear Body
+EVs: 168 HP / 224 Atk / 16 Def / 0 SpA / 0 SpD / 100 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Psychic
+- Hidden Power [Bug]
+- Explosion
+- Earthquake
+
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 0 HP / 4 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Rash Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Dragon Claw
+- Dragon Dance
+- Rock Slide
+- Brick Break
+
+Raikou @ Leftovers
+Ability: Pressure
+EVs: 4 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Substitute
+- Calm Mind
+- Hidden Power [Grass]
+- Crunch

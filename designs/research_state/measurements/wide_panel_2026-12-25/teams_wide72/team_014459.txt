@@ -1,0 +1,59 @@
+Regirock @ Lum Berry
+Ability: Clear Body
+EVs: 252 HP / 252 Atk / 0 Def / 0 SpA / 4 SpD / 0 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Earthquake
+- Rock Slide
+- Explosion
+- Superpower
+
+Weezing @ Leftovers
+Ability: Levitate
+EVs: 236 HP / 0 Atk / 136 Def / 0 SpA / 0 SpD / 136 Spe
+Impish Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Will-O-Wisp
+- Taunt
+- Pain Split
+- Sludge Bomb
+
+Dodrio @ Liechi Berry
+Ability: Early Bird
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 30 Def / 30 SpA / 30 SpD / 30 Spe
+- Hidden Power [Fighting]
+- Double-Edge
+- Flail
+- Substitute
+
+Metagross @ Lum Berry
+Ability: Clear Body
+EVs: 156 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 100 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Agility
+- Earthquake
+- Explosion
+- Rock Slide
+
+Tauros @ Choice Band
+Ability: Intimidate
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 30 Def / 30 SpA / 30 SpD / 30 Spe
+- Double-Edge
+- Earthquake
+- Hidden Power [Fighting]
+- Return
+
+Linoone @ Leftovers
+Ability: Pickup
+EVs: 112 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 144 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 30 SpA / 30 SpD / 31 Spe
+- Belly Drum
+- Extreme Speed
+- Hidden Power [Ground]
+- Shadow Ball

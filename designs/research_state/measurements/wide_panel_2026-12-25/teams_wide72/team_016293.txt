@@ -1,0 +1,59 @@
+Medicham @ Lum Berry
+Ability: Pure Power
+EVs: 0 HP / 252 Atk / 4 Def / 0 SpA / 0 SpD / 252 Spe
+Jolly Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Brick Break
+- Substitute
+- Shadow Ball
+- Focus Punch
+
+Celebi @ Leftovers
+Ability: Natural Cure
+EVs: 192 HP / 0 Atk / 8 Def / 108 SpA / 0 SpD / 200 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Baton Pass
+- Giga Drain
+- Hidden Power [Fire]
+- Leech Seed
+
+Machamp @ Leftovers
+Ability: Guts
+EVs: 192 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 64 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Cross Chop
+- Hidden Power [Ghost]
+- Rock Slide
+- Bulk Up
+
+Flygon @ Leftovers
+Ability: Levitate
+EVs: 4 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 252 Spe
+Adamant Nature
+IVs: 31 HP / 30 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rock Slide
+- Earthquake
+- Hidden Power [Bug]
+- Substitute
+
+Porygon2 @ Leftovers
+Ability: Trace
+EVs: 252 HP / 4 Atk / 252 Def / 0 SpA / 0 SpD / 0 Spe
+Relaxed Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Ice Beam
+- Thunder Wave
+- Recover
+- Thunderbolt
+
+Jirachi @ Leftovers
+Ability: Serene Grace
+EVs: 0 HP / 0 Atk / 4 Def / 252 SpA / 0 SpD / 252 Spe
+Timid Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Thunder
+- Reflect
+- Calm Mind
+- Hidden Power [Grass]

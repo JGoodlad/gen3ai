@@ -1,0 +1,59 @@
+Hariyama @ Leftovers
+Ability: Guts
+EVs: 4 HP / 96 Atk / 240 Def / 0 SpA / 160 SpD / 8 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Rock Slide
+- Hidden Power [Ghost]
+- Fake Out
+- Knock Off
+
+Forretress @ Leftovers
+Ability: Sturdy
+EVs: 252 HP / 0 Atk / 4 Def / 0 SpA / 252 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 30 Def / 31 SpA / 30 SpD / 31 Spe
+- Spikes
+- Hidden Power [Ghost]
+- Rapid Spin
+- Explosion
+
+Snorlax @ Leftovers
+Ability: Immunity
+EVs: 144 HP / 96 Atk / 132 Def / 0 SpA / 136 SpD / 0 Spe
+Careful Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Earthquake
+- Curse
+- Frustration
+- Shadow Ball
+
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 240 HP / 0 Atk / 252 Def / 0 SpA / 0 SpD / 16 Spe
+Bold Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Calm Mind
+- Sleep Talk
+- Roar
+- Rest
+
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 0 HP / 4 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Rash Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Dragon Dance
+- Brick Break
+- Earthquake
+- Hidden Power [Grass]
+
+Magneton @ Magnet
+Ability: Magnet Pull
+EVs: 4 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 30 Spe
+- Toxic
+- Hidden Power [Fire]
+- Thunderbolt
+- Protect

@@ -1,0 +1,59 @@
+Salamence @ Leftovers
+Ability: Intimidate
+EVs: 112 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 144 Spe
+Adamant Nature
+IVs: 30 HP / 30 Atk / 30 Def / 30 SpA / 30 SpD / 31 Spe
+- Dragon Claw
+- Fire Blast
+- Hidden Power [Flying]
+- Earthquake
+
+Snorlax @ Leftovers
+Ability: Immunity
+EVs: 76 HP / 184 Atk / 96 Def / 0 SpA / 140 SpD / 12 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Body Slam
+- Focus Punch
+- Self-Destruct
+- Earthquake
+
+Suicune @ Leftovers
+Ability: Pressure
+EVs: 4 HP / 0 Atk / 0 Def / 252 SpA / 0 SpD / 252 Spe
+Modest Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Hydro Pump
+- Hidden Power [Grass]
+- Calm Mind
+- Substitute
+
+Flygon @ Leftovers
+Ability: Levitate
+EVs: 252 HP / 0 Atk / 220 Def / 0 SpA / 0 SpD / 36 Spe
+Impish Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Screech
+- Earthquake
+- Rock Slide
+- Toxic
+
+Tyranitar @ Leftovers
+Ability: Sand Stream
+EVs: 248 HP / 0 Atk / 0 Def / 212 SpA / 0 SpD / 48 Spe
+Quiet Nature
+IVs: 31 HP / 30 Atk / 31 Def / 30 SpA / 31 SpD / 31 Spe
+- Rock Slide
+- Crunch
+- Hidden Power [Grass]
+- Ice Beam
+
+Metagross @ Leftovers
+Ability: Clear Body
+EVs: 168 HP / 252 Atk / 0 Def / 0 SpA / 0 SpD / 88 Spe
+Adamant Nature
+IVs: 31 HP / 31 Atk / 31 Def / 31 SpA / 31 SpD / 31 Spe
+- Psychic
+- Rock Slide
+- Explosion
+- Meteor Mash
