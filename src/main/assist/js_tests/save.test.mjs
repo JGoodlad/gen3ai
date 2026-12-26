@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
-import { gameId, liveCount, Redactor, roomKey, Saver } from '../extension/save.js';
+import { gameId, liveCount, Redactor, roomKey, Saver, sha256 } from '../extension/save.js';
 
 const rules = JSON.parse(fs.readFileSync(new URL('../extension/tables.json', import.meta.url))).save;
 const TOKEN = 'k'.repeat(40);
@@ -447,4 +447,234 @@ test('the update helper is told two values and nothing else; nobody else is told
 	assert.deepEqual((await background({ core: { live: 0, saved: false } }).ask({ t: 'battles' }, HELPER)).replies, [{ live: 0, saved: false }]);
 	assert.deepEqual((await background({ core: null }).ask({ t: 'battles' }, HELPER)).replies, []);
 	assert.deepEqual((await background({ core: { live: 'many', saved: true } }).ask({ t: 'battles' }, HELPER)).replies, []);
+});
+
+// What was drawn on Showdown's own buttons (the ring and the ranks, `buttons.js`) is saved with the screen, and a
+// decision keeps what was there AT the choice that stood: after a choice nothing is drawn, and that must not be what
+// the decision says the choice was made on.
+test('a saved game says what was drawn on the client\'s own buttons, and a decision what was there at the choice', async () => {
+	const sent = [];
+	const { saver } = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	let pseq = 0;
+	const msg = (lines) => saver.in('b', facts(), { page: 'p', pseq: ++pseq, at: pseq, c: 1, lines });
+	const out = (text) => saver.out('b', facts(), { page: 'p', pseq: ++pseq, at: pseq, c: 1, text, auto: false, token: null });
+	const screen = (rqid, outline) => saver.screen('b', facts(), { at: ++pseq, rqid, pick_visible: true, panel: 'full', tab: 'visible', guess_first: 'off', outline });
+	const drawn = { pick: 'move surf', dashed: true, ranks: [['move surf', 1, true], ['switch Bliss', 2, false]] };
+	msg(INIT);
+	msg(request(2));
+	screen(2, false);                                                     // the buttons are not up yet
+	screen(2, drawn);
+	screen(2, { ...drawn });                                              // the same again: not written twice
+	out('/choose move 1|2');
+	screen(2, false);                                                     // after the choice nothing is drawn
+	msg(TURN(2));
+	msg(request(4));
+	screen(4, undefined);                                                 // a page that does not say
+	out('/choose move 1|4');
+	msg(TURN(3));
+	msg(request(6));
+	screen(6, { pick: 'x'.repeat(200), dashed: 'yes', ranks: [['move surf', 9, false], ['move surf', 2, 'no'], 'junk', ['y'.repeat(99), 1, true]], more: 'battle-gen3ou-77' });
+	out('/choose move 1|6');
+	msg(TURN(4));
+	await done(saver);
+	const ev = eventsOf(sent);
+	assert.deepEqual(ev.filter((e) => e.k === 'screen').map((e) => [e.rqid, e.outline]),
+		[[2, false], [2, drawn], [2, false], [4, null], [6, { pick: null, dashed: false, ranks: [['move surf', 2, false]] }]]);
+	assert.deepEqual(ev.filter((e) => e.k === 'decision').map((d) => [d.rqid, d.outline]), [[2, drawn], [4, null], [6, { pick: null, dashed: false, ranks: [['move surf', 2, false]] }]]);
+	assert.ok(!JSON.stringify(sent).includes('battle-gen3ou-77'));
+});
+
+// THE HOME PANEL'S LAST GAME. Until 1.3.1 a mark after the end needed the game in memory (`marksAfterEnd`): after a
+// reload of the page or a restart of the add-on it could not be written. Now what a mark needs is kept in the store.
+const ADVICE = (win) => ({ at: 3, rqid: 2, status: 'ok', model: { id: 'm', name: 'M', sha256: 'f'.repeat(64) }, frame: { b64: 'AAAA', mask: [1], tokens: {}, turn: 1, rqid: 2, n: 1 },
+	out: { win_prob: new Float32Array([win]) }, probs: {}, win, pick: null, ms: 1 });
+/** One game played to its end by our forfeit, in a saver over `store`; `sent`: the pieces the box took. */
+async function forfeitedGame(store, sent, { box = true, key = 'b', room = 'battle-gen3ou-77', now = () => 5000 } = {}) {
+	const saver = new Saver({ rules, store, now, send: async (p) => {
+		if (!box) throw Object.assign(new Error('the box did not answer'), { code: 'network' });
+		sent.push(p);
+		return { game: p.game, piece: p.piece, sha256: p.sha256 };
+	} });
+	saver.configure({ on: true, token: TOKEN });
+	saver.in(key, facts({ room }), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	saver.in(key, facts({ room }), { page: 'p', pseq: 2, at: 2, c: 1, lines: request(2) });
+	saver.advice(key, facts({ room }), ADVICE(0.25));
+	saver.out(key, facts({ room }), { page: 'p', pseq: 3, at: 4, c: 1, text: '/forfeit', auto: false, token: null });
+	saver.in(key, facts({ room, ended: true }), { page: 'p', pseq: 4, at: 5, c: 1, lines: ['|', '|-message|Me forfeited.', '|', '|win|Them'] });
+	await done(saver, key);
+	return saver;
+}
+const restart = async (store, sent, { on = true } = {}) => {
+	const saver = new Saver({ rules, store, now: () => 6000, send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	saver.configure({ on, token: TOKEN });
+	await saver.ready;
+	return saver;
+};
+const GAMEMARK = (set, at) => ({ at, on: 'game', mark: 'inconclusive', set, by: 'panel', offered: 'forfeit', turn: 1, win: 0.25 });
+/** The box's own check of a chain (`saved_games.Saver._save`): numbered on, each piece on the hash of the one before, each hash its body's. */
+async function chained(sent) {
+	for (const [i, p] of sent.entries()) {
+		assert.equal(p.piece, i);
+		assert.equal(p.prev, i ? sent[i - 1].sha256 : null, `piece ${i} follows piece ${i - 1}`);
+		assert.equal(await sha256(p.body), p.sha256);
+	}
+	const ev = eventsOf(sent);
+	assert.deepEqual(ev.map((e) => e.seq), ev.map((_, i) => i), 'the events are numbered on over the whole game');
+	return ev;
+}
+
+// "LAST GAME" IS THE LAST GAME PLAYED ON THAT PLACE. Until 1.3.3 a demo game played
+// afterwards in the same browser took the place of the real one. A demo or a local game
+// never stands for a public one, and its mark is never offered there.
+test('a public win, then a demo loss: Home on the public site shows the win, the demo page the loss, and neither the other\'s', async () => {
+	const store = memory();
+	const sent = [];
+	let clock = 1000;
+	const saver = new Saver({ rules, store, now: () => clock, send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	saver.configure({ on: true, token: TOKEN });
+	const play = async (key, room, where, endLines, at) => {
+		clock = at;
+		const f = (more = {}) => facts({ room, where, server: where === 'public' ? 'public' : '192.0.2.7:9721', ...more });
+		saver.in(key, f(), { page: 'p', pseq: 1, at: at + 1, c: 1, lines: INIT });
+		saver.in(key, f(), { page: 'p', pseq: 2, at: at + 2, c: 1, lines: request(2) });
+		saver.in(key, f({ ended: true }), { page: 'p', pseq: 3, at: at + 3, c: 1, lines: endLines });
+		await done(saver, key);
+	};
+	await play('a', 'battle-gen3ou-101', 'public', ['|', '|win|Me'], 1000);
+	await play('b', 'battle-gen3ou-102', 'demo', ['|', '|-message|Me forfeited.', '|', '|win|Them'], 2000);
+	const pub = await saver.last('public');
+	const demo = await saver.last('demo');
+	assert.deepEqual([pub.where, pub.end.result, pub.endedAt], ['public', 'win', 1000]);
+	assert.deepEqual([demo.where, demo.end.result, demo.end.how, demo.endedAt], ['demo', 'loss', 'forfeit', 2000]);
+	assert.notEqual(pub.game, demo.game);
+	assert.equal(await saver.last('local'), null, 'no game was played on a local server');
+	assert.equal(await saver.last('?'), null, 'a page connected to no server yet is shown no game');
+	// after a restart of the add-on the same
+	const again = await restart(store, []);
+	assert.equal((await again.last('public')).game, pub.game);
+	assert.equal((await again.last('demo')).game, demo.game);
+	// a mark set after the restart is written from the stored record: the game is still that place's last game, marked
+	// (the first build of this rule lost the place there, and the home panel then showed no last game at all)
+	const marked = [];
+	const later = await restart(store, marked);
+	assert.equal(await later.markEnded(demo.game, GAMEMARK(true, 7000)), true);
+	await later.flush();
+	assert.deepEqual([(await later.last('demo')).game, (await later.last('demo')).mark, (await later.last('demo')).where], [demo.game, true, 'demo']);
+	assert.equal((await later.last('public')).game, pub.game, 'and the public game is untouched by it');
+	assert.equal((await later.last('public')).mark, null);
+	// a record that does not say where it was played (written by 1.3.1 or 1.3.2) is shown nowhere
+	const old = store.m.get(`done:${demo.game}`);
+	delete old.where;
+	store.m.set(`done:${demo.game}`, old);
+	assert.equal(await again.last('demo'), null);
+	assert.equal((await again.last('public')).game, pub.game);
+});
+
+test('the last game is kept when it ends: a small record in the store, with nothing of the battle in it', async () => {
+	const sent = [];
+	const store = memory();
+	const saver = await forfeitedGame(store, sent);
+	const id = sent[0].game;
+	const want = { game: id, where: 'public', endedAt: 5000, end: { result: 'loss', how: 'forfeit', by: 'us' }, turn: 1, win: 0.25, mark: null, waiting: 0, stuck: null, canMark: true };
+	assert.deepEqual(await saver.last(), want);
+	const rec = store.m.get(`done:${id}`);
+	assert.deepEqual(rec, { at: 5000, endedAt: 5000, k: sent.length, prev: sent.at(-1).sha256, seq: eventsOf(sent).length, turn: 1, end: want.end, mark: null, win: 0.25, where: 'public' });
+	assert.ok(!/Them|Me|Swampert|battle-/.test(JSON.stringify(rec)), 'no name, no line, no room');
+	assert.deepEqual([...store.m.keys()], [`done:${id}`], 'and it is all that stays in this browser of a game the box has');
+	// while the box has not taken it: the same game, and how many of its pieces wait here
+	const away = memory();
+	const held = await forfeitedGame(away, [], { box: false });
+	assert.deepEqual([(await held.last()).waiting, (await held.last()).end.result], [2, 'loss']);
+	// nothing to show before any game ended, and a game closed by an add-on before 1.3.1 (its record held only `at`) is not one
+	const empty = memory();
+	assert.equal(await (await restart(empty, [])).last(), null);
+	await empty.put('done:0123456789abcdef0123', { at: 4000 });
+	assert.equal(await (await restart(empty, [])).last(), null);
+	assert.equal(await (await restart(empty, [])).markEnded('0123456789abcdef0123', GAMEMARK(true, 9)), false, 'and no mark can be chained on it');
+});
+
+test('after a restart of the add-on the last game\'s mark is written from the stored record, chained on the last piece; and removed after another', async () => {
+	const sent = [];
+	const store = memory();
+	await forfeitedGame(store, sent);
+	const before = sent.length;
+	// the add-on restarts: nothing of the game is in memory
+	let saver = await restart(store, sent);
+	assert.equal(saver.games.size, 0);
+	assert.equal(saver.marksAfterEnd('b'), false, 'the battle panel\'s way needs the game in memory');
+	const l = await saver.last();
+	assert.deepEqual([l.end, l.turn, l.win, l.mark, l.canMark], [{ result: 'loss', how: 'forfeit', by: 'us' }, 1, 0.25, null, true]);
+	assert.equal(await saver.markEnded(l.game, GAMEMARK(true, 7)), true);
+	await saver.flush();
+	assert.equal((await saver.last()).mark, true);
+	// twice in one run: the second mark is chained on the first
+	assert.equal(await saver.markEnded(l.game, GAMEMARK(false, 8)), true);
+	await saver.flush();
+	// a second restart
+	saver = await restart(store, sent);
+	assert.equal((await saver.last()).mark, false);
+	assert.equal(await saver.markEnded(l.game, GAMEMARK(true, 9)), true);
+	await saver.flush();
+	assert.deepEqual([(await saver.last()).mark, (await saver.last()).waiting], [true, 0]);
+	const ev = await chained(sent);
+	assert.equal(sent.length, before + 3, 'each mark is a piece of its own');
+	assert.deepEqual(ev.slice(-4).map((e) => [e.k, e.t, e.set ?? e.result]), [['end', 5, 'loss'], ['mark', 7, true], ['mark', 8, false], ['mark', 9, true]]);
+	assert.deepEqual(ev.at(-1), { seq: ev.length - 1, k: 'mark', t: 9, on: 'game', mark: 'inconclusive', set: true, by: 'panel', offered: 'forfeit', turn: 1, win: 0.25 });
+	assert.deepEqual(sent.slice(-3).map((p) => p.turn), [1, 1, 1]);
+	// what cannot be marked is answered false and writes nothing: another game's id, saving switched off
+	assert.equal(await saver.markEnded('0'.repeat(20), GAMEMARK(true, 10)), false);
+	assert.equal(await (await restart(store, sent, { on: false })).markEnded(l.game, GAMEMARK(false, 11)), false);
+	assert.equal((await (await restart(store, sent, { on: false })).last()).canMark, false);
+	assert.equal(sent.length, before + 3);
+});
+
+test('a game still held in memory: the home panel\'s mark and the battle panel\'s are one chain', async () => {
+	const sent = [];
+	const store = memory();
+	const saver = await forfeitedGame(store, sent);
+	const id = sent[0].game;
+	assert.equal(saver.gameOf('b'), id);
+	assert.equal(await saver.markEnded(id, GAMEMARK(true, 7)), true);                                    // the home panel, by the game's id
+	assert.equal(await saver.mark('b', facts({ ended: true }), GAMEMARK(false, 8)), true);               // the battle panel, by the battle
+	assert.equal(await saver.markEnded(id, GAMEMARK(true, 9)), true);
+	await done(saver);
+	await saver.flush();
+	const ev = await chained(sent);
+	assert.deepEqual(ev.filter((e) => e.k === 'mark').map((e) => [e.t, e.set]), [[7, true], [8, false], [9, true]]);
+	assert.equal((await saver.last()).mark, true);
+	// and a restart goes on from where both left it
+	const next = await restart(store, sent);
+	assert.equal(await next.markEnded(id, GAMEMARK(false, 10)), true);
+	await next.flush();
+	await chained(sent);
+	// a game that is still being played has no record, and its id takes no after-game mark
+	const live = new Saver({ rules, store: memory(), send: async (p) => ({ game: p.game, piece: p.piece, sha256: p.sha256 }), now: () => 1 });
+	live.configure({ on: true, token: TOKEN });
+	live.in('b', facts(), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	await done(live);
+	assert.equal(await live.last(), null);
+	assert.equal(await live.markEnded(live.gameOf('b'), GAMEMARK(true, 2)), false);
+});
+
+test('the last game is the one that ended last; deleting what waits here leaves no mark to chain on pieces the box never got', async () => {
+	const store = memory();
+	const sent = [];
+	let t = 1000;
+	await forfeitedGame(store, sent, { now: () => t });
+	t = 2000;
+	const second = await forfeitedGame(store, sent, { key: 'c', room: 'battle-gen3ou-78', now: () => t });
+	const games = [...new Set(sent.map((p) => p.game))];
+	assert.equal(games.length, 2);
+	assert.deepEqual([(await second.last()).game, (await second.last()).endedAt], [games[1], 2000]);
+	// a mark on the first game does not make it the last one
+	t = 3000;
+	assert.equal(await (await restart(store, sent)).markEnded(games[0], GAMEMARK(true, 9)), true);
+	assert.equal((await (await restart(store, sent)).last()).game, games[1]);
+	// the box away, a game ends, and the owner deletes what this browser holds: that game can no longer be marked
+	const away = memory();
+	const held = await forfeitedGame(away, [], { box: false });
+	const id = (await held.last()).game;
+	await held.forget();
+	assert.equal(await held.last(), null);
+	assert.equal(await (await restart(away, [])).markEnded(id, GAMEMARK(true, 9)), false);
 });

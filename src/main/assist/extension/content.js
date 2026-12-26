@@ -9,17 +9,30 @@
 	// (not randomUUID: Chrome keeps that from a plain-http page, which the demo's is)
 	const page = Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) => x.toString(16)).join('-');
 	const log = [];                 // every event of this page load: a restarted core hears them all again
+	// The demo's page (`main.assist.demo`) is ours. It has a start screen of its own, over which the panel is hidden; with
+	// that away and no battle on screen it gets the home panel as every page does (a finished game no longer stays up).
+	const demo = location.port === '9722';
 	const panel = new globalThis.Gen3Panel({
 		guess: (room, id, key) => say({ t: 'guess', room, id, key }),
 		set: (key, on) => say({ t: 'set', key, on }),
 		rulesSeen: () => say({ t: 'rulesSeen' }),
 		gameMark: (room, set) => say({ t: 'gamemark', room, set }),
+		// the home panel: it has just been drawn in place of a battle's (ask the core now), and its last game's mark
+		home: () => askHealth(),
+		lastMark: (game, set) => say({ t: 'lastmark', game, set }),
 		auto: (on) => {
 			auto = on && watching();      // the switch in the page is the last word: off here means nothing is sent
 			say({ t: 'auto', on: auto });
 		},
-	}, chrome.runtime.getManifest().version);       // the title bar shows which add-on this is
+	}, chrome.runtime.getManifest().version, { home: true });       // the title bar shows which add-on this is
 	let auto = false;
+	// our pick on Showdown's own buttons (`buttons.js`): drawn from the very views the panel holds
+	let kept = null;
+	try {
+		kept = localStorage;
+	} catch { /* no storage on this page: the setting is asked for anew at each load */ }
+	const buttons = new globalThis.Gen3Buttons({ store: kept });
+	buttons.start();
 
 	// "Forfeit, mark inconclusive" in Showdown's own forfeit popup (`press.js`, the one file that presses a control of the
 	// client): the core stores the mark and says whether it did; nothing is pressed unless it did, within about a second.
@@ -50,7 +63,8 @@
 		const shown = !panel.min && panel.host?.style.display !== 'none' && document.visibilityState === 'visible';
 		// (`tab`: whether this tab is in front, so that a pick that could not be seen says why)
 		const m = { t: 'seen', room: v.room, id: v.id, pick: shown && !v.hidden && !!v.pick?.length, panel: panel.min ? 'minimised' : v.simple ? 'simple' : 'full',
-			tab: document.visibilityState, guess: v.guessFirst ? (v.hidden ? 'hidden' : 'revealed') : 'off' };
+			tab: document.visibilityState, guess: v.guessFirst ? (v.hidden ? 'hidden' : 'revealed') : 'off',
+			outline: document.visibilityState === 'visible' ? buttons.shown(v.room) : false };
 		const key = JSON.stringify(m);
 		if (key === lastSeen) return;
 		lastSeen = key;
@@ -59,10 +73,30 @@
 	setInterval(tellSeen, 500);
 	document.addEventListener('visibilitychange', tellSeen);
 
+	// THE HOME PANEL'S CHECKS (`checks.js`, made in the core): asked when the panel becomes the home panel, when this tab
+	// comes back to the front, and about once a minute while it is in front and the home panel is what is drawn. Never
+	// while the tab is hidden, and never beside a battle. Nothing about the page is said: the question is one word.
+	const HEALTH_EVERY_MS = 60 * 1000;
+	let asked = 0;
+	let asks = 0;
+	function askHealth() {
+		if (!panel.isHome || document.visibilityState !== 'visible') return;
+		asked = Date.now();
+		panel.asking(asked);
+		say({ t: 'health', n: ++asks });
+	}
+	setInterval(() => Date.now() - asked >= HEALTH_EVERY_MS && askHealth(), 1000);
+	document.addEventListener('visibilitychange', askHealth);
+	const startHome = () => (document.documentElement ? panel.start() : setTimeout(startHome, 20));
+	startHome();
+
 	hook.onmessage = ({ data }) => {
-		const m = { t: 'ev', page, seq: ++seq, ev: data };
+		// (`watch`: on the demo's page, whether it is in its Watch scene at THIS moment: said with the event itself, so that a
+		// battle's first message already carries it, whatever a separate message about the scene does)
+		const m = { t: 'ev', page, seq: ++seq, ev: data, watch: watching() };
 		log.push(m);
 		say(m);
+		if (data?.t === 'in') buttons.sawIn(data.text);
 	};
 
 	/** The client plays each turn as an animation that takes longer than the network: let the picture catch up (it then
@@ -112,12 +146,18 @@
 				core = port;
 				if (demo) mode();
 				for (const e of log) core.postMessage(e);
-			} else if (m.t === 'left') {
+				askHealth();               // (a question asked before the core was up went nowhere)
+			} else if (m.t === 'health') panel.health(m.health);
+			else if (m.t === 'last') panel.lastGame(m.last, m.note);
+			else if (m.t === 'recheck') askHealth();
+			else if (m.t === 'left') {
 				const done = leaving.get(m.nonce);
 				leaving.delete(m.nonce);
 				done?.(m.ok === true);
 			} else if (m.t === 'view') {
 				panel.view(m.view);
+				buttons.setRing(m.view.onButtons);
+				buttons.show(panel.views.values());
 				tellSeen();
 			}
 			else if (m.t === 'auto') {
@@ -135,8 +175,7 @@
 			retry();
 		}, 3000);
 	}
-	// The demo's page (`main.assist.demo`) is ours: it is told the add-on is here, and says how the panel starts.
-	const demo = location.port === '9722';
+	// The demo's page is told the add-on is here, and says how the panel starts.
 	const root = document.documentElement;
 	const words = () => (root.dataset.gen3aiMode || '').split(' ');
 	/** The demo page's Watch scene: the only place the add-on may play by itself (`hook.js` checks it again at the socket).

@@ -67,6 +67,7 @@ const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
 function draw({ cfg, box, catalogue, tally, backend, browser, kept, fetching, halt, saving }) {
 	$('saveGames').checked = cfg.saveGames !== false;
+	$('onButtons').checked = cfg.onButtons !== false;
 	$('saving').textContent = !saving ? '' : cfg.saveGames === false ? 'Off: nothing is recorded.' : !cfg.url ? 'Not active: no box address is set, so nothing is recorded.'
 		: saving.failed ? `This browser's store failed: ${saving.failed}`
 		: saving.pending >= saving.cap ? `Paused: ${mb(saving.pending)} are waiting for the box, which is the most this browser holds. Nothing more is recorded until the box takes them.`
@@ -139,6 +140,7 @@ $('delay').addEventListener('change', (e) => {
 });
 $('check').addEventListener('click', () => core.postMessage({ t: 'check' }));
 $('saveGames').addEventListener('change', (e) => core.postMessage({ t: 'save', patch: { saveGames: e.target.checked } }));
+$('onButtons').addEventListener('change', (e) => core.postMessage({ t: 'save', patch: { onButtons: e.target.checked } }));
 $('forget').addEventListener('click', () => {
 	if (confirm('Delete the saved turns that this browser still holds? What the box already has stays on the box.')) core.postMessage({ t: 'forget' });
 });

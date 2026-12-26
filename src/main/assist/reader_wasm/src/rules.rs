@@ -247,6 +247,38 @@ pub fn freeze_note(id: &str, field: &Field) -> Option<&'static str> {
     (field.freeze_clause && matches!(id, "icebeam" | "blizzard" | "icepunch" | "powdersnow" | "triattack")).then_some("cannot freeze: Freeze Clause (another of that side is frozen)")
 }
 
+// ------------------------------------------------------------------------------------------------ what lifts a status again
+/// The means of its OWN by which a Pokemon lifts a major status, that this module answers for: the moves Refresh and
+/// Rest, and the ability Natural Cure. (Heal Bell and Aromatherapy, Shed Skin and the berries are not answered for.)
+pub const CURES: [&str; 3] = ["refresh", "rest", "naturalcure"];
+
+/// Whether `by` (one of `CURES`) lifts the major status `st` from the Pokemon that uses or has it.
+///   - Refresh (`status_moves.rs`, the `cures_self_status` arm): "cures par / psn / **tox** / brn"; it fails on a
+///     Pokemon that is asleep, frozen or has no status.
+///   - Rest (`status_moves.rs` `run_rest`): "SELF-SLEEP + status CURE (setStatus overrides any prior major status)":
+///     the status becomes a three-turn sleep, with a full heal. A Pokemon already asleep does nothing by it, a frozen one
+///     cannot move, so it lifts the same four; never sleep itself. It fails at full HP, for a holder of Insomnia or
+///     Vital Spirit (`cured_by` leaves it out for those) and during an Uproar.
+///   - Natural Cure (`switch.rs`, the switch-out block): a Pokemon that leaves the field alive is cured of "all of
+///     brn/par/psn/tox/slp/frz", switched or forced out alike.
+pub fn cures(by: &str, st: &str) -> bool {
+    match by {
+        "refresh" | "rest" => matches!(st, "par" | "psn" | "tox" | "brn"),
+        "naturalcure" => matches!(st, "par" | "psn" | "tox" | "brn" | "slp" | "frz"),
+        _ => false,
+    }
+}
+
+/// For a move of ours whose whole effect is one major status (`major`): which of `CURES` would lift that status from
+/// a Pokemon with this `ability` again; empty for every other move. It says what WOULD cure it, not that the Pokemon has the move or Natural Cure:
+/// that is the caller's to know (the moves it has shown, the ability it has or may have).
+pub fn cured_by(id: &str, ability: &str, dex: &Dex) -> Vec<&'static str> {
+    let Some((st, _)) = major(id) else { return Vec::new() };
+    // (`run_rest`, its sleep-immune guard: a Rest by an Insomnia or Vital Spirit holder fails before anything is cured)
+    let cannot_rest = !ability.is_empty() && dex.ability(ability).and_then(|a| a.status_immune.as_ref()).map(|s| s.blocks("slp")).unwrap_or(false);
+    CURES.iter().copied().filter(|by| cures(by, st) && !(*by == "rest" && cannot_rest)).collect()
+}
+
 // ------------------------------------------------------------------------------------------------ moves that cannot be chosen
 /// Why a Pokemon cannot use one of its moves this turn (`state.rs` `MonState::move_usable`, and Imprison's own gate in
 /// `helpers.rs`), in a word or two; `None`: nothing the reading holds stops it.
@@ -283,7 +315,8 @@ pub fn cannot_use(m: &Mon, id: &str, last: Option<&str>, disabled: Option<&str>,
 mod tests {
     use super::*;
     use pokesim::battle::{BattleOptions, PackedTeam, PlayerOptions};
-    use pokesim::state::BattleState;
+    use pokesim::state::{BattleState, Status};
+    use pokesim::turn::{Choice, ScriptDecision};
 
     fn dex() -> &'static Dex {
         pokesim::trackers::dex()
@@ -323,6 +356,108 @@ mod tests {
         assert!(simulators("sableye", "keeneye", "dugtrio", "arenatrap") && !simulators("gengar", "levitate", "dugtrio", "arenatrap"));
         assert!(simulators("wobbuffet", "shadowtag", "wobbuffet", "shadowtag"));
         assert!(!simulators("skarmory", "keeneye", "magneton", "sturdy"), "a Magneton with Sturdy holds nothing");
+    }
+
+    const STATUSES: [(&str, Status); 6] =
+        [("par", Status::Paralysis), ("psn", Status::Poison), ("tox", Status::Toxic(1)), ("brn", Status::Burn), ("slp", Status::Sleep(6)), ("frz", Status::Freeze)];
+
+    fn word(st: Option<Status>) -> &'static str {
+        match st {
+            None => "",
+            Some(Status::Paralysis) => "par",
+            Some(Status::Poison) => "psn",
+            Some(Status::Toxic(_)) => "tox",
+            Some(Status::Burn) => "brn",
+            Some(Status::Sleep(_)) => "slp",
+            Some(Status::Freeze) => "frz",
+        }
+    }
+
+    /// One turn in the simulator: `lead` (1 HP short of full, with the status `st`) makes `choice` while the foe uses Tackle.
+    /// -> the status `lead` has afterwards, and whether it was asleep BY ITS OWN REST.
+    fn after(lead: &str, st: Status, choice: Choice, seed: u32) -> (&'static str, bool) {
+        let player = |t: String| PlayerOptions { name: "x".into(), team: PackedTeam(t) };
+        let ours = format!("{lead}]Snorlax||leftovers|immunity|tackle|Hardy||||||");
+        let theirs = "Snorlax||leftovers|immunity|tackle|Hardy||||||]Skarmory||leftovers|keeneye|tackle|Hardy||||||".to_string();
+        let opts = BattleOptions { format_id: "gen3ou".into(), seed: Some(format!("[{seed},2,3,4]")), p1: player(ours), p2: player(theirs) };
+        let mut state = BattleState::start_with_switchins(&opts, dex()).expect("the battle starts");
+        state.sides[0].pokemon[0].status = Some(st);
+        state.sides[0].pokemon[0].hp = state.sides[0].pokemon[0].maxhp - 1;      // (a Rest fails at full HP)
+        state.run_full_battle(&[ScriptDecision::both(choice, Choice::Move(0))], dex());
+        // (a switch swaps the two in the team's list: the one that led is found by its species)
+        let id = lead.split('|').next().unwrap_or_default().to_lowercase();
+        let m = state.sides[0].pokemon.iter().find(|m| m.species_id == id).expect("the Pokemon that led");
+        assert_eq!(state.sides[0].pokemon.len(), 2, "both of the side's Pokemon were read");
+        assert!(!m.fainted, "{lead} ({st:?}, {choice:?}, seed {seed}): it is still standing, at {} of {}", m.hp, m.maxhp);
+        (word(m.status), m.sleep_from_rest)
+    }
+
+    /// The simulator's answer to "does this lift that status": on some seed the status is still there after a turn of
+    /// Tackle (it did not go by itself: a thaw) and is NOT there after the same turn with `choice` instead. Several
+    /// seeds, because a paralysed Pokemon does not always move.
+    fn lifts(lead: &str, name: &str, st: Status, choice: Choice, control: Choice) -> bool {
+        (1..=8).any(|seed| after(lead, st, control, seed).0 == name && after(lead, st, choice, seed).0 != name)
+    }
+
+    #[test]
+    fn refresh_cures_what_the_simulators_refresh_cures() {
+        // (move 1: Refresh; move 2: Tackle, the control)
+        let lead = "Swampert||leftovers|torrent|refresh,tackle|Hardy||||||";
+        let mut cured = Vec::new();
+        for (name, st) in STATUSES {
+            let want = lifts(lead, name, st, Choice::Move(0), Choice::Move(1));
+            assert_eq!(cures("refresh", name), want, "Refresh on a Pokemon that is {name}");
+            if want {
+                cured.push(name);
+                // cured, not replaced: on the seed it worked, nothing is left
+                assert!((1..=8).any(|seed| after(lead, st, Choice::Move(0), seed).0.is_empty()), "{name}: Refresh leaves no status");
+            }
+        }
+        // the simulator's own list, by name: badly poisoned is cured; asleep and frozen are not
+        assert_eq!(cured, ["par", "psn", "tox", "brn"]);
+        assert_eq!(cured_by("toxic", "torrent", dex()), ["refresh", "rest", "naturalcure"]);
+        assert_eq!(cured_by("spore", "torrent", dex()), ["naturalcure"]);
+        assert!(cured_by("earthquake", "torrent", dex()).is_empty() && cured_by("confuseray", "torrent", dex()).is_empty());
+    }
+
+    #[test]
+    fn rest_sleeps_off_what_the_simulators_rest_overrides() {
+        let lead = "Swampert||leftovers|torrent|rest,tackle|Hardy||||||";
+        let mut cured = Vec::new();
+        for (name, st) in STATUSES {
+            let want = lifts(lead, name, st, Choice::Move(0), Choice::Move(1));
+            assert_eq!(cures("rest", name), want, "Rest on a Pokemon that is {name}");
+            if want {
+                cured.push(name);
+                // what Rest does: the status becomes its own sleep
+                assert!((1..=8).any(|seed| after(lead, st, Choice::Move(0), seed) == ("slp", true)), "{name}: Rest leaves it asleep by its own Rest");
+            }
+        }
+        assert_eq!(cured, ["par", "psn", "tox", "brn"]);
+        // a sleep that is already there is not Rest's own, and stays what it was
+        assert_eq!(after(lead, Status::Sleep(6), Choice::Move(0), 1), ("slp", false));
+        // a holder of Insomnia or Vital Spirit cannot rest: nothing is lifted, and `cured_by` leaves Rest out for it
+        for (species, ability) in [("hypno", "insomnia"), ("primeape", "vitalspirit")] {
+            let lead = format!("{species}||leftovers|{ability}|rest,tackle|Hardy||||||");
+            assert!(!lifts(&lead, "tox", Status::Toxic(1), Choice::Move(0), Choice::Move(1)), "{species} ({ability}) cannot rest");
+            assert_eq!(cured_by("toxic", ability, dex()), ["refresh", "naturalcure"]);
+        }
+    }
+
+    #[test]
+    fn natural_cure_lifts_what_the_simulators_switch_out_lifts() {
+        // (the same Pokemon with its other ability is the control: both switch out)
+        let with = "Blissey||leftovers|naturalcure|tackle|Hardy||||||";
+        let without = "Blissey||leftovers|serenegrace|tackle|Hardy||||||";
+        for (name, st) in STATUSES {
+            let (kept, lifted) = (after(without, st, Choice::Switch(1), 1).0, after(with, st, Choice::Switch(1), 1).0);
+            assert_eq!(kept, name, "without Natural Cure a switch keeps {name}");
+            assert_eq!(cures("naturalcure", name), lifted.is_empty(), "Natural Cure on a Pokemon that is {name} and switches out");
+            assert!(cures("naturalcure", name), "every major status is lifted");
+            // and staying in lifts nothing
+            assert!(!lifts(with, name, st, Choice::Move(0), Choice::Move(0)));
+        }
+        assert!(CURES.iter().all(|by| !cures(by, "")) && !cures("softboiled", "tox"));
     }
 
     #[test]

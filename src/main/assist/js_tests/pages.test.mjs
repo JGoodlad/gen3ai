@@ -20,12 +20,12 @@ const event = () => {
  * disconnects at once and `lastError` is set while its listeners run; a listener that does not read it leaves it
  * "unchecked", which is what Chrome reports on the add-on's Errors button. Every later connection is answered `up`.
  */
-function fakeChrome({ dead = 0 } = {}) {
+function fakeChrome({ dead = 0, id = 'the-add-on' } = {}) {
 	const c = { ports: [], unchecked: [], due: [] };
 	let error = null;
 	let looked = false;
 	c.runtime = {
-		id: 'the-add-on', getManifest: () => ({ version: VERSION }), sendMessage: async () => ({ ok: true }),
+		id, getManifest: () => ({ version: VERSION }), sendMessage: async () => ({ ok: true }),
 		get lastError() {
 			looked = true;
 			return error ?? undefined;
@@ -68,29 +68,55 @@ async function settle(c, t, rounds = 6) {
 }
 
 /** `content.js` on a Showdown page: -> {c: the fake chrome, panel: the panel it made, every: its repeating jobs}. */
-function contentPage(opts = {}) {
+function contentPage(opts = {}, where = { origin: 'https://play.pokemonshowdown.com', port: '' }, mode = undefined) {
 	const c = fakeChrome(opts);
 	const t = clock();
-	const page = { c, t, every: [], panel: null, view: null, drawn: 0, document: { visibilityState: 'visible', addEventListener() {}, documentElement: { dataset: {} } } };
+	const page = { c, t, every: [], panel: null, view: null, drawn: 0, now: 1_000_000, heardOn: {},
+		document: { visibilityState: 'visible', addEventListener: (type, f) => (page.heardOn[type] ??= []).push(f), documentElement: { dataset: mode === undefined ? {} : { gen3aiMode: mode } } } };
+	/** The tab goes to the back or comes to the front, as the page hears it. */
+	page.visible = (on) => {
+		page.document.visibilityState = on ? 'visible' : 'hidden';
+		for (const f of page.heardOn.visibilitychange || []) f();
+	};
 	const hook = { postMessage() {} };
 	class Gen3Panel {
-		constructor(on, version) {
-			Object.assign(this, { on, version, min: false, host: { style: {} }, drawn: [], views: new Map() });
+		constructor(on, version, opts) {
+			Object.assign(this, { on, version, opts, min: false, host: { style: {} }, drawn: [], views: new Map(), isHome: false, checks: [], asked: null, gone: null, lasts: [] });
 			page.panel = this;
 		}
 		current() { return page.view; }
 		view(v) { this.drawn.push(v); }
 		auto() {}
-		fatal() {}
+		fatal(text) { this.gone = text; }
+		// (the home panel, `js_tests/panel.test.mjs` has the real one: here, what it is told, and that it says when it becomes the home panel)
+		start() { this.started = true; }
+		becomeHome(on = true) {
+			const first = on && !this.isHome;
+			this.isHome = on;
+			if (first) this.on.home();
+		}
+		asking(at) { this.asked = at; }
+		health(d) { this.checks.push(d); }
+		lastGame(last, note) { this.lasts.push([last, note]); }
 	}
 	// (`press.js` is loaded just before it: here a stand-in that keeps what it was given, `js_tests/press.test.mjs` has the real one)
 	const Gen3Press = { ForfeitOption: class {
 		constructor(o) { page.forfeit = o; }
 		start() { page.forfeitStarted = true; }
 	} };
-	vm.runInNewContext(read('content.js'), { chrome: c, Gen3Panel, Gen3Press, document: page.document, location: { origin: 'https://play.pokemonshowdown.com', port: '' },
+	// (`buttons.js` likewise: `js_tests/buttons.test.mjs` and `e2e/buttons.mjs` have the real one)
+	Object.assign(page, { heard: [], onButtons: null, outline: false });
+	class Gen3Buttons {
+		constructor(o) { page.buttonsGiven = o; }
+		setRing(on) { (page.ringSet ??= []).push(on); }
+		start() { page.buttonsStarted = true; }
+		sawIn(text) { page.heard.push(text); }
+		show(views) { page.onButtons = [...views]; }
+		shown(room) { return page.outline && { ...page.outline, room }; }
+	}
+	vm.runInNewContext(read('content.js'), { chrome: c, Gen3Panel, Gen3Press, Gen3Buttons, document: page.document, location: where, sessionStorage: { getItem: () => null }, MutationObserver: class { observe() {} },
 		MessageChannel: class { constructor() { Object.assign(this, { port1: hook, port2: {} }); } }, postMessage() {}, crypto: { getRandomValues: (a) => a.fill(++page.drawn) },
-		setTimeout: t.setTimeout, setInterval: (f) => page.every.push(f), console });
+		setTimeout: t.setTimeout, setInterval: (f) => page.every.push(f), Date: { now: () => page.now }, console });
 	page.hook = hook;
 	return page;
 }
@@ -177,6 +203,35 @@ test('the page says whether its tab is in front each time it says whether our pi
 	assert.deepEqual(seen(), [[true, 'full', 'visible'], [false, 'full', 'hidden'], [false, 'minimised', 'hidden']]);
 });
 
+// Our pick on Showdown's own buttons (`buttons.js` draws; this is what it is given and what is said of it): every
+// message the page passes on from the server (it reads the open request's number from them), the very views the panel
+// holds, and, with what the panel shows, what is on the buttons right now: nothing when the tab is not in front.
+test('the buttons are given each message from the server and the panel\'s views, and what is on them is said with the screen', async () => {
+	const page = contentPage();
+	await settle(page.c, page.t);
+	assert.equal(page.buttonsStarted, true);
+	page.hook.onmessage({ data: { t: 'in', c: 1, text: '>battle-gen3ou-1\n|request|{"rqid":4}' } });
+	page.hook.onmessage({ data: { t: 'out', c: 1, text: 'battle-gen3ou-1|/choose move 1|4' } });
+	assert.deepEqual(page.heard, ['>battle-gen3ou-1\n|request|{"rqid":4}']);
+	const v = { room: 'battle-gen3ou-1', id: 'battle-gen3ou-1#3', status: 'ready', simple: false, hidden: false, guessFirst: false, pick: [{ token: 'move surf' }] };
+	page.panel.views.set(v.room, v);
+	page.view = v;
+	page.c.ports[0].hear({ t: 'view', view: { ...v, onButtons: false } });
+	page.c.ports[0].hear({ t: 'view', view: v });
+	assert.deepEqual(page.onButtons, [v]);
+	// the setting comes with every view (the room between Showdown's buttons follows it, between turns), and the page's own
+	// storage is handed over so that it is known at the next load
+	assert.deepEqual(page.ringSet, [false, undefined]);
+	assert.ok('store' in page.buttonsGiven);
+	const [tellSeen] = page.every;
+	const outlines = () => page.c.ports[0].said.filter((m) => m.t === 'seen').map((m) => m.outline);
+	page.outline = { pick: 'move surf', dashed: false, ranks: [['move surf', 1, false]] };
+	tellSeen();
+	page.document.visibilityState = 'hidden';
+	tellSeen();
+	assert.deepEqual(outlines(), [false, { pick: 'move surf', dashed: false, ranks: [['move surf', 1, false]], room: v.room }, false]);
+});
+
 test('the panel is handed the add-on\'s version from the manifest, never a typed one', async () => {
 	const page = contentPage();
 	assert.equal(page.panel.version, VERSION);
@@ -208,4 +263,97 @@ test('the forfeit option is told the battles being played here, and that a mark 
 	port.hear({ t: 'left', room: 'battle-gen3ou-1', nonce: 'someone-else', ok: true });
 	page.t.run(2000);
 	assert.equal(await answer, false);
+});
+
+// The demo's Watch scene is the add-on's own game, never the owner's: it must not be saved. The page says which scene it
+// is in WITH each event it passes on, so a battle's very first message already carries it (1.2.3 left a saved file of a
+// Watch game: it was only dropped once Autoplay sent a move).
+test('every event the page passes on says whether the demo page is in its Watch scene at that moment', async () => {
+	const DEMO = { origin: 'http://192.0.2.7:9722', port: '9722' };
+	for (const [where, mode, want] of [[DEMO, 'simple watch', true], [DEMO, 'simple', false], [DEMO, 'simple guess', false], [undefined, 'simple watch', false]]) {
+		const page = where ? contentPage({}, where, mode) : contentPage({}, undefined, mode);
+		await settle(page.c, page.t);
+		page.hook.onmessage({ data: { t: 'in', c: 1, text: '>battle-gen3ou-1\n|init|battle' } });
+		const ev = page.c.ports[0].said.filter((m) => m.t === 'ev');
+		assert.deepEqual(ev.map((m) => m.watch), [want], `${where?.origin} ${mode}`);
+	}
+});
+
+// THE HOME PANEL (`panel.js` draws it, `checks.js` in the core checks): what the page asks, and when.
+test('the home panel\'s checks are asked when it opens, when the tab comes back to the front and about once a minute: never while hidden, never beside a battle', async () => {
+	const page = contentPage();
+	await settle(page.c, page.t);
+	assert.equal(page.panel.started, true);
+	assert.deepEqual({ ...page.panel.opts }, { home: true });
+	const port = page.c.ports[0];
+	const asks = () => port.said.filter((m) => m.t === 'health');
+	const [, everySecond] = page.every;
+	assert.equal(asks().length, 0, 'a battle panel, or nothing yet: nothing is asked');
+	// 1. the panel becomes the home panel
+	page.panel.becomeHome();
+	assert.deepEqual(asks().map((m) => ({ ...m })), [{ t: 'health', n: 1 }], 'one word, and nothing about the page');
+	assert.equal(page.panel.asked, page.now);
+	// 3. about once a minute while it is in front
+	for (page.now += 1000; page.now < 1_000_000 + 60_000; page.now += 1000) everySecond();
+	assert.equal(asks().length, 1);
+	everySecond();
+	assert.equal(asks().length, 2);
+	// never while the tab is hidden, however long
+	page.visible(false);
+	for (let i = 0; i < 600; i++) {
+		page.now += 1000;
+		everySecond();
+	}
+	assert.equal(asks().length, 2);
+	// 2. the tab comes back to the front: at once
+	page.visible(true);
+	assert.equal(asks().length, 3);
+	assert.equal(page.panel.asked, page.now);
+	// a battle takes the panel: nothing is asked beside it; back on the home screen it asks at once
+	page.panel.becomeHome(false);
+	for (let i = 0; i < 200; i++) {
+		page.now += 1000;
+		everySecond();
+	}
+	page.visible(true);
+	assert.equal(asks().length, 3);
+	page.panel.becomeHome();
+	assert.equal(asks().length, 4);
+	// the settings were saved (a corrected token): the core says so, and the page asks again without a reload
+	port.hear({ t: 'recheck' });
+	assert.equal(asks().length, 5);
+});
+
+test('the same page shows a failure and then "Ready": each answer of the core reaches the panel, and the last game\'s mark goes by the game\'s id', async () => {
+	await import('../extension/health.js');
+	const H = globalThis.Gen3Health;
+	const page = contentPage();
+	await settle(page.c, page.t);
+	const port = page.c.ports[0];
+	page.panel.becomeHome();
+	const answer = (box) => ({ v: 1, at: page.now, version: VERSION, mode: 'box', box: { url: 'http://192.168.1.50:9371', why: null, at: page.now, ...box }, model: { name: 'M', best: true, stored: null, fetching: null },
+		save: { state: 'off', base: null, tried: [], why: null, at: page.now, pieces: 0, bytes: 0, paused: false, failed: null, stuck: 0, waits: null }, halt: null, last: null });
+	const line = () => H.line(page.panel.checks.at(-1), page.now, { version: page.panel.version, asked: page.panel.asked });
+	port.hear({ t: 'health', n: 1, health: answer({ state: 'token' }) });
+	assert.deepEqual([line().tone, line().line], ['bad', 'The box at http://192.168.1.50:9371 refused the token: copy the token again into the add-on\'s settings.']);
+	page.now += 5000;
+	port.hear({ t: 'recheck' });
+	port.hear({ t: 'health', n: 2, health: answer({ state: 'ok' }) });
+	assert.deepEqual([line().tone, line().line, page.c.ports.length], ['ok', 'Ready', 1], 'the same page, the same port: nothing was reloaded');
+	// the last game's mark
+	page.panel.on.lastMark('0123456789abcdef0123', true);
+	assert.deepEqual({ ...port.said.at(-1) }, { t: 'lastmark', game: '0123456789abcdef0123', set: true });
+	port.hear({ t: 'last', last: { game: '0123456789abcdef0123', mark: true }, note: null });
+	assert.deepEqual(page.panel.lasts, [[{ game: '0123456789abcdef0123', mark: true }, null]]);
+});
+
+test('a page whose add-on was updated under it says so without the core, and asks nothing; the demo\'s page has the home panel too', async () => {
+	const page = contentPage({ id: null });        // (`chrome.runtime.id` is gone once the add-on was reloaded or removed)
+	await settle(page.c, page.t);
+	assert.equal(page.panel.gone, 'The add-on was updated. Reload this page to use it.');
+	page.panel.becomeHome();
+	assert.equal(page.c.ports.length, 0, 'nothing is connected, so nothing is asked');
+	// (until 1.3.2 the demo's page had none, and a finished game stayed on screen there after its battle was closed)
+	const demo = contentPage({}, { origin: 'http://192.0.2.7:9722', port: '9722' }, 'simple');
+	assert.deepEqual({ ...demo.panel.opts }, { home: true });
 });

@@ -279,6 +279,62 @@ const cases = {
 		assert.equal(N.headline(mine(at[8], 'spore'), 'Nidoking').text, 'fails: Safeguard');
 		facts.fails_on = { turn2: say(at[2], 'willowisp', 'Will-O-Wisp', 'Nidoking', 0.93, 'Machamp'), turn7: mine(at[7], 'spore').effect };
 	},
+	// Our Toxic went into a Swampert that had just used Refresh: the pick was shown bare.
+	async cure(rec) {
+		const at = await read(rec, assumed());
+		const card = (id, seen = [], guesses = []) => ({ id, active: true, fainted: false, seen: seen.map((m) => ({ id: m, name: m })), guesses });
+		const rows = (ids) => ids.map((id, i) => ({ kind: 'move', token: `move ${id}`, label: id, id, p: [0.6, 0.3, 0.1][i] }));
+		const intent = [{ kind: 'move', id: 'earthquake', label: 'Earthquake', seen: true, p: 1 }];
+		const said = (r, ids, c) => annotate({ pick: rows(ids), intent, calc: r, mons: [c] }).pick.map((x) => [x.p, x.cure ? N.cure(x.cure) : null]);
+		const has = (line) => rec.messages.flat().includes(line);
+		// what would lift each status is the simulator's rule: Refresh and Rest lift a poisoning and a burn, Natural Cure those and sleep
+		let r = at[3];
+		assert.deepEqual(mine(r, 'toxic').cures, ['refresh', 'rest', 'naturalcure']);
+		assert.deepEqual(mine(r, 'willowisp').cures, ['refresh', 'rest', 'naturalcure']);
+		assert.equal(mine(r, 'sludgebomb').cures, undefined);
+		assert.equal(mine(r, 'haze').cures, undefined);
+		// turn 3: Swampert was badly poisoned by our Toxic and cured itself with Refresh (the record). Another Toxic works,
+		// and can be cured again: said under it, and under Will-O-Wisp; never under a move that gives no status
+		assert.ok(has('|-status|p2a: Swampert|tox') && has('|-curestatus|p2a: Swampert|tox|[msg]'));
+		assert.equal(r.them.find((m) => m.active).status, null);
+		assert.deepEqual(mine(r, 'toxic').effect, { does: 'badly poisons', fails: null });
+		assert.deepEqual(said(r, ['toxic', 'willowisp', 'sludgebomb'], card('swampert', ['earthquake', 'refresh'])),
+			[[0.6, 'they have shown Refresh and can cure it'], [0.3, 'they have shown Refresh and can cure it'], [0.1, null]]);
+		assert.equal(r.them.find((m) => m.active).natural_cure, undefined, 'a Swampert has no Natural Cure');
+		// before it had shown Refresh nothing is said; with the network's belief in it, from 20% up, that belief is said as it is
+		assert.deepEqual(said(at[1], ['toxic'], card('swampert')), [[0.6, null]]);
+		assert.deepEqual(said(at[1], ['toxic'], card('swampert', [], [{ id: 'refresh', name: 'Refresh', p: 0.23 }])), [[0.6, 'may have Refresh (23%)']]);
+		assert.deepEqual(said(at[1], ['toxic'], card('swampert', [], [{ id: 'refresh', name: 'Refresh', p: 0.19 }])), [[0.6, null]]);
+		// turn 5: Snorlax has shown Curse only. Turn 6: it took our Toxic and slept it off with Rest (the record): it is
+		// asleep, so another status move does nothing to it, and the line that says so stands alone
+		assert.deepEqual(said(at[5], ['toxic'], card('snorlax', ['curse'])), [[0.6, null]]);
+		assert.ok(has('|-status|p2a: Snorlax|tox') && has('|-status|p2a: Snorlax|slp|[from] move: Rest'));
+		r = at[6];
+		assert.equal(r.them.find((m) => m.active).status, 'slp');
+		let a = annotate({ pick: rows(['toxic']), intent, calc: r, mons: [card('snorlax', ['curse', 'rest'])] }).pick[0];
+		assert.equal(a.cure, undefined);
+		assert.equal(N.purpose(a, mine(r, 'toxic'), null, 'Snorlax'), 'fails on Snorlax (already asleep)');
+		// (awake, the same Snorlax: at turn 5's position with what it has shown since)
+		assert.deepEqual(said(at[5], ['toxic'], card('snorlax', ['curse', 'rest'])), [[0.6, 'they have shown Rest and can sleep it off']]);
+		// turn 7: Celebi has shown no ability, and its species can have only Natural Cure: certain
+		r = at[7];
+		assert.ok(!rec.messages.flat().some((ln) => ln.includes('Natural Cure')), 'no line of the record names the ability');
+		assert.deepEqual(r.them.find((m) => m.active).ability, { id: 'naturalcure', name: 'Natural Cure', src: 'known' });
+		assert.deepEqual(r.them.find((m) => m.active).natural_cure, { sure: true, p: 1 });
+		assert.deepEqual(said(r, ['toxic', 'sludgebomb'], card('celebi')), [[0.6, 'Natural Cure: cured when it switches out'], [0.3, null]]);
+		// turn 8: Blissey may have Natural Cure or Serene Grace: Smogon's share of the ability, as it is. Our Breloom's
+		// Spore: Natural Cure wakes it as it leaves; a Rest it may have is no cure for sleep
+		r = at[8];
+		const share = sets.species.blissey.abilities.find(([id]) => id === 'naturalcure')[2];
+		assert.ok(share >= 0.2 && share < 1);
+		assert.deepEqual(r.them.find((m) => m.active).natural_cure, { sure: false, p: share });
+		assert.deepEqual(mine(r, 'spore').cures, ['naturalcure']);
+		assert.deepEqual(said(r, ['spore', 'leechseed'], card('blissey', ['rest'])), [[0.6, `may have Natural Cure (${share >= 0.995 ? '>99%' : N.pct(share)} of Blissey)`], [0.3, null]]);
+		// ... and with their true set entered it is known
+		const t = (await read(rec, truth(rec)))[8];
+		assert.deepEqual(t.them.find((m) => m.active).natural_cure, { sure: true, p: 1 });
+		facts.cure = { turn3: said(at[3], ['toxic'], card('swampert', ['refresh']))[0][1], turn7: said(at[7], ['toxic'], card('celebi'))[0][1], turn8: said(at[8], ['spore'], card('blissey'))[0][1] };
+	},
 	// What else stops a move being chosen (a Disable, an Encore, a Choice Band that is assumed or known, Torment), and a
 	// Pokemon that has shown Endure against a KO figure.
 	async locks(rec) {
@@ -300,7 +356,7 @@ const cases = {
 		assert.ok(band > 0.9 && band < 1);
 		assert.deepEqual(cannot(at[6]), { earthquake: null, rockslide: ['Choice Band', band], aerialace: ['Choice Band', band], hiddenpower: ['Choice Band', band] });
 		assert.deepEqual(said(at[6]), [`locked into Earthquake if it holds a Choice Band (${Math.round(band * 100)}% of Dugtrio do, by Smogon's usage)`]);
-		assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: band }), `likely locked out: Choice Band (${N.pct(band)})`);
+		assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: band }), `locked out if it holds a Choice Band (${N.pct(band)} do)`);
 		// ... and with the true set entered it is a fact
 		const t = await read(rec, truth(rec));
 		assert.deepEqual(cannot(t[6]), { earthquake: null, rockslide: ['Choice Band', 1], aerialace: ['Choice Band', 1], hiddenpower: ['Choice Band', 1] });

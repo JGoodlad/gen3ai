@@ -158,8 +158,10 @@ export class BattleSession {
 		this.request = saved.requestText ? JSON.parse(saved.requestText) : null;
 	}
 
-	die(why) {
+	/** `detail`: what exactly did not fit, in the battle's own lines (shown on hover; never sent anywhere). */
+	die(why, detail = null) {
 		this.dead = why;
+		this.deadDetail = detail;
 		this.decision = null;
 		this.closeReader();
 	}
@@ -228,16 +230,35 @@ export class BattleSession {
 			return;
 		}
 		// The page came back. The room's log must begin with exactly what we already read. A reloading page joins before it
-		// is logged in, so it may be sent the spectators' version: HP rounded, and our own side's `[silent]` lines left out.
+		// is logged in, so it may be sent the spectators' version: HP rounded. And a `[silent]` line is sent to some
+		// viewers and not to others, in either direction: our own side's are left out for a spectator, and the log sent on
+		// a join can hold one of the OTHER side's that the live stream never carried (their Natural Cure curing a status as
+		// it switched out: seen 2026-12-25, where it made a sound battle unreadable). So the two are compared line by
+		// line with the silent lines of either that the other does not hold stepped over.
 		const watcher = toID(account) !== toID(this.name);
-		const read = watcher ? this.roomLog.filter((ln) => !ln.includes('|[silent]')) : this.roomLog;
-		const off = read.findIndex((ln, i) => log[i] === undefined || noHP(ln) !== noHP(log[i]));
+		const silent = (ln) => ln.includes('|[silent]');
+		const read = this.roomLog;
+		let [i, j] = [0, 0];
+		let off = -1;
+		while (i < read.length) {
+			if (j < log.length && noHP(read[i]) === noHP(log[j])) {
+				i++;
+				j++;
+			} else if (silent(read[i])) i++;                          // ours alone: this viewer's log does not hold it
+			else if (j < log.length && silent(log[j])) j++;            // the log's alone: the live stream never carried it
+			else {
+				off = i;
+				break;
+			}
+		}
 		if (off >= 0) {
-			console.warn('rejoin: line', off, 'of', read.length, 'read', read[off], 'server', log[off]);
-			this.die('After the reload the server\'s log did not match what was read before it, so this battle can no longer be read correctly.');
+			console.warn('rejoin: line', off, 'of', read.length, 'read', read[off], 'server', log[j]);
+			this.die('After the reload the server\'s log did not match what was read before it, so this battle can no longer be read correctly.',
+				`Line ${off + 1} of the ${read.length} read before the reload; the server now sent ${log.length}. Read before: ${read[off]} · Sent now: ${log[j] ?? '(nothing: its log ends earlier)'}`.slice(0, 700));
 			return;
 		}
-		const missed = log.slice(read.length);
+		// (what came after: a spectator's copy of a silent line is nothing the reader was ever sent live)
+		const missed = log.slice(j).filter((ln) => !(watcher && silent(ln)));
 		if (watcher && missed.some((ln) => !PASSIVE.has(keyword(ln)))) {
 			this.die('A turn was played while the page was reloading, and the server only showed it as a spectator sees it (HP rounded), so this battle can no longer be read correctly.');
 			return;
@@ -532,7 +553,8 @@ export class BattleSession {
 			this.undone = null;
 			return;
 		}
-		this.turnedDown = this.choice ?? this.turnedDown;
+		// (`at`: the advice that was up when it was refused; what is drawn on the client's buttons stays away until there is new advice)
+		this.turnedDown = this.choice ? { ...this.choice, at: this.decision?.id ?? null } : this.turnedDown;
 		this.choice = null;
 		this.undone = null;
 	}

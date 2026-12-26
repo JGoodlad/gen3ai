@@ -4,9 +4,11 @@ import { annotate } from './advice.js';
 import { Box, BoxError } from './box.js';
 import * as browser from './browser.js';
 import { Calc } from './calc.js';
+import { runChecks } from './checks.js';
 import { Decoder } from './decode.js';
 import { liveCount, Saver } from './save.js';
 import { BattleSession, endedText, FORMAT, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
+import './health.js';
 import * as models from './models.js';
 import { holdPorts } from './ports.js';
 import './rules.js';
@@ -21,9 +23,11 @@ const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SAVE_PORT = 9372;                               // `python -m main.assist save`: the box's save-only service
 const SAVE_EVERY_MS = 60 * 1000;
 const FORFEIT_WAIT_MS = 3000;                         // how long the server's result is waited for after our own forfeit went out
+const HEALTH_WAIT_MS = 5000;                          // how long one check of the home panel waits for the box
 
 const ready = holdPorts(chrome.runtime.onConnect);      // first of all: everything below takes a moment
 const RULES = globalThis.Gen3Rules;                     // the notice about Showdown's rules: its text's number, and whether it was accepted
+const HEALTH = globalThis.Gen3Health;                   // the home panel's words, and when a finished game may be offered the mark "inconclusive"
 
 const tables = await (await fetch('tables.json')).json();
 const ADDON = (await (await fetch('manifest.json')).json()).version;     // (this page has no chrome.runtime.getManifest)
@@ -49,12 +53,15 @@ const calc = new Calc(tables, own ? (q, ops) => browser.openReader(tables, q, op
 // ---------------------------------------------------------------------------------------------- saving the owner's games
 // (`save.js`; nothing here is awaited by a battle, and none of it can throw into one)
 let saveBase = null;
+/** Where a piece is sent, in order: the place that worked last, the save-only service on the box's host, the box's own address. */
+function saveBases() {
+	const at = new URL(cfg.url);
+	return [...new Set([saveBase, `${at.protocol}//${at.hostname}:${SAVE_PORT}`, cfg.url.replace(/\/+$/, '')].filter(Boolean))];
+}
 async function sendPiece(piece) {
 	if (!cfg.url || !cfg.token) throw new BoxError('network', 'no box address is set', 0);
-	const at = new URL(cfg.url);
-	const bases = [...new Set([saveBase, `${at.protocol}//${at.hostname}:${SAVE_PORT}`, cfg.url.replace(/\/+$/, '')].filter(Boolean))];
 	let last = null;
-	for (const base of bases) {
+	for (const base of saveBases()) {
 		try {
 			const r = await new Box({ url: base, token: cfg.token, timeoutMs: 15000 }).call('/v1/save', piece);
 			saveBase = base;
@@ -89,7 +96,7 @@ setSaving();
 const factsOf = (b) => () => {
 	const s = b.session;
 	// (`settled`: the session has got as far as its first request, where it learns which team is ours, or has given up)
-	return { side: s?.side || null, name: s?.name || null, playing: s?.playing ?? null, ended: !!s?.ended, settled: !!(s?.team || s?.dead || s?.ended), watch: !!b.page.mode?.watch || !!b.page.auto,
+	return { side: s?.side || null, name: s?.name || null, playing: s?.playing ?? null, ended: !!s?.ended, settled: !!(s?.team || s?.dead || s?.ended), watch: !!b.watch || !!b.page.mode?.watch || !!b.page.auto,
 		server: isOurs(b) ? `${b.host}:${b.port}` : 'public', where: placeOf(b), room: b.room, rated: s?.rated ?? null, format: FORMAT,
 		team: s?.team || null, backend: b.backend || kind(),
 		model: b.answer?.model ? { id: b.answer.model.id, name: b.answer.model.name, sha256: b.answer.model.sha256 } : lastModel,
@@ -106,12 +113,17 @@ function connectBox() {
 	box.error = box.client ? 'Not connected yet' : 'No box address or token yet: open the add-on\'s settings.';
 }
 
-async function refreshCatalogue() {
-	if (!box.client) return;
+/**
+ * A fresh `/v1/hello`, and everything that follows from its answer. -> {ok, code, message}: whether the box answered
+ * and took the token (the home panel's check asks with `quick`: a short wait, and no download started on its account).
+ */
+async function refreshCatalogue({ quick = false } = {}) {
+	if (!box.client) return { ok: false, code: 'unset', message: box.error };
 	const client = box.client;
+	let said;
 	try {
-		const hello = await client.hello();
-		if (client !== box.client) return;
+		const hello = await client.hello(quick ? HEALTH_WAIT_MS : undefined);
+		if (client !== box.client) return { ok: false, code: 'changed', message: 'the box address or token was changed meanwhile' };
 		box.hello = hello;
 		box.error = null;
 		box.at = Date.now();
@@ -119,13 +131,19 @@ async function refreshCatalogue() {
 		await store.put('kv', 'catalogue', { best: hello.best, models: hello.models, private: ownServers, at: box.at });
 		// the box recorded our refusal and its halt has since been cleared: the fix is in
 		if (halted?.reported && !hello.halt) await setHalt(null);
-		if (kind() === 'browser') await fetchModel(await chosenModel());
+		if (kind() === 'browser') {
+			const fetched = fetchModel(await chosenModel()).catch((e) => console.warn('the model was not fetched', e));
+			if (!quick) await fetched;
+		}
+		said = { ok: true, code: null, message: null };
 	} catch (e) {
-		if (client !== box.client) return;
+		if (client !== box.client) return { ok: false, code: 'changed', message: 'the box address or token was changed meanwhile' };
 		box.error = e.message;
+		said = { ok: false, code: e.code || 'error', message: e.message };
 	}
 	for (const b of battles.values()) push(b);
 	for (const p of pages) tellStatus(p);
+	return said;
 }
 
 /** The model the player chose: "best" follows the box's hand-set entry. */
@@ -222,6 +240,16 @@ let ownServers = ((await store.get('kv', 'catalogue'))?.private) || [];
 const isOurs = (b) => LOCAL.has(b.host) || ownServers.includes(`${b.host}:${b.port}`);
 /** Where a battle is played: the demo's page, another server of ours, or the public site. */
 const placeOf = (b) => (b.page.mode ? 'demo' : isOurs(b) ? 'local' : 'public');
+/** The same for a page with no battle on screen (its home screen), by the servers it is connected to; '?' while it is
+ *  connected to none: the home panel's last game is the last one played on THAT place, never one from another. */
+const placeOfPage = (page) => (page.mode ? 'demo' : !page.conns.size ? '?' : [...page.conns.values()].some((c) => isOurs(c)) ? 'local' : 'public');
+/** A page that has just loaded is connected to no server for a moment: its place is waited for briefly, so that the
+ *  home panel's FIRST answer already holds the right last game (the next check is a minute away). */
+const PLACE_WAIT_MS = 4000;
+async function placeWhenKnown(page) {
+	for (let waited = 0; placeOfPage(page) === '?' && waited < PLACE_WAIT_MS; waited += 100) await new Promise((r) => setTimeout(r, 100));
+	return placeOfPage(page);
+}
 
 function battleOf(page, c, room) {
 	const conn = page.conns.get(c);
@@ -272,7 +300,7 @@ async function sessionOf(b, account) {
 	return b.session;
 }
 
-function onBattleMessage(page, c, room, lines, seq, at) {
+function onBattleMessage(page, c, room, lines, seq, at, watch = false) {
 	const conn = page.conns.get(c);
 	const init = lines.find((ln) => ln !== '') === '|init|battle';
 	const known = battles.get(keyOf(conn.host, room));
@@ -280,6 +308,7 @@ function onBattleMessage(page, c, room, lines, seq, at) {
 	const b = battleOf(page, c, room);
 	if (init) {
 		b.page = page;                             // the tab that opened the room last is the one that owns it
+		b.watch = watch;                           // the demo's Watch scene, as the page declared it with this very message: never the owner's game
 		b.c = c;
 	}
 	if (b.page !== page || b.c !== c) return;
@@ -475,17 +504,33 @@ async function autoplay(b, now = false) {
 // ---------------------------------------------------------------------------------------------- the panel's view
 const guessFirst = (b) => b.page.mode?.guess ?? cfg.guessFirst;
 
+/**
+ * The open request's own buttons, as the client draws them (`buttons.js` matches each of Showdown's buttons against
+ * this, and draws nothing when one differs): the request's number, its moves by slot, its Pokemon by place.
+ */
+function controlsOf(s) {
+	const r = s.request;
+	// ONE request: the one the advice was made for must still be the one that is open. Between a new request and the
+	// advice for it the old advice is still the panel's, and it must not be drawn on the new request's buttons.
+	if (!r || r.wait || r.teamPreview || s.rqid === null || s.rqid === undefined || s.decision?.frame.rqid !== s.rqid) return null;
+	return { rqid: s.rqid,
+		moves: r.forceSwitch ? [] : (r.active?.[0]?.moves || []).map((m, k) => ({ n: k + 1, name: String(m.move ?? ''), id: String(m.id ?? ''), disabled: !!m.disabled })),
+		switches: (r.side?.pokemon || []).map((m, i) => ({ i, name: String(m.ident ?? '').replace(/^p[12][a-c]?: /, ''), species: String(m.details ?? '').split(',')[0], active: !!m.active })) };
+}
+
 function view(b, reading = false) {
 	const s = b.session;
 	const a = b.answer;
 	const v = { room: b.room, mine: s?.playing === true && !s.ended && !s.dead, saving: saver.status(b.key), account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !isOurs(b), simple: b.page.mode?.simple ?? cfg.simple, ours: placeOf(b) !== 'public',
 		autoplay: mayAutoplay(b),
-		rules: !isOurs(b) && !RULES.accepted(cfg), halt: halt(), tally: tally(placeOf(b) === 'public' ? records : b.turns || []), last: b.last, guessFirst: guessFirst(b), box: box.error, ended: !!s?.ended };
-	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead };
+		rules: !isOurs(b) && !RULES.accepted(cfg), halt: halt(), tally: tally(placeOf(b) === 'public' ? records : b.turns || []), last: b.last, guessFirst: guessFirst(b), box: box.error, ended: !!s?.ended,
+		onButtons: cfg.onButtons !== false };
+	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead, detail: s.deadDetail || null };
 	if (!s) return { ...v, status: 'reading' };
 	// (after the game: how it ended, and whether it is, or can be, marked inconclusive)
 	if (s.ended) {
-		return { ...v, status: 'ended', reason: endedText(s), end: s.endHow || null, inconclusive: !!b.inconclusive, canMark: s.playing === true && saver.marksAfterEnd(b.key),
+		// (a game marked inconclusive was left, not lost: the winner's line comes back when the mark is taken off)
+		return { ...v, status: 'ended', reason: b.inconclusive ? 'You left this battle.' : endedText(s), end: s.endHow || null, inconclusive: !!b.inconclusive, canMark: s.playing === true && saver.marksAfterEnd(b.key),
 			markNote: b.markNote || null };
 	}
 	if (s.playing === false) return { ...v, status: 'watching', reason: 'You are watching this battle, not playing it: no advice.' };
@@ -496,7 +541,8 @@ function view(b, reading = false) {
 	const hide = guessFirst(b) && a.options.length > 0 && b.guess?.id !== a.id;
 	return { ...v, status: 'ready', id: a.id, model: a.model, backend: a.backend, ms: a.ms, forced: a.forced, win: a.win, team: a.team,
 		mons: a.mons, calc: a.calc, chosen: s.choice ? s.choice.text : null, options: a.options, hidden: hide, guess: b.guess?.id === a.id ? b.guess.key : null,
-		intent: hide ? null : a.intent, pick: hide ? null : a.pick, held: hide ? null : a.held };
+		intent: hide ? null : a.intent, pick: hide ? null : a.pick, held: hide ? null : a.held,
+		turnedDown: !!s.turnedDown && s.turnedDown.at === a.id, controls: controlsOf(s) };
 }
 
 /** What a page of ours may say about the add-on: nothing, or that it cannot give advice and why. */
@@ -521,7 +567,7 @@ function push(b, reading = false) {
 }
 
 // ---------------------------------------------------------------------------------------------- the tabs
-function onEvent(page, ev, seq) {
+function onEvent(page, ev, seq, watch = false) {
 	if (ev.t === 'conn') {
 		page.conns.set(ev.c, { host: ev.host.toLowerCase(), port: ev.port || '', account: null });
 		tellStatus(page);
@@ -533,7 +579,7 @@ function onEvent(page, ev, seq) {
 	if (ev.t === 'close') return;
 	if (ev.t === 'in') {
 		const [room, lines] = splitRoom(ev.text);
-		if (room) onBattleMessage(page, ev.c, room, lines, seq, ev.at ?? Date.now());
+		if (room) onBattleMessage(page, ev.c, room, lines, seq, ev.at ?? Date.now(), watch);
 		else if (lines[0].startsWith('|updateuser|')) conn.account = lines[0].split('|')[2].replace(/^[^A-Za-z0-9]/, '').trim();
 		return;
 	}
@@ -599,7 +645,8 @@ const actions = {
 		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
 		if (!b?.answer || b.answer.id !== m.id || b.session?.decision?.id !== m.id) return;
 		saver.screen(b.key, factsOf(b), { at: Number(m.at) || Date.now(), rqid: b.session.decision.frame.rqid, pick_visible: !!m.pick,
-			panel: ['full', 'simple', 'minimised'].includes(m.panel) ? m.panel : 'full', tab: ['visible', 'hidden'].includes(m.tab) ? m.tab : null, guess_first: ['off', 'hidden', 'revealed'].includes(m.guess) ? m.guess : 'off' });
+			panel: ['full', 'simple', 'minimised'].includes(m.panel) ? m.panel : 'full', tab: ['visible', 'hidden'].includes(m.tab) ? m.tab : null, guess_first: ['off', 'hidden', 'revealed'].includes(m.guess) ? m.guess : 'off',
+			outline: m.outline ?? null });
 	},
 	/** "Forfeit, mark inconclusive" in Showdown's own forfeit popup (`press.js`): the intent is stored, with the turn and the
 	 *  win estimate, and the page is told whether it was. The page presses nothing unless it was. */
@@ -616,16 +663,77 @@ const actions = {
 			page.port.postMessage({ t: 'left', room: m.room, nonce: m.nonce, ok });
 		} catch { /* the tab has closed */ }
 	},
-	/** The after-game panel: the owner sets or removes the mark "inconclusive" on a game that is over. */
+	/** The after-game panel: the owner sets or removes the mark "inconclusive" on a game that is over. It is set only
+	 *  on a game that ended by the owner's own forfeit, timer or disconnect (`health.js` `offers`); any mark can be removed. */
 	async gamemark(page, m) {
 		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
 		const s = b?.session;
 		if (!s?.ended || s.playing !== true) return;
-		const offered = s.endHow?.by === 'us' ? s.endHow.how : null;
+		const offered = HEALTH.offers(s.endHow);
+		if (m.set && !offered) return;
 		const ok = await saver.mark(b.key, factsOf(b), { at: Date.now(), on: 'game', mark: 'inconclusive', set: !!m.set, by: 'panel', offered, turn: s.turn, win: b.lastWin ?? null });
 		if (ok) b.inconclusive = !!m.set;
 		b.markNote = ok ? null : 'The mark could not be saved: this game is no longer held in the add-on.';
 		push(b);
+	},
+	/**
+	 * The home panel asks whether everything is good (`checks.js`): a fresh hello, a probe of the save route that writes
+	 * nothing, the model, the halt, and the last game saved. Asked by a page that is in front, about once a minute.
+	 */
+	async health(page, m) {
+		let health = null;
+		try {
+			health = await runChecks({
+				version: ADDON, cfg, mode: kind(), now: () => Date.now(),
+				hello: () => refreshCatalogue({ quick: true }),
+				bases: () => {
+					try {
+						return saveBases();
+					} catch {
+						return [];
+					}
+				},
+				post: (base, path, body) => new Box({ url: base, token: cfg.token, timeoutMs: HEALTH_WAIT_MS }).call(path, body)
+					.then(() => ({ ok: true }), (e) => ({ ok: false, code: e.code || 'error', message: e.message })),
+				model: async () => {
+					const x = await chosenModel();
+					return x ? { name: x.name, sha256: x.sha256, best: cfg.model === 'best' } : null;
+				},
+				kept: () => kept, fetching: () => fetching, saving: () => saver.state(),
+				flush: () => Promise.race([saver.flush(), new Promise((r) => setTimeout(r, HEALTH_WAIT_MS))]),
+				halt, last: async () => saver.last(await placeWhenKnown(page)),
+			});
+		} catch (e) {
+			console.error(e);
+		}
+		try {
+			if (health) page.port.postMessage({ t: 'health', n: m.n, health });
+		} catch { /* the tab has closed */ }
+	},
+	/** The home panel's last game: the owner sets or removes the mark "inconclusive", by the game's id. The game need not
+	 *  be held in memory (`save.js` `markEnded`): this works after the page was reloaded and after the add-on restarted. */
+	async lastmark(page, m) {
+		const l = await saver.last(await placeWhenKnown(page));
+		const offered = HEALTH.offers(l?.end);
+		let ok = false;
+		if (l && l.game === m.game && (!m.set || offered)) {
+			ok = await saver.markEnded(l.game, { at: Date.now(), on: 'game', mark: 'inconclusive', set: !!m.set, by: 'panel', offered, turn: l.turn, win: l.win });
+			// (the same game in a battle room that is still open says the same)
+			for (const b of battles.values()) {
+				if (!ok || saver.gameOf(b.key) !== l.game) continue;
+				b.inconclusive = !!m.set;
+				b.markNote = null;
+				push(b);
+			}
+		}
+		const tell = async () => {
+			try {
+				page.port.postMessage({ t: 'last', last: await saver.last(placeOfPage(page)), note: ok ? null : 'The mark could not be saved.' });
+			} catch { /* the tab has closed */ }
+		};
+		await tell();
+		// (the mark is in this browser's store; once the box has taken it, or has not within a moment, the panel says which)
+		if (ok) Promise.race([saver.flush(), new Promise((r) => setTimeout(r, 3 * HEALTH_WAIT_MS))]).then(tell);
 	},
 	waited(page, m) {
 		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
@@ -654,7 +762,7 @@ function onPage(port, said = []) {
 			if (m.seq <= page.seen) return;
 			page.seen = m.seq;
 			page.id = m.page;
-			onEvent(page, m.ev, m.seq);
+			onEvent(page, m.ev, m.seq, m.watch === true);
 		} else if (m.t in actions) actions[m.t](page, m);
 	};
 	port.onMessage.addListener(hear);
@@ -698,7 +806,14 @@ function onOptions(port, said = []) {
 				cfg = await store.settings();
 				setSaving();
 				if ('url' in m.patch || 'token' in m.patch) connectBox();
+				if ('onButtons' in m.patch) for (const b of battles.values()) push(b);
 				await refreshCatalogue();
+				// (a home panel on screen checks again at once: a corrected address or token turns it green without a reload)
+				for (const p of pages) {
+					try {
+						p.port.postMessage({ t: 'recheck' });
+					} catch { /* the tab has closed */ }
+				}
 				if (kind() === 'browser') await fetchModel(await chosenModel());
 			} else if (m.t === 'check') await refreshCatalogue();
 			else if (m.t === 'download') {

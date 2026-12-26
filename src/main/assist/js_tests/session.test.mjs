@@ -394,6 +394,41 @@ test('a reload on our own turn reads nothing twice and keeps the decision', asyn
 	}
 });
 
+// Seen in the browser proof on 2026-12-25 (twice, then explained by the panel's own hover text): after a reload the
+// server's log held `|-curestatus|p2a: Blissey|brn|[from] ability: Natural Cure|[silent]` where the live stream had
+// carried nothing, one line more than was read, and a sound battle was declared unreadable. A silent line is not sent
+// to every viewer: the log of a join may hold one of the other side's.
+test('a reload whose log holds a silent line of the other side that was never sent live is still the same battle', async () => {
+	for (const asGuest of [false, true]) {
+		const { s, world } = make();
+		const log = await playTo(s, 4, 0);
+		const before = world.reader.ops.length;
+		const req = `|request|${s.requestText}`;
+		const foe = s.side === 'p1' ? 'p2' : 'p1';
+		const theirs = `|-curestatus|${foe}a: Blissey|brn|[from] ability: Natural Cure|[silent]`;
+		const seen = (asGuest ? log.filter((ln) => !ln.includes('|[silent]')).map((ln) => ln.replace(/(\d+)\/(\d+)/g, (_, a, b) => `${Math.ceil((100 * a) / b)}/100`)) : [...log]);
+		// (in the middle of what was read, as it was seen: before a switch of theirs)
+		seen.splice(seen.findIndex((ln) => ln.startsWith('|turn|2')), 0, theirs);
+		assert.equal(seen.length, (asGuest ? log.filter((ln) => !ln.includes('|[silent]')).length : log.length) + 1);
+		await s.onMessage(init([...seen, `|player|${s.side}|`]), asGuest ? 'Guest 7' : rec.name);
+		await s.onMessage([`|player|${s.side}|`]);
+		await s.onMessage([`|player|${s.side}|${rec.name}|1|`]);
+		await s.onMessage([req]);
+		assert.equal(s.dead, null, `as ${asGuest ? 'a guest' : 'the player'}: ${s.dead} ${s.deadDetail || ''}`);
+		assert.equal(world.reader.ops.length, before, 'nothing is read twice, and the line that was never sent live is not fed');
+		assert.ok(s.decision);
+	}
+	// a line that differs and is NOT silent still makes the battle unreadable, and says which line
+	const { s } = make();
+	const log = await playTo(s, 4, 0);
+	const wrong = [...log];
+	const at = wrong.findIndex((ln) => ln.startsWith('|turn|2'));
+	wrong.splice(at, 0, '|-curestatus|p2a: Blissey|brn|[from] ability: Natural Cure');
+	await s.onMessage(init([...wrong, `|player|${s.side}|`]), rec.name);
+	assert.match(s.dead, /did not match what was read before/);
+	assert.match(s.deadDetail, /Sent now: \|-curestatus\|p2a: Blissey\|brn\|\[from\] ability: Natural Cure/);
+});
+
 test('a reload across exactly one round is caught up; across two it is not', async () => {
 	const k = 4;
 	const later = (n) => {

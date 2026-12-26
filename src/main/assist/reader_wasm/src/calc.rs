@@ -212,11 +212,14 @@ pub struct Outcome {
     pub effect: Option<crate::rules::Effect>,
     /// Protect, Detect, Endure: the chance it works this turn (`rules::protect_chance`).
     pub chance: Option<f64>,
+    /// For a move that gives a major status: what of the target's own would lift that status again
+    /// (`rules::cured_by`: "refresh", "rest", "naturalcure"). Whether the target HAS any of them is not said here.
+    pub cures: Vec<&'static str>,
 }
 
 impl Outcome {
     fn of(kind: Kind) -> Outcome {
-        Outcome { kind, accuracy: None, notes: Vec::new(), sub: None, effect: None, chance: None }
+        Outcome { kind, accuracy: None, notes: Vec::new(), sub: None, effect: None, chance: None, cures: Vec::new() }
     }
     fn not(why: &str) -> Outcome {
         Outcome::of(Kind::NotCalculated(why.to_string()))
@@ -497,6 +500,7 @@ pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> 
         // a move that does no damage by itself: what it is for, whether it can do that to this target, and the chance to hit
         Kind::Status if aimed => {
             out.effect = crate::rules::effect(att, def, &id, field, dex);
+            out.cures = crate::rules::cured_by(&id, &def.ability, dex);
             if let (Some(_), Some(md)) = (&out.effect, dex.moves(&id)) {
                 if !md.never_miss {
                     out.accuracy = Some(hit_percent(effective_accuracy(att, def, field, md.accuracy, md.move_type, dex)));
@@ -703,7 +707,7 @@ fn damage_bare(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) ->
         return Outcome::of(Kind::Status);
     }
 
-    let mut out = Outcome { kind: Kind::Status, accuracy: None, notes, sub: None, effect: None, chance: None };
+    let mut out = Outcome { kind: Kind::Status, accuracy: None, notes, sub: None, effect: None, chance: None, cures: Vec::new() };
     // Thunder: never misses in rain, 50 in sun
     let (never_miss, accuracy) = match (id.as_str(), weather) {
         ("thunder", Some(Wx::Rain)) => (true, md.accuracy),

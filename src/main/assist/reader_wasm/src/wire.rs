@@ -226,6 +226,10 @@ pub fn outcome_fields(out: &Outcome, o: &mut String) {
         }
         o.push('}');
     }
+    // a move that gives a major status: what of the target's own would lift it again (`rules::cured_by`)
+    if !out.cures.is_empty() {
+        o.push_str(&format!(",\"cures\":[{}]", out.cures.iter().map(|c| format!("\"{c}\"")).collect::<Vec<_>>().join(",")));
+    }
     if let Some(c) = out.chance {
         o.push_str(&format!(",\"chance\":{c}"));
     }

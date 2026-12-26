@@ -143,6 +143,20 @@ const pad = (k) => String(k).padStart(6, '0');
 const PANELS = ['full', 'simple', 'minimised'];
 const TABS = ['visible', 'hidden'];
 const oneOf = (x, words) => (words.includes(x) ? x : null);
+/**
+ * What was drawn on the client's own buttons (`buttons.js`), as a saved game keeps it:
+ *   null    the page did not say (an add-on before 1.3.0)
+ *   false   nothing was drawn
+ *   {pick, dashed, ranks: [[token, rank, dashed]]}   the ring was on `pick` (null: on none), dashed or not; each rank
+ *           shown, with its token as the advice names it
+ */
+export function outlineOf(o) {
+	if (o === false) return false;
+	if (!o || typeof o !== 'object' || !Array.isArray(o.ranks)) return null;
+	const token = (t) => (typeof t === 'string' && t.length <= 60 ? t : null);
+	return { pick: token(o.pick), dashed: o.dashed === true,
+		ranks: o.ranks.slice(0, 3).filter((r) => Array.isArray(r) && token(r[0]) && [1, 2, 3].includes(r[1])).map((r) => [r[0], r[1], r[2] === true]) };
+}
 const IDLE_MS = 10 * 60 * 1000;
 const KEEP_OPEN_MS = 7 * 24 * 3600 * 1000;
 const KEEP_DONE_MS = 30 * 24 * 3600 * 1000;
@@ -164,13 +178,18 @@ export class Saver {
 		this.failed = null;          // why this browser's own store failed
 		this.sent = new Map();       // game id -> the last turn the box confirmed
 		this.left = new Map();       // game id -> how many of its pieces wait here for the box
+		this.after = new Map();      // game id -> a finished game of an earlier run of the add-on, opened again for a mark (`markEnded`)
+		this.tail = null;            // the chain those marks are written on
 		this.ready = this.count();
 	}
 
 	configure({ on, token }) {
 		this.on = !!on && !!token;
 		this.token = token || '';
-		if (!this.on) this.games.clear();
+		if (!this.on) {
+			this.games.clear();
+			this.after.clear();
+		}
 	}
 
 	async count() {
@@ -240,6 +259,88 @@ export class Saver {
 	marksAfterEnd(key) {
 		const g = this.games.get(key);
 		return !!(this.on && g?.st?.ended);
+	}
+
+	/** The id of the game this battle is saved as, or null. */
+	gameOf(key) {
+		return this.games.get(key)?.st?.id ?? null;
+	}
+
+	/**
+	 * The last game saved that is over, from this browser's store: it is there after a reload of the page and after a
+	 * restart of the add-on. -> {game, endedAt, end: {result, how, by}, turn, win, mark: true | false | null (the last
+	 * game mark), waiting: how many of its pieces still wait here for the box, stuck: why the box will not take them or
+	 * null, canMark} or null. The record is `done:<game id>`: what a mark after the end needs, and nothing of the game.
+	 * `where`: the place asked for ('public', 'demo', 'local'): only a game PLAYED THERE is the last game there. A demo
+	 * or a local game never stands for a public one (1.3.2 showed a demo game as the last one on the real site). A record that does not say where it was played (written by 1.3.1 or 1.3.2) is shown nowhere.
+	 */
+	async last(where = undefined) {
+		try {
+			let best = null;
+			for (const key of await this.store.keys()) {
+				if (!key.startsWith('done:')) continue;
+				const r = await this.store.get(key);
+				if (!r || !Number.isInteger(r.k) || !r.end) continue;      // (closed unfinished, or by an add-on before 1.3.1: nothing to chain a mark on)
+				if (where !== undefined && r.where !== where) continue;
+				if (!best || r.endedAt > best.endedAt) best = { ...r, game: key.slice('done:'.length) };
+			}
+			if (!best) return null;
+			return { game: best.game, where: best.where ?? null, endedAt: best.endedAt, end: best.end, turn: best.turn, win: best.win ?? null, mark: best.mark ?? null,
+				waiting: this.left.get(best.game) || 0, stuck: this.stuck.get(best.game) || null, canMark: this.on };
+		} catch {
+			return null;
+		}
+	}
+
+	/**
+	 * A mark on a game that is over, by the game's id: one more piece chained on its last one. The game need not be in
+	 * memory: what the piece needs (its number, the last piece's sha256, the next event's number, the turn) is kept in
+	 * this browser's store when a game ends and after each later mark. Resolves as `mark` does: true once it is stored.
+	 */
+	markEnded(id, m, waitMs = 1200) {
+		return new Promise((done) => {
+			let said = false;
+			const ack = (ok) => {
+				if (said) return;
+				said = true;
+				done(!!ok);
+			};
+			setTimeout(() => ack(false), waitMs);
+			const item = { k: 'mark', ...m, ack };
+			if (!this.on) {
+				ack(false);
+				return;
+			}
+			// (a game that ended in this run of the add-on is still held: its mark goes the way the battle panel's does)
+			const live = [...this.games.values()].find((g) => g.st?.id === id);
+			if (live) {
+				if (live.st.ended) this.add(live.key, live.info, item);
+				else ack(false);
+				return;
+			}
+			this.busy++;
+			this.tail = (this.tail || this.ready).then(async () => {
+				let g = this.after.get(id);
+				if (!g) {
+					const r = await this.store.get(`done:${id}`);
+					if (!r || !Number.isInteger(r.k) || !r.end) {
+						ack(false);
+						return;
+					}
+					g = { key: null, held: [], dead: true, st: { id, k: r.k, prev: r.prev, seq: r.seq, turn: r.turn, pieceTurn: r.turn, events: [], bytes: 0, ended: true, endedAt: r.endedAt,
+						end: r.end, mark: r.mark ?? null, win: r.win ?? null, where: r.where ?? null } };
+					this.after.set(id, g);
+				}
+				await this.afterEnd(g, item);
+			}).catch((e) => {
+				this.after.delete(id);          // (what is held in memory may be ahead of the store: read again next time)
+				this.failed = e?.message || String(e);
+				ack(false);
+			}).finally(() => {
+				this.busy--;
+				this.tell(null);
+			});
+		});
 	}
 
 	/** The owner's own forfeit went out and the room was closed before the server's result came back: {at}. The game is
@@ -349,6 +450,7 @@ export class Saver {
 	async afterEnd(g, it) {
 		const { k, at, ack, ...fields } = it;
 		await this.emit(g, { k: 'mark', t: at, ...fields });
+		if (fields.on === 'game' && fields.mark === 'inconclusive') g.st.mark = !!fields.set;
 		await this.close(g);
 		ack(true);
 	}
@@ -380,6 +482,7 @@ export class Saver {
 		const ev = { k: 'head', t, v: 1, where: f.where, side: f.side, name: f.name, model: f.model ?? null, rated: f.rated ?? null, format: f.format, team: f.team ? { packed: f.team, from: 'utm' } : null,
 			versions: f.versions, backend: f.backend, joined_at_turn: rejoin ? g.st.turn : Math.max(0, ...turns), settings: f.settings };
 		if (rejoin) ev.rejoin = true;
+		g.st.where = f.where ?? null;          // (the place the game is played on: its record after the end is shown only there)
 		return this.emit(g, ev);
 	}
 
@@ -422,6 +525,7 @@ export class Saver {
 			if (!st.ended) {
 				await this.decided(g, it.at);
 				await this.emit(g, { k: 'end', t: it.at, result: 'loss', turns: st.turn, decisions: st.decisions, how: 'forfeit', by: 'us', said: false });
+				st.end = { result: 'loss', how: 'forfeit', by: 'us' };
 				st.ended = true;
 				await this.close(g);
 			}
@@ -489,8 +593,8 @@ export class Saver {
 				if (m) st.how = { how: m[2].startsWith('forfeited') ? 'forfeit' : 'inactivity', by: m[1] === f.name ? 'us' : 'them' };
 			} else if ((p[1] === 'win' || p[1] === 'tie') && !st.ended) {
 				await this.decided(g, it.at);
-				await this.emit(g, { k: 'end', t: it.at, result: p[1] === 'tie' ? 'tie' : p[2] === f.name ? 'win' : 'loss', turns: st.turn, decisions: st.decisions,
-					how: st.how?.how ?? 'normal', by: st.how?.by ?? null });
+				st.end = { result: p[1] === 'tie' ? 'tie' : p[2] === f.name ? 'win' : 'loss', how: st.how?.how ?? 'normal', by: st.how?.by ?? null };
+				await this.emit(g, { k: 'end', t: it.at, result: st.end.result, turns: st.turn, decisions: st.decisions, how: st.end.how, by: st.end.by });
 				st.ended = true;
 				cut = true;
 			}
@@ -521,7 +625,7 @@ export class Saver {
 		}
 		if (live) live.outcome = 'changed';
 		// (what was on screen at this choice, kept with it: the decision's summary states it for the choice that stood)
-		d.choices.push({ seq, text: it.text, token: it.token ?? null, outcome: null, pick_visible: d.on, pick_visible_ms: this.visible(d, it.at), panel: d.panel ?? null, tab: d.tab ?? null });
+		d.choices.push({ seq, text: it.text, token: it.token ?? null, outcome: null, pick_visible: d.on, pick_visible_ms: this.visible(d, it.at), panel: d.panel ?? null, tab: d.tab ?? null, outline: d.outline ?? null });
 	}
 
 	async advised(g, it) {
@@ -537,6 +641,7 @@ export class Saver {
 			if (it.net_pick) ev.net_pick = it.net_pick;
 		}
 		const seq = await this.emit(g, ev);
+		if (it.status === 'ok' && typeof it.win === 'number') st.win = it.win;        // (the estimate a game was left at, for a mark set after it)
 		if (st.dec && st.dec.rqid === it.rqid && it.status === 'ok') Object.assign(st.dec, { advice_seq: seq, pick: it.pick, tokens: it.frame?.tokens || null });
 	}
 
@@ -544,18 +649,19 @@ export class Saver {
 		const st = g.st;
 		const panel = oneOf(it.panel, PANELS);
 		const tab = oneOf(it.tab, TABS);
-		const now = JSON.stringify([it.rqid, it.pick_visible, panel, tab, it.guess_first, it.outline ?? null]);
+		const outline = outlineOf(it.outline);
+		const now = JSON.stringify([it.rqid, it.pick_visible, panel, tab, it.guess_first, outline]);
 		if (st.screen === now) return;
 		st.screen = now;
-		// (`outline`: whether the pick was outlined on the client's own buttons; null until the add-on can do that)
-		await this.emit(g, { k: 'screen', t: it.at, rqid: it.rqid ?? null, pick_visible: !!it.pick_visible, panel, tab, guess_first: it.guess_first, outline: it.outline ?? null });
+		// (`outline`: what was drawn on the client's own buttons, `outlineOf`; null from a page that does not say)
+		await this.emit(g, { k: 'screen', t: it.at, rqid: it.rqid ?? null, pick_visible: !!it.pick_visible, panel, tab, guess_first: it.guess_first, outline });
 		const d = st.dec;
 		if (!d || d.rqid !== it.rqid) return;
 		if (d.on && !it.pick_visible) d.ms += Math.max(0, it.at - d.since);
 		else if (!d.on && it.pick_visible) d.since = it.at;
 		d.on = !!it.pick_visible;
 		d.guess_first = it.guess_first;
-		d.outline = it.outline ?? null;
+		d.outline = outline;
 		d.panel = panel;
 		d.tab = tab;
 	}
@@ -582,7 +688,7 @@ export class Saver {
 			choices: d.choices.map(({ seq, text, token, outcome }) => ({ seq, text, token, outcome })),
 			seen: !!stood, final: stood ? stood.token : null, final_text: stood ? stood.text : null, inferred, pick: d.pick,
 			agreed: stood?.token && d.pick ? stood.token === d.pick : null, agreed_inferred: inferred && d.pick ? inferred === d.pick : null,
-			pick_visible_at_choice: stood ? stood.pick_visible : null, pick_visible_ms_before_choice: stood ? stood.pick_visible_ms : null, guess_first: d.guess_first, outline: d.outline ?? null,
+			pick_visible_at_choice: stood ? stood.pick_visible : null, pick_visible_ms_before_choice: stood ? stood.pick_visible_ms : null, guess_first: d.guess_first, outline: stood ? stood.outline : d.outline ?? null,
 			// the panel's view and the tab at the choice that stood (the last `screen` event before it; `head.settings` is only how the game STARTED)
 			panel: stood ? stood.panel ?? null : null, tab: stood ? stood.tab ?? null : null });
 	}
@@ -598,7 +704,11 @@ export class Saver {
 			Object.assign(st, { k: st.k + 1, prev: sha, events: [], bytes: 0, pieceTurn: st.turn });
 		}
 		if (st.ended) {
-			await this.store.put(`done:${st.id}`, { at: this.now() });
+			// the game is over. What stays here of it is what a later mark needs to be chained on (`markEnded`), and how it
+			// ended (the home panel's "last game"): no line of the battle, no name
+			st.endedAt ??= this.now();
+			await this.store.put(`done:${st.id}`, { at: this.now(), endedAt: st.endedAt, k: st.k, prev: st.prev, seq: st.seq, turn: st.turn, end: st.end ?? null, mark: st.mark ?? null, win: st.win ?? null,
+				where: st.where ?? null });
 			await this.store.del(`open:${st.id}`);
 			g.dead = true;         // (what is still waiting is `drain`'s to answer: a mark is taken after the end, the rest is dropped)
 		} else await this.keep(st);
@@ -702,6 +812,9 @@ export class Saver {
 	/** Delete everything held here that the box has not confirmed (the settings page's button). */
 	async forget() {
 		for (const key of await this.store.keys()) if (key.startsWith('piece:') || key.startsWith('open:')) await this.store.del(key);
+		// (a finished game whose pieces were just deleted has nothing on the box to chain a mark on any more)
+		for (const id of this.left.keys()) if (await this.store.get(`done:${id}`)) await this.store.put(`done:${id}`, { at: this.now() });
+		this.after.clear();
 		for (const g of this.games.values()) g.dead = true;
 		this.pending = 0;
 		this.stuck.clear();

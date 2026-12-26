@@ -119,7 +119,8 @@
 			const share = mk.p === null || mk.p === undefined ? '' : ` (${usage(mk.p)} of ${holder || 'them'})`;
 			return `${mk.verdict === 'likely' ? 'likely trapped' : 'may be trapped'}: ${mk.by}${share}`;
 		}
-		if (mk.kind === 'cannot') return mk.p >= 1 ? `cannot be used: ${mk.why}` : `${mk.p >= 0.5 ? 'likely' : 'may be'} locked out: ${mk.why} (${usage(mk.p)})`;
+		// (a reason that rests on an item they have not shown is said as an IF, with Smogon's share of the item: never as a fact)
+		if (mk.kind === 'cannot') return mk.p >= 1 ? `cannot be used: ${mk.why}` : `locked out if it holds a ${mk.why} (${usage(mk.p)} do)`;
 		return '';
 	}
 
@@ -195,6 +196,19 @@
 	const repeat = (chance, theirs) => `works ${pct(chance)} now: ${theirs ? 'they' : 'you'} used a protecting move last turn, and each success in a row halves it (never under 1 in 8)`;
 	const repeatBrief = (chance) => `works ${pct(chance)} now`;
 
+	/**
+	 * Under a move of ours that gives a status: their active Pokemon can lift it again. c: `advice.js`'s {by, sure, p}.
+	 * A move's `p` is the network's belief, Natural Cure's is Smogon's share of the ability; neither is changed.
+	 */
+	function cure(c) {
+		// (a share of Smogon's usage names whose it is, as the trap line does: "61% of Blissey"; a move's figure, the network's
+		// own belief, stands alone: the two kinds of percentage must not read alike)
+		if (c.by === 'naturalcure') return c.sure ? 'Natural Cure: cured when it switches out' : `may have Natural Cure (${usage(c.p)} of ${c.of || 'them'})`;
+		const name = c.by === 'rest' ? 'Rest' : 'Refresh';
+		if (!c.sure) return `may have ${name} (${pct(c.p)})`;
+		return c.by === 'rest' ? 'they have shown Rest and can sleep it off' : 'they have shown Refresh and can cure it';
+	}
+
 	/** Beside a KO figure: their Pokemon has shown Endure, or probably has it. e: `advice.js`'s {shown, p, chance}. */
 	function endure(e, foe) {
 		const has = e.shown ? `${foe} has shown Endure` : `${foe} probably has Endure (${pct(e.p)})`;
@@ -258,6 +272,12 @@
 		return out;
 	}
 
+	/** Between `brief` and `detail`, for a window with room: `brief`, and before it, for an opponent's Hidden Power, the
+	 *  likeliest type's figure (the headline is the type that does the most). The rest stays one hover away (`full`). */
+	function shorter(m) {
+		return [...byType(m).slice(0, 1), ...brief(m)];
+	}
+
 	/** Everything about one move, for a tooltip. */
 	function full(m, who) {
 		const h = headline(m, who);
@@ -314,5 +334,5 @@
 		return { text, short, detail, first };
 	}
 
-	globalThis.Gen3Numbers = { num, span, pct, ko, headline, detail, brief, full, speed, danger, leading, unsure, deadOn, mark, held, heldBrief, purpose, repeat, repeatBrief, endure, people, peopleFull };
+	globalThis.Gen3Numbers = { num, span, pct, ko, headline, detail, brief, shorter, full, speed, danger, leading, unsure, deadOn, mark, held, heldBrief, purpose, cure, repeat, repeatBrief, endure, people, peopleFull };
 })();

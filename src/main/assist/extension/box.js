@@ -30,8 +30,8 @@ export class Box {
 		}
 	}
 
-	async call(path, body = {}) {
-		const res = await this.raw(path, body);
+	async call(path, body = {}, timeoutMs = this.timeoutMs) {
+		const res = await this.raw(path, body, timeoutMs);
 		let obj;
 		try {
 			obj = await res.json();
@@ -54,7 +54,7 @@ export class Box {
 		}
 	}
 
-	hello() { return this.call('/v1/hello'); }
+	hello(timeoutMs = this.timeoutMs) { return this.call('/v1/hello', {}, timeoutMs); }
 
 	async openReader({ room, side, name, team }, ops) {
 		const run = async (path, body) => {

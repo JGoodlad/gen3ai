@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# THE BROWSER RUN OF ONE BUILD, as one command (README "For developers").
+#
+#   src/main/assist/e2e/run_all.sh WORK [SCENES]
+#
+# WORK    a scratch folder of your own (logs, browser profiles, screenshots, the build cache, the test service's token
+#         and saved games all go under it; nothing is written anywhere else)
+# SCENES  all (default), or a comma list of: buttons fit trap views play lose p2 sub marked browser forfeit
+#         forfeit_newer play_newer home home_newer proof
+#
+# It builds the zip from the COMMITTED tree of this checkout (it refuses a dirty one: a zip is only ever what a commit
+# says), unzips it, starts its OWN servers on 127.0.0.1 (a Showdown server, the add-on's service, and the forwarder
+# that lets a test browser reach the service as 127.0.0.3, where the owner's save port does not listen), plays THAT
+# zip in a real Chromium, and stops what it started, by PID. Each scene leaves its JSON verdict in WORK/logs and its
+# screenshots in WORK/shots/<version>/<scene>: look at them. Exit 1 when a scene failed.
+#
+# Environment: SHOWDOWN_PORT (9741) and SERVICE_PORT (9381) for the run's own servers; ASSIST_PW, the folder that holds
+# Playwright (node_modules and browsers); ASSIST_VENDOR, an earlier build's vendor/ort to take onnxruntime-web from.
+# With servers of yours already listening on both ports (an earlier run left with KEEP_SERVERS=1) they are used, and left.
+set -u
+[ $# -ge 1 ] || { sed -n '2,18p' "$0"; exit 2; }
+HERE=$(cd "$(dirname "$0")" && pwd)
+W=$(cd "$HERE/../../../.." && pwd)
+mkdir -p "$1" && WORK=$(cd "$1" && pwd)
+ONLY=${2:-all}
+SHOWDOWN_PORT=${SHOWDOWN_PORT:-9741}
+SERVICE_PORT=${SERVICE_PORT:-9381}
+case "$SHOWDOWN_PORT $SERVICE_PORT" in *8000*|*8001*|*9371*|*9372*|*9721*|*9722*) echo "those ports are not a test's to use"; exit 2;; esac
+PW=${ASSIST_PW:-$HOME/.cache/gen3ai/chrome_addon}
+export PYTHONPATH=$W/src CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 CARGO_BUILD_JOBS=2
+export PY=${GEN3AI_PYTHON:-/home/goodlad/miniconda3/envs/gen3ai_torch28/bin/python3}
+export PLAYWRIGHT_BROWSERS_PATH=$PW/browsers NODE_PATH=$PW/pw/node_modules
+export GEN3AI_ASSIST_TOKEN_FILE=$WORK/state/token GEN3AI_LIVE_HALT_FILE=$WORK/state/halt.json GEN3AI_ASSIST_CACHE=$WORK/addon_cache GEN3AI_ASSIST_GAMES_DIR=$WORK/owner_games
+mkdir -p "$WORK"/{state,logs,profiles,owner_games,addon_cache}
+cd "$W" || exit 2
+# (low priority, on the cores an agent may use: the split has one owner)
+LO="nice -n 19 taskset -c $("$PY" -m utils.core_split agent-cpus)"
+listening() { ss -ltn 2>/dev/null | grep -q "$1 "; }
+pid_on() { ss -ltnp 2>/dev/null | grep "$1 " | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2; }
+
+# ---- the zip, from the committed tree
+[ -z "$(git status --porcelain -- src/main/assist src/rust_sim data)" ] || { echo "the tree is not clean: commit first"; exit 2; }
+V=$("$PY" -c "import json;print(json.load(open('src/main/assist/extension/manifest.json'))['version'])")
+ZIP=$WORK/zip_$V
+VENDOR=${ASSIST_VENDOR:-$PW/vendor/ort}
+$LO "$PY" -m main.assist.build_browser $([ -d "$VENDOR" ] && echo --ort-from "$VENDOR") > "$WORK/logs/build_$V.log" 2>&1 || { echo "BUILD FAILED"; tail -5 "$WORK/logs/build_$V.log"; exit 2; }
+rm -rf "$ZIP" && mkdir -p "$ZIP"
+$LO "$PY" -m main.assist.package --out "$ZIP/gen3ai-addon-$V.zip" > "$WORK/logs/package_$V.log" 2>&1 || { echo "PACKAGING FAILED"; tail -5 "$WORK/logs/package_$V.log"; exit 2; }
+(cd "$ZIP" && unzip -q "gen3ai-addon-$V.zip" && sha256sum "gen3ai-addon-$V.zip")
+echo "commit $(git rev-parse HEAD)  version $V  zip $ZIP/gen3ai-addon-$V.zip"
+export ASSIST_EXT=$ZIP/gen3ai-addon
+
+# ---- the run's own servers (started here, stopped here, by PID)
+STARTED=()
+stop() { [ "${KEEP_SERVERS:-}" = 1 ] && { echo "servers left running: ${STARTED[*]:-none}"; return; }; for p in "${STARTED[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null; done; }
+trap stop EXIT
+if listening "127.0.0.1:$SHOWDOWN_PORT" && listening "127.0.0.1:$SERVICE_PORT" && listening "127.0.0.3:$SERVICE_PORT"; then
+	echo "using the servers already listening on $SHOWDOWN_PORT and $SERVICE_PORT"
+elif listening ":$SHOWDOWN_PORT" || listening ":$SERVICE_PORT"; then
+	echo "port $SHOWDOWN_PORT or $SERVICE_PORT is taken by something else"; exit 2
+else
+	[ -f deps/pokemon-showdown/config/config.js ] || { sed "s/^exports.bindaddress = .*/exports.bindaddress = '127.0.0.1';/" deps/pokemon-showdown/config/config-example.js > deps/pokemon-showdown/config/config.js; }
+	grep -q "^exports.bindaddress = '127.0.0.1'" deps/pokemon-showdown/config/config.js || { echo "this checkout's Showdown config does not bind 127.0.0.1"; exit 2; }
+	# (--preserve-symlinks: a worktree's server must read the worktree's own config, not the main checkout's)
+	setsid $LO node --preserve-symlinks --preserve-symlinks-main deps/pokemon-showdown/pokemon-showdown start --no-security "$SHOWDOWN_PORT" > "$WORK/logs/showdown.log" 2>&1 &
+	setsid $LO "$PY" -m main.assist --port "$SERVICE_PORT" > "$WORK/logs/service.log" 2>&1 &
+	setsid nice -n 19 "$PY" "$HERE/fwd.py" 127.0.0.3 "$SERVICE_PORT" > "$WORK/logs/fwd.log" 2>&1 &
+	for _ in $(seq 60); do listening "127.0.0.1:$SHOWDOWN_PORT" && listening "127.0.0.1:$SERVICE_PORT" && listening "127.0.0.3:$SERVICE_PORT" && break; sleep 1; done
+	STARTED=("$(pid_on "127.0.0.1:$SHOWDOWN_PORT")" "$(pid_on "127.0.0.1:$SERVICE_PORT")" "$(pid_on "127.0.0.3:$SERVICE_PORT")")
+	listening "127.0.0.1:$SHOWDOWN_PORT" && listening "127.0.0.3:$SERVICE_PORT" || { echo "the servers did not come up: see $WORK/logs"; exit 2; }
+	echo "servers started: ${STARTED[*]}"
+fi
+
+# ---- the scenes
+SH=$WORK/shots/$V
+T=$(date +%H%M%S)
+FX=$HERE/fixtures
+COMMON="--port=$SHOWDOWN_PORT --url=http://127.0.0.3:$SERVICE_PORT --token=$GEN3AI_ASSIST_TOKEN_FILE --teams=$FX/teams.json"
+FAILED=()
+want() { [ "$ONLY" = all ] || [[ ",$ONLY," == *",$1,"* ]]; }
+verdict() { echo "   exit $2"; [ "$2" = 0 ] || FAILED+=("$1"); }
+scene() { name=$1; shift; want "$name" || return 0; mkdir -p "$SH/$name"; echo "== $name $(date +%T)"
+	$LO node "$HERE/bench.mjs" $COMMON --shots="$SH/$name" --profile="$WORK/profiles/${V}_${name}_$T" --out="$WORK/logs/bench_${V}_$name.json" "$@" > "$WORK/logs/bench_${V}_$name.log" 2>&1; verdict "$name" $?; }
+alone() { name=$1; want "$name" || return 0; mkdir -p "$SH/$name"; echo "== $name $(date +%T)"; $LO node "$HERE/$name.mjs" --shots="$SH/$name" > "$WORK/logs/${name}_$V.log" 2>&1; verdict "$name" $?; }
+alone buttons
+alone fit
+scene trap --backend=box --scene=trap --trap="$FX/trap_teams.json"
+scene views --backend=box --scene=views
+scene play --backend=box --games=1
+scene lose --backend=box --games=1 --pick=last
+scene p2 --backend=box --games=1 --seat=p2 --turns=25
+scene sub --backend=box --games=1 --pair="$FX/pairs.json" --case=sub --turns=12 --shot=its_Substitute
+scene marked --backend=box --games=1 --pair="$FX/pairs.json" --case=marked --turns=40
+scene browser --backend=browser --games=1
+scene forfeit --backend=box --scene=forfeit
+scene forfeit_newer --backend=box --scene=forfeit --client=newer
+scene play_newer --backend=box --games=1 --client=newer
+scene home --backend=box --scene=home
+scene home_newer --backend=box --scene=home --client=newer
+if want proof; then
+	mkdir -p "$SH/proof"; echo "== proof $(date +%T)"; rm -f "$WORK/logs/proof_$V.jsonl"
+	$LO node "$HERE/proof.mjs" $COMMON --profile="$WORK/profiles/${V}_proof_$T" --shots="$SH/proof" --out="$WORK/logs/proof_$V.jsonl" --backend=box --only=reload,guess --frames="$WORK/logs/proof_frames_$V" > "$WORK/logs/proof_$V.log" 2>&1
+	verdict proof $?
+fi
+echo "== done $(date +%T): ${#FAILED[@]} failed ${FAILED[*]:-}"
+[ ${#FAILED[@]} -eq 0 ]

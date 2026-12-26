@@ -188,7 +188,8 @@ export async function startBot({ port, name, games = 1, seed = 1, team = null, s
 /** The panel as text and parts (its shadow root is open). */
 export const panel = (p) => p.evaluate(() => {
 	const r = document.getElementById('gen3ai-panel')?.shadowRoot;
-	return r ? { room: r.querySelector('.p').dataset.room, id: r.querySelector('.p').dataset.decision, text: r.querySelector('.p').innerText, auto: !!r.querySelector('button.stop'), rows: r.querySelectorAll('.mine .n').length } : null;
+	return r ? { room: r.querySelector('.p').dataset.room, id: r.querySelector('.p').dataset.decision, text: r.querySelector('.p').innerText, auto: !!r.querySelector('button.stop'), rows: r.querySelectorAll('.mine .n').length,
+		detail: r.querySelector('[data-detail]')?.title || null } : null;
 });
 export const clickPanel = (p, text) => p.evaluate((t) => {
 	const r = document.getElementById('gen3ai-panel').shadowRoot;
@@ -207,3 +208,73 @@ export const until = async (fn, ms, what, every = 200) => {
 };
 export const battleRooms = (p) => p.evaluate(() => Object.keys((window.app || window.PS).rooms).filter((r) => r.startsWith('battle-')));
 export const ended = (p, room) => p.evaluate((r) => !!window.app.rooms[r]?.battle?.ended || !!window.app.rooms[r]?.battleEnded, room);
+
+/**
+ * Our pick on the client's OWN buttons (`extension/buttons.js`), read from outside the add-on: what its layer holds now
+ * (rings, ranks) and the client's own move and switch buttons that are on screen, each with the token the panel would
+ * name it by. Either public client.
+ */
+export const onButtons = (p, room) => p.evaluate((r) => {
+	const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+	const id = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
+	const root = document.getElementById('gen3ai-buttons')?.shadowRoot;
+	const rm = document.getElementById(`room-${r}`);
+	const own = [...(rm?.querySelectorAll('.movemenu button, .switchmenu button') || [])].filter((b) => b.getClientRects().length).map((b) => {
+		const mv = /^move\|(.*)\|\d+$/.exec(b.getAttribute('data-tooltip') || '');
+		return { token: mv ? `move ${id(mv[1])}` : `switch ${b.textContent.trim()}`, off: b.disabled || /\bdisabled\b/.test(b.className) || b.getAttribute('aria-disabled') === 'true', rect: rect(b) };
+	});
+	// where the client's own words stand in its controls: a rank must cover none of them
+	const words = [];
+	const box = rm?.querySelector('.battle-controls');
+	if (box) {
+		const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+		const range = document.createRange();
+		for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+			if (!n.nodeValue.trim()) continue;
+			range.selectNodeContents(n);
+			for (const b of range.getClientRects()) if (b.width > 0 && b.height > 0) words.push({ x: b.x, y: b.y, w: b.width, h: b.height });
+		}
+	}
+	return { own, words, h: innerHeight, space: !!document.querySelector('style[data-gen3ai=space]'), rings: [...(root?.querySelectorAll('.ring') || [])].map((e) => ({ token: e.dataset.token, dashed: e.classList.contains('dashed'), rect: rect(e) })),
+		ranks: [...(root?.querySelectorAll('.rank') || [])].map((e) => ({ token: e.dataset.token, n: Number(e.querySelector('span')?.textContent), text: e.textContent, through: e.classList.contains('through'), title: e.title, rect: rect(e) })) };
+}, room);
+
+/**
+ * What is wrong with what `onButtons` saw, given the panel's picks in the order it lists them (`tokens`): [] when the
+ * ring is on the client's button for the first pick and nowhere else (no ring when that button cannot be pressed),
+ * every rank stands for the pick of that number (as far as the panel lists them: it folds the lower ones away in a
+ * small window), just above or below its own button and over no button and no words of the client's.
+ */
+export function outlineProblems(x, tokens) {
+	const out = [];
+	// the room the add-on puts between the client's buttons never breaks a row or pushes a button out of view
+	for (const kind of ['move ', 'switch ']) {
+		const row = x.own.filter((b) => b.token.startsWith(kind));
+		if (row.some((b) => Math.abs(b.rect.y - row[0].rect.y) > 0.6)) out.push(`the client's ${kind}buttons are not in one row`);
+	}
+	if (x.space && x.h >= 700 && x.own.some((b) => b.rect.y + b.rect.h > x.h + 0.5)) out.push('a button of the client\'s is out of view');
+	const same = (a, b) => a === b || (a.startsWith('move hiddenpower') && b.startsWith('move hiddenpower'));
+	const button = (t) => x.own.find((b) => !b.off && same(b.token, t));
+	const first = tokens[0] && button(tokens[0]);
+	if (first) {
+		const g = x.rings[0]?.rect;
+		const b = first.rect;
+		if (x.rings.length !== 1 || !same(x.rings[0].token, tokens[0])) out.push(`${x.rings.length} rings (${x.rings.map((q) => q.token)}), the first pick is ${tokens[0]}`);
+		else {
+			// round the button where the page has the room for it, else inside the button's own edge
+			const o = x.space ? 3 : 0;
+			if (Math.abs(g.x - (b.x - o)) > 1 || Math.abs(g.y - (b.y - o)) > 1 || Math.abs(g.w - (b.w + 2 * o)) > 1 || Math.abs(g.h - (b.h + 2 * o)) > 1) out.push(`the ring is not ${o ? 'round' : 'on the edge of'} the button of ${tokens[0]}`);
+		}
+	} else if (x.rings.length) out.push(`a ring (${x.rings[0].token}) though the first pick (${tokens[0]}) has no button that can be pressed`);
+	for (const q of x.ranks) {
+		const b = button(q.token)?.rect;
+		const hits = (o) => q.rect.x < o.x + o.w && q.rect.x + q.rect.w > o.x && q.rect.y < o.y + o.h && q.rect.y + q.rect.h > o.y;
+		if (![1, 2, 3].includes(q.n) || (tokens[q.n - 1] ? !same(tokens[q.n - 1], q.token) : tokens.includes(q.token))) out.push(`rank ${q.n} on ${q.token}, the panel lists ${tokens.slice(0, 3)}`);
+		else if (!b) out.push(`rank ${q.n} (${q.token}) has no button`);
+		else if ((q.rect.y + q.rect.h > b.y + 0.5 && q.rect.y < b.y + b.h - 0.5) || q.rect.x < b.x - 0.5 || q.rect.x + q.rect.w > b.x + b.w + 0.5) out.push(`rank ${q.n} is not just above or below its own button`);
+		else if (x.own.some((o) => hits(o.rect))) out.push(`rank ${q.n} lies over a button`);
+		else if ((x.words || []).some(hits)) out.push(`rank ${q.n} covers words of the client's`);
+		if (!/A preference, not a chance of winning\./.test(q.title)) out.push(`rank ${q.n} does not say what it is`);
+	}
+	return out;
+}

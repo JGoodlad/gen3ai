@@ -34,6 +34,6 @@ export const all = (store) => run(store, 'readonly', (s) => s.getAll());
 export const keys = (store) => run(store, 'readonly', (s) => s.getAllKeys());
 
 // (`rulesAccepted`: the number of the notice's text that was accepted, `rules.js`; 1.2.2 stored `rulesSeen: true` instead, which it still reads)
-export const DEFAULTS = { url: '', token: '', backend: 'box', model: 'best', guessFirst: false, rulesAccepted: null, rulesAcceptedAt: null, simple: false, autoDelay: 1, saveGames: true };
+export const DEFAULTS = { url: '', token: '', backend: 'box', model: 'best', guessFirst: false, rulesAccepted: null, rulesAcceptedAt: null, simple: false, autoDelay: 1, saveGames: true, onButtons: true };
 export const settings = async () => ({ ...DEFAULTS, ...(await get('kv', 'settings')) });
 export const saveSettings = async (patch) => put('kv', 'settings', { ...(await settings()), ...patch });

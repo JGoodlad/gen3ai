@@ -788,6 +788,13 @@ pub fn position(br: &BoardReading, team: &[PokemonSet], request: &Json, ledger: 
         named(dex.item(&m.item).map(|x| x.name.as_str()), &m.item, &t.src[1], &mut o);
         o.push_str(",\"ability\":");
         named(dex.ability(&m.ability).map(|x| x.name.as_str()), &m.ability, &t.src[2], &mut o);
+        // an ability of its own that lifts a status (`rules::CURES`: Natural Cure, as it leaves): certain when the ability
+        // is known (shown, the only one its species can have, or set by hand), else Smogon's share of it, as it is
+        if let Some((_, share)) = t.abilities.iter().find(|(a, _)| rules::CURES.contains(&a.as_str())) {
+            if *share > 0.0 {
+                o.push_str(&format!(",\"natural_cure\":{{\"sure\":{},\"p\":{}}}", t.ability_known, if t.ability_known { 1.0 } else { *share }));
+            }
+        }
         o.push_str(",\"spread\":{\"nature\":");
         esc(&t.nature, &mut o);
         o.push_str(&format!(",\"evs\":[{}],\"src\":", t.evs.map(|e| e.to_string()).join(",")));

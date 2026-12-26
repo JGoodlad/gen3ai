@@ -381,6 +381,17 @@ def line_in_words(line: str) -> str:
     return line
 
 
+def outline_in_words(outline) -> str:
+    """What a `screen` event says was on Showdown's own buttons: '' when the page did not say (before 1.3.0)."""
+    if outline is None:
+        return ""
+    if outline is False:
+        return "; nothing on Showdown's buttons"
+    ring = "no ring" if outline.get("pick") is None else f"the ring on {outline['pick']}" + (" (dashed)" if outline.get("dashed") else "")
+    ranks = ", ".join(f"{n} {token}" + (" (dashed)" if dashed else "") for token, n, dashed in outline.get("ranks", []))
+    return f"; on Showdown's buttons: {ring}" + (f"; ranks: {ranks}" if ranks else "")
+
+
 def mark_in_words(e: Dict[str, Any]) -> str:
     """One of the owner's own marks (the ``mark`` event; README "Saved games") as a sentence."""
     win = "" if e.get("win") is None else f", win estimate {e['win']:.0%}"
@@ -402,6 +413,30 @@ def inconclusive(game: Dict[str, Any]) -> bool:
     neither a win nor a loss for anything that reads games; ``end.result`` still says what the server said."""
     last = next((e for e in reversed(game["events"]) if e["k"] == "mark" and e.get("on") == "game" and e.get("mark") == "inconclusive"), None)
     return bool(last and last.get("set"))
+
+
+def no_choice_because(game: Dict[str, Any], d: Dict[str, Any]) -> Optional[str]:
+    """Why a ``decision`` holds no choice of the owner's although what they did was read, in words; None when it holds one, or
+    when their choice really was not seen. Two cases: they forfeited there, and the server refused what they sent and asked
+    again (a switch while trapped: the new request is a decision of its own)."""
+    if d.get("seen") or d.get("inferred"):
+        return None
+    ev = game["events"]
+    if d["seq"] == max(e["seq"] for e in ev if e["k"] == "decision"):
+        name = next((e["name"] for e in ev if e["k"] == "head"), None)
+        if any((e["k"] == "end" and (e.get("how"), e.get("by")) == ("forfeit", "us"))
+               or (e["seq"] > (d.get("request_seq") or 0) and ((e["k"] == "out" and e["text"].startswith("/forfeit"))
+                                                    or (e["k"] == "in" and any(ln in (f"|-message|{name} forfeited.", f"|message|{name} forfeited.") for ln in e["lines"])))) for e in ev):
+            return "you forfeited on this turn"
+    last = d["choices"][-1] if d["choices"] else None
+    if last is None or last["outcome"] != "refused":
+        return None
+    after = [ln for e in ev if e["k"] == "in" and last["seq"] < e["seq"] < d["seq"] for ln in e["lines"] if not ln.startswith("|request|")]
+    if any(not ln.startswith("|error|") for ln in after):    # the battle went on: something was chosen, and we did not see it
+        return None
+    said = after[0].split("|", 2)[2] if after else ""
+    why = "trapped" if "trapped" in said else re.sub(r"^\[[^\]]*\] ", "", said)
+    return f"you tried {last['token'] or last['text']}; the server refused it" + (f" ({why})" if why else "")
 
 
 def turns(game: Dict[str, Any]) -> List[int]:
@@ -463,7 +498,8 @@ def describe_turn(game: Dict[str, Any], turn: int) -> str:
                        + (f", {n} of our moves with numbers" if n else "") + ")")
         elif k == "screen":
             tab = {"hidden": ", the tab in the background", "visible": ", the tab in front"}.get(e.get("tab"), "")
-            out.append(f"  our pick {'can' if e['pick_visible'] else 'cannot'} be seen (panel {e['panel']}{tab}, guess first {e['guess_first']})")
+            out.append(f"  our pick {'can' if e['pick_visible'] else 'cannot'} be seen (panel {e['panel']}{tab}, guess first {e['guess_first']})"
+                       + outline_in_words(e.get("outline")))
         elif k == "out":
             out.append(f"  you sent: {e['text']}")
         elif k == "decision":
@@ -478,6 +514,8 @@ def describe_turn(game: Dict[str, Any], turn: int) -> str:
                            + ("" if e["agreed"] is None else ", the add-on's pick" if e["agreed"] else f", not the add-on's pick ({e['pick']})")
                            + ("" if ms is None else f"; the pick had been on screen {ms / 1000:.1f} s")
                            + (f"; when you chose, {' and '.join(how)}" if how else ""))
+            elif no_choice_because(game, e) is not None:
+                out.append(f"  {no_choice_because(game, e)}")
             elif e.get("inferred"):
                 out.append(f"  your choice was not seen; the battle shows {e['inferred']} (read from its lines, not a click)")
             else:

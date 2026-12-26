@@ -66,6 +66,11 @@ test('a figure that leans on an assumed set leads with the range over the likely
 	// a short window: the likeliest set and the chance to hit in a few words; a crit is one hover away, never blended in
 	assert.deepEqual(N.brief({ ...wide, priority: 1 }), ['likeliest 31.2–36.9%', '85% to hit', 'priority +1']);
 	assert.deepEqual(N.brief(one), []);
+	// with room the grey part is as short (the panel's "likeliest set …, 2HKO 30% · crit (1 in 16): …" lines were the bulk
+	// of its text): nothing of the long form but what a tooltip holds
+	assert.deepEqual(N.shorter({ ...wide, priority: 1 }), N.brief({ ...wide, priority: 1 }));
+	assert.deepEqual(N.shorter(one), []);
+	for (const part of N.detail(wide)) assert.ok(N.full(wide, 'Swampert').includes(part), `one hover away: ${part}`);
 });
 
 // The defect in 1.2.0: their Hidden Power into our Swampert was answered only for the type the network leaned to; it can be Grass.
@@ -83,6 +88,9 @@ test('their Hidden Power leads with the type that does the most, by name, and th
 	// when the worst type is also the likeliest, it says so instead of repeating it
 	const same = { ...hp, types: [{ ...hp.types[0], p: 0.7 }, hp.types[1]] };
 	assert.equal(N.detail(same)[0], 'Grass is also the likeliest type (70%)');
+	// the short form with room keeps the likeliest type's figure in sight, before the range over all types
+	assert.deepEqual(N.shorter(hp).slice(0, 3), ['likeliest type Rock (55%): 5.7–7%', 'all types 0–75.1%', 'likeliest 60.1–71.3%']);
+	assert.equal(N.shorter(same)[0], 'Grass is also the likeliest type (70%)');
 });
 
 test('a move of theirs that can end what it hits is a danger, whatever its rank', () => {

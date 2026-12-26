@@ -16,6 +16,31 @@ export const EXPECT_SWITCH = 0.5;
 /** A move the network gives at least this much is one their Pokemon "probably has". */
 export const PROBABLY_HAS = 0.5;
 
+/** A cure their Pokemon has not shown is said from this much belief up ("may have Refresh (23%)"). */
+export const MAY_CURE = 0.2;
+
+/**
+ * What their active Pokemon has that would lift the status a move of ours gives: {by, sure, p} or null.
+ * cures  what WOULD lift it, by the simulator's rules (`rules.rs` `cured_by`: 'refresh', 'rest', 'naturalcure')
+ * card   the decoder's card of that Pokemon: the moves it has shown, the network's belief in the ones it has not
+ * own    its Natural Cure in the position's numbers ({sure, p}: known, or Smogon's share of the ability), if any
+ * One is named: a certain one before a likely one, then the likelier; `p` is the figure as it was given, unchanged.
+ */
+export function cureOf(cures, card, own, holder = null) {
+	const found = [];
+	for (const by of cures || []) {
+		if (by === 'naturalcure') {
+			// (`of`: whose Smogon share `p` is: an ability's figure is usage, where a move's is the network's belief)
+			if (own && (own.sure || own.p >= MAY_CURE)) found.push({ by, sure: !!own.sure, p: own.p, ...(holder && !own.sure ? { of: holder } : {}) });
+		} else if (card?.seen.some((m) => m.id === by)) found.push({ by, sure: true, p: 1 });
+		else {
+			const p = card?.guesses.find((m) => m.id === by)?.p ?? 0;
+			if (p >= MAY_CURE) found.push({ by, sure: false, p });
+		}
+	}
+	return found.sort((a, b) => (b.sure - a.sure) || (b.p - a.p))[0] ?? null;
+}
+
 /**
  * HOW OFTEN THE NETWORK'S SUREST CALLS ABOUT PEOPLE CAME TRUE. It learned from games against itself, and about people
  * it is surer than it is right: when its first expectation was one named switch at 90 % or more, the person made that
@@ -57,6 +82,9 @@ export const deadOn = (m) => globalThis.Gen3Numbers.deadOn(m);
  *            active Pokemon or a switch is expected at all (`EXPECT_SWITCH`); the panel words what the pick does to it
  *    chance  Protect, Detect, Endure: the chance it works this turn, when that is less than certain
  *    endure  {shown, p, chance}: their active Pokemon has shown Endure or probably has it; what a KO figure must say
+ *    cure    {by, sure, p, of?}: a move of ours that gives a status, and their active Pokemon can lift it again (`cureOf`):
+ *            it has shown Refresh or Rest, has Natural Cure, or may have one of them (`MAY_CURE`). Never on a move
+ *            that does nothing to it anyway (`dead.all`)
  *    unsure  the row may well not do what it says (drawn dashed on Showdown's buttons)
  *    people  (their FIRST expected action, named, at 90 % or more, against a person) how often such a call came true:
  *            `againstPeople`; the same on a pick's `swap` when it rests on such a switch
@@ -67,6 +95,7 @@ export function annotate({ pick, intent, calc, mons = [], people = false }) {
 	const mine = calc.out?.find((x) => x.active);            // our moves into their active Pokemon
 	const hits = calc.in?.find((x) => x.active);             // theirs into ours
 	const foe = mons.find((m) => m.active && !m.fainted);
+	const them = calc.them?.find((m) => m.active && !m.fainted);   // the same Pokemon in the position's numbers
 	const switches = (intent || []).filter((r) => r.kind === 'switch' && r.id).sort((a, b) => b.p - a.p);
 	const total = (intent || []).filter((r) => r.kind === 'switch' || r.kind === 'other_species').reduce((s, r) => s + r.p, 0);
 	const endureP = foe?.seen.some((m) => m.id === 'endure') ? 1 : (foe?.guesses.find((m) => m.id === 'endure')?.p ?? 0);
@@ -74,8 +103,18 @@ export function annotate({ pick, intent, calc, mons = [], people = false }) {
 	const first = people && intent ? [...intent].sort((a, b) => b.p - a.p)[0] : null;
 	const sure = first && first.id && (first.kind === 'move' || first.kind === 'switch') ? againstPeople(first.kind, first.p) : null;
 
-	const below = (r) => (r.mark?.kind === 'trapped' && r.mark.verdict === 'likely') || (r.mark?.kind === 'cannot' && r.mark.p >= 0.5);
-	const order = (rows) => [...rows.filter((r) => !below(r)), ...rows.filter(below)];
+	// WHAT MAY BE MOVED BELOW THE REST. Only what is CERTAIN: a move that cannot be chosen this turn by a fact (a Taunt,
+	// an Encore, a Disable, a Choice Band that was shown). A reason that rests on a guess (a Choice Band their Pokemon
+	// has not shown: Smogon's share of the item) marks the row and leaves it where the network put it. THEIR rows are
+	// never moved on a guess of any kind: an Aerodactyl that has used Substitute would have its attacks
+	// moved under "show more" because most Aerodactyl hold a Choice Band, and it may well use one of them.
+	// The one exception is OURS and asked for: our switches that their ability probably stops stand below what can
+	// happen (the mark says so with its share); the server may still refuse them.
+	const barred = (r) => r.mark?.kind === 'cannot' && r.mark.p >= 1;
+	const order = (rows, ours) => {
+		const below = (r) => barred(r) || (ours && r.mark?.kind === 'trapped' && r.mark.verdict === 'likely');
+		return [...rows.filter((r) => !below(r)), ...rows.filter(below)];
+	};
 	const held = (trap, rows, isSwitch) => {
 		if (!trap) return [rows, null];
 		if (trap.verdict !== 'certain') {
@@ -98,6 +137,8 @@ export function annotate({ pick, intent, calc, mons = [], people = false }) {
 			o.swap = { id: switches[0].id, to: switches[0].label.replace(/^Switch to /, ''), p: switches[0].p, total };
 			if (sure && first === switches[0]) o.swap.people = sure;
 		}
+		const cure = dead?.all ? null : cureOf(m.cures, foe, them?.natural_cure, them?.species || foe?.species || null);
+		if (cure) o.cure = cure;
 		if (m.chance !== undefined && m.chance < 1) o.chance = m.chance;
 		if (endureP >= PROBABLY_HAS && ((m.ko?.one ?? 0) > 0 || (m.range?.ko_one[1] ?? 0) > 0)) o.endure = { shown: endureP >= 1, p: endureP, chance: calc.protect?.theirs?.chance ?? 1 };
 		if (o.mark || dead?.all || (dead && dead.fails * 2 >= dead.sets) || (o.chance ?? 1) <= 0.5) o.unsure = true;
@@ -120,5 +161,5 @@ export function annotate({ pick, intent, calc, mons = [], people = false }) {
 	});
 	let trapTheirs = null;
 	if (theirs) [theirs, trapTheirs] = held(calc.trap?.theirs, theirs, (r) => r.kind === 'switch' || r.kind === 'other_species');
-	return { pick: order(ours), intent: theirs && order(theirs), ours: trapOurs, theirs: trapTheirs };
+	return { pick: order(ours, true), intent: theirs && order(theirs, false), ours: trapOurs, theirs: trapTheirs };
 }

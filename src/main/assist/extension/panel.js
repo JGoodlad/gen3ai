@@ -2,10 +2,34 @@
 (() => {
 	const CSS = `
 :host { all: initial; }
-.p { position: fixed; z-index: 2147483000; top: 56px; right: 12px; width: 348px; max-height: calc(100vh - 72px); display: flex; flex-direction: column;
+/* (19: below the client's own popups and overlays, which lie at 20, and above another add-on's page: Showdex's lies at 15) */
+.p { position: fixed; z-index: 19; top: 56px; right: 12px; width: 348px; max-height: calc(100vh - 72px); display: flex; flex-direction: column;
 	background: #14171c; color: #e8eaed; border: 1px solid #353b45; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45);
 	font: 13px/1.38 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.p.min .body, .p.min .now, .p.min .foot { display: none; }
+.p.min .cols, .p.min .foot, .p.min .rz { display: none; }
+/* A size the person gave the panel: the reference takes what the decision leaves. */
+.p.sized .body { flex: 1 1 auto; }
+.p.sized.two .cols { flex: 1 1 auto; }
+/* The edges and the lower corners resize the panel: a thin handle on each, shown on hover, half outside the border. */
+.rz { position: absolute; z-index: 2; background: transparent; touch-action: none; }
+.rz:hover, .rz.on { background: rgba(125, 180, 255, .55); }
+.rz.l { left: -3px; top: 12px; bottom: 12px; width: 6px; cursor: ew-resize; border-radius: 3px; }
+.rz.r { right: -3px; top: 12px; bottom: 12px; width: 6px; cursor: ew-resize; border-radius: 3px; }
+.rz.b { bottom: -3px; left: 12px; right: 12px; height: 6px; cursor: ns-resize; border-radius: 3px; }
+.rz.bl { left: -3px; bottom: -3px; width: 13px; height: 13px; cursor: nesw-resize; border-radius: 0 0 0 9px; }
+.rz.br { right: -3px; bottom: -3px; width: 13px; height: 13px; cursor: nwse-resize; border-radius: 0 0 9px 0; }
+/* While the panel is dragged or resized, everything under the pointer is this sheet of the add-on's own: nothing of
+   the page can be pressed by letting go over it. */
+.shield { position: fixed; inset: 0; z-index: 2147483600; background: transparent; }
+/* The place a dragged panel would snap to: the battle log's column. */
+.snap { position: fixed; z-index: 18; box-sizing: border-box; border: 2px dashed #7db4ff; border-radius: 10px; background: rgba(125, 180, 255, .12); pointer-events: none; }
+/* .cols: the decision (.now) and the reference (.body). One column: .now above .body, as one stack. Two columns
+   (.p.two, when there is room beside the battle): the decision at the left, the reference at the right, each scrolling
+   by itself. */
+.cols { display: contents; }
+.p.two .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.p.two .now { border-bottom: 0; border-right: 1px solid #353b45; }
+.p.two .body { padding-top: 0; }
 .bar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; cursor: move; user-select: none; border-bottom: 1px solid #2a2f38; }
 .bar b { font-size: 14px; }
 .bar b span { font-weight: 400; font-size: 12px; color: #9aa3b0; }
@@ -22,14 +46,14 @@ button.stop { background: #b3261e; border-color: #e0554b; color: #fff; font-weig
 .now, .body { scrollbar-width: thin; scrollbar-color: #4a5463 #14171c; }
 .fold { background: none; border: 0; border-radius: 0; color: #8ab8ff; padding: 1px 0; font-size: 11.5px; }
 .fold:hover { background: none; text-decoration: underline; }
-.sub.tight .more { flex-basis: auto; }
+.sub .more.in { flex-basis: auto; }
 .lt { font-size: 11.5px; color: #c3cad4; padding: 6px 0 5px; border-bottom: 1px solid #262b33; }
 .lt div { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .names { padding: 1px 0; } .names .dim { display: inline-block; min-width: 54px; }
 section { padding: 9px 0 8px; border-bottom: 1px solid #262b33; }
 section:last-child { border-bottom: 0; }
-h3 { margin: 0 0 5px; font-size: 12px; font-weight: 600; color: #aab3c0; display: flex; justify-content: space-between; gap: 8px; }
-h3 span { font-weight: 400; color: #848d9b; text-align: right; }
+h3 { margin: 0 0 5px; font-size: 12px; font-weight: 600; color: #aab3c0; display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+h3 span { font-weight: 400; color: #848d9b; text-align: right; overflow: hidden; text-overflow: ellipsis; }
 .row { display: grid; grid-template-columns: 1fr 64px 38px; gap: 8px; align-items: center; padding: 1.5px 0; }
 .row .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .t { height: 7px; border-radius: 4px; background: #262c35; overflow: hidden; }
@@ -90,13 +114,63 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 .grid .h { color: #8b95a3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grid .h.r, .grid .c { text-align: right; white-space: nowrap; overflow: hidden; } .grid .c.hot, .cap .hot { color: #ffb86b; } .grid .c.ko, .cap .ko { color: #ff8f7d; font-weight: 650; }
 .cap { color: #8b95a3; font-size: 11.5px; padding: 6px 0 0; }
+section.ins .cap { padding-top: 0; }
 .known { color: #fff; } .assumed { color: #c5adf0; } .edited { color: #7fd6a4; }
+/* The home panel (no battle on screen): one line that says whether everything is good, and its details on a click. */
+.p[data-home="1"] .bar { padding: 6px 8px 6px 12px; }
+.p[data-home="1"].min .hm { display: none; }
+.p[data-home="1"]:not(.min) .bar .turn { visibility: hidden; }
+.p[data-forced="1"] .shrink { display: none; }
+.hm { overflow-y: auto; min-height: 0; padding: 0 12px 8px; scrollbar-width: thin; scrollbar-color: #4a5463 #14171c; }
+.dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: #7d8794; }
+.dot.ok { background: #58c08a; } .dot.warn { background: #e0a94a; } .dot.bad { background: #ef6f61; }
+.hl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0; width: 100%; text-align: left; background: none; border: 0; border-radius: 0; padding: 8px 0 6px; font-size: 13.5px; color: #e8eaed; }
+.hl:hover { background: none; } .hl .say { flex: 1; min-width: 0; } .hl .dim { font-size: 11.5px; white-space: nowrap; padding-left: 8px; } .hl .car { order: 1; }
+/* (a line that says what is wrong has the whole width: its age stands under it) */
+.hl:not(.ok) .age { order: 2; flex-basis: 100%; padding: 2px 0 0 16px; }
+.hl.ok .say { color: #6fd39b; font-weight: 650; font-size: 15px; } .hl.warn .say { color: #f0c26e; } .hl.bad .say { color: #ffb4a9; }
+.it { display: grid; grid-template-columns: 16px 1fr; gap: 0 4px; padding: 2.5px 0; font-size: 12px; color: #c9d1db; overflow-wrap: anywhere; }
+.it .k { font-weight: 700; color: #7d8794; } .it.ok .k { color: #58c08a; } .it.warn .k { color: #e0a94a; } .it.bad .k { color: #ef6f61; }
+.it.bad .w { color: #ffb4a9; } .it.warn .w { color: #f0c26e; } .it .dim { font-size: 11px; }
+.lg { font-size: 12px; color: #c9d1db; padding: 6px 0 0; margin-top: 4px; border-top: 1px solid #262b33; overflow-wrap: anywhere; }
+.lg .fold { font-size: 12px; }
 `;
 	const N = globalThis.Gen3Numbers;
 	const R = globalThis.Gen3Rules;
 	/** How many rows the part that never scrolls shows before "show more", by how much window there is. */
 	const ROWS = { roomy: { pick: 5, theirs: 5 }, normal: { pick: 3, theirs: 3 }, tight: { pick: 2, theirs: 2 }, tiny: { pick: 2, theirs: 1 }, bare: { pick: 1, theirs: 1 } };
 	const SHORT = ['tight', 'tiny', 'bare'];
+	/** Where the panel goes (`Gen3Panel.place`), in CSS pixels: its width with one column and with two, the least a column
+	 *  is worth opening at, the gap it keeps to the battle and to another add-on's panel, its distance from the window's
+	 *  edge, its top (under Showdown's header), and its title bar alone. */
+	const ONE = 350;
+	const TWO = 700;
+	const LEAST = 280;
+	const GAP = 8;
+	const EDGE = 12;
+	const TOP = 56;
+	const BAR = { width: 210, height: 44 };
+	/** A size the person gives the panel: its least width and height, and the width from which it has two columns. */
+	const MINW = 330;
+	const MINH = 220;
+	const TWO_FROM = 640;
+	/** How near the log's column a dragged panel's left edge must be for the column to be offered. */
+	const SNAP = 36;
+	const KEY = 'gen3ai-panel-at';        // (1.2's 'gen3ai-panel' held a spot chosen for the one-column panel: it is dropped)
+	/** The home panel: its width, where the person dragged it to, whether they shrank it, and what it must never cover:
+	 *  the Battle button and the format and team pickers, as both public clients name them, wherever they stand. (The
+	 *  older client gives its "Join lobby chat" button the Battle button's class: that one is kept clear too.) */
+	const HOME = 300;
+	const HOME_KEY = 'gen3ai-home-at';
+	const HOME_MIN = 'gen3ai-home-min';
+	const NEVER = 'button.mainmenu1, button.formatselect, button.teamselect';
+	const H = globalThis.Gen3Health;
+	const OTHERS = '[class*="showdex" i], [id*="showdex" i], [class*="calcdex" i], [id*="calcdex" i]';
+	const box = (e) => {
+		const r = e.getBoundingClientRect();
+		return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) };
+	};
+	const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 	const sameMove = (a, b) => a === b || (a.startsWith('hiddenpower') && b.startsWith('hiddenpower'));
 	const most = (m) => (m.kind === 'ohko' ? 1000 : Math.max(N.leading(m)?.[1] ?? 0, m.types_range?.pct[1] ?? 0));
 	const damaging = (m) => ['damage', 'fixed', 'fixed_range', 'ohko'].includes(m.kind) || (m.kind === 'immune' && N.unsure(m));
@@ -119,16 +193,29 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 	const section = (title, note, ...kids) => h('section', {}, h('h3', {}, title, note && h('span', {}, note)), ...kids);
 
 	globalThis.Gen3Panel = class {
-		/** `version`: the add-on's, from its manifest (the content script reads it there; it is never typed here). */
-		constructor(on, version = null) {
+		/** `version`: the add-on's, from its manifest (the content script reads it there; it is never typed here).
+		 *  `home`: with no battle to show, the home panel is drawn (every page but the demo's, which has a start screen of its own). */
+		constructor(on, version = null, { home = false } = {}) {
 			this.on = on;
 			this.version = version;
+			this.homeOn = home;
+			this.isHome = false;              // the home panel is what is drawn now (the content script reads it)
+			this.checks = null;               // what the core last answered (`checks.js`), and when this page last asked
+			this.asked = null;
+			this.homeMin = false;             // shrunk to its bar by the person (kept)
+			this.homeOpen = false;            // its details are open
+			this.homeAt = null;               // where the person dragged it to (kept); null: by the rule
+			this.homeNote = null;             // a mark that could not be saved
 			this.views = new Map();
 			this.open = new Set();
 			this.autoOn = false;
 			this.autoWhy = null;
 			this.host = null;
-			this.min = false;
+			this.min = false;                 // drawn as its title bar alone (the content script reads it)
+			this.minUser = null;              // the person's own choice of that; null: automatic (shrunk only where it has no room)
+			this.at = null;                   // where the person put it: {x, y, w?, h?, keep?}; null: automatic
+			this.pushed = false;              // the last drop lay over the battle's buttons and was moved off them
+			this.two = false;                 // drawn in two columns
 			this.more = { pick: false, intent: false, grid: false };      // which folded lists the player opened
 			this.dense = 'normal';
 		}
@@ -143,37 +230,399 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			document.documentElement.append(this.host);
 			addEventListener('resize', () => this.views.size && this.draw());       // a zoom is a resize too: `.now` is sized to the window
 			try {
-				const at = JSON.parse(localStorage.getItem('gen3ai-panel') || 'null');
-				if (at) this.place(at.x, at.y);
+				localStorage.removeItem('gen3ai-panel');
+				const at = JSON.parse(localStorage.getItem(KEY) || 'null');
+				if (Number.isFinite(at?.x) && Number.isFinite(at?.y)) {
+					this.at = { x: at.x, y: at.y, ...(Number.isFinite(at.w) && Number.isFinite(at.h) ? { w: at.w, h: at.h } : {}), ...(at.keep === true ? { keep: true } : {}) };
+				}
+				const home = JSON.parse(localStorage.getItem(HOME_KEY) || 'null');
+				if (Number.isFinite(home?.x) && Number.isFinite(home?.y)) this.homeAt = { x: home.x, y: home.y };
+				this.homeMin = localStorage.getItem(HOME_MIN) === '1';
 			} catch { /* no storage */ }
 		}
 
-		place(x, y) {
-			const W = 348;
-			const nx = Math.min(Math.max(0, x), Math.max(0, innerWidth - W));
-			const ny = Math.min(Math.max(0, y), Math.max(0, innerHeight - 60));
-			Object.assign(this.el.style, { left: `${nx}px`, top: `${ny}px`, right: 'auto', maxHeight: `calc(100vh - ${ny + 12}px)` });
-			return { x: nx, y: ny };
+		/**
+		 * THE HOME PANEL'S PLACE, as arithmetic on boxes (nothing here reads the page).
+		 * win     [width, height] of the window
+		 * blocks  what it must never cover: the Battle button, the format picker, the team picker (and a battle on screen)
+		 * size    the open panel as drawn: {width, height}
+		 * Top right, where the battle panel stands; if it would meet a block there, bottom right; if there too, its bar
+		 * alone (`shrunk`) at the first of a fixed list of spots where it meets none; and when even the bar fits nowhere,
+		 * nothing is drawn (`hidden`).
+		 * -> {left, top, shrunk, hidden}
+		 */
+		static placeHome({ win: [w, h], blocks = [], size: { width, height } }) {
+			const free = (x, y, wd, ht) => x >= 0 && y >= 0 && !blocks.some((r) => meet(r, { left: x, top: y, right: x + wd, bottom: y + ht }));
+			const left = Math.max(0, w - EDGE - width);
+			for (const y of [TOP, Math.max(TOP, h - EDGE - height)]) if (free(left, y, width, height)) return { left, top: y, shrunk: false, hidden: false };
+			const right = Math.max(0, w - EDGE - BAR.width);
+			const low = h - EDGE - BAR.height;
+			const down = [];
+			for (let y = TOP; y <= low; y += BAR.height / 2) down.push(y);
+			const spots = [[right, TOP], [right, low], [EDGE, low], [EDGE, TOP], ...down.map((y) => [right, y]), ...down.map((y) => [EDGE, y]), [right, 4]];
+			const at = spots.find(([x, y]) => free(x, y, BAR.width, BAR.height));
+			return at ? { left: at[0], top: at[1], shrunk: true, hidden: false } : { left: right, top: low, shrunk: true, hidden: true };
+		}
+
+		/** What the home panel must never cover, measured where the client put it: each cut to the part its room shows. */
+		homeBlocks() {
+			const out = [];
+			for (const e of document.querySelectorAll(NEVER)) {
+				if (e.closest('.ps-popup')) continue;          // (a popup of the client's lies above the panel)
+				let r = box(e);
+				const room = e.closest('.ps-room');
+				if (room) {
+					const c = box(room);
+					r = { left: Math.max(r.left, c.left), top: Math.max(r.top, c.top), right: Math.min(r.right, c.right), bottom: Math.min(r.bottom, c.bottom) };
+				}
+				if (r.right > r.left && r.bottom > r.top) out.push(r);
+			}
+			for (const room of this.shownRooms()) out.push(...this.blocks(room));
+			return out;
+		}
+
+		/**
+		 * THE PLACEMENT RULE, as arithmetic on boxes ({left, top, right, bottom} in CSS pixels; nothing here reads the page).
+		 * win     [width, height] of the window
+		 * blocks  the battle picture and its controls: never covered
+		 * others  another add-on's panels (Showdex's Calcdex): never covered
+		 * The panel stands right of the battle, right-aligned to the window's edge, in the widest free stretch beside the
+		 * other add-on's panel when there is one: two columns when that stretch has room for them, one when it has not,
+		 * and when not even a narrow column fits, the title bar alone where it covers nothing (`shrunk`; `bar` says where).
+		 * With no battle on screen: one column at the window's edge.
+		 * side    {left}: where a side room (the Lobby, another chat) begins, right of the battle's room; null: none.
+		 *         The panel STARTS at the battle log's right edge, over the side room, and leaves the log free: in two
+		 *         columns when they fit there, else in ONE column there (the person can widen it by hand). Only when not
+		 *         even a narrow column fits over the side room does it stand at the window's edge, over the log.
+		 * -> {cols, width, left, top, shrunk, bar, anchor}: the open panel (`width` is its whole box; `anchor`: the edge
+		 *    a narrower drawing of it keeps), and the bar's place when shrunk
+		 */
+		static place({ win: [w, h], blocks = [], others = [], side = null }) {
+			const least = blocks.length ? Math.max(...blocks.map((r) => r.right)) + GAP : 0;
+			const most = w - EDGE;
+			let [lo, hi] = [least, most];
+			const beside = others.filter((r) => r.right > least && r.left < most);
+			if (beside.length) {
+				const [left, right] = [Math.min(...beside.map((r) => r.left)) - GAP, Math.max(...beside.map((r) => r.right)) + GAP];
+				if (most - right >= left - least) lo = right;
+				else hi = left;
+			}
+			const room = hi - lo;
+			const from = side && blocks.length ? Math.max(lo, side.left + GAP) : null;
+			const over = from === null ? 0 : hi - from;            // how much of the side room is free for the panel
+			if (over >= TWO) return { cols: 2, width: TWO, left: from, anchor: 'left', top: TOP, shrunk: false, bar: null };
+			if (over >= LEAST) return { cols: 1, width: Math.min(ONE, over), left: from, anchor: 'left', top: TOP, shrunk: false, bar: null };
+			if (room >= TWO && blocks.length) return { cols: 2, width: TWO, left: hi - TWO, anchor: 'right', top: TOP, shrunk: false, bar: null };
+			if (room >= LEAST) return { cols: 1, width: Math.min(ONE, room), left: hi - Math.min(ONE, room), anchor: 'right', top: TOP, shrunk: false, bar: null };
+			// No room beside the battle. The title bar alone: right of the battle when that much is free, else at the bottom
+			// of the window, else in Showdown's header; a click opens the panel at the window's edge, as the person's choice.
+			const free = ([x, y]) => x >= 0 && y >= 0 && ![...blocks, ...others].some((r) => meet(r, { left: x, top: y, right: x + BAR.width, bottom: y + BAR.height }));
+			const spots = [[hi - BAR.width, TOP], [most - BAR.width, h - EDGE - BAR.height], [most - BAR.width, 4]];
+			const [x, y] = spots.find(free) || spots[1];
+			const width = Math.max(BAR.width, Math.min(ONE, w - 2 * EDGE));
+			return { cols: 1, width, left: Math.max(0, most - width), top: TOP, shrunk: true, bar: { left: Math.max(0, x), top: Math.max(0, y), width: BAR.width }, anchor: 'right' };
+		}
+
+		/**
+		 * WHERE A PANEL THE PERSON LET GO OF MAY STAY, as arithmetic on boxes. A panel let go over the battle's move or
+		 * switch buttons is moved to the nearest place that leaves them free, narrowed to fit if need be: onto the battle
+		 * log's column when it was let go over the battle's own room, else right of the buttons or below them. Let go over
+		 * the buttons a second time in a row, it stays: that is the person's choice (`keep`).
+		 * box       {left, top, width, height} as let go;  win: [width, height]
+		 * controls  the box of the battle's buttons, or null;  column: {left, right} of the log's column, or null
+		 * pushed    the drop before this one was moved off the buttons
+		 * -> {box, pushed, keep, moved}
+		 */
+		static settle({ box: b, win: [w, h], controls = null, column = null, pushed = false }) {
+			const edges = (x) => ({ left: x.left, top: x.top, right: x.left + x.width, bottom: x.top + x.height });
+			if (!controls || !meet(edges(b), controls)) return { box: b, pushed: false, keep: false, moved: false };
+			if (pushed) return { box: b, pushed: true, keep: true, moved: false };
+			const spots = [];
+			if (column && column.right - column.left >= MINW && b.left + b.width / 2 < column.right) spots.push({ ...b, left: column.left, width: Math.min(b.width, column.right - column.left) });
+			else {
+				const left = controls.right + GAP;
+				if (w - EDGE - left >= MINW) spots.push({ ...b, left, width: Math.min(b.width, w - EDGE - left) });
+				const top = controls.bottom + GAP;
+				if (h - EDGE - top >= MINH) spots.push({ ...b, top, height: Math.min(b.height, h - EDGE - top) });
+			}
+			const far = (x) => Math.abs(x.left - b.left) + Math.abs(x.top - b.top);
+			const best = spots.sort((x, y) => far(x) - far(y))[0];
+			return best ? { box: best, pushed: true, keep: false, moved: true } : { box: b, pushed: true, keep: true, moved: false };
+		}
+
+		/** Where a side room begins, right of the battle's own room: {left}, or null with none on screen. */
+		side(room) {
+			const el = room && document.getElementById(`room-${room}`);
+			if (!el) return null;
+			const mine = box(el);
+			const beside = [...document.querySelectorAll('.ps-room')].filter((e) => e !== el && !e.contains(el) && !el.contains(e) && e.offsetParent !== null).map(box)
+				.filter((r) => r.right - r.left >= 100 && r.left >= mine.right - 2 && r.top < innerHeight && r.bottom > TOP);
+			return beside.length && mine.right < innerWidth - 100 ? { left: mine.right } : null;
+		}
+
+		/** The battle log's column: from the battle's right edge to its room's, the height of the window. Or null. */
+		column(room) {
+			const el = room && document.getElementById(`room-${room}`);
+			const blocks = this.blocks(room);
+			if (!el || !blocks.length) return null;
+			const left = Math.max(...blocks.map((r) => r.right)) + GAP;
+			const right = Math.min(box(el).right, innerWidth - EDGE);
+			return right - left >= MINW ? { left, right, top: TOP, bottom: innerHeight - EDGE } : null;
+		}
+
+		/** The battle's own buttons, as one box (both public clients name it so); null with none on screen. */
+		controls(room) {
+			const el = room && document.getElementById(`room-${room}`)?.querySelector('.battle-controls');
+			const r = el && box(el);
+			return r && r.right > r.left && r.bottom > r.top ? r : null;
+		}
+
+		/** The rule's answer for the page as it is now. */
+		ruled(room) {
+			return Gen3Panel.place({ win: [innerWidth, innerHeight], blocks: this.blocks(room), others: this.others(room), side: this.side(room) });
+		}
+
+		/** The battle picture and its controls of the battle on screen, as boxes (both public clients name them so). */
+		blocks(room) {
+			const el = room && document.getElementById(`room-${room}`);
+			return el ? [...el.querySelectorAll('.battle, .battle-controls')].map(box).filter((r) => r.right > r.left && r.right > 0) : [];
+		}
+
+		/** Another add-on's panels on the page (Showdex): what it names so, visible and large, and not a parent of the battle. */
+		others(room) {
+			const el = room && document.getElementById(`room-${room}`);
+			return [...document.querySelectorAll(OTHERS)].filter((e) => !(el && e.contains(el)) && e !== this.host && getComputedStyle(e).visibility !== 'hidden').map(box)
+				.filter((r) => r.right - r.left >= 200 && r.bottom - r.top >= 200 && r.right > 0 && r.left < innerWidth && r.bottom > TOP && r.top < innerHeight);
+		}
+
+		/**
+		 * Where the panel is drawn now: {cols, width, left, top, dragged}. A spot the person dragged it to wins over the rule
+		 * (until a double click on the title bar); so does their own choice to open or shrink it.
+		 */
+		layout(room, v = null) {
+			const lay = this.ruled(room);
+			this.rule = JSON.stringify(lay);
+			this.min = this.minUser ?? (this.at ? false : lay.shrunk);
+			if (this.at) {
+				// a size of the person's own: its width says how many columns; without one, the rule's columns, and the width
+				// the panel is REALLY drawn with (one column wherever there is no decision to show: a game that is over, the
+				// simple view, the notice about the rules, the panel shrunk to its bar). The place is limited by that width:
+				// limited by the two-column width, a one-column panel could not be put at the window's right edge and
+				// jumped back by the difference when let go.
+				const sized = this.at.w !== undefined;
+				const drawn = sized ? null : this.twoFor(v, lay.cols) ? lay.width : Math.min(lay.width, ONE);
+				let b = this.own(lay, drawn);
+				// the page's layout changed under a remembered place, which now lies over the battle's buttons: moved off
+				// them once, as on letting go (unless the person put it there twice: `keep`)
+				if (!this.at.keep && !this.moving) {
+					const s = Gen3Panel.settle({ box: b, win: [innerWidth, innerHeight], controls: this.controls(room), column: this.column(room) });
+					if (s.moved) {
+						this.put(s.box, true);
+						b = this.own(lay, drawn);
+					}
+				}
+				return { cols: sized ? (b.width >= TWO_FROM ? 2 : 1) : lay.cols, width: b.width, left: b.left, top: b.top, height: sized ? b.height : null, dragged: true, sized };
+			}
+			if (this.min && lay.shrunk) return { cols: 1, ...lay.bar };
+			return lay;
+		}
+
+		/** Whether a view is drawn in two columns where the rule (or the person's width) gives two: only with a decision to
+		 *  show; a turn being read keeps the shape of the turn before. */
+		twoFor(v, cols) {
+			if (!v || cols !== 2 || this.min) return false;
+			return (v.status === 'reading' && this.two) || (v.status === 'ready' && !v.simple && !v.rules && !this.gone);
+		}
+
+		/** The person's own box for the panel, kept inside the window: {left, top, width, height}. */
+		own(lay, drawn = null) {
+			const width = this.at.w !== undefined ? Math.min(Math.max(MINW, this.at.w), Math.max(MINW, innerWidth)) : drawn ?? lay.width;
+			const at = this.clamp(this.at, width);
+			const height = this.at.h !== undefined ? Math.min(Math.max(MINH, this.at.h), Math.max(MINH, innerHeight - at.top - 4)) : Math.max(MINH, innerHeight - at.top - 16);
+			return { ...at, width, height };
+		}
+
+		/** Keep a box as the person's own place (and size, when `sized`), for this page and the next load. */
+		put(b, sized, keep = false) {
+			this.at = { x: Math.round(b.left), y: Math.round(b.top), ...(sized ? { w: Math.round(b.width), h: Math.round(b.height) } : {}), ...(keep ? { keep: true } : {}) };
+			try {
+				localStorage.setItem(KEY, JSON.stringify(this.at));
+			} catch { /* no storage */ }
+		}
+
+		/** A sheet of the add-on's own under the pointer while the panel is dragged or resized (`.shield`). */
+		shield(cursor) {
+			const s = h('div', { class: 'shield', style: `cursor:${cursor}` });
+			this.shadow.append(s);
+			return s;
+		}
+
+		/**
+		 * The panel was let go at `b` after a drag or a resize. Near the log's column a dragged panel takes the column
+		 * (`snap`); over the battle's buttons it is moved off them, unless that happens twice in a row (`settle`).
+		 */
+		letGo(b, sized, snap = false) {
+			const room = this.current()?.room;
+			const col = this.column(room);
+			let keep = false;
+			if (snap && col) {
+				b = { left: col.left, top: col.top, width: col.right - col.left, height: col.bottom - col.top };
+				sized = true;
+				this.pushed = false;
+			} else {
+				const s = Gen3Panel.settle({ box: b, win: [innerWidth, innerHeight], controls: this.controls(room), column: col, pushed: this.pushed });
+				({ box: b, keep } = s);
+				this.pushed = s.pushed && !s.keep;
+				sized = sized || s.moved;
+			}
+			this.put(b, sized, keep);
+			this.draw();
+		}
+
+		clamp({ x, y }, width) {
+			return { left: Math.min(Math.max(0, x), Math.max(0, innerWidth - width)), top: Math.min(Math.max(0, y), Math.max(0, innerHeight - 60)) };
 		}
 
 		drag(e) {
-			if (e.target.closest('button')) return;
+			if (e.target.closest('button') || e.button > 0) return;
 			const r = this.el.getBoundingClientRect();
 			const dx = e.clientX - r.left;
 			const dy = e.clientY - r.top;
-			let at = null;
+			const home = this.isHome;         // (the home panel keeps a spot of its own, and no size)
+			const sized = !home && this.at?.w !== undefined;
+			const col = home || this.min ? null : this.column(this.current()?.room);
+			let moved = false;
+			let sheet = null;
+			let ghost = null;
+			let near = false;
+			let last = null;
 			const move = (m) => {
-				at = this.place(m.clientX - dx, m.clientY - dy);
+				if (!moved) {
+					moved = true;
+					this.moving = true;
+					this.dragging = true;            // (nothing draws the panel anew under the hand: `draw`)
+					sheet = this.shield('move');
+					if (!home) this.minUser = this.min;         // (a shrunk panel that is moved stays shrunk)
+				}
+				const at = this.clamp({ x: m.clientX - dx, y: m.clientY - dy }, r.width);
+				last = at;
+				Object.assign(this.el.style, { left: `${at.left}px`, top: `${at.top}px`, right: 'auto' });
+				// near the battle log's column: offered as the place to let go
+				near = !!col && Math.abs(at.left - col.left) <= SNAP && at.top < col.bottom - 60;
+				if (near && !ghost) {
+					ghost = h('div', { class: 'snap', style: `left:${col.left}px;top:${col.top}px;width:${col.right - col.left}px;height:${col.bottom - col.top}px` });
+					this.shadow.append(ghost);
+				} else if (!near && ghost) {
+					ghost.remove();
+					ghost = null;
+				}
 			};
 			const up = () => {
 				removeEventListener('pointermove', move, true);
 				removeEventListener('pointerup', up, true);
-				try {
-					if (at) localStorage.setItem('gen3ai-panel', JSON.stringify(at));
-				} catch { /* no storage */ }
+				removeEventListener('pointercancel', up, true);
+				sheet?.remove();
+				ghost?.remove();
+				this.moving = false;
+				this.dragging = false;
+				if (!moved || !last) return;
+				if (home) {
+					// (the home panel dropped on the Battle button or a picker is not left there: it goes back to its rule)
+					const on = this.homeBlocks().some((b) => meet(b, { left: last.left, top: last.top, right: last.left + r.width, bottom: last.top + r.height }));
+					this.homeAt = on ? null : { x: last.left, y: last.top };
+					try {
+						if (this.homeAt) localStorage.setItem(HOME_KEY, JSON.stringify(this.homeAt));
+						else localStorage.removeItem(HOME_KEY);
+					} catch { /* no storage */ }
+					this.draw();
+					return;
+				}
+				this.letGo({ left: last.left, top: last.top, width: r.width, height: r.height }, sized, near);
 			};
 			addEventListener('pointermove', move, true);
 			addEventListener('pointerup', up, true);
+			addEventListener('pointercancel', up, true);
+		}
+
+		/** An edge or a lower corner is dragged: the panel's width and height follow, never under the least that keeps it readable. */
+		resize(e, edge) {
+			if (e.button > 0) return;
+			e.preventDefault();
+			e.stopPropagation();
+			const r = this.el.getBoundingClientRect();
+			const start = { left: r.left, top: r.top, width: r.width, height: r.height };
+			const sheet = this.shield(getComputedStyle(e.currentTarget).cursor);
+			let b = start;
+			let frame = 0;
+			this.moving = true;
+			const move = (m) => {
+				const x = Math.min(Math.max(0, m.clientX), innerWidth);
+				const y = Math.min(Math.max(0, m.clientY), innerHeight);
+				b = { ...start };
+				if (edge.includes('l')) {
+					b.left = Math.min(x, start.left + start.width - MINW);
+					b.width = start.left + start.width - b.left;
+				}
+				if (edge.includes('r')) b.width = Math.max(MINW, x - start.left);
+				if (edge.includes('b')) b.height = Math.max(MINH, y - start.top);
+				// (drawn anew at most once a frame: the columns and the density follow the size as it is dragged)
+				if (!frame) {
+					frame = requestAnimationFrame(() => {
+						frame = 0;
+						this.put(b, true, this.at?.keep === true);
+						this.draw();
+					});
+				}
+			};
+			const up = () => {
+				removeEventListener('pointermove', move, true);
+				removeEventListener('pointerup', up, true);
+				removeEventListener('pointercancel', up, true);
+				if (frame) cancelAnimationFrame(frame);
+				sheet.remove();
+				this.moving = false;
+				this.letGo(b, true);
+			};
+			addEventListener('pointermove', move, true);
+			addEventListener('pointerup', up, true);
+			addEventListener('pointercancel', up, true);
+		}
+
+		/** A double click on the title bar: back to the automatic place, and to opening and shrinking by itself. */
+		home(e) {
+			if (e.target.closest('button')) return;
+			if (this.isHome) this.homeAt = null;
+			else {
+				this.at = null;
+				this.pushed = false;
+				this.minUser = null;
+			}
+			try {
+				localStorage.removeItem(this.isHome ? HOME_KEY : KEY);
+			} catch { /* no storage */ }
+			this.draw();
+		}
+
+		/** The core's answer to the home panel's question (`checks.js`); `asking`: this page has just asked again. */
+		health(data) {
+			this.checks = data;
+			if (this.isHome) this.draw();
+		}
+
+		asking(at) {
+			this.asked = at;
+		}
+
+		/** The last game alone changed (a mark was set or removed), or could not be. */
+		lastGame(last, note) {
+			if (this.checks) this.checks = { ...this.checks, last };
+			this.homeNote = note || null;
+			if (this.isHome) this.draw();
+		}
+
+		/** Start showing the home panel before any battle has spoken (the content script calls it once the page has a root). */
+		start() {
+			if (this.homeOn) this.draw();
 		}
 
 		view(v) {
@@ -191,51 +640,89 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 		fatal(text) {
 			this.gone = text;
 			this.autoOn = false;
-			if (this.views.size) this.draw();
+			if (this.views.size || this.homeOn) this.draw();
 		}
 
-		/** The battle on screen; with none on screen, the one that spoke last. */
-		current() {
-			const shown = [...document.querySelectorAll('[id^="room-battle-"]')].filter((e) => e.offsetParent !== null || getComputedStyle(e).display !== 'none')
+		/** The battle rooms on screen. */
+		shownRooms() {
+			return [...document.querySelectorAll('[id^="room-battle-"]')].filter((e) => e.offsetParent !== null || getComputedStyle(e).display !== 'none')
 				.map((e) => e.id.slice('room-'.length));
+		}
+
+		/**
+		 * The battle the panel is about: the one on screen. With none on screen, a battle of this page that is being
+		 * PLAYED (in another tab of the client) keeps the panel; with none of those either there is no battle to show
+		 * (null), and the home panel is drawn. (A panel made with no home panel shows the battle that spoke last: no page
+		 * makes one so any more; the demo's page did at first, and kept a finished game on screen.)
+		 */
+		current() {
+			const shown = this.shownRooms();
 			const at = /battle-[a-z0-9-]+/.exec(location.pathname + location.hash)?.[0];
 			const room = shown.length ? (shown.includes(at) ? at : shown[0]) : null;
 			// never another battle's advice beside the one on screen
 			if (room) return this.views.get(room) || (this.views.size ? { ...this.views.get(this.latest), room, status: 'reading', reason: null, turn: 0, opponent: null, model: null, last: null } : null);
-			return this.views.get(at) || this.views.get(this.latest);
+			if (!this.homeOn) return this.views.get(at) || this.views.get(this.latest);
+			const played = [...this.views.values()].filter((v) => v.mine);
+			return played.find((v) => v.room === at) || played.find((v) => v.room === this.latest) || played.at(-1) || null;
 		}
 
 		draw() {
+			// (while the panel is dragged it is where the hand has it: a new view from the add-on's core waits for the letting go)
+			if (this.dragging) return;
 			const v = this.current();
 			const home = document.getElementById('gd');       // the demo's three buttons: nothing to say over them
 			if (this.host) this.host.style.display = home && !home.hidden ? 'none' : '';
-			if (!v) return;
+			if (!v) {
+				if (this.homeOn) this.drawHome();
+				return;
+			}
+			this.isHome = false;
 			this.mount();
 			this.watchRoom();
+			const lay = this.layout(v.room, v);
 			const was = this.el.querySelector('.body');
 			const scroll = was?.scrollTop || 0;
 			// while a new turn is read the panel keeps its size (and shows nothing old): it does not jump every turn
 			if (was && v.status !== 'reading') this.height = null;
-			else if (was) this.height ??= was.offsetHeight + (this.el.querySelector('.now')?.offsetHeight || 0);
+			else if (was) this.height ??= this.two ? this.el.querySelector('.cols').offsetHeight : was.offsetHeight + (this.el.querySelector('.now')?.offsetHeight || 0);
 			// how much room `.now` has: the window (a zoom shrinks it), less the bar and the foot
-			const room = innerHeight - (this.el.getBoundingClientRect().top || 56) - 16 - 40 - 34;
-			// roomy and normal leave the scrolling part below a fair share; a short window gets the few-line form, and a very
-			// short one (under about 450px of window) the fewest rows
-			const fits = room >= 900 ? 'roomy' : room >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
+			const room = (lay.height ?? innerHeight - lay.top - 16) - 40 - 34;
+			// One column: roomy and normal leave the scrolling part below a fair share; a short window gets the few-line form,
+			// and a very short one (under about 450px of window) the fewest rows. Two columns: the decision has the whole
+			// height of its own column, so it starts with everything
+			const fits = lay.cols === 2 ? 'roomy' : room >= 900 ? 'roomy' : room >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
 			// ... and what has to go in it: a turn with more to say (a Substitute, moves that can KO, a Hidden Power's types) is
 			// drawn again one step more compact until it fits, so that it never needs scrolling
 			const steps = ['roomy', 'normal', 'tight', 'tiny', 'bare'];
+			let fit = false;
 			for (let at = steps.indexOf(fits); ; at++) {
 				this.dense = steps[at];
-				if (this.paint(v, room, scroll) || at === steps.length - 1) break;
+				fit = this.paint(v, room, scroll, lay);
+				if (fit || at === steps.length - 1) break;
 			}
+			// a height of the person's own that the decision does not fit even at its barest: the decision wins, and the
+			// panel is as tall as the window allows for this turn
+			if (!fit && lay.height) this.paint(v, innerHeight - lay.top - 16 - 40 - 34, scroll, { ...lay, height: null });
 		}
 
-		/** Draw the panel at the density set; true when the part that never scrolls fits its room. */
-		paint(v, room, scroll) {
+		/** Draw the panel at the density set, where `lay` says; true when the part that never scrolls fits its room. */
+		paint(v, room, scroll, lay = { cols: 1, width: ONE, left: 0, top: TOP }) {
 			this.pinned = [];
+			// (two columns are worth it when there is a decision to show; a turn being read keeps the shape of the turn before)
+			const reading = v.status === 'reading' && this.two && !this.min && lay.cols === 2;
+			this.two = this.twoFor(v, lay.cols);
 			const below = this.body(v);
+			// (a place of the person's own comes with the width it was limited by: `layout`)
+			const width = lay.sized || lay.dragged || this.two ? lay.width : Math.min(lay.width, ONE);
+			// (one column where two would fit, and a panel shrunk by hand: at the same edge, the one the rule anchors it to)
+			Object.assign(this.el.style, { left: `${lay.dragged || lay.anchor === 'left' ? lay.left : lay.left + lay.width - width}px`, top: `${lay.top}px`, right: 'auto', width: `${width - 2}px`,
+				height: lay.height && !this.min ? `${lay.height}px` : '', maxHeight: lay.height && !this.min ? 'none' : `calc(100vh - ${lay.top + 12}px)`, display: '' });
+			this.el.classList.toggle('sized', !!lay.height && !this.min);
 			this.el.classList.toggle('min', this.min);
+			this.el.classList.toggle('two', this.two);
+			this.el.dataset.cols = this.two ? 2 : 1;
+			this.el.dataset.home = '';
+			this.el.dataset.forced = '';
 			this.el.dataset.room = v.room;
 			this.el.dataset.decision = v.id || '';
 			// only the demo page's Watch scene has it (`v.autoplay`); in a battle of your own the add-on informs and never acts
@@ -244,14 +731,21 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				: h('button', { title: 'The network chooses the moves until you stop it. Off again on every page load.',
 					onclick: () => this.on.auto(true) || this.auto(true, null) }, 'Autoplay');
 			this.el.replaceChildren(...[
-				h('div', { class: 'bar', onpointerdown: (e) => this.drag(e) }, h('b', {}, 'gen3ai', this.version && h('span', {}, ` ${this.version}`)),
+				// the edges and the lower corners resize it (never the top: that is the bar, which moves it)
+				...['l', 'r', 'b', 'bl', 'br'].map((edge) => h('div', { class: `rz ${edge}`, title: 'Drag to resize the panel. A double click on its title bar puts place and size back.', onpointerdown: (ev) => this.resize(ev, edge) })),
+				h('div', { class: 'bar', title: 'Drag to move the panel; drag an edge or a lower corner to resize it. Double-click here to put place and size back beside the battle.', onpointerdown: (e) => this.drag(e), ondblclick: (e) => this.home(e) },
+					h('b', {}, 'gen3ai', this.version && h('span', {}, ` ${this.version}`)),
 					h('span', { class: 'turn' }, v.turn ? `Turn ${v.turn}` : '', v.opponent ? ` against ${v.opponent}` : ''), autoBtn,
 					h('button', { 'aria-label': this.min ? 'Open the panel' : 'Shrink the panel', onclick: () => {
-						this.min = !this.min;
+						this.minUser = !this.min;
 						this.draw();
 					} }, this.min ? '+' : '–')),
-				this.pinned.length > 0 && h('div', { class: `now${this.dense === 'bare' ? ' bare' : ''}`, style: `max-height:${Math.max(200, room - { roomy: 140, normal: 140, tight: 50, tiny: 12, bare: 12 }[this.dense])}px` }, this.pinned),
-				h('div', { class: 'body', style: this.height ? `min-height:${this.height}px` : null }, below),
+				// (two columns: each has the whole height and scrolls by itself; one: the decision leaves the reference a share)
+				h('div', { class: 'cols', style: this.two && this.height ? `min-height:${this.height}px` : null },
+					reading ? h('div', { class: 'now' }, below)
+						: this.pinned.length > 0 && h('div', { class: `now${this.dense === 'bare' ? ' bare' : ''}`,
+							style: `max-height:${this.two ? Math.max(200, room) : Math.max(200, room - { roomy: 140, normal: 140, tight: 50, tiny: 12, bare: 12 }[this.dense])}px` }, this.pinned),
+					h('div', { class: 'body', style: this.two ? `max-height:${Math.max(200, room)}px` : this.height ? `min-height:${this.height}px` : null }, reading ? null : below)),
 				h('div', { class: 'foot' }, h('span', { class: 'm', title: v.model ? `sha256 ${v.model.sha256 || ''}` : '' },
 					v.model ? `${v.model.name}, ${v.backend === 'box' ? 'on the box' : 'in this browser'}, ${v.ms} ms` : ''),
 				v.saving && h('span', { class: `sv ${v.saving.state}`, title: `${v.saving.text}. Your games are saved to your box, the other player's name replaced; the switch is in the add-on's settings.` },
@@ -272,8 +766,103 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			// against what is DRAWN, not what was on screen at the last look: the player may go away and back in between
 			this.timer = setInterval(() => {
 				const home = document.getElementById('gd');
-				if (this.current()?.room !== this.el.dataset.room || (home && !home.hidden) !== (this.host.style.display === 'none' && !!home)) this.draw();
+				const v = this.current();
+				// (the home panel: drawn again only when what it says has changed, and moved when its rule says so)
+				if (!v && this.homeOn) {
+					if (!this.dragging) this.draw();
+					return;
+				}
+				const room = v?.room;
+				// (and when the rule would now put it elsewhere: the window, the battle's own size, another add-on's panel opened or closed)
+				const moved = () => this.host.style.display !== 'none' && this.rule !== JSON.stringify(this.ruled(room));
+				if (room !== this.el.dataset.room || (home && !home.hidden) !== (this.host.style.display === 'none' && !!home) || moved()) this.draw();
 			}, 300);
+		}
+
+		/**
+		 * THE HOME PANEL: no battle on screen and none being played. One line that says whether everything is good
+		 * (`health.js` words what the core checked), its items and the last game on a click.
+		 */
+		drawHome() {
+			this.mount();
+			// (the demo's own start screen: nothing to say over it, as for the battle panel)
+			const start = document.getElementById('gd');
+			this.host.style.display = start && !start.hidden ? 'none' : '';
+			this.watchRoom();
+			const first = !this.isHome;
+			this.isHome = true;
+			if (first) this.on.home?.();                   // (the panel has just become the home panel: the page asks the core)
+			const m = H.line(this.checks, Date.now(), { version: this.version, gone: !!this.gone, asked: this.asked });
+			const blocks = this.homeBlocks();
+			const clear = (at, width, height) => !blocks.some((r) => meet(r, { left: at.left, top: at.top, right: at.left + width, bottom: at.top + height }));
+			const width = Math.min(HOME, innerWidth - 2 * EDGE);
+			/** Paint it (only when what it says has changed), at its width, and say how large it is. */
+			const paint = (details, bar) => {
+				const key = JSON.stringify([m, bar, details, this.homeNote]);
+				if (key !== this.homeDrawn || this.el.dataset.home !== '1') this.paintHome(m, details);
+				this.homeDrawn = key;
+				this.el.classList.toggle('min', bar);
+				Object.assign(this.el.style, { display: '', right: 'auto', width: `${(bar ? BAR.width : width) - 2}px` });
+				const r = this.el.getBoundingClientRect();
+				return { width: Math.round(r.width), height: Math.round(r.height) };
+			};
+			/** Where the open panel goes: the spot the person dragged it to while it covers nothing there, else the rule. */
+			const open = (details) => {
+				const size = paint(details, false);
+				const at = this.homeAt && this.clamp(this.homeAt, size.width);
+				return at && clear(at, size.width, size.height) ? { ...at, shrunk: false, hidden: false } : Gen3Panel.placeHome({ win: [innerWidth, innerHeight], blocks, size });
+			};
+			let lay = this.homeMin ? { shrunk: true } : open(this.homeOpen);
+			if (lay.shrunk && !this.homeMin && this.homeOpen) lay = open(false);       // (no room for the details: the one line alone)
+			// its bar alone: by the person's choice, or because the open panel would cover what it must not
+			if (lay.shrunk) {
+				paint(false, true);
+				const at = this.homeMin && this.homeAt && this.clamp(this.homeAt, BAR.width);
+				lay = at && clear(at, BAR.width, BAR.height) ? { ...at, shrunk: true, hidden: false } : { ...Gen3Panel.placeHome({ win: [innerWidth, innerHeight], blocks, size: BAR }), shrunk: true };
+			}
+			this.el.dataset.forced = lay.shrunk && !this.homeMin ? '1' : '';
+			Object.assign(this.el.style, { left: `${lay.left}px`, top: `${lay.top}px`, maxHeight: `calc(100vh - ${lay.top + 12}px)`, display: lay.hidden ? 'none' : '' });
+		}
+
+		/** The home panel's contents from `health.js`'s answer. `details`: its items and the last game are open. */
+		paintHome(m, details) {
+			const mark = { ok: '✓', bad: '✗', warn: '!', off: '–', old: '…' };
+			const act = (label, set) => h('button', { class: 'fold', onclick: () => this.on.lastMark?.(m.last.game, set) }, label);
+			const l = m.last;
+			// the last game: its result, whether it is on the box, and the mark "inconclusive" (the rule is `health.js` `offers`)
+			const last = l && h('div', { class: 'lg', 'data-game': l.game, title: 'An inconclusive game counts as neither a win nor a loss in anything that reads your saved games; its turns stay fully usable.' },
+				h('div', {}, l.text, h('span', { class: 'dim' }, ` · ${l.age}`)),
+				h('div', { class: l.saved.tone === 'ok' ? 'dim' : 'miss' }, `${l.saved.text}.`),
+				l.marked ? h('div', {}, 'Marked inconclusive: neither a win nor a loss. ', l.canMark && act('Remove the mark', false))
+					: l.offer && l.canMark ? h('div', {}, `${l.why} If you left for an outside reason, `, act('mark it inconclusive', true), '.') : null,
+				this.homeNote && h('div', { class: 'miss' }, this.homeNote));
+			const min = () => {
+				this.homeMin = !this.homeMin;
+				try {
+					localStorage.setItem(HOME_MIN, this.homeMin ? '1' : '0');
+				} catch { /* no storage */ }
+				this.draw();
+			};
+			this.el.dataset.home = '1';
+			this.el.dataset.room = '';
+			this.el.dataset.decision = '';
+			this.el.dataset.cols = 1;
+			this.el.dataset.tone = m.tone;
+			this.el.replaceChildren(
+				h('div', { class: 'bar', title: `${m.line} Drag to move the panel. Double-click to put it back.`, onpointerdown: (e) => this.drag(e), ondblclick: (e) => this.home(e) },
+					h('b', {}, 'gen3ai', this.version && h('span', {}, ` ${this.version}`)),
+					h('span', { class: 'turn' }, h('span', { class: `dot ${m.tone}` }), m.short),
+					h('button', { class: 'shrink', 'aria-label': this.homeMin ? 'Open the panel' : 'Shrink the panel', onclick: min }, this.homeMin ? '+' : '–')),
+				h('div', { class: 'hm' },
+					h('button', { class: `hl ${m.tone}`, 'aria-expanded': details ? 'true' : 'false', title: details ? 'Hide the details' : 'Show what was checked', onclick: () => {
+						this.homeOpen = !this.homeOpen;
+						this.draw();
+					} }, h('span', { class: `dot ${m.tone}` }), h('span', { class: 'say' }, m.line), m.age && h('span', { class: 'dim age' }, `checked ${m.age}`), h('span', { class: 'dim car' }, details ? '▾' : '▸')),
+					details && m.items.map((it) => h('div', { class: `it ${it.tone}`, 'data-key': it.key },
+						h('span', { class: 'k' }, mark[it.tone] || '·'), h('span', { class: 'w' }, it.text, it.age && it.tone === 'ok' && h('span', { class: 'dim' }, ` · checked ${it.age}`),
+							it.age && it.tone === 'old' && h('span', { class: 'dim' }, ` · last checked ${it.age}`)))),
+					// (a game that has just ended stays under the one line for a while; later it is among the details)
+					(details || l?.recent) && last));
 		}
 
 		body(v) {
@@ -287,30 +876,36 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			}
 			if (v.status !== 'ready') {
 				const bad = ['refused', 'dead', 'offline', 'note'].includes(v.status);
-				if (!(v.halt && v.status === 'refused')) out.push(h('div', { class: `msg${bad ? ' bad' : ''}` }, v.reason || 'Thinking about this turn…'));
+				// (`detail`: what exactly did not fit, on hover, for whoever looks into it)
+				if (!(v.halt && v.status === 'refused')) out.push(h('div', { class: `msg${bad ? ' bad' : ''}`, ...(v.detail ? { title: v.detail, 'data-detail': '1' } : {}) }, v.reason || 'Thinking about this turn…'));
 				if (v.status === 'ended') out.push(this.afterGame(v));
 				if (v.status !== 'reading' && (!v.simple || v.guessFirst)) out.push(this.versus(v));
 				return out;
 			}
 			if (v.simple) return [...out, ...this.simple(v)];
+			// LEFT (or above), never scrolling: this turn's decision. RIGHT (or below), scrolling: reference
 			this.pinned = [this.lastTurn(v), this.ours(v), this.expected(v)];
-			out.push(this.team(v), this.sets(v), this.versus(v),
+			const c = this.numbers(v);
+			out.push(!v.forced && !v.hidden && c && this.switchIns(c, v.intent), this.team(v), this.sets(v), this.versus(v),
 				h('div', { class: 'note' }, 'Damage, KO chances and speed are arithmetic for the set shown. Everything else is the model\'s belief, not fact: it is surest, and most often wrong, about teams unlike the ones it trained on.'));
 			return out;
 		}
 
 		/**
 		 * After a game of your own: the mark "inconclusive", for a game left for an outside reason. Offered quietly here (a
-		 * line, never a popup), and said first when the game ended by your own forfeit or on the timer. Set and removed here.
+		 * line, never a popup), only when the game ended by your own forfeit, timer or disconnect. Set and removed here.
 		 */
 		afterGame(v) {
-			if (!v.canMark && !v.inconclusive && !v.markNote) return null;
+			// THE RULE (`health.js` `offers`): the mark is offered only when the game ended by your own forfeit, timer or
+			// disconnect. Never after a win however it came, a loss played to the end or a tie, nor when how it ended or by
+			// whom is not known. A mark that is on can always be removed.
+			const offer = v.canMark && !v.inconclusive ? H.offers(v.end) : null;
+			if (!offer && !v.inconclusive && !v.markNote) return null;
 			const act = (label, set) => h('button', { class: 'fold', onclick: () => this.on.gameMark(v.room, set) }, label);
-			const left = v.end?.by !== 'us' ? null : v.end.how === 'forfeit' ? 'You forfeited this game.' : 'You lost this game on the timer.';
+			const left = offer === 'forfeit' ? 'You forfeited this game.' : 'You lost this game on the timer.';
 			return h('div', { class: 'note after', title: 'An inconclusive game counts as neither a win nor a loss in anything that reads your saved games; its turns stay fully usable. The number of such games is shown beside your record.' },
 				v.inconclusive ? ['Marked inconclusive: neither a win nor a loss. ', v.canMark && act('Remove the mark', false)]
-					: left ? [`${left} If you left for an outside reason, `, act('mark it inconclusive', true), ': it then counts as neither a win nor a loss.']
-						: [act('Mark this game inconclusive', true), ' if you left it for an outside reason.'],
+					: offer ? [`${left} If you left for an outside reason, `, act('mark it inconclusive', true), ': it then counts as neither a win nor a loss.'] : null,
 				v.markNote && h('div', { class: 'miss' }, v.markNote));
 		}
 
@@ -396,8 +991,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				(rest > 0.005 || hidden > 0 || this.more.intent) && h('div', { class: 'dim' }, rest > 0.005 ? `everything else ${pct(rest)} ` : null,
 					(hidden > 0 || this.more.intent) && this.fold('intent', hidden > 0 ? `show ${hidden} more` : 'show fewer')),
 				heldIn && h('div', { class: 'spd st', title: heldIn }, tightNow ? N.heldBrief(v.held.theirs, 'theirs', me?.species) : heldIn),
-				mine && h('div', { class: 'last' }, `You expect: ${mine}`),
-				c && this.switchIns(c, v.intent));
+				mine && h('div', { class: 'last' }, `You expect: ${mine}`));
 		}
 
 		/** A folded list's switch: `.now` shows the first few of a list, and the player opens the rest. */
@@ -464,14 +1058,16 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const tight = SHORT.includes(this.dense);
 			// (what a move that does no damage does when it works is no news in a short window: only that it fails is)
 			if (top.tone === 'effect' && tight && !top.over) return null;
-			// in a short window: one line, with the range over the sets and the chance to hit; the rest is in the tooltip
-			const more = tight ? N.brief(m) : N.detail(m);
-			return h('div', { class: `sub ${top.tone}${tight ? ' tight' : ''}`, title: N.full(m, who) },
+			// the grey part is short, and on the figure's own line when it fits: the likeliest set's figure and the chance to
+			// hit (with room, also an opponent's Hidden Power by its likeliest type). A crit, the likeliest set's own KO
+			// chance and the notes are one hover away (`N.full`)
+			const more = tight ? N.brief(m) : N.shorter(m);
+			return h('div', { class: `sub ${top.tone}`, title: N.full(m, who) },
 				lead && h('span', { class: 'dim' }, lead), h('b', {}, top.text), top.tone === 'dmg' && !tight && !m.sub && h('span', { class: 'dim' }, `to ${who}`),
 				top.over && !tight && h('span', { class: 'dim' }, top.over),
 				// (a short window gets the short form: "KO up to 69%"; the full words are a hover away)
 				top.ko && h('span', { class: `ko${top.ko === 'KO' ? ' sure' : ''}`, title: top.ko }, tight ? top.ko.replace('KO: depends on their set, ', 'KO ') : top.ko),
-				more.length > 0 && h('span', { class: 'more' }, more.join(' · ')));
+				more.length > 0 && h('span', { class: 'more in' }, more.join(' · ')));
 		}
 
 		/** Their active's moves into each of ours that could come in: one row a Pokemon, one column a move. */
@@ -498,14 +1094,13 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				return h('div', { class: `c ${cls}`, title: N.full(m, x.to.replace(/^p[12]: /, '')) }, text);
 			};
 			const who = (x) => c.us.find((m) => m.key === x.to)?.species || x.to;
-			const open = this.more.grid !== (this.dense === 'roomy');          // open by default only where there is room
-			if (!open && (this.dense === 'tiny' || this.dense === 'bare')) return null;                   // a very short window: one click on "show more" brings it
-			if (!open) return h('div', { class: 'cap' }, this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`));
-			return [h('div', { class: 'cap', title: 'Percent of your Pokémon\'s full HP, without a crit. A switch-in takes Spikes first. Purple columns are moves they have not shown. Hover a number for the rest.' },
+			const open = this.more.grid !== (this.two || this.dense === 'roomy');          // open by default only where there is room: a column of its own, or a tall window
+			if (!open) return h('section', { class: 'ins' }, h('div', { class: 'cap' }, this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`)));
+			return h('section', { class: 'ins' }, h('div', { class: 'cap', title: 'Percent of your Pokémon\'s full HP, without a crit. A switch-in takes Spikes first. Purple columns are moves they have not shown. Hover a number for the rest.' },
 				this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`), ', % of full HP over the likely sets (', h('span', { class: 'hot' }, 'half or a 2HKO'), ', ', h('span', { class: 'ko' }, 'can KO'), ')'),
 			h('div', { class: 'grid', style: `grid-template-columns: minmax(0, 1.25fr) repeat(${cols.length}, minmax(0, 1fr))` },
 				h('div', { class: 'h' }), cols.map(({ m }) => h('div', { class: `h r${m.src === 'seen' ? '' : ' maybe'}`, title: `${m.name}${m.src === 'seen' ? '' : ' (not shown yet)'}` }, short(m.name))),
-				rows.map((x) => [h('div', { class: 'h', title: x.spikes ? `takes ${x.spikes} HP from Spikes coming in` : '' }, who(x)), cols.map((col) => cell(x, col))]))];
+				rows.map((x) => [h('div', { class: 'h', title: x.spikes ? `takes ${x.spikes} HP from Spikes coming in` : '' }, who(x)), cols.map((col) => cell(x, col))])));
 		}
 
 		team(v) {
@@ -584,10 +1179,10 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				if (r.kind === 'move' && foe && hit) {
 					const m = hit.moves.find((x) => sameMove(x.id, r.id));
 					if (!m) return null;
-					// what the pick is for when it does nothing to their active Pokemon, or when a switch is expected; a
-					// protecting move's chance; and Endure against a KO figure
+					// that their active Pokemon can lift the status the pick gives; what the pick is for when it does nothing to
+					// their active Pokemon, or when a switch is expected; a protecting move's chance; and Endure against a KO figure
 					const mt = r.swap && c.out.find((x) => x.to === r.swap.id)?.moves.find((x) => sameMove(x.id, r.id));
-					const why = [N.purpose(r, m, mt, foe.species), r.chance !== undefined && (tightNow ? N.repeatBrief(r.chance) : N.repeat(r.chance, false)), r.endure && N.endure(r.endure, foe.species)].filter(Boolean);
+					const why = [r.cure && N.cure(r.cure), N.purpose(r, m, mt, foe.species), r.chance !== undefined && (tightNow ? N.repeatBrief(r.chance) : N.repeat(r.chance, false)), r.endure && N.endure(r.endure, foe.species)].filter(Boolean);
 					// (the reason it does nothing is in the sentence: the bare "fails: …" line above it would say it twice)
 					return [!(r.dead?.all && N.headline(m, foe.species).tone === 'none') && this.line(m, foe.species),
 						why.length > 0 && h('div', { class: 'sub for', title: why.join('\n') }, h('span', { class: 'more' }, why.join(' · ')))];

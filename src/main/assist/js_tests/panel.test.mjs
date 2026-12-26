@@ -11,13 +11,13 @@ class El {
 	replaceChildren(...kids) { this.kids = kids; }
 	querySelector(sel) { return this.all(sel.slice(1))[0] ?? null; }
 	setAttribute(k, v) { this.attrs[k] = v; }
-	addEventListener() {}
+	addEventListener(type, f) { (this.on ??= {})[type] = f; }
 	get text() { return this.kids.map((k) => (typeof k === 'string' ? k : k.text)).join(''); }
 	all(cls) { return this.kids.flatMap((k) => (typeof k === 'string' ? [] : [...(k.className.split(' ').includes(cls) ? [k] : []), ...k.all(cls)])); }
 }
 const page = { document: { createElement: (t) => new El(t) }, console };
 page.globalThis = page;
-for (const f of ['numbers.js', 'rules.js', 'panel.js']) vm.runInNewContext(fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), 'utf8'), page);
+for (const f of ['numbers.js', 'rules.js', 'health.js', 'panel.js']) vm.runInNewContext(fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), 'utf8'), page);
 
 const move = (id, name, pct, o = {}) => ({ id, name, src: 'ours', priority: 0, kind: 'damage', pct, dmg: [50, 60], hp: 300, max_hp: 300, crit_pct: [pct[0] * 2, pct[1] * 2], crit_in: 16, acc: 100, notes: [],
 	ko: { one: 0, two: 0.5 }, range: { pct: [pct[0] - 3, pct[1] + 4], ko_one: [0, 0], sets: 12, no_damage: 0 }, ...o });
@@ -42,10 +42,10 @@ const view = (o = {}) => ({
 	...o,
 });
 /** The whole panel as `paint` draws it (the bar, the part that never scrolls, the body, the foot). */
-const paint = (v, version) => {
+const paint = (v, version, lay) => {
 	const p = new page.Gen3Panel({}, version);
 	p.el = new El('div');
-	p.paint(v, 600, 0);
+	p.paint(v, 600, 0, lay);
 	return p.el;
 };
 const draw = (v, dense = 'normal') => {
@@ -76,7 +76,11 @@ test('our pick and their expected action, with damage, KO chance and speed, are 
 		// (the fixture's likely sets disagree, so each line leads with the range over them and the likeliest set follows)
 		assert.match(t, /Surf.*43\.1–58\.5%.*likeliest (set )?46\.1–54\.5%/s, `${dense}: our first pick with its damage`);
 		assert.match(t, /Earthquake.*28\.2–40\.9%.*likeliest (set )?31\.2–36\.9%/s, `${dense}: their first expected move with its damage`);
-		if (dense !== 'tight' && dense !== 'tiny') assert.match(t, /Surf.*over 12 likely sets.*likeliest set 46\.1–54\.5%, 2HKO 50%/s);
+		// (the grey part is short at every size: the likeliest set's figure. Its own KO chance and the crit are one hover away)
+		if (dense !== 'tight' && dense !== 'tiny') assert.match(t, /Surf.*over 12 likely sets.*likeliest 46\.1–54\.5%/s);
+		assert.doesNotMatch(t, /likeliest set|crit/, `${dense}: no long grey line`);
+		const surf = now.all('sub').find((x) => /43\.1–58\.5%/.test(x.text));
+		assert.match(surf.attrs.title, /likeliest set 46\.1–54\.5%, 2HKO 50%\ncrit \(1 in 16\): 92\.2–109%/, `${dense}: every figure is in the tooltip`);
 		assert.match(t, /Speed unsure: 219 vs 158 \(158–243 likely\); 20% of usual spreads outspeed you/);
 		assert.doesNotMatch(body.text, /Our pick|What they will do this turn/);
 		assert.match(body.text, /Their team.*Their sets/s);
@@ -89,8 +93,8 @@ test('our pick and their expected action, with damage, KO chance and speed, are 
 	assert.deepEqual([tiny.all('mine').length, tiny.all('row').length - tiny.all('mine').length], [2, 1]);
 	assert.match(tight.text, /show 2 more/);
 	assert.match(tight.text, /likeliest 46\.1–54\.5%/);
-	assert.doesNotMatch(tight.text, /crit/);
-	assert.match(roomy.text, /crit \(1 in 16\)/);
+	assert.match(roomy.text, /Surf70%43\.1–58\.5%to Tyranitarover 12 likely setslikeliest 46\.1–54\.5%Ice Beam/, 'with room: who it hits and over how many sets, then the short grey part');
+	assert.match(tight.text, /Surf70%43\.1–58\.5%likeliest 46\.1–54\.5%Ice Beam/);
 	const opened = draw(view(), 'tight');
 	opened.p.more.pick = true;
 	opened.p.pinned = [];
@@ -226,6 +230,35 @@ test('what cannot happen is drawn as the advice object says: marks, what holds a
 	assert.doesNotMatch(few.text, /badly poisons/);
 });
 
+test('under a status move of ours the panel draws the line the advice object carries: they can cure it', () => {
+	const v = view();
+	v.calc.out[0].moves[2] = move('toxic', 'Toxic', [0, 0], { kind: 'status', pct: undefined, ko: undefined, range: undefined, effect: { does: 'badly poisons', fails: null }, acc: 85, cures: ['refresh', 'rest', 'naturalcure'] });
+	const ours = (x, dense) => {
+		const d = draw(x, dense);
+		d.p.more = { pick: true, intent: false, grid: false };
+		const e = new El('div');
+		e.append(...[d.p.ours(x)].flat(4).filter(Boolean));
+		return e.text;
+	};
+	// the row as `advice.js` hands it over; the panel works nothing out: with no `cure` on the row it says nothing
+	assert.doesNotMatch(ours(v, 'roomy'), /cure|Refresh/);
+	const toxic = v.pick.findIndex((r) => r.id === 'toxic');
+	const withCure = (cure, more = {}) => ({ ...v, pick: v.pick.map((r, i) => (i === toxic ? { ...r, cure, ...more } : r)) });
+	for (const dense of ['roomy', 'normal', 'tight', 'tiny']) {
+		const t = ours(withCure({ by: 'refresh', sure: true, p: 1 }), dense);
+		assert.match(t, /Toxic4%.*they have shown Refresh and can cure it/s, dense);
+		assert.equal((t.match(/can cure it/g) || []).length, 1, `${dense}: under that one move`);
+		assert.match(t, /Toxic4%/, 'the network\'s figure for the pick is as it was');
+	}
+	assert.match(ours(withCure({ by: 'rest', sure: true, p: 1 }), 'normal'), /Toxic4%.*they have shown Rest and can sleep it off/s);
+	assert.match(ours(withCure({ by: 'naturalcure', sure: true, p: 1 }), 'normal'), /Toxic4%.*Natural Cure: cured when it switches out/s);
+	assert.match(ours(withCure({ by: 'refresh', sure: false, p: 0.23 }), 'normal'), /Toxic4%.*may have Refresh \(23%\)/s);
+	// beside what the pick does to the Pokemon expected in: the cure first (it is about the one that is in)
+	v.calc.out.push({ to: 'skarmory', active: false, moves: [move('toxic', 'Toxic', [0, 0], { kind: 'status', pct: undefined, ko: undefined, range: undefined, effect: { does: 'badly poisons', fails: 'Poison and Steel types cannot be poisoned' }, acc: 85 })] });
+	assert.match(ours(withCure({ by: 'refresh', sure: true, p: 1 }, { swap: { id: 'skarmory', to: 'Skarmory', p: 0.93, total: 0.93 } }), 'normal'),
+		/they have shown Refresh and can cure it · does nothing to Skarmory either \(Poison and Steel types cannot be poisoned\), their likeliest switch \(93%\)/);
+});
+
 test('against a person, their first expected action says how often calls that sure came true; the figure is untouched', () => {
 	const v = view();
 	v.intent = [{ ...v.intent[0], p: 0.93, people: { kind: 'move', right: 77.1, n: 218 } }, ...v.intent.slice(1)];
@@ -298,7 +331,329 @@ test('the notice about Showdown\'s rules is the shared text, and no line about t
 	// accepted: the panel says nothing about the rules any more (the yellow line that stayed for ever is gone)
 	for (const el of [first, paint(view({ public: true, rules: false })), paint(view({ public: false, rules: false }))]) {
 		assert.doesNotMatch(el.text, /Public server|your responsibility/);
-		assert.deepEqual(el.kids.map((k) => k.className), el === first ? ['bar', 'body', 'foot'] : ['bar', 'now', 'body', 'foot']);
+		// (and the five handles that resize it: the two sides, the bottom, the two lower corners)
+		assert.deepEqual(el.kids.map((k) => k.className), ['rz l', 'rz r', 'rz b', 'rz bl', 'rz br', 'bar', 'cols', 'foot']);
+		assert.deepEqual(el.all('cols')[0].kids.map((k) => k.className), el === first ? ['body'] : ['now', 'body']);
 	}
 	assert.doesNotMatch(paint(view({ public: true, rules: false })).text, new RegExp(R.text.title));
+});
+
+// The owner: "see everything at once". Left: this turn's decision. Right: reference.
+test('two columns: the decision at the left, the reference at the right, and nothing in both', () => {
+	const last = { turn: 21, theirs: { text: 'used Earthquake', model: 'Earthquake', modelHit: true, modelP: 0.4 }, ours: { pick: 'Surf', pickP: 0.7, chose: 'Ice Beam', same: false } };
+	const v = view({ last, tally: { turns: 4, guessed: 2, you: 1, model: 2, modelOnGuessed: 1 } });
+	for (const [lay, cols] of [[{ cols: 2, width: 700, left: 788, top: 56 }, 2], [{ cols: 1, width: 350, left: 838, top: 56 }, 1], [undefined, 1]]) {
+		const el = paint(v, '1.2.4', lay);
+		assert.equal(el.dataset.cols, cols);
+		assert.equal(el.style.width, `${(cols === 2 ? 700 : 350) - 2}px`);
+		const [left, right] = el.all('cols')[0].kids;
+		assert.deepEqual([left.className, right.className], ['now', 'body']);
+		const tags = (x, tag) => x.kids.flatMap((k) => (typeof k === 'string' ? [] : [...(k.tag === tag ? [k] : []), ...tags(k, tag)]));
+		const titles = (x) => tags(x, 'h3').map((k) => k.kids[0]);
+		assert.deepEqual(titles(left), ['Our pick', 'What they will do this turn']);
+		assert.deepEqual(titles(right), ['Their team', 'Their sets', 'You versus the model']);
+		// the last-turn lines, our pick with damage and speed, their expected action: left only
+		assert.equal(left.all('lt').length, 1);
+		assert.ok(left.all('mine').length >= 2 && left.all('spd').length >= 1 && left.all('row').length > left.all('mine').length);
+		assert.deepEqual([right.all('lt').length, right.all('mine').length, right.all('row').length, right.all('spd').length], [0, 0, 0, 0]);
+		// their team, their sets, the switch-in table: right only (the table is open where it has a column of its own)
+		assert.deepEqual([left.all('mon').length, left.all('ins').length, left.all('grid').length, left.all('kv').length], [0, 0, 0, 0]);
+		assert.equal(right.all('mon').length, 1);
+		assert.equal(right.all('ins').length, 1);
+		assert.equal(right.all('grid').length, cols === 2 ? 1 : 0);
+		assert.match(right.all('ins')[0].text, /^Tyranitar moves into your switch-ins/);
+		assert.doesNotMatch(left.text, /Their team|Their sets|switch-ins|You versus the model/);
+		assert.doesNotMatch(right.text, /Our pick|What they will do this turn|You chose/);
+		// each column has its own height and scrolls by itself
+		if (cols === 2) assert.deepEqual([left.style.cssText, right.style.cssText], ['max-height:600px', 'max-height:600px']);
+	}
+	// one column where two would fit, when there is no decision to show: the Simple view, a turn being read from the start
+	for (const o of [{ simple: true }, { status: 'reading' }, { status: 'ended', reason: 'This battle is over.' }]) {
+		const el = paint(view(o), '1.2.4', { cols: 2, width: 700, left: 788, top: 56 });
+		assert.equal(el.dataset.cols, 1);
+		assert.deepEqual([el.style.width, el.style.left], ['348px', '1138px'], 'at the same right edge');
+	}
+	// a turn being read keeps the two columns of the turn before (the panel does not jump every turn), and shows nothing old
+	const p = new page.Gen3Panel({});
+	p.el = new El('div');
+	p.paint(v, 600, 0, { cols: 2, width: 700, left: 788, top: 56 });
+	p.paint({ ...v, status: 'reading', reason: null }, 600, 0, { cols: 2, width: 700, left: 788, top: 56 });
+	assert.equal(p.el.dataset.cols, 2);
+	assert.match(p.el.all('now')[0].text, /Thinking about this turn/);
+	assert.doesNotMatch(p.el.all('cols')[0].text, /Surf|Earthquake|%/);
+});
+
+test('the placement rule: right of the battle and of its controls, two columns where they fit, the title bar alone where nothing does', () => {
+	// (through JSON: the panel's code runs in a context of its own, and its objects are compared by value)
+	const place = (win, o = {}) => JSON.parse(JSON.stringify(page.Gen3Panel.place({ win, blocks: [{ left: 0, top: 56, right: 640, bottom: 417 }, { left: 0, top: 426, right: 640, bottom: 570 }], ...o })));
+	const lean = (r) => [r.cols, r.width, r.left, r.shrunk];
+	// (640 + 8 at the left, 12 at the right: 840 px are left of a 1500 px window, 540 of 1200, 340 of 1000)
+	assert.deepEqual(lean(place([1500, 900])), [2, 700, 788, false]);
+	assert.deepEqual(lean(place([1920, 1080])), [2, 700, 1208, false]);
+	assert.deepEqual(lean(place([1360, 900])), [2, 700, 648, false], 'exactly 700 left: two columns, at the battle\'s edge plus 8');
+	assert.deepEqual(lean(place([1359, 900])), [1, 350, 997, false], 'one pixel less: one column');
+	assert.deepEqual(lean(place([1200, 720])), [1, 350, 838, false]);
+	assert.deepEqual(lean(place([1000, 600])), [1, 340, 648, false], 'a narrower single column rather than a covered battle');
+	assert.deepEqual(lean(place([940, 600])), [1, 280, 648, false]);
+	// not even a narrow column: the title bar alone, right of the battle while that is free ...
+	const narrow = place([939, 600]);
+	assert.deepEqual([narrow.shrunk, narrow.bar], [true, { left: 717, top: 56, width: 210 }]);
+	// ... else under the controls, else in the page's header; opened by a click it is one column at the window's edge
+	assert.deepEqual(place([700, 800]).bar, { left: 478, top: 744, width: 210 });
+	assert.deepEqual(place([700, 600]).bar, { left: 478, top: 4, width: 210 });
+	assert.deepEqual(lean(place([700, 600])), [1, 350, 338, true]);
+	// the larger of the two decides (the newer client's controls can be the wider)
+	assert.equal(page.Gen3Panel.place({ win: [1500, 900], blocks: [{ left: 0, top: 56, right: 640, bottom: 417 }, { left: 0, top: 426, right: 700, bottom: 570 }] }).cols, 2);
+	assert.deepEqual(lean(page.Gen3Panel.place({ win: [1500, 900], blocks: [{ left: 0, top: 56, right: 640, bottom: 417 }, { left: 0, top: 426, right: 800, bottom: 570 }] })), [1, 350, 1138, false]);
+	// another add-on's panel at the right (Showdex's Calcdex): ours ends 8 px before it, in one narrower column
+	const dex = [{ left: 1068, top: 56, right: 1500, bottom: 900 }];
+	assert.deepEqual(lean(place([1500, 900], { others: dex })), [1, 350, 710, false]);
+	assert.deepEqual(lean(place([1920, 1080], { others: [{ left: 1180, top: 56, right: 1920, bottom: 1080 }] })), [1, 350, 822, false]);
+	// ... over the battle log instead (its overlay): ours takes the wider stretch, right of it
+	assert.deepEqual(lean(place([1500, 900], { others: [{ left: 641, top: 56, right: 1068, bottom: 860 }] })), [1, 350, 1138, false]);
+	// ... filling the page: the title bar, where it covers neither
+	assert.deepEqual(place([1200, 720], { blocks: [], others: [{ left: 0, top: 56, right: 1200, bottom: 720 }] }).bar, { left: 978, top: 4, width: 210 });
+	// no battle on screen (the lobby in front): one column at the window's edge, as before
+	assert.deepEqual(lean(page.Gen3Panel.place({ win: [1500, 900], blocks: [] })), [1, 350, 1138, false]);
+	// never over the battle, its controls or the other panel, whatever the window (a sweep; the bar's own box when shrunk)
+	const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+	for (let w = 660; w <= 2000; w += 7) {
+		for (const h of [440, 600, 900, 1392]) {
+			for (const others of [[], [{ left: Math.max(700, w - 432), top: 56, right: w, bottom: h }]]) {
+				const blocks = [{ left: 0, top: 56, right: 640, bottom: 417 }, { left: 0, top: 426, right: 640, bottom: 570 }];
+				const r = page.Gen3Panel.place({ win: [w, h], blocks, others });
+				const at = r.shrunk ? { left: r.bar.left, top: r.bar.top, right: r.bar.left + r.bar.width, bottom: r.bar.top + 44 } : { left: r.left, top: r.top, right: r.left + r.width, bottom: h - 12 };
+				// (a window 600 px high or less and too narrow has no free place for the bar under the controls: the header it is)
+				for (const b of [...blocks, ...others]) assert.ok(!meet(at, b), `${w}x${h}${others.length ? ' beside another panel' : ''}: ${JSON.stringify(at)} meets ${JSON.stringify(b)}`);
+				assert.ok(at.left >= 0 && at.right <= w, `${w}x${h}: inside the window`);
+			}
+		}
+	}
+});
+
+// ---------------------------------------------------------------------------------------------- after a game, and the home panel
+const H = page.Gen3Health;
+/** A game of your own that is over, as the core's view has it (`end`: how it ended, or null when it was played out). */
+const over = (end, o = {}) => view({ status: 'ended', reason: 'Them won.', end, canMark: true, inconclusive: false, markNote: null, mine: false, ...o });
+const after = (v) => draw(v).body.all('after')[0]?.text ?? null;
+// THE RULE: the mark "inconclusive" is offered only when the game ended by the owner's own forfeit, timer or disconnect.
+// One test for each ending; the same rule words the home panel's last game (`H.line`).
+const ENDINGS = [
+	['a win played out', 'win', null, false],
+	['a win by their forfeit', 'win', { how: 'forfeit', by: 'them' }, false],
+	['a win by their timer', 'win', { how: 'inactivity', by: 'them' }, false],
+	['a loss played to the end', 'loss', null, false],
+	['a tie', 'tie', null, false],
+	['our own forfeit', 'loss', { how: 'forfeit', by: 'us' }, 'You forfeited this game. If you left for an outside reason, mark it inconclusive: it then counts as neither a win nor a loss.'],
+	['our own forfeit with the room closed before the result came', 'loss', { how: 'forfeit', by: 'us', said: false }, 'You forfeited this game. If you left for an outside reason, mark it inconclusive: it then counts as neither a win nor a loss.'],
+	['our own timer or disconnect', 'loss', { how: 'inactivity', by: 'us' }, 'You lost this game on the timer. If you left for an outside reason, mark it inconclusive: it then counts as neither a win nor a loss.'],
+	['an ending whose "how" is unknown', 'loss', { how: null, by: 'us' }, false],
+	['an ending whose "by" is unknown', 'loss', { how: 'forfeit', by: null }, false],
+	['a forfeit that names nobody', 'loss', { how: 'forfeit' }, false],
+];
+for (const [name, result, end, want] of ENDINGS) {
+	test(`after ${name}: ${want ? 'the mark "inconclusive" is offered' : 'no offer'}; a mark that is on can be removed`, () => {
+		assert.equal(after(over(end)), want || null);
+		assert.equal(H.offers(end), want ? end.how : null);
+		// the home panel's last game goes by the same rule (the saved game says `normal` where the view says nothing)
+		const saved = { result, how: end ? end.how : 'normal', by: end?.by ?? null };
+		const last = H.line({ at: 0, version: 'v', mode: 'box', box: { state: 'ok', url: 'u', at: 0 }, model: null, save: { state: 'off', tried: [], pieces: 0 }, halt: null,
+			last: { game: 'g', endedAt: 0, end: saved, turn: 3, win: null, mark: null, waiting: 0, stuck: null, canMark: true } }, 0, {}).last;
+		assert.equal(last.offer, want ? end.how : null);
+		// "Remove the mark" stays on any game that carries one, however it ended
+		assert.equal(after(over(end, { inconclusive: true })), 'Marked inconclusive: neither a win nor a loss. Remove the mark');
+		// a game that is no longer held cannot be marked from the battle panel, and nothing is offered
+		assert.equal(after(over(end, { canMark: false })), null);
+	});
+}
+
+const CHECKED = { v: 1, at: 1_000, version: '1.3.1', mode: 'box', box: { state: 'ok', url: 'http://192.168.1.50:9371', why: null, at: 1_000 }, model: { name: 'X74 round 4', best: true, stored: null, fetching: null },
+	save: { state: 'ok', base: 'http://192.168.1.50:9372', tried: ['http://192.168.1.50:9372'], why: null, at: 1_000, pieces: 0, bytes: 0, paused: false, failed: null, stuck: 0, waits: null }, halt: null, last: null };
+/** The home panel as `paintHome` draws it from `health.js`'s answer. `on`: what its buttons call. */
+const home = (data, { now = 1_000, details = false, on = {}, version = '1.3.1', pageOf = {} } = {}) => {
+	const p = new page.Gen3Panel(on, version, { home: true });
+	p.el = new El('div');
+	p.paintHome(H.line(data, now, { version, asked: now, ...pageOf }), details);
+	return p.el;
+};
+
+test('the home panel: one plain line, "Ready" with its age, the same title bar as the battle panel, and the items on a click', () => {
+	const shut = home(CHECKED);
+	assert.equal(shut.all('bar')[0].kids[0].text, 'gen3ai 1.3.1', 'the title bar, as the battle panel\'s');
+	assert.equal(shut.all('hl')[0].text, 'Readychecked just now▸');
+	assert.match(shut.all('hl')[0].className, /\bok\b/);
+	assert.equal(shut.all('it').length, 0, 'one line until it is opened');
+	assert.equal(shut.dataset.home, '1');
+	assert.equal(shut.dataset.tone, 'ok');
+	assert.equal(shut.all('turn')[0].text, 'Ready', 'the shrunk bar says it too');
+	const open = home(CHECKED, { details: true });
+	assert.deepEqual(open.all('it').map((x) => x.text), ['✓Add-on 1.3.1, and this page was loaded with it · checked just now', '✓The box at http://192.168.1.50:9371 answers and accepts the token · checked just now',
+		'✓Advice comes from X74 round 4 (best available), on the box · checked just now', '✓Saving: the box accepts games (http://192.168.1.50:9372), and nothing waits in this browser · checked just now',
+		'✓Advice is not stopped · checked just now']);
+	// a failure: its own line, no tick on what failed, and no "Ready" anywhere
+	const bad = home({ ...CHECKED, box: { state: 'token', url: 'http://192.168.1.50:9371', why: 'wrong or missing token', at: 1_000 } }, { details: true });
+	assert.equal(bad.all('say')[0].text, 'The box at http://192.168.1.50:9371 refused the token: copy the token again into the add-on\'s settings.');
+	assert.doesNotMatch(bad.text, /Ready/);
+	assert.match(bad.all('it')[1].text, /^✗The box at/);
+	// an old answer: nothing green, no tick
+	const old = home(CHECKED, { now: 1_000 + 200_000, details: true });
+	assert.equal(old.all('say')[0].text, 'Checking…');
+	assert.ok(old.all('it').every((x) => x.text.startsWith('…') && /last checked 3 min ago$/.test(x.text)));
+	// the add-on was updated under the page: said without the core
+	assert.equal(home(null, { pageOf: { gone: true } }).all('say')[0].text, 'The add-on was updated: reload this page.');
+});
+
+test('the home panel\'s last game: its result, whether it is saved, and the mark set and removed by the game\'s id', () => {
+	const said = [];
+	const on = { lastMark: (game, set) => said.push([game, set]) };
+	const last = (end, more = {}) => ({ ...CHECKED, last: { game: '0123456789abcdef0123', endedAt: 1_000 - 60_000, end, turn: 9, win: 0.3, mark: null, waiting: 0, stuck: null, canMark: true, ...more } });
+	const press = (el, label) => el.all('fold').find((b) => b.text === label).on.click();
+	// just ended: under the one line without a click; our own forfeit is offered the mark
+	let el = home(last({ result: 'loss', how: 'forfeit', by: 'us' }), { on });
+	assert.equal(el.all('lg')[0].text, 'Last game: lost, you forfeited · 1 min agoSaved on the box.You forfeited it. If you left for an outside reason, mark it inconclusive.');
+	press(el, 'mark it inconclusive');
+	// marked: it says so, and the mark can be removed
+	el = home(last({ result: 'loss', how: 'forfeit', by: 'us' }, { mark: true }), { on });
+	assert.equal(el.all('lg')[0].text, 'Last game: lost, you forfeited · 1 min agoSaved on the box.Marked inconclusive: neither a win nor a loss. Remove the mark');
+	press(el, 'Remove the mark');
+	assert.deepEqual(said, [['0123456789abcdef0123', true], ['0123456789abcdef0123', false]]);
+	// a win, a loss played out: the result, and no offer
+	el = home(last({ result: 'win', how: 'normal', by: null }, { waiting: 2 }), { on });
+	assert.equal(el.all('lg')[0].text, 'Last game: won, played to the end · 1 min agoNot all of it is on the box yet: 2 pieces wait in this browser.');
+	assert.equal(el.all('fold').length, 0);
+	// a mark on a game that was not offered one can still be removed; with saving off nothing can be pressed
+	assert.deepEqual(home(last({ result: 'win', how: 'normal', by: null }, { mark: true }), { on }).all('fold').map((b) => b.text), ['Remove the mark']);
+	assert.equal(home(last({ result: 'loss', how: 'forfeit', by: 'us' }, { canMark: false }), { on }).all('fold').length, 0);
+	// an older game is among the details, not under the one line
+	const older = last({ result: 'loss', how: 'normal', by: null }, { endedAt: 1_000 - 3_600_000 });
+	assert.equal(home(older).all('lg').length, 0);
+	assert.equal(home(older, { details: true }).all('lg')[0].text, 'Last game: lost, played to the end · 1 h agoSaved on the box.');
+});
+
+test('which panel is drawn: the battle on screen, else a battle being played in another tab of the client, else the home panel', () => {
+	const rooms = [];
+	page.document.querySelectorAll = () => rooms.map((id) => ({ id: `room-${id}`, offsetParent: {} }));
+	page.location = { pathname: '/', hash: '' };
+	const p = new page.Gen3Panel({}, '1.3.1', { home: true });
+	const v = (room, mine, status = 'ready') => ({ room, mine, status });
+	assert.equal(p.current(), null, 'no battle has spoken: the home panel');
+	p.views.set('battle-gen3ou-1', v('battle-gen3ou-1', true));
+	p.latest = 'battle-gen3ou-1';
+	assert.equal(p.current().room, 'battle-gen3ou-1', 'a battle being played keeps the panel though the lobby is in front');
+	p.views.set('battle-gen3ou-2', v('battle-gen3ou-2', false, 'watching'));
+	p.latest = 'battle-gen3ou-2';
+	assert.equal(p.current().room, 'battle-gen3ou-1', 'a watched battle that spoke last does not take it');
+	rooms.push('battle-gen3ou-2');
+	assert.equal(p.current().room, 'battle-gen3ou-2', 'the battle on screen, played or not');
+	rooms.pop();
+	// the game is over (the core says `mine: false`) and its room is not on screen: the home panel is back
+	p.views.set('battle-gen3ou-1', v('battle-gen3ou-1', false, 'ended'));
+	assert.equal(p.current(), null);
+	rooms.push('battle-gen3ou-1');
+	assert.equal(p.current().status, 'ended', 'while its room is on screen: the battle panel, after the game');
+	rooms.pop();
+	// a panel made with no home panel (no page makes one so any more: the demo's did until 1.3.2, and kept a finished
+	// game on screen there): the battle that spoke last
+	const demo = new page.Gen3Panel({}, '1.3.1');
+	demo.views.set('battle-gen3ou-1', v('battle-gen3ou-1', false, 'ended'));
+	demo.latest = 'battle-gen3ou-1';
+	assert.equal(demo.current().room, 'battle-gen3ou-1');
+	delete page.document.querySelectorAll;
+});
+
+test('the home panel\'s place: top right, else bottom right, else its bar where it meets nothing, and never on the Battle button or a picker', () => {
+	const place = (win, blocks, size = { width: 300, height: 90 }) => JSON.parse(JSON.stringify(page.Gen3Panel.placeHome({ win, blocks, size })));
+	// the pickers and the Battle button as both public clients put them, measured in the real pages (older; newer)
+	const older = [{ left: 47, top: 130, right: 277, bottom: 162 }, { left: 47, top: 186, right: 277, bottom: 235 }, { left: 47, top: 328, right: 277, bottom: 378 }];
+	const newer = [{ left: 27, top: 117, right: 273, bottom: 149 }, { left: 27, top: 175, right: 273, bottom: 224 }, { left: 35, top: 287, right: 265, bottom: 337 }];
+	for (const blocks of [older, newer]) {
+		assert.deepEqual(place([1500, 900], blocks), { left: 1188, top: 56, shrunk: false, hidden: false }, 'top right, where the battle panel stands');
+		assert.deepEqual(place([1000, 600], blocks), { left: 688, top: 56, shrunk: false, hidden: false });
+		assert.deepEqual(place([700, 900], blocks), { left: 388, top: 56, shrunk: false, hidden: false });
+	}
+	// a narrow window, the menu in the middle (560 px wide: the pickers at 157 to 403): top right would meet them when the page is scrolled up
+	const mid = [{ left: 157, top: 80, right: 403, bottom: 112 }, { left: 157, top: 138, right: 403, bottom: 187 }, { left: 165, top: 249, right: 395, bottom: 299 }];
+	assert.deepEqual(place([560, 800], mid), { left: 248, top: 698, shrunk: false, hidden: false }, 'the bottom right');
+	// both taken: the bar alone, at the first spot that meets none
+	const both = [...mid, { left: 157, top: 700, right: 403, bottom: 760 }];
+	assert.deepEqual(place([560, 800], both), { left: 338, top: 188, shrunk: true, hidden: false }, 'between the team picker and the Battle button, at the right');
+	// nowhere at all: nothing is drawn rather than something covered
+	assert.deepEqual(place([300, 200], [{ left: 0, top: 0, right: 300, bottom: 200 }]), { left: 78, top: 144, shrunk: true, hidden: true });
+	// a sweep: wherever the three stand and whatever the window, what is drawn meets none of them and is inside the window
+	const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+	let shrunk = 0;
+	let low = 0;
+	for (let w = 320; w <= 1700; w += 23) {
+		for (const h of [440, 600, 900]) {
+			for (let x = 0; x <= w - 246; x += 61) {
+				for (let y = -200; y <= h; y += 53) {
+					for (const height of [84, 330]) {
+						const blocks = [{ left: x, top: y, right: x + 246, bottom: y + 32 }, { left: x, top: y + 58, right: x + 246, bottom: y + 107 }, { left: x + 8, top: y + 170, right: x + 238, bottom: y + 220 }];
+						const width = Math.min(300, w - 24);
+						const r = page.Gen3Panel.placeHome({ win: [w, h], blocks, size: { width, height } });
+						if (r.hidden) continue;
+						const at = r.shrunk ? { left: r.left, top: r.top, right: r.left + 210, bottom: r.top + 44 } : { left: r.left, top: r.top, right: r.left + width, bottom: r.top + height };
+						for (const b of blocks) assert.ok(!meet(at, b), `${w}x${h}, the menu at ${x},${y}: ${JSON.stringify(at)} meets ${JSON.stringify(b)}`);
+						assert.ok(at.left >= 0 && at.top >= 0 && at.right <= w, `${w}x${h}: inside the window`);
+						shrunk += r.shrunk;
+						low += !r.shrunk && r.top > 56;
+					}
+				}
+			}
+		}
+	}
+	assert.ok(shrunk > 50 && low > 50, 'the sweep reaches the bottom right and the bar');
+});
+
+// THE PLACE WITH A SIDE ROOM OPEN (the Lobby beside the battle). The owner's window: about 2560 wide, the battle's room
+// 1180 (the log 540 of it), the Lobby the rest. The panel must start at the log's right edge, over the Lobby, and leave
+// the log free; only when it does not fit over the side room does it stand at the window's edge, over the log.
+const plain = (x) => JSON.parse(JSON.stringify(x));
+const settled = (o) => plain(page.Gen3Panel.settle(o));
+
+test('with a side room open the panel starts at the battle log\'s right edge when it fits there, else at the window\'s edge', () => {
+	const blocks = [{ left: 0, top: 56, right: 640, bottom: 417 }, { left: 0, top: 426, right: 640, bottom: 570 }];
+	const place = (w, side) => plain(page.Gen3Panel.place({ win: [w, 1392], blocks, side }));
+	// 2560 wide, the Lobby from 1181: two columns from 1189, not from 1848
+	assert.deepEqual((({ cols, left, width, anchor }) => ({ cols, left, width, anchor }))(place(2560, { left: 1181 })), { cols: 2, left: 1189, width: 700, anchor: 'left' });
+	assert.deepEqual((({ cols, left, anchor }) => ({ cols, left, anchor }))(place(2560, null)), { cols: 2, left: 1848, anchor: 'right' });
+	// the owner's second window: about 1536 wide, the battle 640, the log about 446, the Lobby about 450. Two columns do
+	// not fit over that Lobby: ONE column over it, the log free (not two columns over the log)
+	assert.deepEqual((({ cols, left, width, anchor }) => ({ cols, left, width, anchor }))(place(1536, { left: 1086 })), { cols: 1, left: 1094, width: 350, anchor: 'left' });
+	assert.deepEqual((({ cols, left, width, anchor }) => ({ cols, left, width, anchor }))(place(1500, { left: 1069 })), { cols: 1, left: 1077, width: 350, anchor: 'left' });
+	// a side room with less than a narrow column free (a sliver of it at the window's edge): as with no side room
+	assert.deepEqual((({ cols, left, anchor }) => ({ cols, left, anchor }))(place(1500, { left: 1300 })), { cols: 2, left: 788, anchor: 'right' });
+	// the same rule with one column: 1340 wide, the Lobby from 977 (one 350 px column fits over it)
+	assert.deepEqual((({ cols, left, width, anchor }) => ({ cols, left, width, anchor }))(place(1340, { left: 970 })), { cols: 1, left: 978, width: 350, anchor: 'left' });
+	assert.deepEqual((({ cols, left, anchor }) => ({ cols, left, anchor }))(place(1340, { left: 1100 })), { cols: 1, left: 978, anchor: 'right' });
+	// a narrower column over the side room, down to the least width
+	assert.deepEqual((({ cols, left, width }) => ({ cols, left, width }))(place(1400, { left: 1090 })), { cols: 1, left: 1098, width: 290 });
+	// never left of the battle, whatever the side room says
+	assert.equal(place(2560, { left: 300 }).left, 648);
+});
+
+// A PANEL LET GO OVER THE BATTLE'S BUTTONS. The owner dragged the panel (about 865 x 960) off the Lobby and over the
+// log; the log's column is narrower than the panel, so it covered Rock Slide and two switch buttons. Let go there, it
+// goes onto the log's column, narrowed to it; let go there a second time in a row, it stays.
+test('a panel let go over the battle\'s buttons moves onto the log\'s column, narrowed to fit; a second time in a row it stays', () => {
+	const controls = { left: 0, top: 426, right: 640, bottom: 570 };
+	const column = { left: 648, right: 1180 };
+	const win = [2560, 1392];
+	const dropped = { left: 420, top: 300, width: 865, height: 960 };
+	const first = settled({ box: dropped, win, controls, column });
+	assert.deepEqual(first, { box: { left: 648, top: 300, width: 532, height: 960 }, pushed: true, keep: false, moved: true });
+	assert.deepEqual(settled({ box: dropped, win, controls, column, pushed: true }), { box: dropped, pushed: true, keep: true, moved: false });
+	// a drop that leaves the buttons free is left alone, and the count starts again
+	const clear = { left: 1300, top: 200, width: 865, height: 960 };
+	assert.deepEqual(settled({ box: clear, win, controls, column, pushed: true }), { box: clear, pushed: false, keep: false, moved: false });
+	// let go right of the log's column (over the side room) but still reaching the buttons: the nearest free place at its own size
+	const wide = { left: 500, top: 500, width: 1900, height: 500 };
+	assert.deepEqual(settled({ box: wide, win, controls, column }).box, { left: 500, top: 578, width: 1900, height: 500 });
+	// no log column (a narrow layout): right of the buttons, narrowed to the window, or below them, whichever is nearer
+	assert.deepEqual(settled({ box: { left: 500, top: 100, width: 700, height: 500 }, win: [1200, 900], controls }).box, { left: 648, top: 100, width: 540, height: 500 });
+	assert.deepEqual(settled({ box: { left: 20, top: 500, width: 400, height: 300 }, win: [1200, 900], controls }).box, { left: 20, top: 578, width: 400, height: 300 });
+	// nowhere to go (a window with no room right of the buttons or below them): it stays, as the person's choice
+	assert.deepEqual(settled({ box: { left: 100, top: 300, width: 400, height: 250 }, win: [700, 600], controls }), { box: { left: 100, top: 300, width: 400, height: 250 }, pushed: true, keep: true, moved: false });
+	// no battle on screen: nothing to keep free
+	assert.equal(settled({ box: dropped, win, controls: null, column: null }).moved, false);
 });

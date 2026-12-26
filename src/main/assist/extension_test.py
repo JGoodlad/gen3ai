@@ -344,12 +344,15 @@ def test_the_defects_seen_in_real_games_stay_fixed(reader_wasm, tmp_path):
     """``testdata/cases``: each defect a real game showed, as a short battle recorded from the simulator (``e2e/make_case.mjs``)
     and what the panel must say at the decision where it went wrong: a KO through a Substitute, a Hidden Power answered
     for one believed type, an Explosion with no number, a switch out of a Magnet Pull shown as playable and a second Protect
-    as certain, a taunted Pokemon's Calm Mind listed, a status move into a Pokemon that already has a status; and the moves a
-    Disable, an Encore, a Choice Band or Torment stop, and Endure against a KO figure. Every recorded case is also re-made
+    as certain, a taunted Pokemon's Calm Mind listed, a status move into a Pokemon that already has a status, a Toxic into a
+    Swampert that had just used Refresh shown bare; and the moves a Disable, an Encore, a Choice Band or Torment stop, and
+    Endure against a KO figure. Every recorded case is also re-made
     from its script and must come out the same: a record nobody can make again proves nothing."""
     (tmp_path / "sets.json").write_text(json.dumps(tables.build_sets()))
     out = json.loads(node(str(HERE / "js_tests" / "cases.mjs"), reader_wasm, str(repo_path("data", "pokemon")), str(tmp_path / "sets.json")).splitlines()[-1])
-    assert out["failed"] == 0 and out["cases"] >= 7
+    assert out["failed"] == 0 and out["cases"] >= 8
+    assert out["facts"]["cure"]["turn3"] == "they have shown Refresh and can cure it"
+    assert out["facts"]["cure"]["turn7"] == "Natural Cure: cured when it switches out" and out["facts"]["cure"]["turn8"].startswith("may have Natural Cure (")
     assert out["facts"]["trapped"]["turn7"]["verdict"] == "likely" and out["facts"]["trapped"]["turn10"]["verdict"] == "certain"
     assert out["facts"]["fails_on"]["turn2"] == "fails on Machamp (already badly poisoned); burns Nidoking if they switch to it (93%)"
     assert out["facts"]["taunt"]["turn4"]["calmmind"] == "Taunt" and out["facts"]["locks"]["endure"] == {"n": 1, "chance": 0.5}

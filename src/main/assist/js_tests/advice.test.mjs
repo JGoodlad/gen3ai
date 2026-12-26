@@ -74,8 +74,47 @@ test('a move that cannot be chosen this turn is marked on either side, with the 
 	assert.equal(N.mark(a.intent.at(-1).mark), 'cannot be used: Taunt');
 	assert.equal(N.mark(a.pick.at(-1).mark), 'cannot be used: Imprison');
 	assert.equal(a.pick.at(-1).token, 'move toxic');
-	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.9583 }), 'likely locked out: Choice Band (96%)');
-	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.2 }), 'may be locked out: Choice Band (20%)');
+	// a reason that rests on an item they have not shown is an IF with Smogon's share, never a fact
+	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.9583 }), 'locked out if it holds a Choice Band (96% do)');
+	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.2 }), 'locked out if it holds a Choice Band (20% do)');
+});
+
+// Their Aerodactyl has used Substitute. Most Aerodactyl hold a Choice Band by Smogon's usage, so before 1.3.3 every other
+// move of it was "probably locked out" and was moved below the rest: "What they will do" opened with "Any other move",
+// and its attacks were under "show more". A demotion must never rest on a guess: the rows are marked with the IF, and
+// their order is the network's.
+test('their moves that a Choice Band they have NOT shown would lock out are marked and stay in the network\'s order', () => {
+	const rows = () => [
+		{ kind: 'move', id: 'earthquake', label: 'Earthquake', seen: true, p: 0.34 }, { kind: 'move', id: 'rockslide', label: 'Rock Slide', seen: true, p: 0.28 },
+		{ kind: 'move', id: 'doubleedge', label: 'Double-Edge', seen: false, p: 0.21 }, { kind: 'other_move', id: '', label: 'Any other move', seen: false, p: 0.07 },
+		{ kind: 'move', id: 'substitute', label: 'Substitute', seen: true, p: 0.04 }, { kind: 'switch', id: 'blissey', label: 'Switch to Blissey', seen: true, p: 0.06 }];
+	const band = 0.72;
+	const c = calc();
+	c.in[0].moves = [mv('earthquake'), mv('rockslide'), mv('doubleedge'), status('substitute', undefined)];
+	for (const m of c.in[0].moves.slice(0, 3)) m.cannot = { why: 'Choice Band', p: band };
+	const a = annotate({ pick: pick(), intent: rows(), calc: c });
+	assert.deepEqual(a.intent.map((r) => r.id || r.kind), ['earthquake', 'rockslide', 'doubleedge', 'other_move', 'substitute', 'blissey'], 'the network\'s own order');
+	assert.deepEqual(a.intent.map((r) => r.p), rows().map((r) => r.p), 'and its own figures');
+	assert.deepEqual(a.intent.slice(0, 3).map((r) => r.mark), Array(3).fill({ kind: 'cannot', why: 'Choice Band', p: band }));
+	assert.equal(N.mark(a.intent[0].mark), 'locked out if it holds a Choice Band (72% do)');
+	// however large the share: a guess is a guess
+	for (const m of c.in[0].moves.slice(0, 3)) m.cannot = { why: 'Choice Band', p: 0.999 };
+	assert.equal(annotate({ pick: pick(), intent: rows(), calc: c }).intent[0].id, 'earthquake');
+	// a Choice Band that WAS shown is a fact: then the locked moves stand below what can be chosen
+	for (const m of c.in[0].moves.slice(0, 3)) m.cannot = { why: 'Choice Band', p: 1 };
+	assert.deepEqual(annotate({ pick: pick(), intent: rows(), calc: c }).intent.map((r) => r.id || r.kind), ['other_move', 'substitute', 'blissey', 'earthquake', 'rockslide', 'doubleedge']);
+});
+
+test('their switches that our ability probably stops are marked and stay in the network\'s order; only ours stand below', () => {
+	const likely = { verdict: 'likely', p: 0.8, by: 'Arena Trap', request: null };
+	const a = annotate({ pick: pick(), intent: intent(), calc: calc({ trap: { ours: null, theirs: likely } }) });
+	assert.deepEqual(a.intent.map((r) => r.id || r.kind), ['thunderbolt', 'snorlax', 'calmmind', 'other_species'], 'the network\'s own order');
+	assert.equal(a.intent[1].mark.kind, 'trapped');
+	assert.equal(a.intent[3].mark.kind, 'trapped');
+	assert.deepEqual(a.intent.map((r) => r.p), intent().map((r) => r.p));
+	// ours, as asked for: a switch their ability probably stops stands below what can happen
+	const b = annotate({ pick: pick(), intent: intent(), calc: calc({ trap: { ours: { ...likely, by: 'Magnet Pull', request: 'maybe' }, theirs: null } }) });
+	assert.deepEqual(b.pick.map((r) => r.token), ['move protect', 'move toxic', 'switch Blissey', 'switch Zangoose']);
 });
 
 test('a pick that does nothing to their active Pokemon says so, and what it does to the one they are expected to bring in', () => {
@@ -128,4 +167,55 @@ test('against a person, a call the network is 90% or more sure of says how often
 	assert.ok(a.intent.every((r) => !r.people));
 	a = annotate({ pick: pick(), intent: [{ kind: 'other_move', id: '', label: 'Any other move', seen: false, p: 0.95 }, { kind: 'move', id: 'thunderbolt', label: 'Thunderbolt', seen: true, p: 0.05 }], calc: calc(), people: true });
 	assert.ok(a.intent.every((r) => !r.people));
+});
+
+// Under a move of ours that gives a status: their active Pokemon can lift it again. What would lift it is the
+// simulator's rule (`m.cures`, from `rules.rs` `cured_by`); whether they have it is what they showed, their ability as the
+// position knows it, or the network's belief, said with its own figure.
+test('a status move of ours says when their active Pokemon can cure the status, and how sure that is', () => {
+	const cures = ['refresh', 'rest', 'naturalcure'];
+	const position = (o = {}, them = {}) => calc({
+		out: [{ to: 'swampert', active: true, moves: [status('protect', undefined), status('toxic', { does: 'badly poisons', fails: null }, { cures, ...o }), mv('surf')] }],
+		them: [{ id: 'swampert', species: 'Swampert', active: true, fainted: false, ability: { id: 'torrent', name: 'Torrent', src: 'assumed' }, ...them }] });
+	const card = (seen = [], guesses = []) => [{ id: 'swampert', species: 'Swampert', active: true, fainted: false, seen: seen.map((id) => ({ id, name: id })), guesses }];
+	const rows = () => [{ kind: 'move', token: 'move toxic', label: 'Toxic', id: 'toxic', p: 0.7 }, { kind: 'move', token: 'move surf', label: 'Surf', id: 'surf', p: 0.2 }, { kind: 'move', token: 'move protect', label: 'Protect', id: 'protect', p: 0.1 }];
+	const toxic = (c, mons) => annotate({ pick: rows(), intent: intent(), calc: c, mons }).pick.find((r) => r.id === 'toxic');
+	const line = (c, mons) => { const r = toxic(c, mons); return r.cure ? N.cure(r.cure) : null; };
+
+	// shown Refresh under Toxic, and shown Rest
+	assert.deepEqual(toxic(position(), card(['earthquake', 'refresh'])).cure, { by: 'refresh', sure: true, p: 1 });
+	assert.equal(line(position(), card(['earthquake', 'refresh'])), 'they have shown Refresh and can cure it');
+	assert.equal(line(position(), card(['rest'])), 'they have shown Rest and can sleep it off');
+	// a Natural Cure that was shown, and one that is certain because its species can have no other ability: the
+	// position says `sure` for both (`board.rs`; the recorded case `cure` holds the second against the real reading)
+	assert.equal(line(position({}, { ability: { id: 'naturalcure', name: 'Natural Cure', src: 'known' }, natural_cure: { sure: true, p: 1 } }), card()), 'Natural Cure: cured when it switches out');
+	assert.deepEqual(toxic(position({}, { natural_cure: { sure: true, p: 1 } }), card()).cure, { by: 'naturalcure', sure: true, p: 1 });
+	// only likely: said with the figure that was given, from 20% up; never below, and never when the same move was shown
+	const guess = (id, p) => [{ id, name: id, p }];
+	assert.deepEqual(toxic(position(), card([], guess('refresh', 0.23))).cure, { by: 'refresh', sure: false, p: 0.23 });
+	assert.equal(line(position(), card([], guess('refresh', 0.23))), 'may have Refresh (23%)');
+	assert.equal(line(position(), card([], guess('refresh', 0.19))), null);
+	assert.equal(line(position(), card([], guess('rest', 0.2))), 'may have Rest (20%)');
+	// (Smogon's share of an ability names whose it is; the network's belief in a move stands alone)
+	assert.match(line(position({}, { natural_cure: { sure: false, p: 0.61 } }), card()), /^may have Natural Cure \(61% of [A-Z][a-z]+\)$/);
+	assert.equal(line(position({}, { natural_cure: { sure: false, p: 0.19 } }), card()), null);
+	assert.equal(line(position(), card(['refresh'], guess('refresh', 0.23))), 'they have shown Refresh and can cure it');
+	// one line: what is certain before what is likely, then the likelier
+	assert.equal(line(position({}, { natural_cure: { sure: false, p: 0.9 } }), card(['rest'], guess('refresh', 0.5))), 'they have shown Rest and can sleep it off');
+	assert.equal(line(position({}, { natural_cure: { sure: false, p: 0.3 } }), card([], guess('refresh', 0.5))), 'may have Refresh (50%)');
+	// only what the simulator says lifts THIS status: a sleep move is not cured by Refresh or Rest
+	assert.equal(line(position({ cures: ['naturalcure'] }), card(['refresh', 'rest'])), null);
+	assert.equal(line(position({ cures: undefined }), card(['refresh'])), null);
+	// no line when the move does nothing to them anyway: the "fails on" line says more
+	const dead = position({ effect: { does: 'badly poisons', fails: 'already paralysed' } });
+	assert.equal(toxic(dead, card(['refresh'])).cure, undefined);
+	assert.equal(toxic(dead, card(['refresh'])).dead.why, 'already paralysed');
+	// no line for a damaging move, nor for a move aimed at ourselves; with no card and no numbers nothing is claimed
+	const a = annotate({ pick: rows(), intent: intent(), calc: position(), mons: card(['refresh', 'rest']) });
+	assert.deepEqual(a.pick.map((r) => [r.id, !!r.cure]), [['toxic', true], ['surf', false], ['protect', false]]);
+	assert.equal(toxic(position(), []).cure, undefined);
+	// the network's figures are as they were: every row's own, and the belief said beside the cure
+	assert.deepEqual(a.pick.map((r) => r.p), rows().map((r) => r.p));
+	assert.deepEqual(a.intent.map((r) => r.p), intent().map((r) => r.p));
+	assert.equal(N.cure({ by: 'refresh', sure: false, p: 0.23 }), 'may have Refresh (23%)');
 });

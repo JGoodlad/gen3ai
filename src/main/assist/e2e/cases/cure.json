@@ -1,0 +1,41 @@
+{
+ "note": "Our Toxic goes into a Swampert that has just used Refresh. Under a move of ours that gives a status, the panel says when their active Pokemon can lift it again: it has shown Refresh or Rest, it has Natural Cure (shown, or the only ability its species can have), or it may have one of them.",
+ "seed": [
+  41,
+  42,
+  43,
+  44
+ ],
+ "ours": "Weezing||leftovers|levitate|willowisp,toxic,sludgebomb,haze|Bold|252,,252,,4,|||||]Breloom||leftovers|effectspore|spore,focuspunch,machpunch,leechseed|Adamant|4,252,,,,252|||||",
+ "theirs": "Swampert||leftovers|torrent|earthquake,icebeam,refresh,protect|Relaxed|252,,216,,40,|||||]Celebi||leftovers|naturalcure|leechseed,recover,psychic,hiddenpowergrass|Bold|252,,220,,,36|||||]Snorlax||leftovers|thickfat|bodyslam,curse,rest,earthquake|Careful|252,,,,252,4|||||]Blissey||leftovers|naturalcure|softboiled,seismictoss,icebeam,thunderwave|Bold|252,,252,,4,|||||",
+ "turns": [
+  [
+   "move 2",
+   "move 1"
+  ],
+  [
+   "move 4",
+   "move 3"
+  ],
+  [
+   "move 4",
+   "switch 3"
+  ],
+  [
+   "move 3",
+   "move 2"
+  ],
+  [
+   "move 2",
+   "move 3"
+  ],
+  [
+   "move 4",
+   "switch 2"
+  ],
+  [
+   "switch 2",
+   "switch 4"
+  ]
+ ]
+}

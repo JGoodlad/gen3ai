@@ -253,6 +253,85 @@ def test_the_save_only_service_answers_the_one_route_and_nothing_else(tmp_path):
         srv.stop()
 
 
+def _probe() -> Dict[str, Any]:
+    """The body the add-on's home panel POSTs to the save route to learn whether the box takes games, and the codes it
+    counts as "yes, it is there": read from the add-on's own file (``extension/checks.js``), the one place that states them."""
+    js = src_path("main", "assist", "extension", "checks.js").read_text()
+    body = json.loads(re.search(r"^export const SAVE_PROBE = (\{.*\});$", js, re.M).group(1))
+    says = json.loads(re.search(r"^export const SAVE_PROBE_SAYS = (\[.*\]);$", js, re.M).group(1))
+    return {"body": body, "says": says}
+
+
+def _tree(root: Path) -> List[Any]:
+    return sorted((str(p.relative_to(root)), p.stat().st_size, p.stat().st_mtime_ns) for p in root.rglob("*"))
+
+
+@pytest.mark.parametrize("make", [lambda root: S.SaveOnly(G.Saver(root)),
+                                  lambda root: S.Service("m", [], pool=S.ReaderPool(object), engine=object(), saver=G.Saver(root))],
+                         ids=["the save-only service", "the main service"])
+def test_the_home_panels_save_probe_writes_nothing_and_is_told_apart_from_a_wrong_token(tmp_path, monkeypatch, make):
+    """The home panel asks whether the box would take a game by POSTing a body that cannot be a piece. The route answers
+    400 with a code the add-on knows, BEFORE anything is opened or written: on an empty folder nothing is created (not
+    even the folder), and beside a game being saved not a byte of it changes. A wrong or missing token is another answer
+    (401 ``token``), and writes nothing either. The service the owner runs is this very route, unchanged."""
+    monkeypatch.setattr(S, "catalogue_key", lambda: ())
+    probe = _probe()
+    assert "game" not in probe["body"] and "body" not in probe["body"] and "sha256" not in probe["body"]
+    empty, used = tmp_path / "never_made", tmp_path / "used"
+    for root in (empty, used):
+        srv, call = _serve(make(root))
+        try:
+            if root is used:
+                assert call("/v1/save", first())[0] == 200
+            before = _tree(tmp_path)
+            for _ in range(3):
+                st, err = call("/v1/save", probe["body"])
+                assert st == 400 and err["error"]["code"] in probe["says"], err
+            # told apart: the same body with a wrong token, and with none
+            for token in ("x" * 40, None):
+                st, err = call("/v1/save", probe["body"], token=token)
+                assert (st, err["error"]["code"]) == (401, "token") and err["error"]["code"] not in probe["says"]
+            assert _tree(tmp_path) == before, "the probe wrote something"
+        finally:
+            srv.stop()
+    assert not empty.exists()
+    assert [p.name for p in used.iterdir()] == [f"{GAME}.jsonl"] and len(G.read_game(used / f"{GAME}.jsonl")["pieces"]) == 1
+    # and the saver itself, with no server around it: refused by its shape, before the lock, the folder or a file
+    with pytest.raises(G.SaveError) as e:
+        G.Saver(tmp_path / "direct").save(dict(probe["body"]))
+    assert e.value.status == 400 and e.value.code in probe["says"] and not (tmp_path / "direct").exists()
+
+
+def test_a_mark_written_from_the_browsers_stored_record_after_a_restart_reads_back_whole(tmp_path):
+    """``js_tests/lastmark.mjs`` records one short game with the add-on's saver, "restarts" the add-on twice (a new saver
+    over the same store, nothing in memory), and sets, then removes, the mark "inconclusive" from the small record the
+    store keeps of an ended game (the home panel's last game). The pieces go to the box's own saver, which checks the
+    chain as it writes; the file reads back whole, and the last mark decides at each stage."""
+    r = subprocess.run(["node", str(src_path("main", "assist", "js_tests", "lastmark.mjs"))], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-2000:]
+    out = json.loads(r.stdout.splitlines()[-1])
+    assert out["ok"] == [True, True] and out["held"] == [], "each mark was stored, and every piece left the browser"
+    st = out["stages"]
+    assert st["set"] == st["ended"] + 1 and st["removed"] == st["set"] + 1, "each mark after the end is one piece"
+    sv = G.Saver(tmp_path)
+    want = {st["ended"]: False, st["set"]: True, st["removed"]: False}
+    for n, p in enumerate(out["pieces"], 1):
+        assert sv.save(p) == {"game": p["game"], "piece": p["piece"], "sha256": p["sha256"], "next": n}
+        if n in want:
+            (f,) = tmp_path.iterdir()
+            game = G.read_game(f)                      # (every hash and the chain verified)
+            assert len(game["pieces"]) == n and G.inconclusive(game) is want[n]
+    game = G.read_game(next(tmp_path.iterdir()))
+    kinds = [e["k"] for e in game["events"]]
+    assert kinds[-3:] == ["end", "mark", "mark"] and [e["seq"] for e in game["events"]] == list(range(len(kinds)))
+    end, on, off = game["events"][-3:]
+    assert (end["result"], end["how"], end["by"]) == ("loss", "forfeit", "us")
+    assert {k: on[k] for k in ("on", "mark", "set", "by", "offered", "turn", "win")} == {"on": "game", "mark": "inconclusive", "set": True, "by": "panel", "offered": "forfeit", "turn": 1, "win": 0.25}
+    assert off["set"] is False and "Them" not in G.read_bytes(next(tmp_path.iterdir())).decode()
+    # what the browser said of the game at each stage (the home panel's line is worded from it)
+    assert [x["mark"] for x in out["last"]] == [None, None, True, False] and len({x["game"] for x in out["last"]}) == 1
+
+
 def test_the_record_option_refuses_outside_a_test_run():
     """``--record`` keeps the other player's name on disk: only a test run against our own bots may ask for it."""
     env = {k: v for k, v in os.environ.items() if k != "GEN3AI_ASSIST_RECORD_FOR_TEST"}
@@ -314,6 +393,14 @@ def test_a_saved_turn_reads_in_words():
                  "you chose switch Skarmory, not the add-on's pick (move surf); the pick had been on screen 3.2 s; when you chose, the tab was in the background and the panel was minimised",
                  "our pick cannot be seen (panel minimised, the tab in the background, guess first off)", "our Skarmory (Skarmory) came in at 334/334"):
         assert part in two, part
+    # what was on Showdown's own buttons is said with the screen; a page that did not say (before 1.3.0) adds nothing
+    assert G.outline_in_words(None) == ""
+    assert G.outline_in_words(False) == "; nothing on Showdown's buttons"
+    assert G.outline_in_words({"pick": "move surf", "dashed": True, "ranks": [["move surf", 1, True], ["switch Skarmory", 2, False]]}) == (
+        "; on Showdown's buttons: the ring on move surf (dashed); ranks: 1 move surf (dashed), 2 switch Skarmory")
+    assert G.outline_in_words({"pick": None, "dashed": False, "ranks": [["switch Skarmory", 2, False]]}) == "; on Showdown's buttons: no ring; ranks: 2 switch Skarmory"
+    drawn = {**game, "events": [{**e, "outline": {"pick": "move surf", "dashed": False, "ranks": []}} if e["k"] == "screen" else e for e in game["events"]]}
+    assert "guess first off); on Showdown's buttons: the ring on move surf" in G.describe_turn(drawn, 2)
     # the full panel in a tab in front is the ordinary case and is not remarked on; a game saved before these fields existed reads as before
     for more, said in (({"panel": "full", "tab": "visible"}, ""), ({"panel": None, "tab": None}, ""), ({"panel": "simple", "tab": "visible"}, "; when you chose, the panel was in its simple view"),
                        ({"panel": "full", "tab": "hidden"}, "; when you chose, the tab was in the background")):

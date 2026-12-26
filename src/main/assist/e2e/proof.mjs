@@ -5,7 +5,7 @@
 // catalogue. Each prints one JSON line; any page error, dead battle or missing advice fails it. The add-on never plays
 // a move here (`bench.mjs` holds that check, and the whole games).
 import fs from 'node:fs';
-import { battleRooms, browser, challenge, configure, panel, showdown, sleep, startBot, until } from './lib.mjs';
+import { battleRooms, browser, challenge, configure, onButtons, outlineProblems, panel, showdown, sleep, startBot, until } from './lib.mjs';
 
 const o = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
 const teams = JSON.parse(fs.readFileSync(o.teams));
@@ -142,6 +142,7 @@ const run = {
 		let guesses = 0;
 		let last = '';
 		let done = null;                       // the decision already answered: its advice may still be on screen for a moment
+		const outline = { checked: 0, ringed: 0, problems: [] };      // our pick on the client's own buttons, at every decision
 		let v = await until(async () => {
 			const x = await view(p);
 			return x.text && x;
@@ -156,6 +157,17 @@ const run = {
 			}, 60000, `advice after ${advised} turns (${(await view(p)).text.slice(0, 200)})`, 60);
 			if (OVER.test(v.text) || BAD.test(v.text)) break;
 			if (guess && /What do you expect/.test(v.text)) {
+				// STANDING: before the guess, nothing of our pick is on the client's buttons either (they are on screen by then)
+				await until(() => p.evaluate((r) => {
+					window.app.rooms[r].battle?.seekTurn?.(Infinity);
+					return [...window.app.rooms[r].el.querySelectorAll('button[name=chooseMove], button[name=chooseSwitch]')].some((x) => x.offsetParent);
+				}, room), 30000, 'the client\'s buttons before a guess', 100);
+				await sleep(300);
+				// (read in one look with the panel: a guess made a moment ago turns the pick on, in the panel and on the buttons alike)
+				const early = await p.evaluate(() => ({ asking: /What do you expect/.test(document.getElementById('gen3ai-panel').shadowRoot.querySelector('.p').innerText),
+					drawn: document.getElementById('gen3ai-buttons')?.shadowRoot.querySelectorAll('.ring, .rank').length || 0 }));
+				if (early.asking && early.drawn) outline.problems.push(`guess ${guesses}: our pick is on the buttons before the guess`);
+				outline.beforeGuess = (outline.beforeGuess || 0) + (early.asking ? 1 : 0);
 				if (guesses === 2) await p.screenshot({ path: `${o.shots}/guess_first.png` });
 				if (/a guess|% a move/.test(v.text)) throw new Error('the prediction is visible before the guess');
 				await p.evaluate((i) => {
@@ -178,6 +190,24 @@ const run = {
 				await until(async () => (await view(p)).rows, 30000, `advice after reload ${reloads}: ${(await view(p)).text.slice(0, 300)}`);
 				await p.screenshot({ path: `${o.shots}/after_reload.png` });
 			}
+			// STANDING: our first pick is ringed on the client's own button and the ranks are the panel's first picks, from the
+			// one advice; once the choice is made they are gone
+			await until(() => p.evaluate((r) => {
+				window.app.rooms[r].battle?.seekTurn?.(Infinity);
+				return [...window.app.rooms[r].el.querySelectorAll('button[name=chooseMove], button[name=chooseSwitch]')].some((x) => x.offsetParent);
+			}, room), 30000, 'the client\'s buttons', 100);
+			const tokens = await p.evaluate(() => [...document.getElementById('gen3ai-panel').shadowRoot.querySelectorAll('.mine[data-token]')].map((x) => x.dataset.token));
+			let wrong = ['not looked at'];
+			let drawn = null;
+			await until(async () => {
+				drawn = await onButtons(p, room);
+				wrong = outlineProblems(drawn, tokens);
+				return !wrong.length;
+			}, 3000, 'the ring', 100).catch(() => {});
+			outline.checked++;
+			outline.ringed += drawn.rings.length;
+			if (wrong.length) outline.problems.push(`decision ${advised}: ${wrong.join('; ')}`);
+			if (advised === 3) await p.screenshot({ path: `${o.shots}/${label}_buttons.png` });
 			// click one of the client's own buttons, as a player would
 			const clicked = await until(() => p.evaluate(({ r, i }) => {
 				const rm = window.app.rooms[r];
@@ -189,6 +219,10 @@ const run = {
 				return x.textContent.trim();
 			}, { r: room, i: k * 7 }), 30000, 'the client\'s buttons', 100);
 			clicks++;
+			await until(async () => {
+				const x = await onButtons(p, room);
+				return !x.rings.length && !x.ranks.length;
+			}, 3000, 'the buttons to be clear', 60).catch(() => outline.problems.push(`decision ${advised}: our pick is still on the buttons after the choice`));
 			done = v.id;
 			last = clicked;
 		}
@@ -199,7 +233,7 @@ const run = {
 		if (o.frames) fs.writeFileSync(`${o.frames}.${label}`, JSON.stringify({ name, frames: [...p.received.map((f) => ({ in: f })), ...p.sent.map((f) => ({ out: f }))] }));
 		bot.stop();
 		// a click the server turned down (trapped) is clicked again, so clicks may exceed decisions; the add-on sent none itself
-		say({ scenario: label, backend: BACKEND, ok: OVER.test(v.text) && sent === clicks && real === sent && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || guesses > 3), room, advised, clicks, sent, real, reloads,
+		say({ scenario: label, backend: BACKEND, ok: OVER.test(v.text) && sent === clicks && real === sent && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || guesses > 3) && !outline.problems.length && outline.ringed > outline.checked / 2, room, advised, clicks, sent, real, reloads, outline,
 			guesses, end: v.text.slice(0, 260), last, errors: pageErrors(p) });
 		if (guess) await p.evaluate(() => document.getElementById('gen3ai-panel').shadowRoot.querySelector('.foot input[data-key=guess]').click());
 		await p.close();
@@ -214,7 +248,8 @@ try {
 		} catch (e) {
 			const pg = b.ctx.pages().at(-1);
 			await pg.screenshot({ path: `${o.shots}/fail_${s}.png` }).catch(() => {});
-			say({ scenario: s, ok: false, error: String(e), panel: (await panel(pg).catch(() => null))?.text?.slice(0, 500) });
+			const last = await panel(pg).catch(() => null);
+			say({ scenario: s, ok: false, error: String(e), panel: last?.text?.slice(0, 500), detail: last?.detail || null });
 		}
 	}
 } finally {
