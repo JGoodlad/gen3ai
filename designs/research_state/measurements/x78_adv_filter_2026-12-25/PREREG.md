@@ -320,3 +320,46 @@ No score, win figure or eval row was opened.
 
 **After this look.** A separate unit: `main.b1.fresh` compares provenance stamps by their content, with a rehearsal whose arm has a
 different pin.
+
+### Amendment 2 (2026-12-26, written after the outcome, as the orchestrator ruled while the chain was live): the look's play restarted with one declared compile cache; what the orchestrator saw before the outcome
+
+**Operational: no rule, panel, seed, pair count, step, guard, code or registered file changed.** `x78_look.py` `play` sets
+`GEN3AI_SHARED_COMPILE_CACHE=0` and declares no cache, so every panel process compiled into a private temp cache deleted at its exit
+(`agents.model.compile_cache.ensure_hermetic_cache` at pin `15136b61`): about 11 of each panel's 14 minutes, against 13 to 16 s of play
+a cell. As it ran, the look's 22 panels would have ended about 14:45 at about 5 GPU-h, past §9's 2.5. On the orchestrator's ruling
+(10:30, from timings alone) the operator stopped the driver and the play's scope at 10:31:50, while `steps_30M` `forum72` was still
+compiling (no cell of it played), and relaunched the same `launch_driver.sh run` line at 10:32:30 with
+`GEN3AI_COMPILE_CACHE_DIR`, `TORCHINDUCTOR_CACHE_DIR` and `TRITON_CACHE_DIR` naming one new folder. Checked from the code first: a cross
+marked played is skipped, a re-run of `play-many` with the same request resumes its recorded cells and builds no engine
+(`main.h2h`'s `test_a_rerun_of_the_look_resumes_and_builds_no_engine`), and a second `family-register` on the same terms is accepted.
+`heldout72_hpfix` of `steps_30M` resumed in 2 s; `forum72` paid the one compile; from the next panel on a first cell started 43 s
+after its panel, with every load-time parity check passed and no private cache made. The look's play took about 2.2 GPU-h in all.
+
+**Blinding.** While timing this, the orchestrator printed the tail of `steps_30M`'s `run.log` and saw one cell's win/loss line (one
+cell of 66 by its count; the look played 198). It did not say which or what. Its ruling rested on timings alone, and it made no ruling on
+the decision rule before the outcome. The operator saw no result line before the driver wrote `LOOK: NOT-SEPARATED`.
+
+## 13. The read (2026-12-26): `NOT-SEPARATED`, `LEARNS-LESS-PER-GAME`
+
+Decided once by `x78_look.py decide` at 11:44:20 PST and reproduced by `recheck`
+([`record/verdict.json`](record/verdict.json), [`record/inputs.json`](record/inputs.json); the driver's lines
+[`record/driver.status.txt`](record/driver.status.txt)). 198 cells, about 207,000 games on the card at pin `15136b61`, every cell whole,
+no reason on any cross.
+
+**§8's sentence:** "Neither learner is shown ahead at equal GPU time: −0.98 pp [−4.05, +2.08]. A lead beyond +2.08 or a deficit beyond
+−4.05 is ruled out, nothing between, and at equal games it is behind by 6.77 pp [3.70, 9.83]" (`D_steps` = −6.77 [−9.83, −3.70]).
+**Not adopted.**
+
+| | 30M | 40M | 50M | averaged |
+|---|---:|---:|---:|---:|
+| equal GPU time (C at 18, 24, 30M: the runs' own rho 0.583) | −0.01 | −0.92 | −2.02 | **−0.98 [−4.05, +2.08]** |
+| equal steps | −7.30 | −7.05 | −5.96 | **−6.77 [−9.83, −3.70]** |
+
+- **The yardstick** (REPORTED): C at 50M against C at 30M on U, **+6.02 pp [2.96, 9.08]**: what the bought steps were worth to the control.
+  The filter's loss per game at equal steps is about the size of what its cheaper steps buy.
+- **The critic** (§6): no run failed the guard. Raw ECE 0.070, 0.066, 0.075 against C's about 0.02; the recalibration slope is about 1.56
+  in each (the predicted squeeze toward 0.5). Recalibrated, its skill is 0.300, 0.297, 0.302 against C's 0.296 and 0.287. A recalibration
+  is owed before any use of these critics.
+- **Equal steps by view at 50M** (REPORTED): N −7.54, U −5.96, home72 −9.12, HF −7.80.
+- **Cost:** training 59,213 s of launcher wall (16.45 GPU-h; the runs' pace 0.40 to 0.44 of C's pilot at 2M), the look about 2.2 GPU-h:
+  about 18.7 GPU-h against a priced 17.5 and a cap of 22. One start a run; every first save, pace, end guard and critic line OK; no fault.

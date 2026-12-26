@@ -1341,12 +1341,14 @@ it, read `NOT-CONTRADICTED` the same day (§4.16).
 not launched, forks the same finals +20M with the learning rate decayed from 6.98e-5 to 1e-6 against the same control;
 its gate plays both arms on schedule seed 2. It is licensed by AVG (§3.1), weakly, and is the one recipe fork H1's verdict leaves open on this line.
 
-**Registered: X78, the advantage filter** ([PREREG](measurements/x78_adv_filter_2026-12-25/PREREG.md), 2026-12-25, blind, not launched): updates
-on the top quarter of rows by absolute advantage, from scratch, against BOUNDARY-1's three production runs at equal GPU time and
-at equal games, with a guard on the critic. In-house only. Expected beforehand from C's own games, unmeasured in a trained network: the
-filter squeezes the critic toward 0.5.
+**Read: X78, the advantage filter, `NOT-SEPARATED`, `LEARNS-LESS-PER-GAME`** ([PREREG](measurements/x78_adv_filter_2026-12-25/PREREG.md)
+§13, 2026-12-26; ledger 2026-12-26): three fresh runs that update on the top quarter of rows by absolute advantage are level with
+BOUNDARY-1's production runs at equal GPU time to 50M steps, −0.98 pp [−4.05, +2.08] (90 %), and behind at equal games, −6.77 pp
+[−9.83, −3.70], in-house on unfamiliar teams. The cheaper step (0.58 of C's) buys about what the dropped rows cost: C's own 30M to 50M
+was worth +6.02 pp [2.96, 9.08]. The critic stayed usable, squeezed toward 0.5 as expected (raw ECE about 0.07 against 0.02, skill
+unchanged after recalibration). Not adopted; the default stays off.
 
-**Registered next: PLAIN-1** ([PREREG](measurements/plain1_2026-12-24/PREREG.md), 2026-12-24, blind, not launched): a plain entity
+**Running: PLAIN-1** ([PREREG](measurements/plain1_2026-12-24/PREREG.md), 2026-12-24, blind, Amendments 0 to 3; launched 2026-12-26, unfiltered after X78): a plain entity
 transformer at 0.67 of our cost per step, from scratch, against BOUNDARY-1's three production runs at equal GPU hours and equal
 games. It asks what §4.9's toy could not: whether our specialisation is a head start or a ceiling against a plain network
 with capacity. In-house only.

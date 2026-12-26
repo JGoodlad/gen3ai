@@ -37680,3 +37680,42 @@ seed in no read.
 View: `designs/STATUS.md` §2 ("Running now", CPU lanes); `designs/research_state/EXPERIMENT_BACKLOG.md` §1 (WIDE-A).
 
 Tag: **WIDE-A · REGISTRATION · full tier, blind · three `b1_kakuna` reads at the side pin (the read pin + one registration commit), engine as Z1's · leg i 4 files × 2 panels × 1,200, seeds 840-899; leg ii 19 files × 600 on `wide72`, seeds 1200-1229 · 21,000 games certain, 0 GPU-h · leg ii-b (the same files and seeds on `nonwide72`, 11,400 games) CONDITIONAL on `D_fork` passing · GO iff `G` ≥ 3 pp and `D_fork` ≥ +1.0 pp (point estimates), final at stage 1 · two stages, one look each · adopts nothing, Stage B not approved**
+
+### 2026-12-26 · READ · **X78 reads `NOT-SEPARATED`, `LEARNS-LESS-PER-GAME`: from scratch to 50M steps, three runs that train each update on the quarter of its rows with the largest absolute advantage are level with BOUNDARY-1's production runs at equal GPU time, −0.98 pp [−4.05, +2.08] (90 %), and behind at equal games, −6.77 pp [−9.83, −3.70], in-house on unfamiliar teams. The filter is not adopted**
+
+**The registration** ([`measurements/x78_adv_filter_2026-12-25/PREREG.md`](measurements/x78_adv_filter_2026-12-25/PREREG.md), full tier,
+blind; Amendment 1 landed before any game, Amendment 2 records an operational restart of the look's play and is written after it, as the
+orchestrator ruled). The read is the PREREG's §13; the record is [`record/`](measurements/x78_adv_filter_2026-12-25/record/).
+
+**What ran.** `rb_x78_s5401` / `s5402` / `s5403`, fresh to 50M steps at the side pin `57f25b6f` (C's pin plus the filter): C's argv plus
+`--adv-filter-fraction 0.25 --grad-accum-steps 8`, 16:49 on 12-25 to 09:16 on 12-26, one start each, every first save, pace, end guard
+and critic line OK, no fault; the pace at 2M 0.40 to 0.44 of C's pilot. The control is C, banked, not retrained. The look's plan first
+refused on two provenance stamps that cannot match across pins; Amendment 1 waives exactly those three strings, checked against git.
+
+**The look.** 198 cells, about 207,000 games on the card at pin `15136b61`, every cell whole, no reason on any cross; decided once at
+11:44:20 PST and reproduced by `recheck`. The runs' own cost ratio, rho 0.583, put C at 18, 24 and 30M against the arm's 30, 40 and 50M.
+
+**§8's sentence:** "Neither learner is shown ahead at equal GPU time: −0.98 pp [−4.05, +2.08]. A lead beyond +2.08 or a deficit beyond
+−4.05 is ruled out, nothing between, and at equal games it is behind by 6.77 pp [3.70, 9.83]."
+
+By point, at equal GPU time −0.01 / −0.92 / −2.02 and at equal steps −7.30 / −7.05 / −5.96 (30 / 40 / 50M).
+
+**REPORTED, deciding nothing.** The yardstick, C at 50M against C at 30M on U: **+6.02 pp [2.96, 9.08]**, what the bought steps were
+worth to the control; the filter's loss per game is about what its cheaper steps buy. Equal steps at 50M by view: N −7.54, U −5.96,
+home72 −9.12, HF −7.80. The critic guard passed on all three runs, with the squeeze toward 0.5 that §6.1 expected: raw ECE 0.066 to
+0.075 against C's about 0.02, recalibration slope about 1.56, recalibrated skill 0.297 to 0.302 against C's 0.287 to 0.296; a
+recalibration is owed before any use.
+
+**What it says, in the registration's words.** Not adopted: a throughput lever that does not show a lead buys nothing. Never licensed: a
+baseline or production-config move, a claim against Kakuna, or a statement about forks, the swap's recipe or another network. PLAIN-1's
+arm stays unfiltered (its Amendment 2).
+
+**Blinding.** While timing the look's compile, the orchestrator saw one cell's win/loss line before the outcome (one cell of 66 by its
+count; it did not say which); its restart ruling rested on timings alone, and it made no ruling on the decision rule before the outcome.
+
+**Cost.** Training 59,213 s of launcher wall (16.45 GPU-h), the look about 2.2 GPU-h with one compile cache from its second hour:
+about 18.7 GPU-h against a priced 17.5 and a cap of 22.
+
+View: `STATUS.md` (§2), `UNDERSTANDING.md`.
+
+Tag: **X78 · READ · `NOT-SEPARATED` at equal GPU time, D_gpu −0.98 pp [−4.05, +2.08] (90 %) · `LEARNS-LESS-PER-GAME`, D_steps −6.77 pp [−9.83, −3.70] · yardstick +6.02 pp [2.96, 9.08] · critic guard passed, recalibration owed · 207,000 games, 18.7 GPU-h · the filter is not adopted**

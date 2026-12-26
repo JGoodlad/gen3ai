@@ -1,0 +1,30 @@
+2026-12-25 16:49:07 X78W: ARMED: pin 57f25b6f, trainer cores 0-4,8-12, lease owner Training Oct, seeds 5401 5402 5403, 0 s already spent
+2026-12-25 16:49:11 X78W: START s5401 (1): python -m main.launcher --restart-interval-hours 6 --pin-commit 57f25b6fcc9cd223d7a6a6d8051a3128039f5626 --arch production --ent-coef 0.0125 --behaviour-check warn --adv-filter-fraction 0.25 --grad-accum-steps 8 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5401 --device cuda --log-level periodic --run-name rb_x78_s5401
+2026-12-25 16:49:21 X78W: START-CHECK s5401: child 129816 is a sound start
+2026-12-25 17:15:13 X78W: FIRST-SAVE s5401: check-run OK, the filter ran in every update, counts: 1 start(s), 1 controller line(s) in the child log (REPORTED: the KL controller is live)
+2026-12-25 17:18:19 X78W: PACE s5401: PACE: 213.6 s per 1M steps (update 11.1 s, collection 9.8 s) over 18 rows; over C's pilot (517.86): 0.412
+2026-12-25 22:42:56 X78W: END s5401 (1): launcher exit 0 after 21225 s (all launches 21225 s); recorded step 50046212
+2026-12-25 22:43:11 X78W: GUARDS s5401: OK; CRITIC OK: raw ECE 0.0703, recalibrated ECE 0.0093, recalibrated skill 0.3000
+2026-12-25 22:43:19 X78W: START s5402 (1): python -m main.launcher --restart-interval-hours 6 --pin-commit 57f25b6fcc9cd223d7a6a6d8051a3128039f5626 --arch production --ent-coef 0.0125 --behaviour-check warn --adv-filter-fraction 0.25 --grad-accum-steps 8 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5402 --device cuda --log-level periodic --run-name rb_x78_s5402
+2026-12-25 22:43:29 X78W: START-CHECK s5402: child 731141 is a sound start
+2026-12-25 22:53:12 X78W: FIRST-SAVE s5402: check-run OK, the filter ran in every update, counts: 1 start(s), 1 controller line(s) in the child log (REPORTED: the KL controller is live)
+2026-12-25 22:56:27 X78W: PACE s5402: PACE: 227.5 s per 1M steps (update 11.2 s, collection 11.2 s) over 18 rows; over C's pilot (517.86): 0.439
+2026-12-26 04:08:32 X78W: END s5402 (1): launcher exit 0 after 19513 s (all launches 40738 s); recorded step 50047396
+2026-12-26 04:08:44 X78W: GUARDS s5402: OK; CRITIC OK: raw ECE 0.0658, recalibrated ECE 0.0136, recalibrated skill 0.2966
+2026-12-26 04:08:50 X78W: START s5403 (1): python -m main.launcher --restart-interval-hours 6 --pin-commit 57f25b6fcc9cd223d7a6a6d8051a3128039f5626 --arch production --ent-coef 0.0125 --behaviour-check warn --adv-filter-fraction 0.25 --grad-accum-steps 8 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5403 --device cuda --log-level periodic --run-name rb_x78_s5403
+2026-12-26 04:09:00 X78W: START-CHECK s5403: child 1502946 is a sound start
+2026-12-26 04:17:45 X78W: FIRST-SAVE s5403: check-run OK, the filter ran in every update, counts: 1 start(s), 1 controller line(s) in the child log (REPORTED: the KL controller is live)
+2026-12-26 04:20:46 X78W: PACE s5403: PACE: 207.8 s per 1M steps (update 11.1 s, collection 9.3 s) over 18 rows; over C's pilot (517.86): 0.401
+2026-12-26 09:16:45 X78W: END s5403 (1): launcher exit 0 after 18475 s (all launches 59213 s); recorded step 50046635
+2026-12-26 09:16:58 X78W: GUARDS s5403: OK; CRITIC OK: raw ECE 0.0751, recalibrated ECE 0.0093, recalibrated skill 0.3017
+2026-12-26 09:18:47 X78W: HOLD: look: the plan was refused (see /home/goodlad/gen3ai_archive/x78/look.log)
+2026-12-26 09:31:25 X78W: ARMED: pin 57f25b6f, trainer cores 0-4,8-12, lease owner Training Oct, seeds 5401 5402 5403, 59213 s already spent
+2026-12-26 09:31:25 X78W: SKIP s5401: its final is at step 50046212
+2026-12-26 09:31:27 X78W: SKIP s5402: its final is at step 50047396
+2026-12-26 09:31:28 X78W: SKIP s5403: its final is at step 50046635
+2026-12-26 10:32:30 X78W: ARMED: pin 57f25b6f, trainer cores 0-4,8-12, lease owner Training Oct, seeds 5401 5402 5403, 59213 s already spent
+2026-12-26 10:32:30 X78W: SKIP s5401: its final is at step 50046212
+2026-12-26 10:32:31 X78W: SKIP s5402: its final is at step 50047396
+2026-12-26 10:32:32 X78W: SKIP s5403: its final is at step 50046635
+2026-12-26 11:44:20 X78W: LOOK: NOT-SEPARATED (/home/goodlad/gen3ai_archive/x78/look/result/verdict.json)
+2026-12-26 11:44:20 X78W: X78 COMPLETE: NOT-SEPARATED, 59213 s of launcher wall
