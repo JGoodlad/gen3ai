@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,526-line file. **The ledger itself is append-only and is never edited by this**;
+37,683-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1107 headings · 1052 dated · 2026-08-01 → 2026-12-26 · ledger 37,526 lines.**
+**1110 headings · 1055 dated · 2026-08-01 → 2026-12-26 · ledger 37,683 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1127,3 +1127,6 @@ rename.
   - `L37424` · `2026-12-25` · READ (light) · **The belief about the rest of an opponent's set does not know which moves go together: on our own games counting whole training sets beats it by 1.0 nat a moment on all three nominated finals (`COUNTING-BEATS-NETWORK`), it moves 0.16 of what counting moves when the shown move changes (`DOES-NOT-RESPOND`), and on public games a set table counted from older ladder games beats it by 2.1 to 2.3 nats while the plain usage prior beats it too**
   - `L37457` · `2026-12-25` · READ (light) · **The nominated finals' forecast hardly ever expects Explosion (0.0001 to 0.0003 where it is chosen on 9.0 % of the turns), and not because self-play explodes less: our seats use it 0.88 times as often as people rated 1500+ (`ABOUT-AS-OFTEN`); at this line's pin the forecast's training label is empty whenever a switch-in follows the move, and BOUNDARY-1's finals, trained after that was fixed, do expect it**
   - `L37490` · `2026-12-26` · READ (light) · **Do strong players switch out as much as the model would, and as much as it expects? On public December games at 1500+ they switch 6 to 9 points less than past selves do in the same kind of position, both where the model's pick is a switch (S1) and where it expects one (S2): below the registered bar of 10 points, so both read `UNCLEAR`. Added after the score: the forecast over-reads switches even among its own kind (0.80 forecast, 0.61 to 0.64 seen), and half of a spectator seat's switch picks are not the model's picks in its real seat**
+  - `L37526` · `2026-12-25` · BUILT · **`wide72` and its matched control `nonwide72`: two held-out panels of 72 teams drawn from ONE seeded walk of Metamon's `hl_05_26` and registered before any training corpus is cut from wide teams; 24 wide teams of each kind and 72 non-wide teams; all five corpora rebuilt with every data and tier sha256 unchanged; no game played**
+  - `L37589` · `2026-12-25` · DECISION · **The human rowsets `hr_spec_v1.r1`, `.r2` and `.r3` are marked RETIRED on the registration of `wide72` and `nonwide72` (the registry's own rule); nothing is rebuilt, and nothing in code refuses them**
+  - `L37621` · `2026-12-25` · REGISTRATION · **WIDE-A, Stage A of the wider-game plan: the nominated finals' gap between `nonwide72` and `wide72` against Kakuna, and the procedural forks against their controls on `wide72` (full tier; blind: before any game; zero GPU; a GO rule on two point estimates; the lever's leg on `nonwide72` played only if the lever leg passes)**
