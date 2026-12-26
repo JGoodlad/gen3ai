@@ -1,5 +1,5 @@
 REFUSED: Refused: /home/goodlad/.cache/gen3ai/plain1_rehearsal/decide/result/verdict.json exists: a look is decided once (recheck re-decides it)
-CONTINUE
+CONTINUE | PER-GAME-NOT-SEPARATED
 CONTINUE
 N                -1.54 [-4.99, +1.91]  == Q5-N's committed verdict
 home72           -2.57 [-6.79, +1.65]  == Q5-N's committed verdict
@@ -8,5 +8,5 @@ heldout72_hpfix  -1.73 [-5.02, +1.56]  == Q5-N's committed verdict
 forum72          -0.29 [-3.36, +2.77]  == Q5-N's committed verdict
 p72              +0.47 [-2.92, +3.86]  == Q5-N's committed verdict
 HF               -1.43 [-4.91, +2.05]  == Q5-N's committed verdict
-slope of a flat curve: 3.577385301569949e-16 | outcome CONTINUE
+three copies of one cross average to that cross; slope of a flat curve 0.0 | outcome CONTINUE | PER-GAME-NOT-SEPARATED
 DECIDE-REHEARSAL OK

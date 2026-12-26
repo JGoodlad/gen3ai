@@ -1,0 +1,11 @@
+update_s = 7.29 + 0.1123 x forward MFLOP, from the three measured plain updates; residuals -0.05, +0.31, -0.26
+MEASURED plain 128x2 no history (the toy)    1,423,748 parameters     17 MFLOP | update   9.2
+MEASURED plain 256x3                         3,870,564 parameters    182 MFLOP | update  28.1 collection 18.1 rho 0.67
+MEASURED plain 384x4 no history              8,577,156 parameters    215 MFLOP | update  31.1
+ESTIMATE plain 256x4                         4,397,668 parameters    236 MFLOP | update  33.7 collection 18.1 to 20.6 rho 0.75 to 0.79
+ESTIMATE plain 288x4                         5,314,212 parameters    296 MFLOP | update  40.6 collection 18.1 to 23.5 rho 0.85 to 0.93
+ESTIMATE plain 320x3                         5,506,340 parameters    281 MFLOP | update  38.8 collection 18.1 to 22.8 rho 0.82 to 0.89
+ESTIMATE plain 320x4                         6,329,060 parameters    364 MFLOP | update  48.2 collection 18.1 to 26.8 rho 0.96 to 1.09
+ESTIMATE plain 352x3                         6,447,108 parameters    338 MFLOP | update  45.3 collection 18.1 to 25.5 rho 0.92 to 1.03
+ESTIMATE plain 384x3                         7,469,796 parameters    401 MFLOP | update  52.3 collection 18.1 to 28.6 rho 1.02 to 1.17
+production 2,609,183 parameters 97 MFLOP | measured cycle 69.02

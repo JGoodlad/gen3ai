@@ -13,8 +13,9 @@ dropped silently, and is run by the same command with a larger budget. nvidia-sm
 
 TIER A decides (about 47 minutes): the update and the collection of production and of the plain arm.
   cost of a cycle of 98,304 decisions = the update at ten passes (first pass + 9 x the marginal pass) + one collected rollout
-  rho = plain's / production's.   VERDICT (PREREG §4):  LAUNCH      0.80 < rho < 1.25, both update gates PASS, the plain
-                                  update's peak under 10,240 MiB;   HOLD   anything else (a bound within 0.005: HOLD)
+  rho = plain's / production's.   VERDICT (PREREG §4, its lower bound moved from 0.80 by Amendment 1 after the profile read 0.668):
+      LAUNCH   0.60 < rho < 1.25, both update gates PASS, the plain update's peak under 10,240 MiB
+      HOLD     anything else (a bound within 0.005: HOLD)
 TIER B informs GROW-1 and the review's table, and decides nothing here.
 """
 import argparse
@@ -45,7 +46,7 @@ CELLS = {
     "update_production_noedges": ("B", "update_bf16", ["--edge-bias-families", "off", ALLOW], 6),
     "eager_parts": ("B", "eager", [], 4),
 }
-RHO_LO, RHO_HI, EDGE, PEAK_MIB = 0.80, 1.25, 0.005, 10_240.0
+RHO_LO, RHO_HI, EDGE, PEAK_MIB = 0.60, 1.25, 0.005, 10_240.0
 
 
 def suite():

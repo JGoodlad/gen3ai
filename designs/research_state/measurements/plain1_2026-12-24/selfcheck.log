@@ -1,15 +1,19 @@
 level interval == main.b1.cross.simple_effect on 500 random 3 x 3 arrays
-100M at the look +6.00 pp -> AHEAD
-100M at the look +0.00 pp -> NOT-SEPARATED
-100M at the look -8.00 pp -> BEHIND-NOT-CLOSING
-100M at the look -4.00 pp -> BEHIND-CLOSING
-100M at the look -3.50 pp -> BEHIND-TREND-OPEN
-100M at the look +6.00 pp -> NOT-SEPARATED
-100M at the look -8.00 pp -> NOT-SEPARATED
- 50M at the look +9.00 pp -> CONTINUE
- 50M at the look -12.00 pp -> STOP: BEHIND-NOT-CLOSING
- 50M at the look -12.00 pp -> CONTINUE
-100M at the look +3.07 pp -> NOT-SEPARATED  (AT-BOUNDARY ['D_steps lower: 0.003999999999998227 within 0.005 pp of 0', 'D_gpu lower: 0.003999999999998227 within 0.005 pp of 0'])
-a straight line of slope +2 through -5 at 100M: slope 2, projection -1.8301
-a missing point is refused: 100M: the curve needs exactly the points (25, 35, 50, 70, 100), got [25, 50, 70, 100]
+control files at equal GPU time: {35: 24, 42: 29, 50: 34, 70: 47, 85: 57, 100: 67}
+100M per game +5.00, at equal GPU time +14.00 -> AHEAD; AHEAD-PER-GAME
+100M per game -5.00, at equal GPU time +4.00 -> AHEAD-BY-SPEED; BEHIND-PER-GAME-NOT-CLOSING
+100M per game -4.00, at equal GPU time +5.00 -> AHEAD-BY-SPEED; BEHIND-PER-GAME-CLOSING
+100M per game +0.00, at equal GPU time +9.00 -> AHEAD-BY-SPEED; PER-GAME-NOT-SEPARATED
+100M per game -8.00, at equal GPU time +1.00 -> NOT-SEPARATED; BEHIND-PER-GAME-NOT-CLOSING
+100M per game -16.00, at equal GPU time -7.00 -> BEHIND-NOT-CLOSING; BEHIND-PER-GAME-NOT-CLOSING
+100M per game -13.00, at equal GPU time -4.00 -> BEHIND-CLOSING; BEHIND-PER-GAME-NOT-CLOSING
+100M per game -12.30, at equal GPU time -3.30 -> BEHIND-TREND-OPEN; BEHIND-PER-GAME-NOT-CLOSING
+ 50M per game -18.00, at equal GPU time -9.00 -> STOP: BEHIND-NOT-CLOSING; BEHIND-PER-GAME-NOT-CLOSING
+ 50M per game -12.00, at equal GPU time -3.00 -> CONTINUE; BEHIND-PER-GAME-NOT-CLOSING
+ 50M per game +9.00, at equal GPU time +18.00 -> CONTINUE; AHEAD-PER-GAME
+100M per game -5.93, at equal GPU time +3.07 -> NOT-SEPARATED; BEHIND-PER-GAME-NOT-CLOSING  (AT-BOUNDARY ['D_gpu lower: 0.003999999999998227 within 0.005 pp of 0'])
+a line of slope +2 through -5 at 100M: slope 2, P300 per game -1.83 and at equal GPU time 7.17
+a second cost ratio that does not agree -> NOT-SEPARATED; a per-game lead that is gone at equal games -> AHEAD-BY-SPEED
+refused: 100M: the equal-steps crosses are exactly [25, 35, 50, 70, 85, 100], got [25, 35, 50, 70, 100]
+refused: 100M: the equal-steps crosses are exactly [25, 35, 50, 70, 85, 100], got [12, 25, 35, 50, 70, 85, 100]
 SELFCHECK OK

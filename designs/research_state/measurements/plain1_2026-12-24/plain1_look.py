@@ -8,15 +8,16 @@
 Run from MAIN at the commit that holds this registration, PYTHONPATH=<main>/src.
 
 THE CROSSES OF A LOOK (rows = the three plain runs, columns = three banked runs; every file is a run's first checkpoint at or
-after the named step, the kit's rule):
-  curve_<m>M   m in plain1_rule.POINTS[look] below the look's step: both sides at m, the three U panels
+after the named step, the kit's rule), as Amendment 1 of 2026-12-25 has them:
   steps        both sides at the look's step, all four panels; the banked files must be the bytes BOUNDARY-1's look read
-  gpu          the plain runs at the look's step, the control at the first 1M multiple at or after rho x step (rho = the
-               kit's registered step-time meter over 10M to 50M); not played when that is the look's step
-  games        only when the games per decision differ by more than 5 %: the control at the first 1M multiple by which its
-               three runs' mean games reach the plain runs' at the look's step
-  wide         REPORTED: against BOUNDARY-1's W (our design at the SAME width and depth), both sides at the look's step, U
-A curve point another look has played is read from the ledger, never played twice (one request id a point).
+  steps_<m>M   both sides at m, for every other curve and level point of plain1_rule, the three U panels
+  gpu_<m>M     the plain runs at the three level points, the control at plain1_rule.CONTROL_AT (0.668 x m, the profile's ratio). DECIDES
+  gpurun_<m>M  only if the runs' own step times (the kit's registered meter over 10M to 50M) give a ratio more than 0.05 from 0.668
+  games_<m>M   only if the games per decision differ by more than 5 %: the control at the first 1M mark at or after that ratio x m
+  wide         REPORTED, 100M only: against BOUNDARY-1's W (our design at the SAME width and depth), both sides at the look's step, U
+  yard         REPORTED, 100M only: the control at the look's step against the control at its equal-GPU-time step, U: what the bought steps are worth
+               to an arm that learns as well a game (X78's yardstick)
+A point another look has played is read from the ledger, never played twice (one request id a point).
 Everything the kit guards is guarded by the kit's own functions; nothing here changes a guard, a panel, a pair count or a seed.
 """
 import argparse
@@ -45,6 +46,7 @@ U_PANELS = tuple(X.VIEWS["U"])
 B1_LOOK = {k: HERE.parent / "q6n_policy_readout_fresh_2026-11-20" / f"b1_look_{k}.json" for k in STEP}
 GAMES, DECISIONS = "rust_env/games_ended", "rollout/collect_decisions"
 GAMES_BAND = (Fraction(95, 100), Fraction(105, 100))
+RHO_BAND = Fraction(5, 100)
 WIDE = ("w", "W")          # the REPORTED cross's arm: BOUNDARY-1's kit name and label
 RULE_TEXT = ("plain1_2026-12-24/PREREG.md §5: the plain arm against a banked BOUNDARY-1 cell on panel {p}, {n} mirrored pairs a cell; "
              "decided by plain1_rule.py on U (level and slope), never by b1_fresh_cell")
@@ -79,23 +81,19 @@ def totals(run_dir, step):
 
 
 def equal_games(models, spec, step):
-    """{ratio of games per decision, control step at equal games or None within the band}."""
+    """The two arms' games per decision at `step`, and their exact ratio (plain over control)."""
     fresh = [totals(models / r.run, step) for r in spec.fresh]
     ctl = [totals(models / r.run, step) for r in F.banked_runs(spec)]
     ratio = (sum(g / d for g, d, _ in fresh) / 3) / (sum(g / d for g, d, _ in ctl) / 3)
-    rec = {"games_per_decision_ratio": float(ratio), "plain_games": [int(g) for g, _, _ in fresh],
-           "control_games": [int(g) for g, _, _ in ctl], "control_step": None}
-    lo, hi = GAMES_BAND
-    if lo <= ratio <= hi:
-        return rec
-    want = sum(g for g, _, _ in fresh) / 3
-    m = M
-    while sum(sum(Fraction(v) for k, v in rows.items() if k <= m) for _, _, rows in ctl) / 3 < want:
-        m += M
-        if m > 300 * M:
-            raise Refused("the control's games at 300M do not reach the plain arm's")
-    rec["control_step"] = m
-    return rec
+    return ratio, {"games_per_decision_ratio": float(ratio), "plain_games": [int(g) for g, _, _ in fresh], "control_games": [int(g) for g, _, _ in ctl]}
+
+
+def mark(x, m):
+    """The first 1M mark at or after x times m million steps (exact), inside the control's bank."""
+    c = math.ceil(Fraction(x) * m) * M
+    if not 0 < c <= 300 * M:
+        raise Refused(f"ratio {float(x):.3f} at {m}M needs the control at {c:,}")
+    return c
 
 
 def write(out, doc, panels):
@@ -142,45 +140,52 @@ def wide_doc(models, spec, lc, look, resolver, step, plain_facts):
     return rename(doc, f"wide_{look.lower()}")
 
 
+def yard_doc(spec, lc, look, top, at_gpu):
+    """The control's own files at the look's step (rows) and at its equal-GPU-time step (columns)."""
+    facts = {FR.FRESH: [dict(f, run=f["run"] + "_late") for f in top["runs"][FR.BANKED]], FR.BANKED: [dict(f) for f in at_gpu["runs"][FR.BANKED]]}
+    return rename(F.look_doc(spec, look, STEP[look], lc, facts, {"checked": False, "why": "REPORTED: the control against itself"}, None), f"yard_{look.lower()}")
+
+
 def plan(a):
     memoise_rows()
     models, spec = F._models(), F.load_arm(HERE / "fresh_arm_plain1.json")
     resolver = F.pin_tree_resolver(a.pin_tree, spec.pin)
-    out, step = Path(a.out), STEP[a.look]
+    out, step, top = Path(a.out), STEP[a.look], STEP[a.look] // M
     doc, probs = F.plan(models, spec, a.look, resolver, b1_look=json.loads(B1_LOOK[a.look].read_text()))
     if doc is None:
         raise Refused("steps: " + "; ".join(probs))
-    lc, plain = doc["lever_check"], doc["runs"][FR.FRESH]
-    write(out / "steps", rename(doc, f"steps_{a.look.lower()}"), X.PANELS)
-    for m in RULE.POINTS[a.look][:-1]:
-        if m * M in STEP.values():      # the 100M look's 50M point IS the 50M look's equal-steps cross
-            tag = f"steps_{m}m"
-        else:
-            tag = f"curve_{m}m"
-        write(out / f"curve_{m}M", pair_doc(models, spec, lc, a.look, tag, m * M, m * M), U_PANELS)
+    lc, plain = doc["lever_check"], [dict(f) for f in doc["runs"][FR.FRESH]]
+    write(out / "steps", rename(doc, f"steps_{top}m"), X.PANELS)
+    for m in sorted({*RULE.POINTS[a.look], *RULE.LEVELS[a.look]} - {top}):
+        write(out / f"steps_{m}M", pair_doc(models, spec, lc, a.look, f"steps_{m}m", m * M, m * M), U_PANELS)
+    for m in RULE.LEVELS[a.look]:
+        d = pair_doc(models, spec, lc, a.look, f"gpu_{m}m", m * M, RULE.CONTROL_AT[m] * M)
+        write(out / f"gpu_{m}M", d, U_PANELS)
     rho, meter = F.gpu_time_rho(models, spec, None)
-    gm = math.ceil(rho * step / M) * M
-    if gm > 300 * M:
-        raise Refused(f"rho {float(rho):.3f} puts the control past its 300M")
-    rec = {"look": a.look, "step": step, "rho": float(rho), "rho_exact": f"{rho.numerator}/{rho.denominator}",
-           "step_time": meter, "gpu_control_step": gm, "games": equal_games(models, spec, step)}
-    low = a.look.lower()
-    if gm != step:
-        write(out / "gpu", pair_doc(models, spec, lc, a.look, f"gpu_{low}", step, gm), U_PANELS)
-    if rec["games"]["control_step"] not in (None, step):
-        write(out / "games", pair_doc(models, spec, lc, a.look, f"games_{low}", step, rec["games"]["control_step"]), U_PANELS)
-    try:
-        write(out / "wide", wide_doc(models, spec, lc, a.look, resolver, step, plain), U_PANELS)
-        rec["wide"] = "planned"
-    except (Refused, X.CrossInputError) as e:      # REPORTED: it never holds a look
-        rec["wide"] = f"NOT PLANNED: {e}"
+    ratio, games = equal_games(models, spec, step)
+    rec = {"look": a.look, "step": step, "rho_profile": RULE.RHO, "rho_runs": float(rho), "step_time": meter, "games": games,
+           "control_at": {str(m): RULE.CONTROL_AT[m] for m in RULE.LEVELS[a.look]}}
+    if abs(rho - Fraction(str(RULE.RHO))) > RHO_BAND:
+        rec["control_at_rho_runs"] = {str(m): mark(rho, m) // M for m in RULE.LEVELS[a.look]}
+        for m in RULE.LEVELS[a.look]:
+            write(out / f"gpurun_{m}M", pair_doc(models, spec, lc, a.look, f"gpurun_{m}m", m * M, mark(rho, m)), U_PANELS)
+    if not GAMES_BAND[0] <= ratio <= GAMES_BAND[1]:
+        rec["control_at_equal_games"] = {str(m): mark(ratio, m) // M for m in RULE.LEVELS[a.look]}
+        for m in RULE.LEVELS[a.look]:
+            write(out / f"games_{m}M", pair_doc(models, spec, lc, a.look, f"games_{m}m", m * M, mark(ratio, m)), U_PANELS)
+    for name, make in () if a.look == "50M" and not a.with_reported else (("wide", lambda: wide_doc(models, spec, lc, a.look, resolver, step, plain)), ("yard", lambda: yard_doc(spec, lc, a.look, doc, d))):
+        try:                                             # REPORTED: neither ever holds a look
+            write(out / name, make(), U_PANELS)
+            rec[name] = "planned"
+        except (Refused, X.CrossInputError) as e:
+            rec[name] = f"NOT PLANNED: {e}"
     (out / "plan.json").write_text(json.dumps(rec, indent=1, default=str))
-    print(json.dumps({k: rec[k] for k in ("look", "rho", "gpu_control_step", "wide")} | {"games": rec["games"]}, default=str))
+    print(json.dumps({k: v for k, v in rec.items() if k != "step_time"}, default=str))
     return 0
 
 
 def crosses(work):
-    order = [f"curve_{m}M" for m in (12, 18, 25, 35, 50, 70)] + ["steps", "gpu", "games", "wide"]
+    order = [f"{k}_{m}M" for k in ("gpu", "gpurun", "steps", "games") for m in range(1, 101)] + ["steps", "wide", "yard"]
     return [work / d for d in order if (work / d / "look.json").exists()]
 
 
@@ -246,18 +251,19 @@ def decision(inp):
     """The outcome from the input document alone."""
     if inp["reasons"]:
         return {"look": inp["look"], "outcome": "INCONCLUSIVE", "reasons": inp["reasons"]}
-    c, last = inp["crosses"], RULE.POINTS[inp["look"]][-1]
-    pts = {m: view(c[f"curve_{m}M"], "U") for m in RULE.POINTS[inp["look"]][:-1]}
-    pts[last] = view(c["steps"], "U")
-    others = {"gpu": view(c["gpu"], "U") if "gpu" in c else pts[last]}
-    if "games" in c:
-        others["games"] = view(c["games"], "U")
-    got = RULE.decide(inp["look"], pts, others)
     import numpy as np
-    got["REPORTED"] = {
-        "steps_by_view": {v: RULE.interval(np.asarray(view(c["steps"], v)) - 50.0, RULE.FLOOR) for v in X.VIEWS},
-        "plain_minus_wide_U": RULE.interval(np.asarray(view(c["wide"], "U")) - 50.0, RULE.FLOOR) if "wide" in c
-        else {"not_read": inp.get("wide_not_read", ["not planned"])}, "plan": inp["plan"]}
+    look, c = inp["look"], inp["crosses"]
+    top = STEP[look] // M
+
+    def points(kind):
+        got = {int(n.split("_")[1][:-1]): view(v, "U") for n, v in c.items() if n.startswith(kind + "_")}
+        return got or None
+    got = RULE.decide(look, {**points("steps"), top: view(c["steps"], "U")}, points("gpu"), points("gpurun"), points("games"))
+    got["REPORTED"] = {"steps_by_view": {v: RULE.interval(np.asarray(view(c["steps"], v)) - 50.0, RULE.FLOOR) for v in X.VIEWS}, "plan": inp["plan"]}
+    fam = np.asarray(view(c["steps"], "home72")) - np.asarray(view(c["steps"], "U"))
+    got["REPORTED"]["home72_minus_U"] = RULE.interval(fam, RULE.TAU)
+    for n in ("wide", "yard"):
+        got["REPORTED"][n] = (RULE.interval(np.asarray(view(c[n], "U")) - 50.0, RULE.FLOOR) if n in c else {"not_read": inp.get(n + "_not_read", ["not planned"])})
     return got
 
 
@@ -270,11 +276,11 @@ def decide(a):
     pairs = {p: a.rehearsal_pairs for p in X.PANELS} if a.rehearsal_pairs else None
     plan_doc = json.loads((work / "plan.json").read_text())
     inp = {"schema": "gen3_plain1_look_v1", "look": plan_doc["look"], "crosses": {}, "files": {}, "reasons": [],
-           "plan": {k: plan_doc[k] for k in ("rho", "gpu_control_step", "games")}}
+           "plan": {k: v for k, v in plan_doc.items() if k != "step_time"}}
     for d in crosses(work):
         got, why, files = score(d, root, pairs)
-        if d.name == "wide" and why:          # the REPORTED cross never makes the look INCONCLUSIVE
-            inp["wide_not_read"] = why
+        if d.name in ("wide", "yard") and why:          # a REPORTED cross never makes the look INCONCLUSIVE
+            inp[d.name + "_not_read"] = why
             continue
         inp["reasons"] += why
         inp["crosses"][d.name], inp["files"][d.name] = got, files
@@ -282,7 +288,7 @@ def decide(a):
     res.mkdir(exist_ok=True)
     (res / "inputs.json").write_text(json.dumps(inp, indent=1, default=str))
     (res / "verdict.json").write_text(json.dumps(out, indent=1, default=str))
-    print(out["outcome"])
+    print(out["outcome"], "|", out.get("per_game"))
     return 0
 
 
@@ -301,6 +307,7 @@ def main(argv=None):
     p.add_argument("--look", required=True, choices=tuple(STEP))
     p.add_argument("--out", required=True)
     p.add_argument("--pin-tree", default=pin)
+    p.add_argument("--with-reported", action="store_true", help="the rehearsal: plan wide and yard at 50M too")
     y = sub.add_parser("play")
     y.add_argument("--device", required=True, choices=("cuda", "cpu"))
     y.add_argument("--pin-dir", default=pin)

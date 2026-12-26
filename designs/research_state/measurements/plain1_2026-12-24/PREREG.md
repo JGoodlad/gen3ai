@@ -16,7 +16,7 @@ written before the step or the game it governs. FULL because its result picks wh
 teams. *Kakuna*: Metamon's strongest public model, the goal meter's opponent. *pp*: percentage points of win rate.
 *GPU-h*: hours of our RTX 3080 Ti. *rho*: the plain arm's GPU time per step over C's. Intervals are two-sided 90 %.
 
-## 0. One screen
+## 0. One screen (as registered; **Amendment 1 of 2026-12-25 replaces** the rows "first", "looks", "outcomes", "it can see" and "price": equal GPU time decides, ≈ 44 GPU-h, cap 52)
 
 | | |
 |---|---|
@@ -111,7 +111,7 @@ same (5 + 3), and so is torch (2.8.0+cu126).
 cost ≈ 58 GPU-h** (C's measured pace, 677 seconds per 1M steps, plus its starts) and would remove only the calendar and driver differences: not bought.
 What a banked control cannot remove: three lucky seeds in C would pull this verdict, Q5-N's and Q6-N's down together.
 
-## 4. The GPU profile, first ([`gpu_profile.py`](gpu_profile.py), [`eager_parts.py`](eager_parts.py))
+## 4. The GPU profile, first (its reading is replaced by Amendment 1) ([`gpu_profile.py`](gpu_profile.py), [`eager_parts.py`](eager_parts.py))
 
 The arm was sized on an ESTIMATE (about 1,230 steps a second against 1,364). The profile measures it at the pin with the
 frozen benchmark suite's own phases. Tier A decides; tier B informs GROW-1 and fills what is left of the budget.
@@ -141,7 +141,7 @@ second). Cell 7 as the review wrote it does not build: with no event tokens, fam
 A measured bound already exists: W, which is this trunk plus everything the arm lacks, ran at rho 1.40 (950 against 677
 seconds per 1M steps). The arm should cost less than that. The run's own first 2M steps are read again (`PACE`, reported).
 
-## 5. The meter and the rule ([`plain1_rule.py`](plain1_rule.py); [`selfcheck.log`](selfcheck.log); [`plain1_look.py`](plain1_look.py))
+## 5. The meter and the rule (5.1 and 5.2 are replaced by Amendment 1) ([`plain1_rule.py`](plain1_rule.py); [`selfcheck.log`](selfcheck.log); [`plain1_look.py`](plain1_look.py))
 
 ### 5.1 What is played
 
@@ -243,7 +243,7 @@ files or log text; the driver prints exit codes, steps and guard verdicts only. 
 (`decide` refuses a second time; `recheck` re-derives it). No panel, step, cross or seed is added after a look is decided. The profile
 holds no strength, so choosing a size from it is blind.
 
-## 8. Outcomes: the exact words, and what each does
+## 8. Outcomes: the exact words, and what each does (the table is replaced by Amendment 1 item 5)
 
 **x**, **[a, b]** stand for the numbers on U; "level" is quoted at equal steps and at equal GPU time. **Each `BEHIND`
 sentence ends with Amendment 0 item 2's attribution.**
@@ -260,7 +260,7 @@ sentence ends with Amendment 0 item 2's attribution.**
 If D at equal steps and D at equal GPU time land on opposite sides, the outcome is `NOT-SEPARATED` by the rule, and the sentence
 gives both numbers.
 
-## 9. Power ([`power.log`](power.log): `plain1_rule.py power`, seed 20261224; [`banked_spread.log`](banked_spread.log))
+## 9. Power (the table is replaced by Amendment 1 item 6; [`banked_spread.log`](banked_spread.log))
 
 **The spread is measured on banked runs of this family, at these steps:** on U the three runs of C lie 0.24 to 0.89 pp apart (SD) at
 50M and 100M, W's 1.2 to 2.1, Q5-N's 1.4, Q6-N's 0.3. The 1.76 floor holds the interval honest at three runs; the plain arm's own
@@ -288,7 +288,7 @@ closes by 4 pp a doubling reads `BEHIND-CLOSING` nine times in ten.
 **The prior** (the review's, a GUESS): behind by 2 to 8 pp at 100M and closing; one chance in ten of `AHEAD`, one in three of
 `NOT-SEPARATED`.
 
-## 10. Cost and hard stops
+## 10. Cost and hard stops (replaced by Amendment 1 item 7)
 
 | item | GPU-h, estimate at rho 1.1 | hard stop |
 |---|---:|---|
@@ -360,3 +360,130 @@ Before any training step, any game and the GPU profile. It changes words, not th
    then PLAIN-1, if the profile licenses it.
 7. **An operator's fact §6.1 left out:** a GPU lease expires after 12 hours unless it is taken with `--max-hours`. This experiment
    needs about 70 (cap 80), so its lease is taken with `--max-hours 96`.
+
+### Amendment 1 (2026-12-25): the profile read HOLD, the arm is a third cheaper than ours; the size stays, equal GPU time decides
+
+**Approved by the orchestrator on 2026-12-25 (the arm, the deciding comparison, the landing).** Landing is not a GO: whether PLAIN-1 follows X78 on
+the card is decided with a plan for the narrow team pool. Written before any training step of any `rb_plain1_*` run and any game. It
+follows the profile, which holds no strength. Known to the writer and bearing on no plain network: COOL's gate, the model audit of
+2026-12-25, that X78 is training (nothing of it was opened). It replaces §4's reading, §5.1, §5.2, §8's table, §9's table and §10; the
+arm, its argvs, pin, seeds, control, guards, failure rules and Amendment 0 stand.
+
+**1. What the profile measured** (at the pin, `~/gen3ai_archive/plain1/profile/`; the card faulted during `collect_production`, which was
+run again after the reboot, under the same driver).
+
+| a cycle of 98,304 decisions | update | collection | total | s per 1M steps | peak memory |
+|---|---:|---:|---:|---:|---:|
+| production | 41.4 s | 27.6 s | 69.0 s | 702 | 5,706 MiB |
+| the plain arm | 28.0 s | 18.1 s | 46.1 s | 469 | 3,678 MiB |
+
+**rho = 0.668**, both parity gates PASS. The review's estimate (1.1) was wrong by a factor of 1.65: it charged the arm the arithmetic of its
+trunk and missed what production pays outside the trunk (its edges alone are 9.0 s of the 41.4).
+
+**2. What the HOLD protected, and why launching is sensible.** The 0.80 bound guarded one misreading: "the plain network lost because we gave it
+less than our cost." Under the registered rule, where both comparisons had to agree, that was a real danger, and the rule also had a
+second fault at this ratio: a network that is ahead per GPU hour and behind per game could only read `NOT-SEPARATED`. **Letting equal GPU
+time decide removes both.** The arm then gets our whole cost, as steps: its 100M are set against our 67M. What stays unprotected is SIZE:
+no outcome here speaks for a larger plain network, and §1 already says so. The bound's floor moves to 0.60, a margin under the
+measured value and nothing deeper, and the profile's verdict re-reads `LAUNCH`.
+
+**3. The arm: 256 wide × 3 rounds stays. One arm.** The equal-cost candidate is plain **320 wide × 4 rounds**: 6,329,060 parameters, rho 0.96 to
+1.09 ([`size_candidates.log`](size_candidates.log): the three measured plain updates fall on one line in counted arithmetic, to about 0.3 s). The
+384 × 4 of the profile's tier B is not it: its update takes 31.1 s only because it has no history tokens, which changes the information the arm reads.
+
+| | 256 × 3, a third cheaper (KEPT) | 320 × 4, our cost |
+|---|---|---|
+| what the arm does with our cost | 1.5 times the steps | 1.6 times the parameters |
+| what that is worth at this dose | **+8.9 pp**: what C gained in-house from 47 to 70M, 57 to 85M and 67 to 100M ([`control_gain.log`](control_gain.log)); against Kakuna C still rose from 0.431 at 100M to 0.496 at 200M | **nothing we have seen:** W is C at 2.4 times the parameters and read +0.39 pp [−3.55, +4.32] at 100M, −0.5 pp against Kakuna; X47, N4 and X48 flat |
+| so it is | the strongest plain challenger we can name for these GPU hours | a challenger that gives up about 9 pp of steps for size |
+| the REPORTED cross against W | the same width and depth: our specialisation alone | lost |
+| state | measured, gates passed, every tool rehearsed | needs the two cells again; memory and gate unmeasured |
+| price to 100M | ≈ 44 GPU-h | ≈ 62 to 70 |
+
+**The case against, stated:** the owner's question is about bigger plain networks, and size may pay only later than 100M. This arm cannot answer
+that. If it trails even with the extra steps, a larger one at our cost is less likely still at this dose; if it does well, the larger one is the next
+registration, and its size, 320 × 4, is named here.
+
+**4. The comparison: equal GPU time decides; the per-game reading says what a long run may take from it** (X78's design and its level;
+[`plain1_rule.py`](plain1_rule.py), [`plain1_look.py`](plain1_look.py)).
+
+- **Why GPU time decides.** The card's hours are what we run out of; games cost nothing else. "At equal cost" is the question of Amendment 0.
+- **Why it may not decide alone.** Extra steps stop paying: against Kakuna C read 0.496 at 200M and 0.497 at 300M (X75). A lead bought by speed
+  fades there; a lead per game does not. So every outcome carries a per-game label with its trend, and only that label can move a long run.
+
+| crosses (3 × 3, U, as §5.1) | the arm at | C at | role |
+|---|---|---|---|
+| equal GPU time | 70, 85, 100M (50M look: 35, 42, 50M) | 47, 57, 67M (24, 29, 34M): the first 1M mark at or after 0.668 × | **decides**: `D_gpu`, the three averaged |
+| equal steps | the same three | the same steps | `D_steps`, the per-game label |
+| the curve | §5.1's five points | the same steps | the slope and the projection to 300M, unchanged |
+| REPORTED, 100M only | 100M; and C at 100M | W at 100M; C at 67M | our specialisation at equal size; what the bought steps are worth on U |
+
+- **The cost ratio is fixed now**, at the profile's 0.668, so no file is chosen later. If the runs' own step times (the kit's meter) give a ratio more
+  than 0.05 away, the same crosses are played at that ratio too and a class needs both. If games per decision differ by more than 5 %, the
+  per-game label is read at equal games instead.
+- **The interval is §5.2's**, its floor not lowered for the averaging. `P300` at equal GPU time grants the plain arm today's bought steps for ever.
+- **At 50M** the rule may still only stop, on `BEHIND-NOT-CLOSING`.
+
+**5. The outcomes** (replaces §8's table; x [a, b] is `D_gpu`, y [c, d] is `D_steps`, on U). Every sentence with "behind" in it ends with Amendment 0
+item 2's attribution, the per-game label included. No outcome is an adoption or a claim against Kakuna.
+
+| outcome | the sentence, and nothing stronger | what follows |
+|---|---|---|
+| `AHEAD` | "At equal GPU hours the plain network is ahead by x pp [a, b], and at equal games by y pp [c, d], in-house on unfamiliar teams, from scratch, to 100M steps." | A Kakuna read of both arms is registered next. GROW-1's student is the plain network |
+| `AHEAD-BY-SPEED` | "At equal GPU hours, up to our 67M steps' worth, the plain network is ahead by x pp [a, b]. At equal games it is y pp [c, d]: the lead is bought by its cheaper step." | A candidate for runs of this length. **For long runs our design stays, and so does GROW-1's student**, unless the label is `BEHIND-PER-GAME-CLOSING` or `PER-GAME-NOT-SEPARATED`: then a leg to 200M (≈ 40 GPU-h; C is banked at 134M and 200M) is proposed to the orchestrator |
+| `NOT-SEPARATED` | "Neither is shown ahead at equal GPU hours: x pp [a, b]. A lead beyond b or a deficit beyond a is ruled out, nothing between; not equality. At equal games y pp [c, d]." | Our design stays, GROW-1's student too |
+| `BEHIND-CLOSING` | "Behind by x pp [a, b] even with a half more steps, the gap per game closing at z pp a doubling." | Stop; the next leg is the orchestrator's |
+| `BEHIND-NOT-CLOSING` | "Behind by x pp [a, b] even with a half more steps, and still behind at 300M on a projection that flatters it." | Stop, at 50M or 100M. GROW-1's student is ours |
+| `BEHIND-TREND-OPEN` | "Behind by x pp [a, b] even with a half more steps; the trend was not resolved." | Stop; ours is the default |
+
+The per-game label, always printed: `AHEAD-PER-GAME`, `PER-GAME-NOT-SEPARATED`, or `BEHIND-PER-GAME-` `NOT-CLOSING` (not on course to catch up by 300M), `CLOSING`,
+`TREND-OPEN`. **Read this before quoting `AHEAD-BY-SPEED`:** a plain network exactly as good a game as ours would read it almost every time. It is news about
+cost, not about whether specialisation is a ceiling; that news is the label's.
+
+**6. Power** ([`power.log`](power.log), seed 20261225; a run's spread 1.76 in all). d is the true gap per game at 100M, s its slope a doubling, g what the bought
+steps are worth (8.9 on pool teams; on U unmeasured, so 6 is shown beside it).
+
+| d, s | g = 8.9: by speed / not separated / behind | g = 6: the same | the per-game label |
+|---|---|---|---|
+| +4, 0 | 0.27 (`AHEAD` 0.73) / 0 / 0 | 0.27 (0.73) / 0 / 0 | ahead 0.73 |
+| 0, 0 | **1.00** / 0 / 0 | 0.98 / 0.02 / 0 | not separated 0.99 |
+| −3, 0 | 0.98 / 0.02 / 0 | 0.42 / 0.58 / 0 | not separated 0.58, behind 0.41 |
+| −6, 0 | 0.38 / 0.62 / 0 | 0 / **0.99** / 0 | behind 0.99, not closing 0.74 |
+| −6, +2 | 0.24 / 0.76 / 0 | 0 / 0.99 / 0.01 | behind 0.99, closing 0.73 |
+| −9, 0 | 0 / **0.99** / 0 | 0 / 0.56 / 0.44 | behind, not closing 0.98 (g = 6: 0.90, 0.08 stopped at 50M) |
+| −12, 0 | 0 / 0.54 / 0.46 | 0 / 0.01 / 0.99 | behind, not closing 0.91 (0.49, 0.51 stopped at 50M) |
+
+**The headline is partly predictable, and the per-game label is the sharper half.** For the likely gaps (behind by 2 to 8 pp a game) the headline will be `AHEAD-BY-SPEED` or `NOT-SEPARATED`, and which of the two depends as
+much on how steep our own curve still is as on the plain network. The label does not depend on that: a 6 pp gap is seen 99 times in 100
+and its trend named about three times in four; a 3 pp gap, two times in five.
+
+**7. Price and stops** (replaces §10; the profile, already spent, is outside it).
+
+| item | GPU-h | hard stop |
+|---|---:|---|
+| three runs to 50M (6.7 h each: 469 s per 1M steps plus C's measured overhead) | ≈ 20 | **24 h of launcher wall** for phase 1 |
+| the 50M look, 261,000 games | ≈ 1.8 | |
+| three runs to 100M, on CONTINUE | ≈ 20 | **47 h of launcher wall** in all |
+| the 100M look, 234,000 games | ≈ 1.8 | |
+| **total** | **≈ 44; ≈ 22 if it stops at 50M** | **52 GPU-h** |
+
+It was ≈ 68 with a cap of 80. The lease: `--max-hours 72`. **The card has just faulted 21 powered hours after a reboot** (ledger, 2026-12-25), so plan for one or two
+stops: §6.3's resume from a periodic checkpoint loses at most 1M steps, about 8 minutes.
+
+**8. What the two new results change: the words, not the design.**
+
+- **The narrow game (the model audit).** Our training teams produce few of the situations people do (0 or almost 0 of our decisions with Reflect, Encore, Yawn, Torment),
+  so both arms learn the same narrow game, and the U panels barely leave it: 0.2 to 0.7 % of their Pokémon are species our team files never use, 3 to 5 % of their
+  species-and-move pairs are new ([`panel_coverage.log`](panel_coverage.log)). **So this experiment cannot say how either network would do on a wide game**, and the direction is not known: computed
+  damage carries over to a move never trained on and a learned one does not, which our narrow meter hides; a wide game also gives a learner more to learn from. Added to
+  §1's list. REPORTED: home72 minus U at equal steps, the plain arm's familiarity gap against ours.
+- **COOL (`AHEAD`, +1.53 pp in-house).** Decaying the learning rate lifts a finished run, so any file read mid-training sits under its own best by an amount that depends
+  on its rate. The arm may settle at a lower rate than C, as W did (0.47 of it), and part of any lead could be that. No cool-down is added:
+  C had none, and it would be a second lever. The rates are REPORTED (§3.4), and a long run that ends in a cool-down needs this comparison read after it.
+- **X78** decides nothing here. If the filter reads `FASTER`, a filtered plain arm against X78's three runs is another registration, which X78's §9 prices.
+
+**9. What was checked for this amendment** (CPU): the rule's hand-worked cases ([`selfcheck.log`](selfcheck.log)); the look's plan with W in the arm's place, the second-ratio
+crosses included ([`look_rehearsal_plan.log`](look_rehearsal_plan.log)); decide and recheck on Q5-N's real rows ([`decide_rehearsal.log`](decide_rehearsal.log)); the driver's order and
+new caps ([`driver_flow_rehearsal.log`](driver_flow_rehearsal.log)). Nothing under `src/` changes. The looks run the kit from main's `src/main/b1/`, so nothing there may change on
+main while PLAIN-1 runs. **UNVERIFIED:** g on U; the real runs' cost ratio (the profile plays fixture opponents; production's 702 s per 1M there against 677 in
+C's runs); how low the arm's rate settles; that size stays worthless past 100M.

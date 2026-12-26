@@ -22,7 +22,7 @@ scenario() {  # <name> <outcome 50M> <outcome 100M> <seconds a leg> [resume]
       main run tok own ); cut -d' ' -f3- "$D/w/driver.status" | cut -c1-190
   fi
 }
-scenario whole CONTINUE NOT-SEPARATED 38000 again
-scenario stop50 "STOP: BEHIND-NOT-CLOSING" x 38000
-scenario inconclusive INCONCLUSIVE x 38000
-scenario too_slow CONTINUE x 50000
+scenario whole CONTINUE NOT-SEPARATED 24000 again
+scenario stop50 "STOP: BEHIND-NOT-CLOSING" x 24000
+scenario inconclusive INCONCLUSIVE x 24000
+scenario too_slow CONTINUE x 31000

@@ -1325,7 +1325,7 @@ at equal games, with a guard on the critic. In-house only. Expected beforehand f
 filter squeezes the critic toward 0.5.
 
 **Registered next: PLAIN-1** ([PREREG](measurements/plain1_2026-12-24/PREREG.md), 2026-12-24, blind, not launched): a plain entity
-transformer of our cost per step, from scratch, against BOUNDARY-1's three production runs at equal GPU hours and equal
+transformer at 0.67 of our cost per step, from scratch, against BOUNDARY-1's three production runs at equal GPU hours and equal
 games. It asks what §4.9's toy could not: whether our specialisation is a head start or a ceiling against a plain network
 with capacity. In-house only.
 

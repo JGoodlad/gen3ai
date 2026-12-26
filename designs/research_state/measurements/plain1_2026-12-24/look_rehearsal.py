@@ -1,5 +1,6 @@
 """PLAIN-1: a rehearsal of `plain1_look.py` end to end on BANKED runs, before any PLAIN-1 run exists. BOUNDARY-1's three W runs
-stand in the plain arm's place (their look against C is played and public, so nothing is learned). RUN 2026-12-24: `plan` whole (look_rehearsal_plan.log); `play`
+stand in the plain arm's place (their look against C is played and public, so nothing is learned). RUN 2026-12-24 and, with Amendment 1's crosses, 2026-12-25: `plan` whole
+(look_rehearsal_plan.log; W's cost ratio, 1.40, is far from 0.668, so the second-ratio crosses were planned too); `play`
 stopped after three cells because a cell of 4 games takes two minutes on the agent cores, then one cell of one cross played to its end;
 `decide` and `recheck` are rehearsed on real ledger rows by decide_rehearsal.py. Only what a stand-in cannot pass is replaced: the arm's names, its lever check and its own-argv
 guard (W is guarded by the kit's own `check_run` instead). The control's guards, the step-time and games meters, the
@@ -47,7 +48,7 @@ F.cross_problems = lambda spec, facts: real_cross(dataclasses.replace(
     spec, declared_keys=("allow_nonproduction_arch", "d_model", "trunk_ffn_dim")), facts)
 PL.WIDE = ("wb", "WB")             # W cannot meet itself: BOUNDARY-1's fourth arm stands in for the reported cross
 if what == "plan":
-    sys.exit(PL.main(["plan", "--look", "50M", "--out", f"{S}/look50"]))
+    sys.exit(PL.main(["plan", "--look", "50M", "--out", f"{S}/look50", "--with-reported"]))
 extra = {"play": ["--device", "cpu", "--ledger", f"{S}/ledger", "--rehearsal-pairs", "2"],
          "decide": ["--ledger", f"{S}/ledger", "--rehearsal-pairs", "2"], "recheck": []}[what]
 sys.exit(PL.main([what, "--work", f"{S}/look50", *extra]))

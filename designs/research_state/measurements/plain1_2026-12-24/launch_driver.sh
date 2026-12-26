@@ -26,8 +26,8 @@ W=${PLAIN1_W:-/home/goodlad/gen3ai_archive/plain1}
 PIN=15136b61634b667bb9da5ccc6647ff9265238829
 PIN_DIR=${PLAIN1_PIN_DIR:-/home/goodlad/dev/gen3ai-worktrees/b1_look_pin}
 SEEDS=${PLAIN1_SEEDS:-"5301 5302 5303"}      # an amendment that spends the spare edits this line and the arm file
-CAP1_S=144000    # 40 h of launcher wall for phase 1, 76 h in all: a leg starts only if the longest leg so far still fits
-CAP2_S=273600
+CAP1_S=86400     # 24 h of launcher wall for phase 1, 47 h in all (Amendment 1): a leg starts only if the longest leg so far still fits
+CAP2_S=169200
 mkdir -p "$W"
 say() { printf '%s PLAIN1W: %s\n' "$(date '+%F %T')" "$*" >> "$W/driver.status"; }
 hold() { say "HOLD: $*"; exit 1; }
