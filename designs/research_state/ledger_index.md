@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,683-line file. **The ledger itself is append-only and is never edited by this**;
+37,722-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1110 headings · 1055 dated · 2026-08-01 → 2026-12-26 · ledger 37,683 lines.**
+**1111 headings · 1056 dated · 2026-08-01 → 2026-12-26 · ledger 37,722 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1130,3 +1130,4 @@ rename.
   - `L37526` · `2026-12-25` · BUILT · **`wide72` and its matched control `nonwide72`: two held-out panels of 72 teams drawn from ONE seeded walk of Metamon's `hl_05_26` and registered before any training corpus is cut from wide teams; 24 wide teams of each kind and 72 non-wide teams; all five corpora rebuilt with every data and tier sha256 unchanged; no game played**
   - `L37589` · `2026-12-25` · DECISION · **The human rowsets `hr_spec_v1.r1`, `.r2` and `.r3` are marked RETIRED on the registration of `wide72` and `nonwide72` (the registry's own rule); nothing is rebuilt, and nothing in code refuses them**
   - `L37621` · `2026-12-25` · REGISTRATION · **WIDE-A, Stage A of the wider-game plan: the nominated finals' gap between `nonwide72` and `wide72` against Kakuna, and the procedural forks against their controls on `wide72` (full tier; blind: before any game; zero GPU; a GO rule on two point estimates; the lever's leg on `nonwide72` played only if the lever leg passes)**
+  - `L37684` · `2026-12-26` · READ · **X78 reads `NOT-SEPARATED`, `LEARNS-LESS-PER-GAME`: from scratch to 50M steps, three runs that train each update on the quarter of its rows with the largest absolute advantage are level with BOUNDARY-1's production runs at equal GPU time, −0.98 pp [−4.05, +2.08] (90 %), and behind at equal games, −6.77 pp [−9.83, −3.70], in-house on unfamiliar teams. The filter is not adopted**
