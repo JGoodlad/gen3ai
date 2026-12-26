@@ -10,9 +10,9 @@ files, panels or game count is a spec of its own:
   SAME unit seeds on both panels, 1,200 games a file a panel.
 * `read_spec_lever.json` (leg ii, the lever on banked files): the five procedural forks against their eight controls
   and BOUNDARY-1's breadth cell against its control cell at 50M, on `wide72`, 600 games a file.
-* `read_spec_lever_nonwide.json` (leg ii-b, REPORTED and strikeable): leg ii's nineteen files on `nonwide72`, on leg
-  ii's unit seeds (another panel, so other deals). Struck by deleting this spec and its PREREG section before the page
-  lands: `python make_spec.py --strike-iib` writes the other two only and removes the file.
+* `read_spec_lever_nonwide.json` (leg ii-b, REPORTED and CONDITIONAL): leg ii's nineteen files on `nonwide72`, on leg
+  ii's unit seeds (another panel, so other deals). It is PLAYED only if leg ii's `D_fork` passes its threshold in the
+  stage-1 verdict (PREREG §6); otherwise the spec stays committed and its seed block stays reserved, never played.
 
 Every path, step and sha256 is taken from a committed record that already played the file, and each file was re-hashed
 at this registration (PREREG §2): `nom` and `pstar` from Z1's spec (`../z12_nominated_level_2026-12-19/`), `proc` and
@@ -95,7 +95,7 @@ def read(name, note, leg, mods, panels, contrasts, reported, boot_seed):
                 "games_per_panel": games, "min_games_frac": 0.95, "bootstrap": {"draws": 10000, "seed": boot_seed}}}}
 
 
-def specs(strike_iib=False):
+def specs():
     cand = {"nom": 1, "pstar": -1}
     fork, scratch = {"proc": 1, "c0": -1}, {"br": 1, "c50": -1}
     not_rule = ("THE REGISTERED STATISTICS ARE NOT THIS RULE'S: rule b1_kakuna classifies contrasts of arms on equally "
@@ -123,18 +123,17 @@ def specs(strike_iib=False):
         "lever", lever_models(), [WIDE],
         {"D_fork": {"arms": fork, "panels": [WIDE]}, "D_scratch": {"arms": scratch, "panels": [WIDE]}},
         ["D_scratch"], 20261226)}
-    if not strike_iib:
-        out["read_spec_lever_nonwide.json"] = read(
-            "wide_lever_nonwide_kakuna_2026-12-25",
-            "Leg ii-b of the wide reads, REPORTED and never in the GO rule: leg ii's nineteen files on nonwide72, the "
-            "matched control panel, on leg ii's unit seeds 1200-1229 (another panel, so other deals), 600 games a "
-            "file, 11,400 games; the side pin f1e7aa16. It answers whether a gain of the lever on wide72 is a gain "
-            "on WIDE teams or on any unfamiliar ladder team: each contrast here, and its wide72-minus-nonwide72 "
-            "difference. " + not_rule,
-            "lever_nonwide", lever_models(), [NONWIDE],
-            {"D_fork_nonwide": {"arms": fork, "panels": [NONWIDE]},
-             "D_scratch_nonwide": {"arms": scratch, "panels": [NONWIDE]}},
-            ["D_scratch_nonwide"], 20261227)
+    out["read_spec_lever_nonwide.json"] = read(
+        "wide_lever_nonwide_kakuna_2026-12-25",
+        "Leg ii-b of the wide reads, REPORTED and never in the GO rule: leg ii's nineteen files on nonwide72, the "
+        "matched control panel, on leg ii's unit seeds 1200-1229 (another panel, so other deals), 600 games a "
+        "file, 11,400 games; the side pin f1e7aa16. It answers whether a gain of the lever on wide72 is a gain "
+        "on WIDE teams or on any unfamiliar ladder team: each contrast here, and its wide72-minus-nonwide72 "
+        "difference. " + not_rule,
+        "lever_nonwide", lever_models(), [NONWIDE],
+        {"D_fork_nonwide": {"arms": fork, "panels": [NONWIDE]},
+         "D_scratch_nonwide": {"arms": scratch, "panels": [NONWIDE]}},
+        ["D_scratch_nonwide"], 20261227)
     return out
 
 
@@ -174,13 +173,9 @@ if __name__ == "__main__":
             (out / name).write_text(json.dumps(spec, indent=1) + "\n")
             print(out / name)
         sys.exit(0)
-    strike = sys.argv[1:] == ["--strike-iib"]
-    if sys.argv[1:] and not strike:
+    if sys.argv[1:]:
         sys.exit(__doc__)
-    for name, spec in specs(strike).items():
+    for name, spec in specs().items():
         text = json.dumps(spec, indent=1) + "\n"
         (HERE / name).write_text(text)
         print(name, hashlib.sha256(text.encode()).hexdigest())
-    if strike:
-        (HERE / "read_spec_lever_nonwide.json").unlink(missing_ok=True)
-        print("read_spec_lever_nonwide.json STRUCK (leg ii-b is not registered)")

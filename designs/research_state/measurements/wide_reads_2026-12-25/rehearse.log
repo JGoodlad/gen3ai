@@ -1,15 +1,29 @@
-REHEARSAL ON SYNTHETIC RECORDS: no game, no state, no file of the read. Each record is built with planted truths and decided by the rule's own `decide` on the leg's registered params (its REPORTED bootstrap cut to 200 draws), then given to `verdict` as a real record would be.
+REHEARSAL ON SYNTHETIC RECORDS: no game, no state, no file of the read. Each record is built with planted truths and decided by the rule's own `decide` on the leg's registered params (its REPORTED bootstrap cut to 200 draws), then given to the two stages as real records would be.
 
-=== planted: the finals lose 5 pp on wide72; proc +3 pp over c0 on both panels ===
-wide reads: legs registered ['gap', 'lever', 'lever_nonwide']; engine {'gap': 'SYNTHETIC', 'lever': 'SYNTHETIC', 'lever_nonwide': 'SYNTHETIC'}
+The two stages' order (each line an assertion that held):
+  leg ii-b = a lever effect of +3 pp on nonwide72 too: the GO line is stage 1's (GO); leg ii-b D_fork_nonwide +4.54 pp
+  leg ii-b = a lever effect of -20 pp on nonwide72: the GO line is stage 1's (GO); leg ii-b D_fork_nonwide -20.75 pp
+  leg ii-b = every file 30 pp up on nonwide72: the GO line is stage 1's (GO); leg ii-b D_fork_nonwide -1.66 pp
+  leg ii-b = a record with cells_inconclusive: the GO line is stage 1's (GO); leg ii-b VOID, no number of it reported
+  leg ii-b = a record of another rule: the GO line is stage 1's (GO); leg ii-b VOID, no number of it reported
+  leg ii-b = a record on another engine: the GO line is stage 1's (GO); leg ii-b VOID, no number of it reported
+  stage 2 refused: the records given for legs i and ii do not reproduce the stage-1 verdict on file (they differ in ['G_by_kind', 'cells', 'exact', 'go_rule', 'per_file_G', 'statistics']); the GO line was final at stage 1
+  stage 2 refused: the records given for legs i and ii do not reproduce the stage-1 verdict on file (they differ in ['cells', 'exact', 'go_rule', 'leg_iib', 'statistics']); the GO line was final at stage 1
+  stage 2 refused: the records given for legs i and ii do not reproduce the stage-1 verdict on file (they differ in ['go_rule']); the GO line was final at stage 1
+  stage 2 refused: the --stage1 file is not a stage-1 verdict of this read
+  stage 2 refused: stage 1 said "leg ii-b not played: the lever leg did not pass, so there is nothing to explain"; leg ii-b's unit seeds stay reserved and are never played
+  stage 2 refused: stage 1 said "leg ii-b not played: the lever leg did not pass, so there is nothing to explain (leg ii is VOID)"; leg ii-b's unit seeds stay reserved and are never played
+
+=== planted: the finals lose 5 pp on wide72; proc +3 pp over c0 on both panels: STAGE 1, then STAGE 2 ===
+wide reads, STAGE 1 (legs i and ii): engine {'gap': 'SYNTHETIC', 'lever': 'SYNTHETIC'}
   the rule's own verdict line of gap (REPORTED, two-way, 0.90): cand_nonwide72 SPANS-ZERO
   the rule's own verdict line of lever (REPORTED, two-way, 0.90): D_fork POSITIVE
-  the rule's own verdict line of lever_nonwide (REPORTED, two-way, 0.90): D_fork_nonwide POSITIVE
 GO RULE leg_i: G = +7.389 pp against 3 pp: PASSES
 GO RULE leg_ii: D_fork = +2.929 pp against 1 pp: PASSES
-GO RULE: GO. GO: the wide gap G is 3 pp or more and the procedural forks minus their controls on wide72 is +1.0 pp or more (point estimates)
+GO RULE (FINAL at stage 1): GO. GO: the wide gap G is 3 pp or more and the procedural forks minus their controls on wide72 is +1.0 pp or more (point estimates)
   note: the owner may also say GO for the ladder's sake alone
   note: Stage B is NOT approved by this read: its outcome goes to the owner
+LEG ii-b: leg ii-b IS PLAYED: the lever leg passed (D_fork is above +1.0 pp by more than 0.005 pp), so there is a gain to explain
   G                                +7.39 pp  files-fixed 90 % [+4.42, +10.36] (dyadic) | two-way [+3.77, +11.00] (5.0 df)
   G_pstar                          +5.08 pp  files-fixed 90 % [+0.71, +9.46] (dyadic)
   G_nom_minus_pstar                +2.31 pp  files-fixed 90 % [-1.11, +5.72] (dyadic) | two-way [-6.46, +11.07] (2.0 df)
@@ -25,18 +39,6 @@ GO RULE: GO. GO: the wide gap G is 3 pp or more and the procedural forks minus t
   L_c0_wide72                     +46.60 pp  files-fixed 90 % [+44.21, +49.00] (dyadic) | two-way [+44.19, +49.02] (46.3 df)
   L_br_wide72                     +46.78 pp  files-fixed 90 % [+44.18, +49.37] (dyadic) | two-way [+43.29, +50.27] (3.4 df)
   L_c50_wide72                    +48.89 pp  files-fixed 90 % [+45.80, +51.98] (dyadic) | two-way [+45.40, +52.38] (7.2 df)
-  D_fork_nonwide                   +2.92 pp  files-fixed 90 % [+0.94, +4.90] (our_team) | two-way [+0.29, +5.55] (11.0 df)
-  D_scratch_nonwide                +4.28 pp  files-fixed 90 % [+1.60, +6.95] (our_team) | two-way [+0.34, +8.22] (4.0 df)
-  D_fork_wide_minus_nonwide        +0.01 pp  files-fixed 90 % [-2.88, +2.90] (dyadic) | two-way [-3.47, +3.49] (11.0 df)
-  D_scratch_wide_minus_nonwide     -6.39 pp  files-fixed 90 % [-10.13, -2.65] (our_team) | two-way [-12.05, -0.73] (4.0 df)
-  L_proc_nonwide72                +53.57 pp  files-fixed 90 % [+50.57, +56.57] (dyadic) | two-way [+50.38, +56.75] (18.0 df)
-  G_proc                           +4.03 pp  files-fixed 90 % [+0.21, +7.86] (dyadic) | two-way [-0.62, +8.69] (12.5 df)
-  L_c0_nonwide72                  +50.65 pp  files-fixed 90 % [+47.93, +53.36] (dyadic) | two-way [+47.92, +53.37] (53.2 df)
-  G_c0                             +4.04 pp  files-fixed 90 % [+0.44, +7.64] (dyadic) | two-way [+0.41, +7.67] (60.7 df)
-  L_br_nonwide72                  +53.28 pp  files-fixed 90 % [+50.23, +56.33] (dyadic) | two-way [+49.62, +56.93] (5.2 df)
-  G_br                             +6.50 pp  files-fixed 90 % [+2.52, +10.48] (dyadic) | two-way [+1.49, +11.51] (4.3 df)
-  L_c50_nonwide72                 +49.00 pp  files-fixed 90 % [+46.40, +51.60] (our_team) | two-way [+45.68, +52.32] (4.0 df)
-  G_c50                            +0.11 pp  files-fixed 90 % [-3.73, +3.95] (dyadic) | two-way [-4.42, +4.64] (5.8 df)
   G of nom_s7371                   +7.67 pp  files-fixed 90 % [+3.76, +11.58] (dyadic)
   G of nom_s7372                   +7.58 pp  files-fixed 90 % [+3.26, +11.91] (our_team)
   G of nom_s7373                   +6.92 pp  files-fixed 90 % [+2.61, +11.22] (dyadic)
@@ -49,17 +51,31 @@ GO RULE: GO. GO: the wide gap G is 3 pp or more and the procedural forks minus t
   kind c (24 teams) piloting_shift   +0.71 pp  files-fixed 90 % [-1.85, +3.27] (our_team)
   kind c (24 teams) facing_shift   +0.57 pp  files-fixed 90 % [-2.36, +3.49] (dyadic)
   kind c (24 teams) G_k            +6.11 pp  files-fixed 90 % [+1.52, +10.70] (dyadic)
+STAGE 2: stage 1 reproduced exactly from the same two records; the GO line above is stage 1's, unchanged
+  the rule's own verdict line of lever_nonwide (REPORTED, two-way, 0.90): D_fork_nonwide POSITIVE
+  D_fork_nonwide                   +4.54 pp  files-fixed 90 % [+2.58, +6.50] (dyadic) | two-way [+2.18, +6.90] (11.0 df)
+  D_scratch_nonwide                -2.61 pp  files-fixed 90 % [-5.79, +0.57] (dyadic) | two-way [-6.62, +1.40] (4.0 df)
+  D_fork_wide_minus_nonwide        -1.61 pp  files-fixed 90 % [-4.51, +1.29] (dyadic) | two-way [-4.86, +1.64] (11.0 df)
+  D_scratch_wide_minus_nonwide     +0.50 pp  files-fixed 90 % [-3.33, +4.33] (our_team) | two-way [-5.09, +6.09] (4.0 df)
+  L_proc_nonwide72                +51.93 pp  files-fixed 90 % [+49.50, +54.37] (our_team) | two-way [+49.37, +54.50] (14.9 df)
+  G_proc                           +2.40 pp  files-fixed 90 % [-0.99, +5.79] (dyadic) | two-way [-1.17, +5.97] (15.9 df)
+  L_c0_nonwide72                  +47.40 pp  files-fixed 90 % [+45.06, +49.73] (dyadic) | two-way [+45.02, +49.77] (53.2 df)
+  G_c0                             +0.79 pp  files-fixed 90 % [-2.53, +4.12] (dyadic) | two-way [-2.56, +4.14] (62.4 df)
+  L_br_nonwide72                  +47.89 pp  files-fixed 90 % [+45.36, +50.42] (our_team) | two-way [+44.59, +51.18] (3.8 df)
+  G_br                             +1.11 pp  files-fixed 90 % [-2.49, +4.71] (dyadic) | two-way [-3.55, +5.77] (3.6 df)
+  L_c50_nonwide72                 +50.50 pp  files-fixed 90 % [+48.02, +52.98] (our_team) | two-way [+46.91, +54.09] (2.8 df)
+  G_c50                            +1.61 pp  files-fixed 90 % [-2.32, +5.54] (dyadic) | two-way [-3.15, +6.38] (5.1 df)
 
-=== planted: no wide gap and no lever effect ===
-wide reads: legs registered ['gap', 'lever', 'lever_nonwide']; engine {'gap': 'SYNTHETIC', 'lever': 'SYNTHETIC', 'lever_nonwide': 'SYNTHETIC'}
+=== planted: no wide gap and no lever effect: STAGE 1 (leg ii-b is not played; there is no stage 2) ===
+wide reads, STAGE 1 (legs i and ii): engine {'gap': 'SYNTHETIC', 'lever': 'SYNTHETIC'}
   the rule's own verdict line of gap (REPORTED, two-way, 0.90): cand_nonwide72 SPANS-ZERO
   the rule's own verdict line of lever (REPORTED, two-way, 0.90): D_fork SPANS-ZERO
-  the rule's own verdict line of lever_nonwide (REPORTED, two-way, 0.90): D_fork_nonwide SPANS-ZERO
 GO RULE leg_i: G = +2.194 pp against 3 pp: DOES NOT PASS
 GO RULE leg_ii: D_fork = -0.154 pp against 1 pp: DOES NOT PASS
-GO RULE: NO-GO. NO-GO: team width is not what limits us against Kakuna
+GO RULE (FINAL at stage 1): NO-GO. NO-GO: team width is not what limits us against Kakuna
   note: the owner may also say GO for the ladder's sake alone
   note: Stage B is NOT approved by this read: its outcome goes to the owner
+LEG ii-b: leg ii-b not played: the lever leg did not pass, so there is nothing to explain
   G                                +2.19 pp  files-fixed 90 % [-0.85, +5.24] (dyadic) | two-way [-1.41, +5.80] (4.9 df)
   G_pstar                          -0.92 pp  files-fixed 90 % [-5.45, +3.62] (dyadic)
   G_nom_minus_pstar                +3.11 pp  files-fixed 90 % [-0.45, +6.67] (dyadic) | two-way [-5.87, +12.09] (2.0 df)
@@ -75,18 +91,6 @@ GO RULE: NO-GO. NO-GO: team width is not what limits us against Kakuna
   L_c0_wide72                     +51.35 pp  files-fixed 90 % [+48.97, +53.74] (dyadic) | two-way [+48.73, +53.98] (33.4 df)
   L_br_wide72                     +51.11 pp  files-fixed 90 % [+48.68, +53.54] (dyadic) | two-way [+47.76, +54.46] (3.2 df)
   L_c50_wide72                    +53.39 pp  files-fixed 90 % [+50.36, +56.42] (dyadic) | two-way [+49.94, +56.83] (7.0 df)
-  D_fork_nonwide                   -0.41 pp  files-fixed 90 % [-2.28, +1.46] (our_team) | two-way [-3.08, +2.26] (11.0 df)
-  D_scratch_nonwide                +4.28 pp  files-fixed 90 % [+1.60, +6.95] (our_team) | two-way [+0.34, +8.22] (4.0 df)
-  D_fork_wide_minus_nonwide        +0.26 pp  files-fixed 90 % [-2.64, +3.16] (our_team) | two-way [-3.48, +4.00] (11.0 df)
-  D_scratch_wide_minus_nonwide     -6.56 pp  files-fixed 90 % [-10.24, -2.87] (our_team) | two-way [-12.13, -0.98] (4.0 df)
-  L_proc_nonwide72                +50.23 pp  files-fixed 90 % [+47.30, +53.16] (dyadic) | two-way [+47.17, +53.29] (16.8 df)
-  G_proc                           -0.97 pp  files-fixed 90 % [-4.73, +2.79] (dyadic) | two-way [-5.54, +3.61] (11.8 df)
-  L_c0_nonwide72                  +50.65 pp  files-fixed 90 % [+47.93, +53.36] (dyadic) | two-way [+47.92, +53.37] (53.2 df)
-  G_c0                             -0.71 pp  files-fixed 90 % [-4.30, +2.88] (dyadic) | two-way [-4.33, +2.91] (62.0 df)
-  L_br_nonwide72                  +53.28 pp  files-fixed 90 % [+50.23, +56.33] (dyadic) | two-way [+49.62, +56.93] (5.2 df)
-  G_br                             +2.17 pp  files-fixed 90 % [-1.70, +6.04] (dyadic) | two-way [-2.73, +7.07] (4.3 df)
-  L_c50_nonwide72                 +49.00 pp  files-fixed 90 % [+46.40, +51.60] (our_team) | two-way [+45.68, +52.32] (4.0 df)
-  G_c50                            -4.39 pp  files-fixed 90 % [-8.18, -0.60] (dyadic) | two-way [-8.88, +0.10] (5.7 df)
   G of nom_s7371                   +1.92 pp  files-fixed 90 % [-2.02, +5.85] (our_team)
   G of nom_s7372                   +3.08 pp  files-fixed 90 % [-1.24, +7.40] (our_team)
   G of nom_s7373                   +1.58 pp  files-fixed 90 % [-2.76, +5.93] (dyadic)
@@ -105,4 +109,5 @@ VOID as registered (one file played on other bytes): gap: the files played are n
 VOID as registered (not COMPLETE): gap: the record's completeness is 'INCOMPLETE_BY_STOP', not COMPLETE
 
 VOID as registered (another spec): gap: the record's spec_sha256 '0000000000000000000000000000000000000000000000000000000000000000' is not the registered 3ac1cd3f09d8f4e8f651a6b4ac47fe4df816b5cb0c6410e75186569b14444284
-a VOID leg ii-b leaves the GO line standing and reports no leg ii-b number: lever_nonwide: cells_inconclusive: ['x']
+
+the command line, on files in a temporary directory: stage 1 writes its verdict once (exit 0) and refuses to write it again (exit 2); leg ii-b's record without the stage-1 file is refused (exit 2); stage 2 reproduces stage 1 and writes once (exit 0); stage 2 after a stage 1 that said not-played is refused (exit 2) and writes nothing

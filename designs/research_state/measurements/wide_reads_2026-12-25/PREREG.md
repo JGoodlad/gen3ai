@@ -2,8 +2,8 @@
 
 **Tier: FULL. Status: REGISTERED by this file's landing commit, BLIND: before any game of the read.** Its two numbers
 feed a GO rule for one later GPU experiment, so it is a full registration (`../../README.md` § Registration tiers).
-Changes are dated amendments in §15, written before the look. No game of it is played before the coordinator sets
-the lanes (2026-12-27 11:00 PST at the earliest).
+Changes are dated amendments in §15, written before a stage's look. No game of it is played before the coordinator's
+word (§12); COOL's Kakuna read goes first on the CPU after 2026-12-27 11:00 PST.
 
 **Words.** *The pool*: the 719 teams training plays (`data/teams` as the loader loads it). *Kakuna*: Metamon's
 strongest public model (checkpoint 34), our outside yardstick; both sides play greedy. *The nominated finals*: our
@@ -30,11 +30,15 @@ win rate; a tie is a non-win; intervals are 90 % unless marked.
 - **Leg ii, the lever on files we own (§5).** On `wide72`, do networks already trained on wider teams beat their
   controls? `D_fork` = the five P\* + 20M forks trained with half procedural teams minus the eight P\* + 20M forks
   on the pool alone. `D_scratch` = BOUNDARY-1's breadth cell at 50M minus its control cell (REPORTED).
-- **Leg ii-b, REPORTED and strikeable (§6).** The same two contrasts on `nonwide72`, to tell a gain on WIDE teams
-  from a gain on any unfamiliar ladder team.
+- **Leg ii-b, REPORTED and CONDITIONAL (§6).** The same two contrasts on `nonwide72`, to tell a gain on WIDE teams
+  from a gain on any unfamiliar ladder team. **It is played only if `D_fork` passes its threshold**: with no gain
+  on `wide72` there is nothing to explain.
 - **The GO rule (§7), on point estimates:** GO iff `G` ≥ 3 pp and `D_fork` ≥ +1.0 pp. Otherwise NO-GO.
-- **Three reads** (`b1_kakuna`, one spec each): 23 files, 1,620 units, **32,400 games** (21,000 without leg ii-b);
-  the side pin `f1e7aa16` = the read pin `15136b61` plus one registration commit (§3); one look.
+- **Two stages, one look each (§10).** Stage 1 reads legs i and ii and its GO line is FINAL. Stage 2 exists only
+  when stage 1 says leg ii-b is played, and can move nothing of stage 1.
+- **Three specs** (`b1_kakuna`, one each): 23 files. **Certain: 1,050 units, 21,000 games** (legs i and ii).
+  **Conditional: 570 units, 11,400 games** (leg ii-b); 32,400 if it is played. The side pin `f1e7aa16` = the read
+  pin `15136b61` plus one registration commit (§3).
 - **Reach (§9), measured on banked reads.** `G` has a standard error of about 2.4 pp at 1,200 games a file a panel,
   half of it carried by the 144 teams. A true gap of 5 pp passes 80 times in 100, of 3 pp one time in two, of 0 one
   time in ten. `D_fork` at 600 games a file: a +3 pp lever passes 95 times in 100, a lever with no effect 21.
@@ -101,7 +105,7 @@ are concentrated in the panel that is weakest for both pilots, and the cut was m
 |---|---|---:|---|---|---:|---:|---:|
 | i | [`read_spec_gap.json`](read_spec_gap.json) | 4 | `nonwide72`, `wide72` | 840–899 | 1,200 | 480 | 9,600 |
 | ii | [`read_spec_lever.json`](read_spec_lever.json) | 19 | `wide72` | 1200–1229 | 600 | 570 | 11,400 |
-| ii-b | [`read_spec_lever_nonwide.json`](read_spec_lever_nonwide.json) | 19 | `nonwide72` | 1200–1229 | 600 | 570 | 11,400 |
+| ii-b, only if `D_fork` passes (§6) | [`read_spec_lever_nonwide.json`](read_spec_lever_nonwide.json) | 19 | `nonwide72` | 1200–1229 | 600 | 570 | 11,400 |
 
 - **The seeds are fresh** ([`unit_seeds_check.log`](unit_seeds_check.log)). `python -m main.deals free` names
   840–899 and everything from 1200 as free; `python -m main.deals check` reads the tree with these specs as 65
@@ -114,7 +118,9 @@ are concentrated in the panel that is weakest for both pilots, and the cut was m
   meets which, and how often each is used, is identical on the two panels. That is also the design of leg i, where
   the rule forces one seed block for both panels. So every wide-minus-nonwide difference on this page has one
   design, and none is moved by one panel drawing a luckier skeleton. Separate blocks would buy nothing: the teams
-  differ, so the games are independent either way.
+  differ, so the games are independent either way. **If leg ii-b is not played, its block on `nonwide72` stays
+  reserved**: the spec stays committed, so `main.deals` keeps its 600 deals taken, and they are never played or
+  reused.
 - **Each block is contiguous, which is what balances team strength.** A unit deals our ten teams from stream `u` and
   Kakuna's from stream `u + 1` and plays each pairing twice in the same roles (`../../../tools/deals.md`). Over a
   contiguous block of `n` seeds, `n − 1` of the `n` streams are piloted once by each side, so a team that is simply
@@ -169,8 +175,8 @@ pin plus ONE commit ([`side_pin_proof.log`](side_pin_proof.log), `python side_pi
   pin_checks.py load`). The play tool's loader at the side pin loads all 23 files `bare` in mode `eval`. Those two
   values are the only parts of a unit's regime id that depend on the file, so leg ii is one spec, not two.
 - **Three specs, because of the rule's shape.** `b1_kakuna` takes ONE anchor group in which every file plays every
-  panel at one seed range. Leg i needs four files on both panels; leg ii nineteen files on one; leg ii-b must be
-  removable without touching the others. sha256: `read_spec_gap.json`
+  panel at one seed range. Leg i needs four files on both panels; leg ii nineteen files on one; leg ii-b is
+  planned and played only after stage 1, so it is a read of its own. sha256: `read_spec_gap.json`
   `3ac1cd3f09d8f4e8f651a6b4ac47fe4df816b5cb0c6410e75186569b14444284`; `read_spec_lever.json`
   `39d2c3c124cc07af7ed00d7cbe339ed99f4d1b0c8cf0405ba1a60e4f55d3ea55`; `read_spec_lever_nonwide.json`
   `2bfba5333e0533d98b27d3aa18fdaf8002b51c12ecc89186451d9c8f35cfe950`. All by [`make_spec.py`](make_spec.py);
@@ -215,21 +221,32 @@ Both sides draw from `wide72`; every file of the group plays the same deals (com
   (`n1_proc_v1`). 2.3 % of them carry Reflect, and 1.6 to 2.7 % of the Pokémon slots in corpora of this kind hold a
   species the pool lacks (the plan's §3 and §5). It is a usage-level dose of width, not the targeted corpus WIDE-1 would train on.
 
-## 6. Leg ii-b: the same lever on `nonwide72` — REPORTED, separately priced, strikeable
+## 6. Leg ii-b: the same lever on `nonwide72` — REPORTED, CONDITIONAL on leg ii
 
 **The question it answers.** The October forks' reported gains sat on the panels that were both the widest and the
 nearest to their corpus (`p72` +2.86 pp, `heldout72_hpfix` +4.14 pp, against `forum72` +0.55 pp). A gain on
 `wide72` alone cannot say whether training on wider teams helps on WIDE teams or on any unfamiliar ladder team.
 `nonwide72` is unfamiliar ladder teams that are not wide.
 
-- **What is reported:** `D_fork` and `D_scratch` on `nonwide72`; each contrast's difference, `wide72` minus
-  `nonwide72`; and each arm's own gap. All through §4's intervals, the two records merged by file.
-- **It decides nothing and is not in the GO rule.** A VOID of this leg voids its own numbers only (§10).
-- **Its price is its own:** 11,400 games, about 10 to 11 hours of one lane at three units at once (§11).
-- **How it is struck.** BEFORE this page lands, the coordinator may strike it: `python make_spec.py --strike-iib`
-  removes `read_spec_lever_nonwide.json`, and this section, its row of §2's table, §3's third sha256 and §11's row
-  are deleted. `wide_rule.py` registers a leg by the presence of its spec file. **It is never added or dropped
-  after a game of any leg is played.**
+- **The condition.** Leg ii-b is played **iff, in the stage-1 verdict, `D_fork` passes its threshold by §7's own
+  comparison**: above +1.0 pp by more than 0.005 pp. If `D_fork` does not pass (AT-BOUNDARY included), or leg ii is
+  VOID, leg ii-b is NOT played, and the record says: **"leg ii-b not played: the lever leg did not pass, so there is
+  nothing to explain"**. The condition reads `D_fork` alone: neither `G`, `D_scratch` nor the GO line enters it (a
+  VOID leg i leaves it standing).
+- **When it is not played** its spec stays committed, byte for byte, and its seed block 1200–1229 on `nonwide72`
+  stays reserved: never played, never reused (§2).
+- **What is reported when it is played:** `D_fork` and `D_scratch` on `nonwide72`; each contrast's difference,
+  `wide72` minus `nonwide72`; and each arm's own gap. All through §4's intervals, the two records merged by file.
+- **It decides nothing, is not in the GO rule, and cannot move the GO line.** The line is final at stage 1 (§10);
+  `wide_rule.py` computes stage 1 from the records of legs i and ii alone, and stage 2 refuses unless those two
+  records reproduce the stage-1 verdict on file exactly. A VOID of leg ii-b voids its own numbers only.
+- **What the condition does to its numbers.** `D_fork` on `nonwide72` is not selected by the condition and is read
+  as it stands. `D_fork` on `wide72` is seen beside it only after it passed, so there it is expected to exceed the
+  truth, and with it the `wide72`-minus-`nonwide72` difference: by +1.7 pp when the lever has no effect on either
+  panel, +1.0 at a true +1, +0.5 at +2 and +0.1 at +3 (§9). **So leg ii-b's first number is `D_fork` on `nonwide72`
+  itself; a positive difference of up to about 2 pp is what selection alone gives.**
+- **Its price is its own and conditional:** 11,400 games, about 10 to 11 hours of one lane at three units at once
+  (§11); nothing if `D_fork` does not pass.
 
 ## 7. The GO rule
 
@@ -241,12 +258,14 @@ Accepted by the coordinator on 2026-12-25 with the plan; word for word:
 > width is not what limits us against Kakuna".
 
 **Its terms.** "A3-i's wide gap" is `G` of §4. "A3-ii's procedural forks minus their controls on W72" is `D_fork`
-of §5. W72 is the panel `wide72`. `D_scratch` is REPORTED and is not in the rule; nor is anything of leg ii-b.
+of §5. W72 is the panel `wide72`. `D_scratch` is REPORTED and is not in the rule; nor is anything of leg ii-b, which is
+played after the GO line is final (§6, §10).
 
 **How it is compared.** `G` and `D_fork` are exact fractions of the counted wins and games. A leg passes iff its
 value exceeds its threshold by more than 0.005 pp. A value within 0.005 pp of its threshold, on either side, is
-flagged AT-BOUNDARY and that leg does not pass (root rule 8; Z1's precedent). `wide_rule.py verdict` prints both
-legs, the line `GO` or `NO-GO` with the registered words, and exits 0; it exits 3 with no GO line when VOID (§10).
+flagged AT-BOUNDARY and that leg does not pass (root rule 8; Z1's precedent). `wide_rule.py verdict` at stage 1
+prints both legs, the line `GO` or `NO-GO` with the registered words and whether leg ii-b is played, and exits 0;
+it exits 3 with no GO line when VOID (§10). The same comparison of `D_fork` is leg ii-b's condition (§6).
 
 **The quote's ESTIMATE, measured (§9).** For `D_fork` at this read's 600 games a file: a lever with no effect
 passes 21 times in 100 (18 if these thirteen files are taken as given), a +3 pp lever 95 times in 100 (96).
@@ -269,6 +288,7 @@ it (the panels are ladder reconstructions, §8).
 
 ## 8. REPORTED, never deciding, never pooled into the verdict
 
+- **Leg ii-b's numbers, when it is played** (§6), at stage 2.
 - **`G` for P\***, and the finals' `G` minus P\*'s on the same deals; each `nom` file's own `G`; every arm's level
   on each panel; the rule's verdict lines and bootstraps; ties, turn caps and counted units per cell.
 - **`G` by kind of wide team** (24 teams each). For kind k: the piloting shift (our rate when we pilot a kind-k
@@ -368,6 +388,18 @@ panel's level of the three finals, nine banked cells (three reads × three panel
 - **Leg ii: 600 games a file** meets the rule (0.947; 0.914 on the upper reading). **Leg ii-b: 600**, as leg ii, so
   that each wide-minus-nonwide difference weighs its two panels alike.
 
+**How often leg ii-b is played.** It is the lever leg's own pass probability:
+
+| true `D_fork` | 0 | +1 | +2 | +3 | +5 |
+|---|---:|---:|---:|---:|---:|
+| P(leg ii-b is played), seeds resampled | 0.21 | 0.50 | 0.79 | 0.95 | 1.00 |
+| the same, these thirteen files taken as given | 0.18 | 0.50 | 0.82 | 0.96 | 1.00 |
+| expected games in all (21,000 certain) | 23,375 | 26,682 | 29,999 | 31,791 | 32,393 |
+| E[`D_fork` on `wide72`, given played] minus the truth | +1.70 pp | +0.99 | +0.45 | +0.14 | +0.00 |
+
+The last row is the selection §6 names: leg ii-b's wide-minus-nonwide difference inherits it when the lever's true
+effect is the same on both panels.
+
 **P(GO)** = P(`G` ≥ 3) × P(`D_fork` ≥ 1): the two legs play different files on different seeds, and `wide72`'s
 team effects cancel inside `D_fork`.
 
@@ -381,7 +413,7 @@ team effects cancel inside `D_fork`.
 | 6 pp | 0.19 | 0.45 | 0.71 | 0.85 | 0.90 |
 | 8 pp | 0.20 | 0.49 | 0.78 | 0.93 | 0.98 |
 
-## 10. Validity, blinding, the one look
+## 10. Validity, blinding, two stages with one look each
 
 - **`main.reads`' guards run unchanged** in each read: the model bytes re-hashed before every unit, the pin and
   clean-tree guard, one regime id per (group, panel), one engine, the side identities, the re-derived forced-end
@@ -389,54 +421,80 @@ team effects cancel inside `D_fork`.
   game or the turn-cap flag; a deal whose teams differ between files) and its INCONCLUSIVE conditions (a file-panel
   under 95 % of its registered games, or over a quarter of its games at our turn cap). Before every unit the runner
   re-checks the cell's config and both sides' team directories against the registry row.
-- **VOID** (`wide_rule.py verdict` exits 3 and prints no GO line): a record of leg i or leg ii that is of another
-  rule or spec, not `COMPLETE`, with `cells_inconclusive`, with the rule's decision INCONCLUSIVE, with other arms or
-  other bytes than §2's; or records on two engines. A VOID of leg ii-b voids leg ii-b's numbers only: the GO line
-  stands. A VOID is reported with its reasons; nothing is re-dealt on other seeds without a dated amendment.
+- **STAGE 1: legs i and ii, read once, together.** Legs i and ii stay blind to each other until both are complete:
+  before every planned unit of BOTH is counted, only `python -m main.reads status`, the slot status and supervisor
+  event lines are read, a lane's log only through `grep -v -i won`; no `cells.json`, no `assemble`, no cell file,
+  of either leg. Then `python -m main.reads record` ONCE per leg, then `wide_rule.py verdict --gap … --lever … --out
+  <stage1.json>` ONCE. It gives `G`, `D_fork`, `D_scratch`, every reported number of the two legs, **the GO line,
+  which is FINAL and never recomputed**, and one line saying whether leg ii-b is played (§6). The script refuses
+  to write over a stage's verdict file.
+- **STAGE 2: leg ii-b, only when stage 1 says play, read once.** Only then is leg ii-b planned and played, blind
+  until its last unit by the same rule. Then one `record`, then `wide_rule.py verdict --gap … --lever …
+  --lever-nonwide … --stage1 <stage1.json> --out <stage2.json>` ONCE, on the three records together. It recomputes
+  stage 1 from the first two records and **refuses unless the result equals the stage-1 verdict on file exactly**;
+  it copies the GO line from stage 1 and adds leg ii-b's REPORTED numbers. **A stage-2 verdict after a stage 1 that
+  said "not played" is refused**, as is leg ii-b's record given without the stage-1 file.
+- **Nothing of leg ii-b can move the GO line.** Stage 1 takes two records and nothing else; stage 2 changes no
+  stage-1 number. [`selfcheck.log`](selfcheck.log) step 7 and [`rehearse.log`](rehearse.log) hold it on synthetic
+  records: a leg ii-b record of any content (a planted effect of −20 pp, every file 30 pp up, VOID, of another
+  rule, on another engine) leaves stage 1's line and numbers unchanged; other records for legs i or ii, or an
+  edited stage-1 file, are refused; a stage 2 after "not played" (`D_fork` not passing, or leg ii VOID) is refused.
+- **VOID.** At stage 1 `wide_rule.py verdict` exits 3 and prints no GO line when a record of leg i or leg ii is of
+  another rule or spec, not `COMPLETE`, with `cells_inconclusive`, with the rule's decision INCONCLUSIVE, with other
+  arms or other bytes than §2's, or when the two records are on two engines. A leg that is VOID reports no number;
+  the other leg's numbers stand. Leg ii VOID: leg ii-b is not played. Leg i VOID with leg ii valid: the GO line is
+  VOID and leg ii-b's condition is still read from `D_fork`. At stage 2 a VOID of leg ii-b (the same conditions, or
+  another engine than leg ii's) voids leg ii-b's numbers only. A VOID is reported with its reasons; nothing is
+  re-dealt on other seeds without a dated amendment.
 - **No partial read.** `--hours` bounds a supervisor's life and is not a registered stop; a lane that ends early is
   resumed until every planned unit is counted or uncounted by a guard.
-- **Blind until the last unit of the last leg.** Before every planned unit of every registered leg is counted, only
-  `python -m main.reads status`, the slot status and supervisor event lines are read, a lane's log only through
-  `grep -v -i won`. No `cells.json`, no `assemble`, no cell file, of any leg. Then `python -m main.reads record`
-  ONCE per leg, then `wide_rule.py verdict` ONCE on the records together.
-- **One look.** No interim look, no stopping rule, no leg read before another is complete.
+- **One look a stage.** No interim look and no stopping rule inside a stage; leg ii-b is never planned, played or
+  read before stage 1's verdict is written, and never after a stage 1 that said "not played".
 - **The operator's smoke (§12) is in no read**: its games are at unit seed 9991 in scratch states, and
   `wide_rule.py` refuses its records as VOID (another spec).
 
 ## 11. Price, lanes, disk
 
-| leg | units | games | one lane, three units at once | one unit at a time | disk |
+| | units | games | one lane, three units at once | one unit at a time | disk |
 |---|---:|---:|---:|---:|---:|
-| i | 480 | 9,600 | 8.5 to 9.3 h | 15.4 h | 3.3 GiB |
-| ii | 570 | 11,400 | 10.1 to 11.0 h | 18.2 h | 4.6 GiB |
-| ii-b (strikeable) | 570 | 11,400 | 10.1 to 11.0 h | 18.2 h | 4.6 GiB |
-| **all** | **1,620** | **32,400** | **28.7 to 31.3 h** | **51.8 h** | **12.5 GiB** |
-| without ii-b | 1,050 | 21,000 | 18.6 to 20.3 h | 33.6 h | 7.9 GiB |
+| leg i | 480 | 9,600 | 8.5 to 9.3 h | 15.4 h | 3.3 GiB |
+| leg ii | 570 | 11,400 | 10.1 to 11.0 h | 18.2 h | 4.6 GiB |
+| **CERTAIN: stage 1** | **1,050** | **21,000** | **18.6 to 20.3 h** | **33.6 h** | **7.9 GiB** |
+| CONDITIONAL: leg ii-b, only if `D_fork` passes | 570 | 11,400 | 10.1 to 11.0 h | 18.2 h | 4.6 GiB |
+| if leg ii-b is played | 1,620 | 32,400 | 28.7 to 31.3 h | 51.8 h | 12.5 GiB |
 
+- **How likely the conditional part is** (§9): 0.21 if the lever has no effect on `wide72`, 0.50 at a true +1 pp,
+  0.95 at +3. It cannot start before stage 1 is read, so it never runs beside legs i and ii.
 - **Rate, measured at this pin.** Three units at once: Z3 played 14,380 games in 13.9 h and 21,580 in 19.1 h (1,035
   and 1,130 games an hour); X76's read about 1,012. One unit alone: 115 s for 20 games (Z1's smoke), 625 an hour.
   **UNVERIFIED on these panels:** weather, Destiny Bond and stall teams may run longer games; the smoke measures it.
 - **Lanes.** `--concurrency 3` at most, and what the heavy slots admit: each unit is its own 12 GiB short-lane
   `mem_cap` job at nice 19 on the agent cores. The lanes are shared with COOL's Kakuna read (19,200 games), the
-  Foul Play read and the owner's add-on. Placing the three legs, and whether they run one after another or one lane
-  each, is the coordinator's; the legs do not depend on each other's order.
+  Foul Play read and the owner's add-on. **COOL's Kakuna read goes first on the CPU after 2026-12-27 11:00 PST**
+  (the coordinator's ruling). Placing legs i and ii, and whether they run one after the other or one lane each, is
+  the coordinator's; the two do not depend on each other's order. Leg ii-b follows stage 1, if at all.
 - **Disk.** About 0.33 MiB a game (X76's state) plus the model copies (0.22, 0.93 and 0.93 GiB), in
   `~/gen3ai_archive/wide_reads_2026-12-25/`. The box had 99 GiB free (90 % used) on 2026-12-25. The states are never
   deleted by this unit.
 - **GPU: none.**
 
-## 12. The launch checklist (the operator's; nothing here was run for the registration unless marked DONE)
+## 12. The launch checklist, in two stages (the operator's; nothing here was run for the registration unless marked DONE)
+
+**The coordinator's rulings (2026-12-25, before landing and before any game).** The Metamon cache install (step 2),
+the smoke (step 3) and the start of the legs (step 4) each **wait for the coordinator's word**. COOL's Kakuna read
+goes first on the CPU after Sunday 2026-12-27 11:00 PST.
 
 `<main>` is the main checkout once this page has landed; `CO` = `/home/goodlad/dev/gen3ai-reads/wide_reads_f1e7aa16`;
-`W` = `<main>/designs/research_state/measurements/wide_reads_2026-12-25`. Every command with
-`CUDA_VISIBLE_DEVICES=""`; the env's interpreter.
+`W` = `<main>/designs/research_state/measurements/wide_reads_2026-12-25`; `A` =
+`~/gen3ai_archive/wide_reads_2026-12-25`. Every command with `CUDA_VISIBLE_DEVICES=""`; the env's interpreter.
 
 ```bash
 # 0. DONE at registration: the side pin, the checkout, its Rust build, check-spec (exit 0), plan in a scratch state.
 # 1. the coordinator, at landing: keep the side pin on the remote under a tag, as the earlier play pins are
 git -C <main> tag wide-reads-play-f1e7aa16 f1e7aa16fbc8f6f399e484516c69e1a325a0c009
 git -C <main> push origin refs/tags/wide-reads-play-f1e7aa16
-# 2. the two team sets, outside git (ADDITIVE: new directories only; it refuses anything that exists with other bytes)
+# 2. ON THE COORDINATOR'S WORD: the two team sets, outside git (ADDITIVE: new directories only; it refuses anything
+#    that exists with other bytes)
 for d in /home/goodlad/dev/metamon/cache/teams/gen3ai_*; do
   echo "$(cd $d && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64)  $d"; done > before.txt
 python <main>/designs/research_state/measurements/wide_panel_2026-12-25/scripts/make_kakuna_cells.py install --dry-run
@@ -445,32 +503,40 @@ python <main>/designs/research_state/measurements/wide_panel_2026-12-25/scripts/
 #    metamon_team_sets_before.txt in this folder are the state on 2026-12-25), plus two new lines
 cd $CO && export PYTHONPATH=$PWD/src && git status --short | wc -l      # 0
 python -m main.x35.kakuna panels                                        # all seven cells OK
-# 3. THE SMOKE, in no read: 18 units, 360 games, unit seed 9991, about 35 minutes one unit at a time
-python $W/make_spec.py --smoke ~/gen3ai_archive/wide_reads_2026-12-25/smoke
+# 3. ON THE COORDINATOR'S WORD: THE SMOKE, in no read: 18 units, 360 games, unit seed 9991, about 35 minutes one
+#    unit at a time
+python $W/make_spec.py --smoke $A/smoke
 for s in gap lever; do
-  python -m main.reads plan --spec ~/gen3ai_archive/wide_reads_2026-12-25/smoke/smoke_$s.json \
-      --state ~/gen3ai_archive/wide_reads_2026-12-25/smoke/${s}_state
+  python -m main.reads plan --spec $A/smoke/smoke_$s.json --state $A/smoke/${s}_state
   nice -n 19 taskset -c "$(python -m utils.core_split agent-cpus)" python -m main.reads run \
-      --state ~/gen3ai_archive/wide_reads_2026-12-25/smoke/${s}_state --lane anchor --hours 2 --concurrency 1
-  python -m main.reads record --state ~/gen3ai_archive/wide_reads_2026-12-25/smoke/${s}_state \
-      --out ~/gen3ai_archive/wide_reads_2026-12-25/smoke/${s}_record.json
+      --state $A/smoke/${s}_state --lane anchor --hours 2 --concurrency 1
+  python -m main.reads record --state $A/smoke/${s}_state --out $A/smoke/${s}_record.json
 done
-python $W/wide_rule.py verdict --gap …/smoke/gap_record.json --lever …/smoke/lever_record.json \
-    --lever-nonwide …/smoke/lever_record.json                         # from <main>: exit 3, VOID (another spec)
-# 4. the three legs (in any order, or one lane each, as the coordinator places them)
-for leg in gap lever lever_nonwide; do
+python $W/wide_rule.py verdict --gap $A/smoke/gap_record.json --lever $A/smoke/lever_record.json \
+    --out $A/smoke/verdict.json                                         # from <main>: exit 3, VOID (another spec)
+# 4. STAGE 1, ON THE COORDINATOR'S WORD and after COOL's Kakuna read is placed: legs i and ii (either order, or one
+#    lane each). Leg ii-b is NOT planned here.
+for leg in gap lever; do
   python -m main.reads check-spec --spec $W/read_spec_$leg.json
-  python -m main.reads plan --spec $W/read_spec_$leg.json --state ~/gen3ai_archive/wide_reads_2026-12-25/$leg/state
+  python -m main.reads plan --spec $W/read_spec_$leg.json --state $A/$leg/state
   setsid nohup nice -n 19 taskset -c "$(python -m utils.core_split agent-cpus)" python -m main.reads run \
-      --state ~/gen3ai_archive/wide_reads_2026-12-25/$leg/state --lane anchor --hours 48 --concurrency 3 \
-      > ~/gen3ai_archive/wide_reads_2026-12-25/$leg/anchor_lane.log 2>&1 &
+      --state $A/$leg/state --lane anchor --hours 48 --concurrency 3 > $A/$leg/anchor_lane.log 2>&1 &
 done
-# 5. when every planned unit of every leg is counted (status only, until then): ONE record a leg, ONE verdict
-for leg in gap lever lever_nonwide; do
-  python -m main.reads record --state ~/gen3ai_archive/wide_reads_2026-12-25/$leg/state \
-      --out ~/gen3ai_archive/wide_reads_2026-12-25/$leg/record.json; done
-python $W/wide_rule.py verdict --gap …/gap/record.json --lever …/lever/record.json \
-    --lever-nonwide …/lever_nonwide/record.json --out …/verdict.json                              # from <main>
+# 5. STAGE 1's look, when every planned unit of BOTH legs is counted (status only, until then): ONE record a leg,
+#    ONE verdict. Its GO line is FINAL. It prints whether leg ii-b is played.
+for leg in gap lever; do
+  python -m main.reads record --state $A/$leg/state --out $A/$leg/record.json; done
+python $W/wide_rule.py verdict --gap $A/gap/record.json --lever $A/lever/record.json --out $A/stage1.json  # from <main>
+# 6. STAGE 2, ONLY IF stage 1 printed "leg ii-b IS PLAYED". Otherwise STOP: the record says "leg ii-b not played: the
+#    lever leg did not pass, so there is nothing to explain", and unit seeds 1200-1229 on nonwide72 are never played.
+python -m main.reads check-spec --spec $W/read_spec_lever_nonwide.json
+python -m main.reads plan --spec $W/read_spec_lever_nonwide.json --state $A/lever_nonwide/state
+setsid nohup nice -n 19 taskset -c "$(python -m utils.core_split agent-cpus)" python -m main.reads run \
+    --state $A/lever_nonwide/state --lane anchor --hours 48 --concurrency 3 > $A/lever_nonwide/anchor_lane.log 2>&1 &
+# 7. STAGE 2's look, when every planned unit of leg ii-b is counted: ONE record, ONE verdict on the three records.
+python -m main.reads record --state $A/lever_nonwide/state --out $A/lever_nonwide/record.json
+python $W/wide_rule.py verdict --gap $A/gap/record.json --lever $A/lever/record.json \
+    --lever-nonwide $A/lever_nonwide/record.json --stage1 $A/stage1.json --out $A/stage2.json    # from <main>
 ```
 
 **What the smoke proves, and what a failure looks like.** It is the first time either cell plays.
@@ -479,7 +545,8 @@ python $W/wide_rule.py verdict --gap …/gap/record.json --lever …/lever/recor
 2. **One regime id a panel with every family in one group** (two `proc`, one `c0`, two `br`, one `c50` on both
    panels in the smoke's lever group). §3 settled this from the loader; the smoke shows it on real units. A refusal
    would be the group INCONCLUSIVE with "spans" two ids, peer codes or policy modes in `status` or at `record`; the
-   remedy is then an amendment splitting legs ii and ii-b by family on the same seed block, before any read game.
+   remedy is then an amendment splitting leg ii (and leg ii-b) by family on the same seed block, before any read
+   game.
 3. A panel unit writes its capture and per-game rows with Kakuna's team draws, so the rule's inputs assemble.
 4. `record` and `wide_rule.py verdict` run on real records; the verdict refuses them as VOID (another spec).
 5. The rate on these panels, against §11's price; and the `peer_pack_changed` stamp of each panel.
@@ -490,8 +557,10 @@ The smoke's games enter nothing; a smoke that fails is fixed and re-run before t
 neither team set installed); `status` on a planned state; `python -m main.x35.kakuna panels` (the five older cells
 OK, the two new ones missing only their two directories); `wide_rule.py selfcheck`; and `wide_rule.py rehearse`
 ([`rehearse.log`](rehearse.log)): synthetic records with a planted gap and lever effect, decided by the rule's own
-`decide` on the registered params, give GO and NO-GO as planted, and a record on other bytes, not `COMPLETE` or of
-another spec is VOID.
+`decide` on the registered params, give GO with leg ii-b played and NO-GO with it not played, as planted; a record
+on other bytes, not `COMPLETE` or of another spec is VOID; the two stages keep their order (§10), on the command
+line too: a stage's verdict file is written once, stage 2 needs stage 1's file, and stage 2 after "not played" is
+refused and writes nothing.
 
 ## 13. Limits
 
@@ -511,6 +580,10 @@ another spec is VOID.
    team's strength may not help both pilots equally.
 8. **The deals of a unit seed are not independent draws**; the team-clustered interval covers it, and the `dyadic`
    scheme is the design-faithful one.
+9. **Leg ii-b is seen only after `D_fork` passed on `wide72`** (the coordinator's ruling, §15). Its
+   wide-minus-nonwide differences are therefore selected upward, by up to about 1.7 pp when the lever does nothing
+   (§6, §9); `D_fork` on `nonwide72` is not. And when `D_fork` does not pass, whether the lever helps on non-wide
+   unfamiliar ladder teams is simply not measured here.
 
 ## 14. FINDINGS of the registration
 
@@ -527,7 +600,7 @@ another spec is VOID.
    their reverse). The halves swap who challenges. This page's balance argument (§2) rests on the adjacent seed
    streams, not on a swap inside the unit. The doc is not changed here.
 7. **Not installed:** the two team sets are in neither Metamon's cache nor our byte-copy directory; `check-spec`
-   and `plan` do not need them. It is the operator's first step (§12).
+   and `plan` do not need them. The install waits for the coordinator's word (§12).
 8. **UNVERIFIED until the smoke:** that a unit on either cell plays; the per-panel regime ids, the peer code and
    `peer_pack_changed`; the game rate on these teams.
 9. **The side pin is local.** Its branch and commit exist only in this box's repository until the coordinator
@@ -536,9 +609,29 @@ another spec is VOID.
     the registering branch for a reason outside this unit (a constant that pins a rebuilt corpus manifest).
 11. **`power` reads archived states**, which are not committed; [`power.log`](power.log) carries each state file's
     sha256.
+12. **The condition selects what leg ii-b shows** (§6, §9, §13 item 9): a statistical consequence of playing it only
+    after a pass, stated so that its difference is not read as "the gain is specific to wide teams" on selection
+    alone.
+13. **Where the ruling was silent, this page chose:** a VOID leg i does not stop leg ii-b (its condition reads
+    `D_fork` alone), and a VOID leg reports no number while the other leg's numbers stand (§10).
 
-## 15. The registration's record, and amendments
+## 15. The registration's record, the rulings before landing, and amendments
 
 Registered 2026-12-25 by the reads agent on the Stage A worker's dispatch, before any game of the read and with no
 blind experiment's file opened. The GO rule and the design are the worker's, accepted by the coordinator with the
-plan. Gates run: listed in the registering commit's body. Amendments: none.
+plan. Gates run: listed in the registering commits' bodies.
+
+**Rulings of the coordinator on 2026-12-25, all before this page landed and before any game; each is part of the
+registration as it lands, not an amendment.**
+1. **Leg ii-b is CONDITIONAL.** Verbatim: "The nonwide lever leg: make it CONDITIONAL before landing: it is played
+   only if the lever leg on wide72 passes. Same cells, seeds and wording, so it costs nothing if there is nothing to
+   explain." The first draft of this page left the leg to the coordinator to remove before landing; that mechanism
+   is gone, and `wide_rule.py` registers all three legs. `read_spec_lever_nonwide.json` is unchanged byte for byte
+   (sha256 `2bfba533…cfe950`), and what is reported from it is what §6 lists. The worker fixed what "conditional"
+   means: the condition, the two stages and the refusals of §6 and §10.
+2. **The Metamon cache install, the smoke and the start of the legs wait for the coordinator's word**, and COOL's
+   Kakuna read goes first on the CPU after Sunday 2026-12-27 11:00 PST (§12).
+3. **The rowset retirement commit** (the three human rowsets `hr_spec_v1.r1`, `.r2` and `.r3` marked RETIRED on the
+   registration of the two panels) **was accepted by the coordinator.**
+
+Amendments: none.

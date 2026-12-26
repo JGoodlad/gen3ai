@@ -37618,7 +37618,7 @@ View: `designs/endstate/human_data_architecture.md` §0 (status box), §5 and it
 
 Tag: **DECISION · rowsets `hr_spec_v1.r1` / `r2` / `r3` RETIRED (a label; nothing refused, nothing rebuilt) · on `wide72` + `nonwide72` · r3's kept teams measured clean at radius 3, r1 / r2's rows not re-checked · the clone `hclone_hr_spec_v1_r2_s5901` stays registered**
 
-### 2026-12-25 · REGISTRATION · **WIDE-A, Stage A of the wider-game plan: the nominated finals' gap between `nonwide72` and `wide72` against Kakuna, and the procedural forks against their controls on `wide72` (full tier; blind: before any game; zero GPU; a GO rule on two point estimates)**
+### 2026-12-25 · REGISTRATION · **WIDE-A, Stage A of the wider-game plan: the nominated finals' gap between `nonwide72` and `wide72` against Kakuna, and the procedural forks against their controls on `wide72` (full tier; blind: before any game; zero GPU; a GO rule on two point estimates; the lever's leg on `nonwide72` played only if the lever leg passes)**
 
 **The registration** ([`measurements/wide_reads_2026-12-25/PREREG.md`](measurements/wide_reads_2026-12-25/PREREG.md);
 the Stage A worker's design, accepted by the coordinator with the wider-game plan of 2026-12-25). No game of the read
@@ -37628,18 +37628,24 @@ was played for it and no blind experiment's file was opened.
 Kakuna on wide teams than on matched teams that are not wide, and do networks we already trained on wider teams do
 better on wide teams than their controls?
 
-**The design.** Three reads under rule `b1_kakuna`, one look, both sides drawing from the panel.
+**The design.** Three specs under rule `b1_kakuna`, both sides drawing from the panel; two stages, one look each.
 - Leg i: X74's three nominated finals and P\* on `nonwide72` and `wide72`, unit seeds 840 to 899, 1,200 games a file
   a panel. `G` = the finals' mean rate on `nonwide72` minus on `wide72`.
 - Leg ii: the five P\* + 20M forks trained with half procedural teams minus the eight forks on the pool alone
   (`D_fork`), and BOUNDARY-1's breadth cell minus its control cell at 50M (`D_scratch`, reported), on `wide72`, unit
   seeds 1200 to 1229, 600 games a file.
-- Leg ii-b, reported and strikeable before the page lands: the same nineteen files on `nonwide72`.
+- Leg ii-b, reported and CONDITIONAL (the coordinator's ruling of 2026-12-25, before landing and before any game:
+  "it is played only if the lever leg on wide72 passes"): the same nineteen files on `nonwide72`, the same seed
+  block. It is played iff `D_fork` passes its threshold at stage 1; otherwise its spec stays committed, its seeds
+  stay reserved and unplayed, and the record says "leg ii-b not played: the lever leg did not pass, so there is
+  nothing to explain". It is played with probability 0.21 if the lever does nothing and 0.95 at a true +3 pp.
 - **The GO rule, on point estimates:** GO iff `G` is 3 pp or more and `D_fork` is +1.0 pp or more; a value within
   0.005 pp of its threshold does not pass. Otherwise NO-GO, and the record says "team width is not what limits us
-  against Kakuna". A GO only proposes WIDE-1 (about 18 GPU-h) to the owner.
-- 23 files, 1,620 units, 32,400 games (21,000 without leg ii-b); about 29 to 31 hours of one lane at three units at
-  once.
+  against Kakuna". A GO only proposes WIDE-1 (about 18 GPU-h) to the owner. The line is FINAL at stage 1 (legs i
+  and ii): stage 2 recomputes stage 1 from the same two records, refuses unless it is reproduced exactly, and
+  only adds leg ii-b's reported numbers.
+- 23 files. Certain: 1,050 units, 21,000 games, about 19 to 20 hours of one lane at three units at once.
+  Conditional: 570 units, 11,400 games, about 10 to 11 hours.
 
 **What was found while preparing it.**
 - **A panel registered after the read pin cannot be played by a data-only commit**: a Kakuna unit plays a panel only
@@ -37661,11 +37667,16 @@ better on wide teams than their controls?
   pp [+1.16, +9.61] and +1.43 pp [−3.15, +6.01] (90 %, cluster sandwich); on `heldout72_hpfix`, the new panels'
   source, +4.4 and −1.0 pp.
 
-**Not done, and the operator's:** the two team sets are installed in neither Metamon's cache nor our byte-copy
-directory; no unit of either cell has played, so the per-panel regime ids are unread; the side pin exists only in
-this box's repository until its tag is pushed. The PREREG's §12 is the checklist, with a 360-game smoke at a seed in
-no read.
+- **What the condition does to leg ii-b's numbers.** It is seen only after `D_fork` passed on `wide72`, so the
+  `wide72`-minus-`nonwide72` difference is selected upward: by +1.7 pp when the lever does nothing on either panel,
+  +1.0 at a true +1, +0.1 at +3. `D_fork` on `nonwide72` itself is not selected.
+
+**Not done, and the operator's, each on the coordinator's word:** the two team sets are installed in neither
+Metamon's cache nor our byte-copy directory; no unit of either cell has played, so the per-panel regime ids are
+unread; the side pin exists only in this box's repository until its tag is pushed. COOL's Kakuna read goes first
+on the CPU after 2026-12-27 11:00 PST. The PREREG's §12 is the checklist in two stages, with a 360-game smoke at a
+seed in no read.
 
 View: `designs/STATUS.md` §2 ("Running now", CPU lanes); `designs/research_state/EXPERIMENT_BACKLOG.md` §1 (WIDE-A).
 
-Tag: **WIDE-A · REGISTRATION · full tier, blind · three `b1_kakuna` reads at the side pin (the read pin + one registration commit), engine as Z1's · leg i 4 files × 2 panels × 1,200, seeds 840-899; legs ii and ii-b 19 files × 600, seeds 1200-1229 · 32,400 games, 0 GPU-h · GO iff `G` ≥ 3 pp and `D_fork` ≥ +1.0 pp (point estimates) · one look · adopts nothing, Stage B not approved**
+Tag: **WIDE-A · REGISTRATION · full tier, blind · three `b1_kakuna` reads at the side pin (the read pin + one registration commit), engine as Z1's · leg i 4 files × 2 panels × 1,200, seeds 840-899; leg ii 19 files × 600 on `wide72`, seeds 1200-1229 · 21,000 games certain, 0 GPU-h · leg ii-b (the same files and seeds on `nonwide72`, 11,400 games) CONDITIONAL on `D_fork` passing · GO iff `G` ≥ 3 pp and `D_fork` ≥ +1.0 pp (point estimates), final at stage 1 · two stages, one look each · adopts nothing, Stage B not approved**

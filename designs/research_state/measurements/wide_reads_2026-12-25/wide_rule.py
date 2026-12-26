@@ -13,16 +13,31 @@ THE STATISTICS (pp of win rate; a tie is a non-win):
 THE GO RULE reads POINT ESTIMATES, by exact fractions of the counted games: GO iff G >= 3 pp and D_fork >= +1.0 pp;
 a value within 0.005 pp of its threshold is AT-BOUNDARY and that leg does not pass (root rule 8).
 
+TWO STAGES, each read once (PREREG §6, §10). STAGE 1 reads legs i and ii: G, D_fork, D_scratch, the GO line, and
+whether leg ii-b is to be played. The GO line is FINAL at stage 1. LEG ii-b IS CONDITIONAL: it is played iff leg
+ii's D_fork passes its threshold by the GO rule's own comparison. STAGE 2, only after a stage 1 that says play,
+reads leg ii-b's REPORTED numbers: it recomputes stage 1 from the same two records, REFUSES unless that equals the
+stage-1 verdict on file, and copies the GO line from it. Nothing of leg ii-b enters `stage1`, so nothing of it can
+move the GO line.
+
 EVERY INTERVAL IS REPORTED, never deciding. Files fixed, clustered on teams: the rule's V_T (the cluster sandwich of
 the per-game linear terms, clusters ACROSS files, a panel a stratum with G / (G - 1)), once with the team we pilot as
 the cluster (`our_team`), once with a team one cluster in either role (`dyadic`); the WIDER is quoted, at 90 %.
 Where an arm holds several files the rule's two-way (seeds x teams) interval is quoted beside it.
 
-    python wide_rule.py verdict --gap <record> --lever <record> [--lever-nonwide <record>] [--out verdict.json]
-                                      the registered numbers and the GO / NO-GO line; exit 0, or 3 if VOID
+    python wide_rule.py verdict --gap <record> --lever <record> --out <stage1.json>
+                                      STAGE 1: the registered numbers, the GO / NO-GO line, and whether leg ii-b is
+                                      played; exit 0, or 3 if the GO line is VOID
+    python wide_rule.py verdict --gap <record> --lever <record> --lever-nonwide <record> --stage1 <stage1.json>
+                                --out <stage2.json>
+                                      STAGE 2: stage 1 reproduced exactly, plus leg ii-b's REPORTED numbers
+                                      exit 2 is a REFUSAL, named: an --out file that exists (a stage is read once), a
+                                      stage 2 after a stage 1 that said "not played", a stage 2 whose two records do
+                                      not reproduce the stage-1 verdict on file, leg ii-b's record given to stage 1
     python wide_rule.py selfcheck     this file's estimators against Z1's committed verdict and X76's and Z3a's
                                       committed records, the masked estimator against the unmasked one, the GO rule's
-                                      boundaries, VOID on a record that is not this read's, the spec hashes
+                                      boundaries, VOID on a record that is not this read's, the spec hashes, and the
+                                      two stages' invariants (no leg ii-b record moves the GO line)
     python wide_rule.py banked        DESCRIPTIVE, NOT BLIND: the same files' banked games on the unfamiliar panels,
                                       split by `main.wide_teams` into deals where neither team is wide and where both are
     python wide_rule.py rehearse      the whole verdict path on SYNTHETIC records with a planted gap and lever effect,
@@ -50,8 +65,8 @@ from main.reads.rules_search_headroom import cmp
 HERE = Path(__file__).resolve().parent
 MEAS = HERE.parent
 WIDE, NONWIDE = "wide72", "nonwide72"
-#: leg -> (its spec file, the spec's registered sha256). Leg ii-b is registered iff its spec file is in this folder
-#: (PREREG §6: struck before the page lands by deleting the file and the section, never after a game).
+#: leg -> (its spec file, the spec's registered sha256). All three are registered; leg ii-b (`lever_nonwide`) is
+#: PLAYED only when stage 1 says so (PREREG §6).
 SPECS = {"gap": ("read_spec_gap.json", "3ac1cd3f09d8f4e8f651a6b4ac47fe4df816b5cb0c6410e75186569b14444284"),
          "lever": ("read_spec_lever.json", "39d2c3c124cc07af7ed00d7cbe339ed99f4d1b0c8cf0405ba1a60e4f55d3ea55"),
          "lever_nonwide": ("read_spec_lever_nonwide.json",
@@ -65,6 +80,14 @@ EPS_PP = kr.EPS_PP
 PW_GAP = {NONWIDE: 1.0, WIDE: -1.0}
 FORK, SCRATCH = {"proc": 1.0, "c0": -1.0}, {"br": 1.0, "c50": -1.0}
 GO, NO_GO, VOID = "GO", "NO-GO", "VOID"
+STAGE1_LEGS = ("gap", "lever")
+PLAY_WORDS = ("leg ii-b IS PLAYED: the lever leg passed (D_fork is above +1.0 pp by more than 0.005 pp), so there is a "
+              "gain to explain")
+NOT_PLAYED_WORDS = "leg ii-b not played: the lever leg did not pass, so there is nothing to explain"
+
+
+class Refusal(Exception):
+    """A typed refusal of `verdict` (exit 2): the registered order of the two stages was not kept."""
 NO_GO_WORDS = "team width is not what limits us against Kakuna"
 U = ("forum72", "heldout72_hpfix", "p72")
 Z1_RECORD = MEAS / "z12_nominated_level_2026-12-19" / "record" / "record.json"
@@ -203,10 +226,6 @@ def go_rule(g_pp, d_fork_pp):
 
 
 # ------------------------------------------------------------------------------------------------ the records
-def registered_legs():
-    return tuple(leg for leg in SPECS if (HERE / SPECS[leg][0]).is_file())
-
-
 def spec_of(leg):
     path = HERE / SPECS[leg][0]
     raw = path.read_bytes()
@@ -289,71 +308,112 @@ def merged(doc_a, doc_b):
     return {lab: {**a[lab], **b[lab]} for lab in a}
 
 
-def verdict(records):
-    legs = registered_legs()
-    base = {"schema": "wide_reads_verdict_v1", "legs_registered": list(legs), "level": LEVEL, "eps_pp": EPS_PP,
-            "spec_sha256": {leg: SPECS[leg][1] for leg in legs}}
-    missing = [leg for leg in legs if leg not in records]
-    if missing:
-        raise SystemExit(f"no record given for the registered leg(s) {missing}")
-    extra = [leg for leg in records if leg not in legs]
-    if extra:
-        raise SystemExit(f"a record was given for {extra}, which this folder does not register")
-    void = {leg: void_reasons(records[leg], leg) for leg in legs}
-    engines = {leg: (records[leg].get("inputs") or {}).get("engine") for leg in legs}
-    if not any(void.values()) and len(set(engines.values())) != 1:
-        void["gap"] = void["gap"] + [f"the records are not on ONE engine: {engines}"]
-    base.update(engine=engines, regime={leg: (records[leg].get("regimes") or {}).get("anchor") for leg in legs},
-                rule_verdict_lines_reported={leg: records[leg].get("verdict") for leg in legs})
-    # a VOID in leg i or leg ii leaves no GO line; a VOID in leg ii-b voids only leg ii-b's reported numbers
-    if void["gap"] or void["lever"]:
-        return dict(base, go_rule={"class": VOID}, void=[w for leg in legs for w in void[leg]])
-    out = dict(base, void=list(void.get("lever_nonwide") or []))
-    # ---- leg i
-    doc = records["gap"]["inputs"]
-    data, arms = kr._data(doc), doc["arms"]
-    st = {"G": block(data, arms, {"nom": 1.0}, PW_GAP), "G_pstar": block(data, arms, {"pstar": 1.0}, PW_GAP),
-          "G_nom_minus_pstar": block(data, arms, {"nom": 1.0, "pstar": -1.0}, PW_GAP)}
-    for p in (NONWIDE, WIDE):
-        st[f"L_nom_{p}"] = block(data, arms, {"nom": 1.0}, {p: 1.0})
-        st[f"L_pstar_{p}"] = block(data, arms, {"pstar": 1.0}, {p: 1.0})
-        st[f"cand_{p}"] = block(data, arms, {"nom": 1.0, "pstar": -1.0}, {p: 1.0})
-        _check_rule_line(records["gap"], f"cand_{p}", st[f"cand_{p}"])
-    per_file = {lab: block(data, {"one": [lab]}, {"one": 1.0}, PW_GAP) for lab in arms["nom"]}
-    g_exact = exact_pp(doc["cells"], [(lab, NONWIDE) for lab in arms["nom"]], [(lab, WIDE) for lab in arms["nom"]])
-    assert abs(float(g_exact) - st["G"]["psi_pp"]) < 1e-9
-    kinds = by_kind(doc, data, arms["nom"])
-    # ---- leg ii
-    ldoc = records["lever"]["inputs"]
-    ldata, larms = kr._data(ldoc), ldoc["arms"]
-    st["D_fork"] = block(ldata, larms, FORK, {WIDE: 1.0})
-    st["D_scratch"] = block(ldata, larms, SCRATCH, {WIDE: 1.0})
-    _check_rule_line(records["lever"], "D_fork", st["D_fork"])
-    _check_rule_line(records["lever"], "D_scratch", st["D_scratch"])
-    for a in LEG_ARMS["lever"]:
-        st[f"L_{a}_{WIDE}"] = block(ldata, larms, {a: 1.0}, {WIDE: 1.0})
-    d_exact = exact_pp(ldoc["cells"], [(lab, WIDE) for lab in larms["proc"]], [(lab, WIDE) for lab in larms["c0"]])
-    assert abs(float(d_exact) - st["D_fork"]["psi_pp"]) < 1e-9
-    # ---- leg ii-b (reported; its own VOID)
-    if "lever_nonwide" in legs and not void["lever_nonwide"]:
-        ndoc = records["lever_nonwide"]["inputs"]
+def _cells(record):
+    return {lab: {ts: {k: c[k] for k in ("n", "wins", "ties", "caps")} for ts, c in by.items()}
+            for lab, by in record["inputs"]["cells"].items()}
+
+
+def stage1(gap, lever):
+    """STAGE 1, from the records of legs i and ii ALONE: every registered and reported number of the two legs, the
+    GO line, and whether leg ii-b is played. A leg that is VOID reports nothing; the GO line needs both legs on one
+    engine; leg ii-b is played iff leg ii is not VOID and its D_fork passes."""
+    records = {"gap": gap, "lever": lever}
+    void = {leg: void_reasons(records[leg], leg) for leg in STAGE1_LEGS}
+    engines = {leg: (records[leg].get("inputs") or {}).get("engine") for leg in STAGE1_LEGS}
+    line_void = [w for leg in STAGE1_LEGS for w in void[leg]]
+    if not line_void and len(set(engines.values())) != 1:
+        line_void = [f"the two records are not on ONE engine: {engines}"]
+    out = {"schema": "wide_reads_verdict_v2", "stage": 1, "level": LEVEL, "eps_pp": EPS_PP,
+           "spec_sha256": {leg: SPECS[leg][1] for leg in STAGE1_LEGS}, "engine": engines,
+           "regime": {leg: (records[leg].get("regimes") or {}).get("anchor") for leg in STAGE1_LEGS},
+           "rule_verdict_lines_reported": {leg: records[leg].get("verdict") for leg in STAGE1_LEGS}, "void": line_void}
+    st, exact, cells = {}, {}, {}
+    per_file, kinds = {}, {}
+    if not void["gap"]:
+        doc = gap["inputs"]
+        data, arms = kr._data(doc), doc["arms"]
+        st.update(G=block(data, arms, {"nom": 1.0}, PW_GAP), G_pstar=block(data, arms, {"pstar": 1.0}, PW_GAP),
+                  G_nom_minus_pstar=block(data, arms, {"nom": 1.0, "pstar": -1.0}, PW_GAP))
+        for p in (NONWIDE, WIDE):
+            st[f"L_nom_{p}"] = block(data, arms, {"nom": 1.0}, {p: 1.0})
+            st[f"L_pstar_{p}"] = block(data, arms, {"pstar": 1.0}, {p: 1.0})
+            st[f"cand_{p}"] = block(data, arms, {"nom": 1.0, "pstar": -1.0}, {p: 1.0})
+            _check_rule_line(gap, f"cand_{p}", st[f"cand_{p}"])
+        per_file = {lab: block(data, {"one": [lab]}, {"one": 1.0}, PW_GAP) for lab in arms["nom"]}
+        g_exact = exact_pp(doc["cells"], [(lab, NONWIDE) for lab in arms["nom"]], [(lab, WIDE) for lab in arms["nom"]])
+        assert abs(float(g_exact) - st["G"]["psi_pp"]) < 1e-9
+        exact["G_pp"] = str(g_exact)
+        kinds = by_kind(doc, data, arms["nom"])
+        cells["gap"] = _cells(gap)
+    if not void["lever"]:
+        ldoc = lever["inputs"]
+        ldata, larms = kr._data(ldoc), ldoc["arms"]
+        st["D_fork"] = block(ldata, larms, FORK, {WIDE: 1.0})
+        st["D_scratch"] = block(ldata, larms, SCRATCH, {WIDE: 1.0})
+        _check_rule_line(lever, "D_fork", st["D_fork"])
+        _check_rule_line(lever, "D_scratch", st["D_scratch"])
+        for a in LEG_ARMS["lever"]:
+            st[f"L_{a}_{WIDE}"] = block(ldata, larms, {a: 1.0}, {WIDE: 1.0})
+        d_exact = exact_pp(ldoc["cells"], [(lab, WIDE) for lab in larms["proc"]], [(lab, WIDE) for lab in larms["c0"]])
+        assert abs(float(d_exact) - st["D_fork"]["psi_pp"]) < 1e-9
+        exact["D_fork_pp"] = str(d_exact)
+        cells["lever"] = _cells(lever)
+        d_ok, d_near = leg_pass(d_exact, D_BAR_PP)
+        iib = {"play": d_ok, "statistic": "D_fork", "value_pp": float(d_exact), "bar_pp": D_BAR_PP, "passes": d_ok,
+               "at_boundary": d_near, "words": PLAY_WORDS if d_ok else NOT_PLAYED_WORDS}
+    else:
+        iib = {"play": False, "statistic": "D_fork", "value_pp": None, "bar_pp": D_BAR_PP, "passes": False,
+               "at_boundary": False, "words": NOT_PLAYED_WORDS + " (leg ii is VOID)"}
+    go = {"class": VOID} if line_void else go_rule(Fraction(exact["G_pp"]), Fraction(exact["D_fork_pp"]))
+    return dict(out, go_rule=go, leg_iib=iib, exact=exact, statistics=st, per_file_G=per_file, G_by_kind=kinds,
+                cells=cells)
+
+
+def _plain(doc):
+    """A verdict as its JSON file holds it (floats survive the round trip exactly)."""
+    return json.loads(json.dumps(doc))
+
+
+def stage2(gap, lever, nonwide, stage1_on_file):
+    """STAGE 2: leg ii-b's REPORTED numbers, after a stage 1 that said play. Stage 1 is recomputed from the same two
+    records and must EQUAL the stage-1 verdict on file; the GO line is copied from it and nothing here can move it."""
+    if not ((stage1_on_file or {}).get("stage") == 1 and isinstance(stage1_on_file.get("leg_iib"), dict)):
+        raise Refusal("stage 2 refused: the --stage1 file is not a stage-1 verdict of this read")
+    if stage1_on_file["leg_iib"].get("play") is not True:
+        raise Refusal(f"stage 2 refused: stage 1 said \"{stage1_on_file['leg_iib'].get('words')}\"; leg ii-b's unit "
+                      "seeds stay reserved and are never played")
+    s1 = _plain(stage1(gap, lever))
+    if s1 != stage1_on_file:
+        differ = sorted(k for k in set(s1) | set(stage1_on_file) if s1.get(k) != stage1_on_file.get(k))
+        raise Refusal(f"stage 2 refused: the records given for legs i and ii do not reproduce the stage-1 verdict on "
+                      f"file (they differ in {differ}); the GO line was final at stage 1")
+    void = void_reasons(nonwide, "lever_nonwide")
+    engine = (nonwide.get("inputs") or {}).get("engine")
+    if not void and engine != s1["engine"]["lever"]:
+        void = [f"lever_nonwide: its engine {engine!r} is not leg ii's {s1['engine']['lever']!r}"]
+    st = {}
+    if not void:
+        ldoc, ndoc = lever["inputs"], nonwide["inputs"]
+        larms = ldoc["arms"]
         if ndoc["arms"] != larms:
             raise SystemExit("leg ii-b's arms are not leg ii's")
         both = merged(ldoc, ndoc)
         st["D_fork_nonwide"] = block(both, larms, FORK, {NONWIDE: 1.0})
         st["D_scratch_nonwide"] = block(both, larms, SCRATCH, {NONWIDE: 1.0})
-        _check_rule_line(records["lever_nonwide"], "D_fork_nonwide", st["D_fork_nonwide"])
-        _check_rule_line(records["lever_nonwide"], "D_scratch_nonwide", st["D_scratch_nonwide"])
+        _check_rule_line(nonwide, "D_fork_nonwide", st["D_fork_nonwide"])
+        _check_rule_line(nonwide, "D_scratch_nonwide", st["D_scratch_nonwide"])
         st["D_fork_wide_minus_nonwide"] = block(both, larms, FORK, {WIDE: 1.0, NONWIDE: -1.0})
         st["D_scratch_wide_minus_nonwide"] = block(both, larms, SCRATCH, {WIDE: 1.0, NONWIDE: -1.0})
         for a in LEG_ARMS["lever"]:
             st[f"L_{a}_{NONWIDE}"] = block(both, larms, {a: 1.0}, {NONWIDE: 1.0})
             st[f"G_{a}"] = block(both, larms, {a: 1.0}, PW_GAP)
-    cells = {leg: {lab: {ts: {k: c[k] for k in ("n", "wins", "ties", "caps")} for ts, c in by.items()}
-                   for lab, by in records[leg]["inputs"]["cells"].items()}
-             for leg in legs if not void[leg]}
-    return dict(out, go_rule=go_rule(g_exact, d_exact), exact={"G_pp": str(g_exact), "D_fork_pp": str(d_exact)},
-                statistics=st, per_file_G=per_file, G_by_kind=kinds, cells=cells)
+    return {"schema": "wide_reads_verdict_v2", "stage": 2, "stage1": s1,
+            "stage1_sha256": hashlib.sha256(json.dumps(s1, sort_keys=True).encode()).hexdigest(),
+            "go_rule": s1["go_rule"],
+            "leg_iib": {"spec_sha256": SPECS["lever_nonwide"][1], "engine": engine, "void": void,
+                        "regime": (nonwide.get("regimes") or {}).get("anchor"),
+                        "rule_verdict_line_reported": nonwide.get("verdict"), "statistics": st,
+                        "cells": {} if void else _cells(nonwide)}}
 
 
 def line(name, b):
@@ -364,7 +424,17 @@ def line(name, b):
 
 
 def show(v):
-    print(f"wide reads: legs registered {v['legs_registered']}; engine {v['engine']}")
+    if v["stage"] == 2:
+        show(v["stage1"])
+        b = v["leg_iib"]
+        print("STAGE 2: stage 1 reproduced exactly from the same two records; the GO line above is stage 1's, unchanged")
+        print(f"  the rule's own verdict line of lever_nonwide (REPORTED, two-way, 0.90): {b['rule_verdict_line_reported']}")
+        for w in b["void"]:
+            print(f"  leg ii-b VOID (its reported numbers only): {w}")
+        for k, blk in b["statistics"].items():
+            print(line(k, blk))
+        return
+    print(f"wide reads, STAGE 1 (legs i and ii): engine {v['engine']}")
     for leg, ln in v["rule_verdict_lines_reported"].items():
         print(f"  the rule's own verdict line of {leg} (REPORTED, two-way, 0.90): {ln}")
     g = v["go_rule"]
@@ -372,16 +442,15 @@ def show(v):
         print("VOID: no GO line is read")
         for w in v["void"]:
             print(f"  {w}")
-        return
-    for k in ("leg_i", "leg_ii"):
-        x = g[k]
-        print(f"GO RULE {k}: {x['statistic']} = {x['value_pp']:+.3f} pp against {x['bar_pp']} pp: "
-              f"{'PASSES' if x['passes'] else 'DOES NOT PASS'}" + (" (AT-BOUNDARY)" if x["at_boundary"] else ""))
-    print(f"GO RULE: {g['class']}. {g['words']}")
-    for n in g["notes"]:
-        print(f"  note: {n}")
-    for w in v["void"]:
-        print(f"  leg ii-b VOID (its reported numbers only): {w}")
+    else:
+        for k in ("leg_i", "leg_ii"):
+            x = g[k]
+            print(f"GO RULE {k}: {x['statistic']} = {x['value_pp']:+.3f} pp against {x['bar_pp']} pp: "
+                  f"{'PASSES' if x['passes'] else 'DOES NOT PASS'}" + (" (AT-BOUNDARY)" if x["at_boundary"] else ""))
+        print(f"GO RULE (FINAL at stage 1): {g['class']}. {g['words']}")
+        for n in g["notes"]:
+            print(f"  note: {n}")
+    print(f"LEG ii-b: {v['leg_iib']['words']}")
     for k, b in v["statistics"].items():
         print(line(k, b))
     for lab, b in v["per_file_G"].items():
@@ -879,6 +948,24 @@ def power():
     for g in (0, 2, 3, 4, 5, 6, 8):
         print(f"    {g:>20} " + "  ".join(
             f"{p_at_least(3, g, g_se[(central, n_i)]) * p_at_least(1, t, d_se[n_ii][1]):5.2f}" for t in cols))
+    print(f"\n  LEG ii-b IS CONDITIONAL: it is played iff D_fork passes, so P(leg ii-b is played) is leg ii's own pass "
+          f"probability at {n_ii} games a file. The certain games are legs i and ii's, "
+          f"{4 * 2 * n_i + 19 * n_ii:,}; leg ii-b adds {19 * n_ii:,} when it is played.")
+    print("    true D_fork (pp)                     " + "  ".join(f"{t:>+6}" for t in cols))
+    for name, k in (("seeds resampled", 1), ("these thirteen files fixed", 0), ("seeds, upper reading", 2)):
+        print(f"    P(played), {name:<26} " + "  ".join(f"{p_at_least(1, t, d_se[n_ii][k]):6.2f}" for t in cols))
+    print("    expected games in all (seeds resampled) " + "  ".join(
+        f"{4 * 2 * n_i + 19 * n_ii + 19 * n_ii * p_at_least(1, t, d_se[n_ii][1]):6,.0f}" for t in cols))
+    # what the condition does to leg ii-b's numbers: D_fork on wide72 is seen there only after it passed
+    nd, se = NormalDist(), d_se[n_ii][1]
+
+    def excess(t):
+        a = (1 + float(EPS_PP) - t) / se
+        return se * nd.pdf(a) / (1 - nd.cdf(a))
+    print("    THE SELECTION the condition makes: when leg ii-b is played, D_fork on wide72 has passed, so its expected "
+          "value there exceeds the truth, and so does the expected wide72-minus-nonwide72 difference when the lever's "
+          "true effect is the same on both panels. D_fork on nonwide72 itself is not selected.")
+    print("    E[D_fork on wide72 | played] - truth (pp)" + "  ".join(f"{excess(t):+6.2f}" for t in cols))
 
 
 # ------------------------------------------------------------------------------------------------ rehearse
@@ -925,38 +1012,125 @@ def synthetic_record(leg, rng, level_pp, arm_pp):
             "models": {lab: {"sha256": spec["models"][lab]["ref"]["sha256"]} for lab in grp["models"]}}
 
 
+def stage_invariants(say=None):
+    """The two stages' registered order, on synthetic records: nothing of leg ii-b moves the GO line; stage 2
+    reproduces stage 1 or refuses; stage 2 refuses after a stage 1 that said "not played". Returns the play case
+    (records and stage 1) and the not-played case."""
+    say = say or (lambda *_a: None)
+
+    def recs(seed, gap, lever):
+        rng = np.random.default_rng(seed)
+        return (synthetic_record("gap", rng, {WIDE: -gap}, {}),
+                synthetic_record("lever", rng, {WIDE: -gap}, {"proc": {WIDE: lever}}))
+
+    def refused(*a):
+        try:
+            stage2(*a)
+        except Refusal as exc:
+            return str(exc)
+        raise AssertionError("stage 2 did not refuse")
+    gap, lever = recs(POWER_SEED + 11, 5.0, 3.0)
+    s1 = stage1(gap, lever)
+    on_file = _plain(s1)
+    assert s1["leg_iib"]["play"] is True and s1["go_rule"]["class"] in (GO, NO_GO)
+    # (a) leg ii-b records of ANY content: planted otherwise, VOID, on other bytes, on another engine
+    rng = np.random.default_rng(POWER_SEED + 12)
+    variants = {"a lever effect of +3 pp on nonwide72 too": synthetic_record("lever_nonwide", rng, {}, {"proc": {NONWIDE: 3.0}}),
+                "a lever effect of -20 pp on nonwide72": synthetic_record("lever_nonwide", rng, {}, {"proc": {NONWIDE: -20.0}}),
+                "every file 30 pp up on nonwide72": synthetic_record("lever_nonwide", rng, {NONWIDE: 30.0}, {})}
+    variants["a record with cells_inconclusive"] = dict(variants["a lever effect of +3 pp on nonwide72 too"],
+                                                        cells_inconclusive=["x"])
+    variants["a record of another rule"] = {"rule": "x"}
+    other = json.loads(json.dumps(variants["a lever effect of +3 pp on nonwide72 too"]))
+    other["inputs"]["engine"] = "ANOTHER"
+    variants["a record on another engine"] = other
+    for what, rec in variants.items():
+        v2 = stage2(gap, lever, rec, on_file)
+        assert v2["go_rule"] == on_file["go_rule"] and v2["stage1"] == on_file, what
+        assert bool(v2["leg_iib"]["void"]) == (not v2["leg_iib"]["statistics"]), what
+        say(f"  leg ii-b = {what}: the GO line is stage 1's ({v2['go_rule']['class']}); leg ii-b "
+            + ("VOID, no number of it reported" if v2["leg_iib"]["void"] else
+               f"D_fork_nonwide {v2['leg_iib']['statistics']['D_fork_nonwide']['psi_pp']:+.2f} pp"))
+    good = variants["a lever effect of +3 pp on nonwide72 too"]
+    # (b) stage 2 refuses changed stage-1 inputs: other records, or an edited stage-1 file
+    gap2, lever2 = recs(POWER_SEED + 13, 5.0, 3.0)
+    say("  " + refused(gap2, lever, good, on_file))
+    say("  " + refused(gap, lever2, good, on_file))
+    edited = json.loads(json.dumps(on_file))
+    edited["go_rule"]["class"] = GO if on_file["go_rule"]["class"] == NO_GO else NO_GO
+    say("  " + refused(gap, lever, good, edited))
+    say("  " + refused(gap, lever, good, {"stage": 2}))
+    # (c) stage 2 refuses after a stage 1 that said "not played": D_fork below the bar, at the bar, or leg ii VOID
+    gap0, lever0 = recs(POWER_SEED + 11, 0.0, 0.0)
+    s0 = stage1(gap0, lever0)
+    assert s0["leg_iib"]["play"] is False and s0["leg_iib"]["words"] == NOT_PLAYED_WORDS
+    say("  " + refused(gap0, lever0, good, _plain(s0)))
+    sv = stage1(gap, dict(lever, cells_inconclusive=["x"]))
+    assert sv["go_rule"]["class"] == VOID and sv["leg_iib"]["play"] is False and "D_fork" not in sv["statistics"]
+    say("  " + refused(gap, dict(lever, cells_inconclusive=["x"]), good, _plain(sv)))
+    # a VOID leg i leaves leg ii's own numbers and the leg ii-b decision standing; the GO line is VOID
+    sg = stage1(dict(gap, cells_inconclusive=["x"]), lever)
+    assert sg["go_rule"]["class"] == VOID and sg["leg_iib"] == s1["leg_iib"] and "G" not in sg["statistics"]
+    assert sg["statistics"]["D_fork"] == s1["statistics"]["D_fork"]
+    # the condition is the GO rule's own comparison: at the bar, or within 0.005 pp of it, leg ii-b is not played
+    assert leg_pass(Fraction("1.005"), D_BAR_PP) == (False, True) and leg_pass(Fraction("1.0051"), D_BAR_PP) == (True, False)
+    return gap, lever, good, s1, gap0, lever0, s0
+
+
 def rehearse():
     print("REHEARSAL ON SYNTHETIC RECORDS: no game, no state, no file of the read. Each record is built with planted "
           "truths and decided by the rule's own `decide` on the leg's registered params (its REPORTED bootstrap cut to "
-          "200 draws), then given to `verdict` as a real record would be.")
-    legs = registered_legs()
-    for title, gap, lever in (("planted: the finals lose 5 pp on wide72; proc +3 pp over c0 on both panels", 5.0, 3.0),
-                              ("planted: no wide gap and no lever effect", 0.0, 0.0)):
-        rng = np.random.default_rng(POWER_SEED + 11)
-        recs = {"gap": synthetic_record("gap", rng, {WIDE: -gap}, {}),
-                "lever": synthetic_record("lever", rng, {WIDE: -gap}, {"proc": {WIDE: lever}})}
-        if "lever_nonwide" in legs:
-            recs["lever_nonwide"] = synthetic_record("lever_nonwide", rng, {}, {"proc": {NONWIDE: lever}})
-        print(f"\n=== {title} ===")
-        v = verdict(recs)
-        show(v)
-        assert v["go_rule"]["class"] in (GO, NO_GO) and not v["void"]
-        g, d = v["statistics"]["G"], v["statistics"]["D_fork"]
-        assert abs(g["psi_pp"] - gap) < 4 * g["se_pp"] and abs(d["psi_pp"] - lever) < 4 * d["se_pp"]
+          "200 draws), then given to the two stages as real records would be.")
+    print("\nThe two stages' order (each line an assertion that held):")
+    gap, lever, nonwide, s1, gap0, lever0, s0 = stage_invariants(print)
+    print("\n=== planted: the finals lose 5 pp on wide72; proc +3 pp over c0 on both panels: STAGE 1, then STAGE 2 ===")
+    show(stage2(gap, lever, nonwide, _plain(s1)))
+    g, d = s1["statistics"]["G"], s1["statistics"]["D_fork"]
+    assert abs(g["psi_pp"] - 5.0) < 4 * g["se_pp"] and abs(d["psi_pp"] - 3.0) < 4 * d["se_pp"]
+    print("\n=== planted: no wide gap and no lever effect: STAGE 1 (leg ii-b is not played; there is no stage 2) ===")
+    show(s0)
+    g, d = s0["statistics"]["G"], s0["statistics"]["D_fork"]
+    assert abs(g["psi_pp"]) < 4 * g["se_pp"] and abs(d["psi_pp"]) < 4 * d["se_pp"]
     # a tampered record is VOID: other bytes, a missing unit, the wrong spec
     for what, edit in (("one file played on other bytes", lambda r: r["models"].update(pstar={"sha256": "0" * 64})),
                        ("not COMPLETE", lambda r: r.update(completeness={"class": "INCOMPLETE_BY_STOP"})),
                        ("another spec", lambda r: r.update(spec_sha256="0" * 64))):
-        bad = dict(recs, gap=json.loads(json.dumps(recs["gap"])))
-        edit(bad["gap"])
-        v = verdict(bad)
+        bad = json.loads(json.dumps(gap))
+        edit(bad)
+        v = stage1(bad, lever)
         assert v["go_rule"]["class"] == VOID, what
         print(f"\nVOID as registered ({what}): {v['void'][0]}")
-    if "lever_nonwide" in legs:
-        bad = dict(recs, lever_nonwide=dict(recs["lever_nonwide"], cells_inconclusive=["x"]))
-        v = verdict(bad)
-        assert v["go_rule"]["class"] in (GO, NO_GO) and v["void"] and "D_fork_nonwide" not in v["statistics"]
-        print(f"a VOID leg ii-b leaves the GO line standing and reports no leg ii-b number: {v['void'][0]}")
+    # the command line, on files: a stage is written once; stage 2 needs stage 1's file; the exit codes
+    import contextlib
+    import io
+    import tempfile
+
+    def cli(*argv):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            return main(["verdict", *argv]), err.getvalue().strip()
+    with tempfile.TemporaryDirectory(prefix="wide_rehearse_") as d:
+        f = {k: str(Path(d) / f"{k}.json") for k in ("gap", "lever", "nonwide", "s1", "s2", "gap0", "lever0", "s0")}
+        for k, rec in (("gap", gap), ("lever", lever), ("nonwide", nonwide), ("gap0", gap0), ("lever0", lever0)):
+            Path(f[k]).write_text(json.dumps(rec))
+        assert cli("--gap", f["gap"], "--lever", f["lever"], "--lever-nonwide", f["nonwide"], "--out", f["s1"])[0] == 2
+        assert cli("--gap", f["gap"], "--lever", f["lever"])[0] == 2
+        assert cli("--gap", f["gap"], "--lever", f["lever"], "--out", f["s1"]) == (0, "")
+        assert json.loads(Path(f["s1"]).read_text()) == _plain(s1)
+        code, why = cli("--gap", f["gap"], "--lever", f["lever"], "--out", f["s1"])
+        assert code == 2 and "read once" in why
+        a2 = ("--gap", f["gap"], "--lever", f["lever"], "--lever-nonwide", f["nonwide"], "--stage1", f["s1"])
+        assert cli(*a2, "--out", f["s2"]) == (0, "")
+        assert json.loads(Path(f["s2"]).read_text())["go_rule"] == _plain(s1)["go_rule"]
+        assert cli(*a2, "--out", f["s2"])[0] == 2
+        assert cli("--gap", f["gap0"], "--lever", f["lever0"], "--out", f["s0"])[0] == 0
+        assert json.loads(Path(f["s0"]).read_text()) == _plain(s0)
+        code, why = cli("--gap", f["gap0"], "--lever", f["lever0"], "--lever-nonwide", f["nonwide"], "--stage1",
+                        f["s0"], "--out", f["s2"] + ".x")
+        assert code == 2 and NOT_PLAYED_WORDS in why and not Path(f["s2"] + ".x").exists()
+    print("\nthe command line, on files in a temporary directory: stage 1 writes its verdict once (exit 0) and refuses "
+          "to write it again (exit 2); leg ii-b's record without the stage-1 file is refused (exit 2); stage 2 "
+          "reproduces stage 1 and writes once (exit 0); stage 2 after a stage 1 that said not-played is refused "
+          "(exit 2) and writes nothing")
 
 
 # ------------------------------------------------------------------------------------------------ selfcheck
@@ -1021,16 +1195,16 @@ def selfcheck():
     assert exact_pp(cells, [("a", "x")], [("a", "y")]) == Fraction(10)
     print("selfcheck 4: the GO rule passes a leg only above its threshold by more than 0.005 pp (3.0051 and 1.0051 "
           "pass; 3.005, 3 and 2.9949 do not), and the NO-GO line carries the registered words")
-    # 5. a record that is not this read's is VOID, for every registered leg; the spec files hash to the registered
-    legs = registered_legs()
-    for leg in legs:
+    # 5. a record that is not this read's is VOID, for every leg; the spec files hash to the registered
+    for leg in SPECS:
         assert hashlib.sha256((HERE / SPECS[leg][0]).read_bytes()).hexdigest() == SPECS[leg][1], leg
-    v = verdict({leg: rec for leg in legs})
-    assert v["go_rule"]["class"] == VOID and len(v["void"]) >= 3 * 2, v["void"]
-    v = verdict({leg: {"rule": "x"} for leg in legs})
-    assert v["go_rule"]["class"] == VOID
-    print(f"selfcheck 5: legs registered {list(legs)}; each spec file hashes to its registered sha256; Z1's record and "
-          f"a record of another rule are VOID for every leg (no GO line)")
+        assert len(void_reasons(rec, leg)) >= 2 and void_reasons({"rule": "x"}, leg), leg
+    for a, b in ((rec, rec), ({"rule": "x"}, {"rule": "x"})):
+        v = stage1(a, b)
+        assert v["go_rule"]["class"] == VOID and len(v["void"]) >= 4 and v["leg_iib"]["play"] is False, v["void"]
+        assert not v["statistics"]
+    print("selfcheck 5: each of the three spec files hashes to its registered sha256; Z1's record and a record of "
+          "another rule are VOID for every leg (no GO line, no number, leg ii-b not played)")
     # 6. the registered kind of every wide72 team is what the module says today
     from main import heldout_panels as HP
     from main import wide_teams as WT
@@ -1041,19 +1215,44 @@ def selfcheck():
     assert all(not WT.classify(text).is_wide for _lab, text in HP.panel_team_texts(NONWIDE))
     print("selfcheck 6: wide72's 72 teams classify today as its manifest registers them (24 of each kind) and no "
           "nonwide72 team is wide")
+    # 7. the two stages (synthetic records through the rule's own `decide`)
+    stage_invariants()
+    print("selfcheck 7: no leg ii-b record (planted otherwise, VOID, of another rule, on another engine) moves the GO "
+          "line or any stage-1 number; stage 2 refuses records that do not reproduce the stage-1 verdict on file, an "
+          "edited stage-1 file, and any stage 1 that said leg ii-b is not played (D_fork not passing, or leg ii VOID); "
+          "a VOID leg i leaves leg ii's numbers and the leg ii-b decision standing")
+
+
+def run_verdict(argv):
+    """`verdict`: stage 1 (legs i and ii) or, with --lever-nonwide and --stage1, stage 2. A stage is read once."""
+    def arg(flag):
+        return Path(argv[argv.index(flag) + 1]).expanduser() if flag in argv else None
+    paths = {k: arg(k) for k in ("--gap", "--lever", "--lever-nonwide", "--stage1", "--out")}
+    if not (paths["--gap"] and paths["--lever"] and paths["--out"]):
+        raise Refusal("verdict needs --gap, --lever and --out (the stage's verdict is written once and kept)")
+    if (paths["--lever-nonwide"] is None) != (paths["--stage1"] is None):
+        raise Refusal("leg ii-b's record is read only at STAGE 2, with the stage-1 verdict on file: give both "
+                      "--lever-nonwide and --stage1, or neither")
+    if paths["--out"].exists():
+        raise Refusal(f"{paths['--out']} exists: a stage is read once, and its verdict is never recomputed over")
+    gap, lever = (json.loads(paths[k].read_text()) for k in ("--gap", "--lever"))
+    if paths["--stage1"] is None:
+        v = stage1(gap, lever)
+    else:
+        v = stage2(gap, lever, json.loads(paths["--lever-nonwide"].read_text()),
+                   json.loads(paths["--stage1"].read_text()))
+    show(v)
+    paths["--out"].write_text(json.dumps(v, indent=1) + "\n")
+    return 3 if v["go_rule"]["class"] == VOID else 0
 
 
 def main(argv):
     if argv and argv[0] == "verdict":
-        recs = {}
-        for flag, leg in (("--gap", "gap"), ("--lever", "lever"), ("--lever-nonwide", "lever_nonwide")):
-            if flag in argv:
-                recs[leg] = json.loads(Path(argv[argv.index(flag) + 1]).expanduser().read_text())
-        v = verdict(recs)
-        show(v)
-        if "--out" in argv:
-            Path(argv[argv.index("--out") + 1]).write_text(json.dumps(v, indent=1) + "\n")
-        return 3 if v["go_rule"]["class"] == VOID else 0
+        try:
+            return run_verdict(argv[1:])
+        except Refusal as exc:
+            print(f"REFUSED: {exc}", file=sys.stderr)
+            return 2
     if argv == ["selfcheck"]:
         selfcheck()
         return 0

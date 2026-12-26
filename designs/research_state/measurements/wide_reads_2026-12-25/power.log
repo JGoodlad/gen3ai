@@ -94,3 +94,12 @@ THE READS' REACH, before any game. Every variance below is MEASURED with the reg
                        5  0.17   0.40   0.63   0.76   0.80
                        6  0.19   0.45   0.71   0.85   0.90
                        8  0.20   0.49   0.78   0.93   0.98
+
+  LEG ii-b IS CONDITIONAL: it is played iff D_fork passes, so P(leg ii-b is played) is leg ii's own pass probability at 600 games a file. The certain games are legs i and ii's, 21,000; leg ii-b adds 11,400 when it is played.
+    true D_fork (pp)                         +0      +1      +2      +3      +5
+    P(played), seeds resampled              0.21    0.50    0.79    0.95    1.00
+    P(played), these thirteen files fixed   0.18    0.50    0.82    0.96    1.00
+    P(played), seeds, upper reading         0.25    0.50    0.75    0.91    1.00
+    expected games in all (seeds resampled) 23,375  26,682  29,999  31,791  32,393
+    THE SELECTION the condition makes: when leg ii-b is played, D_fork on wide72 has passed, so its expected value there exceeds the truth, and so does the expected wide72-minus-nonwide72 difference when the lever's true effect is the same on both panels. D_fork on nonwide72 itself is not selected.
+    E[D_fork on wide72 | played] - truth (pp) +1.70   +0.99   +0.45   +0.14   +0.00

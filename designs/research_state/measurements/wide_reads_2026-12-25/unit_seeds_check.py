@@ -23,9 +23,6 @@ print("1. main.deals on the committed tree:")
 print(f"   problems of any claim: {len(s.problems)}")
 for name, (lo, hi) in BLOCKS.items():
     path = HERE / name
-    if not path.is_file():
-        print(f"   {name}: not registered (struck)")
-        continue
     st = s.standing(str(path.relative_to(deals.root_of(path))))
     print(f"   {name}: unit seeds {lo}-{hi}; deals {st.get('deals')}; fresh {st.get('fresh')}; shares a deal with "
           f"{st.get('shared')}; problems {st.get('problems')}")
