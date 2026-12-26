@@ -3,7 +3,7 @@
 // the public server (its client page is loaded for its static files only, as in `lib.mjs`).
 //   node bench.mjs --port=9741 --url=http://127.0.0.1:9381 --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE
 //                  [--backend=box|browser] [--games=1] [--turns=60] [--pick=last] [--height=1000] [--at=1,2,4,7,11,16]
-//                  [--scene=trap --trap=FILE] [--scene=views] [--scene=forfeit] [--scene=home] [--scene=lookback] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES | --need=WORDS_WITH_UNDERSCORES] [--reach=replacement|nicknames|sets]
+//                  [--scene=trap --trap=FILE] [--scene=views] [--scene=forfeit] [--scene=home] [--scene=lookback] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES | --need=WORDS_WITH_UNDERSCORES] [--reach=replacement|nicknames|sets|late]
 //                  [--rqid=plain] [--client=newer] [--scene=notsaved] [--scene=split] [--scene=marks]
 //                  [--others=off]
 // EVERY BENCH GAME IS A TEST GAME: our own server is not Showdown, so the add-on saves its games only with "save other games
@@ -85,16 +85,36 @@ const look = (p) => p.evaluate(() => {
 	};
 });
 
-/** A battle's saved game file, found on the box as its tools find it, in the TEST games' folder (a bench game is never the
- *  owner's), or in `dir`. Throws when there is none. */
-const gameFile = (room, dir = process.env.GEN3AI_ASSIST_OTHER_GAMES_DIR) => {
-	if (!dir) throw new Error('GEN3AI_ASSIST_OTHER_GAMES_DIR is not set: where the bench\'s test games are is not known');
-	return execFileSync(process.env.PY || 'python3', ['-m', 'main.assist', 'game', room, '--server', `localhost:${o.port}`], { encoding: 'utf8', env: { ...process.env, GEN3AI_ASSIST_GAMES_DIR: dir } })
-		.trim().split('\n').at(-1);
+/** A saved game's events, and whether its file is closed: the box packs `ID.jsonl` into `ID.jsonl.gz` when the game is
+ *  over, which may happen between finding the name and reading it. */
+const readGame = (file) => {
+	const plain = file.replace(/\.gz$/, '');
+	const over = file.endsWith('.gz') || !fs.existsSync(plain);
+	let raw;
+	try {
+		raw = over ? zlib.gunzipSync(fs.readFileSync(`${plain}.gz`)) : fs.readFileSync(plain);
+	} catch (e) {
+		if (over || e.code !== 'ENOENT') throw e;
+		return readGame(`${plain}.gz`);
+	}
+	return { over, events: raw.toString('utf8').split('\n').filter(Boolean).map((ln) => JSON.parse(ln)).filter((e) => e.k) };
 };
-const eventsIn = (file) => {
-	const raw = fs.readFileSync(file);
-	return (file.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n').filter(Boolean).map((ln) => JSON.parse(ln)).filter((e) => e.k);
+const eventsIn = (file) => readGame(file).events;
+/** A battle's saved game file, found on the box as its tools find it, in the TEST games' folder (a bench game is never the
+ *  owner's). THIS run's game: our own server numbers its rooms from 1 each time it starts, so a folder kept from an earlier
+ *  run may hold another game of the same room id, and a check read from that one would pass or fail for nothing. Throws when
+ *  there is none that began since this scene did, or more than one. */
+const SCENE_BEGAN = Date.now();
+const gameFile = (room) => {
+	const dir = process.env.GEN3AI_ASSIST_OTHER_GAMES_DIR;
+	if (!dir) throw new Error('GEN3AI_ASSIST_OTHER_GAMES_DIR is not set: where the bench\'s test games are is not known');
+	const all = execFileSync(process.env.PY || 'python3', ['-m', 'main.assist', 'game', room, '--server', `localhost:${o.port}`], { encoding: 'utf8', env: { ...process.env, GEN3AI_ASSIST_GAMES_DIR: dir } })
+		.trim().split('\n').filter((f) => /\.jsonl(\.gz)?$/.test(f));
+	// (for a moment a game's two files are both there)
+	const each = [...new Map(all.map((f) => [f.replace(/\.gz$/, ''), f])).values()];
+	const ours = each.filter((f) => eventsIn(f).find((e) => e.k === 'head')?.t >= SCENE_BEGAN);
+	if (ours.length !== 1) throw new Error(`NOT REACHED: ${ours.length} saved games of ${room} began in this scene (${each.length} of that room id in the folder)`);
+	return ours[0];
 };
 /** A battle's saved game, read on the box as its tools read it: its marks, how it ended, and the forfeits the page sent. */
 const saved = (room) => {
@@ -152,6 +172,7 @@ await cfg.page.evaluate((v) => document.querySelector(`#b-${v}`).click(), BACKEN
 await sleep(500);
 if (BACKEND === 'browser') await until(async () => /In this browser \(/.test(await cfg.page.textContent('#models')), 180000, 'the model to be downloaded');
 const version = await cfg.page.evaluate(() => chrome.runtime.getManifest().version);
+if (process.env.ASSIST_BESIDE && !b.beside) throw new Error('NOT REACHED: ASSIST_BESIDE names another add-on, and none was loaded beside ours');
 /** Beside another add-on (ASSIST_BESIDE): what it put on the page, so that a run can show it was really there. */
 const beside = (page) => page.evaluate(() => ({ showdex: document.querySelectorAll('[class*="showdex" i], [id*="showdex" i], [class*="calcdex" i], [id*="calcdex" i]').length,
 	tabs: [...document.querySelectorAll('.tabbar a, .roomtab')].map((x) => x.textContent.trim()).filter(Boolean).slice(0, 12) }));
@@ -198,6 +219,12 @@ if (o.scene === 'marks') {
 // switches gone: no stop, no halt, nothing left over from before. FILE: {case: {ours, theirs}} packed teams, leads first.
 if (o.scene === 'trap') {
 	const cases = JSON.parse(fs.readFileSync(o.trap));
+	// (both abilities the scene is for: a file that lost one of them, or both, would pass with nothing looked at)
+	for (const ability of ['magnetpull', 'arenatrap']) {
+		if (Object.values(cases).some((c) => c.theirs.split(']')[0].split('|')[3].toLowerCase().replace(/[^a-z]/g, '') === ability)) continue;
+		failed++;
+		say({ scenario: 'trap', ok: false, problem: `NOT REACHED: no case of the file leads with ${ability}` });
+	}
 	for (const [name, teams2] of Object.entries(cases)) {
 		const bot = await startBot({ port: o.port, name: `tbot${tag}${name}`, games: 1, seed: 1, team: teams2.theirs });
 		const before = await battleRooms(p);
@@ -742,11 +769,7 @@ if (o.scene === 'lookback') {
 			chat: { boxes: boxes.length, text: boxes.map((e) => e.value ?? e.textContent ?? '').join('') } } : null;
 	}, room);
 	/** The saved game of a room, read on the box as its tools read it: every event. */
-	const events = (room) => {
-		const file = gameFile(room);          // (a bench game is a test game: in the test games' folder)
-		const raw = fs.readFileSync(file);
-		return { over: file.endsWith('.gz'), events: (file.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n').filter(Boolean).map((ln) => JSON.parse(ln)).filter((e) => e.k) };
-	};
+	const events = (room) => readGame(gameFile(room));          // (a bench game is a test game: in the test games' folder)
 	const press = (sel) => p.locator(`#gen3ai-panel ${sel}`).first().click();
 	const ALONE = 'This look-back works alone: the battle of this game is not open on this page, so Showdown\'s picture is not moved.';
 	const GONE = 'Showdown\'s picture of this game is no longer on this page.';
@@ -1079,6 +1102,9 @@ if (o.scene === 'notsaved') {
 	await challenge(p, { opponent: `nbot${tag}`, team: teams[0] });
 	const room = await until(async () => (await battleRooms(p)).find((r) => !before.includes(r)), 60000, 'a battle to start');
 	await focusRoom(p, room);
+	// (what the two folders on the box hold, by name: read here, not through a tool whose failure would read as "nothing")
+	const held = () => [process.env.GEN3AI_ASSIST_GAMES_DIR, process.env.GEN3AI_ASSIST_OTHER_GAMES_DIR].map((d) => (d && fs.existsSync(d) ? fs.readdirSync(d).sort() : null));
+	const heldBefore = held();
 	let last = null;
 	const feet = [];
 	for (let n = 1; n <= Number(o.turns || 4); n++) {
@@ -1121,16 +1147,10 @@ if (o.scene === 'notsaved') {
 	if (open.items?.where?.[0] !== 'warn' || open.items?.save?.[0] !== 'ok') out.problems.push(`the items: ${JSON.stringify(open.items)}`);
 	if (home.last) out.problems.push(`a last game is shown though none was saved: ${home.last}`);
 	// nothing in either folder on the box, and nothing in this browser's store
-	const none = (dir) => {
-		try {
-			return gameFile(room, dir);
-		} catch {
-			return null;
-		}
-	};
-	out.steps.files = { owner: none(process.env.GEN3AI_ASSIST_GAMES_DIR), tests: none(process.env.GEN3AI_ASSIST_OTHER_GAMES_DIR) };
-	if (!process.env.GEN3AI_ASSIST_GAMES_DIR || !process.env.GEN3AI_ASSIST_OTHER_GAMES_DIR) out.problems.push('the two folders are not known to the bench');
-	if (out.steps.files.owner || out.steps.files.tests) out.problems.push(`the game is on the box: ${JSON.stringify(out.steps.files)}`);
+	const heldAfter = held();
+	out.steps.files = { before: heldBefore.map((x) => x && x.length), after: heldAfter.map((x) => x && x.length) };
+	if (heldBefore.includes(null) || heldAfter.includes(null)) out.problems.push(`NOT REACHED: the two folders on the box could not be read (${JSON.stringify(out.steps.files)})`);
+	else if (JSON.stringify(heldAfter) !== JSON.stringify(heldBefore)) out.problems.push(`the game is on the box: ${JSON.stringify(heldAfter.map((x, i) => x.filter((f) => !heldBefore[i].includes(f))))}`);
 	out.steps.store = await cfg.page.evaluate(() => new Promise((ok, bad) => {
 		const r = indexedDB.open('gen3ai');
 		r.onerror = () => bad(r.error);
@@ -1430,7 +1450,10 @@ for (let g = 0; g < Number(o.games || 1); g++) {
 	game.ms = { first: game.ms[0], median: ms[Math.floor(ms.length / 2)], worst: ms.at(-1) };
 	const errors = p.errors.filter((e) => !/AbortError: The play|NotAllowedError|NotSupportedError/.test(e));
 	game.pageErrors = errors.slice(0, 3);
-	if (process.env.ASSIST_BESIDE) game.beside = { addOns: b.beside, onThePage: await beside(p) };
+	if (process.env.ASSIST_BESIDE) {
+		game.beside = { addOns: b.beside, onThePage: await beside(p) };
+		if (!b.beside || !game.beside.onThePage.showdex) game.problems.push(`NOT REACHED: the other add-on was not on the page (${JSON.stringify(game.beside)})`);
+	}
 	// (The calculation answered at every decision: the speed line is there whenever both sides have a Pokemon out, and a
 	// failure of it is a problem of its own above. A damage FIGURE is not required: a turn of Spikes, Toxic and Protect
 	// against Curse and Soft-Boiled has none to show, and `noNumbers` keeps what those decisions said.)
@@ -1438,6 +1461,13 @@ for (let g = 0; g < Number(o.games || 1); g++) {
 	// as passed. --need=WORDS: a decision whose panel says them. --reach=replacement: a fainted Pokemon of ours was
 	// replaced (the losing game). --reach=nicknames: their Pokemon carry typed nicknames (the pair's own), at least one
 	// came out, and the saved game holds its species and none of the nicknames.
+	// --reach=late: the panel at the eight window sizes late in a game (most of their team seen, a set open).
+	// Always: the seat asked for was the page's, and the network ran where the scene says, both as the saved game has them.
+	const head = eventsIn(gameFile(room)).find((e) => e.k === 'head');
+	game.head = { side: head?.side ?? null, backend: head?.backend ?? null };
+	if (head?.backend !== BACKEND) game.problems.push(`NOT REACHED: the scene is for the network in the ${BACKEND}, the saved game says ${head?.backend}`);
+	if (second && head?.side !== 'p2') game.problems.push(`NOT REACHED: the scene is for seat p2, the page played ${head?.side}`);
+	if (o.reach === 'late' && Object.keys(game.late?.sizes || {}).length !== 8) game.problems.push(`NOT REACHED: the panel late in a game, at eight window sizes (their team seen: ${game.seen}, decisions: ${game.decisions})`);
 	if (o.need && !game.said) game.problems.push(`NOT REACHED: the panel never said "${o.need.replace(/_/g, ' ')}"`);
 	if (o.reach === 'replacement' && game.forced < 1) game.problems.push('NOT REACHED: no Pokemon of ours fainted and was replaced');
 	// --reach=sets (the ladder set table, served by a service started WITH --set-table-for-test-servers): the saved game's

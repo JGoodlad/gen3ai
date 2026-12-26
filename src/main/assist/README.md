@@ -624,6 +624,11 @@ panel) and has the columns the free width calls for (late in a game also on a ta
 125 % and a 150 % zoom give the page). It leaves screenshots; look at them. `ASSIST_BESIDE` loads another add-on beside
 ours (`e2e/lib.mjs`). The page sends the request id of every
 choice as the real site does (a dot and random text after the number, taken off again before our server): `e2e/lib.mjs`.
+A scene that does not come to what it is named for FAILS and says NOT REACHED; it never passes: the words or the case it
+needs (its `need` and `reach` options), the seat and the place of the network as the saved game has them, both trapping abilities, the
+other add-on on the page beside ours, the steps that need the battle still going, a list of scenes none of which exists. A
+saved game is read only when it began in that very scene: our own server numbers its rooms from 1 at each start, so a
+folder kept from an earlier run holds other games of the same room ids.
 The bench can drive the Preact client (`/preactalpha`) instead of the site's own page; its forfeit scene plays "Forfeit, mark
 inconclusive" with real mouse clicks on either (one battle, a plain forfeit and the after-game mark, two battles at once) and
 reads the saved games back; its split scene, on either client in the owner's window (2560 x 1392, the Lobby open),

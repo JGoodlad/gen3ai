@@ -132,6 +132,9 @@ export async function splitScene({ b, p, o, cfg, teams, tag, version, look, say 
 		return res;
 	}
 
+	/** A step that needs the battle still going, when it is over: said, never passed over in silence. */
+	const lost = (what) => problems.push(`NOT REACHED: ${what} (the battle was over by then)`);
+
 	/** One decision played with a real click on the panel's first pick, after the standing checks at this scale. */
 	async function play(label) {
 		await caught();
@@ -227,7 +230,7 @@ export async function splitScene({ b, p, o, cfg, teams, tag, version, look, say 
 		steps.clicks08 = await clickAll();
 		want('at 0.8 every real click sent its button\'s choice', steps.clicks08.clicks >= 20 && steps.clicks08.right === steps.clicks08.clicks, steps.clicks08);
 		steps.play08 = [await play('0.8')];
-	}
+	} else lost('the clicks and a turn at 0.8');
 
 	// ---- 5. a double click on the line: Showdown's own size, the ratio forgotten
 	g = await geo();
@@ -262,9 +265,9 @@ export async function splitScene({ b, p, o, cfg, teams, tag, version, look, say 
 		back = { zoom: g.zoom, sized: sized(g, 1.3) };
 		await p.screenshot({ path: `${o.shots}/split_${p.client}_after_reload.png` });
 		steps.playReload = [await play('after the reload')];
-	}
+	} else lost('a turn after the reload');
 	steps.reload = { fromLoad: /zoom: 1\.3/.test(early || ''), back };
-	want('after a reload the ratio is in the page from its load, and the battle is drawn at it', steps.reload.fromLoad && (!back || (back.zoom === 1.3 && back.sized)), steps.reload);
+	want('after a reload the ratio is in the page from its load, and the battle is drawn at it', steps.reload.fromLoad && !!back && back.zoom === 1.3 && back.sized, steps.reload);
 
 	// ---- 7. the setting turns it off at once, and on again
 	const toggle = async () => {
@@ -279,7 +282,7 @@ export async function splitScene({ b, p, o, cfg, teams, tag, version, look, say 
 	want('the setting off: Showdown\'s own page and no line', g.zoom === 1 && g.sheet === '' && !g.line && steps.off.stored === false, steps.off);
 	g = await toggle();
 	steps.on = { zoom: g.zoom, line: !!g.line };
-	want('the setting on again: the remembered ratio and the line', g.zoom === 1.3 && (!!g.line || (await ended())), steps.on);
+	want('the setting on again: the remembered ratio and the line', g.zoom === 1.3 && !!g.line, steps.on);
 
 	// ---- 8. with no side room the panel stands beside the battle: it moves off the battle when the battle grows
 	if (!(await ended())) {
@@ -300,7 +303,7 @@ export async function splitScene({ b, p, o, cfg, teams, tag, version, look, say 
 		want('with no side room, at the largest, the panel moved beside the battle and covers neither it nor its controls', (side === 0 || p.client === 'newer' || !!process.env.ASSIST_BESIDE) && g.zoom === largest(g) && g.zoom > 1.3 && !v.covers.length && !v.min && v.box.x >= g.battle.r, steps.alone);
 		await away();
 		await p.screenshot({ path: `${o.shots}/split_${p.client}_alone_largest.png` });
-	}
+	} else lost('the battle alone, with no side room');
 
 	// (the battle is ended by the page: the forfeit popup was looked at above, the forfeit scene plays it)
 	if (!(await ended())) await p.evaluate((r) => (window.app || window.PS).send('/forfeit', r), room);

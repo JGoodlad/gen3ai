@@ -233,7 +233,7 @@ const run = {
 		if (o.frames) fs.writeFileSync(`${o.frames}.${label}`, JSON.stringify({ name, frames: [...p.received.map((f) => ({ in: f })), ...p.sent.map((f) => ({ out: f }))] }));
 		bot.stop();
 		// a click the server turned down (trapped) is clicked again, so clicks may exceed decisions; the add-on sent none itself
-		say({ scenario: label, backend: BACKEND, ok: OVER.test(v.text) && sent === clicks && real === sent && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || guesses > 3) && !outline.problems.length && outline.ringed > outline.checked / 2, room, advised, clicks, sent, real, reloads, outline,
+		say({ scenario: label, backend: BACKEND, ok: OVER.test(v.text) && sent === clicks && real === sent && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || (guesses > 3 && outline.beforeGuess > 3)) && !outline.problems.length && outline.ringed > outline.checked / 2, room, advised, clicks, sent, real, reloads, outline,
 			guesses, end: v.text.slice(0, 260), last, errors: pageErrors(p) });
 		if (guess) await p.evaluate(() => document.getElementById('gen3ai-panel').shadowRoot.querySelector('.foot input[data-key=guess]').click());
 		await p.close();

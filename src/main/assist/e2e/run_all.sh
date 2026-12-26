@@ -92,7 +92,8 @@ FX=$HERE/fixtures
 COMMON="--port=$SHOWDOWN_PORT --url=http://127.0.0.3:$SERVICE_PORT --token=$GEN3AI_ASSIST_TOKEN_FILE --teams=$FX/teams.json"
 FAILED=()
 want() { [ "$ONLY" = all ] || [[ ",$ONLY," == *",$1,"* ]]; }
-verdict() { echo "   exit $2"; [ "$2" = 0 ] || FAILED+=("$1"); }
+RAN=0
+verdict() { RAN=$((RAN + 1)); echo "   exit $2"; [ "$2" = 0 ] || FAILED+=("$1"); }
 scene() { name=$1; shift; want "$name" || return 0; mkdir -p "$SH/$name"; echo "== $name $(date +%T)"
 	$LO node "$HERE/bench.mjs" $COMMON --shots="$SH/$name" --profile="$WORK/profiles/${V}_${name}_$T" --out="$WORK/logs/bench_${V}_$name.json" "$@" > "$WORK/logs/bench_${V}_$name.log" 2>&1; verdict "$name" $?; }
 alone() { name=$1; want "$name" || return 0; mkdir -p "$SH/$name"; echo "== $name $(date +%T)"; $LO node "$HERE/$name.mjs" --shots="$SH/$name" > "$WORK/logs/${name}_$V.log" 2>&1; verdict "$name" $?; }
@@ -100,16 +101,16 @@ alone buttons
 alone fit
 scene trap --backend=box --scene=trap --trap="$FX/trap_teams.json"
 scene views --backend=box --scene=views
-scene play --backend=box --games=1
+scene play --backend=box --games=1 --reach=late
 scene lose --backend=box --games=1 --pick=last --reach=replacement
 scene p2 --backend=box --games=1 --seat=p2 --turns=25
 scene sub --backend=box --games=1 --pair="$FX/pairs.json" --case=sub --turns=8 --need=its_Substitute
 scene marked --backend=box --games=1 --pair="$FX/pairs.json" --case=marked --turns=40 --reach=nicknames
 scene counter --backend=box --games=1 --pair="$FX/pairs.json" --case=counter --turns=6 --need=they_have_shown_Counter
-scene browser --backend=browser --games=1
+scene browser --backend=browser --games=1 --reach=late
 scene forfeit --backend=box --scene=forfeit
 scene forfeit_newer --backend=box --scene=forfeit --client=newer
-scene play_newer --backend=box --games=1 --client=newer
+scene play_newer --backend=box --games=1 --client=newer --reach=late
 scene home --backend=box --scene=home
 scene home_newer --backend=box --scene=home --client=newer
 scene lookback --backend=box --scene=lookback --pair="$FX/pairs.json" --case=frail
@@ -149,6 +150,8 @@ if want proof; then
 	$LO node "$HERE/proof.mjs" $COMMON --profile="$WORK/profiles/${V}_proof_$T" --shots="$SH/proof" --out="$WORK/logs/proof_$V.jsonl" --backend=box --only=reload,guess --frames="$WORK/logs/proof_frames_$V" > "$WORK/logs/proof_$V.log" 2>&1
 	verdict proof $?
 fi
+# (a list of scenes none of which exists would otherwise end as "0 failed", with nothing run)
+[ "$RAN" -gt 0 ] || { echo "== NOT REACHED: no scene of that name: $ONLY"; FAILED+=("no_scene"); }
 # THE STANDING CHECK: nothing a bench played is in the owner's folder
 if [ -n "$(owner_files)" ]; then echo "== owner folder NOT EMPTY: a bench game reached where real games go:"; owner_files; FAILED+=("owner_folder"); else echo "== owner folder empty ($GEN3AI_ASSIST_GAMES_DIR)"; fi
 echo "== done $(date +%T): ${#FAILED[@]} failed ${FAILED[*]:-}"
