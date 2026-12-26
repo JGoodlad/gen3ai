@@ -41,9 +41,10 @@
 	/** The window size class a width belongs to. */
 	const classOf = (width) => (width < 1280 ? 'narrow' : width < 1920 ? 'mid' : 'wide');
 
-	/** The largest scale the room allows: the log keeps `LOG` px, and the battle side stays inside the window. */
-	function largest({ roomRight, battleLeft, battleTop, winH }) {
-		return floor2(Math.min((roomRight - battleLeft - LOG) / W, (winH - battleTop) / TALL));
+	/** The largest scale the room allows: the log keeps `LOG` px, and the battle side stays inside the window. `more`: what the
+	 *  add-on's own room for the marks adds to the height of the controls (`buttons.js` `tall`). */
+	function largest({ roomRight, battleLeft, battleTop, winH, more = 0 }) {
+		return floor2(Math.min((roomRight - battleLeft - LOG) / W, (winH - battleTop) / (TALL + more)));
 	}
 
 	/** The scale really used for a remembered ratio: never below 0.8; above 1 only as far as the room allows; never
@@ -108,9 +109,10 @@ ${n} > .battle-log, ${n} > .chat-log-add, ${n} > .userlist { left: ${L}px !impor
 `;
 
 	globalThis.Gen3Split = class {
-		/** store: the page's localStorage (the setting and each size class's ratio); onChange: called after the scale changed. */
-		constructor({ doc = document, win = globalThis, store = null, onChange = () => {} } = {}) {
-			Object.assign(this, { doc, win, store, onChange, style: null, applied: 1, on: true, broken: false, dragging: false, host: null, line: null, room: null, was: null, size: '' });
+		/** store: the page's localStorage (the setting and each size class's ratio); onChange: called after the scale changed;
+		 *  more: () => what the add-on adds to the height of the controls. */
+		constructor({ doc = document, win = globalThis, store = null, onChange = () => {}, more = () => 0 } = {}) {
+			Object.assign(this, { doc, win, store, onChange, more, style: null, applied: 1, on: true, broken: false, dragging: false, host: null, line: null, room: null, was: null, size: '' });
 			try {
 				this.on = store?.getItem(KEY_ON) !== 'off';
 			} catch { /* no storage: on */ }
@@ -162,7 +164,7 @@ ${n} > .battle-log, ${n} > .chat-log-add, ${n} > .userlist { left: ${L}px !impor
 
 		start() {
 			// from the page's load: the remembered ratio, clamped by the window until a battle room can be measured
-			this.put(this.on ? scaleFor(this.want(), largest({ roomRight: this.win.innerWidth, battleLeft: 0, battleTop: 56, winH: this.win.innerHeight })) : 1);
+			this.put(this.on ? scaleFor(this.want(), largest({ roomRight: this.win.innerWidth, battleLeft: 0, battleTop: 56, winH: this.win.innerHeight, more: this.more() })) : 1);
 			this.size = `${this.win.innerWidth}x${this.win.innerHeight}`;
 			this.win.setInterval(() => this.look(false), 200);
 			this.win.addEventListener?.('resize', () => this.look(true));
@@ -202,7 +204,7 @@ ${n} > .battle-log, ${n} > .chat-log-add, ${n} > .userlist { left: ${L}px !impor
 			if (windowChanged) this.broken = false;
 			const r = this.read();
 			const fresh = !!r && (r.el !== this.room || r.id !== this.was);
-			const most = r?.fits ? largest({ roomRight: r.m.room.right, battleLeft: r.m.battle.left, battleTop: r.m.battle.top, winH: this.win.innerHeight }) : 1;
+			const most = r?.fits ? largest({ roomRight: r.m.room.right, battleLeft: r.m.battle.left, battleTop: r.m.battle.top, winH: this.win.innerHeight, more: this.more() }) : 1;
 			const d = decide({ on: this.on, page: r && { structure: r.m.structure, fits: r.fits, open: r.open, fresh }, applied: this.applied, target: scaleFor(this.want(), most), windowChanged, dragging: this.dragging, broken: this.broken });
 			this.broken = d.broken;
 			if (r) {
@@ -258,7 +260,7 @@ ${n} > .battle-log, ${n} > .chat-log-add, ${n} > .userlist { left: ${L}px !impor
 			const r = this.read();
 			if (!r?.fits) return;
 			const left = r.m.battle.left;
-			const [lo, hi] = range(largest({ roomRight: r.m.room.right, battleLeft: left, battleTop: r.m.battle.top, winH: this.win.innerHeight }));
+			const [lo, hi] = range(largest({ roomRight: r.m.room.right, battleLeft: left, battleTop: r.m.battle.top, winH: this.win.innerHeight, more: this.more() }));
 			let sheet = null;
 			let moved = false;
 			let frame = 0;

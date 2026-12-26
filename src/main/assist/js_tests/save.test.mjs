@@ -688,3 +688,46 @@ test('the last game is the one that ended last; deleting what waits here leaves 
 	assert.equal(await held.last(), null);
 	assert.equal(await (await restart(away, [])).markEnded(id, GAMEMARK(true, 9)), false);
 });
+
+// The marks under Showdown's own buttons ("sure", "unsure", "testing"): one click plays the action and saves the mark.
+// The saved game keeps each mark as an event, and the decision says the mark of the choice that STOOD: a choice then
+// changed by the client's own button is unmarked, and an untouched decision is never "sure".
+test('a decision carries the mark of the choice that stood, and none when that choice was not made by a mark', async () => {
+	const sent = [];
+	const { saver } = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	let pseq = 0;
+	const msg = (lines) => saver.in('b', facts(), { page: 'p', pseq: ++pseq, at: pseq, c: 1, lines });
+	const out = (text, token) => saver.out('b', facts(), { page: 'p', pseq: ++pseq, at: pseq, c: 1, text, auto: false, token });
+	const mark = (rqid, token, m) => saver.mark('b', facts(), { at: ++pseq, on: 'decision', rqid, mark: m, token });
+	msg(INIT);
+	msg(request(2));
+	mark(2, 'move surf', 'unsure');
+	out('/choose move 1|2', 'move surf');                                 // marked, and it stood
+	msg(TURN(2));
+	msg(request(4));
+	mark(4, 'move surf', 'sure');
+	out('/choose move 1|4', 'move surf');
+	out('/undo');
+	out('/choose move 2|4', 'move toxic');                                // changed with the client's own button: unmarked
+	msg(TURN(3));
+	msg(request(6));
+	out('/choose move 1|6', 'move surf');                                 // never marked
+	msg(TURN(4));
+	msg(request(8));
+	mark(8, 'move surf', 'testing');
+	out('/choose move 1|8', 'move surf');
+	out('/undo');
+	mark(8, 'move toxic', 'sure');
+	out('/choose move 2|8', 'move toxic');                                // the last mark of the request counts
+	msg(TURN(5));
+	msg(request(10));
+	mark(10, 'move surf', 'sure');                                       // the click it came with never sent a choice (the client had closed the menu)
+	pseq += 5000;
+	out('/choose move 1|10', 'move surf');                               // five seconds later, with the client's own button: not the mark's
+	msg(TURN(6));
+	await done(saver);
+	const ev = eventsOf(sent);
+	assert.deepEqual(ev.filter((e) => e.k === 'mark').map((e) => [e.on, e.rqid, e.token, e.mark]),
+		[['decision', 2, 'move surf', 'unsure'], ['decision', 4, 'move surf', 'sure'], ['decision', 8, 'move surf', 'testing'], ['decision', 8, 'move toxic', 'sure'], ['decision', 10, 'move surf', 'sure']]);
+	assert.deepEqual(ev.filter((e) => e.k === 'decision').map((d) => [d.rqid, d.final, d.mark]), [[2, 'move surf', 'unsure'], [4, 'move toxic', null], [6, 'move surf', null], [8, 'move toxic', 'sure'], [10, 'move surf', null]]);
+});

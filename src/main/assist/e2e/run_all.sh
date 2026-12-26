@@ -7,7 +7,7 @@
 #         and saved games all go under it; nothing is written anywhere else)
 # SCENES  all (default), or a comma list of: buttons fit trap views play lose p2 sub marked counter browser forfeit
 #         forfeit_newer play_newer home home_newer lookback lookback_newer finished finished_newer notsaved notsaved_newer split split_newer
-#         sets sets_newer proof
+#         sets sets_newer marks marks_newer proof
 #
 # Every bench game is a TEST game (our own server is not Showdown): the add-on is set to "save other games too", and the
 # service keeps them in WORK/other_games. STANDING CHECK: WORK/owner_games, the run's folder for the owner's games, is
@@ -122,6 +122,8 @@ scene notsaved --backend=box --scene=notsaved --others=off
 scene notsaved_newer --backend=box --scene=notsaved --others=off --client=newer
 scene split --backend=box --scene=split
 scene split_newer --backend=box --scene=split --client=newer
+scene marks --backend=box --scene=marks
+scene marks_newer --backend=box --scene=marks --client=newer
 # THE LADDER SET TABLE: a service of this scene's own, WITH the bench's flag, and its own forwarder; stopped by PID after
 if want sets || want sets_newer; then
 	if listening ":$SETS_PORT"; then echo "== sets: port $SETS_PORT is taken: not run"; FAILED+=("sets"); else

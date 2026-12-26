@@ -27,6 +27,9 @@ test('the largest scale: the log keeps 300 px (the panel\'s narrowest column, it
 	assert.equal(S.largest({ roomRight: 1743, battleLeft: 0, battleTop: 56, winH: 1392 }), 2.25);
 	assert.equal(S.largest({ roomRight: 1068, battleLeft: 0, battleTop: 56, winH: 900 }), 1.2);
 	assert.equal(S.largest({ roomRight: 957, battleLeft: 0, battleTop: 56, winH: 900 }), 1.02);
+	// (the room the marks add to the controls counts with their height)
+	assert.equal(S.largest({ roomRight: 1743, battleLeft: 0, battleTop: 56, winH: 900 }), 1.48);
+	assert.equal(S.largest({ roomRight: 1743, battleLeft: 0, battleTop: 56, winH: 900, more: 52 }), 1.35);
 	// a short window: the height decides ((720 - 56) / 570)
 	assert.equal(S.largest({ roomRight: 1743, battleLeft: 0, battleTop: 56, winH: 720 }), 1.16);
 	// exactly on a hundredth stays on it (no rounding error takes it below)

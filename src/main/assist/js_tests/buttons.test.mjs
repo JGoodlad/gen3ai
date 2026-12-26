@@ -64,3 +64,40 @@ test('Struggle is the request\'s one move, and only then has a place', () => {
 	assert.deepEqual(plain(plan(view({ controls: only, pick: [move(10, 'struggle', 1)] }))[0].at), { move: 1 });
 	assert.equal(plan(view({ pick: [move(10, 'struggle', 1)] })).length, 0);
 });
+
+// ---- the marks ("sure", "unsure", "testing") under the client's buttons; how they sit on the page is `e2e/buttons.mjs`
+const { marking, placeMarks, MARK } = w.Gen3Buttons;
+
+test('marks are offered only for a choice that is open, in a battle of your own whose game is being saved', () => {
+	const v = view({ mine: true, saving: { state: 'saving' } });
+	assert.equal(marking(v), true);
+	assert.equal(marking({ ...v, hidden: true, pick: null }), true, 'before a guess in Guess first: the client\'s buttons are there too');
+	assert.equal(marking({ ...v, saving: { state: 'waiting' } }), true, 'kept here until the box takes them');
+	for (const x of [{ status: 'reading' }, { mine: false }, { chosen: 'move surf' }, { marks: false }, { autoplay: true }, { controls: null }, { saving: null }, { saving: { state: 'notsaved' } }, { saving: { state: 'failed' } }, { saving: { state: 'paused' } }]) {
+		assert.equal(marking({ ...v, ...x }), false, JSON.stringify(x));
+	}
+	assert.equal(marking(null), false);
+});
+
+test('marks: under each button where the room is, one strip where it is not, none where neither is in the window', () => {
+	const box = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
+	const rows = [{ kind: 'move', box: box(4, 400, 149, 40) }, { kind: 'move', box: box(163, 400, 149, 40) }, { kind: 'switch', box: box(4, 500, 98, 30) }];
+	const own = rows.map((r) => r.box);
+	const under = placeMarks(rows, own, 1, 1000);
+	assert.equal(under.way, 'under');
+	assert.deepEqual(plain(under.placed[0].marks.map((m) => m.mark)), ['sure', 'unsure', 'testing']);
+	assert.equal(under.placed[0].marks[0].box.top, 440 + MARK.clear);
+	assert.ok(Math.abs(under.placed[0].marks[2].box.right - 153) < 0.01 && under.placed[0].marks[0].box.left === 4, 'exactly its button\'s width');
+	// words of the client's 3 px below a row: too near for a mark under it, so everything goes to the strip, below them all
+	const words = box(4, 533, 300, 12);
+	const strip = placeMarks(rows, [...own, words], 1, 1000);
+	assert.equal(strip.way, 'strip');
+	assert.ok(strip.placed.every((r) => r.name.top >= 545 && r.marks.every((m) => m.box.top >= r.name.bottom)));
+	assert.ok(strip.placed[2].name.top > strip.placed[0].marks[0].box.bottom, 'the switches below the moves');
+	assert.equal(placeMarks(rows, [...own, words], 1, 560).way, null, 'the strip is not in this window');
+	assert.equal(placeMarks(rows, own, 1, 545).way, null, 'nor are the marks under the buttons in this one');
+	// a row of the client's broken onto two lines: two buttons in one column, no strip
+	const broken = [...rows, { kind: 'move', box: box(4, 442, 149, 40) }];
+	assert.equal(placeMarks(broken, broken.map((r) => r.box), 1, 2000).way, null);
+	assert.equal(placeMarks([], [], 1, 1000).way, null);
+});

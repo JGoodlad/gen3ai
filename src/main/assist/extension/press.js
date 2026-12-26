@@ -6,7 +6,14 @@
 //   - only on a click the person made (`event.isTrusted`: a script's click does nothing),
 //   - only after looking again that the button is still the one it was taken for, there and enabled,
 //   - never twice for one click, and never for a second click while the first is being dealt with.
-// Today there is one such button: the client's own "Forfeit" in its own forfeit popup. When that popup opens for a
+// There are two kinds of such buttons.
+// THE MARKS: under each of the client's own move and switch buttons the add-on shows "sure", "unsure", "testing"
+// (`buttons.js` draws them). One click on a mark presses the client's own button above it, which plays the action
+// exactly as a click on that button does, and then has the mark saved. `ChoiceMarks` below is all of it: it presses
+// only the button that stands for the mark's slot of the request that is open AT THE CLICK (the page hook writes that
+// request's number on the page the moment it arrives, before the client has it), so a click as the turn changes plays
+// nothing for the new turn; and one request is pressed for once a second at most, so a double click plays once.
+// THE FORFEIT OPTION: the client's own "Forfeit" in its own forfeit popup. When that popup opens for a
 // battle the person is playing, one more button is added below the client's own row, "Forfeit, mark inconclusive". It
 // first has the mark stored (the turn and the win estimate; `core.js` `actions.leave`), and only when that is done
 // presses the popup's own Forfeit, so that what happens next is exactly what the client does for its own button.
@@ -19,7 +26,7 @@
 	const OURS = 'data-gen3ai';
 	const text = (e) => String(e?.textContent || '').replace(/\s+/g, ' ').trim();
 	const all = (e, sel) => [...e.querySelectorAll(sel)].filter((x) => !x.closest(`[${OURS}]`));     // never our own row
-	const pressed = new WeakSet();
+	const pressed = new WeakMap();          // a button pressed -> what for
 
 	/**
 	 * The client's own forfeit popup, recognised with certainty, or null. Both public clients are known by their own
@@ -46,13 +53,47 @@
 		return { el, forfeit: plain[0], row: plain[0].parentElement, client: 'newer' };
 	}
 
-	/** Press a control of the client's: on the person's own click, once, and only while it is there and enabled. */
-	function press(button, ev) {
+	/** Press a control of the client's: on the person's own click, once for `what`, and only while it is there and enabled.
+	 *  (The newer client keeps one button element over many turns, so a move's button may be pressed again for a later click.) */
+	function press(button, ev, what = 'once') {
 		if (!ev || ev.isTrusted !== true) return false;
-		if (!button || !button.isConnected || button.disabled || pressed.has(button)) return false;
-		pressed.add(button);
+		if (!button || !button.isConnected || button.disabled || pressed.get(button) === what) return false;
+		pressed.set(button, what);
 		button.click();
 		return true;
+	}
+
+	const MARKS = ['sure', 'unsure', 'testing'];
+
+	class ChoiceMarks {
+		/**
+		 * current  (room, rqid, kind, slot, under) => the client's own button for that slot of that request, when that
+		 *          request is the open one now and the button stands where the mark was drawn under it; else null
+		 *          (`buttons.js` `current`)
+		 * save     ({room, id, rqid, token, mark}) => has the mark saved (the core writes it into the game)
+		 * say      (room, words) => shows a line beside the marks
+		 */
+		constructor({ current, save, say = () => {}, now = () => Date.now() }) {
+			Object.assign(this, { current, save, say, now, last: null });
+		}
+
+		/** A click on a mark. -> 'pressed', or why nothing was. */
+		click(ev, m) {
+			if (!ev || ev.isTrusted !== true) return 'not the person';
+			if (!m || !MARKS.includes(m.mark) || typeof m.token !== 'string' || !Number.isInteger(m.rqid)) return 'not a mark';
+			const key = `${m.room}#${m.rqid}`;
+			if (this.last && this.last.key === key && this.now() - this.last.at < 1000) return 'twice';
+			const button = this.current(m.room, m.rqid, m.kind, m.slot, m.under);
+			if (!button) {
+				this.say(m.room, 'gen3ai: the turn or the buttons changed, so nothing was played.');
+				return 'not this request';
+			}
+			const at = this.now();
+			if (!press(button, ev, `${key}@${at}`)) return 'not pressed';
+			this.last = { key, at };
+			this.save({ room: m.room, id: m.id, rqid: m.rqid, token: m.token, mark: m.mark });
+			return 'pressed';
+		}
 	}
 
 	class ForfeitOption {
@@ -148,5 +189,5 @@
 		}
 	}
 
-	globalThis.Gen3Press = { forfeitPopup, press, ForfeitOption, LABEL };
+	globalThis.Gen3Press = { forfeitPopup, press, ForfeitOption, ChoiceMarks, LABEL };
 })();

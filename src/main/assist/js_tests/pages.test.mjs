@@ -112,12 +112,18 @@ function contentPage(opts = {}, where = { origin: 'https://play.pokemonshowdown.
 	const Gen3Press = { ForfeitOption: class {
 		constructor(o) { page.forfeit = o; }
 		start() { page.forfeitStarted = true; }
+	}, ChoiceMarks: class {
+		constructor(o) { page.marks = o; }
+		click(ev, m) { (page.markClicks ??= []).push([ev, m]); return 'pressed'; }
 	} };
 	// (`buttons.js` likewise: `js_tests/buttons.test.mjs` and `e2e/buttons.mjs` have the real one)
 	Object.assign(page, { heard: [], onButtons: null, outline: false });
 	class Gen3Buttons {
 		constructor(o) { page.buttonsGiven = o; }
 		setRing(on) { (page.ringSet ??= []).push(on); }
+		setMarks(on) { (page.marksSet ??= []).push(on); }
+		current(...a) { return ['the button for', ...a]; }
+		say(...a) { (page.saidBeside ??= []).push(a); }
 		start() { page.buttonsStarted = true; }
 		sawIn(text) { page.heard.push(text); }
 		show(views) { page.onButtons = [...views]; }
@@ -269,6 +275,26 @@ test('the split is started first, told the setting by the core, and the buttons 
 	page.splitGiven.onChange();
 	assert.equal(drawn, 1);
 	assert.equal(page.laid, 2);
+});
+
+// The marks under Showdown's buttons: the page only connects the parts. `buttons.js` draws and hands a click on;
+// `press.js` decides and presses (given the buttons' own answer to "which button is that, now"); the core is told the
+// mark to save. The setting comes with every view.
+test('a click on a mark goes to the one file that presses, which asks the buttons for the button and tells the core the mark', async () => {
+	const page = contentPage();
+	await settle(page.c, page.t);
+	const ev = { isTrusted: true };
+	const m = { room: 'battle-gen3ou-1', id: 'battle-gen3ou-1#3', rqid: 4, kind: 'move', slot: 2, token: 'move surf', mark: 'sure', under: { left: 1, top: 2 } };
+	assert.equal(page.buttonsGiven.onMark(ev, m), 'pressed');
+	assert.deepEqual(page.markClicks, [[ev, m]]);
+	assert.deepEqual(page.marks.current('battle-gen3ou-1', 4, 'move', 2, m.under), ['the button for', 'battle-gen3ou-1', 4, 'move', 2, m.under]);
+	page.marks.save({ room: m.room, id: m.id, rqid: 4, token: 'move surf', mark: 'sure' });
+	const said = page.c.ports[0].said.filter((x) => x.t === 'mark');
+	assert.deepEqual(said.map(({ at, ...x }) => x), [{ t: 'mark', room: m.room, id: m.id, rqid: 4, token: 'move surf', mark: 'sure' }]);
+	page.marks.say('battle-gen3ou-1', 'words');
+	assert.deepEqual(page.saidBeside, [['battle-gen3ou-1', 'words']]);
+	page.c.ports[0].hear({ t: 'view', view: { room: m.room, status: 'reading', marks: false } });
+	assert.deepEqual(page.marksSet, [false]);
 });
 
 test('the panel is handed the add-on\'s version from the manifest, never a typed one', async () => {

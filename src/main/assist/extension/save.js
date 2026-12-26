@@ -240,6 +240,8 @@ const KEEP_LOOKS = 5;                 // how many finished games OF ONE PLACE ke
  *  owner's games that the box has not taken yet (`cap`, `pending`). */
 const LOOKS_BYTES = 12 << 20;
 // what may follow a game's end, each in a piece of its own: the owner's marks, and their typed notes (the look-back)
+/** A mark is of the choice its own click sends, which follows at once: a choice later than this is not the mark's. */
+const MARK_MS = 3000;
 const AFTER_END = new Set(['mark', 'note']);
 
 /**
@@ -690,6 +692,8 @@ export class Saver {
 			// the owner's own tap: written as handed over, with the turn it was made on
 			const { k, at, ack, refused, ...fields } = it;
 			await this.emit(g, { k: 'mark', t: at, turn: st.turn, ...fields });
+			// a mark under one of the client's buttons belongs to the choice that click then sends (`sent_`)
+			if (fields.on === 'decision' && st.dec && st.dec.rqid === fields.rqid) st.dec.marked = { token: fields.token, mark: fields.mark, at };
 		}
 		else if (it.k === 'shown') {
 			// the data the panel was drawn from (picks, damage lines with the sets they assume, warnings): what the owner saw,
@@ -782,7 +786,8 @@ export class Saver {
 		}
 		if (live) live.outcome = 'changed';
 		// (what was on screen at this choice, kept with it: the decision's summary states it for the choice that stood)
-		d.choices.push({ seq, text: it.text, token: it.token ?? null, outcome: null, pick_visible: d.on, pick_visible_ms: this.visible(d, it.at), panel: d.panel ?? null, tab: d.tab ?? null, outline: d.outline ?? null });
+		d.choices.push({ seq, text: it.text, token: it.token ?? null, outcome: null, pick_visible: d.on, pick_visible_ms: this.visible(d, it.at), panel: d.panel ?? null, tab: d.tab ?? null, outline: d.outline ?? null, marked: d.marked && it.at - d.marked.at < MARK_MS ? d.marked : null });
+		d.marked = null;                       // (one mark, one choice: a later choice by the client's own button is unmarked)
 	}
 
 	async advised(g, it) {
@@ -847,7 +852,9 @@ export class Saver {
 			agreed: stood?.token && d.pick ? stood.token === d.pick : null, agreed_inferred: inferred && d.pick ? inferred === d.pick : null,
 			pick_visible_at_choice: stood ? stood.pick_visible : null, pick_visible_ms_before_choice: stood ? stood.pick_visible_ms : null, guess_first: d.guess_first, outline: stood ? stood.outline : d.outline ?? null,
 			// the panel's view and the tab at the choice that stood (the last `screen` event before it; `head.settings` is only how the game STARTED)
-			panel: stood ? stood.panel ?? null : null, tab: stood ? stood.tab ?? null : null });
+			panel: stood ? stood.panel ?? null : null, tab: stood ? stood.tab ?? null : null,
+			// the owner's mark on the choice that stood ('sure' | 'unsure' | 'testing'), when that choice was made by a mark
+			mark: stood?.marked && stood.marked.token === stood.token ? stood.marked.mark : null });
 	}
 
 	/** Close the open piece: hashed, stored, and offered to the box. */

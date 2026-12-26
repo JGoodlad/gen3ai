@@ -161,3 +161,26 @@ test('the demo page from before the add-on was told the scene: its saved game sa
 	port.onmessage({ data: { t: 'send', c: 1, text: CHOICE } });
 	assert.equal(ws.sent.length, 1);
 });
+
+// The marks under Showdown's buttons (`press.js`) read at the click which request is open: the hook writes it on the page
+// before the client itself has the message, so that a click as the turn changes can never play for the new turn.
+test('the number of each battle\'s open request is on the page the moment the message is here, and an unreadable one is no number', () => {
+	const { w } = page();
+	const root = w.document.documentElement;
+	const written = [];
+	root.setAttribute = (k, v) => { assert.equal(k, 'data-gen3ai-rq'); root[k] = v; written.push(v); };
+	const ws = new w.WebSocket('wss://sim3.psim.us/showdown/websocket');
+	const at = [];
+	ws.addEventListener('message', () => at.push(root['data-gen3ai-rq']));            // (the client's own listener comes after the hook's)
+	ws.fire('message', '>battle-gen3ou-1\n|request|{"rqid":4,"active":[]}');
+	ws.fire('message', '>battle-gen3ou-2\n|request|{"rqid":2}');
+	ws.fire('message', '>battle-gen3ou-1\n|\n|turn|3');                                // no request in it: nothing changes
+	ws.fire('message', '>battle-gen3ou-1\n|request|{"rqid":6}');
+	assert.deepEqual(at, ['battle-gen3ou-1=4', 'battle-gen3ou-1=4 battle-gen3ou-2=2', 'battle-gen3ou-1=4 battle-gen3ou-2=2', 'battle-gen3ou-2=2 battle-gen3ou-1=6']);
+	for (const bad of ['', '{"wait":true}', '{"rqid":"7"}', '{broken']) {
+		ws.fire('message', `>battle-gen3ou-1\n|request|${bad}`);
+		assert.match(root['data-gen3ai-rq'], /battle-gen3ou-1=x$/, bad);
+	}
+	for (let i = 10; i < 20; i++) ws.fire('message', `>battle-gen3ou-${i}\n|request|{"rqid":1}`);
+	assert.equal(root['data-gen3ai-rq'].split(' ').length, 6, 'only the latest few battles are kept');
+});

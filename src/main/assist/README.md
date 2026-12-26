@@ -197,10 +197,20 @@ choice the server refused (until there is new advice), or when there is no advic
 of Showdown's. So that the ring has air, the same setting puts a little room between Showdown's buttons: 10 px between
 the move buttons, 8 px between the switch buttons (each a few pixels narrower: every button keeps its place, order and
 row) and, in a window at least 700 px high, room above each row for the ranks; all of it times your own size for the
-battle (above). That and your size for the battle are the only things of Showdown's page that are changed, looks only.
+battle (above). That, the gap for the marks (below) and your size for the battle are the only things of Showdown's page that are changed, looks only.
 It is there from the page's load and goes in or out only between turns, never while you choose; on a page whose buttons
 are not exactly the sizes it was made for (Showdown's own, times your size for the battle) it is never used, and the ring
 is then drawn inside the button's edge. One setting turns all of it off (the add-on's settings page).
+
+**"sure", "unsure", "testing" under Showdown's buttons.** Under each of Showdown's move and switch buttons that can be
+pressed stand three small buttons. One click on one plays the button above it, as a click on that button does, and saves
+with the game what you said of the choice: that you were sure of it, that you were not, or that you were trying something
+out. A choice made with Showdown's own button is saved with no mark (never as "sure"); the look-back says the mark. They
+are there only while a choice is open, in a battle of your own whose game is being saved. So that nothing moves while you
+aim, a gap of 26 px (times your size for the battle) is always there under both rows, from the page's load, by the rules
+of the room for the ring; Showdown's trapped warning comes below it. Where that gap is not there yet (the first turn on a
+page this browser has not seen, the setting just switched on) the marks stand in one strip below Showdown's controls, each
+button's three in its own column under its name; in a window less than 642 px high there are none. They have a setting of their own.
 
 **You versus the model.** Tick **Guess first** and the prediction and the pick stay hidden until you say what you expect. The
 buttons are their shown moves, the species' usual moves (Smogon usage, not the network), and the Pokemon seen. Both of you
@@ -367,7 +377,7 @@ a line, numbered by `seq` from 0 over the whole game:
 | `screen` | whether our pick could be seen (panel open, tab in front, guess-first not hiding it), and why not: `panel` (`full`, `simple`, `minimised`), `tab` (`visible`, `hidden`, or `null` when the page did not say); `outline`: what was drawn on Showdown's own buttons (`false`: nothing; `{pick, dashed, ranks: [[token, rank, dashed]]}`: the ring's token, or `null` when no button was ringed, and each rank shown; `null`: a page that does not say, before 1.3.0) |
 | `decision` | a summary, derivable from the events before it: `choices` (each `stood`, `changed`, `cancelled` or `refused`), `seen` (a choice of the client's stood), `final` (its token), `pick`, `agreed`, how long the pick had been visible, and `panel` / `tab` / `outline` as the last `screen` event had them at the choice that stood (`null`: no choice stood, or nothing was written about the screen). `final` and every `token` are the reader's own tokens, the strings of `advice.frame.tokens` (`move thunderbolt`, `switch Flygon`). When no choice was seen (the timer chose, the page was not listening) `final` is `null` and `agreed` is `null`, never agreement; what the battle's own lines then show our side doing is `inferred`, marked as that |
 | `end`, `gap` | the result (`result`: `win`, `loss` or `tie`; `turns`; `decisions`), `how` it came (`normal`, `forfeit`, `inactivity`: the timer or a disconnect) and `by` whom (`us`, `them`, `null`), all as the server said it. One exception, marked `said: false`: you forfeited and the room was closed before the server's result came back (the client's "Close after forfeiting"; a room that was left is sent nothing more), so the end is written from the forfeit your page sent: `loss`, `forfeit`, `us`. `gap`: a stretch that was not recorded and why |
-| `mark` | your own taps. Every one has `on`, and may follow `end` (each mark after an end is a piece of its own). `on: "leave"` and `on: "game"` are written; `on: "decision"` is reserved for the marks under Showdown's buttons. `on: "decision"`: `rqid`, `turn`, `mark` (`sure`, `unsure`, `testing`), `token` (the action the tap played). An untouched decision has no event and is never `sure`; the last one of a request counts, and `decision.mark` repeats it for the choice that stood (`null`: not marked). `on: "leave"`: the one button the add-on adds to Showdown's own forfeit popup, "Forfeit, mark inconclusive". `state: "intent"` with `turn`, `rqid` and `win` (the network's win estimate at that moment, `null` when there was none) is written, and stored, before that popup's own Forfeit button is pressed; `state: "void"` follows if the game then did not end by your forfeit and you played on. `on: "game"`: `mark: "inconclusive"`, `set` (`true` or `false`), `by` (`leave`: the game ended by your forfeit after an intent that was not void; `panel`: set or removed by hand after the game, in the battle panel, on the home panel's last game or on the look-back's first page), `offered` (why the mark could be offered: `forfeit`, your own; `inactivity`, your own timer or disconnect; `null` only on a mark from before 1.3.1, which offered it after any game), `turn`, `win` (the estimate when you left: the intent's, else the last advice's). Written after `end`; the last one counts (`saved_games.inconclusive` is that rule) |
+| `mark` | your own taps. Every one has `on`, and may follow `end` (each mark after an end is a piece of its own). `on: "decision"` (a mark under one of Showdown's buttons, written from 1.4.5): `rqid`, `turn`, `mark` (`sure`, `unsure`, `testing`), `token` (the action the tap played). An untouched decision has no event and is never `sure`; the last one of a request counts, and `decision.mark` repeats it for the choice that stood (`null`: not marked). `on: "leave"`: the one button the add-on adds to Showdown's own forfeit popup, "Forfeit, mark inconclusive". `state: "intent"` with `turn`, `rqid` and `win` (the network's win estimate at that moment, `null` when there was none) is written, and stored, before that popup's own Forfeit button is pressed; `state: "void"` follows if the game then did not end by your forfeit and you played on. `on: "game"`: `mark: "inconclusive"`, `set` (`true` or `false`), `by` (`leave`: the game ended by your forfeit after an intent that was not void; `panel`: set or removed by hand after the game, in the battle panel, on the home panel's last game or on the look-back's first page), `offered` (why the mark could be offered: `forfeit`, your own; `inactivity`, your own timer or disconnect; `null` only on a mark from before 1.3.1, which offered it after any game), `turn`, `win` (the estimate when you left: the intent's, else the last advice's). Written after `end`; the last one counts (`saved_games.inconclusive` is that rule) |
 | `note` | your own words about one choice, typed in the look-back. Always after `end`, each in a piece of its own chained on the game's last piece (as a mark after the end). `on: "decision"`, `rqid` and `turn` (the request the choice answered, and its turn), `text` (exactly as typed, at most 500 characters; it may hold a name you typed), `why`: `reason` (typed at a choice of yours that was not our pick) or `answer` (to the box's question, with `asked: {id, text}`: the question as it was shown). The LAST note of a request counts, for each `why` (an answer: for each question's id), and an empty `text` takes it back (`saved_games.notes` is that rule for the reasons) |
 
 **After a game ends** this browser keeps one small record of it for 30 days (`done:<game id>` in the add-on's store): the
@@ -406,7 +416,13 @@ On the demo's Watch scene the network plays a whole game against a computer oppo
 lets the picture catch up, waits a moment (the settings page sets how long; 0 plays at full speed) and plays its first
 pick until you press **Stop autoplay**.
 
-**The one control of Showdown's that the add-on presses.** When Showdown's own forfeit popup opens for a battle you are
+**The controls of Showdown's that the add-on presses: two, each on your own click.** First, a mark ("sure", "unsure",
+"testing") presses Showdown's own button above it, once, and then has the mark saved. It presses only the button that
+stands for that mark's move or switch in the request that is open at the moment of the click (the page hook writes that
+request's number on the page as `data-gen3ai-rq` before Showdown itself has the message): a click as the turn changes plays
+nothing for the new turn and says so. A script's click does nothing, and a double click plays once.
+
+Second, the forfeit. When Showdown's own forfeit popup opens for a battle you are
 playing (the X on the battle's tab), the add-on adds one more button below Showdown's own row: **Forfeit, mark
 inconclusive**. On your own click it first stores the mark (the turn and the win estimate), waits until that is stored,
 and then presses that popup's own Forfeit, once; what happens next is exactly what Showdown does for its own button. If the
@@ -517,6 +533,9 @@ so a failure there cannot stop or halt the advice. Its proofs, all run by `exten
   what is drawn belongs to the request whose number the page saw last. The second file runs it in a real Chromium over the
   controls exactly as each public client writes them (ring on the right button, ranks, dashed, every case where nothing may
   be drawn, redraws, a click reaching the button, the layer below the client's popups).
+- The marks: `js_tests/press.test.mjs` (`ChoiceMarks`: a script's click, a double click, a click as the turn changes, a button
+  that is gone), `js_tests/hook.test.mjs` (the open request's number), `marksOf` in `e2e/buttons.mjs` (both clients' markup at
+  1 and 1.3: nothing shifts, every distance, every word fits, the strip, the setting, low windows) and the bench's marks scene.
 - `js_tests/split.test.mjs`, the second half of `e2e/buttons.mjs` and the bench's split scene: your own size for the battle
   (`split.js`). The rule is plain arithmetic (`Gen3Split.largest`, `scaleFor`, `classOf`, `fits`, `decide`: the limits,
   the size classes, what is remembered, when nothing is applied); `e2e/buttons.mjs` puts the stylesheet over both clients'
@@ -607,7 +626,10 @@ reads the saved games back; its split scene, on either client in the owner's win
 drags the line with the mouse to 1.3, to the largest and to 0.8 and at each clicks every move and switch button at its
 centre and corners (each choice held back from the server and taken back with the client's own Cancel, then a turn
 played with a real click), with the ring, the ranks and the panel off the battle checked at each of those decisions, the
-client's tooltip and forfeit popup in place, the double click, the ratio again after a reload and the setting; its views scene, what a saved game says was on screen (and its head's two hosts, as Chrome
+client's tooltip and forfeit popup in place, the double click, the ratio again after a reload and the setting; its marks
+scene, on either client in the same window, plays one decision each by a mark in the strip, under a button, by a double
+click, at 1.5 times the size, on a switch, with the client's own button instead and with the setting off, and reads each
+decision's mark, or none, back from the saved game; its views scene, what a saved game says was on screen (and its head's two hosts, as Chrome
 gave them); its sets scene, on either client, against a service of its own started WITH `--set-table-for-test-servers`
 (`run_all.sh` starts and stops it by PID; the run's shared service never has the flag): "counted from ladder games (test
 flag)" under an opposing Pokemon once it has shown a move, its guesses with the figures the service itself gives for the

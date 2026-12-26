@@ -25,6 +25,17 @@
 // or the window with it, it is taken out at once and stays out until the window changes. Without it the ring is drawn
 // inside the button's edge instead of round it.
 //
+// THE MARKS. Under each of the client's move and switch buttons that can be pressed stand three small buttons of the
+// add-on's: "sure", "unsure", "testing". One click on a mark plays the action of the button above it AND saves the mark.
+// This file only draws them, in the same layer, and hands a click to `press.js` (the one file that presses a control of
+// the client). So that nothing of the client's moves while a person aims, the room for them is always there: the same
+// one stylesheet keeps 26 px free under both rows from the page's load, with or without marks in it, under the same rules
+// as the room for the ring (`fitPage`). The client's own words under a row (its trapped warning) come after that room. Where
+// the room is not there (the first turn on a page never seen, the setting just switched on, a page of other sizes) the
+// marks stand in ONE STRIP below everything of the client's, each button's three in its own column with its name, and
+// nothing moves to make room. In a window too low for either there are none. They are shown only for a battle the person
+// plays, with a choice open, whose game is being saved: a mark that could not be kept is never offered.
+//
 // What is drawn belongs to ONE request: the advice names the request it answers, and the page itself reads the number
 // of the request it passed on last for that room (`sawIn`). When the two differ (a new turn has begun and the advice
 // for it is not here yet) nothing is drawn. The layer lies below the client's own popups and tooltips.
@@ -128,6 +139,59 @@
 		return null;
 	}
 
+	// ---- the marks. Quiet at rest (a light fill, or a dark one on the client's dark theme, grey words, a thin coloured edge)
+	// and in full colour under the pointer: the ring and the ranks stay the strongest thing on the client's buttons.
+	const MARKS = ['sure', 'unsure', 'testing'];
+	const SAYS = { sure: 'you are sure of this choice', unsure: 'you are not sure of it', testing: 'you are trying something out' };
+	/** At the client's own size: a mark's height, its least distance to anything of the client's, the distance between two
+	 *  marks, the room under a row that these make, and the height of a name in the strip. All of it grows with the battle side. */
+	const MARK = { h: 16, clear: 5, between: 2, name: 13 };
+	const ROOM_FOR_MARKS = MARK.clear + MARK.h + MARK.clear;
+	/** The share of a button's width each mark has: thirds under a move; under a narrow switch button by the words' lengths. */
+	const SHARE = { move: [1 / 3, 1 / 3, 1 / 3], switch: [24 / 94, 35 / 94, 35 / 94] };
+
+	const pressable = (b) => !b.disabled && !/\bdisabled\b/.test(b.className || '') && b.getAttribute('aria-disabled') !== 'true' && b.getClientRects().length > 0;
+	const crosses = (a, o) => a.left < o.right && a.right > o.left && a.top < o.bottom && a.bottom > o.top;
+
+	/** Whether marks may be shown for a view: a battle the person plays, a choice open and not made, the setting on, and the
+	 *  game being saved (`save.js` `status`). */
+	const marking = (v) => !!v && v.status === 'ready' && v.mine === true && !v.chosen && v.marks !== false && !v.autoplay && !!v.controls
+		&& !!v.saving && !['notsaved', 'failed', 'paused'].includes(v.saving.state);
+
+	/**
+	 * Where the marks of one room go. rows: [{kind: 'move' | 'switch', box, ...}], the client's buttons that can be pressed;
+	 * others: the box of every control and every piece of text of the client's; k: the battle side's scale; low: the window's height.
+	 * -> {way: 'under' | 'strip' | null (no place in this window), placed: [{...row, marks: [{mark, box}], name: box | null}]}
+	 */
+	function placeMarks(rows, others, k = 1, low = Infinity) {
+		const [height, clear, between] = [MARK.h * k, MARK.clear * k, MARK.between * k];
+		const three = (r, top) => {
+			let left = r.box.left;
+			return MARKS.map((mark, i) => {
+				const w = (r.box.right - r.box.left - 2 * between) * SHARE[r.kind][i];
+				const box = { left, top, right: left + w, bottom: top + height };
+				left += w + between;
+				return { mark, box };
+			});
+		};
+		const inView = (ps) => ps.every((r) => r.marks.every((m) => m.box.bottom <= low));
+		const under = rows.map((r) => ({ ...r, marks: three(r, r.box.bottom + clear), name: null }));
+		// (half a pixel to spare: the browser places a zoomed button on fractions of one)
+		const near = (b) => ({ left: b.left, right: b.right, top: b.top - clear + 0.5, bottom: b.bottom + clear - 0.5 });
+		if (rows.length && under.every((r) => r.marks.every((m) => !others.some((o) => crosses(near(m.box), o))))) return inView(under) ? { way: 'under', placed: under } : { way: null, placed: [] };
+		// the strip, below everything of the client's: each button's marks in its own column, under its name
+		let top = Math.max(...others.map((o) => o.bottom)) + 8 * k;
+		const strip = [];
+		for (const kind of ['move', 'switch']) {
+			const rs = rows.filter((r) => r.kind === kind);
+			for (const r of rs) strip.push({ ...r, marks: three(r, top + MARK.name * k), name: { left: r.box.left, top, right: r.box.right, bottom: top + MARK.name * k } });
+			if (rs.length) top += (MARK.name + MARK.h + 8) * k;
+		}
+		// (a client's row on two lines would put two buttons in one column: then there is no strip either)
+		const apart = strip.every((a, i) => strip.every((b, j) => i >= j || !crosses({ ...a.name, bottom: a.marks[0].box.bottom }, { ...b.name, bottom: b.marks[0].box.bottom })));
+		return strip.length && apart && inView(strip) ? { way: 'strip', placed: strip } : { way: null, placed: [] };
+	}
+
 	const NTH = ['first', 'second', 'third'];
 	/** The room a rank takes (its words are never wider), and its height. */
 	const RANK_W = 58;
@@ -154,6 +218,20 @@
 .rank { position: fixed; box-sizing: border-box; height: 14px; padding: 0 4px; border-radius: 4px; background: #14171c; color: #fff; border: 1px solid #3fae7a; white-space: nowrap; font-weight: 650; pointer-events: auto; cursor: default; }
 .rank i { font-style: normal; font-weight: 400; color: #9aa3b0; margin-left: 3px; }
 .rank.dashed { border-style: dashed; border-color: #c79a3a; background: #1f1b12; }
+.mark { position: fixed; box-sizing: border-box; margin: 0; padding: 0; border: 1px solid; border-radius: 4px; background: #f3f4f6; color: #4b5361; font-family: Arial, Helvetica, sans-serif; line-height: 1; text-align: center; white-space: nowrap; overflow: hidden; cursor: pointer; pointer-events: auto; }
+.mark[data-mark=sure] { border-color: #7cc4a1; }
+.mark[data-mark=unsure] { border-color: #d9bd80; }
+.mark[data-mark=testing] { border-color: #a3b5e2; }
+.name { position: fixed; box-sizing: border-box; padding: 0 2px; background: #f3f4f6d9; color: #4b5361; border-radius: 3px; font-family: Arial, Helvetica, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; pointer-events: none; }
+.dark .mark { background: #2b3038; color: #b4bcc8; }
+.dark .mark[data-mark=sure] { border-color: #3c7a5d; }
+.dark .mark[data-mark=unsure] { border-color: #7f6a3a; }
+.dark .mark[data-mark=testing] { border-color: #53679a; }
+.dark .name { background: #2b3038d9; color: #b4bcc8; }
+.mark.mark[data-mark=sure]:is(:hover, :focus-visible) { background: #20754d; border-color: #20754d; color: #fff; }
+.mark.mark[data-mark=unsure]:is(:hover, :focus-visible) { background: #e0ac3f; border-color: #e0ac3f; color: #1d1a12; }
+.mark.mark[data-mark=testing]:is(:hover, :focus-visible) { background: #3b5cb0; border-color: #3b5cb0; color: #fff; }
+.said { position: fixed; box-sizing: border-box; padding: 3px 7px; border-radius: 4px; background: #14171c; color: #f0c674; border: 1px solid #c79a3a; pointer-events: none; }
 `;
 
 	/** The client's own popups and overlays lie at level 20 and its tooltips above that: ours stays below both. */
@@ -166,21 +244,29 @@
 	/** The same steps, with narrower buttons: 10 px between moves, 8 px between switches (a switch button narrower than
 	 *  98 px cuts the last letter of the widest names, "Salamence"); the room above a row for a rank, in a tall window. */
 	const OURS = { move: 149, sw: 98, above: 18, tall: 700 };
-	const SPACE_CSS = `.battle-controls .movemenu button { width: ${OURS.move}px !important; margin-right: ${THEIRS.moveStep - OURS.move}px !important; }
+	/** From the battle picture's top to the end of the client's switch row, at its own size (measured in both clients). */
+	const ROWS = 530;
+	const RING_CSS = `.battle-controls .movemenu button { width: ${OURS.move}px !important; margin-right: ${THEIRS.moveStep - OURS.move}px !important; }
 .battle-controls .switchmenu button { width: ${OURS.sw}px !important; margin-right: ${THEIRS.swStep - OURS.sw}px !important; }
 @media (min-height: ${OURS.tall}px) { .battle-controls .movemenu button, .battle-controls .switchmenu button { margin-top: ${OURS.above}px !important; } }`;
+	const MARKS_CSS = `.battle-controls .movemenu button, .battle-controls .switchmenu button { margin-bottom: ${ROOM_FOR_MARKS}px !important; }`;
 	const KEY_RING = 'gen3ai-ring';
+	const KEY_MARKS = 'gen3ai-marks';
 	const KEY_PAGE = 'gen3ai-page';
 	/** What "this page's buttons were seen at the sizes the rule was made for" is remembered as. */
 	const SEEN = `${THEIRS.box}:${THEIRS.move}/${THEIRS.moveStep}:${THEIRS.sw}/${THEIRS.swStep}`;
 
 	globalThis.Gen3Buttons = class {
 		/** store: where the setting and "this page is known" are kept for the next page load (the page's localStorage).
-		 *  scale: the scale the battle side is drawn at now (`split.js`; 1 is Showdown's own). */
-		constructor({ doc = document, win = globalThis, store = null, scale = () => 1 } = {}) {
-			Object.assign(this, { doc, win, store, scale, host: null, layer: null, views: [], drawn: new Map(), open: new Map(), was: '', style: null, ringOn: true, known: false, unfit: false });
+		 *  scale: the scale the battle side is drawn at now (`split.js`; 1 is Showdown's own).
+		 *  onMark: (event, {room, id, rqid, kind, slot, token, mark, under}): a click on a mark, handed on untouched (`press.js`
+		 *  decides and presses); `under`: where the client's button stood when the mark was drawn. */
+		constructor({ doc = document, win = globalThis, store = null, scale = () => 1, onMark = null } = {}) {
+			Object.assign(this, { doc, win, store, scale, onMark, host: null, layer: null, views: [], drawn: new Map(), marked: new Map(), said: null, open: new Map(), was: '', style: null, parts: { ring: false, marks: false },
+				ringOn: true, marksOn: true, known: false, unfit: false, low: false });
 			try {
 				this.ringOn = store?.getItem(KEY_RING) !== 'off';
+				this.marksOn = store?.getItem(KEY_MARKS) !== 'off';
 				this.known = store?.getItem(KEY_PAGE) === SEEN;
 			} catch { /* no storage: on, and the page is looked at first */ }
 		}
@@ -193,9 +279,33 @@
 			} catch { /* kept for this page only */ }
 		}
 
+		/** The setting of the marks, the same way. */
+		setMarks(on) {
+			this.marksOn = on !== false;
+			try {
+				this.store?.setItem(KEY_MARKS, this.marksOn ? 'on' : 'off');
+			} catch { /* kept for this page only */ }
+		}
+
+		/** The height the room for the marks adds to the client's controls, at the client's own size (`split.js` counts it). */
+		get tall() {
+			return this.marksOn ? 2 * ROOM_FOR_MARKS : 0;
+		}
+
 		/** Whether the room for the ring is in the page now. */
 		get spaced() {
-			return !!this.style?.isConnected;
+			return !!this.style?.isConnected && this.parts.ring;
+		}
+
+		/** The one stylesheet, with the room for the ring, for the marks, for both, or gone. */
+		put(parts) {
+			this.style?.remove();
+			this.parts = parts;
+			if (!parts.ring && !parts.marks) return;
+			this.style = this.doc.createElement('style');
+			this.style.setAttribute('data-gen3ai', 'space');
+			this.style.textContent = [parts.ring ? RING_CSS : '', parts.marks ? MARKS_CSS : ''].filter(Boolean).join('\n');
+			(this.doc.head || this.doc.documentElement).append(this.style);
 		}
 
 		/** The client's move and switch buttons that are on screen now, by row, with the box they stand in; or null.
@@ -226,14 +336,20 @@
 				const sizes = (this.spaced ? [OURS.move, OURS.sw] : [THEIRS.move, THEIRS.sw]).map((w) => w * k);
 				const inRow = (bs, w, step) => bs.every((b, i) => near(b.width, w) && near(b.top, bs[0].top) && (i === 0 || near(b.left - bs[i - 1].left, step * k)) && b.left >= r.box.left - 0.5 && b.right <= r.box.right + 0.5);
 				const asMade = near(r.box.width, THEIRS.box * k) && r.moves.length <= 4 && r.switches.length <= 6 && inRow(r.moves, sizes[0], THEIRS.moveStep) && inRow(r.switches, sizes[1], THEIRS.swStep);
-				// (out of view counts against the room above the rows only where that room is given: a window this tall)
-				const inView = this.win.innerHeight < OURS.tall || [...r.moves, ...r.switches].every((b) => b.bottom <= this.win.innerHeight + 0.5);
-				if (this.spaced && !(asMade && inView)) {
-					this.unfit = true;              // (until the window changes)
-					this.style.remove();
+				// (out of view counts against the room above the rows only where that room is given: a window this tall. The room
+				// for the marks counts with the buttons it is under: the first thing to go when a window is too low)
+				const at = (extra) => [...r.moves, ...r.switches].every((b) => b.bottom + extra * k <= this.win.innerHeight + 0.5);
+				const inside = !!this.style?.isConnected;
+				if (inside && asMade && this.parts.marks && !at(ROOM_FOR_MARKS)) {
+					this.low = true;                // (until the window changes)
+					this.put({ ring: this.parts.ring, marks: false });
 					this.was = '';
-				} else if (!this.spaced && !asMade) this.unfit = true;
-				else if (!this.spaced && !this.known) {
+				} else if (inside && !(asMade && (this.win.innerHeight < OURS.tall || at(0)))) {
+					this.unfit = true;              // (until the window changes)
+					this.put({ ring: false, marks: false });
+					this.was = '';
+				} else if (!inside && !asMade) this.unfit = true;
+				else if (!inside && !this.known) {
 					this.known = true;
 					try {
 						this.store?.setItem(KEY_PAGE, SEEN);
@@ -241,15 +357,13 @@
 				}
 				return;                           // a choice is open: nothing else changes now
 			}
-			const want = this.ringOn && this.known && !this.unfit;
-			if (want === this.spaced) return;
-			if (!want) this.style.remove();
-			else {
-				this.style = this.doc.createElement('style');
-				this.style.setAttribute('data-gen3ai', 'space');
-				this.style.textContent = SPACE_CSS;
-				(this.doc.head || this.doc.documentElement).append(this.style);
-			}
+			const may = this.known && !this.unfit;
+			// (a window too low for the marks' room is known by its height before any button is drawn: nothing is put in to be
+			// taken out at the first choice. 56: the client's own bar at the top.)
+			const h = this.win.innerHeight;
+			const fits = h >= 56 + (ROWS + (h >= OURS.tall ? 2 * OURS.above : 0) + 2 * ROOM_FOR_MARKS) * (this.scale() || 1);
+			const want = { ring: may && this.ringOn, marks: may && this.marksOn && !this.low && fits };
+			if (want.ring !== this.parts.ring || want.marks !== this.parts.marks || ((want.ring || want.marks) && !this.style?.isConnected)) this.put(want);
 		}
 
 		mount() {
@@ -272,6 +386,7 @@
 			this.win.setInterval(() => this.lay(), 120);
 			this.win.addEventListener?.('resize', () => {
 				this.unfit = false;               // (another window: looked at anew)
+				this.low = false;
 				this.lay();
 			});
 		}
@@ -303,29 +418,108 @@
 			return this.drawn.get(room) || false;
 		}
 
+		/** Which way a room's marks stand right now: 'under' | 'strip' | null (none). */
+		marksShown(room) {
+			return this.marked.get(room) || null;
+		}
+
+		/** The request a room has open, as the page hook wrote it on the page the moment its message came (`hook.js`): its
+		 *  number, or null when it is not known. Read at a mark's click. */
+		openNow(room) {
+			const it = (this.doc.documentElement.getAttribute('data-gen3ai-rq') || '').split(' ').map((x) => x.split('=')).find(([r]) => r === room);
+			return it && /^\d+$/.test(it[1]) ? Number(it[1]) : null;
+		}
+
+		/** The client's own button for a slot of a room's open request NOW, or null: the request must be the one the advice
+		 *  names, the one the page heard of last and the one the hook wrote; every button must match it; and the button must
+		 *  still stand where it stood when the mark was drawn (`under`). */
+		current(room, rqid, kind, slot, under) {
+			const v = this.views.find((x) => x.room === room);
+			if (!marking(v) || !this.marksOn || v.controls.rqid !== rqid || this.open.get(room) !== rqid || this.openNow(room) !== rqid) return null;
+			const found = match(this.doc.getElementById(`room-${room}`), v.controls);
+			const b = found && (kind === 'move' ? found.moves.get(slot) : found.switches.get(slot));
+			if (!b || !pressable(b)) return null;
+			const box = b.getBoundingClientRect();
+			return under && Math.abs(box.left - under.left) < 1 && Math.abs(box.top - under.top) < 1 ? b : null;
+		}
+
+		/** Say something beside a room's marks for a moment (a mark that could not be played). */
+		say(room, words) {
+			this.said = { room, words, until: Date.now() + 4000 };
+			this.lay();
+		}
+
+		/** One room's marks, as elements; `taken`: everything of the client's. -> their boxes (a rank keeps off them). */
+		layMarks(v, found, taken, els, tell) {
+			const k = this.scale() || 1;
+			const rows = [];
+			for (const [kind, list, at] of [['move', v.controls.moves, (m) => m.n], ['switch', v.controls.switches, (m) => m.i]]) {
+				for (const m of list) {
+					const b = found[`${kind === 'move' ? 'moves' : 'switches'}`].get(at(m));
+					if (b && pressable(b) && m.token) rows.push({ kind, slot: at(m), label: kind === 'move' ? m.name.replace(/ \d+$/, '') : m.name, token: m.token, box: b.getBoundingClientRect() });
+				}
+			}
+			const { way, placed } = placeMarks(rows, taken, k, this.win.innerHeight);
+			this.marked.set(v.room, way);
+			const px = (b) => `left:${b.left}px;top:${b.top}px;width:${b.right - b.left}px;height:${b.bottom - b.top}px;`;
+			for (const r of placed) {
+				if (r.name) {
+					const name = this.doc.createElement('div');
+					name.className = 'name';
+					name.textContent = r.label;
+					name.style.cssText = `${px(r.name)}font-size:${10 * k}px;line-height:${MARK.name * k}px`;
+					els.push(name);
+				}
+				for (const m of r.marks) {
+					tell(`${way}|${r.kind}${r.slot}|${r.token}|${m.mark}|${Math.round(m.box.left)},${Math.round(m.box.top)},${Math.round(m.box.right - m.box.left)}`);
+					const el = this.doc.createElement('button');
+					el.setAttribute('type', 'button');
+					el.className = 'mark';
+					Object.assign(el.dataset, { mark: m.mark, kind: r.kind, slot: String(r.slot) });
+					el.textContent = m.mark;
+					el.title = `gen3ai: plays ${r.kind === 'move' ? r.label : `the switch to ${r.label}`} (presses Showdown's own button for it) and saves that ${SAYS[m.mark]}.`;
+					el.style.cssText = `${px(m.box)}font-size:${10 * k}px`;
+					const about = { room: v.room, id: v.id, rqid: v.controls.rqid, kind: r.kind, slot: r.slot, token: r.token, mark: m.mark, under: { left: r.box.left, top: r.box.top } };
+					el.addEventListener('click', (ev) => this.onMark?.(ev, about));
+					els.push(el);
+				}
+			}
+			if (this.said?.room === v.room && this.said.until > Date.now()) {
+				const note = this.doc.createElement('div');
+				note.className = 'said';
+				note.textContent = this.said.words;
+				note.style.cssText = `left:${Math.min(...taken.map((o) => o.left)) + 4}px;top:${Math.max(...taken.map((o) => o.bottom), ...placed.flatMap((r) => r.marks.map((m) => m.box.bottom))) + 4}px`;
+				tell(`said|${this.said.words}`);
+				els.push(note);
+			}
+			return placed.flatMap((r) => r.marks.map((m) => m.box));
+		}
+
 		lay() {
 			this.fitPage();
+			this.marked = new Map();
 			const els = [];
 			const drawn = new Map();
 			let sig = '';
 			for (const v of this.views) {
 				const rows = plan(v);
 				// one request: the one the advice answers must be the one the page saw last for this room
-				if (!rows.length || !this.open.has(v.room) || this.open.get(v.room) !== v.controls.rqid) continue;
+				const marks = marking(v) && this.marksOn;
+				if ((!rows.length && !marks) || !this.open.has(v.room) || this.open.get(v.room) !== v.controls.rqid) continue;
 				const room = this.doc.getElementById(`room-${v.room}`);
 				const found = match(room, v.controls);
 				if (!found) continue;
+				// everything of the client's that a mark and a rank must stay off: its controls, and every piece of its text
+				const taken = [...[...room.querySelectorAll('.battle-controls button')].filter((b) => b.getClientRects().length).map((b) => b.getBoundingClientRect()), ...textBoxes(this.doc, room.querySelector('.battle-controls'))];
+				if (marks) taken.push(...this.layMarks(v, found, taken, els, (s) => (sig += `${v.room}|${v.id}|${s};`)));
 				const spots = [];
 				for (const r of rows) {
 					const b = r.at.move !== undefined ? found.moves.get(r.at.move) : found.switches.get(r.at.switch);
 					// (a button that is not there, not shown or disabled gets nothing; the rest still do)
-					if (!b || b.disabled || /\bdisabled\b/.test(b.className || '') || b.getAttribute('aria-disabled') === 'true' || !b.getClientRects().length) continue;
+					if (!b || !pressable(b)) continue;
 					spots.push({ r, box: b.getBoundingClientRect() });
 				}
 				if (!spots.length) continue;
-				// everything of the client's a rank must stay off: its controls, and every piece of its text
-				const taken = [...[...room.querySelectorAll('.battle-controls button')].map((b) => b.getBoundingClientRect()), ...textBoxes(this.doc, room.querySelector('.battle-controls'))];
-				const hits = (at, o) => o.left < at.right && o.right > at.left && o.top < at.bottom && o.bottom > at.top;
 				for (const { r, box } of spots) {
 					sig += `${v.room}|${v.id}|${this.spaced}|${r.token}|${r.rank}|${r.ring}|${r.dashed}|${r.p}|${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.width)},${Math.round(box.height)};`;
 					if (r.ring) {
@@ -340,7 +534,7 @@
 					if (r.rank) {
 						// just outside the button at its right end: above it, or else below it
 						const place = [{ left: box.right - RANK_W, top: box.top - RANK_H - 2, right: box.right - 2, bottom: box.top - 2 }, { left: box.right - RANK_W, top: box.bottom + 2, right: box.right - 2, bottom: box.bottom + 2 + RANK_H }]
-							.find((at) => !taken.some((o) => hits(at, o)));
+							.find((at) => !taken.some((o) => crosses(at, o)));
 						if (!place) continue;
 						sig += `@${Math.round(place.top)};`;
 						const rank = this.doc.createElement('div');
@@ -362,10 +556,13 @@
 				drawn.set(v.room, { pick: first?.token ?? null, dashed: !!first?.dashed, ranks: spots.filter((s) => s.r.placed).map((s) => [s.r.token, s.r.rank, s.r.dashed]) });
 			}
 			this.drawn = drawn;
+			// (the client's dark theme is a class on its page, in both clients: the marks go quiet on it too)
+			this.layer?.classList.toggle('dark', this.doc.documentElement.classList.contains('dark'));
 			if (sig === this.was) return;          // nothing moved and nothing changed: what is drawn stays (a hover keeps its tooltip)
 			this.was = sig;
 			if (!els.length && !this.layer) return;
 			this.mount();
+			this.layer.classList.toggle('dark', this.doc.documentElement.classList.contains('dark'));
 			this.layer.replaceChildren(...els);
 		}
 	};
@@ -373,4 +570,5 @@
 	globalThis.Gen3Buttons.plan = plan;
 	globalThis.Gen3Buttons.LEVEL = LEVEL;
 	globalThis.Gen3Buttons.SPACE = { THEIRS, OURS };
+	Object.assign(globalThis.Gen3Buttons, { MARKS, MARK, ROOM_FOR_MARKS, placeMarks, marking });
 })();

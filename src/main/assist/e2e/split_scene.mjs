@@ -40,10 +40,11 @@ export async function splitScene({ b, p, o, cfg, teams, tag, version, look, say 
 		const sheet = document.querySelector('style[data-gen3ai=split]')?.textContent ?? null;
 		return { room: box(rm), battle: box(rm?.querySelector('.battle')), controls: box(rm?.querySelector('.battle-controls')), log: box(rm?.querySelector(':scope > .battle-log')),
 			line: line && getComputedStyle(line).display !== 'none' ? { ...box(line), title: line.title } : null, sheet, zoom: Number(/zoom: ([\d.]+)/.exec(sheet || '')?.[1] || 1),
-			kept: Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('gen3ai-split')).map((k) => [k, localStorage.getItem(k)])), win: [innerWidth, innerHeight] };
+			kept: Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('gen3ai-split')).map((k) => [k, localStorage.getItem(k)])), win: [innerWidth, innerHeight], marks: localStorage.getItem('gen3ai-marks') !== 'off' };
 	}, room);
-	/** The scale the room allows, worked out here from the page's own boxes (the log at least 300 px, the battle side in the window). */
-	const largest = (g) => Math.floor(Math.min((g.room.r - g.battle.x - 300) / 640, (g.win[1] - g.battle.y) / 570) * 100 + 1e-9) / 100;
+	/** The scale the room allows, worked out here from the page's own boxes (the log at least 300 px, the battle side in the
+	 *  window: 570 px at Showdown's own size, and with the marks on the two gaps of 26 px that hold them). */
+	const largest = (g) => Math.floor(Math.min((g.room.r - g.battle.x - 300) / 640, (g.win[1] - g.battle.y) / (570 + (g.marks ? 52 : 0))) * 100 + 1e-9) / 100;
 	const near = (a, c, t = 1.6) => Math.abs(a - c) <= t;
 	const sized = (g, s) => near(g.battle.w, 640 * s) && near(g.controls.w, 640 * s) && near(g.log.x, g.battle.x + 640 * s, 2) && near(g.log.r, g.room.r, 2);
 	const caught = async () => {

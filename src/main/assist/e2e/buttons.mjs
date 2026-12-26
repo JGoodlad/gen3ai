@@ -7,6 +7,7 @@
 // after a choice, after a refused choice, with the setting off, for another request than the page has open, or when
 // one button is not what the request says; the ring follows the client's redraws; a click on a ringed button reaches
 // the button, once; nothing of the client's markup is changed; and the layer lies below the client's popups.
+// THE MARKS under the buttons ("sure", "unsure", "testing"), with `press.js` wired as `content.js` wires it: `marksOf`.
 // Exit 1 with what failed.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -18,6 +19,7 @@ const require = createRequire(path.join(process.cwd(), 'x.js'));
 const { chromium } = require('playwright');
 const EXT = o.ext || process.env.ASSIST_EXT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../extension');
 const code = fs.readFileSync(path.join(EXT, 'buttons.js'), 'utf8');
+const pressCode = fs.readFileSync(path.join(EXT, 'press.js'), 'utf8');
 const ROOM = 'battle-gen3ou-1';
 // (what `buttons.js` remembers a page by, once it has seen its buttons at the sizes its rule was made for)
 const SEEN = '640:155/159:102/106';
@@ -59,12 +61,12 @@ button { font: inherit; box-sizing: border-box; }
 .ps-popup { position: absolute; z-index: 20; left: 100px; top: 480px; width: 300px; height: 120px; background: #fff; border: 1px solid #777; }
 </style><div id="room-${ROOM}"><div class="battle"></div><div class="battle-controls"></div></div>`;
 
-const request = { rqid: 5, moves: MOVES.map((name, k) => ({ n: k + 1, name, id: name.toLowerCase().replace(/ /g, ''), disabled: false })),
-	switches: TEAM.map((name, i) => ({ i, name, species: name, active: i === 0 })) };
+const request = { rqid: 5, moves: MOVES.map((name, k) => ({ n: k + 1, name, id: name.toLowerCase().replace(/ /g, ''), disabled: false, token: `move ${name.toLowerCase().replace(/ /g, '')}` })),
+	switches: TEAM.map((name, i) => ({ i, name, species: name, active: i === 0, token: i === 0 ? null : `switch ${name}` })) };
 const row = (idx, name, p, x = {}) => (idx < 6 ? { idx, token: `switch ${name}`, label: `Switch to ${name}`, id: null, nick: name, kind: 'switch', p, ...x }
 	: { idx, token: `move ${name.toLowerCase().replace(/ /g, '')}`, label: name, id: name.toLowerCase().replace(/ /g, ''), nick: null, kind: 'move', p, ...x });
 /** A ready view: Earthquake first, then a switch to Celebi, then Rock Slide; Explosion under 1 %. */
-const view = (x = {}) => ({ room: ROOM, status: 'ready', id: `${ROOM}#7`, hidden: false, chosen: null, turnedDown: false, onButtons: true, controls: request,
+const view = (x = {}) => ({ room: ROOM, status: 'ready', id: `${ROOM}#7`, hidden: false, chosen: null, turnedDown: false, onButtons: true, marks: false, mine: true, saving: { state: 'saving' }, controls: request,
 	pick: [row(7, 'Earthquake', 0.62), row(3, 'Celebi', 0.3), row(8, 'Rock Slide', 0.074), row(9, 'Explosion', 0.004)], ...x });
 
 /**
@@ -80,7 +82,7 @@ async function spaceOf(client, check) {
 		await p.setContent(PAGE + (extraCss ? `<style>${extraCss}</style>` : ''));
 		await p.addScriptTag({ content: code });
 		await p.evaluate(({ room, kept: k }) => {
-			window.kept = { ...k };
+			window.kept = { 'gen3ai-marks': 'off', ...k };          // (the marks have their own checks: `marksOf`)
 			window.b = new Gen3Buttons({ store: { getItem: (x) => window.kept[x] ?? null, setItem: (x, v) => { window.kept[x] = v; } } });
 			window.b.start();
 			window.b.sawIn(`>${room}\n|request|{"rqid":5}`);
@@ -251,7 +253,7 @@ async function scaledOf(client, check) {
 		await p.addScriptTag({ content: splitCode });
 		await p.addScriptTag({ content: code });
 		await p.evaluate(({ r, k }) => {
-			window.kept = { ...k };
+			window.kept = { 'gen3ai-marks': 'off', ...k };
 			const store = { getItem: (x) => window.kept[x] ?? null, setItem: (x, v) => { window.kept[x] = String(v); }, removeItem: (x) => { delete window.kept[x]; } };
 			window.clicks = [];
 			document.addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b) window.clicks.push(b.getAttribute('data-tooltip')); });
@@ -386,6 +388,222 @@ async function scaledOf(client, check) {
 	}
 }
 
+/**
+ * THE MARKS under the client's own buttons, over each client's own markup of a battle room, at the client's own size and
+ * at 1.3 (`split.js`), with `press.js` wired as `content.js` wires it. What must hold: the room for them is there from the
+ * page's load, so the client's buttons stand where they stood before any advice; every mark keeps its distance to every
+ * control and word of the client's, the trapped warning included; a real click plays the button above it once and saves
+ * the mark; a script's click does nothing; a double click plays once; a click as the turn changes plays nothing; one
+ * button element kept over many turns (the newer client's) is pressed again for each; where the room is not there the
+ * marks stand in the strip and nothing shifts; a window too low has none; a game that is not being saved has none.
+ */
+async function marksOf(client, check, k) {
+	const name = (s) => `marks ${k}: ${s}`;
+	const open = async (kept, size = { width: 1500, height: 1000 }) => {
+		const p = await browser.newPage({ viewport: size });
+		p.on('pageerror', (e) => errors.push(`${client} marks: ${e}`));
+		await p.setContent(ROOM_CSS + ROOMS[client](''));
+		for (const content of [splitCode, code, pressCode]) await p.addScriptTag({ content });
+		// the page's load: the add-on's stylesheets are in place before the client draws anything
+		await p.evaluate(({ room, kept: x }) => {
+			window.kept = { ...x };
+			const store = { getItem: (q) => window.kept[q] ?? null, setItem: (q, v) => { window.kept[q] = String(v); }, removeItem: (q) => { delete window.kept[q]; } };
+			Object.assign(window, { clicks: [], saved: [], said: [] });
+			document.addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b) window.clicks.push(b.getAttribute('data-tooltip')); });
+			document.documentElement.setAttribute('data-gen3ai-rq', `${room}=5`);              // (the page hook writes this)
+			window.sp = new Gen3Split({ store, more: () => window.b.tall, onChange: () => window.b.lay() });
+			const marks = new Gen3Press.ChoiceMarks({ current: (...a) => window.b.current(...a), save: (m) => window.saved.push(m), say: (r, w) => window.b.say(r, w) });
+			window.b = new Gen3Buttons({ store, scale: () => window.sp.scale, onMark: (ev, m) => { window.last = marks.click(ev, m); } });
+			window.sp.start();
+			window.b.start();
+			window.b.sawIn(`>${room}\n|request|{"rqid":5}`);
+		}, { room: ROOM, kept: { ...(k === 1 ? {} : { 'gen3ai-split-mid': String(k), 'gen3ai-split-narrow': String(k) }), ...kept } });
+		return p;
+	};
+	const set = (p, opts) => p.evaluate(({ html }) => { document.querySelector('.battle-controls').innerHTML = html; }, { html: controls[client](opts) });
+	const wait = (p) => p.evaluate(() => { document.querySelector('.battle-controls').innerHTML = '<div class="controls"><p><em>Waiting for opponent...</em></p></div>'; });
+	const look = async (p, v, ms = 260) => {
+		if (v !== undefined) await p.evaluate((x) => { if (x) window.b.setMarks(x.marks); window.b.show(x ? [x] : []); }, v);
+		await new Promise((r) => setTimeout(r, ms));
+		return p.evaluate((room) => {
+			const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+			const root = document.getElementById('gen3ai-buttons')?.shadowRoot;
+			const words = [];
+			const walk = document.createTreeWalker(document.querySelector('.battle-controls'), NodeFilter.SHOW_TEXT);
+			const range = document.createRange();
+			for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+				if (!n.nodeValue.trim()) continue;
+				range.selectNodeContents(n);
+				for (const b of range.getClientRects()) words.push({ x: b.x, y: b.y, w: b.width, h: b.height });
+			}
+			const cut = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().width > e.clientWidth + 0.5; };
+			return { words, scale: window.sp.scale, own: [...document.querySelectorAll('.battle-controls button')].map((b) => ({ tip: b.getAttribute('data-tooltip'), rect: rect(b) })),
+				marks: [...(root?.querySelectorAll('.mark') || [])].map((e) => ({ mark: e.dataset.mark, kind: e.dataset.kind, slot: Number(e.dataset.slot), text: e.textContent, title: e.title, cut: cut(e), rect: rect(e) })),
+				names: [...(root?.querySelectorAll('.name') || [])].map((e) => ({ text: e.textContent, rect: rect(e) })), ranks: [...(root?.querySelectorAll('.rank') || [])].map(rect), rings: [...(root?.querySelectorAll('.ring') || [])].map(rect),
+				note: root?.querySelector('.said')?.textContent || null, way: window.b.marksShown(room), sheet: document.querySelector('style[data-gen3ai=space]')?.textContent || '', last: window.last, clicks: [...window.clicks], saved: [...window.saved], h: innerHeight };
+		}, ROOM);
+	};
+	const hits = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+	const near = (m, c) => hits({ x: m.x, y: m.y - 5 * k + 0.6, w: m.w, h: m.h + 10 * k - 1.2 }, c);
+	const clear = (x) => x.marks.every((m) => !x.own.some((q) => near(m.rect, q.rect)) && !x.words.some((q) => near(m.rect, q))) && x.ranks.every((r) => !x.marks.some((m) => hits(r, m.rect)))
+		&& x.marks.every((m, i) => x.marks.every((n, j) => i >= j || !hits(m.rect, n.rect)));
+	const places = (x) => JSON.stringify(x.own.map((q) => [q.tip, ...['x', 'y', 'w', 'h'].map((f) => Math.round(q.rect[f] * 2) / 2)]));
+	const button = (x, m) => x.own.find((q) => q.tip === (m.kind === 'move' ? `move|${MOVES[m.slot - 1]}|0` : `switchpokemon|${m.slot}`)).rect;
+	const inColumn = (x) => x.marks.every((m) => { const b = button(x, m); return m.rect.x >= b.x - 0.6 && m.rect.x + m.rect.w <= b.x + b.w + 0.6; });
+	const room = (x) => /margin-bottom: 26px/.test(x.sheet);
+	const SLOTS = JSON.stringify(['move1', 'move2', 'move3', 'move4', 'switch1', 'switch2', 'switch3', 'switch4', 'switch5']);
+	const on = view({ marks: true });
+
+	// ---- a page never seen: the first turn has them in the strip, and nothing of the client's moves; then they are under the buttons
+	let p = await open({});
+	await set(p);
+	const plain = await look(p, null);
+	let x = await look(p, on);
+	check(name('on the first turn of a page never seen they stand in the strip, each in its button\'s column with its name, below everything of the client\'s, and nothing shifts'), x.way === 'strip' && !room(x) && places(x) === places(plain) && x.marks.length === 27 && inColumn(x) && clear(x)
+		&& x.names.length === 9 && x.names.some((n) => n.text === 'Rock Slide') && x.names.some((n) => n.text === 'Celebi') && x.marks.every((m) => m.rect.y > Math.max(...x.own.map((q) => q.rect.y + q.rect.h), ...x.words.map((q) => q.y + q.h))), { way: x.way, n: x.marks.length, names: x.names.map((n) => n.text) });
+	await p.screenshot({ path: `${o.shots}/marks_${client}_${k}_strip.png`, clip: { x: 0, y: 56 + 340 * k, width: 660 * k, height: 320 * k } });
+	await wait(p);
+	await look(p);
+	await set(p);
+	x = await look(p);
+	check(name('and from the next turn they are under the buttons'), room(x) && x.way === 'under' && x.marks.length === 27 && !x.names.length, { way: x.way });
+	await p.close();
+
+	// ---- a page known from before: the room is there from the load
+	p = await open({ 'gen3ai-page': SEEN });
+	const loaded = await look(p, null);
+	await set(p);
+	const before = await look(p, null);
+	const markup = () => p.evaluate((r) => document.getElementById(`room-${r}`).outerHTML, ROOM);
+	const html = await markup();
+	x = await look(p, on);
+	check(name('the room is there from the page\'s load, before the client draws a button'), room(loaded) && x.scale === k, loaded.sheet);
+	check(name('the client\'s buttons stand where they stood before any advice'), places(x) === places(before), [places(before), places(x)]);
+	check(name('three under every button that can be pressed, none under the active Pokemon'), x.way === 'under' && x.marks.length === 27 && JSON.stringify([...new Set(x.marks.map((m) => `${m.kind}${m.slot}`))]) === SLOTS
+		&& x.marks.filter((m) => m.kind === 'move' && m.slot === 2).map((m) => m.text).join() === 'sure,unsure,testing', { way: x.way, n: x.marks.length });
+	check(name('each stands right under its own button, in its column'), inColumn(x) && x.marks.every((m) => { const b = button(x, m); return Math.abs(m.rect.y - (b.y + b.h + 5 * k)) < 0.7 && Math.abs(m.rect.h - 16 * k) < 0.7; }), x.marks.slice(0, 2));
+	check(name('5 px (times the size) from every control and word of the client\'s, no two overlap, the ranks keep off them'), clear(x) && x.ranks.length === 3 && x.rings.length === 1, null);
+	check(name('every word fits its mark'), x.marks.every((m) => !m.cut), x.marks.filter((m) => m.cut).slice(0, 3));
+	check(name('a mark says what its click does'), x.marks.every((m) => /^gen3ai: plays .* \(presses Showdown's own button for it\) and saves that you /.test(m.title)), x.marks[0]);
+	check(name('nothing of the client\'s markup is changed'), (await markup()) === html, null);
+	// their words can be read at rest and under the pointer, on the client's light and its dark theme (4.5 to 1 or more), and
+	// at rest they are close to the page: far from the ranks' black
+	for (const theme of ['light', 'dark']) {
+		await p.evaluate((d) => document.documentElement.classList.toggle('dark', d), theme === 'dark');
+		await look(p);
+		const paints = [];
+		const paint = (what) => p.evaluate((w) => {
+			const e = document.getElementById('gen3ai-buttons').shadowRoot.querySelector(`.mark[data-kind=move][data-slot="1"][data-mark=${w}]`);
+			const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((n) => (n / 255 <= 0.03928 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+			const s = getComputedStyle(e);
+			const [a, b] = [lum(s.color), lum(s.backgroundColor)];
+			return { fill: s.backgroundColor, lum: b, ratio: +((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2) };
+		}, what);
+		for (const w of ['sure', 'unsure', 'testing']) {
+			await p.mouse.move(2, 2);
+			const rest = await paint(w);
+			const r = x.marks.find((m) => m.kind === 'move' && m.slot === 1 && m.mark === w).rect;
+			await p.mouse.move(r.x + r.w / 2, r.y + r.h / 2);
+			paints.push({ w, rest, over: await paint(w) });
+		}
+		await p.mouse.move(2, 2);
+		check(name(`readable on the ${theme} theme at rest and under the pointer, quiet at rest, coloured under the pointer`), paints.every((q) => q.rest.ratio >= 4.5 && q.over.ratio >= 4.5 && (theme === 'light' ? q.rest.lum > 0.8 : q.rest.lum < 0.05)) && new Set(paints.map((q) => q.rest.fill)).size === 1 && new Set(paints.map((q) => q.over.fill)).size === 3, paints);
+	}
+	await p.evaluate(() => document.documentElement.classList.remove('dark'));
+	await look(p);
+	await p.screenshot({ path: `${o.shots}/marks_${client}_${k}.png`, clip: { x: 0, y: 56 + 340 * k, width: 660 * k, height: 290 * k } });
+
+	// ---- clicks
+	const at = (y, kind, slot, mark) => { const r = y.marks.find((m) => m.kind === kind && m.slot === slot && m.mark === mark).rect; return [r.x + r.w / 2, r.y + r.h / 2]; };
+	const rest = () => new Promise((r) => setTimeout(r, 1100));
+	await p.evaluate(() => document.getElementById('gen3ai-buttons').shadowRoot.querySelector('.mark[data-kind=move][data-slot="3"][data-mark=unsure]').click());
+	x = await look(p, undefined, 50);
+	check(name('a script\'s click plays nothing and saves nothing'), !x.clicks.length && !x.saved.length && x.last === 'not the person', [x.clicks, x.saved, x.last]);
+	await p.mouse.click(...at(x, 'move', 3, 'unsure'));
+	x = await look(p, undefined, 50);
+	check(name('the person\'s click plays the button above it, once, and saves the mark'), JSON.stringify(x.clicks) === JSON.stringify(['move|Rock Slide|0']) && x.last === 'pressed'
+		&& JSON.stringify(x.saved) === JSON.stringify([{ room: ROOM, id: `${ROOM}#7`, rqid: 5, token: 'move rockslide', mark: 'unsure' }]), [x.clicks, x.saved, x.last]);
+	await p.mouse.dblclick(...at(x, 'switch', 3, 'sure'));
+	x = await look(p, undefined, 50);
+	check(name('a click on another mark right after plays nothing more'), x.clicks.length === 1 && x.saved.length === 1 && x.last === 'twice', [x.clicks, x.last]);
+	await rest();
+	await p.mouse.dblclick(...at(x, 'switch', 3, 'sure'));
+	x = await look(p, undefined, 50);
+	check(name('a double click plays once'), JSON.stringify(x.clicks) === JSON.stringify(['move|Rock Slide|0', 'switchpokemon|3']) && x.saved.length === 2 && x.saved[1].token === 'switch Celebi' && x.saved[1].mark === 'sure', [x.clicks, x.saved]);
+	// the next turn on the SAME button elements (the newer client keeps them): a mark presses again
+	const next = (n) => p.evaluate(({ r, q }) => { document.documentElement.setAttribute('data-gen3ai-rq', `${r}=${q}`); window.b.sawIn(`>${r}\n|request|{"rqid":${q}}`); }, { r: ROOM, q: n });
+	await rest();
+	await next(7);
+	x = await look(p, { ...on, id: `${ROOM}#8`, controls: { ...request, rqid: 7 } });
+	await p.mouse.click(...at(x, 'move', 3, 'testing'));
+	x = await look(p, undefined, 50);
+	check(name('on the next turn a mark presses the same button element again'), x.last === 'pressed' && x.clicks.length === 3 && x.clicks[2] === 'move|Rock Slide|0' && x.saved[2]?.rqid === 7, [x.last, x.clicks]);
+	// the turn changes under the pointer: the hook has written the new request on the page, the mark is still the old one's
+	await rest();
+	const [mx, my] = at(x, 'move', 1, 'sure');
+	await p.evaluate((r) => document.documentElement.setAttribute('data-gen3ai-rq', `${r}=9`), ROOM);
+	await p.mouse.click(mx, my);
+	x = await look(p, undefined, 50);
+	check(name('a click as the turn changes plays nothing for the new turn, and says so'), x.clicks.length === 3 && x.saved.length === 3 && x.last === 'not this request' && /the turn or the buttons changed, so nothing was played/.test(x.note || ''), [x.clicks.length, x.last, x.note]);
+	await next(5);
+	x = await look(p, on);
+	check(name('a button that has moved since its marks were drawn, or another request, is not the mark\'s'), await p.evaluate((r) => {
+		const b = [...document.querySelectorAll('.movemenu button')][1].getBoundingClientRect();
+		const q = (rqid, top) => window.b.current(r, rqid, 'move', 2, { left: b.left, top });
+		return q(5, b.top) !== null && q(5, b.top + 28) === null && q(3, b.top) === null;
+	}, ROOM), null);
+
+	// ---- the client's trapped warning, a forced switch, a move that cannot be chosen
+	await set(p, { warn: true });
+	const warned = await look(p, null);
+	x = await look(p, on);
+	check(name('with the client\'s trapped warning they are still under the buttons, clear of its words, and nothing shifts'), x.way === 'under' && x.marks.length === 27 && places(x) === places(warned) && clear(x), { way: x.way });
+	await p.screenshot({ path: `${o.shots}/marks_${client}_${k}_warning.png`, clip: { x: 0, y: 56 + 340 * k, width: 660 * k, height: 290 * k } });
+	await set(p, { forced: true });
+	x = await look(p, { ...on, controls: { ...request, moves: [] }, pick: [row(2, 'Tyranitar', 0.9)] });
+	check(name('a forced switch: under the five that can come in'), x.way === 'under' && x.marks.length === 15 && clear(x), { way: x.way, n: x.marks.length });
+	await set(p, { disabledMove: 2 });
+	x = await look(p, { ...on, controls: { ...request, moves: request.moves.map((m) => (m.n === 2 ? { ...m, disabled: true, token: null } : m)) } });
+	check(name('a move that cannot be chosen has none'), x.marks.length === 24 && !x.marks.some((m) => m.kind === 'move' && m.slot === 2), x.marks.length);
+	await set(p);
+
+	// ---- when there are none
+	for (const [what, v] of [['while the turn is read', { ...on, status: 'reading' }], ['once a choice is made', { ...on, chosen: 'move earthquake' }], ['in a battle you only watch', { ...on, mine: false }],
+		['when the game is not being saved', { ...on, saving: { state: 'notsaved' } }], ['when saving is off', { ...on, saving: null }], ['when saving failed', { ...on, saving: { state: 'failed' } }], ['for another request than the page has open', { ...on, controls: { ...request, rqid: 3 } }]]) {
+		x = await look(p, v);
+		check(name(`none ${what}, and the client's buttons stay where they are`), !x.marks.length && places(x) === places(before), x.marks.length);
+	}
+
+	// ---- the setting: never changed while a choice is open
+	x = await look(p, view());
+	check(name('switched off with a choice open: they go, and the client\'s buttons stay where they are'), !x.marks.length && room(x) && places(x) === places(before), x.marks.length);
+	await wait(p);
+	x = await look(p);
+	check(name('between turns the room goes, and the room for the ring stays'), !room(x) && /149px/.test(x.sheet), x.sheet);
+	await set(p);
+	const off = await look(p, view());
+	x = await look(p, on);
+	check(name('switched on with a choice open: the strip until the turn is over, nothing shifts'), x.way === 'strip' && !room(x) && x.marks.length === 27 && places(x) === places(off) && clear(x), { way: x.way });
+	await wait(p);
+	await look(p);
+	await set(p);
+	x = await look(p);
+	check(name('and from the next turn under the buttons again'), x.way === 'under' && room(x) && places(x) === places(before), { way: x.way });
+	await p.close();
+
+	// ---- windows low enough that the room does not fit: never put in, no marks, the client's buttons in view
+	if (k !== 1) return;
+	for (const height of [620, 660, 690, 700, 740]) {
+		p = await open({ 'gen3ai-page': SEEN }, { width: 1100, height });
+		const early = await look(p, null);
+		await set(p);
+		x = await look(p, on, 400);
+		const fits = x.marks.length === 27 && x.way === 'under' && room(early) && x.marks.every((m) => m.rect.y + m.rect.h <= x.h);
+		check(name(`a window ${height} high: ${height < 642 ? 'none, and the room is never put in' : 'under the buttons, all in view'}`), (height < 642 ? !x.marks.length && !room(early) && !room(x) : fits) && x.own.every((q) => q.rect.y + q.rect.h <= x.h), { n: x.marks.length, way: x.way, early: room(early), low: Math.max(...x.own.map((q) => q.rect.y + q.rect.h)) });
+		await p.close();
+	}
+}
+
 const browser = await chromium.launch({ channel: 'chromium', headless: true });
 const failed = [];
 const results = [];
@@ -400,7 +618,7 @@ for (const client of ['older', 'newer']) {
 	await p.evaluate(({ room, seen }) => {
 		window.clicks = [];
 		document.addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b) window.clicks.push(b.getAttribute('data-tooltip')); });
-		window.kept = { 'gen3ai-page': seen };
+		window.kept = { 'gen3ai-page': seen, 'gen3ai-marks': 'off' };
 		window.b = new Gen3Buttons({ store: { getItem: (k) => window.kept[k] ?? null, setItem: (k, v) => { window.kept[k] = v; } } });
 		window.b.start();
 		window.b.sawIn(`>${room}\n|request|{"rqid":5,"active":[{}]}`);
@@ -523,6 +741,7 @@ for (const client of ['older', 'newer']) {
 	await p.close();
 	await spaceOf(client, check);
 	await scaledOf(client, check);
+	for (const k of [1, 1.3]) await marksOf(client, check, k);
 }
 await browser.close();
 console.log(JSON.stringify({ checks: results.length, failed: failed.length, pageErrors: errors }));

@@ -74,13 +74,15 @@ def test_the_extension_never_starts_a_game_or_chats():
 
 def test_only_one_file_presses_a_control_of_the_client_and_nothing_sends_a_forfeit():
     """``press.js`` is the one place the add-on presses a button the Showdown client drew (its own Forfeit, for "Forfeit,
-    mark inconclusive", on the person's own click; ``js_tests/press.test.mjs`` plays every case). No other file calls
+    mark inconclusive", and its own move or switch button, for a mark under it; each on the person's own click;
+    ``js_tests/press.test.mjs`` plays every case). No other file calls
     ``click()`` on anything but its own download link, none dispatches an event into the page, and none writes a forfeit."""
     clicks = {p.name: len(re.findall(r"\.click\(\)", p.read_text())) for p in EXT.glob("*.js")}
     assert {k: v for k, v in clicks.items() if v} == {"press.js": 1, "options.js": 1}
     press = (EXT / "press.js").read_text()
     assert "if (!ev || ev.isTrusted !== true) return false;" in press and "if (ev.isTrusted !== true || this.busy.has(el)) return;" in press
-    assert press.count("button.click();") == 1 and press.count("press(") == 2          # its definition, and its one use
+    assert "if (!ev || ev.isTrusted !== true) return 'not the person';" in press
+    assert press.count("button.click();") == 1 and press.count("press(") == 3          # its definition, and its two uses
     for p in EXT.glob("*.js"):
         t = p.read_text()
         assert not re.search(r"dispatchEvent\(|\.submit\(\)|requestSubmit\(", t), p.name

@@ -46,11 +46,35 @@
 		for (const ev of early.splice(0)) port.postMessage(ev);
 	});
 
+	// The number of the request each battle room has open, written on the page's root element THE MOMENT the message is
+	// here, before the client itself has seen it (this listener was added first). The marks under the client's buttons
+	// (`press.js`) read it at the click: a mark drawn for one request never presses a button of the next one, however
+	// close the click and the new turn are. (The add-on's own pages hear of the request a moment later, by message.)
+	const open = new Map();
+	const noteRequest = (text) => {
+		const at = text.indexOf('\n|request|');
+		if (at < 0) return;
+		const room = text.slice(1, text.indexOf('\n'));
+		let rqid = 'x';                 // a request this add-on cannot read: no mark may press for it
+		try {
+			const n = JSON.parse(text.slice(at + '\n|request|'.length).split('\n')[0] || 'null')?.rqid;
+			if (Number.isInteger(n)) rqid = n;
+		} catch { /* 'x' */ }
+		open.delete(room);
+		open.set(room, rqid);
+		while (open.size > 6) open.delete(open.keys().next().value);
+		try {
+			document.documentElement.setAttribute('data-gen3ai-rq', [...open].map(([r, q]) => `${r}=${q}`).join(' '));
+		} catch { /* no page yet */ }
+	};
+
 	// Only what the add-on needs leaves the page: battle rooms, our own name, the team and choices we send.
 	const inbound = (c, text) => {
 		if (typeof text !== 'string') return;
-		if (text.startsWith('>battle-')) emit({ t: 'in', c, text, at: Date.now() });
-		else if (text.includes('|updateuser|')) {
+		if (text.startsWith('>battle-')) {
+			noteRequest(text);
+			emit({ t: 'in', c, text, at: Date.now() });
+		} else if (text.includes('|updateuser|')) {
 			for (const ln of text.split('\n')) if (ln.startsWith('|updateuser|')) emit({ t: 'in', c, text: ln.split('|').slice(0, 4).join('|') });
 		}
 	};

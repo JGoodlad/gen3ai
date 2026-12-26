@@ -530,9 +530,18 @@ function controlsOf(s) {
 	// ONE request: the one the advice was made for must still be the one that is open. Between a new request and the
 	// advice for it the old advice is still the panel's, and it must not be drawn on the new request's buttons.
 	if (!r || r.wait || r.teamPreview || s.rqid === null || s.rqid === undefined || s.decision?.frame.rqid !== s.rqid) return null;
+	// (`token`: the reader's own name of the action a button plays, when it is one of this decision's legal actions)
+	const f = s.decision.frame;
+	const legal = new Set(Object.entries(f.tokens).filter(([i]) => f.mask[i] === 1).map(([, t]) => t));
+	const moves = r.forceSwitch ? [] : (r.active?.[0]?.moves || []);
+	const tokenOf = (t) => (t && legal.has(t) ? t : null);
 	return { rqid: s.rqid,
-		moves: r.forceSwitch ? [] : (r.active?.[0]?.moves || []).map((m, k) => ({ n: k + 1, name: String(m.move ?? ''), id: String(m.id ?? ''), disabled: !!m.disabled })),
-		switches: (r.side?.pokemon || []).map((m, i) => ({ i, name: String(m.ident ?? '').replace(/^p[12][a-c]?: /, ''), species: String(m.details ?? '').split(',')[0], active: !!m.active })) };
+		moves: moves.map((m, k) => ({ n: k + 1, name: String(m.move ?? ''), id: String(m.id ?? ''), disabled: !!m.disabled,
+			token: tokenOf(moves.length === 1 && m.id === 'struggle' ? f.tokens[10] : f.tokens[6 + k]) })),
+		switches: (r.side?.pokemon || []).map((m, i) => {
+			const name = String(m.ident ?? '').replace(/^p[12][a-c]?: /, '');
+			return { i, name, species: String(m.details ?? '').split(',')[0], active: !!m.active, token: tokenOf(`switch ${name}`) };
+		}) };
 }
 
 function view(b, reading = false) {
@@ -541,7 +550,7 @@ function view(b, reading = false) {
 	const v = { room: b.room, mine: s?.playing === true && !s.ended && !s.dead, saving: saver.status(b.key), account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !isOurs(b), simple: b.page.mode?.simple ?? cfg.simple, ours: placeOf(b) !== 'public',
 		autoplay: mayAutoplay(b),
 		rules: !isOurs(b) && !RULES.accepted(cfg), halt: halt(), tally: tally(placeOf(b) === 'public' ? records : b.turns || []), last: b.last, guessFirst: guessFirst(b), box: box.error, ended: !!s?.ended,
-		onButtons: cfg.onButtons !== false };
+		onButtons: cfg.onButtons !== false, marks: cfg.marks !== false && cfg.saveGames !== false };
 	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead, detail: s.deadDetail || null };
 	if (!s) return { ...v, status: 'reading' };
 	// (after the game: how it ended, and whether it is, or can be, marked inconclusive)
@@ -688,6 +697,15 @@ const actions = {
 		try {
 			page.port.postMessage({ t: 'left', room: m.room, nonce: m.nonce, ok });
 		} catch { /* the tab has closed */ }
+	},
+	/** A mark under one of Showdown's own buttons (`press.js` pressed that button; this saves what the person said of the
+	 *  choice): only for the decision that is open, one of its legal actions, and one of the three words. */
+	mark(page, m) {
+		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
+		const d = b?.session?.decision;
+		if (!d || d.id !== m.id || d.frame.rqid !== m.rqid || !['sure', 'unsure', 'testing'].includes(m.mark)) return;
+		if (!Object.entries(d.frame.tokens).some(([i, t]) => d.frame.mask[i] === 1 && t === m.token)) return;
+		saver.mark(b.key, factsOf(b), { at: Number(m.at) || Date.now(), on: 'decision', rqid: d.frame.rqid, mark: m.mark, token: m.token });
 	},
 	/** The after-game panel: the owner sets or removes the mark "inconclusive" on a game that is over. It is set only
 	 *  on a game that ended by the owner's own forfeit, timer or disconnect (`health.js` `offers`); any mark can be removed. */
@@ -910,7 +928,7 @@ function onOptions(port, said = []) {
 				cfg = await store.settings();
 				setSaving();
 				if ('url' in m.patch || 'token' in m.patch) connectBox();
-				if ('onButtons' in m.patch) for (const b of battles.values()) push(b);
+				if (['onButtons', 'marks', 'saveGames', 'saveOthers'].some((k) => k in m.patch)) for (const b of battles.values()) push(b);
 				if ('split' in m.patch) {
 					for (const p of pages) {
 						try {

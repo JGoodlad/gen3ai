@@ -232,3 +232,84 @@ test('the popup changed between the click and the mark being stored: the mark is
 	assert.equal(own(pop).reduce((n, b) => n + b.clicks, 0), 0);
 	assert.match(row.querySelector('small').textContent, /the mark is saved, but this popup changed/);
 });
+
+// ---- THE MARKS under the client's own move and switch buttons ("sure", "unsure", "testing"; `buttons.js` draws them).
+// One click on a mark presses the client's own button above it, once, and has the mark saved. What must hold: a
+// script's click does nothing; a double click presses once; a click as the turn changes presses nothing for the new
+// turn; and nothing is saved unless the button was pressed.
+function marks({ current } = {}) {
+	const w = { document: { documentElement: e('html', {}) }, MutationObserver: class { observe() {} }, WeakMap, WeakSet, Date, console };
+	w.globalThis = w;
+	vm.runInNewContext(fs.readFileSync(new URL('../extension/press.js', import.meta.url), 'utf8'), w);
+	const html = e('html', {});
+	const button = e('button', { name: 'chooseMove', value: '2' }, 'Surf');
+	html.append(button);
+	const out = { button, saved: [], said: [], asked: [], clock: 1000, open: 4 };
+	// the buttons' own answer: the button for that slot, only while that request is the open one
+	out.marks = new w.Gen3Press.ChoiceMarks({
+		current: current || ((room, rqid, kind, slot, under) => (out.asked.push([room, rqid, kind, slot, under]), rqid === out.open ? out.button : null)),
+		save: (m) => out.saved.push(m), say: (room, words) => out.said.push([room, words]), now: () => out.clock });
+	return out;
+}
+const MARK = { room: 'battle-gen3ou-1', id: 'battle-gen3ou-1#3', rqid: 4, kind: 'move', slot: 2, token: 'move surf', mark: 'unsure', under: { left: 163, top: 469 } };
+const trusted = { isTrusted: true };
+
+test('a mark presses the client\'s own button for its slot of the open request, once, and then has the mark saved', () => {
+	const m = marks();
+	assert.equal(m.marks.click(trusted, MARK), 'pressed');
+	assert.equal(m.button.clicks, 1);
+	assert.deepEqual(m.asked, [['battle-gen3ou-1', 4, 'move', 2, MARK.under]]);
+	// (made in the page's own realm: compared by content)
+	assert.deepEqual(JSON.parse(JSON.stringify(m.saved)), [{ room: 'battle-gen3ou-1', id: 'battle-gen3ou-1#3', rqid: 4, token: 'move surf', mark: 'unsure' }]);
+});
+
+test('a script\'s click on a mark does nothing', () => {
+	const m = marks();
+	for (const ev of [{ isTrusted: false }, {}, null, undefined, { isTrusted: 'true' }]) assert.equal(m.marks.click(ev, MARK), 'not the person');
+	assert.equal(m.button.clicks, 0);
+	assert.deepEqual(m.saved, []);
+	assert.deepEqual(m.asked, [], 'not even looked up');
+});
+
+test('a double click on a mark plays once, and so does a click on another mark of the same request right after', () => {
+	const m = marks();
+	assert.equal(m.marks.click(trusted, MARK), 'pressed');
+	m.clock += 150;
+	assert.equal(m.marks.click(trusted, MARK), 'twice');
+	assert.equal(m.marks.click(trusted, { ...MARK, slot: 3, token: 'move toxic', mark: 'sure' }), 'twice');
+	assert.equal(m.button.clicks, 1);
+	assert.equal(m.saved.length, 1);
+	// later (the server refused the choice, or it was taken back) the client has drawn its buttons anew: a mark works again
+	m.clock += 2000;
+	m.button = e('button', { name: 'chooseMove', value: '2' }, 'Surf');
+	e('html', {}).append(m.button);
+	assert.equal(m.marks.click(trusted, { ...MARK, mark: 'sure' }), 'pressed');
+	assert.equal(m.button.clicks, 1);
+	assert.deepEqual(m.saved.map((x) => x.mark), ['unsure', 'sure']);
+});
+
+test('a click as the turn changes plays nothing for the new turn, saves nothing, and says so', () => {
+	const m = marks();
+	m.open = 6;                                         // the page has a new request open; the mark was drawn for request 4
+	assert.equal(m.marks.click(trusted, MARK), 'not this request');
+	assert.equal(m.button.clicks, 0);
+	assert.deepEqual(m.saved, []);
+	assert.deepEqual(m.said, [['battle-gen3ou-1', 'gen3ai: the turn or the buttons changed, so nothing was played.']]);
+});
+
+test('a button that is gone, disabled or already pressed is not pressed, and then nothing is saved', () => {
+	for (const spoil of [(b) => b.remove(), (b) => { b.disabled = true; }]) {
+		const m = marks();
+		spoil(m.button);
+		assert.equal(m.marks.click(trusted, MARK), 'not pressed');
+		assert.equal(m.button.clicks, 0);
+		assert.deepEqual(m.saved, []);
+	}
+});
+
+test('what is not one of the three marks, names no action or no request is not a mark', () => {
+	const m = marks();
+	for (const bad of [{ ...MARK, mark: 'certain' }, { ...MARK, token: null }, { ...MARK, rqid: null }, { ...MARK, rqid: '4' }, null]) assert.equal(m.marks.click(trusted, bad), 'not a mark');
+	assert.equal(m.button.clicks, 0);
+	assert.deepEqual(m.saved, []);
+});

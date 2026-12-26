@@ -151,7 +151,8 @@
 		const ours = pick === null ? null : `our pick was ${label(s, pick)}${num(p) ? ` (${pct(p)})` : ''}`;
 		const none = noAdvice(s);
 		if (d.seen === true) {
-			const what = d.final ? label(s, d.final) : String(d.final_text ?? '').replace(/^\/(choose )?/, '').replace(/\|.*$/, '') || 'something the add-on has no name for';
+			const marked = ['sure', 'unsure', 'testing'].includes(d.mark) ? ` (marked "${d.mark}")` : '';
+			const what = (d.final ? label(s, d.final) : String(d.final_text ?? '').replace(/^\/(choose )?/, '').replace(/\|.*$/, '') || 'something the add-on has no name for') + marked;
 			if (d.agreed === true) return { kind: 'agreed', said: [`You chose ${what}`, 'our pick too'] };
 			if (d.agreed === false) return { kind: 'differed', said: [`You chose ${what}`, ours] };
 			return { kind: 'noadvice', said: [`You chose ${what}`, none || ours] };

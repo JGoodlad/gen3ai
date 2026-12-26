@@ -44,11 +44,18 @@
 	} catch { /* no storage on this page: the setting is asked for anew at each load */ }
 	// your own ratio between the battle and its log (`split.js`): its stylesheet is in place from the page's load; the panel
 	// and the marks on the buttons follow when it changes (the panel measures the battle where it is drawn)
-	const split = new globalThis.Gen3Split({ store: kept, onChange: () => {
+	const split = new globalThis.Gen3Split({ store: kept, more: () => buttons.tall, onChange: () => {
 		if (panel.views.size) panel.draw();
 		buttons.lay();
 	} });
-	const buttons = new globalThis.Gen3Buttons({ store: kept, scale: () => split.scale });
+	// the marks under the buttons: `buttons.js` draws them, `press.js` (the one file that presses a control of the client)
+	// decides and presses, and only what it pressed is told to the core, which saves the mark
+	const marks = new globalThis.Gen3Press.ChoiceMarks({
+		current: (...a) => buttons.current(...a),
+		save: (m) => say({ t: 'mark', ...m, at: Date.now() }),
+		say: (room, words) => buttons.say(room, words),
+	});
+	const buttons = new globalThis.Gen3Buttons({ store: kept, scale: () => split.scale, onMark: (ev, m) => marks.click(ev, m) });
 	split.start();
 	buttons.start();
 
@@ -184,6 +191,7 @@
 			} else if (m.t === 'view') {
 				panel.view(m.view);
 				buttons.setRing(m.view.onButtons);
+				buttons.setMarks(m.view.marks);
 				buttons.show(panel.views.values());
 				tellSeen();
 			}

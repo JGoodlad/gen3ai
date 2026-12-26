@@ -132,6 +132,11 @@ test('"You chose", in every case, as the saved decision has it', () => {
 	const said = (i, copy = c) => LB.chose(copy, i);
 	assert.deepEqual(said(0), { kind: 'agreed', said: ['You chose Surf', 'our pick too'] });
 	assert.deepEqual(said(1), { kind: 'differed', said: ['You chose Ice Beam', 'our pick was Surf (50%)'] });
+	// a choice made by a mark under Showdown's buttons says the mark; a word this add-on does not know is not said
+	const marked = fresh();
+	marked.steps[0].decision.mark = 'unsure';
+	marked.steps[1].decision.mark = 'certain';
+	assert.deepEqual([said(0, marked).said[0], said(1, marked).said[0]], ['You chose Surf (marked "unsure")', 'You chose Ice Beam']);
 	// not seen (the timer chose), read from the battle: said as that, and neither agreement nor disagreement
 	assert.deepEqual(said(2), { kind: 'read', said: ['You chose switch to Zapdos (Zap)', 'read from the battle, not a click · our pick was switch to Zapdos (Zap) (100%)'] });
 	assert.equal(LB.disagreed(c.steps[2]), false);

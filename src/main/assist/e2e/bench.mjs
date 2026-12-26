@@ -4,7 +4,7 @@
 //   node bench.mjs --port=9741 --url=http://127.0.0.1:9381 --token=FILE --teams=FILE --profile=DIR --shots=DIR --out=FILE
 //                  [--backend=box|browser] [--games=1] [--turns=60] [--pick=last] [--height=1000] [--at=1,2,4,7,11,16]
 //                  [--scene=trap --trap=FILE] [--scene=views] [--scene=forfeit] [--scene=home] [--scene=lookback] [--pair=FILE --case=NAME] [--shot=WORDS_WITH_UNDERSCORES | --need=WORDS_WITH_UNDERSCORES] [--reach=replacement|nicknames|sets]
-//                  [--rqid=plain] [--client=newer] [--scene=notsaved] [--scene=split]
+//                  [--rqid=plain] [--client=newer] [--scene=notsaved] [--scene=split] [--scene=marks]
 //                  [--others=off]
 // EVERY BENCH GAME IS A TEST GAME: our own server is not Showdown, so the add-on saves its games only with "save other games
 // too", which `configure` switches on (`--others=off` leaves it off, as the `notsaved` scene does). They go to the service's
@@ -173,6 +173,20 @@ if (o.scene === 'split') {
 		ok = await splitScene({ b, p, o, cfg, teams, tag, version, look, say });
 	} catch (e) {
 		say({ scenario: 'split', client: p.client, ok: false, error: String(e.stack || e).slice(0, 800) });
+	}
+	await b.close();
+	process.exit(ok ? 0 : 1);
+}
+
+// SCENE marks (--scene=marks, either client): "sure / unsure / testing" under the client's own buttons, by real mouse clicks
+// (`marks_scene.mjs` says what is held).
+if (o.scene === 'marks') {
+	const { marksScene } = await import('./marks_scene.mjs');
+	let ok = false;
+	try {
+		ok = await marksScene({ p, o, cfg, teams, tag, version, look, say, saved: (room) => eventsIn(gameFile(room)) });
+	} catch (e) {
+		say({ scenario: 'marks', client: p.client, ok: false, error: String(e.stack || e).slice(0, 800) });
 	}
 	await b.close();
 	process.exit(ok ? 0 : 1);
