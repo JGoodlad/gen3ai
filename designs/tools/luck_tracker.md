@@ -333,8 +333,8 @@ update) takes that step's mean over the others, so it still counts towards the s
   hidden-sets distance are all measured there.
 - **One game is a small sample.** Luck has an SD of about 29 points a game; the headline is rounded to 5 points and
   given with its range.
-- **No verdict on choices.** `picks.decision_table` lists the network's picks beside the player's; whether an
-  override was good is a separate product, not built.
+- **No verdict on choices.** `picks.decision_table` lists the network's picks beside the player's. Two judges of an
+  override were built and tested, and neither may be shown: [`luck_judges.md`](luck_judges.md).
 - **A rule the public server changed** (Encore's length, White Herb's timing, a knocked-off Pokemon taking a new
   item, the e-Reader berries) stops the replay at its line; the game is scored up to it.
 - **A line of ours that depends on the opponent's exact hidden HP or stats** (Mirror Coat, Counter, a drain, recoil,
@@ -367,7 +367,7 @@ simulator on the planted games of `planted.py`, with a forward that answers 0.5 
 - `expect_integration_test.py`, on the planted game where a choice is worth the game: Thunderbolt 1.0, Agility
   0.25 (lost to Surf, level against Recover, at even odds), and the four parts of §12 as exact figures.
 
-## 12. The expected next estimate of a choice (`expect.py`): built and timed, not yet a product
+## 12. The expected next estimate of a choice (`expect.py`): built and timed, not a product
 
 The same re-roll asked another question: what was a choice worth BEFORE the opponent's choice and the dice were
 known. `expect.expected` gives `E(a)`: the viewer's next estimate after its action `a`, averaged over full states
@@ -395,6 +395,6 @@ network's pick the difference favoured the pick in half and the departure in hal
 estimate is today's plus 0.5 points [+0.4, +0.6] on average, SD 9.0; when it is not, minus 1.0 [-1.2, -0.8], SD 8.6.
 Today's estimate is a nearly unbiased forecast when the pick is played and cannot price a departure.
 
-**It is not a verdict.** The judge is the estimate that made the pick. Whether the difference predicts results, in
-both directions, is a test that has not been run; until it passes nothing built on this may call a choice right or
-wrong.
+**It is not a verdict.** The judge is the estimate that made the pick. Its test on results was run
+([`luck_judges.md`](luck_judges.md) §5): the differences point the right way overall, at about a quarter of their
+stated size, and neither direction passed alone, so nothing built on this may call a choice right or wrong.

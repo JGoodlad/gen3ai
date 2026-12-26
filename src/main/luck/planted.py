@@ -15,6 +15,9 @@ Each case is a scripted game found by scanning dice seeds for a pattern, so it i
 * ``free_choice``: Jolteon also knows Agility and Milotic also knows Recover; Jolteon wins with two Thunderbolts.
   Before its second, Thunderbolt wins at once and Agility loses to Surf: the case for tests about a CHOICE, where
   the choice is worth the game and the opponent's own choice is worth half of it.
+* ``clean_win`` (the judges' case, ``designs/tools/luck_judges.md`` §4): Jolteon also knows Flash and wins with two
+  plain Thunderbolts. With :func:`wrong_forward`, whose pick is always Flash, the second Thunderbolt is a departure
+  that wins on the spot where the pick loses: a judge must rule for the choice and against the pick.
 """
 from __future__ import annotations
 
@@ -25,6 +28,7 @@ import numpy as np
 from main.luck.engine import seeds_for
 
 JOLTEON = "Jolteon||Leftovers|VoltAbsorb|Thunderbolt|Timid|,,,252,4,252|M||||"
+JOLTEON_FLASH = "Jolteon||Leftovers|VoltAbsorb|Thunderbolt,Flash|Timid|,,,252,4,252|M||||"
 MILOTIC_SURF = "Milotic||Leftovers|MarvelScale|Surf|Modest|252,,,252,4,|F||||"
 MILOTIC_PUMP = "Milotic||Leftovers|MarvelScale|HydroPump|Modest|252,,,252,4,|F||||"
 JOLTEON_TWO = "Jolteon||Leftovers|VoltAbsorb|Thunderbolt,Agility|Timid|,,,252,4,252|M||||"
@@ -37,6 +41,14 @@ def flat_forward(rows: np.ndarray, masks: np.ndarray) -> np.ndarray:
     """A forward that knows nothing: every legal action equal, every position worth 0.5."""
     out = np.zeros((len(rows), 12), dtype=np.float32)
     out[:, 11] = 0.5
+    return out
+
+
+def wrong_forward(rows: np.ndarray, masks: np.ndarray) -> np.ndarray:
+    """A forward whose pick is WRONG by construction: it always prefers the second move (``clean_win``: Flash) and
+    rates every position 0.5."""
+    out = flat_forward(rows, masks)
+    out[:, MOVE1 + 1] = 5.0
     return out
 
 
@@ -79,7 +91,7 @@ def _early_wake(lines: Sequence[str], winner: Optional[int]) -> bool:
             and not _has(lines, "|-crit|") and not _has(lines, "Effect Spore") and not _has(lines, "[miss]"))
 
 
-def _free_choice(lines: Sequence[str], winner: Optional[int]) -> bool:
+def _two_plain_hits(lines: Sequence[str], winner: Optional[int]) -> bool:
     t = _turns(lines)
     return winner == 0 and max(t) == 2 and not _has(lines, "|-crit|") and not _has(lines, "[miss]")
 
@@ -91,7 +103,8 @@ CASES: Dict[str, tuple] = {
     "losing_crit": (JOLTEON, MILOTIC_SURF, lambda n: MOVE1, _losing_crit),
     "harmless_crit": (JOLTEON, MILOTIC_SURF, lambda n: MOVE1, _harmless_crit),
     "idle_miss": (JOLTEON, MILOTIC_PUMP, lambda n: MOVE1, _idle_miss),
-    "free_choice": (JOLTEON_TWO, MILOTIC_TWO, lambda n: MOVE1, _free_choice),
+    "free_choice": (JOLTEON_TWO, MILOTIC_TWO, lambda n: MOVE1, _two_plain_hits),
+    "clean_win": (JOLTEON_FLASH, MILOTIC_SURF, lambda n: MOVE1, _two_plain_hits),
     "early_wake": (BRELOOM, MILOTIC_ICE, lambda n: MOVE1 if n == 0 else MOVE1 + 1, _early_wake),
 }
 
