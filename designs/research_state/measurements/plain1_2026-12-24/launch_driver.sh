@@ -26,6 +26,12 @@ W=${PLAIN1_W:-/home/goodlad/gen3ai_archive/plain1}
 PIN=15136b61634b667bb9da5ccc6647ff9265238829
 PIN_DIR=${PLAIN1_PIN_DIR:-/home/goodlad/dev/gen3ai-worktrees/b1_look_pin}
 SEEDS=${PLAIN1_SEEDS:-"5301 5302 5303"}      # an amendment that spends the spare edits this line and the arm file
+# The dry run's registered lines (Amendment 3): every launch must print WANT_ALL, a phase-1 launch WANT_P1 too. The two counts in
+# WANT_P1 are computed from MAIN's designs/production_config.json, frozen until PLAIN-1 ends; phase 2 and resume check no count
+WANT_ALL=("$PIN  (source: pin_commit)" "torch 2.8.0+cu126")
+WANT_P1=("role        : FRESH" "27 of 42 ARCH-surface key(s) differ from production" "8 of 33 RECIPE knob(s) differ from recipe.fresh"
+         "ent_coef                 0.0125     (TYPED)" "every differing knob was TYPED")
+STAMP=production_config@8a9be0753ba9    # the PIN's designs/production_config.json: what every save of a run must record (Amendment 3)
 CAP1_S=86400     # 24 h of launcher wall for phase 1, 47 h in all (Amendment 1): a leg starts only if the longest leg so far still fits
 CAP2_S=169200
 mkdir -p "$W"
@@ -36,6 +42,15 @@ longest() { cat "$W/longest_leg_s" 2>/dev/null || echo 0; }
 step_of() { "$PY" -c 'import json,sys; print(int(json.load(open(sys.argv[1]))["num_timesteps"]))' "$1/metadata.json" 2>/dev/null || echo 0; }
 ended() { [ -f "$1/final_model.zip" ] && [ "$(step_of "$1")" -ge "$2" ]; }
 lane() { CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 PYTHONPATH="$MAIN/src" "$MAIN/scripts/ops/cpu_lane.sh" "$@"; }  # a guard never opens the card
+
+stamp_problems() {  # <run dir>: nothing when the run records the pin's config as its recipe and arch source, else what differs
+  "$PY" -c 'import json, sys
+r, want = sys.argv[1], sys.argv[2]
+m, c = json.load(open(r + "/metadata.json")), json.load(open(r + "/model_config.json"))
+got = {"metadata.json cli_args.recipe_source": m.get("cli_args", {}).get("recipe_source"),
+       "metadata.json cli_args.arch_source": m.get("cli_args", {}).get("arch_source"), "model_config.json arch_source": c.get("arch_source")}
+print("; ".join(f"{k} is {v!r}" for k, v in got.items() if v != want))' "$1" "$STAMP" 2>&1 | tail -1
+}
 
 starts_check() {  # <seed> <phase>
   lane "$PY" "$REG/arm_guard.py" starts "$2" "${PLAIN1_ARGV_DIR:-$REG}/argv_plain1_s$1.txt" "$W/p$2_s$1.childargv.txt" "$MODELS/rb_plain1_s$1"
@@ -48,7 +63,8 @@ first_save() {  # <seed>: the kit's guards and the weights guard on the first ch
   [ "$rc" = 0 ] || { say "FIRST-SAVE s$S: the kit's check-run exited $rc (see $G.check_run.json, .err)"; return 1; }
   z=$(ls "$RUN"/checkpoints/checkpoint_*_steps.zip | sort -V | head -1)
   lane "$PY" "$REG/arm_guard.py" weights "$z" > "$G.weights.log" 2>&1 || { say "FIRST-SAVE s$S: not the plain network ($(grep -m1 PROBLEM "$G.weights.log"))"; return 1; }
-  say "FIRST-SAVE s$S: check-run OK, $(tail -2 "$G.weights.log" | head -1 | sed 's/.*: //')"
+  z=$(stamp_problems "$RUN"); [ -z "$z" ] || { say "FIRST-SAVE s$S: not the pin's config stamp $STAMP ($z)"; return 1; }
+  say "FIRST-SAVE s$S: check-run OK, stamp $STAMP, $(tail -2 "$G.weights.log" | head -1 | sed 's/.*: //')"
 }
 
 # the watcher of one launch: every child start checked, the first save checked, the pace reported. Any FAIL stops the launcher
@@ -114,12 +130,9 @@ go() {  # <seed> <phase> <target> <launcher args...>: dry run, launch, end check
   ( cd "$MAIN" && env -u CUDA_VISIBLE_DEVICES -u GEN3AI_MODELS_DIR GEN3AI_GPU_LEASE_TOKEN_FILE="$TOKF" PYTHONPATH="$MAIN/src" "$PY" -m main.launcher --dry-run "$@" ) > "$D" 2>&1
   drc=$?
   [ "$drc" = 0 ] || hold "s$S: the dry run exited $drc (see $D)"
-  for want in "$PIN  (source: pin_commit)" "torch 2.8.0+cu126"; do grep -qF -- "$want" "$D" || hold "s$S: the dry run does not print '$want' (see $D)"; done
+  for want in "${WANT_ALL[@]}"; do grep -qF -- "$want" "$D" || hold "s$S: the dry run does not print '$want' (see $D)"; done
   if [ "$P" = 1 ]; then
-    for want in "role        : FRESH" "27 of 42 ARCH-surface key(s) differ from production" "8 of 32 RECIPE knob(s) differ from recipe.fresh" \
-                "ent_coef                 0.0125     (TYPED)" "every differing knob was TYPED"; do
-      grep -qF -- "$want" "$D" || hold "s$S: the dry run does not print '$want' (see $D)"
-    done
+    for want in "${WANT_P1[@]}"; do grep -qF -- "$want" "$D" || hold "s$S: the dry run does not print '$want' (see $D)"; done
   fi
   t0=$(date +%s); say "START s$S phase $P: python -m main.launcher $*"
   ( cd "$MAIN" || exit 1; export PYTHONPATH="$MAIN/src" GEN3AI_GPU_LEASE_TOKEN_FILE="$TOKF"; unset CUDA_VISIBLE_DEVICES GEN3AI_MODELS_DIR
@@ -135,10 +148,11 @@ go() {  # <seed> <phase> <target> <launcher args...>: dry run, launch, end check
 }
 
 guards() {  # <seed> <target>: the kit's guards at the phase's look step, the weights of the final
-  local S=$1 T=$2 RUN="$MODELS/rb_plain1_s$1" G="$W/end_s$1_$2"
+  local S=$1 T=$2 RUN="$MODELS/rb_plain1_s$1" G="$W/end_s$1_$2" z
   ( cd "$MAIN" && lane "$PY" -m main.b1.fresh check-run --arm "$REG/fresh_arm_plain1.json" --run "rb_plain1_s$S" --pin-tree "$PIN_DIR" --step "$T" ) \
     > "$G.check_run.json" 2> "$G.check_run.err" || hold "s$S: the kit's check-run at $T failed (see $G.check_run.json, .err)"
   lane "$PY" "$REG/arm_guard.py" weights "$RUN/final_model.zip" > "$G.weights.log" 2>&1 || hold "s$S: the final is not the plain network (see $G.weights.log)"
+  z=$(stamp_problems "$RUN"); [ -z "$z" ] || hold "s$S: not the pin's config stamp $STAMP ($z)"
   sha256sum "$RUN/final_model.zip" >> "$W/finals.sha256"
   say "GUARDS s$S at $T: OK"
 }

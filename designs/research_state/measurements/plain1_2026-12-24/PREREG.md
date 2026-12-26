@@ -515,3 +515,35 @@ earlier changes but what is named here.
    plan, play or decide reads it: [`plain1_look.py`](plain1_look.py) takes `build_argv`, `SEEDS`, `run_name` and `ArmError` from `main.b1.arms`;
    `main.b1.fresh`, `look` and `lr_report` take seeds, run names, argvs, phase steps and lever keys; the pin's resolver runs the pin's own
    `arms.py` in a subprocess. The games are played in the pin's checkout, whose `n1_proc_v1` manifest is still `4db822ba1e0c…`.
+
+### Amendment 3 (2026-12-26): the dry run's recipe count follows main's config, which gained a no-op knob after registration; the run's own config stamp is now checked; main's `designs/production_config.json` is frozen until PLAIN-1 ends
+
+**Approved by the orchestrator on 2026-12-26.** Written before any training step of any `rb_plain1_*` run and any game: the first launch
+under Amendment 2 HOLDs at s5301's dry run (2026-12-26 11:50:39), before any child started. The arm, its argvs, pin, seeds, rule, panels,
+pair counts and caps are unchanged.
+
+1. **What held.** The driver requires the dry run to print "8 of 32 RECIPE knob(s) differ from recipe.fresh"; it printed "8 of 33". The
+   dry run's RECIPE and ARCH counts are computed from MAIN's `designs/production_config.json`, which `babc7a9ce` (2026-12-24 22:39, an hour
+   after the registered dry run of 21:41) changed from blob `8a9be0753ba9` to `d22145ff7843` by one line: `recipe.fresh.adv_filter_fraction
+   = 1.0`, the value that keeps every row (the filter off). The pin's file is still `8a9be0753ba9` and has no such knob; the child runs at
+   the pin; the phase-1, phase-2 and resume dry runs pass no `adv_filter_fraction` to it and validate every argv against the pin's parser.
+   The same eight knobs differ, all typed, as registered.
+2. **The change** ([`launch_driver.sh`](launch_driver.sh)). The dry run's registered lines are two lists, `WANT_ALL` (the pin, torch; every
+   launch) and `WANT_P1` (FRESH, "27 of 42 ARCH-surface key(s) differ from production", "8 of 33 RECIPE knob(s) differ from
+   recipe.fresh", the typed `ent_coef`, "every differing knob was TYPED"; phase 1). Only `WANT_P1`'s two counts are computed from main,
+   and only phase 1 checks them: phase 2's and a resume's dry runs check `WANT_ALL` alone (they print main-computed counts that no line
+   checks). **New:** at the first save and at each end, the run must record the PIN's config, `production_config@8a9be0753ba9`, as
+   `metadata.json` `cli_args.recipe_source`, `cli_args.arch_source` and `model_config.json` `arch_source` (C's three runs record exactly
+   that); anything else, or a missing sidecar, stops the run at the first save (VOID ARM) and HOLDs at an end.
+3. **Main's `designs/production_config.json` is frozen until PLAIN-1 ends** (the orchestrator holds every other unit to it): `WANT_P1`'s
+   counts depend on it, and a phase-1 relaunch after a stop reads it again.
+4. **What was checked** (CPU, nothing created under `models/`; [`dryrun_amendment3.sh`](dryrun_amendment3.sh),
+   [`dryrun_amendment3.log`](dryrun_amendment3.log), 11 of 11). The three phase-1 dry runs as the driver issues them (nice 0, the card
+   visible, the lease's token file): exit 0, every line of both lists ([`dryrun_plain1_amendment3.txt`](dryrun_plain1_amendment3.txt) is
+   s5301's); the registered dry run of 2026-12-24 fails `WANT_P1` on the count alone. Phase 2 and a resume at the driver's own paths go as far
+   as a missing run allows (refused: no recipe record). On the driver rehearsal's stand-in run (8,000 steps at the pin, checkpoints every
+   4,000) both print `WANT_ALL`; their one refusal is that stand-in's disk need, 25,000 checkpoints to 100M. The stamp check passes the
+   stand-in and refuses main's blob in either `cli_args` key, a changed `model_config.json` stamp and a missing `metadata.json`. The driver's
+   order ([`driver_flow_rehearsal_amendment3.log`](driver_flow_rehearsal_amendment3.log), its faked dry run now
+   `dryrun_plain1_amendment3.txt`): every ARMED, END, SKIP, LOOK and HOLD line as in
+   [`driver_flow_rehearsal.log`](driver_flow_rehearsal.log); the new log also prints the START and GUARDS lines, which the registered one does not hold.

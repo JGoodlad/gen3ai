@@ -1,0 +1,26 @@
+== phase 1: the registered argvs
+PASS  phase 1 s5301: dry run exit 0, every line of WANT_ALL and WANT_P1 printed
+PASS  phase 1 s5302: dry run exit 0, every line of WANT_ALL and WANT_P1 printed
+PASS  phase 1 s5303: dry run exit 0, every line of WANT_ALL and WANT_P1 printed
+PASS  the registered dry run of 2026-12-24 (main's config then had 32 recipe knobs) now fails WANT_P1 (missing: 8 of 33 RECIPE knob(s) differ from recipe.fresh)
+== phase 2 and resume at the driver's own paths (no run dir yet)
+      phase 2 s5301: exit 3; last lines:
+          role        : RESTART of /home/goodlad/dev/gen3ai/models/rb_plain1_s5301
+          ✗ REFUSED (recipe record): a --model launch (restart: models/rb_plain1_s5301/final_model.zip) cannot find the recipe value its own run trained with for: --n-envs (/home/goodlad/dev/gen3ai/mo
+          ✗ DRY RUN — this command would NOT launch. Nothing was created or modified.
+      resume s5301: exit 3; last lines:
+          role        : RESTART of /home/goodlad/dev/gen3ai/models/rb_plain1_s5301
+          ✗ REFUSED (recipe record): a --model launch (restart: models/rb_plain1_s5301/checkpoints/checkpoint_7000000_steps.zip) cannot find the recipe value its own run trained with for: --n-envs (/h
+          ✗ DRY RUN — this command would NOT launch. Nothing was created or modified.
+== phase 2 and resume on the stand-in run (the rehearsal's, at the pin)
+PASS  phase 2 on the stand-in: dry run exit 3, WANT_ALL printed, its one refusal the stand-in's disk line: disk space  : ✗ REFUSED — 66.17 GiB free on /home/goodlad/.cache/gen3ai/plain1_driver_rehearsal/models/rb_plain1_s5301 vs 1406.73 GiB REQUIRED (checkpoint this |
+PASS  resume on the stand-in: dry run exit 3, WANT_ALL printed, refusals: disk space  : ✗ REFUSED — 66.31 GiB free on /home/goodlad/.cache/gen3ai/plain1_driver_rehearsal/models/rb_plain1_s5301 vs 707.61 GiB REQUIRED (checkpoint this r
+      p2_s5301_standin prints 2 count line(s) computed from main's config; the driver checks none on phase 2 or resume
+      r_s5301_standin prints 2 count line(s) computed from main's config; the driver checks none on phase 2 or resume
+== stamp_problems (production_config@8a9be0753ba9)
+PASS  the stand-in (trained at the pin) records the pin's stamp on all three keys
+PASS  metadata.json cli_args.recipe_source set to main's blob is refused: metadata.json cli_args.recipe_source is 'production_config@d22145ff7843'
+PASS  metadata.json cli_args.arch_source set to main's blob is refused: metadata.json cli_args.arch_source is 'production_config@d22145ff7843'
+PASS  model_config.json arch_source changed is refused: model_config.json arch_source is 'arch_flags'
+PASS  a run without metadata.json is refused (fails closed): FileNotFoundError: [Errno 2] No such file or directory: '<scratch>/stamp_none/metadata.json'
+11 of 11 PASS
