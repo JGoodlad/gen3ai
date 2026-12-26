@@ -5,6 +5,10 @@ const el = (tag, props, ...kids) => {
 	return e;
 };
 let filled = false;
+// The notice about Showdown's rules, to read again: the same text the panel showed (`rules.js`), with nothing to press.
+const RULES = globalThis.Gen3Rules;
+const part = (x) => (typeof x === 'string' ? x : x.q ? `\u201c${x.q}\u201d` : el('a', { href: x.href, target: '_blank', rel: 'noopener noreferrer' }, x.a));
+$('rules').replaceChildren(el('p', {}, el('strong', {}, RULES.text.title)), ...RULES.text.paragraphs.map((p) => el('p', {}, ...p.map(part))));
 // the buttons work from the first moment: what they say waits for the core to be up
 const core = {
 	waiting: [],
@@ -14,9 +18,13 @@ const core = {
 		else this.waiting.push(m);
 	},
 };
+/** Why Chrome's last call failed, or null. READING it is what tells Chrome the failure was handled: one left unread is
+ *  reported on the add-on's Errors button ("Unchecked runtime.lastError: Could not establish connection. Receiving end
+ *  does not exist."), which is all that happens when this page connects before the add-on's core page listens. */
+const failure = () => chrome.runtime.lastError?.message || null;
 async function connect() {
 	const late = new Promise((r) => setTimeout(() => r({ error: 'no answer' }), 5000));
-	const r = await Promise.race([chrome.runtime.sendMessage('ensure-core').catch((e) => ({ error: String(e) })), late]);
+	const r = await Promise.race([chrome.runtime.sendMessage('ensure-core').catch((e) => ({ error: failure() || String(e) })), late]);
 	if (!r?.ok) {
 		$('status').textContent = `The add-on is starting (${r?.error}).`;
 		setTimeout(connect, 1000);
@@ -25,6 +33,7 @@ async function connect() {
 	const port = chrome.runtime.connect({ name: 'options' });
 	let again = false;
 	const retry = () => {
+		failure();                   // the core is not up yet, or went away: expected, and tried again below
 		if (again) return;
 		again = true;
 		core.up = false;
@@ -64,6 +73,12 @@ function draw({ cfg, box, catalogue, tally, backend, browser, kept, fetching, ha
 		: saving.pieces ? `${saving.pieces} turn${saving.pieces === 1 ? '' : 's'} (${mb(saving.pending)}) wait in this browser for the box${saving.box ? `: ${saving.box}` : ''}.`
 			+ (saving.stuck ? ` The box will not take ${saving.stuck} game${saving.stuck === 1 ? '' : 's'} (it holds a different copy); they stay here until you delete them.` : '')
 		: 'Everything played so far is on the box.';
+	const read = RULES.state(cfg);
+	$('rulesWhen').textContent = read.accepted
+		? (read.at ? `You pressed "${RULES.button}" on ${new Date(read.at).toLocaleDateString(undefined, { dateStyle: 'long' })}.`
+			: `You pressed "${RULES.button}" in an earlier version of the add-on, which did not keep the date.`)
+		: read.earlier ? 'This text has changed since you read it: the panel shows it once more, the next time it opens on the public site.'
+			: 'Not read yet: the panel shows it the first time it opens on the public site.';
 	if (!filled) {
 		// never over what is being typed: the saved values can arrive a moment after the page
 		$('url').value ||= cfg.url;

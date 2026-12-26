@@ -28,13 +28,19 @@
 	/** The range a line leads with: over the likely sets when they disagree, else the one set's. */
 	const leading = (m) => (unsure(m) ? m.range.pct : m.pct);
 
-	/** The KO chance over the likely sets: "KO", "KO: depends on their set, up to 44%", or "" when no likely set gives one. */
+	/**
+	 * The KO chance over the likely sets: "KO", "KO: depends on their set, up to 44%", or "" when no likely set gives one.
+	 * When the target's HP is only a percent bar, every set's chance is a floor (it is worked out for the highest HP the
+	 * bar allows): the low end says "at least", and the high end is "or more", never a ceiling.
+	 */
 	function koOver(m) {
 		const [lo, hi] = m.range.ko_one;
+		const floor = m.hp_exact === false;
 		if (sure(lo)) return 'KO';
 		if (hi <= 0) return '';
-		if (pct(lo) === pct(hi)) return `KO ${m.hp_exact === false ? 'at least ' : ''}${pct(lo)}`;
-		return lo <= 0 ? `KO: depends on their set, up to ${pct(hi)}` : `KO: depends on their set, ${pct(lo)} to ${pct(hi)}`;
+		if (pct(lo) === pct(hi)) return `KO ${floor ? 'at least ' : ''}${pct(lo)}`;
+		const top = sure(hi) ? pct(hi) : `${pct(hi)}${floor ? ' or more' : ''}`;
+		return lo <= 0 ? `KO: depends on their set, up to ${top}` : `KO: depends on their set, ${floor ? 'at least ' : ''}${pct(lo)} to ${top}`;
 	}
 
 	/**
@@ -45,7 +51,7 @@
 	 *       type that does the most ("Grass 4×: 60–71%"), because its type is never shown.
 	 * tone  'dmg' | 'none' (it does nothing) | 'unknown' (not calculated) | 'status'
 	 */
-	function headline(m) {
+	function headline(m, who = 'its target') {
 		const typed = m.types?.length > 1 && m.types[0].kind === 'damage' ? `${m.types[0].type} ${m.types[0].eff}×: ` : '';
 		if (m.sub && (damages(m) || m.kind === 'ohko')) {
 			// It hits the Substitute, not the Pokemon: whether that breaks, and no KO as if it were not there. (The chance is a
@@ -75,9 +81,124 @@
 			return { text: `fails: ${m.why}`, ko: '', tone: 'none', over: null };
 		case 'not_calculated':
 			return { text: `not calculated: ${m.why}`, ko: '', tone: 'unknown', over: null };
-		default:
-			return { text: '', ko: '', tone: 'status', over: null };
+		default: {
+			// A move that does no damage by itself. For the ones the rules answer for: what it does to this target, or why it
+			// does nothing ("fails: already poisoned"); over the likely sets when they disagree (an ability that is only assumed).
+			const e = m.effect;
+			if (!e) return { text: '', ko: '', tone: 'status', over: null };
+			const sets = m.range?.sets ?? 1;
+			const fails = m.range ? (m.range.fails ?? 0) : (e.fails === null ? 0 : 1);
+			if (e.fails !== null && fails >= sets) return { text: `fails: ${e.fails}`, ko: '', tone: 'none', over: null };
+			if (e.fails !== null) return { text: `fails on the likeliest set: ${e.fails}`, ko: '', tone: 'none', over: `works on ${sets - fails} of ${sets} likely sets` };
+			return { text: `${e.does} ${who}`, ko: '', tone: 'effect', over: fails > 0 ? `fails on ${fails} of ${sets} likely sets` : null };
 		}
+		}
+	}
+
+	/**
+	 * Whether a move does nothing at all to the Pokemon it is aimed at: {why, fails, sets, all} or null.
+	 * why    the reason on the set it is answered for (null: it works there)
+	 * fails  on how many of the `sets` likely sets it does nothing; `all`: on every one of them
+	 */
+	function deadOn(m) {
+		if (!m) return null;
+		const why = ['immune', 'fails', 'blocked'].includes(m.kind) ? (m.why ?? null) : (m.effect?.fails ?? null);
+		const sets = m.range?.sets ?? 1;
+		const fails = m.range ? (m.range.fails ?? 0) : (why === null ? 0 : 1);
+		if (why === null && fails === 0) return null;
+		return { why, fails, sets, all: fails >= sets };
+	}
+
+	/** A share of Smogon's usage. The data is rounded, and what is only assumed is never certain: "100%" is not said. */
+	const usage = (p) => (p >= 0.995 ? '>99%' : pct(p));
+
+	/** The tag on a row that probably, or certainly, cannot happen. `holder`: the species whose ability does the holding. */
+	function mark(mk, holder) {
+		if (!mk) return '';
+		if (mk.kind === 'trapped') {
+			const share = mk.p === null || mk.p === undefined ? '' : ` (${usage(mk.p)} of ${holder || 'them'})`;
+			return `${mk.verdict === 'likely' ? 'likely trapped' : 'may be trapped'}: ${mk.by}${share}`;
+		}
+		if (mk.kind === 'cannot') return mk.p >= 1 ? `cannot be used: ${mk.why}` : `${mk.p >= 0.5 ? 'likely' : 'may be'} locked out: ${mk.why} (${usage(mk.p)})`;
+		return '';
+	}
+
+	/**
+	 * What holds a side's active Pokemon in, as one sentence. t: `advice.js`'s {verdict, by, p, removed};
+	 * side 'ours' | 'theirs'; holder: the species whose ability it is (theirs, for our side).
+	 * The network's figures are never changed: when switches were taken out, the share it gave them is said.
+	 */
+	function held(t, side, holder) {
+		if (!t) return '';
+		const ours = side === 'ours';
+		const ability = ['Arena Trap', 'Magnet Pull', 'Shadow Tag'].includes(t.by);
+		const by = ability ? (ours ? `${holder ? `${holder}'s ` : ''}${t.by}` : `your ${t.by}`) : t.by;
+		if (t.verdict === 'certain') {
+			const gave = t.removed > 0.0005 ? ` The network gave ${ours ? 'switches' : 'a switch'} ${pct(t.removed)}; its other figures are shown unchanged.` : '';
+			return `${ours ? 'You cannot switch' : 'They cannot switch'}: held in by ${by}.${gave}`;
+		}
+		const share = t.p === null || t.p === undefined ? (ours ? ' (the server says it is possible)' : '') : ` (${usage(t.p)} of ${ours ? (holder || 'them') : 'their usual sets'}${ours ? ' have it, by Smogon\'s usage' : ' are held'})`;
+		// (the marked switches may be folded away below the rows that can happen: the share the network gave them is said here)
+		const gave = t.marked > 0.0005 ? ` The network gave ${ours ? 'switches' : 'a switch'} ${pct(t.marked)}.` : '';
+		return `${ours ? 'You are' : 'They are'} ${t.verdict === 'likely' ? 'likely' : 'possibly'} held in by ${by}${share}${ours ? ': a switch would then be refused.' : '.'}${gave}`;
+	}
+
+	/** The same in a few words, for a window with little room (the whole sentence is one hover away). */
+	function heldBrief(t, side, holder) {
+		if (!t) return '';
+		const ours = side === 'ours';
+		const ability = ['Arena Trap', 'Magnet Pull', 'Shadow Tag'].includes(t.by);
+		const by = ability && !ours ? `your ${t.by}` : t.by;
+		if (t.verdict === 'certain') return `${ours ? 'You' : 'They'} cannot switch: ${by}.${t.removed > 0.0005 ? ` The network gave ${ours ? 'switches' : 'a switch'} ${pct(t.removed)}.` : ''}`;
+		const share = t.p === null || t.p === undefined ? '' : ours ? ` (${usage(t.p)} of ${holder || 'them'})` : ` (${usage(t.p)})`;
+		return `${ours ? 'You are' : 'They are'} ${t.verdict === 'likely' ? 'likely' : 'possibly'} trapped: ${by}${share}.${t.marked > 0.0005 ? ` The network gave ${ours ? 'switches' : 'a switch'} ${pct(t.marked)}.` : ''}`;
+	}
+
+	/**
+	 * Beside a pick: what it does when it does nothing to their active Pokemon, or when a switch is expected.
+	 * row   the pick with `advice.js`'s `dead` and `swap`; m: the move into their active Pokemon (`foe`);
+	 * mt    the same move into the Pokemon the network expects in most (`row.swap.to`), when the numbers have it
+	 * -> "fails on Machamp (already poisoned); burns Nidoking if they switch to it (93%)", or ''
+	 */
+	function purpose(row, m, mt, foe) {
+		const parts = [];
+		const d = row.dead;
+		if (d?.all) parts.push(`${m?.kind === 'immune' ? 'no effect on' : 'fails on'} ${foe}${d.why ? ` (${d.why})` : ''}`);
+		else if (d && d.fails > 0) parts.push(`${d.why === null ? 'fails' : 'works'} on ${d.why === null ? d.fails : d.sets - d.fails} of ${foe}'s ${d.sets} likely sets`);
+		const s = row.swap;
+		if (s && mt) {
+			const to = s.to;
+			const dt = deadOn(mt);
+			const h = headline(mt, to);
+			const chance = `${pct(s.p)}`;
+			if (dt?.all) parts.push(`does nothing to ${to} either${dt.why ? ` (${dt.why})` : ''}, their likeliest switch (${chance})`);
+			else if (h.tone === 'dmg') parts.push(`${h.text} to ${to}${h.ko ? `, ${h.ko}` : ''} if they switch to it (${chance})`);
+			else if (h.tone === 'effect') parts.push(`${h.text} if they switch to it (${chance})`);
+			if (s.people && parts.length) parts.push(people(s.people));
+		}
+		return parts.join('; ');
+	}
+
+	/**
+	 * Beside a call about a PERSON that the network is 90 % or more sure of: how often such calls came true
+	 * (`advice.js` `AGAINST_PEOPLE` holds the figures and their source). x: {kind, right (percent), n}.
+	 * The percentage beside it is the network's own and is not changed.
+	 */
+	function people(x) {
+		const near = [[70, '7 in 10'], [75, '3 in 4'], [80, '4 in 5'], [90, '9 in 10']].reduce((a, b) => (Math.abs(b[0] - x.right) < Math.abs(a[0] - x.right) ? b : a));
+		return `against people, calls this sure came true about ${near[1]}`;
+	}
+	const peopleFull = (x) => `Measured on rated public games against players rated 1500 or more: when the network was this sure of one named ${x.kind}, the person did it ${num(x.right)}% of ${x.n} times. `
+		+ 'Against its own past versions the same calls held about 9 in 10 or better. The percentage shown is the network\'s own, unchanged.';
+
+	/** Protect, Detect, Endure: the chance it works this turn, when that is not certain. */
+	const repeat = (chance, theirs) => `works ${pct(chance)} now: ${theirs ? 'they' : 'you'} used a protecting move last turn, and each success in a row halves it (never under 1 in 8)`;
+	const repeatBrief = (chance) => `works ${pct(chance)} now`;
+
+	/** Beside a KO figure: their Pokemon has shown Endure, or probably has it. e: `advice.js`'s {shown, p, chance}. */
+	function endure(e, foe) {
+		const has = e.shown ? `${foe} has shown Endure` : `${foe} probably has Endure (${pct(e.p)})`;
+		return `not a KO if it uses Endure: ${has}, which leaves it at 1 HP and works ${pct(e.chance)} now`;
 	}
 
 	/** An opponent's Hidden Power by type: the likeliest type's figure when it is not the worst one, and the range over all. */
@@ -109,7 +230,9 @@
 				out.push(t);
 			} else if (m.crit_in === 0) out.push('cannot crit');
 		}
-		if (m.acc !== null && m.acc !== undefined && m.acc < 100) out.push(`${num(m.acc)}% to hit`);
+		// (the chance to hit of a move that does nothing to this target anyway is no news)
+		const moot = !!m.effect && m.effect.fails !== null;
+		if (m.acc !== null && m.acc !== undefined && m.acc < 100 && !moot) out.push(`${num(m.acc)}% to hit`);
 		if (m.priority > 0) out.push(`priority +${m.priority}`);
 		else if (m.priority < 0) out.push(`moves late (priority ${m.priority})`);
 		for (const n of m.notes || []) out.push(n);
@@ -137,7 +260,7 @@
 
 	/** Everything about one move, for a tooltip. */
 	function full(m, who) {
-		const h = headline(m);
+		const h = headline(m, who);
 		const lines = [`${m.name} into ${who}: ${h.text || 'no damage'}${h.over ? ` ${h.over}` : ''}${h.ko ? ` (${h.ko})` : ''}`];
 		if (m.types?.length > 1) lines.push(`Its type is never shown. By type: ${m.types.map((t) => `${t.type} ${pct(t.p)}: ${t.pct ? span(t.pct) : 'no effect'}`).join('; ')}.`);
 		if (m.dmg) lines.push(`${m.dmg[0]} to ${m.dmg[1]} HP of ${m.max_hp}; it has ${m.hp} now${m.bp ? `; power ${m.bp}${m.type ? `, ${m.type}` : ''}${m.eff !== 1 && m.eff !== undefined ? `, x${m.eff}` : ''}` : ''}`);
@@ -191,5 +314,5 @@
 		return { text, short, detail, first };
 	}
 
-	globalThis.Gen3Numbers = { num, span, pct, ko, headline, detail, brief, full, speed, danger, leading, unsure };
+	globalThis.Gen3Numbers = { num, span, pct, ko, headline, detail, brief, full, speed, danger, leading, unsure, deadOn, mark, held, heldBrief, purpose, repeat, repeatBrief, endure, people, peopleFull };
 })();

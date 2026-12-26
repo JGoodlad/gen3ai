@@ -1,0 +1,53 @@
+{
+ "note": "Our Skarmory faces a Magneton after a Protect that worked: a switch, which Magnet Pull stops (a Steel type is held in, flying or not), and Protect again, which works half the time after one success, cannot simply be played. A switch that their ability probably stops is marked with Smogon's share of that ability and listed below what can happen; a refused switch makes the trap certain; Protect says its odds.",
+ "seed": [
+  5,
+  6,
+  7,
+  8
+ ],
+ "ours": "Blissey||leftovers|naturalcure|softboiled,icebeam,toxic,seismictoss|Bold|252,,252,,4,|||||]Zangoose||leftovers|immunity|falseswipe,brickbreak,swordsdance,return|Jolly|4,252,,,,252|||||]Skarmory|||keeneye|spikes,protect,roar,toxic|Careful|248,,8,,252,|F||||",
+ "theirs": "Magneton||magnet|magnetpull|sonicboom,thunderbolt,toxic,substitute|Modest|,,,252,,252|||||]Snorlax||leftovers|immunity|bodyslam,curse,rest,earthquake|Careful|252,,,,252,4|||||",
+ "turns": [
+  [
+   "move 4",
+   "move 1"
+  ],
+  [
+   "move 4",
+   "move 1"
+  ],
+  [
+   "switch 2",
+   "move 1"
+  ],
+  [
+   "move 1",
+   "move 1"
+  ],
+  [
+   "move 1",
+   "move 1"
+  ],
+  [
+   "switch 3",
+   "move 1"
+  ],
+  [
+   "move 2",
+   "move 1"
+  ],
+  [
+   "move 2",
+   "move 1"
+  ],
+  [
+   "switch 2",
+   null
+  ],
+  [
+   "move 4",
+   "move 1"
+  ]
+ ]
+}

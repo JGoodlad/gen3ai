@@ -10,7 +10,7 @@
 		<h2>Your box</h2>
 		<p>The address the box printed when you started it, and its token (<code>scripts/assist.sh token</code> on the box).</p>
 		<form id="box">
-			<label>Address <input id="url" type="url" placeholder="http://192.168.0.80:9371" required autocomplete="off"></label>
+			<label>Address <input id="url" type="url" placeholder="http://192.168.1.50:9371" required autocomplete="off"></label>
 			<label>Token <input id="token" type="password" required autocomplete="off"></label>
 			<button>Save and connect</button>
 		</form>
@@ -46,6 +46,13 @@
 		<p id="tally"></p>
 		<p><button id="export" type="button">Export as JSON</button> <button id="clear" type="button">Delete all records</button></p>
 	</section>
+	<section>
+		<h2>Showdown's rules on outside help</h2>
+		<p class="dim">The panel shows this the first time it opens on the public site, and again by itself only if this text changes.</p>
+		<div id="rules" class="notice"></div>
+		<p id="rulesWhen" role="status" class="dim"></p>
+	</section>
 </main>
+<script src="rules.js"></script>
 <script type="module" src="options.js"></script>
 </html>

@@ -1,0 +1,49 @@
+{
+ "note": "A status move into a Pokemon that already has a status does nothing to it, and may be meant for the Pokemon they are expected to bring in. A pick that cannot work on their active Pokemon says so and why (a status already there, a type or an ability, Safeguard, Sleep Clause), and says what it does to the Pokemon they are expected to switch to.",
+ "seed": [
+  31,
+  32,
+  33,
+  34
+ ],
+ "ours": "Weezing||leftovers|levitate|willowisp,toxic,sludgebomb,haze|Bold|252,,252,,4,|||||]Breloom||leftovers|effectspore|spore,focuspunch,machpunch,leechseed|Adamant|4,252,,,,252|||||]Swampert||leftovers|torrent|earthquake,icebeam,toxic,protect|Relaxed|252,,216,,40,|||||",
+ "theirs": "Nidoking||leftovers|poisonpoint|earthquake,icebeam,thunderbolt,safeguard|Modest|4,,,252,,252|||||]Machamp||leftovers|guts|crosschop,rockslide,rest,bulkup|Adamant|252,252,,,4,|||||]Celebi||leftovers|naturalcure|leechseed,recover,psychic,hiddenpowergrass|Bold|252,,220,,,36|||||]Snorlax||leftovers|immunity|bodyslam,curse,rest,earthquake|Careful|252,,,,252,4|||||",
+ "turns": [
+  [
+   "move 2",
+   "switch 2"
+  ],
+  [
+   "move 4",
+   "move 3"
+  ],
+  [
+   "switch 2",
+   "switch 3"
+  ],
+  [
+   "move 1",
+   "move 2"
+  ],
+  [
+   "move 1",
+   "switch 4"
+  ],
+  [
+   "move 4",
+   "switch 2"
+  ],
+  [
+   "switch 3",
+   "switch 1"
+  ],
+  [
+   "move 2",
+   "move 4"
+  ],
+  [
+   "move 3",
+   "move 1"
+  ]
+ ]
+}

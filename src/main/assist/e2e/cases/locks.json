@@ -1,0 +1,49 @@
+{
+ "note": "What else stops a move being chosen, and what stands against a KO figure, each as the simulator plays it: a Disable (the move it is on), an Encore (only the move used last), a Choice Band that is only assumed (Smogon's share of it) and one that is known, Torment on top of the lock, and a Pokemon that has shown Endure after one success (it works half the time).",
+ "seed": [
+  51,
+  52,
+  53,
+  54
+ ],
+ "ours": "Alakazam||leftovers|synchronize|calmmind,disable,encore,psychic|Modest|4,,,252,,252|||||]Skarmory||leftovers|keeneye|torment,taunt,spikes,drillpeck|Careful|252,,4,,252,|||||",
+ "theirs": "Blissey||leftovers|naturalcure|softboiled,seismictoss,icebeam,toxic|Bold|252,,252,,4,|||||]Dugtrio||choiceband|arenatrap|earthquake,rockslide,aerialace,hiddenpowerbug|Jolly|4,252,,,,252||,30,30,,30,|||]Heracross||salacberry|guts|endure,reversal,megahorn,rockslide|Jolly|4,252,,,,252|||||",
+ "turns": [
+  [
+   "move 1",
+   "move 3"
+  ],
+  [
+   "move 2",
+   "move 2"
+  ],
+  [
+   "move 3",
+   "move 2"
+  ],
+  [
+   "switch 2",
+   "switch 2"
+  ],
+  [
+   "move 3",
+   "move 1"
+  ],
+  [
+   "move 1",
+   "move 1"
+  ],
+  [
+   "move 3",
+   "switch 3"
+  ],
+  [
+   "move 4",
+   "move 1"
+  ],
+  [
+   "move 4",
+   "move 1"
+  ]
+ ]
+}

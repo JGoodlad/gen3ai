@@ -5,15 +5,15 @@
 .p { position: fixed; z-index: 2147483000; top: 56px; right: 12px; width: 348px; max-height: calc(100vh - 72px); display: flex; flex-direction: column;
 	background: #14171c; color: #e8eaed; border: 1px solid #353b45; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.45);
 	font: 13px/1.38 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.p.min .body, .p.min .now, .p.min .foot, .p.min .pub { display: none; }
+.p.min .body, .p.min .now, .p.min .foot { display: none; }
 .bar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; cursor: move; user-select: none; border-bottom: 1px solid #2a2f38; }
 .bar b { font-size: 14px; }
+.bar b span { font-weight: 400; font-size: 12px; color: #9aa3b0; }
 .bar .turn { color: #9aa3b0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 button { font: inherit; color: #e8eaed; background: #272d37; border: 1px solid #3c4452; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
 button:hover { background: #333b48; }
 button:focus-visible { outline: 2px solid #7db4ff; outline-offset: 1px; }
 button.stop { background: #b3261e; border-color: #e0554b; color: #fff; font-weight: 600; }
-.pub { padding: 5px 12px; font-size: 11.5px; color: #c9b27a; border-bottom: 1px solid #2a2f38; }
 /* .now: our pick and their expected action, with this matchup's numbers. Above the scrolling part and sized to the
    window, so that it is on screen whatever is open below and wherever that is scrolled to. */
 .now { flex: 0 0 auto; overflow-y: auto; padding: 0 12px; border-bottom: 1px solid #353b45; }
@@ -79,6 +79,13 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 .sub .more { color: #8b95a3; flex-basis: 100%; font-size: 11px; }
 .spd { font-size: 12px; color: #d5dbe3; padding: 0 0 6px; } .spd small { display: block; color: #8b95a3; font-size: 11px; }
 .spd.st { color: #e3c58a; margin-top: -3px; }
+.sub.for { color: #e3c58a; } .sub.effect b { color: #d5dbe3; font-weight: 400; }
+.tag.no { color: #e3c58a; border-color: #6b5a34; }
+/* .bare: the last step down, for a window so short that even the few-line form does not fit. One line for each thing,
+   cut at the edge (the whole of it is a hover away): our first pick, their first expected action, each with its figure. */
+.bare .sub, .bare .spd { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bare .sub > * { margin-right: 6px; } .bare section { padding: 6px 0 5px; } .bare h3 { margin-bottom: 3px; }
+.row.off .n, .row.off .v { color: #97a1af; font-weight: 400; } .row.off .t i { opacity: .45; }
 .grid { display: grid; gap: 2px 8px; font-size: 11.5px; margin-top: 3px; font-variant-numeric: tabular-nums; }
 .grid .h { color: #8b95a3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grid .h.r, .grid .c { text-align: right; white-space: nowrap; overflow: hidden; } .grid .c.hot, .cap .hot { color: #ffb86b; } .grid .c.ko, .cap .ko { color: #ff8f7d; font-weight: 650; }
@@ -86,8 +93,10 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 .known { color: #fff; } .assumed { color: #c5adf0; } .edited { color: #7fd6a4; }
 `;
 	const N = globalThis.Gen3Numbers;
+	const R = globalThis.Gen3Rules;
 	/** How many rows the part that never scrolls shows before "show more", by how much window there is. */
-	const ROWS = { roomy: { pick: 5, theirs: 5 }, normal: { pick: 3, theirs: 3 }, tight: { pick: 2, theirs: 2 }, tiny: { pick: 2, theirs: 1 } };
+	const ROWS = { roomy: { pick: 5, theirs: 5 }, normal: { pick: 3, theirs: 3 }, tight: { pick: 2, theirs: 2 }, tiny: { pick: 2, theirs: 1 }, bare: { pick: 1, theirs: 1 } };
+	const SHORT = ['tight', 'tiny', 'bare'];
 	const sameMove = (a, b) => a === b || (a.startsWith('hiddenpower') && b.startsWith('hiddenpower'));
 	const most = (m) => (m.kind === 'ohko' ? 1000 : Math.max(N.leading(m)?.[1] ?? 0, m.types_range?.pct[1] ?? 0));
 	const damaging = (m) => ['damage', 'fixed', 'fixed_range', 'ohko'].includes(m.kind) || (m.kind === 'immune' && N.unsure(m));
@@ -110,8 +119,10 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 	const section = (title, note, ...kids) => h('section', {}, h('h3', {}, title, note && h('span', {}, note)), ...kids);
 
 	globalThis.Gen3Panel = class {
-		constructor(on) {
+		/** `version`: the add-on's, from its manifest (the content script reads it there; it is never typed here). */
+		constructor(on, version = null) {
 			this.on = on;
+			this.version = version;
 			this.views = new Map();
 			this.open = new Set();
 			this.autoOn = false;
@@ -206,14 +217,14 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			// while a new turn is read the panel keeps its size (and shows nothing old): it does not jump every turn
 			if (was && v.status !== 'reading') this.height = null;
 			else if (was) this.height ??= was.offsetHeight + (this.el.querySelector('.now')?.offsetHeight || 0);
-			// how much room `.now` has: the window (a zoom shrinks it), less the bar, the foot and the public-server line
-			const room = innerHeight - (this.el.getBoundingClientRect().top || 56) - 16 - 40 - 34 - (v.public ? 40 : 0);
+			// how much room `.now` has: the window (a zoom shrinks it), less the bar and the foot
+			const room = innerHeight - (this.el.getBoundingClientRect().top || 56) - 16 - 40 - 34;
 			// roomy and normal leave the scrolling part below a fair share; a short window gets the few-line form, and a very
 			// short one (under about 450px of window) the fewest rows
 			const fits = room >= 900 ? 'roomy' : room >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
 			// ... and what has to go in it: a turn with more to say (a Substitute, moves that can KO, a Hidden Power's types) is
 			// drawn again one step more compact until it fits, so that it never needs scrolling
-			const steps = ['roomy', 'normal', 'tight', 'tiny'];
+			const steps = ['roomy', 'normal', 'tight', 'tiny', 'bare'];
 			for (let at = steps.indexOf(fits); ; at++) {
 				this.dense = steps[at];
 				if (this.paint(v, room, scroll) || at === steps.length - 1) break;
@@ -233,14 +244,13 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				: h('button', { title: 'The network chooses the moves until you stop it. Off again on every page load.',
 					onclick: () => this.on.auto(true) || this.auto(true, null) }, 'Autoplay');
 			this.el.replaceChildren(...[
-				h('div', { class: 'bar', onpointerdown: (e) => this.drag(e) }, h('b', {}, 'gen3ai'),
+				h('div', { class: 'bar', onpointerdown: (e) => this.drag(e) }, h('b', {}, 'gen3ai', this.version && h('span', {}, ` ${this.version}`)),
 					h('span', { class: 'turn' }, v.turn ? `Turn ${v.turn}` : '', v.opponent ? ` against ${v.opponent}` : ''), autoBtn,
 					h('button', { 'aria-label': this.min ? 'Open the panel' : 'Shrink the panel', onclick: () => {
 						this.min = !this.min;
 						this.draw();
 					} }, this.min ? '+' : '–')),
-				v.public && h('div', { class: 'pub' }, 'Public server: following Showdown\'s rules on outside help and bots is your responsibility.'),
-				this.pinned.length > 0 && h('div', { class: 'now', style: `max-height:${Math.max(200, room - { roomy: 140, normal: 140, tight: 50, tiny: 12 }[this.dense])}px` }, this.pinned),
+				this.pinned.length > 0 && h('div', { class: `now${this.dense === 'bare' ? ' bare' : ''}`, style: `max-height:${Math.max(200, room - { roomy: 140, normal: 140, tight: 50, tiny: 12, bare: 12 }[this.dense])}px` }, this.pinned),
 				h('div', { class: 'body', style: this.height ? `min-height:${this.height}px` : null }, below),
 				h('div', { class: 'foot' }, h('span', { class: 'm', title: v.model ? `sha256 ${v.model.sha256 || ''}` : '' },
 					v.model ? `${v.model.name}, ${v.backend === 'box' ? 'on the box' : 'in this browser'}, ${v.ms} ms` : ''),
@@ -278,6 +288,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			if (v.status !== 'ready') {
 				const bad = ['refused', 'dead', 'offline', 'note'].includes(v.status);
 				if (!(v.halt && v.status === 'refused')) out.push(h('div', { class: `msg${bad ? ' bad' : ''}` }, v.reason || 'Thinking about this turn…'));
+				if (v.status === 'ended') out.push(this.afterGame(v));
 				if (v.status !== 'reading' && (!v.simple || v.guessFirst)) out.push(this.versus(v));
 				return out;
 			}
@@ -286,6 +297,21 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			out.push(this.team(v), this.sets(v), this.versus(v),
 				h('div', { class: 'note' }, 'Damage, KO chances and speed are arithmetic for the set shown. Everything else is the model\'s belief, not fact: it is surest, and most often wrong, about teams unlike the ones it trained on.'));
 			return out;
+		}
+
+		/**
+		 * After a game of your own: the mark "inconclusive", for a game left for an outside reason. Offered quietly here (a
+		 * line, never a popup), and said first when the game ended by your own forfeit or on the timer. Set and removed here.
+		 */
+		afterGame(v) {
+			if (!v.canMark && !v.inconclusive && !v.markNote) return null;
+			const act = (label, set) => h('button', { class: 'fold', onclick: () => this.on.gameMark(v.room, set) }, label);
+			const left = v.end?.by !== 'us' ? null : v.end.how === 'forfeit' ? 'You forfeited this game.' : 'You lost this game on the timer.';
+			return h('div', { class: 'note after', title: 'An inconclusive game counts as neither a win nor a loss in anything that reads your saved games; its turns stay fully usable. The number of such games is shown beside your record.' },
+				v.inconclusive ? ['Marked inconclusive: neither a win nor a loss. ', v.canMark && act('Remove the mark', false)]
+					: left ? [`${left} If you left for an outside reason, `, act('mark it inconclusive', true), ': it then counts as neither a win nor a loss.']
+						: [act('Mark this game inconclusive', true), ' if you left it for an outside reason.'],
+				v.markNote && h('div', { class: 'miss' }, v.markNote));
 		}
 
 		/** Three questions in plain words, for someone who has never played. */
@@ -313,16 +339,13 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			return out;
 		}
 
-		/** Shown once, the first time the panel opens on the public site. */
+		/** Shown the first time the panel opens on the public site, and again only when its text has changed (`rules.js`
+		 *  holds the text; the settings page shows it too). Once it is accepted nothing about the rules is drawn here. */
 		rules() {
-			const q = (t) => h('span', { class: 'seen' }, `\u201c${t}\u201d`);
-			return h('div', { class: 'msg' }, h('div', { class: 'big' }, 'Before you use this on the public server'),
-				h('p', {}, 'Smogon\'s ', h('a', { href: 'https://www.smogon.com/forums/threads/initial-policy-on-bots.3789528/', target: '_blank', rel: 'noopener noreferrer' }, 'policy on bots'),
-					' of 9 October 2026 says:'),
-				h('p', {}, 'In tournaments: ', q('using AI tools to assist during tournaments is ghosting, and would result in an immediate ban'), '.'),
-				h('p', {}, 'On the ladder, help is not forbidden by name, but it is unwelcome: ', q('We don\'t think bot assisted play being the default online is a good outcome'), '.'),
-				h('p', {}, 'Whether to use it is your decision, and your account\'s risk.'),
-				h('button', { onclick: () => this.on.rulesSeen() }, 'I have read this'));
+			const part = (x) => (typeof x === 'string' ? x : x.q ? h('span', { class: 'seen' }, `\u201c${x.q}\u201d`)
+				: h('a', { href: x.href, target: '_blank', rel: 'noopener noreferrer' }, x.a));
+			return h('div', { class: 'msg' }, h('div', { class: 'big' }, R.text.title), R.text.paragraphs.map((p) => h('p', {}, p.map(part))),
+				h('button', { onclick: () => this.on.rulesSeen() }, R.button));
 		}
 
 		expected(v) {
@@ -343,11 +366,15 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const c = this.numbers(v);
 			const me = c?.us.find((m) => m.active && !m.fainted);
 			const hitsMe = c?.in.find((x) => x.active);
+			const tightNow = SHORT.includes(this.dense);
+			const heldIn = N.held(v.held?.theirs, 'theirs', me?.species);
 			const under = (r) => {
 				if (!c) return null;
 				if (r.kind === 'move' && me && hitsMe) {
 					const m = hitsMe.moves.find((x) => sameMove(x.id, r.id));
-					return m && this.line(m, `your ${me.species}`);
+					// (Protect, Detect, Endure used again: the chance it works, which halves with each success in a row)
+					const again = r.chance !== undefined && h('div', { class: 'sub for', title: N.repeat(r.chance, true) }, h('span', { class: 'more' }, tightNow ? N.repeatBrief(r.chance) : N.repeat(r.chance, true)));
+					return [m && this.line(m, `your ${me.species}`), again];
 				}
 				if (r.kind === 'switch') {
 					const best = worst(c.out.find((x) => x.to === r.id)?.moves || []);
@@ -360,11 +387,15 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			const risks = !c || !hitsMe || !me ? [] : hitsMe.moves.filter((m) => N.danger(m) && !listed(m)).sort((a, b) => most(b) - most(a));
 			const chance = (m) => v.intent.find((r) => r.kind === 'move' && sameMove(m.id, r.id))?.p;
 			return section(title, `${pct(1 - sw)} a move, ${pct(sw)} a switch`,
-				rows.map((r, i) => [bar(r.seen ? '' : 'guess', r.label, r.p, r.kind.startsWith('other') ? null : r.seen ? null : tag('guess'), i === 0), under(r)]),
-				risks.slice(0, { roomy: 3, normal: 3, tight: 2, tiny: 1 }[this.dense]).map((m) => [bar(m.src === 'seen' ? '' : 'guess', m.name.replace(/^(Hidden Power) .*/, '$1'), chance(m) ?? 0, tag(chance(m) === undefined ? 'not expected, can KO' : 'can KO')),
+				rows.map((r, i) => [this.marked(bar(r.seen ? '' : 'guess', r.label, r.p, [r.kind.startsWith('other') ? null : r.seen ? null : tag('guess'), this.markTag(r, me?.species)], i === 0 && !r.mark), r), under(r),
+					// (against a person, a call this sure: how often such calls came true; the figure itself is not changed)
+					// (in the shortest window of all it gives way, like every second line)
+					r.people && this.dense !== 'bare' && h('div', { class: 'sub for', title: N.peopleFull(r.people) }, h('span', { class: 'more' }, N.people(r.people)))]),
+				risks.slice(0, { roomy: 3, normal: 3, tight: 2, tiny: 1, bare: 1 }[this.dense]).map((m) => [bar(m.src === 'seen' ? '' : 'guess', m.name.replace(/^(Hidden Power) .*/, '$1'), chance(m) ?? 0, tag(chance(m) === undefined ? 'not expected, can KO' : 'can KO')),
 					this.line(m, `your ${me.species}`)]),
 				(rest > 0.005 || hidden > 0 || this.more.intent) && h('div', { class: 'dim' }, rest > 0.005 ? `everything else ${pct(rest)} ` : null,
 					(hidden > 0 || this.more.intent) && this.fold('intent', hidden > 0 ? `show ${hidden} more` : 'show fewer')),
+				heldIn && h('div', { class: 'spd st', title: heldIn }, tightNow ? N.heldBrief(v.held.theirs, 'theirs', me?.species) : heldIn),
 				mine && h('div', { class: 'last' }, `You expect: ${mine}`),
 				c && this.switchIns(c, v.intent));
 		}
@@ -386,17 +417,39 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			if (!l || (!l.theirs && !l.ours)) return null;
 			const t = l.theirs;
 			const o = l.ours;
-			// short, and allowed a second line: the half that matters is the second one ("expected …")
-			const theirs = t && [`They ${t.text}`, t.modelHit ? `as expected (${pct(t.modelP)})` : `expected: ${t.model} (gave this ${pct(t.modelP)})`];
+			// The half that matters is the second one ("expected …"), and it must never be cut off. With room: the whole
+			// sentence, on a second line when it needs one. In a short window: the same without the percentages and the turn
+			// number (both a hover away), which fits one line; it may still wrap rather than lose its end.
+			if (this.dense === 'bare') return null;            // (the shortest window of all: this turn's decision only)
+			const tight = SHORT.includes(this.dense);
 			const how = o?.inferred ? ' (read from the battle: the click was not seen)' : '';
-			const ours = o && (o.chose ? [`You chose ${o.chose}`, `${o.same ? 'our pick too' : `our pick: ${o.pick} (${pct(o.pickP)})`}${how}`] : [`Our pick: ${o.pick} (${pct(o.pickP)})`, 'your choice was not seen']);
-			// (a second line where there is room for one; in a short window one line, the rest a hover away)
-			const one = this.dense === 'tiny' || this.dense === 'tight' ? 'display:block;white-space:nowrap;text-overflow:ellipsis' : null;
-			const row = (x, cls) => x && h('div', { title: x.join(': '), style: one }, x[0], h('span', { class: 'dim' }, ' · '), h('span', { class: cls }, x[1]));
+			// Each percentage stands next to the action it belongs to: what they did, with what the network gave THAT; and what
+			// it expected most, with what it gave that. ("expected: X (gave this N%)" was read as the chance of X.)
+			const did = t && `They ${t.text} (${pct(t.modelP)})`;
+			const theirs = t && [did, t.modelHit ? 'as expected' : `expected ${t.model}${t.modelTopP === null || t.modelTopP === undefined ? '' : ` (${pct(t.modelTopP)})`}`];
+			// (a choice the server turned down, a switch out of a trap, is said as that: it was tried, and it did not happen)
+			const chose = o?.refused ? `The server refused ${o.chose}` : `You chose ${o?.chose}`;
+			const ours = o && (o.chose ? [chose, `${o.same ? 'our pick too' : `our pick: ${o.pick} (${pct(o.pickP)})`}${how}`] : [`Our pick: ${o.pick} (${pct(o.pickP)})`, 'your choice was not seen']);
+			const theirsShort = t && [`They ${t.text}`, t.modelHit ? 'as expected' : `expected ${t.model}`];
+			const oursShort = o && (o.chose ? [chose, `${o.same ? 'our pick too' : `our pick ${o.pick}`}${o.inferred ? ' (read from the battle)' : ''}`] : [`Our pick ${o.pick}`, 'your choice was not seen']);
+			const row = (x, whole, cls) => x && h('div', { title: whole.join(': ') }, x[0], h('span', { class: 'dim' }, ' · '), h('span', { class: cls }, x[1]));
+			const mark = t?.modelHit ? 'hit' : 'miss';
 			// a very short window: one line (the other is one hover away)
-			const lines = this.dense === 'tiny' ? [row(ours || theirs, ours ? '' : t.modelHit ? 'hit' : 'miss')] : [row(theirs, t?.modelHit ? 'hit' : 'miss'), row(ours, '')];
+			const lines = this.dense === 'tiny' ? [ours ? row(oursShort, ours, '') : row(theirsShort, theirs, mark)]
+				: tight ? [row(theirsShort, theirs, mark), row(oursShort, ours, '')] : [row(theirs, theirs, mark), row(ours, ours, '')];
 			return h('div', { class: 'lt', title: `Turn ${l.turn}. ${[theirs, ours].filter(Boolean).map((x) => x.join(': ')).join('. ')}.` },
-				h('span', { class: 'dim', style: 'float:right;padding-left:8px' }, `turn ${l.turn}`), lines);
+				!tight && h('span', { class: 'dim', style: 'float:right;padding-left:8px' }, `turn ${l.turn}`), lines);
+		}
+
+		/** The tag on a row that probably or certainly cannot happen (`advice.js` put the mark there; nothing is worked out here). */
+		markTag(r, holder) {
+			return r.mark ? h('span', { class: 'tag no', title: N.mark(r.mark, holder) }, N.mark(r.mark, holder)) : null;
+		}
+
+		/** Such a row is drawn quieter: its percentage is the network's own, unchanged. */
+		marked(row, r) {
+			if (r.mark) row.className += ' off';
+			return row;
 		}
 
 		/** The battle's damage numbers, when there are any this turn. */
@@ -406,9 +459,11 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 
 		/** One move's numbers under its row: the damage, a KO, and what the number leans on. `lead` names the move when the row does not. */
 		line(m, who, lead) {
-			const top = N.headline(m);
+			const top = N.headline(m, who);
 			if (top.tone === 'status') return null;
-			const tight = this.dense === 'tight' || this.dense === 'tiny';
+			const tight = SHORT.includes(this.dense);
+			// (what a move that does no damage does when it works is no news in a short window: only that it fails is)
+			if (top.tone === 'effect' && tight && !top.over) return null;
 			// in a short window: one line, with the range over the sets and the chance to hit; the rest is in the tooltip
 			const more = tight ? N.brief(m) : N.detail(m);
 			return h('div', { class: `sub ${top.tone}${tight ? ' tight' : ''}`, title: N.full(m, who) },
@@ -444,7 +499,7 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			};
 			const who = (x) => c.us.find((m) => m.key === x.to)?.species || x.to;
 			const open = this.more.grid !== (this.dense === 'roomy');          // open by default only where there is room
-			if (!open && this.dense === 'tiny') return null;                   // a very short window: one click on "show more" brings it
+			if (!open && (this.dense === 'tiny' || this.dense === 'bare')) return null;                   // a very short window: one click on "show more" brings it
 			if (!open) return h('div', { class: 'cap' }, this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`));
 			return [h('div', { class: 'cap', title: 'Percent of your Pokémon\'s full HP, without a crit. A switch-in takes Spikes first. Purple columns are moves they have not shown. Hover a number for the rest.' },
 				this.fold('grid', `${c.them.find((m) => m.active)?.species || 'Their'} moves into your switch-ins`), ', % of full HP over the likely sets (', h('span', { class: 'hot' }, 'half or a 2HKO'), ', ', h('span', { class: 'ko' }, 'can KO'), ')'),
@@ -528,7 +583,14 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				if (!c) return null;
 				if (r.kind === 'move' && foe && hit) {
 					const m = hit.moves.find((x) => sameMove(x.id, r.id));
-					return m && this.line(m, foe.species);
+					if (!m) return null;
+					// what the pick is for when it does nothing to their active Pokemon, or when a switch is expected; a
+					// protecting move's chance; and Endure against a KO figure
+					const mt = r.swap && c.out.find((x) => x.to === r.swap.id)?.moves.find((x) => sameMove(x.id, r.id));
+					const why = [N.purpose(r, m, mt, foe.species), r.chance !== undefined && (tightNow ? N.repeatBrief(r.chance) : N.repeat(r.chance, false)), r.endure && N.endure(r.endure, foe.species)].filter(Boolean);
+					// (the reason it does nothing is in the sentence: the bare "fails: …" line above it would say it twice)
+					return [!(r.dead?.all && N.headline(m, foe.species).tone === 'none') && this.line(m, foe.species),
+						why.length > 0 && h('div', { class: 'sub for', title: why.join('\n') }, h('span', { class: 'more' }, why.join(' · ')))];
 				}
 				if (r.kind === 'switch') {
 					const x = c.in.find((e) => e.to.replace(/^p[12]: /, '') === r.nick);
@@ -539,8 +601,11 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 				return null;
 			};
 			const sp = c?.speed && foe ? N.speed(c.speed, 'they', foe.spread.src === 'edited') : null;
+			const tightNow = SHORT.includes(this.dense);
+			const heldIn = N.held(v.held?.ours, 'ours', foe?.species);
 			const most = Math.min(5, v.pick.length);
-			const shown = this.more.pick || v.forced ? most : Math.min(most, ROWS[this.dense].pick);
+			// (replacing a fainted Pokemon every switch is listed; in the shortest window of all, the first two)
+			const shown = this.more.pick ? most : v.forced ? (this.dense === 'bare' ? Math.min(most, 2) : most) : Math.min(most, ROWS[this.dense].pick);
 			// what stands between a move and its target right now, or stops a Pokemon moving: said in words (`states.rs`)
 			const me = c?.us.find((m) => m.active && !m.fainted);
 			const state = (who, m) => m && [m.sub && `${who} Substitute up${m.sub[0] === m.sub[2] ? ', untouched' : ''} (${m.sub[0] === m.sub[1] ? m.sub[0] : `${m.sub[0]} to ${m.sub[1]}`} of ${m.sub[2]} HP)`,
@@ -549,15 +614,16 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			return section('Our pick', `we win ${pct(v.win)} (estimate)`,
 				// (in the shortest window the speed keeps to one line; the whole of it is a hover away)
 				sp && h('div', { class: 'spd', title: [sp.text, ...sp.detail].join('\n'), style: this.dense === 'tiny' ? 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis' : null }, sp.short),
-				states.length > 0 && h('div', { class: 'spd st', title: states.join('\n') }, states.join(' · ')),
+				states.length > 0 && this.dense !== 'bare' && h('div', { class: 'spd st', title: states.join('\n') }, states.join(' · ')),
 				v.pick.slice(0, shown).map((r, i) => {
-					const row = bar('mine', r.label, r.p, null, i === 0);
+					const row = this.marked(bar('mine', r.label, r.p, this.markTag(r, foe?.species), i === 0 && !r.mark), r);
 					row.dataset.token = r.token;         // which choice this row is (the test bench plays it by hand)
 					return [row, under(r)];
 				}),
 				(most > shown || (this.more.pick && !v.forced && most > ROWS[this.dense].pick))
 					&& h('div', {}, this.fold('pick', most > shown ? `show ${most - shown} more` : 'show fewer')),
 				v.calc?.error && h('div', { class: 'dim' }, v.calc.error),
+				heldIn && h('div', { class: 'spd st', title: heldIn }, tightNow ? N.heldBrief(v.held.ours, 'ours', foe?.species) : heldIn),
 				v.chosen && h('div', { class: 'last' }, 'You have chosen for this turn.'));
 		}
 
@@ -574,7 +640,8 @@ label.sw { display: inline-flex; gap: 6px; align-items: center; cursor: pointer;
 			return section('You versus the model', t.guessed ? `you ${t.you} of ${t.guessed}, model ${t.modelOnGuessed} of ${t.guessed}` : 'no guesses yet',
 				l && h('div', { class: 'last' }, `Turn ${l.turn}: they ${l.text}. `,
 					l.guess && h('span', { class: l.guessHit ? 'hit' : 'miss' }, `You: ${l.guess}. `),
-					h('span', { class: l.modelHit ? 'hit' : 'miss' }, `Model: ${l.model} (gave this ${pct(l.modelP)}).`)),
+					h('span', { class: l.modelHit ? 'hit' : 'miss' }, l.modelHit ? `Model: ${l.model} (${pct(l.modelP)}).`
+						: `Model: ${l.model}${l.modelTopP === null || l.modelTopP === undefined ? '' : ` (${pct(l.modelTopP)})`}; it gave what they did ${pct(l.modelP)}.`)),
 				h('div', { class: 'last' }, `Over all ${t.turns} scored turns the model's first choice was right ${t.turns ? pct(t.model / t.turns) : '-'} of the time.`));
 		}
 	};

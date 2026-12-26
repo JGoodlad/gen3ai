@@ -13,12 +13,28 @@
 		guess: (room, id, key) => say({ t: 'guess', room, id, key }),
 		set: (key, on) => say({ t: 'set', key, on }),
 		rulesSeen: () => say({ t: 'rulesSeen' }),
+		gameMark: (room, set) => say({ t: 'gamemark', room, set }),
 		auto: (on) => {
 			auto = on && watching();      // the switch in the page is the last word: off here means nothing is sent
 			say({ t: 'auto', on: auto });
 		},
-	});
+	}, chrome.runtime.getManifest().version);       // the title bar shows which add-on this is
 	let auto = false;
+
+	// "Forfeit, mark inconclusive" in Showdown's own forfeit popup (`press.js`, the one file that presses a control of the
+	// client): the core stores the mark and says whether it did; nothing is pressed unless it did, within about a second.
+	const leaving = new Map();          // nonce -> what to call with the core's answer
+	const forfeit = new globalThis.Gen3Press.ForfeitOption({
+		rooms: () => [...panel.views.values()].filter((v) => v.mine).map((v) => v.room),
+		store: (room) => new Promise((done) => {
+			const nonce = Array.from(crypto.getRandomValues(new Uint32Array(2)), (x) => x.toString(16)).join('');
+			leaving.set(nonce, done);
+			setTimeout(() => leaving.delete(nonce) && done(false), 1500);
+			say({ t: 'leave', room, nonce });
+		}),
+	});
+	const startForfeit = () => (document.documentElement ? forfeit.start() : setTimeout(startForfeit, 20));
+	startForfeit();
 
 	const say = (m) => {
 		try {
@@ -32,8 +48,9 @@
 		const v = panel.current?.();
 		if (!v || v.status !== 'ready' || !v.id) return;
 		const shown = !panel.min && panel.host?.style.display !== 'none' && document.visibilityState === 'visible';
+		// (`tab`: whether this tab is in front, so that a pick that could not be seen says why)
 		const m = { t: 'seen', room: v.room, id: v.id, pick: shown && !v.hidden && !!v.pick?.length, panel: panel.min ? 'minimised' : v.simple ? 'simple' : 'full',
-			guess: v.guessFirst ? (v.hidden ? 'hidden' : 'revealed') : 'off' };
+			tab: document.visibilityState, guess: v.guessFirst ? (v.hidden ? 'hidden' : 'revealed') : 'off' };
 		const key = JSON.stringify(m);
 		if (key === lastSeen) return;
 		lastSeen = key;
@@ -61,6 +78,11 @@
 		await new Promise((r) => setTimeout(r, demo && ms <= 1000 ? 400 : ms));
 	}
 
+	/** Why Chrome's last call failed, or null. READING it is what tells Chrome the failure was handled: one left unread is
+	 *  reported on the add-on's Errors button ("Unchecked runtime.lastError: Could not establish connection. Receiving end
+	 *  does not exist."), which is all that happens when this page connects before the add-on's core page listens. */
+	const failure = () => chrome.runtime?.lastError?.message || null;
+
 	async function connect() {
 		if (!chrome.runtime?.id) {
 			// the add-on was reloaded or removed under this page: it can only come back with the page
@@ -68,7 +90,7 @@
 			return;
 		}
 		const late = new Promise((r) => setTimeout(r, 5000));
-		const r = await Promise.race([chrome.runtime.sendMessage('ensure-core').catch(() => null), late]);
+		const r = await Promise.race([chrome.runtime.sendMessage('ensure-core').catch(() => (failure(), null)), late]);
 		if (!r?.ok) {
 			setTimeout(connect, 1000);
 			return;
@@ -76,6 +98,7 @@
 		const port = chrome.runtime.connect({ name: 'page' });
 		let again = false;
 		const retry = () => {
+			failure();                 // the core is not up yet, or went away: expected, and tried again below
 			if (again) return;
 			again = true;
 			if (core === port) core = null;
@@ -89,6 +112,10 @@
 				core = port;
 				if (demo) mode();
 				for (const e of log) core.postMessage(e);
+			} else if (m.t === 'left') {
+				const done = leaving.get(m.nonce);
+				leaving.delete(m.nonce);
+				done?.(m.ok === true);
 			} else if (m.t === 'view') {
 				panel.view(m.view);
 				tellSeen();

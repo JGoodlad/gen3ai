@@ -58,17 +58,39 @@ export function actualKey(options, label) {
  * Our side of the turn before: what our first pick was and what the player then chose.
  * mine   {id, top: {token, label, p}, labels: {token: label}}: the picks shown at that decision (null: none were)
  * chose  {id, token, text}: the choice the page sent for it (null: none was seen)
- * -> {pick, pickP, chose, same}, or null when no pick was shown. `same` only says the two were the same choice.
+ * -> {pick, pickP, chose, same, inferred, refused}, or null when no pick was shown. `same` only says the two were the same choice.
  */
 export function ourSide(mine, chose) {
 	if (!mine?.top) return null;
 	const made = chose && chose.id === mine.id && chose.token ? chose : null;
-	// `inferred`: the click itself was not seen, and the choice is read from what the battle then showed
+	// `inferred`: the click itself was not seen, and the choice is read from what the battle then showed.
+	// `refused`: the server turned the choice down (a switch out of a trap), and it sent the request again
 	return { pick: mine.top.label, pickP: mine.top.p, chose: made ? (mine.labels[made.token] ?? made.text ?? made.token) : null, same: !!made && made.token === mine.top.token,
-		inferred: !!made?.inferred };
+		inferred: !!made?.inferred, refused: !!made?.refused };
 }
 
 export const topKey = (p) => Object.entries(p).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+
+/**
+ * Where a scored turn was played: 'public' | 'demo' | 'local' (the saved games' `head.where`). A record from before the
+ * field existed says only its socket's host: the public site's are play.pokemonshowdown.com and *.psim.us, and every
+ * other one (the box's address, localhost) was a server of ours.
+ */
+export function playedOn(rec) {
+	if (['public', 'demo', 'local'].includes(rec.where)) return rec.where;
+	const host = String(rec.battle ?? '').split('/')[0].toLowerCase();
+	return host === 'play.pokemonshowdown.com' || host.endsWith('.psim.us') ? 'public' : 'local';
+}
+
+/**
+ * The all-time record is of the public server only: a demo game must not count in it.
+ * keys, records: the stored records and their keys, in the same order -> {keep: the public ones, drop: the keys of the rest}.
+ */
+export function publicOnly(keys, records) {
+	const out = { keep: [], drop: [] };
+	records.forEach((r, i) => (playedOn(r) === 'public' ? out.keep.push(r) : out.drop.push(keys[i])));
+	return out;
+}
 
 export function tally(records) {
 	const t = { turns: records.length, model: 0, guessed: 0, you: 0, modelOnGuessed: 0 };

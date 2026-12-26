@@ -62,7 +62,7 @@ def test_the_extension_never_starts_a_game_or_chats():
     assert "|/choose ${best.token}" in core and "if (!mayAutoplay(b))" in core and "/v1/autoplay" not in core + (EXT / "box.js").read_text()
     hook = (EXT / "hook.js").read_text()
     from main.assist.demo import PAGE_PORT
-    assert f"const DEMO_PORT = '{PAGE_PORT}';" in hook and "const send = watching() && data.t === 'send' && CHOICE.test(String(data.text)) && senders.get(data.c);" in hook
+    assert f"const DEMO_PORT = '{PAGE_PORT}';" in hook and "const send = watching() && data.t === 'send' && autoplayable(data.text) && senders.get(data.c);" in hook
     assert hook.count("senders.get(") == 1 and "auto && watching()" in (EXT / "content.js").read_text()
     # no setting turns it on: all the settings page and the stored settings hold about it is the Watch scene's pause
     assert not re.search(r"autoplay", (EXT / "options.html").read_text(), re.I)
@@ -70,6 +70,25 @@ def test_the_extension_never_starts_a_game_or_chats():
     for p in EXT.glob("*.js"):
         for cmd in ("/search", "/challenge", "/accept", "/pm", "/msg", "/join", "/trn"):
             assert cmd not in p.read_text(), (p.name, cmd)
+
+
+def test_only_one_file_presses_a_control_of_the_client_and_nothing_sends_a_forfeit():
+    """``press.js`` is the one place the add-on presses a button the Showdown client drew (its own Forfeit, for "Forfeit,
+    mark inconclusive", on the person's own click; ``js_tests/press.test.mjs`` plays every case). No other file calls
+    ``click()`` on anything but its own download link, none dispatches an event into the page, and none writes a forfeit."""
+    clicks = {p.name: len(re.findall(r"\.click\(\)", p.read_text())) for p in EXT.glob("*.js")}
+    assert {k: v for k, v in clicks.items() if v} == {"press.js": 1, "options.js": 1}
+    press = (EXT / "press.js").read_text()
+    assert "if (!ev || ev.isTrusted !== true) return false;" in press and "if (ev.isTrusted !== true || this.busy.has(el)) return;" in press
+    assert press.count("button.click();") == 1 and press.count("press(") == 2          # its definition, and its one use
+    for p in EXT.glob("*.js"):
+        t = p.read_text()
+        assert not re.search(r"dispatchEvent\(|\.submit\(\)|requestSubmit\(", t), p.name
+        if p.name not in ("choice.js",):                       # (which only READS what a client sent)
+            assert "/forfeit" not in t.replace("/closeand /inopener /forfeit", "").replace("/closeand /inopener /closeand /forfeit", ""), p.name
+    m = json.loads((EXT / "manifest.json").read_text())
+    assert m["content_scripts"][1]["js"].index("press.js") < m["content_scripts"][1]["js"].index("content.js")
+    assert "press.js" not in m["content_scripts"][0]["js"], "never in the page's own world"
 
 
 def test_the_zip_holds_exactly_the_extension_and_rebuilds_the_same(tmp_path):
@@ -293,7 +312,13 @@ def test_the_damage_numbers_are_showdowns_own(reader_wasm):
 HIT_MUST_SEE = {"damage": 1500, "fixed": 120, "ohko": 60, "immune": 80, "fails": 80, "  with a Substitute up": 900, "  with the Substitute broken": 450,
                 "  with the Substitute held": 280, "  with a multi-hit move through a Substitute": 50, "  with hits after the Substitute broke": 20,
                 "  with a fixed amount into a Substitute": 50, "  with a one-hit KO into a Substitute": 25, "  with a KO": 250, "  with a crit": 300,
-                "status move stopped by the Substitute": 60, "status move past the Substitute": 120}
+                "status move stopped by the Substitute": 60, "status move past the Substitute": 120,
+                # what a move that does no damage is FOR (``rules.rs`` ``effect``): that it works, and each kind of reason it does not
+                "a move that does no damage: it does what it is for": 300, "a move that does no damage: fails (already has it)": 90,
+                "a move that does no damage: fails (its Substitute)": 250, "a move that does no damage: fails (Safeguard)": 20,
+                "a move that does no damage: fails (Mist)": 25, "a move that does no damage: fails (its type)": 8,
+                "a move that does no damage: fails (Clear Body)": 5, "a move that does no damage: fails (it has no one to bring in)": 40,
+                "a move that does no damage: fails (it works only on the other sex)": 8}
 
 
 @pytest.mark.slow
@@ -301,12 +326,14 @@ HIT_MUST_SEE = {"damage": 1500, "fixed": 120, "ohko": 60, "immune": 80, "fails":
 def test_a_whole_hit_in_showdowns_simulator_ends_where_the_numbers_say(reader_wasm):
     """What ``getDamage`` cannot see (a Substitute, each hit of a multi-hit move, False Swipe, the gates before the damage):
     the move is used in ``deps/pokemon-showdown``'s simulator with every die named, and the calculation must say where the
-    target ends, its HP and what is left of its Substitute, to the point; a status move, whether a Substitute stops it."""
+    target ends, its HP and what is left of its Substitute, to the point; a status move, whether a Substitute stops it, and
+    whether it does what it is for to this target (its status, temporary states or stat stages change exactly when the
+    calculation says it works)."""
     r = subprocess.run(["node", str(HERE / "e2e" / "hit_fuzz.mjs"), f"--wasm={reader_wasm}", f"--data={repo_path('data', 'pokemon')}", "--seed=20261226",
-                        "--cases=3000", "--show=3"], capture_output=True, text=True, timeout=900)
+                        "--cases=5000", "--show=3"], capture_output=True, text=True, timeout=900)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
     rep = json.loads(r.stdout[:r.stdout.index("\n}") + 2])
-    assert rep["failed"] == 0 and rep["compared"] >= 2800
+    assert rep["failed"] == 0 and rep["compared"] >= 4700
     thin = {k: (rep["seen"].get(k, 0), n) for k, n in HIT_MUST_SEE.items() if rep["seen"].get(k, 0) < n}
     assert not thin, f"the whole-hit check no longer reaches (seen, wanted): {thin}"
 
@@ -316,10 +343,19 @@ def test_a_whole_hit_in_showdowns_simulator_ends_where_the_numbers_say(reader_wa
 def test_the_defects_seen_in_real_games_stay_fixed(reader_wasm, tmp_path):
     """``testdata/cases``: each defect a real game showed, as a short battle recorded from the simulator (``e2e/make_case.mjs``)
     and what the panel must say at the decision where it went wrong: a KO through a Substitute, a Hidden Power answered
-    for one believed type, an Explosion with no number."""
+    for one believed type, an Explosion with no number, a switch out of a Magnet Pull shown as playable and a second Protect
+    as certain, a taunted Pokemon's Calm Mind listed, a status move into a Pokemon that already has a status; and the moves a
+    Disable, an Encore, a Choice Band or Torment stop, and Endure against a KO figure. Every recorded case is also re-made
+    from its script and must come out the same: a record nobody can make again proves nothing."""
     (tmp_path / "sets.json").write_text(json.dumps(tables.build_sets()))
     out = json.loads(node(str(HERE / "js_tests" / "cases.mjs"), reader_wasm, str(repo_path("data", "pokemon")), str(tmp_path / "sets.json")).splitlines()[-1])
-    assert out["failed"] == 0 and out["cases"] >= 3
+    assert out["failed"] == 0 and out["cases"] >= 7
+    assert out["facts"]["trapped"]["turn7"]["verdict"] == "likely" and out["facts"]["trapped"]["turn10"]["verdict"] == "certain"
+    assert out["facts"]["fails_on"]["turn2"] == "fails on Machamp (already badly poisoned); burns Nidoking if they switch to it (93%)"
+    assert out["facts"]["taunt"]["turn4"]["calmmind"] == "Taunt" and out["facts"]["locks"]["endure"] == {"n": 1, "chance": 0.5}
+    for spec in sorted((HERE / "e2e" / "cases").glob("*.json")):
+        made = json.loads(node(str(HERE / "e2e" / "make_case.mjs"), str(spec)))
+        assert made == json.loads((HERE / "testdata" / "cases" / spec.name).read_text()), f"{spec.name}: the record is not what its script makes"
     assert out["facts"]["substitute, assumed"]["earthquake"]["text"] == "breaks its Substitute"
     assert out["facts"]["hidden_power"]["headline"]["text"].startswith("Grass 4×")
 

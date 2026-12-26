@@ -28,11 +28,15 @@ test('a dead tab among the waiting ones, a silent death, and a late comer', () =
 		connect = f;
 	} });
 	const [reloaded, silent, tab, late] = ['reloaded', 'silent', 'tab', 'late'].map(makePort);
+	// (Chrome sets `runtime.lastError` when a port closes with an error, and reports one that nobody read)
+	let read = 0;
+	globalThis.chrome = { runtime: { get lastError() { return void read++; } } };
 	for (const p of [reloaded, silent, tab]) connect(p);
 	assert.deepEqual(tab.got, [{ t: 'up' }]);
 	tab.say('save');
 	tab.say('check');
 	reloaded.close();
+	assert.equal(read, 1, 'the error of a port that closed while waiting was read');
 	silent.closed = true;                        // its disconnect has not been told yet
 	const heard = [];
 	ready((port, said) => {

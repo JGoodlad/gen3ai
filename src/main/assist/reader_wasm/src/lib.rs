@@ -8,6 +8,7 @@
 //! `ar_damage` answers one explicit question.
 mod board;
 mod calc;
+mod rules;
 mod states;
 mod wire;
 
@@ -18,8 +19,9 @@ use pokesim::trackers::clock::ClockConfig;
 static mut READER: Option<SideReader> = None;
 // our own team as it was sent: the calculation reads its IVs (Hidden Power) and happiness
 static mut TEAM: Vec<pokesim::team::PokemonSet> = Vec::new();
-// what is left of each side's Substitute (`board::SubLeft`), followed only by `ar_feed_calc`
-static mut SUBS: Option<board::Subs> = None;
+// what the lines say and the reading does not keep (`board::Ledger`: what is left of a Substitute, whose doing a sleep
+// is, which move a Disable or an Encore is on), followed only by `ar_feed_calc`
+static mut LEDGER: Option<board::Ledger> = None;
 static mut OUT: Vec<u8> = Vec::new();
 static mut ARG: Vec<u8> = Vec::new();
 
@@ -82,7 +84,7 @@ pub extern "C" fn ar_open(len: usize) -> u32 {
         #[allow(static_mut_refs)]
         unsafe {
             TEAM = pokesim::team::unpack(team, dex)?;
-            SUBS = None;
+            LEDGER = None;
         }
         Ok(Vec::new())
     })())
@@ -147,8 +149,8 @@ pub extern "C" fn ar_calc(len: usize) -> u32 {
             let br = &v.stream(r.side()).ok_or("no reading for our side")?.board_reading;
             let q = Json::parse(arg(len)?).map_err(|e| format!("calc: {e}"))?;
             #[allow(static_mut_refs)]
-            let (team, subs) = unsafe { (&TEAM, SUBS.unwrap_or([None, None])) };
-            board::position(br, team, &q, &subs, pokesim::trackers::dex())
+            let (team, ledger) = unsafe { (&TEAM, LEDGER.clone().unwrap_or_default()) };
+            board::position(br, team, &q, &ledger, pokesim::trackers::dex())
         })();
         Ok(match answer {
             Ok(s) => s.into_bytes(),
@@ -174,12 +176,12 @@ pub extern "C" fn ar_feed_calc(len: usize) -> u32 {
         let request = v.get("sets").filter(|x| !x.is_null()).map(|_| &v);
         let dex = pokesim::trackers::dex();
         #[allow(static_mut_refs)]
-        let (team, subs) = unsafe { (&TEAM, SUBS.get_or_insert([None, None])) };
+        let (team, ledger) = unsafe { (&TEAM, LEDGER.get_or_insert_with(board::Ledger::default)) };
         let mut pending = [board::Pending::default(); 2];
         let side = state().0.as_ref().ok_or("feed before open")?.side();
         for (i, line) in lines.iter().enumerate() {
             if let Some(br) = state().0.as_ref().and_then(|r| r.version()).and_then(|v| v.stream(side)).map(|s| &s.board_reading) {
-                board::note_line(line, br, team, request, subs, &mut pending, dex);
+                board::note_line(line, br, team, request, ledger, &mut pending, dex);
             }
             // a request must end its write: it goes in with the line before it
             if line.starts_with("|request|") {
@@ -192,7 +194,7 @@ pub extern "C" fn ar_feed_calc(len: usize) -> u32 {
             let r = state().0.as_mut().ok_or("feed before open")?;
             r.advance(&write, &mut Vec::new())?;
             if let Some(br) = r.version().and_then(|v| v.stream(side)).map(|s| &s.board_reading) {
-                board::settle_subs(br, subs);
+                board::settle(br, ledger);
             }
         }
         // a write that is a request alone

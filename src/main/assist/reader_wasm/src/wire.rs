@@ -6,6 +6,8 @@ use pokesim::state::{hidden_power_bp, hidden_power_type};
 use pokesim::team::PokemonSet;
 
 pub const BOOSTS: [&str; 7] = ["atk", "def", "spa", "spd", "spe", "accuracy", "evasion"];
+/// The temporary states `rules.rs` asks about, as Showdown ids (`Mon::vols`).
+pub const VOLS: [&str; 11] = ["confusion", "leechseed", "taunt", "attract", "torment", "yawn", "encore", "disable", "ingrain", "uproar", "imprison"];
 
 pub fn esc(s: &str, o: &mut String) {
     o.push('"');
@@ -108,6 +110,9 @@ pub fn mon(v: &Json, dex: &Dex) -> Result<Mon, String> {
         hp_low: None,
         substitute: v.get("substitute").and_then(|x| x.as_f64()).filter(|x| *x >= 1.0).map(|x| (x as u32, x as u32)),
         hidden_power,
+        vols: vol.iter().filter(|x| VOLS.contains(&x.as_str())).cloned().collect(),
+        gender: v.str_at("gender").and_then(|g| g.chars().next()).filter(|g| matches!(g, 'M' | 'F')),
+        protect_n: v.int_or("protect_n", 0).clamp(0, 99) as u32,
     })
 }
 
@@ -117,7 +122,16 @@ pub fn field(v: Option<&Json>) -> Result<Field, String> {
         Some(w) => Some(Wx::of(w).ok_or(format!("unknown weather {w}"))?),
         None => None,
     };
-    Ok(Field { weather, reflect: v.bool_or("reflect", false), light_screen: v.bool_or("light_screen", false) })
+    Ok(Field {
+        weather,
+        reflect: v.bool_or("reflect", false),
+        light_screen: v.bool_or("light_screen", false),
+        safeguard: v.bool_or("safeguard", false),
+        mist: v.bool_or("mist", false),
+        sleep_clause: v.bool_or("sleep_clause", false),
+        freeze_clause: v.bool_or("freeze_clause", false),
+        def_alone: v.bool_or("alone", false),
+    })
 }
 
 fn rolls(r: &[u16; 16], o: &mut String) {
@@ -201,6 +215,20 @@ pub fn outcome_fields(out: &Outcome, o: &mut String) {
         esc(n, o);
     }
     o.push(']');
+    // a move that does no damage by itself: what it does to its target, and why it would not (`rules::effect`)
+    if let Some(e) = &out.effect {
+        o.push_str(",\"effect\":{\"does\":");
+        esc(&e.does, o);
+        o.push_str(",\"fails\":");
+        match &e.fails {
+            Some(why) => esc(why, o),
+            None => o.push_str("null"),
+        }
+        o.push('}');
+    }
+    if let Some(c) = out.chance {
+        o.push_str(&format!(",\"chance\":{c}"));
+    }
 }
 
 /// `{"attacker":MON,"defender":MON,"move":id,"field":{weather,reflect,light_screen}}` -> the outcome, and both

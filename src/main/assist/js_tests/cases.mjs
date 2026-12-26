@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import '../extension/numbers.js';
+import { annotate } from '../extension/advice.js';
 import { assume, hiddenPowerTypes, likelyMoves } from '../extension/calc.js';
 import { loadReader } from '../extension/reader.js';
 import { BattleSession } from '../extension/session.js';
@@ -136,7 +137,7 @@ const cases = {
 		assert.ok(t.rolls.includes(401 - 95), 'the damage that followed is one of the true set\'s rolls');
 		facts.hidden_power = { did: Math.round(did * 10) / 10, headline: N.headline(hp), detail: N.detail(hp).slice(0, 3), true_set: t.pct, inside_assumed_range: did >= hp.types_range.pct[0] && did <= hp.types_range.pct[1] };
 	},
-	// Their Metagross used Explosion on our Tyranitar (55%): 1.2.0 had no number for it on screen.
+	// Their Metagross used Explosion on our Tyranitar: 1.2.0 had no number for it on screen.
 	async explosion(rec) {
 		const at = await read(rec, assumed());
 		const boom = theirs(at[2], 'explosion');
@@ -149,6 +150,186 @@ const cases = {
 		const t = theirs((await read(rec, truth(rec)))[2], 'explosion');
 		assert.ok(t.rolls.includes(325 - 110), 'the damage that followed is one of the true set\'s rolls');
 		facts.explosion = { did: Math.round(did * 10) / 10, headline: N.headline(boom), detail: N.detail(boom).slice(0, 2), true_set: t.pct, inside_assumed_range: did >= N.leading(boom)[0] && did <= N.leading(boom)[1] };
+	},
+	// Our Skarmory against a Magneton, after a Protect that worked: the picks are a switch (Magnet Pull holds a
+	// Steel type in) and Protect again (half the time after one success): neither can simply be played.
+	async trapped(rec) {
+		const at = await read(rec, assumed());
+		const pick = (r, rows) => annotate({ pick: rows, intent: [{ kind: 'move', id: 'sonicboom', label: 'Sonic Boom', seen: true, p: 0.9 }, { kind: 'switch', id: 'snorlax', label: 'Switch to Snorlax', seen: false, p: 0.1 }], calc: r, mons: [] });
+		const rows = [{ kind: 'switch', token: 'switch Blissey', label: 'Switch to Blissey', nick: 'Blissey', id: null, p: 0.55 }, { kind: 'move', token: 'move protect', label: 'Protect', id: 'protect', p: 0.3 },
+			{ kind: 'switch', token: 'switch Zangoose', label: 'Switch to Zangoose', nick: 'Zangoose', id: null, p: 0.1 }, { kind: 'move', token: 'move toxic', label: 'Toxic', id: 'toxic', p: 0.05 }];
+		// turn 7: Skarmory (313/333) has just come in; the request says "maybe trapped"; their ability has not been shown
+		let r = at[7];
+		assert.deepEqual(r.us.find((m) => m.active).hp, [313, 333]);
+		assert.equal(r.them.find((m) => m.active).hp_pct, 1);
+		assert.equal(r.them.find((m) => m.active).ability.src, 'assumed', 'their ability was never shown: Magnet Pull is an assumption');
+		assert.deepEqual(r.trap.ours, { verdict: 'likely', p: sets.species.magneton.abilities.find(([id]) => id === 'magnetpull')[2], by: 'Magnet Pull', request: 'maybe' });
+		assert.ok(r.trap.ours.p > 0.99 && r.trap.ours.p < 1, 'Smogon\'s share as it is: a gen 3 Magneton can have Sturdy, so this is never "certain"');
+		assert.equal(r.trap.theirs, null);
+		let a = pick(r, rows);
+		// the switches are marked and listed below what can happen; every percentage is the network's own
+		assert.deepEqual(a.pick.map((x) => [x.token, x.p, x.mark?.kind ?? null]), [['move protect', 0.3, null], ['move toxic', 0.05, null], ['switch Blissey', 0.55, 'trapped'], ['switch Zangoose', 0.1, 'trapped']]);
+		assert.equal(a.pick.reduce((sum, x) => sum + x.p, 0), 1, 'nothing is taken out and nothing is rescaled');
+		assert.equal(N.mark(a.pick[2].mark, 'Magneton'), 'likely trapped: Magnet Pull (>99% of Magneton)');
+		assert.equal(N.held(a.ours, 'ours', 'Magneton'), 'You are likely held in by Magneton\'s Magnet Pull (>99% of Magneton have it, by Smogon\'s usage): a switch would then be refused. The network gave switches 65%.');
+		assert.deepEqual(r.protect.ours, { n: 0, chance: 1 });
+		// Toxic cannot poison a Steel type: said, with what it is for (nothing: Snorlax is not seen yet)
+		assert.deepEqual(a.pick[1].dead, { why: 'Poison and Steel types cannot be poisoned', fails: mine(r, 'toxic').range.sets, sets: mine(r, 'toxic').range.sets, all: true });
+		assert.equal(N.purpose(a.pick[1], mine(r, 'toxic'), null, 'Magneton'), 'fails on Magneton (Poison and Steel types cannot be poisoned)');
+		// turn 8: the Protect of turn 7 worked (the record's own lines), so the next one works half the time
+		assert.ok(rec.messages.flat().includes('|-activate|p1a: Skarmory|Protect'));
+		r = at[8];
+		assert.deepEqual(r.protect.ours, { n: 1, chance: 0.5 });
+		assert.equal(mine(r, 'protect').chance, 0.5);
+		a = pick(r, rows);
+		assert.deepEqual([a.pick[0].token, a.pick[0].chance, a.pick[0].unsure], ['move protect', 0.5, true]);
+		assert.match(N.repeat(a.pick[0].chance, false), /^works 50% now: you used a protecting move last turn/);
+		// ... it then failed (the record), which starts the count again: turn 9 is a sure Protect
+		assert.ok(rec.messages.flat().includes('|move|p1a: Skarmory|Protect||[still]'));
+		// turn 9: the switch was refused and the request came again as "trapped": certain, and the switches are gone
+		r = at[9];
+		assert.ok(rec.messages.flat().includes('|error|[Unavailable choice] Can\'t switch: The active Pokémon is trapped'));
+		assert.deepEqual(r.protect.ours, { n: 0, chance: 1 });
+		assert.deepEqual(r.trap.ours, { verdict: 'certain', p: null, by: 'Magnet Pull', request: 'trapped' });
+		a = pick(r, rows.filter((x) => x.kind === 'move'));       // (the corrected request lists no switch)
+		assert.equal(N.held(a.ours, 'ours', 'Magneton'), 'You cannot switch: held in by Magneton\'s Magnet Pull.');
+		// turn 10: the server says only "maybe" again, but the Magneton that refused the switch is still out: still certain.
+		// The switches the request lists again are taken out, and the share the network gave them is said, not hidden.
+		r = at[10];
+		assert.deepEqual(r.trap.ours, { verdict: 'certain', p: null, by: 'Magnet Pull', request: 'maybe' });
+		a = pick(r, rows);
+		assert.deepEqual(a.pick.map((x) => [x.token, x.p]), [['move protect', 0.3], ['move toxic', 0.05]], 'the moves keep the network\'s own figures');
+		assert.ok(Math.abs(a.ours.removed - 0.65) < 1e-9);
+		assert.equal(N.held(a.ours, 'ours', 'Magneton'), 'You cannot switch: held in by Magneton\'s Magnet Pull. The network gave switches 65%; its other figures are shown unchanged.');
+		// before Skarmory came in nothing of ours was held: no mark on Blissey (not a Steel type), and none while replacing
+		assert.equal(at[1].trap.ours, null);
+		assert.equal(at[4].trap.ours, null);
+		// with their true set entered the ability is known: certain from the first request, by the simulator's rule
+		const t = (await read(rec, truth(rec)))[7];
+		assert.deepEqual(t.trap.ours, { verdict: 'certain', p: null, by: 'Magnet Pull', request: 'maybe' });
+		facts.trapped = { turn7: at[7].trap.ours, turn8_protect: at[8].protect.ours, turn9: at[9].trap.ours, turn10: at[10].trap.ours, words: N.held(pick(at[7], rows).ours, 'ours', 'Magneton') };
+	},
+	// Taunt in gen 3: two turns, every move that does no damage.
+	async taunt(rec) {
+		const at = await read(rec, assumed({}, { jirachi: ['calmmind', 'wish', 'psychic'] }));
+		const cannot = (moves) => Object.fromEntries(moves.map((m) => [m.id, m.cannot?.why ?? null]));
+		// turn 2: OUR Skarmory is taunted (the request disables the moves; the panel says why and for how long)
+		let r = at[2];
+		assert.deepEqual(cannot(r.out.find((x) => x.active).moves), { taunt: 'Taunt', spikes: 'Taunt', drillpeck: null, roar: 'Taunt' });
+		assert.deepEqual(r.us.find((m) => m.active).said, ['taunted: no status moves this turn (the Taunt ends after it)']);
+		assert.deepEqual(r.them.find((m) => m.active).said, []);
+		// turn 3: it is over (the record's own line), and nothing is marked
+		assert.ok(rec.messages.flat().includes('|-end|p1a: Skarmory|move: Taunt|[silent]'));
+		assert.deepEqual(cannot(at[3].out.find((x) => x.active).moves), { taunt: null, spikes: null, drillpeck: null, roar: null });
+		// turn 4: THEIR Jirachi is taunted. Calm Mind, Wish and Taunt cannot be chosen; Psychic can.
+		r = at[4];
+		assert.deepEqual(cannot(r.in.find((x) => x.active).moves), { taunt: 'Taunt', calmmind: 'Taunt', wish: 'Taunt', psychic: null });
+		assert.deepEqual(r.them.find((m) => m.active).said, ['taunted: no status moves this turn (the Taunt ends after it)']);
+		const intent = [{ kind: 'move', id: 'psychic', label: 'Psychic', seen: false, p: 0.89 }, { kind: 'move', id: 'calmmind', label: 'Calm Mind', seen: true, p: 0.03 }, { kind: 'switch', id: 'snorlax', label: 'Switch to Snorlax', seen: false, p: 0.08 }];
+		const a = annotate({ pick: [{ kind: 'move', token: 'move taunt', label: 'Taunt', id: 'taunt', p: 0.6 }, { kind: 'move', token: 'move drillpeck', label: 'Drill Peck', id: 'drillpeck', p: 0.4 }], intent, calc: r, mons: [] });
+		// the row keeps the network's 3%, is marked, and stands below what can happen
+		assert.deepEqual(a.intent.map((x) => [x.id, x.p, x.mark ? N.mark(x.mark) : null]), [['psychic', 0.89, null], ['snorlax', 0.08, null], ['calmmind', 0.03, 'cannot be used: Taunt']]);
+		// and our own Taunt would do nothing now: it is already taunted
+		assert.equal(N.purpose(a.pick[0], mine(r, 'taunt'), null, 'Jirachi'), 'fails on Jirachi (already taunted)');
+		// the Taunt of turn 3 landed after Jirachi had moved, so it covered turn 4 only: on turn 5 it is over
+		assert.ok(rec.messages.flat().includes('|-end|p2a: Jirachi|move: Taunt|[silent]'));
+		assert.deepEqual(cannot(at[5].in.find((x) => x.active).moves), { taunt: null, calmmind: null, psychic: null, wish: null });
+		assert.deepEqual(at[5].them.find((m) => m.active).said, []);
+		facts.taunt = { turn4: cannot(at[4].in.find((x) => x.active).moves), said: at[4].them.find((m) => m.active).said };
+	},
+	// The pick was a status move that could do nothing to their active Pokemon: it was meant for the one they would bring in.
+	async fails_on(rec) {
+		const at = await read(rec, assumed());
+		const into = (r, to, id) => r.out.find((x) => x.to === to).moves.find((m) => m.id === id);
+		const expects = (to, p) => [{ kind: 'switch', id: to.toLowerCase(), label: `Switch to ${to}`, seen: true, p }, { kind: 'move', id: 'crosschop', label: 'Cross Chop', seen: false, p: 1 - p }];
+		const row = (id, label) => ({ kind: 'move', token: `move ${id}`, label, id, p: 0.5 });
+		const say = (r, id, label, to, p, foe) => {
+			const a = annotate({ pick: [row(id, label)], intent: expects(to, p), calc: r, mons: [] }).pick[0];
+			return N.purpose(a, mine(r, id), into(r, to.toLowerCase(), id), foe);
+		};
+		// turn 2: Machamp is badly poisoned (our Toxic, the record). Will-O-Wisp does nothing to it; it burns Nidoking.
+		let r = at[2];
+		assert.equal(r.them.find((m) => m.active).status, 'tox');
+		assert.equal(say(r, 'willowisp', 'Will-O-Wisp', 'Nidoking', 0.93, 'Machamp'), 'fails on Machamp (already badly poisoned); burns Nidoking if they switch to it (93%)');
+		assert.equal(into(r, 'nidoking', 'willowisp').acc, 75, 'and the chance to hit is stated apart');
+		// Toxic again does nothing to either: Nidoking is a Poison type
+		assert.equal(say(r, 'toxic', 'Toxic', 'Nidoking', 0.93, 'Machamp'), 'fails on Machamp (already badly poisoned); does nothing to Nidoking either (Poison and Steel types cannot be poisoned), their likeliest switch (93%)');
+		// a damaging pick that works says what it does to the Pokemon expected in only when a switch is expected
+		assert.match(say(r, 'sludgebomb', 'Sludge Bomb', 'Nidoking', 0.93, 'Machamp'), /^[\d.–]+% to Nidoking.* if they switch to it \(93%\)$/);
+		assert.equal(say(r, 'sludgebomb', 'Sludge Bomb', 'Nidoking', 0.2, 'Machamp'), '');
+		// turn 4: Machamp sleeps on their bench by its own Rest. That is not Sleep Clause's business: Spore works on Celebi
+		// (and did, the record), and Leech Seed does nothing to a Grass type.
+		r = at[4];
+		assert.ok(rec.messages.flat().includes('|-status|p2a: Machamp|slp|[from] move: Rest') && rec.messages.flat().includes('|-status|p2a: Celebi|slp|[from] move: Spore'));
+		assert.deepEqual(mine(r, 'spore').effect, { does: 'puts to sleep', fails: null });
+		assert.deepEqual(mine(r, 'leechseed').effect, { does: 'seeds', fails: 'Grass types are immune to it' });
+		// turn 5: Celebi sleeps by our Spore. Another Spore does nothing to it; into Nidoking it works, because Celebi's
+		// Natural Cure wakes it as it leaves (it did: the record's Spore on Snorlax landed)
+		r = at[5];
+		assert.deepEqual(mine(r, 'spore').effect, { does: 'puts to sleep', fails: 'already asleep' });
+		assert.deepEqual(into(r, 'nidoking', 'spore').effect, { does: 'puts to sleep', fails: null });
+		assert.ok(rec.messages.flat().includes('|-status|p2a: Snorlax|slp|[from] move: Spore'));
+		// turn 7: Snorlax sleeps on their bench by our Spore, and stays asleep there: Sleep Clause stops a second one
+		r = at[7];
+		assert.deepEqual(mine(r, 'spore').effect, { does: 'puts to sleep', fails: 'Sleep Clause: another of that side is already asleep' });
+		assert.deepEqual(mine(r, 'leechseed').effect, { does: 'seeds', fails: 'already seeded' });
+		// turn 8: their Safeguard is up (the record): that is what stops it now
+		assert.ok(rec.messages.flat().includes('|-sidestart|p2: Opponent|Safeguard'));
+		assert.deepEqual(mine(at[8], 'spore').effect, { does: 'puts to sleep', fails: 'Safeguard' });
+		assert.equal(N.headline(mine(at[8], 'spore'), 'Nidoking').text, 'fails: Safeguard');
+		facts.fails_on = { turn2: say(at[2], 'willowisp', 'Will-O-Wisp', 'Nidoking', 0.93, 'Machamp'), turn7: mine(at[7], 'spore').effect };
+	},
+	// What else stops a move being chosen (a Disable, an Encore, a Choice Band that is assumed or known, Torment), and a
+	// Pokemon that has shown Endure against a KO figure.
+	async locks(rec) {
+		const more = { blissey: ['softboiled', 'seismictoss', 'icebeam', 'toxic'], dugtrio: ['earthquake', 'rockslide', 'aerialace', 'hiddenpower'], heracross: ['endure', 'reversal', 'megahorn', 'rockslide'] };
+		const at = await read(rec, assumed({}, more));
+		const cannot = (r) => Object.fromEntries(r.in.find((x) => x.active).moves.map((m) => [m.id.replace(/^hiddenpower.*/, 'hiddenpower'), m.cannot ? [m.cannot.why, m.cannot.p] : null]));
+		const said = (r) => r.them.find((m) => m.active).said;
+		// turn 3: our Disable is on the move Blissey used last (the record names it; the reading does not keep which)
+		assert.ok(rec.messages.flat().includes('|-start|p2a: Blissey|Disable|Ice Beam'));
+		assert.deepEqual(cannot(at[3]), { icebeam: ['Disable', 1], seismictoss: null, softboiled: null, toxic: null });
+		assert.deepEqual(said(at[3]), ['Ice Beam is disabled']);
+		// turn 4: the Disable is over, and our Encore holds it to Seismic Toss
+		assert.ok(rec.messages.flat().includes('|-end|p2a: Blissey|Disable'));
+		assert.deepEqual(cannot(at[4]), { icebeam: ['Encore', 1], seismictoss: null, softboiled: ['Encore', 1], toxic: ['Encore', 1] });
+		assert.deepEqual(said(at[4]), ['encored: only Seismic Toss can be chosen']);
+		// turn 6: Dugtrio has used Earthquake. Its item was never shown: IF it holds a Choice Band it can only repeat it,
+		// and that is said with Smogon's share of the item, never as a fact
+		const band = sets.species.dugtrio.items.find(([id]) => id === 'choiceband')[2];
+		assert.ok(band > 0.9 && band < 1);
+		assert.deepEqual(cannot(at[6]), { earthquake: null, rockslide: ['Choice Band', band], aerialace: ['Choice Band', band], hiddenpower: ['Choice Band', band] });
+		assert.deepEqual(said(at[6]), [`locked into Earthquake if it holds a Choice Band (${Math.round(band * 100)}% of Dugtrio do, by Smogon's usage)`]);
+		assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: band }), `likely locked out: Choice Band (${N.pct(band)})`);
+		// ... and with the true set entered it is a fact
+		const t = await read(rec, truth(rec));
+		assert.deepEqual(cannot(t[6]), { earthquake: null, rockslide: ['Choice Band', 1], aerialace: ['Choice Band', 1], hiddenpower: ['Choice Band', 1] });
+		assert.deepEqual(said(t[6]), ['locked into Earthquake by its Choice Band']);
+		// turn 7: our Torment on top of it: with the band it has nothing left but Struggle
+		assert.deepEqual(cannot(t[7]), { earthquake: ['Torment', 1], rockslide: ['Choice Band', 1], aerialace: ['Choice Band', 1], hiddenpower: ['Choice Band', 1] });
+		assert.deepEqual(cannot(at[7]).earthquake, ['Torment', 1]);
+		assert.ok(said(at[7]).includes('tormented: no move twice in a row'));
+		// turn 9: Heracross has shown Endure, which worked (the record: left at 1 HP). Our Drill Peck is a KO by the numbers;
+		// the line says Endure stands against it, and that it works half the time after one success
+		assert.ok(rec.messages.flat().includes('|-activate|p2a: Heracross|move: Endure'));
+		let r = at[9];
+		assert.deepEqual(r.protect.theirs, { n: 1, chance: 0.5 });
+		assert.equal(N.headline(mine(r, 'drillpeck')).ko, 'KO');
+		const card = { id: 'heracross', species: 'Heracross', active: true, fainted: false, seen: [{ id: 'endure', name: 'Endure' }], guesses: [] };
+		const rows = [{ kind: 'move', token: 'move drillpeck', label: 'Drill Peck', id: 'drillpeck', p: 0.9 }];
+		const intent = [{ kind: 'move', id: 'endure', label: 'Endure', seen: true, p: 0.6 }, { kind: 'move', id: 'reversal', label: 'Reversal', seen: false, p: 0.4 }];
+		let a = annotate({ pick: rows, intent, calc: r, mons: [card] });
+		assert.deepEqual(a.pick[0].endure, { shown: true, p: 1, chance: 0.5 });
+		assert.equal(N.endure(a.pick[0].endure, 'Heracross'), 'not a KO if it uses Endure: Heracross has shown Endure, which leaves it at 1 HP and works 50% now');
+		assert.equal(a.intent[0].chance, 0.5, 'and their own Endure row says its chance');
+		// it worked again (the record), so on turn 10 it is one in four
+		r = at[10];
+		assert.deepEqual(r.protect.theirs, { n: 2, chance: 0.25 });
+		// one that has not shown it but probably has it (the network's belief) says so with that belief; below a half, nothing
+		a = annotate({ pick: rows, intent, calc: at[9], mons: [{ ...card, seen: [], guesses: [{ id: 'endure', name: 'Endure', p: 0.62 }] }] });
+		assert.equal(N.endure(a.pick[0].endure, 'Heracross'), 'not a KO if it uses Endure: Heracross probably has Endure (62%), which leaves it at 1 HP and works 50% now');
+		assert.equal(annotate({ pick: rows, intent, calc: at[9], mons: [{ ...card, seen: [], guesses: [{ id: 'endure', name: 'Endure', p: 0.3 }] }] }).pick[0].endure, undefined);
+		facts.locks = { disable: said(at[3]), encore: said(at[4]), band: said(at[6]), endure: at[9].protect.theirs };
 	},
 };
 let failed = 0;

@@ -20,7 +20,8 @@ const say = (x) => {
 	if (!x.ok) failed++;
 };
 const OVER = /\bwon\.|ended in a tie/;
-const BAD = /cannot|can no longer|halted|did not see|stopped|failed on this|not answer/;
+// (not a bare "cannot": "cannot crit", "cannot be used: Taunt" and "You cannot switch" are the panel's own words)
+const BAD = /cannot be read|can no longer|live play is halted|did not see|Autoplay stopped|failed on this|did not answer|All advice is off/;
 
 /** Every websocket frame the page itself got and sent, seen from outside the extension. */
 function tap(p, sink) {
@@ -192,11 +193,13 @@ const run = {
 			last = clicked;
 		}
 		await p.screenshot({ path: `${o.shots}/${label}_end.png` });
-		const sent = frames.filter((f) => f.out && f.out.includes('/choose')).length;
-		if (o.frames) fs.writeFileSync(`${o.frames}.${label}`, JSON.stringify({ name, frames }));
+		// (`lib.mjs` routes the page's socket, to send the request id as the real site does: what the page sent is kept there)
+		const sent = p.sent.filter((f) => f.includes('/choose')).length;
+		const real = p.sent.filter((f) => /\/choose [^|"]*\|\d+\.[0-9a-f]{16}/.test(f)).length;
+		if (o.frames) fs.writeFileSync(`${o.frames}.${label}`, JSON.stringify({ name, frames: [...p.received.map((f) => ({ in: f })), ...p.sent.map((f) => ({ out: f }))] }));
 		bot.stop();
 		// a click the server turned down (trapped) is clicked again, so clicks may exceed decisions; the add-on sent none itself
-		say({ scenario: label, backend: BACKEND, ok: OVER.test(v.text) && sent === clicks && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || guesses > 3), room, advised, clicks, sent, reloads,
+		say({ scenario: label, backend: BACKEND, ok: OVER.test(v.text) && sent === clicks && real === sent && !pageErrors(p).length && (!reload || reloads === 2) && (!guess || guesses > 3), room, advised, clicks, sent, real, reloads,
 			guesses, end: v.text.slice(0, 260), last, errors: pageErrors(p) });
 		if (guess) await p.evaluate(() => document.getElementById('gen3ai-panel').shadowRoot.querySelector('.foot input[data-key=guess]').click());
 		await p.close();

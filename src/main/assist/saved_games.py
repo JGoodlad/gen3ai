@@ -381,6 +381,29 @@ def line_in_words(line: str) -> str:
     return line
 
 
+def mark_in_words(e: Dict[str, Any]) -> str:
+    """One of the owner's own marks (the ``mark`` event; README "Saved games") as a sentence."""
+    win = "" if e.get("win") is None else f", win estimate {e['win']:.0%}"
+    if e.get("on") == "leave":
+        if e.get("state") == "void":
+            return "the intent to leave is void: the game went on"
+        return f"you pressed \"Forfeit, mark inconclusive\" on turn {e.get('turn')}{win} (stored before the forfeit was pressed)"
+    if e.get("on") == "game":
+        by = {"leave": "by the forfeit popup's button", "panel": "in the after-game panel"}.get(e.get("by"), "")
+        return (f"the game is marked inconclusive {by}: neither a win nor a loss (left on turn {e.get('turn')}{win})" if e.get("set")
+                else f"the mark \"inconclusive\" was removed {by}")
+    if e.get("on") == "decision":
+        return f"you marked this choice {e.get('mark')} ({e.get('token')})"
+    return f"a mark this reader does not know ({e.get('on')})"
+
+
+def inconclusive(game: Dict[str, Any]) -> bool:
+    """Whether a saved game is marked inconclusive: its LAST ``mark`` with ``on: "game"`` says ``set: true``. Such a game is
+    neither a win nor a loss for anything that reads games; ``end.result`` still says what the server said."""
+    last = next((e for e in reversed(game["events"]) if e["k"] == "mark" and e.get("on") == "game" and e.get("mark") == "inconclusive"), None)
+    return bool(last and last.get("set"))
+
+
 def turns(game: Dict[str, Any]) -> List[int]:
     """The turns a saved game holds anything of (0: before the first)."""
     return sorted({t for t, _ in _by_turn(game)})
@@ -439,7 +462,8 @@ def describe_turn(game: Dict[str, Any], turn: int) -> str:
             out.append(f"  the panel was drawn ({'guess first: the pick hidden' if v.get('hidden') else 'the pick shown'}"
                        + (f", {n} of our moves with numbers" if n else "") + ")")
         elif k == "screen":
-            out.append(f"  our pick {'can' if e['pick_visible'] else 'cannot'} be seen (panel {e['panel']}, guess first {e['guess_first']})")
+            tab = {"hidden": ", the tab in the background", "visible": ", the tab in front"}.get(e.get("tab"), "")
+            out.append(f"  our pick {'can' if e['pick_visible'] else 'cannot'} be seen (panel {e['panel']}{tab}, guess first {e['guess_first']})")
         elif k == "out":
             out.append(f"  you sent: {e['text']}")
         elif k == "decision":
@@ -447,9 +471,13 @@ def describe_turn(game: Dict[str, Any], turn: int) -> str:
                 out.append(f"  choice {c['text']}: {c['outcome']}" + (f" = {c['token']}" if c["token"] else ""))
             if e.get("seen"):
                 ms = e.get("pick_visible_ms_before_choice")
+                # what the owner was looking at when they chose, said only when it was not the full panel in a tab in front
+                how = [w for w in ("the tab was in the background" if e.get("tab") == "hidden" else None,
+                                   {"minimised": "the panel was minimised", "simple": "the panel was in its simple view"}.get(e.get("panel"))) if w]
                 out.append(f"  you chose {e['final'] or e['final_text']}"
                            + ("" if e["agreed"] is None else ", the add-on's pick" if e["agreed"] else f", not the add-on's pick ({e['pick']})")
-                           + ("" if ms is None else f"; the pick had been on screen {ms / 1000:.1f} s"))
+                           + ("" if ms is None else f"; the pick had been on screen {ms / 1000:.1f} s")
+                           + (f"; when you chose, {' and '.join(how)}" if how else ""))
             elif e.get("inferred"):
                 out.append(f"  your choice was not seen; the battle shows {e['inferred']} (read from its lines, not a click)")
             else:
@@ -457,7 +485,11 @@ def describe_turn(game: Dict[str, Any], turn: int) -> str:
         elif k == "gap":
             out.append(f"  (a gap in the record: {e['why']})")
         elif k == "end":
-            out.append(f"  the game ended: {e['result']}, {e['turns']} turns, {e['decisions']} decisions")
+            how = {"forfeit": "by a forfeit", "inactivity": "on the timer"}.get(e.get("how"))
+            out.append(f"  the game ended: {e['result']}, {e['turns']} turns, {e['decisions']} decisions"
+                       + (f" ({how}, {'ours' if e.get('by') == 'us' else 'theirs'})" if how else ""))
+        elif k == "mark":
+            out.append("  " + mark_in_words(e))
         elif k == "head":
             m = e.get("model") or {}
             out.append(f"  saved by add-on {e['versions'].get('addon')} ({e['backend']}, {e['where']}); model {m.get('name')} sha256 {str(m.get('sha256'))[:12]}; "

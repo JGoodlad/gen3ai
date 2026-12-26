@@ -17,3 +17,5 @@ form button { justify-self: start; }
 .model div { grid-column: 2; }
 .model .name { font-weight: 600; }
 code { font-size: 13.5px; }
+.notice { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; }
+.notice p { margin: 6px 0; }

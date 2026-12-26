@@ -13,6 +13,7 @@ export function holdPorts(onConnect) {
 		e.hold = (m) => e.said.push(m);
 		port.onMessage.addListener(e.hold);
 		port.onDisconnect.addListener(() => {
+			void globalThis.chrome?.runtime?.lastError;       // read, so that Chrome does not report it as unchecked
 			e.gone = true;
 		});
 		early.push(e);

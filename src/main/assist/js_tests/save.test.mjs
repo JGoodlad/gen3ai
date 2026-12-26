@@ -152,6 +152,135 @@ test('a restarted add-on hears the page\'s events again and records none of them
 	assert.equal(new Set(sent.map((p) => p.game)).size, 1);
 });
 
+// The public site's page sends the request id as `<number>.<16 hex digits>`. 1.2.2 read only a bare number at the end,
+// fell back to "the request that is open", and so also took a late click for an OLDER request as this one's choice.
+test('the real site\'s request id: a choice is its request\'s by the number before the dot, and a late click is not this decision\'s', async () => {
+	const sent = [];
+	const { saver } = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	saver.in('b', facts(), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	saver.in('b', facts(), { page: 'p', pseq: 2, at: 2, c: 1, lines: request(4) });
+	const out = (pseq, text, token = null) => saver.out('b', facts(), { page: 'p', pseq, at: pseq, c: 1, text, auto: false, token });
+	out(3, '/choose move 2|2.0123456789abcdef');                 // a late click for the request before
+	out(4, '/choose switch 2|4.fedcba9876543210', 'switch B');
+	out(5, '/undo |4.aaaaaaaaaaaaaaaa');
+	out(6, '/choose move 1|4.bbbbbbbbbbbbbbbb', 'move spikes');
+	saver.in('b', facts(), { page: 'p', pseq: 7, at: 7, c: 1, lines: TURN(2) });
+	await done(saver);
+	const ev = eventsOf(sent);
+	const outs = ev.filter((e) => e.k === 'out');
+	assert.deepEqual(outs.map((e) => [e.text, e.rqid, e.rqid_from]), [['/choose move 2|2.0123456789abcdef', 2, 'text'], ['/choose switch 2|4.fedcba9876543210', 4, 'text'],
+		['/undo |4.aaaaaaaaaaaaaaaa', 4, 'text'], ['/choose move 1|4.bbbbbbbbbbbbbbbb', 4, 'text']], 'the text is kept exactly as sent; the id is the number');
+	const d = ev.find((e) => e.k === 'decision');
+	assert.deepEqual(d.choices.map((c) => [c.text, c.outcome]), [['/choose switch 2|4.fedcba9876543210', 'cancelled'], ['/choose move 1|4.bbbbbbbbbbbbbbbb', 'stood']]);
+	assert.deepEqual([d.rqid, d.seen, d.final, d.final_text], [4, true, 'move spikes', '/choose move 1|4.bbbbbbbbbbbbbbbb']);
+});
+
+test('a request id that cannot be read goes by the open request and says so; a refused undo leaves its choice standing', async () => {
+	const sent = [];
+	const { saver } = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	saver.in('b', facts(), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	saver.in('b', facts(), { page: 'p', pseq: 2, at: 2, c: 1, lines: request(4) });
+	const out = (pseq, text, token = null) => saver.out('b', facts(), { page: 'p', pseq, at: pseq, c: 1, text, auto: false, token });
+	out(3, '/choose move 1|some-new-form', 'move spikes');
+	out(4, '/undo');
+	saver.in('b', facts(), { page: 'p', pseq: 5, at: 5, c: 1, lines: ['|error|[Invalid choice] Can\'t undo: A trapped/disabled Pokémon was revealed'] });
+	saver.in('b', facts(), { page: 'p', pseq: 6, at: 6, c: 1, lines: ['|error|[Invalid choice] Sorry, too late to make a different move; the next turn has already started'] });
+	saver.in('b', facts(), { page: 'p', pseq: 7, at: 7, c: 1, lines: TURN(2) });
+	await done(saver);
+	const ev = eventsOf(sent);
+	assert.deepEqual(ev.filter((e) => e.k === 'out').map((e) => [e.rqid, e.rqid_from]), [[4, 'unread'], [4, 'open']]);
+	const d = ev.find((e) => e.k === 'decision');
+	assert.deepEqual(d.choices.map((c) => c.outcome), ['stood']);
+	assert.deepEqual([d.seen, d.final], [true, 'move spikes']);
+});
+
+// The owner's marks. "Forfeit, mark inconclusive": the intent is in the store BEFORE anything is pressed (the caller waits
+// for the answer); the game mark follows the end, in a piece of its own; the end says how the game ended and by whom.
+test('a mark is acknowledged only once it is stored; the game mark is a piece after the end; the end says how the game ended', async () => {
+	const sent = [];
+	const { saver, store } = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	saver.in('b', facts(), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	saver.in('b', facts(), { page: 'p', pseq: 2, at: 2, c: 1, lines: request(2) });
+	await done(saver);
+	// the intent: answered true, and by then it is in this browser's store (not only in memory)
+	assert.equal(await saver.mark('b', facts(), { at: 3, on: 'leave', state: 'intent', rqid: 2, win: 0.31 }), true);
+	const open = [...store.m.entries()].find(([k]) => k.startsWith('open:'))[1];
+	assert.match(open.events.at(-1), /"k":"mark","t":3,"turn":1,"on":"leave","state":"intent","rqid":2,"win":0\.31/);
+	// the owner's forfeit, as the server words it, and the result
+	saver.out('b', facts(), { page: 'p', pseq: 3, at: 4, c: 1, text: '/forfeit', auto: false, token: null });
+	saver.in('b', facts({ ended: true }), { page: 'p', pseq: 4, at: 5, c: 1, lines: ['|', '|-message|Me forfeited.', '|', '|win|Them'] });
+	await done(saver);
+	assert.equal(saver.marksAfterEnd('b'), true);
+	// the game mark, after the end; then the owner takes it back in the panel; the last one counts
+	assert.equal(await saver.mark('b', facts({ ended: true }), { at: 6, on: 'game', mark: 'inconclusive', set: true, by: 'leave', offered: 'forfeit', turn: 1, win: 0.31 }), true);
+	assert.equal(await saver.mark('b', facts({ ended: true }), { at: 7, on: 'game', mark: 'inconclusive', set: false, by: 'panel', offered: 'forfeit', turn: 1, win: 0.31 }), true);
+	await done(saver);
+	await saver.flush();
+	const ev = eventsOf(sent);
+	assert.deepEqual(ev.map((e) => e.seq), ev.map((_, i) => i), 'numbered on, across the end');
+	const end = ev.find((e) => e.k === 'end');
+	assert.deepEqual([end.result, end.how, end.by], ['loss', 'forfeit', 'us']);
+	const marks = ev.filter((e) => e.k === 'mark');
+	assert.deepEqual(marks.map((e) => [e.on, e.state ?? e.set, e.by ?? null, e.turn, e.win]), [['leave', 'intent', null, 1, 0.31], ['game', true, 'leave', 1, 0.31], ['game', false, 'panel', 1, 0.31]]);
+	assert.ok(ev.indexOf(marks[1]) > ev.indexOf(end) && ev.indexOf(marks[0]) < ev.indexOf(end));
+	// each mark after the end is a piece of its own, chained on the one before
+	const tail = sent.slice(-2);
+	assert.deepEqual(tail.map((p) => p.body.split('\n').filter(Boolean).length), [1, 1]);
+	assert.equal(tail[1].prev, tail[0].sha256);
+	assert.equal(tail[0].prev, sent.at(-3).sha256);
+	assert.ok(!JSON.stringify(sent).includes('Them'), 'the other player\'s name is in none of it');
+});
+
+test('our own forfeit with the room closed: the end is written as that, and the mark still follows it', async () => {
+	const sent = [];
+	const { saver } = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	saver.in('b', facts(), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	saver.in('b', facts(), { page: 'p', pseq: 2, at: 2, c: 1, lines: request(2) });
+	assert.equal(await saver.mark('b', facts(), { at: 3, on: 'leave', state: 'intent', rqid: 2, win: 0.4 }), true);
+	saver.out('b', facts(), { page: 'p', pseq: 3, at: 4, c: 1, text: '/forfeit', auto: false, token: null });
+	// no result ever comes (the room was left): the core says so, and the game mark comes right behind it
+	saver.forfeited('b', facts({ ended: true }), { at: 9 });
+	const marked = saver.mark('b', facts({ ended: true }), { at: 10, on: 'game', mark: 'inconclusive', set: true, by: 'leave', offered: 'forfeit', turn: 1, win: 0.4 });
+	assert.equal(await marked, true);
+	await done(saver);
+	await saver.flush();
+	const ev = eventsOf(sent);
+	assert.deepEqual(ev.slice(-3).map((e) => e.k), ['decision', 'end', 'mark']);
+	assert.deepEqual(ev.at(-2), { seq: ev.at(-2).seq, k: 'end', t: 9, result: 'loss', turns: 1, decisions: 1, how: 'forfeit', by: 'us', said: false });
+	assert.deepEqual([ev.at(-1).on, ev.at(-1).set], ['game', true]);
+	// a second "left" (or a late result) changes nothing
+	saver.forfeited('b', facts({ ended: true }), { at: 11 });
+	await done(saver);
+	assert.equal(eventsOf(sent).filter((e) => e.k === 'end').length, 1);
+});
+
+test('a mark that cannot be saved is answered false: saving off, a battle that is not recorded, a full store; and it never starts a record', async () => {
+	const { saver } = make();
+	// no game yet for this battle: a mark does not begin one
+	assert.equal(await saver.mark('b', facts(), { at: 1, on: 'leave', state: 'intent', rqid: 2, win: 0.5 }), false);
+	assert.equal(saver.games.size, 0);
+	// a watched battle
+	saver.in('w', facts({ playing: false, side: null }), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	assert.equal(await saver.mark('w', facts({ playing: false, side: null }), { at: 2, on: 'leave', state: 'intent' }), false);
+	// saving switched off
+	saver.configure({ on: false, token: TOKEN });
+	assert.equal(await saver.mark('b', facts(), { at: 1, on: 'game', mark: 'inconclusive', set: true }), false);
+	assert.equal(saver.marksAfterEnd('b'), false);
+	// the store is full (the box has not taken what is here): nothing more is written, so the answer is no
+	const full = make({ cap: 400, send: async () => { throw Object.assign(new Error('away'), { code: 'network' }); } });
+	full.saver.in('b', facts(), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	await done(full.saver);
+	assert.equal(await full.saver.mark('b', facts(), { at: 3, on: 'leave', state: 'intent', rqid: 2, win: 0.5 }), false);
+	// an inactivity loss by the other side is said as that
+	const sent = [];
+	const other = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) }).saver;
+	other.in('b', facts(), { page: 'p', pseq: 1, at: 1, c: 1, lines: INIT });
+	other.in('b', facts({ ended: true }), { page: 'p', pseq: 2, at: 2, c: 1, lines: ['|', '|-message|Them lost due to inactivity.', '|', '|win|Me'] });
+	await done(other);
+	const end = eventsOf(sent).find((e) => e.k === 'end');
+	assert.deepEqual([end.result, end.how, end.by], ['win', 'inactivity', 'them']);
+});
+
 test('when the browser holds as much as it may, nothing more is recorded, nothing held is dropped, and the gap is marked', async () => {
 	let up = false;
 	const sent = [];
@@ -193,8 +322,46 @@ test('nothing shaped like a room id is stored, whatever hands it over', async ()
 	assert.ok(!JSON.stringify(sent).includes('battle-gen3ou-77'));
 });
 
+test('a decision says what was on screen at the choice that stood: the panel\'s view and whether the tab was in front', async () => {
+	const sent = [];
+	const { saver } = make({ send: async (p) => (sent.push(p), { game: p.game, piece: p.piece, sha256: p.sha256 }) });
+	let pseq = 0;
+	const msg = (lines) => saver.in('b', facts(), { page: 'p', pseq: ++pseq, at: pseq, c: 1, lines });
+	const out = (text) => saver.out('b', facts(), { page: 'p', pseq: ++pseq, at: pseq, c: 1, text, auto: false, token: null });
+	const screen = (rqid, m) => saver.screen('b', facts(), { at: ++pseq, rqid, pick_visible: true, panel: 'full', guess_first: 'off', ...m });
+	msg(INIT);
+	msg(request(2));
+	screen(2, { tab: 'visible' });
+	screen(2, { tab: 'visible' });                                        // nothing changed: not written again
+	screen(2, { tab: 'hidden', pick_visible: false });                    // the tab alone changed: written
+	out('/choose move 1|2');
+	out('/undo');
+	screen(2, { tab: 'visible', panel: 'simple' });
+	out('/choose move 2|2');                                              // the choice that stood
+	screen(2, { tab: 'hidden', panel: 'minimised', pick_visible: false }); // after it: not what the choice was made on
+	msg(TURN(2));
+	msg(request(4));
+	out('/choose move 1|4');                                              // nothing was written about the screen for this request
+	msg(TURN(3));
+	msg(request(6));
+	screen(6, { tab: 'battle-gen3ou-77', panel: 'Them' });                // only the words it knows are ever written
+	out('/choose move 1|6');
+	msg(TURN(4));
+	msg(request(8));
+	screen(8, { tab: 'hidden', panel: 'minimised', pick_visible: false });
+	msg(TURN(5));                                                         // no choice was seen (the timer's)
+	await done(saver);
+	const ev = eventsOf(sent);
+	assert.deepEqual(ev.filter((e) => e.k === 'screen').map((e) => [e.rqid, e.pick_visible, e.panel, e.tab]),
+		[[2, true, 'full', 'visible'], [2, false, 'full', 'hidden'], [2, true, 'simple', 'visible'], [2, false, 'minimised', 'hidden'], [6, true, null, null], [8, false, 'minimised', 'hidden']]);
+	assert.deepEqual(ev.filter((e) => e.k === 'decision').map((d) => [d.rqid, d.seen, d.panel, d.tab, d.pick_visible_at_choice]),
+		[[2, true, 'simple', 'visible', true], [4, true, null, null, false], [6, true, null, null, true], [8, false, null, null, null]]);
+	assert.ok(!JSON.stringify(sent).includes('battle-gen3ou-77'));
+});
+
 test('only the owner\'s own games: nothing of a watched battle, of the demo\'s Watch scene, or with saving off', async () => {
-	for (const [what, f, cfg] of [['watched', facts({ playing: false, side: null }), {}], ['the Watch scene', facts({ watch: true }), {}], ['off', facts(), { on: false, token: TOKEN }],
+	for (const [what, f, cfg] of [['watched', facts({ playing: false, side: null }), {}], ['the Watch scene', facts({ watch: true }), {}],
+		['over when first seen', facts({ playing: null, side: null, name: null, ended: true }), {}], ['off', facts(), { on: false, token: TOKEN }],
 		['no token', facts(), { on: true, token: '' }]]) {
 		const { saver, store } = make();
 		if (cfg.token !== undefined) saver.configure(cfg);

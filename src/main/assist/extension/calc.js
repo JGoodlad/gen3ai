@@ -81,13 +81,18 @@ export function assume(tables, sets, card, edit = {}) {
 		if (!items.length) items = [''];
 	}
 	let abilities = known.abilities.map(([id]) => id);
+	// Smogon's share of each ability, and of a Choice Band: what "likely trapped" and "locked into a move" are stated with
+	let abilityP = known.abilities.map(([, , p]) => p);
+	let band = known.items.find(([id]) => id === 'choiceband')?.[2] ?? 0;
 	let abilitySrc = 'assumed';
 	if (edit.ability !== undefined) {
 		abilities = [edit.ability];
+		abilityP = [1];
 		abilitySrc = 'edited';
 	}
+	if (edit.item !== undefined) band = edit.item === 'choiceband' ? 1 : 0;
 	return {
-		question: { spreads, items, abilities, src: { spread: spreadSrc, item: itemSrc, ability: abilitySrc } },
+		question: { spreads, items, abilities, ability_p: abilityP, choice_band: band, src: { spread: spreadSrc, item: itemSrc, ability: abilitySrc } },
 		shown: { weight: spreads[0].w, listed: known.none ? 0 : all.length, noData: !!known.none },
 	};
 }

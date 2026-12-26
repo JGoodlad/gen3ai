@@ -3,7 +3,7 @@
 //! The list is the simulator's own (`pokesim::search::volatile_names`, plus the volatiles that last one turn, which that
 //! function leaves out on purpose): the test at the bottom reads the simulator's source and fails when it names a
 //! state this table does not. A state is either HANDLED (the numbers already account for it), SAID (the panel states
-//! it beside the numbers, which do not change), GONE (it cannot be up at the moment a choice is made: it ends with the
+//! it beside the numbers, which do not change), MARKED (the moves it stops are marked as moves that cannot be used), GONE (it cannot be up at the moment a choice is made: it ends with the
 //! turn it starts in), or NONE (it changes nothing about what a hit does or whether it lands).
 use pokesim::present::dex::effect;
 use pokesim::present::mon::PMon;
@@ -12,6 +12,9 @@ use pokesim::present::mon::PMon;
 pub enum Class {
     Handled,
     Said,
+    /// It stops some of its holder's moves being chosen: those moves are marked "cannot be used" (`rules::cannot_use`),
+    /// and a line beside the numbers says why (`board::lock_lines`).
+    Marked,
     Gone,
     None,
 }
@@ -53,7 +56,7 @@ pub const STATES: &[State] = &[
     s("bide", Class::Said, &["BIDE"], "storing damage for Bide (what it returns is not calculated)"),
     // -- over before a choice is made
     s("substitutebroken", Class::Gone, &[], "the simulator's own marker for the turn a Substitute broke"),
-    s("stall", Class::Gone, &[], "Protect's repeat counter: the odds of a repeat are not in the numbers (the move is one they may choose)"),
+    s("stall", Class::Handled, &[], "Protect's repeat counter: Protect, Detect and Endure are shown with the chance they work this turn"),
     s("protect", Class::Gone, &["PROTECT"], "ends with the turn it is used in"),
     s("endure", Class::Gone, &["ENDURE"], "ends with the turn it is used in"),
     s("flinch", Class::Gone, &["FLINCH"], "ends with the turn"),
@@ -67,12 +70,12 @@ pub const STATES: &[State] = &[
     s("pursuit", Class::Gone, &["PURSUIT"], "ends with the turn; the move's line says it doubles on a switch"),
     s("beatup", Class::Gone, &[], "ends with the move; Beat Up is not calculated"),
     // -- nothing to do with what a hit does or whether it lands
-    s("choicelock", Class::None, &[], "which move it may choose"),
-    s("disable", Class::None, &["DISABLE"], "which move it may choose"),
-    s("encore", Class::None, &["ENCORE"], "which move it may choose"),
-    s("taunt", Class::None, &["TAUNT"], "which move it may choose"),
-    s("torment", Class::None, &["TORMENT"], "which move it may choose"),
-    s("imprison", Class::None, &["IMPRISON"], "which move it may choose"),
+    s("choicelock", Class::Marked, &[], "the moves it stops are marked as moves that cannot be used this turn"),
+    s("disable", Class::Marked, &["DISABLE"], "the moves it stops are marked as moves that cannot be used this turn"),
+    s("encore", Class::Marked, &["ENCORE"], "the moves it stops are marked as moves that cannot be used this turn"),
+    s("taunt", Class::Marked, &["TAUNT"], "the moves it stops are marked as moves that cannot be used this turn"),
+    s("torment", Class::Marked, &["TORMENT"], "the moves it stops are marked as moves that cannot be used this turn"),
+    s("imprison", Class::Marked, &["IMPRISON"], "the moves it stops are marked as moves that cannot be used this turn"),
     s("lockedmove", Class::None, &["LOCKED_MOVE"], "which move it may choose (Outrage, Thrash, Petal Dance)"),
     s("uproar", Class::None, &["UPROAR"], "which move it may choose; no one sleeps"),
     s("rage", Class::None, &["RAGE"], "its Attack rises when hit: the stages are read as they change"),

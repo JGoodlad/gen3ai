@@ -46,7 +46,10 @@ const KEY_ITEMS = ['choiceband', 'softsand', 'hardstone', 'miracleseed', 'blackg
 	'machobrace', 'quickclaw', 'leftovers'].filter((id) => ITEMS.includes(id));
 const KEY_ABILITIES = ['guts', 'hugepower', 'purepower', 'hustle', 'thickfat', 'marvelscale', 'levitate', 'flashfire', 'waterabsorb', 'voltabsorb', 'wonderguard',
 	'soundproof', 'damp', 'torrent', 'blaze', 'overgrow', 'swarm', 'plus', 'minus', 'battlearmor', 'shellarmor', 'cloudnine', 'airlock', 'sturdy', 'compoundeyes',
-	'sandveil', 'swiftswim', 'chlorophyll', 'intimidate', 'drizzle', 'drought', 'sandstream'];
+	'sandveil', 'swiftswim', 'chlorophyll', 'intimidate', 'drizzle', 'drought', 'sandstream',
+	// the ones that stop a move that does no damage from doing what it is for (`rules.rs`)
+	'limber', 'insomnia', 'vitalspirit', 'immunity', 'waterveil', 'magmaarmor', 'owntempo', 'oblivious', 'clearbody', 'whitesmoke', 'hypercutter', 'keeneye', 'suctioncups', 'synchronize',
+	'naturalcure', 'lightningrod', 'shielddust', 'innerfocus', 'stickyhold'];
 const KEY_SPECIES = ['pikachu', 'marowak', 'cubone', 'clamperl', 'latios', 'latias', 'ditto', 'chansey', 'farfetchd', 'shedinja', 'kecleon', 'snorlax', 'tyranitar',
 	'skarmory', 'blissey', 'gengar', 'swampert', 'salamence', 'metagross', 'zapdos', 'dugtrio', 'heracross', 'medicham', 'azumarill'];
 const KEY_MOVES = ['explosion', 'selfdestruct', 'seismictoss', 'nightshade', 'sonicboom', 'dragonrage', 'superfang', 'endeavor', 'psywave', 'fissure', 'horndrill',
@@ -54,12 +57,20 @@ const KEY_MOVES = ['explosion', 'selfdestruct', 'seismictoss', 'nightshade', 'so
 	'eruption', 'waterspout', 'spitup', 'facade', 'smellingsalts', 'weatherball', 'solarbeam', 'hiddenpower', 'thunder', 'brickbreak', 'futuresight', 'doomdesire',
 	'dreameater', 'snore', 'earthquake', 'surf', 'fireblast', 'thunderbolt', 'icebeam', 'struggle', 'rollout', 'iceball', 'hypervoice', 'knockoff', 'stomp',
 	'extrasensory', 'revenge', 'pursuit', 'furycutter', 'focuspunch', 'fakeout', 'slash', 'crosschop', 'aeroblast'];
+/** The moves that do no damage and whose effect on their target the calculation answers for (`rules.rs` `effect`). */
+const EFFECT_MOVES = ['thunderwave', 'stunspore', 'glare', 'toxic', 'poisonpowder', 'poisongas', 'willowisp', 'spore', 'sleeppowder', 'hypnosis', 'sing', 'lovelykiss', 'grasswhistle',
+	'confuseray', 'supersonic', 'sweetkiss', 'teeterdance', 'attract', 'leechseed', 'yawn', 'roar', 'whirlwind', 'taunt', 'torment', 'charm', 'cottonspore', 'faketears', 'featherdance', 'flash',
+	'growl', 'kinesis', 'leer', 'metalsound', 'sandattack', 'scaryface', 'screech', 'smokescreen', 'stringshot', 'sweetscent', 'tailwhip', 'tickle'];
+/** The temporary states such a move asks about (`wire.rs` `VOLS`); the ones a fuzz case can put on a Pokemon by itself. */
+const EFFECT_VOLATILES = ['confusion', 'leechseed', 'taunt', 'attract', 'torment', 'yawn', 'ingrain'];
 const NATURES = Object.keys(data('gen3_natures.json'));
 const STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 const BOOSTS = ['atk', 'def', 'spa', 'spd', 'spe', 'accuracy', 'evasion'];
 const WEATHER = ['raindance', 'sunnyday', 'sandstorm', 'hail'];
 const NOT_CALCULATED = new Set(['counter', 'mirrorcoat', 'bide', 'magnitude', 'present', 'triplekick', 'beatup']);
 const id = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+const CANNOT_HAVE = { limber: ['par'], insomnia: ['slp'], vitalspirit: ['slp'], immunity: ['psn', 'tox'], waterveil: ['brn'], magmaarmor: ['frz'] };
 
 function randomMon(focus) {
 	const species = chance(0.4) ? pick(KEY_SPECIES) : pick(SPECIES);
@@ -77,19 +88,36 @@ function randomMon(focus) {
 		hpFrac: chance(0.5) ? 1 : chance(0.4) ? rnd() / 3 : rnd(),
 		happiness: chance(0.6) ? 255 : int(0, 255),
 		volatiles: ['charge', 'minimize', 'foresight', 'focusenergy', 'mudsport', 'watersport', 'defensecurl'].filter(() => chance(0.06)),
+		// (drawn apart and added after everything else: `stage`)
+		more: EFFECT_VOLATILES.filter(() => chance(0.07)),
 		stockpile: chance(0.15) ? int(1, 3) : 0,
 	};
 	if (m.ability === 'flashfire' && chance(0.5)) m.volatiles.push('flashfire');
+	// (a status its own ability rules out cannot be there: the simulator would cure it at its first look, in the middle of
+	// a multi-hit move, which is no state a battle can be in)
+	if ((CANNOT_HAVE[m.ability] || []).includes(m.status)) m.status = '';
 	return m;
 }
 
-function randomCase() {
+/** `effects`: steer a fifth of the cases onto the moves that do no damage (the whole-hit check asks for it; the check
+ *  against `getDamage` has nothing to compare them with). */
+function randomCase(effects = false) {
 	const c = {
 		a: randomMon(true), d: randomMon(true),
 		move: chance(0.45) ? pick(KEY_MOVES) : pick(MOVES),
 		weather: chance(0.4) ? pick(WEATHER) : '',
 		reflect: chance(0.2), lightScreen: chance(0.2),
 	};
+	// a fifth of all cases: a move that does no damage, into a target that may or may not let it do what it is for
+	if (effects && chance(0.2)) {
+		c.move = pick(EFFECT_MOVES);
+		c.safeguard = chance(0.12);
+		c.mist = chance(0.12);
+		if (chance(0.5)) c.d.status = chance(0.3) ? pick(['brn', 'par', 'psn', 'tox', 'slp', 'frz']) : '';
+		if (chance(0.3)) c.d.ability = pick(['limber', 'insomnia', 'vitalspirit', 'immunity', 'waterveil', 'owntempo', 'oblivious', 'clearbody', 'whitesmoke', 'hypercutter', 'keeneye', 'suctioncups', 'soundproof',
+			'flashfire', 'voltabsorb', 'wonderguard', 'levitate', 'lightningrod', 'shielddust', 'synchronize']);
+		if ((CANNOT_HAVE[c.d.ability] || []).includes(c.d.status)) c.d.status = '';
+	}
 	// steer some cases onto the rules that are rare by chance
 	if (chance(0.08)) {
 		c.a.item = pick(['thickclub', 'lightball', 'deepseatooth', 'souldew', 'luckypunch', 'stick']);
@@ -121,6 +149,8 @@ function stage(c) {
 	}
 	if (c.reflect) battle.p2.addSideCondition('reflect', att);
 	if (c.lightScreen) battle.p2.addSideCondition('lightscreen', att);
+	if (c.safeguard) battle.p2.addSideCondition('safeguard', att);
+	if (c.mist) battle.p2.addSideCondition('mist', att);
 	for (const [p, m, other] of [[att, c.a, def], [def, c.d, att]]) {
 		for (const b of BOOSTS) p.boosts[b] = m.boosts[b];
 		p.hp = Math.max(1, Math.round(p.maxhp * m.hpFrac));
@@ -131,6 +161,8 @@ function stage(c) {
 		}
 		for (const v of m.volatiles) p.addVolatile(v, other);
 		for (let i = 0; i < m.stockpile; i++) p.addVolatile('stockpile');
+		// (set directly: whether the state can be GIVEN here is not the question, only what a move then meets)
+		for (const v of m.more || []) if (!p.volatiles[v]) p.volatiles[v] = battle.initEffectState({ id: v, target: p, source: other, duration: 3, time: 3 });
 	}
 	return { battle, att, def };
 }
@@ -143,7 +175,8 @@ function monOf(p, m, explicit) {
 	const q = {
 		species: m.species, level: m.level, item: p.item, ability: p.ability === 'noability' ? '' : p.ability, status: p.status, hp: p.hp,
 		boosts: BOOSTS.map((b) => p.boosts[b]), happiness: m.happiness, stockpile: p.volatiles.stockpile?.layers || 0,
-		volatiles: Object.keys(p.volatiles).filter((v) => ['flashfire', 'charge', 'minimize', 'foresight', 'focusenergy', 'mudsport', 'watersport', 'defensecurl'].includes(v)),
+		volatiles: Object.keys(p.volatiles).filter((v) => ['flashfire', 'charge', 'minimize', 'foresight', 'focusenergy', 'mudsport', 'watersport', 'defensecurl', ...EFFECT_VOLATILES].includes(v)),
+		gender: p.gender,
 	};
 	if (explicit) q.stats = [p.maxhp, ...STATS.slice(1).map((s) => p.storedStats[s])];
 	else Object.assign(q, { nature: m.nature, evs: m.evs });
@@ -154,4 +187,4 @@ function monOf(p, m, explicit) {
 }
 
 
-export { o, Battle, calc, dex, rnd, int, pick, chance, id, MOVES, KEY_MOVES, KEY_ITEMS, ITEMS, STATS, BOOSTS, NOT_CALCULATED, randomMon, randomCase, stage, monOf };
+export { o, Battle, calc, dex, rnd, int, pick, chance, id, MOVES, KEY_MOVES, KEY_ITEMS, ITEMS, STATS, BOOSTS, NOT_CALCULATED, EFFECT_MOVES, randomMon, randomCase, stage, monOf };

@@ -1,16 +1,18 @@
 // The add-on's engine room: one page of its own that outlives every Showdown tab. It keeps each battle's reading, asks
 // the backend (the box, or the network in this browser) at each decision, and tells the tabs what to draw.
+import { annotate } from './advice.js';
 import { Box, BoxError } from './box.js';
 import * as browser from './browser.js';
 import { Calc } from './calc.js';
 import { Decoder } from './decode.js';
 import { liveCount, Saver } from './save.js';
-import { BattleSession, FORMAT, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
+import { BattleSession, endedText, FORMAT, keyword, ReaderRefused, splitRoom, Unreachable } from './session.js';
 import * as models from './models.js';
 import { holdPorts } from './ports.js';
+import './rules.js';
 import * as store from './store.js';
 import { toID } from './team.js';
-import { actualKey, guessOptions, modelOnOptions, ourSide, tally, topKey } from './versus.js';
+import { actualKey, guessOptions, modelOnOptions, ourSide, publicOnly, tally, topKey } from './versus.js';
 
 const CATALOGUE_EVERY_MS = 10 * 60 * 1000;
 const RETRY_EVERY_MS = 3000;
@@ -18,8 +20,10 @@ const KEEP_BATTLE_MS = 24 * 3600 * 1000;
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SAVE_PORT = 9372;                               // `python -m main.assist save`: the box's save-only service
 const SAVE_EVERY_MS = 60 * 1000;
+const FORFEIT_WAIT_MS = 3000;                         // how long the server's result is waited for after our own forfeit went out
 
 const ready = holdPorts(chrome.runtime.onConnect);      // first of all: everything below takes a moment
+const RULES = globalThis.Gen3Rules;                     // the notice about Showdown's rules: its text's number, and whether it was accepted
 
 const tables = await (await fetch('tables.json')).json();
 const ADDON = (await (await fetch('manifest.json')).json()).version;     // (this page has no chrome.runtime.getManifest)
@@ -28,7 +32,11 @@ const skip = new Set(tables.room_skip);
 const pages = new Set();
 const battles = new Map();
 let teams = (await store.get('kv', 'teams')) || [];
-let records = await store.all('guesses');
+// The all-time record of scored turns is of the public server only. What an older add-on stored of a demo or of a
+// server of ours can be told apart (`versus.js`), so it is removed here, once, not merely left out of the count.
+const scored = publicOnly(await store.keys('guesses'), await store.all('guesses'));
+for (const key of scored.drop) await store.del('guesses', key);
+let records = scored.keep;
 let cfg = await store.settings();
 const own = await browser.about;                      // null: this add-on was packed without the in-browser backend
 let kept = await models.stored();
@@ -82,7 +90,7 @@ const factsOf = (b) => () => {
 	const s = b.session;
 	// (`settled`: the session has got as far as its first request, where it learns which team is ours, or has given up)
 	return { side: s?.side || null, name: s?.name || null, playing: s?.playing ?? null, ended: !!s?.ended, settled: !!(s?.team || s?.dead || s?.ended), watch: !!b.page.mode?.watch || !!b.page.auto,
-		server: isOurs(b) ? `${b.host}:${b.port}` : 'public', where: b.page.mode ? 'demo' : isOurs(b) ? 'local' : 'public', room: b.room, rated: s?.rated ?? null, format: FORMAT,
+		server: isOurs(b) ? `${b.host}:${b.port}` : 'public', where: placeOf(b), room: b.room, rated: s?.rated ?? null, format: FORMAT,
 		team: s?.team || null, backend: b.backend || kind(),
 		model: b.answer?.model ? { id: b.answer.model.id, name: b.answer.model.name, sha256: b.answer.model.sha256 } : lastModel,
 		// (the calculation is part of this add-on's WebAssembly reader, so it is that build; `sets`: the Smogon sets it assumes from)
@@ -212,6 +220,8 @@ const keyOf = (host, room) => `${host}/${room}`;
 /** A server on this computer, or one the box says it runs itself: ours, so no public-server rule applies. */
 let ownServers = ((await store.get('kv', 'catalogue'))?.private) || [];
 const isOurs = (b) => LOCAL.has(b.host) || ownServers.includes(`${b.host}:${b.port}`);
+/** Where a battle is played: the demo's page, another server of ours, or the public site. */
+const placeOf = (b) => (b.page.mode ? 'demo' : isOurs(b) ? 'local' : 'public');
 
 function battleOf(page, c, room) {
 	const conn = page.conns.get(c);
@@ -219,7 +229,7 @@ function battleOf(page, c, room) {
 	let b = battles.get(key);
 	if (!b) {
 		b = { key, room, host: conn.host, port: conn.port, page, c, chain: Promise.resolve(), busy: 0, session: null, answer: null, note: null,
-			pred: null, guess: null, last: null, sentFor: null, at: Date.now(), edits: {} };
+			pred: null, guess: null, last: null, turns: null, sentFor: null, at: Date.now(), edits: {} };
 		battles.set(key, b);
 	}
 	return b;
@@ -257,6 +267,7 @@ async function sessionOf(b, account) {
 		b.pred = saved.pred || null;
 		b.mine = saved.mine || null;
 		b.last = saved.last || null;
+		b.turns = saved.turns || null;
 	}
 	return b.session;
 }
@@ -305,6 +316,20 @@ async function settle(b) {
 		if (reported) await refreshCatalogue();
 	}
 	if (s.dead) saver.advice(b.key, factsOf(b), { at: Date.now(), rqid: s.rqid, status: s.refused ? 'refused' : 'dead', why: s.dead });
+	// A game that ended by the owner's forfeit after "Forfeit, mark inconclusive" (the intent is stored: `actions.leave`)
+	// is marked inconclusive, once, after its end. An intent that was followed by another turn is void.
+	if (s.ended && !b.endSeen) {
+		b.endSeen = true;
+		const l = b.leaving;
+		b.leaving = null;
+		if (l && s.endHow?.how === 'forfeit' && s.endHow.by === 'us') {
+			saver.mark(b.key, factsOf(b), { at: Date.now(), on: 'game', mark: 'inconclusive', set: true, by: 'leave', offered: 'forfeit', turn: l.turn, win: l.win }).then((ok) => {
+				b.inconclusive = ok;
+				b.markNote = ok ? null : 'The mark "inconclusive" could not be saved.';
+				push(b);
+			});
+		}
+	}
 	if (s.dead || s.ended) {
 		s.closeReader();
 		calc.close(b.key);
@@ -313,6 +338,10 @@ async function settle(b) {
 		return;
 	}
 	const d = s.decision;
+	if (d && b.leaving && d.frame.turn > b.leaving.turn) {
+		b.leaving = null;
+		saver.mark(b.key, factsOf(b), { at: Date.now(), on: 'leave', state: 'void' });
+	}
 	if (d && (!b.answer || b.answer.id !== d.id)) {
 		b.answer = null;
 		if (b.scored !== d.id) {          // once a decision: a second try at the network must not wipe the turn before
@@ -324,7 +353,7 @@ async function settle(b) {
 			stopAutoplay(b.page, b.note);
 		} else await ask(b, d);
 	}
-	if (s.team) await store.put('battles', b.key, { at: b.at, page: b.page.id, seq: b.seq, session: s.save(), guess: b.guess, pred: b.pred, mine: b.mine, last: b.last });
+	if (s.team) await store.put('battles', b.key, { at: b.at, page: b.page.id, seq: b.seq, session: s.save(), guess: b.guess, pred: b.pred, mine: b.mine, last: b.last, turns: b.turns });
 	await autoplay(b);
 }
 
@@ -344,13 +373,20 @@ async function ask(b, d) {
 		const numbers = await calc.position(b.key, b.session, mons, b.edits, (intent || []).filter((r) => r.kind === 'move').map((r) => r.id));
 		if (b.session.decision?.id !== d.id) return;
 		b.note = null;
+		// The network's own rows, then what the rules say about each (`advice.js`): which cannot happen, which probably
+		// cannot, what a pick is for. Made here ONCE: the panel, the saved game and the marks all read this one object.
+		// Its percentages are the network's, never changed; `net` keeps every row as the network gave it.
+		b.lastWin = out.win_prob[0];           // (kept past the game's end: the estimate a game was left at)
+		const net = decoder.pick(out, d.frame, b.session.request);
+		const adv = annotate({ pick: net, intent, calc: numbers, mons, people: !isOurs(b) });
 		b.answer = { id: d.id, backend: be.kind, model: { name: be.model.name, id: be.model.id, best: be.model.best, sha256 },
-			ms, forced, intent, options, win: out.win_prob[0],
-			team: decoder.expectedTeam(out, slots), mons, pick: decoder.pick(out, d.frame, b.session.request), calc: numbers };
-		// what we picked here, kept to set beside what the player then chooses (the "last turn" line)
+			ms, forced, intent: adv.intent, options, win: out.win_prob[0],
+			team: decoder.expectedTeam(out, slots), mons, pick: adv.pick, held: { ours: adv.ours, theirs: adv.theirs }, calc: numbers };
+		// what we picked here, kept to set beside what the player then chooses (the "last turn" line): the first row shown,
+		// which is the network's first choice among the ones that can happen
 		const top = b.answer.pick[0];
 		b.mine = { id: d.id, turn: d.frame.turn, top: top ? { token: top.token, label: top.label.replace(/^Switch to /, 'switch to '), p: top.p } : null,
-			labels: Object.fromEntries(b.answer.pick.map((r) => [r.token, r.label.replace(/^Switch to /, 'switch to ')])) };
+			labels: Object.fromEntries(net.map((r) => [r.token, r.label.replace(/^Switch to /, 'switch to ')])) };
 		if (options.length) {
 			const probs = modelOnOptions(options, intent);
 			b.pred = { id: d.id, turn: d.frame.turn, options, probs };
@@ -359,7 +395,8 @@ async function ask(b, d) {
 		const f = d.frame;
 		saver.advice(b.key, factsOf(b), { at: asked, rqid: f.rqid, status: 'ok', model: { id: be.model.id, name: be.model.name, sha256 },
 			frame: { b64: f.b64, mask: f.mask, tokens: f.tokens, turn: f.turn, rqid: f.rqid, n: f.n }, out,
-			probs: Object.fromEntries(b.answer.pick.map((r) => [r.token, r.p])), win: out.win_prob[0], pick: top ? top.token : null, ms });
+			probs: Object.fromEntries(net.map((r) => [r.token, r.p])), win: out.win_prob[0], pick: top ? top.token : null,
+			net_pick: net[0] && net[0].token !== top?.token ? net[0].token : null, ms });
 	} catch (e) {
 		if (!(e instanceof BoxError)) throw e;
 		b.note = e.message;
@@ -383,13 +420,17 @@ async function score(b, d) {
 		: d.label?.kind === 1 ? `switched to ${decoder.speciesName(toID(d.label.switch_species))}` : null;
 	if (!actual) return;
 	const guess = b.guess && b.guess.id === p.id ? b.guess.key : null;
-	const rec = { at: new Date().toISOString(), battle: b.key, turn: p.turn, guess, model_top: topKey(p.probs),
+	const where = placeOf(b);
+	const rec = { at: new Date().toISOString(), battle: b.key, where, turn: p.turn, guess, model_top: topKey(p.probs),
 		model_p_actual: p.probs[actual], actual, actual_text: text, options: p.options.map((o) => o.key) };
 	const label = (k) => p.options.find((o) => o.key === k)?.label ?? k;
 	b.last = { turn: p.turn, ours, theirs: { text, guess: guess && label(guess), guessHit: guess === actual, model: label(rec.model_top),
-		modelHit: rec.model_top === actual, modelP: rec.model_p_actual } };
-	records.push(rec);
-	await store.add('guesses', rec);
+		modelHit: rec.model_top === actual, modelP: rec.model_p_actual, modelTopP: p.probs[rec.model_top] ?? null } };
+	// a demo's or a local game's turns are that game's own count: kept with the battle while it runs, never in the all-time store
+	if (where === 'public') {
+		records.push(rec);
+		await store.add('guesses', rec);
+	} else (b.turns ??= []).push(rec);
 }
 
 // ---------------------------------------------------------------------------------------------- autoplay
@@ -437,12 +478,16 @@ const guessFirst = (b) => b.page.mode?.guess ?? cfg.guessFirst;
 function view(b, reading = false) {
 	const s = b.session;
 	const a = b.answer;
-	const v = { room: b.room, saving: saver.status(b.key), account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !isOurs(b), simple: b.page.mode?.simple ?? cfg.simple, ours: !!b.page.mode,
+	const v = { room: b.room, mine: s?.playing === true && !s.ended && !s.dead, saving: saver.status(b.key), account: s?.name || null, opponent: s?.opponent || null, turn: s?.turn || 0, public: !isOurs(b), simple: b.page.mode?.simple ?? cfg.simple, ours: placeOf(b) !== 'public',
 		autoplay: mayAutoplay(b),
-		rules: !isOurs(b) && !cfg.rulesSeen, halt: halt(), tally: tally(b.page.mode ? records.filter((r) => r.battle === b.key) : records), last: b.last, guessFirst: guessFirst(b), box: box.error, ended: !!s?.ended };
+		rules: !isOurs(b) && !RULES.accepted(cfg), halt: halt(), tally: tally(placeOf(b) === 'public' ? records : b.turns || []), last: b.last, guessFirst: guessFirst(b), box: box.error, ended: !!s?.ended };
 	if (s?.dead) return { ...v, status: s.refused ? 'refused' : 'dead', reason: s.dead };
 	if (!s) return { ...v, status: 'reading' };
-	if (s.ended) return { ...v, status: 'ended', reason: s.winner === null ? 'The battle ended in a tie.' : `${s.winner} won.` };
+	// (after the game: how it ended, and whether it is, or can be, marked inconclusive)
+	if (s.ended) {
+		return { ...v, status: 'ended', reason: endedText(s), end: s.endHow || null, inconclusive: !!b.inconclusive, canMark: s.playing === true && saver.marksAfterEnd(b.key),
+			markNote: b.markNote || null };
+	}
 	if (s.playing === false) return { ...v, status: 'watching', reason: 'You are watching this battle, not playing it: no advice.' };
 	if (s.lost) return { ...v, status: 'offline', reason: s.lostWhy || 'Waiting for the box to answer again.' };
 	if (reading || b.busy > 0) return { ...v, status: 'reading' };
@@ -451,7 +496,7 @@ function view(b, reading = false) {
 	const hide = guessFirst(b) && a.options.length > 0 && b.guess?.id !== a.id;
 	return { ...v, status: 'ready', id: a.id, model: a.model, backend: a.backend, ms: a.ms, forced: a.forced, win: a.win, team: a.team,
 		mons: a.mons, calc: a.calc, chosen: s.choice ? s.choice.text : null, options: a.options, hidden: hide, guess: b.guess?.id === a.id ? b.guess.key : null,
-		intent: hide ? null : a.intent, pick: hide ? null : a.pick };
+		intent: hide ? null : a.intent, pick: hide ? null : a.pick, held: hide ? null : a.held };
 }
 
 /** What a page of ours may say about the add-on: nothing, or that it cannot give advice and why. */
@@ -512,8 +557,18 @@ function onEvent(page, ev, seq) {
 			s?.onSent(body, ev.auto);
 			saver.out(b.key, factsOf(b), { page: page.id, pseq: seq, at: ev.at ?? Date.now(), c: ev.c, text: body, auto: !!ev.auto,
 				token: s?.choice && s.choice !== before ? s.choice.token : null });
+			// The owner's own forfeit. The client closes the room with it ("Close after forfeiting"), and a room that was left is
+			// sent nothing more, the result included: when none has come after a moment, the battle is over all the same.
+			if (globalThis.Gen3Choice.splitChoice(body)?.cmd === 'forfeit' && s?.playing === true && !s.ended && !s.dead) setTimeout(() => queue(b, () => leftByForfeit(b)), FORFEIT_WAIT_MS);
 		});
 	}
+}
+
+async function leftByForfeit(b) {
+	const s = b.session;
+	if (!s || !s.forfeited()) return;             // (the server's own result came in the meantime)
+	saver.forfeited(b.key, factsOf(b), { at: Date.now() });
+	await settle(b);
 }
 
 const actions = {
@@ -544,16 +599,45 @@ const actions = {
 		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
 		if (!b?.answer || b.answer.id !== m.id || b.session?.decision?.id !== m.id) return;
 		saver.screen(b.key, factsOf(b), { at: Number(m.at) || Date.now(), rqid: b.session.decision.frame.rqid, pick_visible: !!m.pick,
-			panel: ['full', 'simple', 'minimised'].includes(m.panel) ? m.panel : 'full', guess_first: ['off', 'hidden', 'revealed'].includes(m.guess) ? m.guess : 'off' });
+			panel: ['full', 'simple', 'minimised'].includes(m.panel) ? m.panel : 'full', tab: ['visible', 'hidden'].includes(m.tab) ? m.tab : null, guess_first: ['off', 'hidden', 'revealed'].includes(m.guess) ? m.guess : 'off' });
+	},
+	/** "Forfeit, mark inconclusive" in Showdown's own forfeit popup (`press.js`): the intent is stored, with the turn and the
+	 *  win estimate, and the page is told whether it was. The page presses nothing unless it was. */
+	async leave(page, m) {
+		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
+		const s = b?.session;
+		let ok = false;
+		if (s && s.playing === true && !s.ended && !s.dead) {
+			const win = b.answer?.win ?? b.lastWin ?? null;
+			ok = await saver.mark(b.key, factsOf(b), { at: Date.now(), on: 'leave', state: 'intent', rqid: s.rqid ?? null, win });
+			if (ok) b.leaving = { turn: s.turn, win };
+		}
+		try {
+			page.port.postMessage({ t: 'left', room: m.room, nonce: m.nonce, ok });
+		} catch { /* the tab has closed */ }
+	},
+	/** The after-game panel: the owner sets or removes the mark "inconclusive" on a game that is over. */
+	async gamemark(page, m) {
+		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
+		const s = b?.session;
+		if (!s?.ended || s.playing !== true) return;
+		const offered = s.endHow?.by === 'us' ? s.endHow.how : null;
+		const ok = await saver.mark(b.key, factsOf(b), { at: Date.now(), on: 'game', mark: 'inconclusive', set: !!m.set, by: 'panel', offered, turn: s.turn, win: b.lastWin ?? null });
+		if (ok) b.inconclusive = !!m.set;
+		b.markNote = ok ? null : 'The mark could not be saved: this game is no longer held in the add-on.';
+		push(b);
 	},
 	waited(page, m) {
 		const b = [...battles.values()].find((x) => x.page === page && x.room === m.room);
 		if (b?.session?.decision?.id === m.id) queue(b, () => autoplay(b, true));
 	},
+	/** "I have read this": the text on screen is accepted by its number, so only a change of the text brings it back. */
 	async rulesSeen() {
-		cfg = { ...cfg, rulesSeen: true };
-		await store.saveSettings({ rulesSeen: true });
+		const patch = RULES.accept(new Date());
+		cfg = { ...cfg, ...patch };
+		await store.saveSettings(patch);
 		for (const b of battles.values()) push(b);
+		tellOptions();
 	},
 	auto(page, m) {
 		page.auto = !!m.on && !!page.mode?.watch;
@@ -576,6 +660,7 @@ function onPage(port, said = []) {
 	port.onMessage.addListener(hear);
 	said.forEach(hear);
 	port.onDisconnect.addListener(() => {
+		void chrome.runtime.lastError;       // (a tab that went into the back/forward cache closes its port with an error: read, so not "unchecked")
 		page.auto = false;
 		pages.delete(page);
 	});
@@ -602,7 +687,10 @@ async function tellOptions() {
 function onOptions(port, said = []) {
 	const reply = tellOptions;
 	settingsTabs.add(port);
-	port.onDisconnect.addListener(() => settingsTabs.delete(port));
+	port.onDisconnect.addListener(() => {
+		void chrome.runtime.lastError;
+		settingsTabs.delete(port);
+	});
 	const hear = async (m) => {
 		try {
 			if (m.t === 'save') {

@@ -6,8 +6,10 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 class El {
-	constructor(tag) { Object.assign(this, { tag, kids: [], attrs: {}, dataset: {}, style: {}, className: '' }); }
+	constructor(tag) { Object.assign(this, { tag, kids: [], attrs: {}, dataset: {}, style: {}, className: '', classList: { toggle() {} } }); }
 	append(...kids) { this.kids.push(...kids); }
+	replaceChildren(...kids) { this.kids = kids; }
+	querySelector(sel) { return this.all(sel.slice(1))[0] ?? null; }
 	setAttribute(k, v) { this.attrs[k] = v; }
 	addEventListener() {}
 	get text() { return this.kids.map((k) => (typeof k === 'string' ? k : k.text)).join(''); }
@@ -15,7 +17,7 @@ class El {
 }
 const page = { document: { createElement: (t) => new El(t) }, console };
 page.globalThis = page;
-for (const f of ['numbers.js', 'panel.js']) vm.runInNewContext(fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), 'utf8'), page);
+for (const f of ['numbers.js', 'rules.js', 'panel.js']) vm.runInNewContext(fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), 'utf8'), page);
 
 const move = (id, name, pct, o = {}) => ({ id, name, src: 'ours', priority: 0, kind: 'damage', pct, dmg: [50, 60], hp: 300, max_hp: 300, crit_pct: [pct[0] * 2, pct[1] * 2], crit_in: 16, acc: 100, notes: [],
 	ko: { one: 0, two: 0.5 }, range: { pct: [pct[0] - 3, pct[1] + 4], ko_one: [0, 0], sets: 12, no_damage: 0 }, ...o });
@@ -39,6 +41,13 @@ const view = (o = {}) => ({
 	},
 	...o,
 });
+/** The whole panel as `paint` draws it (the bar, the part that never scrolls, the body, the foot). */
+const paint = (v, version) => {
+	const p = new page.Gen3Panel({}, version);
+	p.el = new El('div');
+	p.paint(v, 600, 0);
+	return p.el;
+};
 const draw = (v, dense = 'normal') => {
 	const p = new page.Gen3Panel({});
 	p.dense = dense;
@@ -91,7 +100,7 @@ test('our pick and their expected action, with damage, KO chance and speed, are 
 	assert.equal(again.all('mine').length, 4);
 });
 
-// The defect in 1.2.0: their Explosion took 55% of our Tyranitar and had no number on screen.
+// The defect in 1.2.0: their Explosion on our Tyranitar had no number on screen.
 test('a move of theirs that can KO what is out is shown whatever its rank, never behind "show more"', () => {
 	const v = view();
 	const boom = move('explosion', 'Explosion', [88.1, 103.9], { src: 'likely', ko: { one: 0.19, two: 1 }, range: { pct: [80, 151], ko_one: [0, 1], sets: 12, no_damage: 0 } });
@@ -113,18 +122,36 @@ test('a move of theirs that can KO what is out is shown whatever its rank, never
 test('the turn before stays on screen: what they did against what was expected, what you chose against our pick', () => {
 	const last = { turn: 21, theirs: { text: 'used Earthquake', model: 'Earthquake', modelHit: true, modelP: 0.4, guess: null, guessHit: false },
 		ours: { pick: 'Surf', pickP: 0.7, chose: 'Ice Beam', same: false } };
-	for (const dense of ['roomy', 'normal', 'tight']) {
+	for (const dense of ['roomy', 'normal']) {
 		const t = draw(view({ last }), dense).now.all('lt')[0].text;
 		assert.match(t, /turn 21/);
-		assert.match(t, /They used Earthquake · as expected \(40%\)/);
+		assert.match(t, /They used Earthquake \(40%\) · as expected/);
 		assert.match(t, /You chose Ice Beam · our pick: Surf \(70%\)/);
 		assert.doesNotMatch(t, /better|should|mistake|wrong/i);                   // it states what happened, never which was better
 	}
+	// A short window: the same two lines without the percentages and the turn number, so that the half that matters
+	// ("expected Switch to Skarmory") is whole. Nothing forces them onto one line: a long one wraps, it is never cut off.
+	const long = { turn: 21, theirs: { text: 'used Hidden Power', model: 'Switch to Tyranitar', modelHit: false, modelP: 0.18 }, ours: { pick: 'Hidden Power Grass', pickP: 0.7, chose: 'Calm Mind', same: false } };
+	const tight = draw(view({ last: long }), 'tight').now.all('lt')[0];
+	assert.equal(tight.text, 'They used Hidden Power · expected Switch to TyranitarYou chose Calm Mind · our pick Hidden Power Grass');
+	const rows = (lt) => lt.kids.filter((k) => k.tag === 'div');
+	for (const dense of ['tight', 'tiny']) {
+		for (const r of rows(draw(view({ last: long }), dense).now.all('lt')[0])) {
+			assert.doesNotMatch(String(r.style.cssText ?? r.attrs.style ?? ''), /nowrap|ellipsis/, `${dense}: a last-turn line is never cut off`);
+			assert.match(r.attrs.title, /18%\)|70%\)/, 'the percentages are one hover away');
+			assert.doesNotMatch(r.attrs.title, /gave this/);
+		}
+	}
+	assert.equal(draw(view({ last: long }), 'tiny').now.all('lt')[0].text, 'You chose Calm Mind · our pick Hidden Power Grass');
+	assert.match(draw(view({ last }), 'tight').now.all('lt')[0].text, /They used Earthquake · as expectedYou chose Ice Beam · our pick Surf/);
 	const now = draw(view({ last }), 'normal').now;
 	assert.ok(now.text.indexOf('You chose Ice Beam') < now.text.indexOf('Our pick'), 'above our pick, in the part that never scrolls');
-	const missed = { ...last, theirs: { ...last.theirs, text: 'switched to Skarmory', modelHit: false, modelP: 0.08 }, ours: { ...last.ours, chose: 'Surf', same: true } };
+	const missed = { ...last, theirs: { ...last.theirs, text: 'switched to Skarmory', modelHit: false, modelP: 0.08, modelTopP: 0.41 }, ours: { ...last.ours, chose: 'Surf', same: true } };
 	const t = draw(view({ last: missed })).now.all('lt')[0].text;
-	assert.match(t, /They switched to Skarmory · expected: Earthquake \(gave this 8%\)/);
+	// each percentage beside the action it is the chance of: what they did (8%), what was expected most (41%). The old
+	// "expected: Earthquake (gave this 8%)" was read as Earthquake's chance.
+	assert.match(t, /They switched to Skarmory \(8%\) · expected Earthquake \(41%\)/);
+	assert.doesNotMatch(t, /gave this/);
 	assert.match(t, /You chose Surf · our pick too/);
 	// they had no choice (we replaced a fainted Pokemon): our side alone; a choice the add-on did not see says so
 	assert.match(draw(view({ last: { turn: 5, theirs: null, ours: { pick: 'switch to Skarmory', pickP: 0.9, chose: null, same: false } } })).now.all('lt')[0].text,
@@ -132,9 +159,97 @@ test('the turn before stays on screen: what they did against what was expected, 
 	// a choice the page never sent, read from the battle's own lines: said, and marked as read from there
 	assert.match(draw(view({ last: { turn: 5, theirs: null, ours: { pick: 'switch to Gengar', pickP: 0.6, chose: 'switch to Gengar', same: true, inferred: true } } })).now.all('lt')[0].text,
 		/You chose switch to Gengar · our pick too \(read from the battle: the click was not seen\)/);
+	// a switch the server refused (a trap): said as that, at every size
+	const refused = { turn: 5, theirs: null, ours: { pick: 'Protect', pickP: 0.48, chose: 'switch to Blissey', same: false, inferred: false, refused: true } };
+	assert.match(draw(view({ last: refused })).now.all('lt')[0].text, /The server refused switch to Blissey · our pick: Protect \(48%\)/);
+	assert.equal(draw(view({ last: refused }), 'tiny').now.all('lt')[0].text, 'The server refused switch to Blissey · our pick Protect');
 	assert.equal(draw(view({ last: null })).now.all('lt').length, 0);
 	assert.equal(draw(view({ last })).now.all('lt')[0].kids.filter((k) => k.tag === 'div').length, 2);
 	assert.equal(draw(view({ last }), 'tiny').now.all('lt')[0].kids.filter((k) => k.tag === 'div').length, 1);
+});
+
+test('what cannot happen is drawn as the advice object says: marks, what holds a side in, what a pick is for', () => {
+	const v = view();
+	// (the rows as `advice.js` hands them over: a likely-trapped switch below the moves, Toxic that does nothing to their
+	// active Pokemon and is for the switch, a Protect-class move that works half the time, a taunted move of theirs)
+	v.pick = [{ ...v.pick[0] }, { ...v.pick[3], dead: { why: 'already badly poisoned', fails: 12, sets: 12, all: true }, swap: { id: 'skarmory', to: 'Skarmory', p: 0.93, total: 0.93 }, unsure: true },
+		{ ...v.pick[1], endure: { shown: true, p: 1, chance: 0.5 } },
+		{ ...v.pick[2], mark: { kind: 'trapped', verdict: 'likely', by: 'Arena Trap', p: 0.83 }, unsure: true }];
+	v.held = { ours: { verdict: 'likely', p: 0.83, by: 'Arena Trap', request: 'maybe', removed: 0 }, theirs: { verdict: 'certain', p: null, by: 'Magnet Pull', request: null, removed: 0.2 } };
+	v.intent = [{ ...v.intent[0] }, { ...v.intent[2] }, { ...v.intent[4] }, { ...v.intent[3], mark: { kind: 'cannot', why: 'Taunt', p: 1 } }];
+	v.calc.out[0].moves[2] = move('toxic', 'Toxic', [0, 0], { kind: 'status', pct: undefined, ko: undefined, range: { pct: [0, 0], ko_one: [0, 0], sets: 12, no_damage: 12, fails: 12 }, effect: { does: 'badly poisons', fails: 'already badly poisoned' }, acc: 85 });
+	v.calc.out.push({ to: 'skarmory', active: false, moves: [move('surf', 'Surf', [30, 36]), move('icebeam', 'Ice Beam', [10, 12]),
+		move('toxic', 'Toxic', [0, 0], { kind: 'status', pct: undefined, ko: undefined, range: undefined, effect: { does: 'badly poisons', fails: 'Poison and Steel types cannot be poisoned' }, acc: 85 })] });
+	v.calc.in[0].moves.push(move('toxic', 'Toxic', [0, 0], { src: 'likely', kind: 'status', pct: undefined, ko: undefined, range: undefined, effect: { does: 'badly poisons', fails: null }, acc: 85 }));
+	for (const dense of ['roomy', 'normal', 'tight', 'tiny']) {
+		const { now, p } = draw(v, dense);
+		const t = now.text;
+		if (dense !== 'tiny') {
+			assert.match(t, /Toxic4%.*fails on Tyranitar \(already badly poisoned\); does nothing to Skarmory either \(Poison and Steel types cannot be poisoned\), their likeliest switch \(93%\)/s, dense);
+			assert.equal((t.match(/already badly poisoned/g) || []).length, 1, `${dense}: the reason is said once, not as "fails: …" and again in the sentence`);
+		}
+		if (dense === 'roomy' || dense === 'normal') assert.match(t, /Ice Beam20%.*not a KO if it uses Endure: Tyranitar has shown Endure, which leaves it at 1 HP and works 50% now/s, dense);
+		// what holds each side in is said in the part that never scrolls, at every size: the whole sentence with room, a
+		// few words without (the share the network gave the switches that were taken out is never dropped)
+		if (dense === 'roomy' || dense === 'normal') {
+			assert.match(t, /You are likely held in by Tyranitar's Arena Trap \(83% of Tyranitar have it, by Smogon's usage\): a switch would then be refused\./, dense);
+			assert.match(t, /They cannot switch: held in by your Magnet Pull\. The network gave a switch 20%; its other figures are shown unchanged\./, dense);
+		} else {
+			assert.match(t, /You are likely trapped: Arena Trap \(83% of Tyranitar\)\./, dense);
+			assert.match(t, /They cannot switch: your Magnet Pull\. The network gave a switch 20%\./, dense);
+		}
+		// a marked row keeps the network's own figure, says why, and is drawn quieter and never as the first choice
+		p.more = { pick: true, intent: true, grid: false };
+		p.pinned = [p.lastTurn(v), p.ours(v), p.expected(v)];
+		const all = new El('div');
+		all.append(...p.pinned.flat(4).filter(Boolean));
+		const sw = all.all('mine').find((r) => /Skarmory/.test(r.text));
+		assert.match(sw.text, /Switch to Skarmory \(Skarm\)likely trapped: Arena Trap \(83% of Tyranitar\)6%/);
+		assert.match(sw.className, /\boff\b/);
+		assert.doesNotMatch(sw.className, /\btop\b/);
+		const theirs = all.all('row').find((r) => /^Toxic/.test(r.text) && !/mine/.test(r.className));
+		assert.match(theirs.text, /Toxicguesscannot be used: Taunt10%/);
+		assert.match(theirs.className, /\boff\b/);
+	}
+	// a move that does no damage and works: what it does, with its chance to hit (not in a short window: no news there)
+	const ok = view();
+	ok.calc.out[0].moves[2] = move('toxic', 'Toxic', [0, 0], { kind: 'status', pct: undefined, ko: undefined, range: undefined, effect: { does: 'badly poisons', fails: null }, acc: 85 });
+	const roomy = draw(ok, 'roomy');
+	roomy.p.more = { pick: true, intent: false, grid: false };
+	const shown = new El('div');
+	shown.append(...[roomy.p.ours(ok)].flat(4).filter(Boolean));
+	assert.match(shown.text, /Toxic4%badly poisons Tyranitar.*85% to hit/s);
+	const tight = draw(ok, 'tight');
+	tight.p.more = { pick: true, intent: false, grid: false };
+	const few = new El('div');
+	few.append(...[tight.p.ours(ok)].flat(4).filter(Boolean));
+	assert.doesNotMatch(few.text, /badly poisons/);
+});
+
+test('against a person, their first expected action says how often calls that sure came true; the figure is untouched', () => {
+	const v = view();
+	v.intent = [{ ...v.intent[0], p: 0.93, people: { kind: 'move', right: 77.1, n: 218 } }, ...v.intent.slice(1)];
+	for (const dense of ['roomy', 'normal', 'tight', 'tiny']) {
+		const t = draw(v, dense).now.text;
+		assert.match(t, /Earthquake93%.*against people, calls this sure came true about 3 in 4/s, dense);
+	}
+	const note = draw(v, 'normal').now.all('for').find((x) => /against people/.test(x.text));
+	assert.match(note.attrs.title, /rated public games.*77\.1% of 218 times.*unchanged/s);
+	assert.doesNotMatch(draw(v, 'bare').now.text, /against people/);
+	assert.doesNotMatch(draw(view(), 'normal').now.text, /against people/);
+});
+
+test('the shortest window of all: this turn\'s decision only, our first pick and their first expected action with their figures', () => {
+	const last = { turn: 21, theirs: { text: 'used Earthquake', model: 'Earthquake', modelHit: true, modelP: 0.4 }, ours: { pick: 'Surf', pickP: 0.7, chose: 'Ice Beam', same: false } };
+	const { now } = draw(view({ last }), 'bare');
+	assert.equal(now.all('lt').length, 0, 'the turn before gives way');
+	assert.deepEqual([now.all('mine').length, now.all('row').length - now.all('mine').length], [1, 1]);
+	assert.match(now.text, /Surf70%43\.1–58\.5%.*Earthquake40%28\.2–40\.9%/s);
+	assert.match(now.text, /show 3 more/);
+	// replacing a fainted Pokemon: the first two switches, the rest one click away
+	const forced = draw(view({ forced: true, intent: null, pick: [1, 2, 3].map((i) => ({ idx: i, token: `switch M${i}`, label: `Switch to M${i}`, id: null, nick: `M${i}`, kind: 'switch', p: 0.3 })) }), 'bare').now;
+	assert.equal(forced.all('mine').length, 2);
+	assert.match(forced.text, /show 1 more/);
 });
 
 test('replacing a fainted Pokemon: every switch is listed with the worst hit it would take', () => {
@@ -159,4 +274,31 @@ test('a turn that is still being read shows nothing of the turn before', () => {
 	assert.equal(now.kids.length, 0);
 	assert.doesNotMatch(body.text, /Surf|Earthquake|%/);
 	assert.match(body.text, /Thinking about this turn/);
+});
+
+test('the title bar says which add-on this is: the version it was handed, lighter, beside the name', () => {
+	const title = paint(view(), '1.2.3').all('bar')[0].kids[0];
+	assert.equal(title.tag, 'b');
+	assert.equal(title.text, 'gen3ai 1.2.3');
+	assert.deepEqual(title.kids.map((k) => (typeof k === 'string' ? k : k.tag)), ['gen3ai', 'span'], 'the version is an element of its own: the style makes it lighter and not bold');
+	assert.match(fs.readFileSync(new URL('../extension/panel.js', import.meta.url), 'utf8'), /\.bar b span \{ font-weight: 400;/);
+	// handed none (a test, an older content script): the name alone, never a number made up here
+	assert.equal(paint(view()).all('bar')[0].kids[0].text, 'gen3ai');
+});
+
+test('the notice about Showdown\'s rules is the shared text, and no line about the rules stays on the panel beside it or after it', () => {
+	const R = page.Gen3Rules;
+	const words = (parts) => parts.map((x) => (typeof x === 'string' ? x : x.q ? `\u201c${x.q}\u201d` : x.a)).join('');
+	// not accepted yet, on the public site: the full notice, with its button, and nothing else about the rules
+	const first = paint(view({ public: true, rules: true }));
+	const notice = first.all('msg')[0];
+	assert.equal(notice.text, [R.text.title, ...R.text.paragraphs.map(words), R.button].join(''));
+	assert.equal(notice.all('seen').length, 2, 'the quotations are marked as quotations');
+	assert.doesNotMatch(first.text, /Our pick/);
+	// accepted: the panel says nothing about the rules any more (the yellow line that stayed for ever is gone)
+	for (const el of [first, paint(view({ public: true, rules: false })), paint(view({ public: false, rules: false }))]) {
+		assert.doesNotMatch(el.text, /Public server|your responsibility/);
+		assert.deepEqual(el.kids.map((k) => k.className), el === first ? ['bar', 'body', 'foot'] : ['bar', 'now', 'body', 'foot']);
+	}
+	assert.doesNotMatch(paint(view({ public: true, rules: false })).text, new RegExp(R.text.title));
 });

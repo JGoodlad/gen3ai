@@ -1,0 +1,33 @@
+{
+ "note": "A taunted Pokemon was still listed with moves it could not choose. Taunt lasts two turns in gen 3 and stops every move that does no damage; a move that cannot be chosen this turn is marked so, on both sides, and a line says when the Taunt ends.",
+ "seed": [
+  21,
+  22,
+  23,
+  24
+ ],
+ "ours": "Skarmory||leftovers|keeneye|taunt,spikes,drillpeck,roar|Careful|252,,4,,252,|||||]Swampert||leftovers|torrent|earthquake,icebeam,toxic,protect|Relaxed|252,,216,,40,|||||",
+ "theirs": "Jirachi||leftovers|serenegrace|calmmind,wish,psychic,taunt|Bold|252,,216,,,40|||||]Snorlax||leftovers|immunity|bodyslam,curse,rest,earthquake|Careful|252,,,,252,4|||||",
+ "turns": [
+  [
+   "move 3",
+   "move 4"
+  ],
+  [
+   "move 3",
+   "move 1"
+  ],
+  [
+   "move 1",
+   "move 1"
+  ],
+  [
+   "move 3",
+   "move 3"
+  ],
+  [
+   "move 3",
+   "move 2"
+  ]
+ ]
+}

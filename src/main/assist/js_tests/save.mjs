@@ -150,7 +150,7 @@ async function record(events) {
 					saver.advice('b', info, { at: at + 50, rqid: request.rqid, status: 'ok', why: null, model: { id: 'm', name: 'M', sha256: 'f'.repeat(64) },
 						frame: { b64: 'AAAA', mask: [1, 1], tokens: tokensOf(request), turn: 1, rqid: request.rqid, n: 1 }, out: { win_prob: new Float32Array([0.5]), logp: new Float32Array([-1, -2]) },
 						probs: { 'move toxic': 0.6 }, win: 0.5, pick: 'move toxic', ms: 12 });
-					saver.screen('b', info, { at: at + 60, rqid: request.rqid, pick_visible: true, panel: 'full', guess_first: 'off' });
+					saver.screen('b', info, { at: at + 60, rqid: request.rqid, pick_visible: true, panel: 'full', tab: 'visible', guess_first: 'off' });
 				}
 			}
 			saver.poke('b', info);

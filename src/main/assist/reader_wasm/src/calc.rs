@@ -113,6 +113,13 @@ pub struct Mon {
     pub hp_low: Option<u32>,
     /// Hidden Power's type and power for this Pokemon, when its IVs are known.
     pub hidden_power: Option<(Type, u16)>,
+    /// The temporary states a move that does no damage asks about, as Showdown ids: confusion, leechseed, taunt,
+    /// attract, torment, yawn, encore, disable, ingrain, uproar, imprison.
+    pub vols: Vec<String>,
+    /// 'M' or 'F'; `None`: genderless, or not known.
+    pub gender: Option<char>,
+    /// How many Protect-class moves in a row have worked up to the last turn (`PMon::protect_counter`).
+    pub protect_n: u32,
 }
 
 impl Mon {
@@ -127,6 +134,15 @@ pub struct Field {
     pub weather: Option<Wx>,
     pub reflect: bool,
     pub light_screen: bool,
+    /// The DEFENDER's side has a Safeguard, a Mist up.
+    pub safeguard: bool,
+    pub mist: bool,
+    /// Another Pokemon of the defender's side is asleep by the other side's doing (not by its own Rest): Sleep Clause
+    /// stops a second one. The same for a frozen one and Freeze Clause.
+    pub sleep_clause: bool,
+    pub freeze_clause: bool,
+    /// The defender has no one to bring in.
+    pub def_alone: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -191,11 +207,16 @@ pub struct Outcome {
     /// The target's Substitute takes this move (what is left of it, lowest and highest): the damage is done to IT, a hit
     /// that breaks it carries nothing over, and the Pokemon behind it is not touched by that hit.
     pub sub: Option<(u32, u32)>,
+    /// For a move that does no damage by itself and is aimed at the target: what it does, and why it would not
+    /// (`rules::effect`). `None`: a move this add-on makes no claim about.
+    pub effect: Option<crate::rules::Effect>,
+    /// Protect, Detect, Endure: the chance it works this turn (`rules::protect_chance`).
+    pub chance: Option<f64>,
 }
 
 impl Outcome {
     fn of(kind: Kind) -> Outcome {
-        Outcome { kind, accuracy: None, notes: Vec::new(), sub: None }
+        Outcome { kind, accuracy: None, notes: Vec::new(), sub: None, effect: None, chance: None }
     }
     fn not(why: &str) -> Outcome {
         Outcome::of(Kind::NotCalculated(why.to_string()))
@@ -470,14 +491,33 @@ fn aimed_at_foe(target: &str) -> bool {
 pub fn damage(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) -> Outcome {
     let mut out = damage_bare(att, def, move_id, field, dex);
     let id = move_key(move_id);
-    let Some(sub) = def.substitute else { return out };
     // (Curse is aimed at the foe only when a Ghost uses it: anyone else's is aimed at its user)
     let aimed = dex.moves(&id).map(|m| aimed_at_foe(&m.target)).unwrap_or(false) && (id != "curse" || att.types.contains(&Type::Ghost));
+    match &out.kind {
+        // a move that does no damage by itself: what it is for, whether it can do that to this target, and the chance to hit
+        Kind::Status if aimed => {
+            out.effect = crate::rules::effect(att, def, &id, field, dex);
+            if let (Some(_), Some(md)) = (&out.effect, dex.moves(&id)) {
+                if !md.never_miss {
+                    out.accuracy = Some(hit_percent(effective_accuracy(att, def, field, md.accuracy, md.move_type, dex)));
+                }
+            }
+        }
+        Kind::Status if crate::rules::is_protect(&id) => out.chance = Some(crate::rules::protect_chance(att.protect_n)),
+        Kind::Damage(_) => out.notes.extend(crate::rules::freeze_note(&id, field).map(String::from)),
+        _ => {}
+    }
+    let Some(sub) = def.substitute else { return out };
     if !aimed || BYPASS_SUB.contains(&id.as_str()) || id == "whirlwind" {
         return out;
     }
     match out.kind {
-        Kind::Status => out.kind = Kind::Blocked("its Substitute".into()),
+        Kind::Status => {
+            out.kind = Kind::Blocked("its Substitute".into());
+            if let Some(e) = out.effect.as_mut() {
+                e.fails.get_or_insert_with(|| "its Substitute".into());
+            }
+        }
         // (it drains nothing from a Substitute: the simulator fails it there)
         Kind::Damage(_) if id == "dreameater" => out.kind = Kind::Fails("the target is behind a Substitute".into()),
         Kind::Damage(_) | Kind::Fixed(_) | Kind::FixedRange(_) | Kind::Ohko if !matches!(id.as_str(), "futuresight" | "doomdesire") => out.sub = Some(sub),
@@ -663,7 +703,7 @@ fn damage_bare(att: &Mon, def: &Mon, move_id: &str, field: &Field, dex: &Dex) ->
         return Outcome::of(Kind::Status);
     }
 
-    let mut out = Outcome { kind: Kind::Status, accuracy: None, notes, sub: None };
+    let mut out = Outcome { kind: Kind::Status, accuracy: None, notes, sub: None, effect: None, chance: None };
     // Thunder: never misses in rain, 50 in sun
     let (never_miss, accuracy) = match (id.as_str(), weather) {
         ("thunder", Some(Wx::Rain)) => (true, md.accuracy),

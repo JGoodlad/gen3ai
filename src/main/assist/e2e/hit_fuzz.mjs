@@ -6,9 +6,12 @@
 // immunities, each hit of a multi-hit move, False Swipe), with every die named: the damage roll, whether each hit is a
 // crit, and how many hits a 2-to-5 move makes. The calculation is asked for the same dice (`force`), and must say where
 // the target ends: its HP and what is left of its Substitute, to the point. A status move must say whether a
-// Substitute stops it. Nothing is tolerated; cases the calculation declares outside itself are counted and skipped.
+// Substitute stops it, and, for the moves `rules.rs` answers for (a major status, confusion, Leech Seed, Attract, Yawn,
+// the stat drops, Roar and Whirlwind, Taunt, Torment), whether it does what it is for to THIS target: the move is used
+// with its hit forced, and "it works" must be exactly "the target's status, temporary states or stat stages changed".
+// Nothing is tolerated; cases the calculation declares outside itself are counted and skipped.
 import fs from 'node:fs';
-import { o, calc, dex, int, pick, chance, NOT_CALCULATED, randomCase, stage, monOf } from './fuzz_cases.mjs';
+import { o, calc, dex, int, pick, chance, NOT_CALCULATED, EFFECT_MOVES, randomCase, stage, monOf } from './fuzz_cases.mjs';
 
 const N = Number(o.cases ?? 2000);
 const AWAY = new Set(['futuresight', 'doomdesire']);          // the damage lands two turns later: not a hit to play now
@@ -28,7 +31,10 @@ function play(c, force, withSub) {
 	}
 	const moveId = c.move;
 	if (dex.moves.get(moveId).flags.charge) att.addVolatile(moveId, def);      // its charging turn is behind it
-	const before = { hp: def.hp, sub: def.volatiles.substitute?.hp ?? 0, a: monOf(att, c.a, c.explicit), d: monOf(def, c.d, c.explicit), maxhp: def.maxhp };
+	// what a move that does no damage can change about its target: its status, its temporary states, its stat stages
+	// (a Flash Fire that absorbs a Will-O-Wisp starts its own boost: that is the move NOT doing what it is for)
+	const state = () => JSON.stringify([def.status, Object.keys(def.volatiles).filter((v) => v !== 'flashfire').sort(), def.boosts]);
+	const before = { hp: def.hp, sub: def.volatiles.substitute?.hp ?? 0, a: monOf(att, c.a, c.explicit), d: monOf(def, c.d, c.explicit), maxhp: def.maxhp, state: state() };
 	battle.random = (a, b) => (a === 16 && b === undefined ? force.roll : a === 50 && b === 151 ? 50 + force.roll : 0);
 	battle.randomChance = (num, den) => (den === 100 ? true : force.crit);        // every move hits; a crit is as named
 	battle.sample = (list) => (list.length === 8 && list[0] === 2 && list[7] === 5 ? force.hits : list[0]);
@@ -36,12 +42,12 @@ function play(c, force, withSub) {
 	// (a sleeping Pokemon uses a move only through Sleep Talk: played as Sleep Talk plays it)
 	battle.actions.useMove(moveId, att, att.status === 'slp' ? { target: def, sourceEffect: dex.moves.get('sleeptalk') } : { target: def });
 	const log = battle.log.slice(at);
-	return { before, hp: def.hp, sub: def.volatiles.substitute?.hp ?? 0, log, userDown: att.hp <= 0 };
+	return { before, hp: def.hp, sub: def.volatiles.substitute?.hp ?? 0, log, userDown: att.hp <= 0, userStopped: att.status !== before.a.status, changed: state() !== before.state };
 }
 
 let compared = 0;
 for (let i = 0; i < N; i++) {
-	const c = randomCase();
+	const c = randomCase(true);
 	c.explicit = i % 7 === 6;
 	// what would change the target's HP beside the hit itself is left out: berries, and a Focus Band's chance to hang on
 	for (const m of [c.a, c.d]) if (dex.items.get(m.item).isBerry || ['focusband', 'berryjuice'].includes(m.item)) m.item = 'leftovers';
@@ -62,7 +68,8 @@ for (let i = 0; i < N; i++) {
 	}
 	const moveSent = c.move === 'hiddenpower' && c.a.ivs === null ? 'hiddenpowerdark' : c.move;
 	const question = { attacker: sim.before.a, defender: { ...sim.before.d, substitute: sim.before.sub || undefined }, move: moveSent,
-		field: { weather: c.weather, reflect: c.reflect, light_screen: c.lightScreen }, force };
+		// (`alone`: a fuzz case's Pokemon has no one behind it, which is what stops a Roar)
+		field: { weather: c.weather, reflect: c.reflect, light_screen: c.lightScreen, safeguard: !!c.safeguard, mist: !!c.mist, alone: true }, force };
 	let got;
 	try {
 		got = await calc(question);
@@ -81,6 +88,12 @@ for (let i = 0; i < N; i++) {
 	const failed = (r) => r.log.some((ln) => /^\|-fail\|p1a: Att/.test(ln));
 	const nothing = (r) => failed(r) || r.log.some((ln) => /^\|-immune\|p2a: Def/.test(ln));       // it would do nothing with no Substitute either
 	if (got.kind === 'status' || got.kind === 'blocked') {
+		// what the move is for: "it works on this target" against what the simulator then did to the target
+		if (EFFECT_MOVES.includes(c.move)) {
+			if (!got.effect) fail('a move the calculation answers for came back with no effect');
+			else if ((got.effect.fails === null) !== sim.changed) fail(`what it is for: the calculation says ${got.effect.fails === null ? 'it works' : `it fails (${got.effect.fails})`}, the simulator ${sim.changed ? 'changed' : 'did not change'} the target`);
+			else count(got.effect.fails === null ? 'a move that does no damage: it does what it is for' : `a move that does no damage: fails (${got.effect.fails.replace(/^already .*/, 'already has it').replace(/^(Fire|Poison|Ground|Ghost|Grass).*/, 'its type')})`);
+		} else if (got.effect) fail('an effect claimed for a move outside the list the check covers');
 		// a move that does no damage by itself: only whether the Substitute stops it is promised
 		if (!sim.before.sub) {
 			if (got.kind === 'blocked') fail('blocked, with no Substitute');
@@ -94,6 +107,12 @@ for (let i = 0; i < N; i++) {
 	}
 	if (sim.userDown && dex.moves.get(c.move).multihit && !dex.moves.get(c.move).selfdestruct) {
 		count('the user fainted between hits (not compared)');
+		continue;
+	}
+	// (the target's Effect Spore, Static, Flame Body or Poison Point caught the user between two hits, and a user put to
+	// sleep stops there: the figures are "given that every use lands in full", and this check forces every such chance)
+	if (sim.userStopped && dex.moves.get(c.move).multihit) {
+		count('the user was given a status between hits (not compared)');
 		continue;
 	}
 	// (Showdown takes a Psywave's UNROUNDED amount off a Substitute, so one from below level 100 leaves it a fraction of an

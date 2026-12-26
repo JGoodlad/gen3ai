@@ -5,7 +5,10 @@
 // The whole input is kept as an ordered list of operations, so a reader that is lost (the box restarted, the network
 // dropped) is rebuilt by replaying them. Anything that would leave the reader with an input a live client could not
 // have seen ends in `dead` with the reason: no advice, never a guess.
+import './choice.js';
 import { matchTeam, moveKey, toID } from './team.js';
+
+const { splitChoice } = globalThis.Gen3Choice;
 
 export const keyword = (ln) => {
 	if (!ln.startsWith('|')) return null;
@@ -26,10 +29,18 @@ export class ReaderRefused extends Error {
 
 export const FORMAT = 'gen3ou';
 const INVALID = '|error|[Invalid choice]';
+const UNAVAILABLE = '|error|[Unavailable choice]';
 // lines that can arrive while a decision is open and leave it open
 const PASSIVE = new Set(['player', 't:', '', '-message', 'bigerror', 'error', 'debug', '-hint']);
 const noHP = (ln) => ln.replace(/\d+\/\d+/g, 'HP');
 const isRequest = (ln) => ln.startsWith('|request|');
+
+/** What the panel says of a battle that has ended. `over`: it had ended before the add-on first saw it (a page reloaded on it). */
+export function endedText(s) {
+	if (s.endHow?.said === false) return 'You forfeited this battle.';
+	const how = s.winner === null ? 'The battle ended in a tie.' : `${s.winner} won.`;
+	return s.over ? `This battle is over. ${s.winner === null ? 'It ended in a tie.' : how}` : how;
+}
 
 export function splitRoom(text) {
 	const lines = text.split('\n');
@@ -118,6 +129,8 @@ export class BattleSession {
 		this.dead = null;        // why there is no advice in this battle, for good
 		this.refused = null;     // the T28 refusal, when that is why
 		this.ended = false;
+		this.endHow = null;      // {how: 'forfeit' | 'inactivity', by: 'us' | 'them'} when the game was not played out
+		this.over = false;       // it had already ended when it was first seen: nothing was read, nothing is saved
 		this.winner = null;
 		this.turn = 0;
 		this.request = null;
@@ -189,6 +202,15 @@ export class BattleSession {
 		const log = this.battleLines(lines).filter((ln) => !this.started || keyword(ln) !== 'player');
 		if (!this.started) {
 			this.account = account;
+			// A battle that is over is over whoever is asking. A page reloaded on its own finished battle joins before it is
+			// logged in, so the names below would call its player a watcher; and what was stored of it went when it ended.
+			const end = log.find((ln) => ['win', 'tie'].includes(keyword(ln)));
+			if (end !== undefined) {
+				this.ended = true;
+				this.over = true;
+				this.winner = keyword(end) === 'win' ? end.split('|')[2] : null;
+				return;
+			}
 			const names = log.filter((ln) => keyword(ln) === 'player').map((ln) => toID(ln.split('|')[3]));
 			if (names.length >= 2 && !names.includes(toID(account))) {
 				this.playing = false;
@@ -261,10 +283,11 @@ export class BattleSession {
 			const kw = keyword(ln);
 			if (ln === '' || this.skip.has(kw)) continue;
 			if (this.ownSeat(ln)) continue;
-			if (ln.startsWith(INVALID)) {
-				if (this.choice && this.choice.auto) {
+			if (ln.startsWith(INVALID) || ln.startsWith(UNAVAILABLE)) {
+				if (ln.startsWith(INVALID) && this.choice && this.choice.auto) {
 					throw new ReaderRefused(`the server REFUSED the choice autoplay sent (${this.choice.token}): ${ln}`);
 				}
+				this.onRefused(ln);
 				continue;   // the player's own click came too late or was not allowed: nothing the reader reads
 			}
 			if (this.side === null && kw === 'player') {
@@ -303,7 +326,11 @@ export class BattleSession {
 		if (battle.some((ln) => !PASSIVE.has(keyword(ln)))) {
 			// the battle went on: what we chose at the decision that was open stands, and the lines from here show what we did
 			if (open) {
-				this.closed = { id: open.id, token: chosen?.token ?? null, text: chosen?.text ?? null, tokens: Object.values(open.frame.tokens) };
+				// (`refused`: nothing stood, and the last thing the player sent was turned down: a switch out of a trap, after
+				// which the server sends the request again, corrected, and that is what closes this decision)
+				this.closed = { id: open.id, token: chosen?.token ?? null, text: chosen?.text ?? null, tokens: Object.values(open.frame.tokens),
+					refused: chosen || !this.turnedDown ? null : { token: this.turnedDown.token, text: this.turnedDown.text } };
+				this.turnedDown = null;
 				this.acted = [];
 			}
 			if (this.acted && this.acted.length < 400) this.acted.push(...battle);
@@ -360,6 +387,10 @@ export class BattleSession {
 		else if (kw === 'turn') {
 			this.turn = Number(p[2]);
 			this.rated ??= false;
+		} else if (kw === '-message') {
+			// how the game ended, when it was not played out (the server's own words)
+			const m = /^(.*) (forfeited\.|lost due to inactivity\.)$/.exec(p.slice(2).join('|'));
+			if (m) this.endHow = { how: m[2].startsWith('forfeited') ? 'forfeit' : 'inactivity', by: toID(m[1]) === toID(this.name) ? 'us' : 'them' };
 		} else if (kw === 'win' || kw === 'tie') {
 			this.ended = true;
 			this.winner = kw === 'win' ? p[2] : null;
@@ -399,13 +430,16 @@ export class BattleSession {
 	}
 
 	/**
-	 * What we did at the decision that closed last: {id, token, text, inferred}. The choice the page sent; failing that
+	 * What we did at the decision that closed last: {id, token, text, inferred, refused}. `refused`: nothing stood, the
+	 * battle shows nothing of ours either, and what the player had sent was turned down by the server. The choice the page sent; failing that
 	 * (it was never seen: a timer's choice, a page that was not listening), what the battle's own lines show, marked.
 	 */
 	lastChoice() {
 		const c = this.closed;
 		if (!c) return null;
 		if (c.token) return { id: c.id, token: c.token, text: c.text, inferred: false };
+		const read = inferredToken(inferChoice(this.acted || [], this.side), c.tokens);
+		if (read === null && c.refused?.token) return { id: c.id, token: c.refused.token, text: c.refused.text, inferred: false, refused: true };
 		const token = inferredToken(inferChoice(this.acted || [], this.side), c.tokens);
 		return { id: c.id, token, text: c.text, inferred: token !== null };
 	}
@@ -447,24 +481,60 @@ export class BattleSession {
 		await this.push([{ c: this.choice.token }]);
 	}
 
+	/**
+	 * The page sent our own forfeit, and the server's result never came back: the client closes the room with the forfeit
+	 * ("Close after forfeiting"), and a room that was left is told nothing more. The battle is over for us all the same.
+	 * Nothing here was read from the server, and `endHow.said` says so. False when the battle is already over.
+	 */
+	forfeited() {
+		if (this.ended || this.dead) return false;
+		this.ended = true;
+		this.endHow = { how: 'forfeit', by: 'us', said: false };
+		this.winner = this.opponent ?? null;
+		this.decision = null;
+		return true;
+	}
+
 	/** Something the page sent in this room (the player's click, or autoplay's own send). */
 	onSent(body, auto = false) {
+		// (`choice.js`: the request id is the number before the dot; the real site sends `|2.fedcba9876543210`)
+		const c = splitChoice(body);
+		if (!c || c.cmd === 'forfeit') return;
+		const other = c.rqid !== null && this.rqid !== null && c.rqid !== this.rqid;
 		// the older client takes a choice back with `/undo`, the newer one with `/undo |<request id>`
-		const undo = /^\/(?:choose\s+)?undo\b[^|]*(?:\|(\d+))?/.exec(body);
-		if (undo) {
-			if (!undo[1] || this.rqid === null || Number(undo[1]) === this.rqid) this.choice = null;
+		if (c.undo) {
+			if (!other) {
+				this.undone = this.choice;        // (the server may refuse to take it back: then it stands, `onRefused`)
+				this.choice = null;
+			}
 			return;
 		}
-		const m = /^\/(?:choose|move|switch)\s+(.*)$/s.exec(body);
-		if (!m) return;
-		const verb = /^\/(move|switch)\s/.exec(body);
-		const [what, rqid] = (verb ? `${verb[1]} ${m[1]}` : m[1]).split('|');
-		if (rqid && this.rqid !== null && Number(rqid) !== this.rqid) return;
+		if (!c.what || other) return;         // (`other`: a late click for a request that is no longer the open one)
 		// With no frame for this request yet (the reader is being rebuilt after a reload, or the box did not answer) the
 		// choice is still the player's: it is kept as it was sent, and named when the frame comes (`nameChoice`). Only a
 		// choice that says no request id, with no decision open, cannot be placed.
-		if (!this.decision && !rqid) return;
-		this.choice = { token: this.decision ? this.tokenOf(what.trim()) : null, text: what.trim(), rqid: this.rqid, auto };
+		if (!this.decision && c.rqid === null) return;
+		this.undone = null;
+		this.turnedDown = null;
+		this.choice = { token: this.decision ? this.tokenOf(c.what) : null, text: c.what, rqid: this.rqid, auto };
+	}
+
+	/**
+	 * The server refused what the player sent (`|error|[Invalid choice] …`, `[Unavailable choice] …`): that choice does not
+	 * stand. A refused undo leaves the choice it tried to take back standing. "Too late" answers a click for a request
+	 * that is gone, which was never taken as this request's choice.
+	 */
+	onRefused(ln) {
+		const why = ln.slice('|error|'.length);
+		if (/too late/i.test(why) || /nothing to (choose|cancel)/i.test(why)) return;
+		if (/^\[Invalid choice\] Can't undo/i.test(why)) {
+			if (this.undone) this.choice = this.undone;
+			this.undone = null;
+			return;
+		}
+		this.turnedDown = this.choice ?? this.turnedDown;
+		this.choice = null;
+		this.undone = null;
 	}
 
 	tokenOf(what) {

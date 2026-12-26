@@ -9,7 +9,10 @@
 //     a chain of its own.
 // The rules (which lines are kept) are `tables.json`'s `save`, written by `saved_games.rules()`.
 
+import './choice.js';
 import { choiceToken, inferChoice, inferredToken } from './session.js';
+
+const { splitChoice } = globalThis.Gen3Choice;
 
 const IDENT = /^(\[of\] )?(p[12])([a-c]?): (.*)$/;
 const enc = new TextEncoder();
@@ -136,7 +139,10 @@ export const liveCount = (battles, pages) => [...battles].filter((b) => pages.ha
 
 const ROOM_ID = /battle-[a-z0-9]+-[0-9]+/;
 const pad = (k) => String(k).padStart(6, '0');
-const UNDO = /^\/(choose\s+)?undo\b/;                 // the older client: `/undo`; the newer one: `/undo |<request id>`
+// what the panel and the tab can be at a `screen` event; anything else handed over is written as null, never as it came
+const PANELS = ['full', 'simple', 'minimised'];
+const TABS = ['visible', 'hidden'];
+const oneOf = (x, words) => (words.includes(x) ? x : null);
 const IDLE_MS = 10 * 60 * 1000;
 const KEEP_OPEN_MS = 7 * 24 * 3600 * 1000;
 const KEEP_DONE_MS = 30 * 24 * 3600 * 1000;
@@ -207,28 +213,78 @@ export class Saver {
 	/** What the panel is drawn from for the open decision: {at, rqid, view}. Said at every draw; saved when it changed. */
 	shown(key, info, m) { this.add(key, info, { k: 'shown', ...m }); }
 
-	/** Whether our pick can be seen right now: {at, rqid, pick_visible, panel, guess_first}. */
+	/** Whether our pick can be seen right now, and why not: {at, rqid, pick_visible, panel, tab, guess_first}. */
 	screen(key, info, m) { this.add(key, info, { k: 'screen', ...m }); }
+
+	/**
+	 * A mark of the owner's (README "Saved games", the `mark` event): {at, on: 'leave' | 'game' | 'decision', …its fields}.
+	 * During the game it is one more event of the open piece; after the game's end it is a piece of its own, chained on
+	 * the last one (the box takes pieces after an end). Resolves true once it is in this browser's store, false when it
+	 * could not be saved (saving is off, the game is not being recorded, the store failed, or nothing came of it within
+	 * `waitMs`): whoever asked must not act as if it had been.
+	 */
+	mark(key, info, m, waitMs = 1200) {
+		return new Promise((done) => {
+			let said = false;
+			const ack = (ok) => {
+				if (said) return;
+				said = true;
+				done(!!ok);
+			};
+			setTimeout(() => ack(false), waitMs);
+			this.add(key, info, { k: 'mark', ...m, ack });
+		});
+	}
+
+	/** Whether a mark can still be added to this battle's game after its end (it ended in this browser, in this run of the add-on). */
+	marksAfterEnd(key) {
+		const g = this.games.get(key);
+		return !!(this.on && g?.st?.ended);
+	}
+
+	/** The owner's own forfeit went out and the room was closed before the server's result came back: {at}. The game is
+	 *  over; its end is written as that, `said: false` (the result is the forfeit's, not a line of the server's). */
+	forfeited(key, info, m) { this.add(key, info, { k: 'left', ...m }); }
 
 	/** Nothing new, but what was waiting may now be known to be ours. */
 	poke(key, info) { this.add(key, info, null); }
 
 	add(key, info, item) {
 		try {
-			if (!this.on) return;
+			if (!this.on) {
+				item?.ack?.(false);
+				return;
+			}
 			let g = this.games.get(key);
 			if (!g) {
-				if (!item) return;
+				if (!item || item.k === 'mark') {       // (a mark never begins a game's record)
+					item?.ack?.(false);
+					return;
+				}
 				g = { key, info, held: [], chain: this.ready, st: null, red: null, dead: false };
 				this.games.set(key, g);
 			}
 			g.info = info;
-			if (g.dead) return;
+			if (g.dead) {
+				// the game is over and its record closed: a mark is still taken, as a piece of its own after the end
+				if (item?.k === 'mark' && g.st?.ended) {
+					this.busy++;
+					g.chain = g.chain.then(() => this.afterEnd(g, item)).catch((e) => {
+						this.failed = e?.message || String(e);
+						item.ack(false);
+					}).finally(() => {
+						this.busy--;
+						this.tell(key);
+					});
+				} else item?.ack?.(false);
+				return;
+			}
 			if (item) g.held.push(item);
 			if (!g.held.length) return;
 			this.busy++;
 			g.chain = g.chain.then(() => this.drain(g)).catch((e) => {
 				this.failed = e?.message || String(e);
+				for (const it of g.held.splice(0)) it.ack?.(false);
 			}).finally(() => {
 				this.busy--;
 				this.tell(key);
@@ -240,9 +296,10 @@ export class Saver {
 	async drain(g) {
 		if (g.dead) return;
 		const f = g.info();
-		if (f.watch || f.playing === false) {       // a watched battle, or one the add-on plays: not the owner's game
+		// a watched battle, one the add-on plays, or one that was over when it was first seen: not the owner's game to record
+		if (f.watch || f.playing === false || (f.ended && f.playing !== true)) {
 			g.dead = true;
-			g.held = [];
+			for (const it of g.held.splice(0)) it.ack?.(false);
 			return;
 		}
 		if (!f.side || f.playing !== true || !f.name) return;
@@ -268,10 +325,32 @@ export class Saver {
 			g.red = new Redactor(this.rules, f.side, f.name);
 		}
 		let wrote = false;
+		const acks = [];
 		while (g.held.length && !g.dead) {
-			wrote = (await this.one(g, f, g.held.shift())) || wrote;
+			const it = g.held.shift();
+			const did = await this.one(g, f, it);
+			wrote = did || wrote;
+			// (a mark is acknowledged only once what it wrote is in the store: below)
+			if (it.ack) {
+				if (did && !it.refused) acks.push(it.ack);
+				else it.ack(false);
+			}
+		}
+		// (the game ended under what was waiting: a mark is still taken, after the end; the rest is nobody's)
+		for (const it of g.held.splice(0)) {
+			if (it.k === 'mark' && g.st?.ended) await this.afterEnd(g, it);
+			else it.ack?.(false);
 		}
 		if (wrote && !g.dead) await this.keep(g.st);
+		for (const ack of acks) ack(!g.dead || !!g.st?.ended);
+	}
+
+	/** A mark after the game's end: one event, in a piece of its own. */
+	async afterEnd(g, it) {
+		const { k, at, ack, ...fields } = it;
+		await this.emit(g, { k: 'mark', t: at, ...fields });
+		await this.close(g);
+		ack(true);
 	}
 
 	async keep(st) {
@@ -325,6 +404,7 @@ export class Saver {
 			if (ids.length > 4) delete st.pages[ids[0]];
 		};
 		if (this.pending >= this.cap) {               // the box has not taken what is here: nothing more is added, and the gap is marked
+			it.refused = true;
 			st.gap ??= { from_t: it.at };
 			if (it.k === 'in') g.red.learn(it.lines);
 			mark();
@@ -338,6 +418,18 @@ export class Saver {
 		else if (it.k === 'out') await this.sent_(g, it);
 		else if (it.k === 'advice') await this.advised(g, it);
 		else if (it.k === 'screen') await this.seen(g, it);
+		else if (it.k === 'left') {
+			if (!st.ended) {
+				await this.decided(g, it.at);
+				await this.emit(g, { k: 'end', t: it.at, result: 'loss', turns: st.turn, decisions: st.decisions, how: 'forfeit', by: 'us', said: false });
+				st.ended = true;
+				await this.close(g);
+			}
+		} else if (it.k === 'mark') {
+			// the owner's own tap: written as handed over, with the turn it was made on
+			const { k, at, ack, refused, ...fields } = it;
+			await this.emit(g, { k: 'mark', t: at, turn: st.turn, ...fields });
+		}
 		else if (it.k === 'shown') {
 			// the data the panel was drawn from (picks, damage lines with the sets they assume, warnings): what the owner saw,
 			// which a later calculation could not work out again. Only when it differs from the last one saved.
@@ -370,8 +462,14 @@ export class Saver {
 				st.turn = Math.max(st.turn, Number(p[2]) || 0);
 				cut = true;
 			} else if (p[1] === 'error' && st.dec && !rejoin) {
+				// the server refused what was sent last. A refused undo leaves the choice it tried to take back standing; "too
+				// late" answers a click for a request that is gone, which was never this decision's (`session.js` `onRefused`)
+				const why = p.slice(2).join('|');
 				const c = st.dec.choices.findLast((x) => !x.outcome);
-				if (c) c.outcome = 'refused';
+				if (/^\[Invalid choice\] Can't undo/i.test(why)) {
+					const back = st.dec.choices.at(-1);
+					if (!c && back?.outcome === 'cancelled') back.outcome = null;
+				} else if (c && !/too late|nothing to (choose|cancel)/i.test(why)) c.outcome = 'refused';
 			} else if (p[1] === 'request' && !rejoin) {
 				let q = null;
 				try {
@@ -382,12 +480,17 @@ export class Saver {
 				else if (!st.dec || st.dec.rqid !== q.rqid) {
 					await this.decided(g, it.at);
 					st.dec = { rqid: q.rqid, request_seq: seq, turn: st.turn, advice_seq: null, pick: null, choices: [], on: false, since: 0, ms: 0, guess_first: null,
-						tokens: null, acted: [],
+						panel: null, tab: null, tokens: null, acted: [],
 						req: { side: { pokemon: (q.side?.pokemon || []).map((x) => ({ ident: x.ident })) }, active: q.active ? [{ moves: (q.active[0]?.moves || []).map((x) => ({ id: x.id })) }] : undefined } };
 				}
+			} else if (p[1] === '-message' && !rejoin) {
+				// how the game ended, when it was not played out: the server's own words (the other player's name is replaced by now)
+				const m = /^(.*) (forfeited\.|lost due to inactivity\.)$/.exec(p.slice(2).join('|'));
+				if (m) st.how = { how: m[2].startsWith('forfeited') ? 'forfeit' : 'inactivity', by: m[1] === f.name ? 'us' : 'them' };
 			} else if ((p[1] === 'win' || p[1] === 'tie') && !st.ended) {
 				await this.decided(g, it.at);
-				await this.emit(g, { k: 'end', t: it.at, result: p[1] === 'tie' ? 'tie' : p[2] === f.name ? 'win' : 'loss', turns: st.turn, decisions: st.decisions });
+				await this.emit(g, { k: 'end', t: it.at, result: p[1] === 'tie' ? 'tie' : p[2] === f.name ? 'win' : 'loss', turns: st.turn, decisions: st.decisions,
+					how: st.how?.how ?? 'normal', by: st.how?.by ?? null });
 				st.ended = true;
 				cut = true;
 			}
@@ -401,18 +504,24 @@ export class Saver {
 
 	async sent_(g, it) {
 		const st = g.st;
-		const m = /\|(\d+)$/.exec(it.text);
-		const rqid = m ? Number(m[1]) : st.dec?.rqid ?? null;
-		const seq = await this.emit(g, { k: 'out', t: it.at, conn: it.c, text: it.text, rqid, rqid_from: m ? 'text' : 'open', auto: false });
+		// (`choice.js`: the request id is the number before the dot; the real site sends `|2.fedcba9876543210`. A message
+		// that names no request goes by the one that is open; one whose request id cannot be read does too, and says so:
+		// `rqid_from` is `text`, `open` or `unread`. A click for a request that is no longer open is kept as sent, and is
+		// no choice of the open decision.)
+		const c = splitChoice(it.text);
+		const named = c && c.rqid !== null;
+		const rqid = named ? c.rqid : st.dec?.rqid ?? null;
+		const seq = await this.emit(g, { k: 'out', t: it.at, conn: it.c, text: it.text, rqid, rqid_from: named ? 'text' : c?.odd ? 'unread' : 'open', auto: false });
 		const d = st.dec;
-		if (!d || rqid !== d.rqid || /^\/forfeit\b/.test(it.text)) return;
+		if (!c || !d || rqid !== d.rqid || c.cmd === 'forfeit') return;
 		const live = d.choices.findLast((x) => !x.outcome);
-		if (UNDO.test(it.text)) {
+		if (c.undo) {
 			if (live) live.outcome = 'cancelled';
 			return;
 		}
 		if (live) live.outcome = 'changed';
-		d.choices.push({ seq, text: it.text, token: it.token ?? null, outcome: null, pick_visible: d.on, pick_visible_ms: this.visible(d, it.at) });
+		// (what was on screen at this choice, kept with it: the decision's summary states it for the choice that stood)
+		d.choices.push({ seq, text: it.text, token: it.token ?? null, outcome: null, pick_visible: d.on, pick_visible_ms: this.visible(d, it.at), panel: d.panel ?? null, tab: d.tab ?? null });
 	}
 
 	async advised(g, it) {
@@ -423,6 +532,9 @@ export class Saver {
 		const ev = { k: 'advice', t: it.at, rqid: it.rqid ?? null, status: it.status, why: it.why ?? null, model: it.model ?? null };
 		if (it.status === 'ok') {
 			Object.assign(ev, { frame: it.frame, out: Object.fromEntries(Object.entries(it.out).map(([k, v]) => [k, packArray(v)])), probs: it.probs, win: it.win, pick: it.pick, ms: it.ms });
+			// (`pick` is the first option SHOWN: the network's first choice among those that can happen. When a trap took its
+			// own first choice out, or moved it below, that one is kept beside it.)
+			if (it.net_pick) ev.net_pick = it.net_pick;
 		}
 		const seq = await this.emit(g, ev);
 		if (st.dec && st.dec.rqid === it.rqid && it.status === 'ok') Object.assign(st.dec, { advice_seq: seq, pick: it.pick, tokens: it.frame?.tokens || null });
@@ -430,11 +542,13 @@ export class Saver {
 
 	async seen(g, it) {
 		const st = g.st;
-		const now = JSON.stringify([it.rqid, it.pick_visible, it.panel, it.guess_first, it.outline ?? null]);
+		const panel = oneOf(it.panel, PANELS);
+		const tab = oneOf(it.tab, TABS);
+		const now = JSON.stringify([it.rqid, it.pick_visible, panel, tab, it.guess_first, it.outline ?? null]);
 		if (st.screen === now) return;
 		st.screen = now;
 		// (`outline`: whether the pick was outlined on the client's own buttons; null until the add-on can do that)
-		await this.emit(g, { k: 'screen', t: it.at, rqid: it.rqid ?? null, pick_visible: !!it.pick_visible, panel: it.panel, guess_first: it.guess_first, outline: it.outline ?? null });
+		await this.emit(g, { k: 'screen', t: it.at, rqid: it.rqid ?? null, pick_visible: !!it.pick_visible, panel, tab, guess_first: it.guess_first, outline: it.outline ?? null });
 		const d = st.dec;
 		if (!d || d.rqid !== it.rqid) return;
 		if (d.on && !it.pick_visible) d.ms += Math.max(0, it.at - d.since);
@@ -442,6 +556,8 @@ export class Saver {
 		d.on = !!it.pick_visible;
 		d.guess_first = it.guess_first;
 		d.outline = it.outline ?? null;
+		d.panel = panel;
+		d.tab = tab;
 	}
 
 	/** The open decision is over: the summary of it (derived from the events before it). */
@@ -456,7 +572,7 @@ export class Saver {
 		// the reader's own tokens (the strings of `advice.frame.tokens`): a choice sent before its frame was here is named now
 		if (d.tokens) {
 			for (const c of d.choices) {
-				if (c.token === null) c.token = choiceToken(c.text.replace(/^\/(choose\s+)?/, '').split('|')[0].trim(), d.tokens, d.req);
+				if (c.token === null) c.token = choiceToken(splitChoice(c.text)?.what ?? '', d.tokens, d.req);
 			}
 		}
 		// No choice of the page's stood (the timer chose, or the page was not listening): what the battle then showed our
@@ -466,7 +582,9 @@ export class Saver {
 			choices: d.choices.map(({ seq, text, token, outcome }) => ({ seq, text, token, outcome })),
 			seen: !!stood, final: stood ? stood.token : null, final_text: stood ? stood.text : null, inferred, pick: d.pick,
 			agreed: stood?.token && d.pick ? stood.token === d.pick : null, agreed_inferred: inferred && d.pick ? inferred === d.pick : null,
-			pick_visible_at_choice: stood ? stood.pick_visible : null, pick_visible_ms_before_choice: stood ? stood.pick_visible_ms : null, guess_first: d.guess_first, outline: d.outline ?? null });
+			pick_visible_at_choice: stood ? stood.pick_visible : null, pick_visible_ms_before_choice: stood ? stood.pick_visible_ms : null, guess_first: d.guess_first, outline: d.outline ?? null,
+			// the panel's view and the tab at the choice that stood (the last `screen` event before it; `head.settings` is only how the game STARTED)
+			panel: stood ? stood.panel ?? null : null, tab: stood ? stood.tab ?? null : null });
 	}
 
 	/** Close the open piece: hashed, stored, and offered to the box. */
@@ -482,8 +600,7 @@ export class Saver {
 		if (st.ended) {
 			await this.store.put(`done:${st.id}`, { at: this.now() });
 			await this.store.del(`open:${st.id}`);
-			g.dead = true;
-			g.held = [];
+			g.dead = true;         // (what is still waiting is `drain`'s to answer: a mark is taken after the end, the rest is dropped)
 		} else await this.keep(st);
 		this.flush();
 	}

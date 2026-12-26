@@ -113,7 +113,7 @@ def test_a_web_page_is_refused_even_with_the_token(http_svc):
 
 def test_a_foreign_host_name_is_refused(http_svc):
     assert http_svc("/v1/hello", Host="rebound.example:9371")[0] == 403
-    assert http_svc("/v1/hello", Host="192.168.0.80:9371")[0] == 200
+    assert http_svc("/v1/hello", Host="192.168.1.50:9371")[0] == 200
     assert http_svc("/v1/hello", Host="localhost:9371")[0] == 200
 
 

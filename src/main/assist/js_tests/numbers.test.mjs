@@ -43,6 +43,14 @@ test('a figure that leans on an assumed set leads with the range over the likely
 	assert.equal(N.headline(dmg({ range: { pct: [28, 99.7], ko_one: [1, 1], sets: 9, no_damage: 0 }, ko: { one: 1, two: 1 } })).ko, 'KO');
 	assert.equal(N.headline(dmg({ range: { pct: [28, 61], ko_one: [0, 0], sets: 9, no_damage: 0 }, ko: { one: 0, two: 0.9 } })).ko, '');
 	assert.equal(N.headline(dmg({ hp_exact: false, range: { pct: [28, 61], ko_one: [0.25, 0.25], sets: 9, no_damage: 0 }, ko: { one: 0.25, two: 1 } })).ko, 'KO at least 25%');
+	// ... and over sets that disagree, with only a percent bar to go by: each end is a floor ("up to 69%" would promise a
+	// ceiling that is not there); a certain KO on the best set needs no "or more"
+	const bar = (ko_one, o = {}) => N.headline(dmg({ hp_exact: false, range: { pct: [28, 61], ko_one, sets: 9, no_damage: 0 }, ko: { one: 0.25, two: 1 }, ...o })).ko;
+	assert.equal(bar([0, 0.6875]), 'KO: depends on their set, up to 69% or more');
+	assert.equal(bar([0.125, 0.6875]), 'KO: depends on their set, at least 13% to 69% or more');
+	assert.equal(bar([0, 1]), 'KO: depends on their set, up to 100%');
+	assert.equal(N.headline(dmg({ range: { pct: [28, 61], ko_one: [0, 0.6875], sets: 9, no_damage: 0 }, ko: { one: 0.25, two: 1 } })).ko, 'KO: depends on their set, up to 69%');
+	assert.doesNotMatch(bar([0, 0.6875]), /0% to/);
 	// crits and the chance to hit are stated on their own, never folded into either figure
 	assert.deepEqual(N.detail(dmg({ crit_pct: undefined, crit_in: 0 })), ['cannot crit']);
 	assert.deepEqual(N.detail(dmg({ hits: [2, 5], priority: 1, notes: ['always leaves 1 HP'] })).slice(0, 1), ['2 to 5 hits, total shown']);
@@ -172,10 +180,12 @@ test('our own Hidden Power is named without its power, as everywhere else in the
 
 test('our side of the turn before: our pick, what the player chose, and only whether they were the same', () => {
 	const mine = { id: 'battle-gen3ou-1#6', turn: 21, top: { token: 'move surf', label: 'Surf', p: 0.7 }, labels: { 'move surf': 'Surf', 'move icebeam': 'Ice Beam', 'switch Skarm': 'switch to Skarmory (Skarm)' } };
-	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'move surf', text: 'move 1' }), { pick: 'Surf', pickP: 0.7, chose: 'Surf', same: true, inferred: false });
-	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'switch Skarm', text: 'switch 3' }), { pick: 'Surf', pickP: 0.7, chose: 'switch to Skarmory (Skarm)', same: false, inferred: false });
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'move surf', text: 'move 1' }), { pick: 'Surf', pickP: 0.7, chose: 'Surf', same: true, inferred: false, refused: false });
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'switch Skarm', text: 'switch 3' }), { pick: 'Surf', pickP: 0.7, chose: 'switch to Skarmory (Skarm)', same: false, inferred: false, refused: false });
+	// a choice the server turned down is said as that, and is still the one that was tried
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'switch Skarm', text: 'switch 3', inferred: false, refused: true }), { pick: 'Surf', pickP: 0.7, chose: 'switch to Skarmory (Skarm)', same: false, inferred: false, refused: true });
 	// a choice read from the battle (the click was not seen) is marked, and is never passed off as a click
-	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'move surf', text: null, inferred: true }), { pick: 'Surf', pickP: 0.7, chose: 'Surf', same: true, inferred: true });
+	assert.deepEqual(ourSide(mine, { id: mine.id, token: 'move surf', text: null, inferred: true }), { pick: 'Surf', pickP: 0.7, chose: 'Surf', same: true, inferred: true, refused: false });
 	// a choice for another decision, or one the reader could not name, is not this turn's
 	assert.equal(ourSide(mine, { id: 'battle-gen3ou-1#5', token: 'move surf', text: 'move 1' }).chose, null);
 	assert.equal(ourSide(mine, { id: mine.id, token: null, text: 'move 9' }).chose, null);

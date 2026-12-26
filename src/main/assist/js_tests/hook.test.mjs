@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const src = fs.readFileSync(new URL('../extension/hook.js', import.meta.url), 'utf8');
+// (the manifest loads `choice.js` just before the hook, in the page's own world)
+const src = ['choice.js', 'hook.js'].map((f) => fs.readFileSync(new URL(`../extension/${f}`, import.meta.url), 'utf8')).join('\n');
 
 class Target {
 	constructor(url) { Object.assign(this, { url, on: {}, sent: [] }); }
@@ -80,6 +81,26 @@ test('a plain socket, and the newer client\'s worker', () => {
 	const other = new w.Worker('/js/other.js');
 	other.postMessage({ type: 'send', data: '|/utm x' });
 	assert.equal(events.filter((e) => e.c > 2).length, 0);
+});
+
+test('the real site\'s request id (a number, a dot, hex digits) leaves the page exactly as sent, and the page keeps no handle on the splitter', () => {
+	const { w, events, attach } = page();
+	attach();
+	assert.equal(w.Gen3Choice, undefined, 'the page\'s own world is left as it was');
+	const ws = new w.WebSocket('wss://sim3.psim.us/showdown/123/abc_def/websocket');
+	const sent = ['battle-gen3ou-1|/choose switch 2|2.fedcba9876543210', 'battle-gen3ou-1|/move 1|4.0123456789abcdef', 'battle-gen3ou-1|/undo |4.0123456789abcdef', 'battle-gen3ou-1|/choose move 1|what-is-this'];
+	for (const m of sent) ws.send(JSON.stringify([m]));
+	assert.deepEqual(plain(events.filter((e) => e.t === 'out')), sent.map((text) => ({ t: 'out', c: 1, text, auto: false })));
+});
+
+test('autoplay\'s own send is never in the real site\'s form: a request id with a suffix is refused on the Watch scene too', () => {
+	const { w, port, attach } = page(DEMO, 'simple watch');
+	attach();
+	const ws = new w.WebSocket('ws://192.0.2.7:9721/showdown/websocket');
+	for (const text of ['battle-gen3ou-1|/choose move earthquake|3.fedcba9876543210', 'battle-gen3ou-1|/choose move earthquake|x', 'battle-gen3ou-1|/move earthquake|3', 'battle-gen3ou-1|/choose move earthquake, move surf|3']) {
+		port.onmessage({ data: { t: 'send', c: 1, text } });
+	}
+	assert.deepEqual(ws.sent, []);
 });
 
 test('chat, private messages, logins and other sockets stay in the page', () => {

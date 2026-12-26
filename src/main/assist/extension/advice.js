@@ -1,0 +1,124 @@
+// One decision's advice as it is shown: the network's picks and its read of the opponent, in the order drawn, each with
+// what the rules say about it. Made ONCE, by the core, when the network has answered; the panel, the saved game and
+// the marks on Showdown's own buttons all read this one object and never work any of it out again.
+//
+// The rules themselves are not here: they are the simulator's, answered by `reader_wasm` (`rules.rs`, `board.rs`) beside
+// the damage numbers. This file only puts their answers on the rows.
+//
+// THE NETWORK'S PERCENTAGES ARE NEVER CHANGED. An option that cannot happen is taken out and the share the network gave
+// it is stated; one that probably cannot is marked and moved below the ones that can. Nothing is renormalised.
+
+import './numbers.js';
+
+const sameMove = (a, b) => a === b || (a.startsWith('hiddenpower') && b.startsWith('hiddenpower'));
+/** A switch the network expects at least this often is said beside a pick it changes the meaning of. */
+export const EXPECT_SWITCH = 0.5;
+/** A move the network gives at least this much is one their Pokemon "probably has". */
+export const PROBABLY_HAS = 0.5;
+
+/**
+ * HOW OFTEN THE NETWORK'S SUREST CALLS ABOUT PEOPLE CAME TRUE. It learned from games against itself, and about people
+ * it is surer than it is right: when its first expectation was one named switch at 90 % or more, the person made that
+ * switch 22 times of 31; a named move at 90 to 95 %, 77.1 % of 218 times; at 95 % or more, 88.5 % of 61. Against its
+ * own past versions the same calls held about 9 in 10 (switch) and 98 in 100 (move).
+ * Source, the one place these figures come from: the model blind-spots hand-over of 2026-12-25, section 5 ("How far
+ * the opponent prediction can be trusted against people"): rated public games, seats rated 1500 or more, the banked
+ * spectator logs of 2026-09-21 to 23, seed 7371's final. `right`: percent; `n`: how many such calls were counted.
+ * The percentages on the panel are never rescaled by this: a plain note is put beside them, in a game against people.
+ */
+export const AGAINST_PEOPLE = {
+	switch: [{ from: 0.9, to: Infinity, right: 100 * 22 / 31, n: 31 }],
+	move: [{ from: 0.9, to: 0.95, right: 77.1, n: 218 }, { from: 0.95, to: Infinity, right: 88.5, n: 61 }],
+};
+/** The measured record of a call of this kind ('move' | 'switch') made with probability p, or null below 90 %. */
+export function againstPeople(kind, p) {
+	const bin = (AGAINST_PEOPLE[kind] || []).find((b) => p >= b.from && p < b.to);
+	return bin ? { kind, right: bin.right, n: bin.n } : null;
+}
+
+/** Whether a move does nothing at all to the Pokemon it is aimed at (`numbers.js`, which words it too). */
+export const deadOn = (m) => globalThis.Gen3Numbers.deadOn(m);
+
+/**
+ * pick     our legal actions with the network's probabilities, best first (`decode.js` `pick`)
+ * intent   what it expects them to do (`decode.js` `intent`), or null when they have no choice
+ * calc     the position's numbers (`board.rs` `position`), or null / {error}
+ * mons     the decoder's cards of their revealed Pokemon
+ * people   the opponent is a person (the public site), not one of our own bots: see `AGAINST_PEOPLE`
+ * -> {pick, intent, ours, theirs}
+ *    pick, intent   the same rows, each with what applies to it (below), the ones that can happen first
+ *    ours, theirs   what holds that side in: {verdict, by, p, removed (the share of the switches taken out, when it is
+ *                   certain), marked (the share of the switches that are marked, when it is not), request}, or null
+ * A row may carry:
+ *    mark    {kind: 'trapped', verdict: 'likely' | 'possible', by, p}   a switch that their ability probably stops
+ *            {kind: 'cannot', why, p}                                   a move that cannot be chosen this turn (p < 1: probably)
+ *    dead    `deadOn` of the move into their active Pokemon (ours), into ours (theirs)
+ *    swap    {id, to, p, total}: the switch of theirs the network expects most, when the pick does nothing to their
+ *            active Pokemon or a switch is expected at all (`EXPECT_SWITCH`); the panel words what the pick does to it
+ *    chance  Protect, Detect, Endure: the chance it works this turn, when that is less than certain
+ *    endure  {shown, p, chance}: their active Pokemon has shown Endure or probably has it; what a KO figure must say
+ *    unsure  the row may well not do what it says (drawn dashed on Showdown's buttons)
+ *    people  (their FIRST expected action, named, at 90 % or more, against a person) how often such a call came true:
+ *            `againstPeople`; the same on a pick's `swap` when it rests on such a switch
+ */
+export function annotate({ pick, intent, calc, mons = [], people = false }) {
+	if (!pick) return { pick, intent, ours: null, theirs: null };
+	if (!calc || calc.error) return { pick, intent, ours: null, theirs: null };
+	const mine = calc.out?.find((x) => x.active);            // our moves into their active Pokemon
+	const hits = calc.in?.find((x) => x.active);             // theirs into ours
+	const foe = mons.find((m) => m.active && !m.fainted);
+	const switches = (intent || []).filter((r) => r.kind === 'switch' && r.id).sort((a, b) => b.p - a.p);
+	const total = (intent || []).filter((r) => r.kind === 'switch' || r.kind === 'other_species').reduce((s, r) => s + r.p, 0);
+	const endureP = foe?.seen.some((m) => m.id === 'endure') ? 1 : (foe?.guesses.find((m) => m.id === 'endure')?.p ?? 0);
+	// their first expected action, when it is one named move or switch and the opponent is a person
+	const first = people && intent ? [...intent].sort((a, b) => b.p - a.p)[0] : null;
+	const sure = first && first.id && (first.kind === 'move' || first.kind === 'switch') ? againstPeople(first.kind, first.p) : null;
+
+	const below = (r) => (r.mark?.kind === 'trapped' && r.mark.verdict === 'likely') || (r.mark?.kind === 'cannot' && r.mark.p >= 0.5);
+	const order = (rows) => [...rows.filter((r) => !below(r)), ...rows.filter(below)];
+	const held = (trap, rows, isSwitch) => {
+		if (!trap) return [rows, null];
+		if (trap.verdict !== 'certain') {
+			// (`marked`: the share the network gave the switches that are marked; they may be folded away below the rows that can happen)
+			return [rows.map((r) => (isSwitch(r) ? { ...r, unsure: true, mark: { kind: 'trapped', verdict: trap.verdict, by: trap.by, p: trap.p } } : r)),
+				{ ...trap, removed: 0, marked: rows.filter(isSwitch).reduce((s, r) => s + r.p, 0) }];
+		}
+		return [rows.filter((r) => !isSwitch(r)), { ...trap, removed: rows.filter(isSwitch).reduce((s, r) => s + r.p, 0) }];
+	};
+
+	let ours = pick.map((r) => {
+		if (r.kind !== 'move') return r;
+		const m = mine?.moves.find((x) => sameMove(x.id, r.id));
+		if (!m) return r;
+		const o = { ...r };
+		if (m.cannot) o.mark = { kind: 'cannot', why: m.cannot.why, p: m.cannot.p };
+		const dead = deadOn(m);
+		if (dead) o.dead = dead;
+		if (switches[0] && (dead || total >= EXPECT_SWITCH)) {
+			o.swap = { id: switches[0].id, to: switches[0].label.replace(/^Switch to /, ''), p: switches[0].p, total };
+			if (sure && first === switches[0]) o.swap.people = sure;
+		}
+		if (m.chance !== undefined && m.chance < 1) o.chance = m.chance;
+		if (endureP >= PROBABLY_HAS && ((m.ko?.one ?? 0) > 0 || (m.range?.ko_one[1] ?? 0) > 0)) o.endure = { shown: endureP >= 1, p: endureP, chance: calc.protect?.theirs?.chance ?? 1 };
+		if (o.mark || dead?.all || (dead && dead.fails * 2 >= dead.sets) || (o.chance ?? 1) <= 0.5) o.unsure = true;
+		return o;
+	});
+	let trapOurs;
+	[ours, trapOurs] = held(calc.trap?.ours, ours, (r) => r.kind === 'switch');
+
+	let theirs = intent && intent.map((r0) => {
+		const r = sure && r0 === first ? { ...r0, people: sure } : r0;
+		if (r.kind !== 'move') return r;
+		const m = hits?.moves.find((x) => sameMove(x.id, r.id));
+		if (!m) return r;
+		const o = { ...r };
+		if (m.cannot) o.mark = { kind: 'cannot', why: m.cannot.why, p: m.cannot.p };
+		const dead = deadOn(m);
+		if (dead) o.dead = dead;
+		if (m.chance !== undefined && m.chance < 1) o.chance = m.chance;
+		return o;
+	});
+	let trapTheirs = null;
+	if (theirs) [theirs, trapTheirs] = held(calc.trap?.theirs, theirs, (r) => r.kind === 'switch' || r.kind === 'other_species');
+	return { pick: order(ours), intent: theirs && order(theirs), ours: trapOurs, theirs: trapTheirs };
+}

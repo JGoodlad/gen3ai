@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import zlib from 'node:zlib';
-import { BattleSession, ReaderRefused, Unreachable, keyword } from '../extension/session.js';
+import { BattleSession, endedText, ReaderRefused, Unreachable, keyword } from '../extension/session.js';
 import { matchTeam, pack, parsePacked } from '../extension/team.js';
 
 const here = (p) => new URL(p, import.meta.url);
@@ -101,6 +101,94 @@ test('a choice for an older request is not this one\'s', async () => {
 	s.onSent(`/choose move 1|${s.rqid}`);
 	s.onSent('/undo');
 	assert.equal(s.choice, null);
+});
+
+// The public site's page sends the request id as `<number>.<16 hex digits>`, new with every
+// message, while the request says the bare number. The session compared the whole text with the number, so every
+// choice was dropped ("your choice was not seen"). Our own servers send the bare number, so no local test showed it.
+test('the real site\'s request id (a number, a dot, sixteen hex digits) names the request by its number', async () => {
+	const { s, world } = make();
+	await playTo(s, 1);
+	const moves = s.request.active[0].moves;
+	const bench = s.request.side.pokemon.findIndex((p) => !p.active);
+	const name = s.request.side.pokemon[bench].ident.replace(/^p[12]: /, '');
+	const R = s.rqid;
+	const real = (n, hex = 'fedcba9876543210') => `${n}.${hex}`;
+	for (const [sent, token] of [[`/choose move 2|${real(R)}`, `move ${moves[1].id}`], [`/move 2|${real(R, '0123456789abcdef')}`, `move ${moves[1].id}`],
+		[`/choose switch ${bench + 1}|${real(R)}`, `switch ${name}`], [`/switch ${bench + 1}|${real(R, 'ffffffffffffffff')}`, `switch ${name}`]]) {
+		s.choice = null;
+		s.onSent(sent);
+		assert.equal(s.choice?.token, token, sent);
+		assert.equal(s.choice.rqid, R);
+	}
+	// taking it back in the same form; an undo for another request is not ours to act on
+	for (const [undo, left] of [[`/undo |${real(R)}`, null], [`/undo |${real(R - 2)}`, `move ${moves[0].id}`]]) {
+		s.onSent(`/choose move 1|${real(R)}`);
+		s.onSent(undo);
+		assert.equal(s.choice?.token ?? null, left, undo);
+	}
+	// a late click for the request before this one (the same number of digits, another number): not this decision's
+	s.choice = null;
+	s.onSent(`/choose move 2|${real(R - 2)}`);
+	assert.equal(s.choice, null);
+	s.onSent(`/choose move 1|${real(R)}`);
+	s.onSent(`/choose move 2|${real(R - 2)}`);
+	assert.equal(s.choice.token, `move ${moves[0].id}`, 'a late click does not replace the choice that stands');
+	// a request id that cannot be read goes by the open request rather than being dropped
+	s.choice = null;
+	s.onSent('/choose move 2|not-a-number');
+	assert.equal(s.choice?.token, `move ${moves[1].id}`);
+	// ... and the choice reaches the reader and the "last turn" line, as a plain one does
+	s.onSent(`/choose move 1|${real(R)}`);
+	for (let i = rec.decisions[0].after; i < rec.decisions[1].after; i++) await s.onMessage(rec.messages[i]);
+	assert.deepEqual(world.reader.ops.filter((op) => op.c !== undefined), [{ c: `move ${moves[0].id}` }]);
+	assert.deepEqual(s.lastChoice(), { id: `${rec.room}#0`, token: `move ${moves[0].id}`, text: 'move 1', inferred: false });
+});
+
+test('a choice the server refuses does not stand; a refused undo leaves the choice standing', async () => {
+	const { s } = make();
+	await playTo(s, 1);
+	const moves = s.request.active[0].moves;
+	const R = s.rqid;
+	// a switch out of a trap: `[Unavailable choice]` (the server then sends the request again, corrected)
+	s.onSent(`/choose switch 2|${R}`);
+	assert.ok(s.choice);
+	await s.onMessage(['|error|[Unavailable choice] Can\'t switch: The active Pokémon is trapped']);
+	assert.equal(s.choice, null, 'a refused choice is not "You have chosen for this turn"');
+	assert.ok(s.decision && !s.dead, 'and the decision stays open');
+	s.onSent(`/choose move 9|${R}`);
+	await s.onMessage(['|error|[Invalid choice] Can\'t move: Your Pokémon doesn\'t have a move matching 9']);
+	assert.equal(s.choice, null);
+	// an undo the server refuses: what was chosen still stands
+	s.onSent(`/choose move 1|${R}`);
+	s.onSent(`/undo |${R}`);
+	assert.equal(s.choice, null);
+	await s.onMessage(['|error|[Invalid choice] Can\'t undo: A trapped/disabled Pokémon was revealed']);
+	assert.equal(s.choice?.token, `move ${moves[0].id}`);
+	// "too late" answers a click for a request that is gone: the choice for this one is untouched
+	await s.onMessage(['|error|[Invalid choice] Sorry, too late to make a different move; the next turn has already started']);
+	assert.equal(s.choice?.token, `move ${moves[0].id}`);
+});
+
+test('a switch the server refuses, after which it sends the request again: the turn before reads "refused", never "not seen"', async () => {
+	const { s } = make();
+	await playTo(s, 1);
+	const bench = s.request.side.pokemon.findIndex((p) => !p.active);
+	const name = s.request.side.pokemon[bench].ident.replace(/^p[12]: /, '');
+	const first = s.decision.id;
+	s.onSent(`/choose switch ${bench + 1}|${s.rqid}.fedcba9876543210`);
+	// the refusal, and the same request again with the trap said outright (a new request id, as the server gives it)
+	const again = JSON.parse(s.requestText);
+	again.rqid += 2;
+	again.active[0].trapped = true;
+	await s.onMessage(['|error|[Unavailable choice] Can\'t switch: The active Pokémon is trapped', `|request|${JSON.stringify(again)}`]);
+	assert.ok(s.decision && s.decision.id !== first, 'the corrected request is a decision of its own');
+	assert.equal(s.choice, null);
+	assert.deepEqual(s.lastChoice(), { id: first, token: `switch ${name}`, text: `switch ${bench + 1}`, inferred: false, refused: true });
+	// a choice that then stands is the new decision's, and a refusal that was followed by another choice is forgotten
+	s.onSent(`/choose move 1|${s.rqid}`);
+	assert.equal(s.choice.token, `move ${s.request.active[0].moves[0].id}`);
+	assert.equal(s.turnedDown, null);
 });
 
 test('every way a client words a choice names the same thing, the newer client\'s way of taking one back included', async () => {
@@ -260,6 +348,30 @@ test('someone else\'s battle: watching, never advice', async () => {
 	assert.equal(world.opened.length, 0);
 });
 
+// The defect in 1.2.2: reloading the page on one's own finished battle said "You are watching this battle, not playing it".
+test('a battle that had ended when it was first seen is over, whoever is asking: not watched, not read, not saved', async () => {
+	const log = await playTo(make().s, 3);
+	// (the page joins before it is logged in: the two players' names are not the account's)
+	for (const [account, end, winner, says] of [['Guest 7', `|win|${rec.name}`, rec.name, `This battle is over. ${rec.name} won.`], [rec.name, '|win|Them', 'Them', 'This battle is over. Them won.'],
+		['Guest 7', '|tie', null, 'This battle is over. It ended in a tie.']]) {
+		const { s, world } = make();
+		await s.onMessage(init([...log, '|', end, '|raw|ratings']), account);
+		assert.deepEqual([s.ended, s.over, s.winner, s.dead], [true, true, winner, null]);
+		assert.notEqual(s.playing, false, 'never "you are watching this battle"');
+		assert.equal(endedText(s), says);
+		assert.deepEqual([world.opened.length, s.ops.length, s.team, s.side], [0, 0, null, null], 'no reader is opened and there is nothing to store');
+		await s.onMessage(rec.messages.find((m) => m.some(isReq)));
+		assert.deepEqual([world.opened.length, s.decision], [0, null]);
+	}
+	// a battle that ends while it is being read keeps the words it had
+	assert.equal(endedText({ over: false, winner: 'Me' }), 'Me won.');
+	assert.equal(endedText({ over: false, winner: null }), 'The battle ended in a tie.');
+	// and a battle that is really being watched and still runs is still "watching" (the test above)
+	const { s } = make();
+	await s.onMessage(init(log), 'Guest 7');
+	assert.deepEqual([s.playing, s.ended, s.over], [false, false, false]);
+});
+
 test('a reload on our own turn reads nothing twice and keeps the decision', async () => {
 	for (const asGuest of [false, true]) {
 		const { s, world } = make();
@@ -344,4 +456,24 @@ test('a team is matched on stats and moves, with the server\'s Hidden Power IVs'
 	st.def = Math.floor((2 * 85 + 30) * 100 / 100) + 5;
 	const got = matchTeam(tables, packed, { side: { pokemon: [{ ...mon().side.pokemon[0], stats: st }] } });
 	assert.ok(got && got.includes('|31,30,30,31,31,31|'), String(got));
+});
+
+test('our own forfeit with the room closed: the battle is over though the server\'s result never came, and it says how', async () => {
+	const { s, world } = make();
+	await playTo(s, 1);
+	assert.equal(s.forfeited(), true);
+	assert.deepEqual([s.ended, s.decision, s.endHow], [true, null, { how: 'forfeit', by: 'us', said: false }]);
+	assert.equal(endedText(s), 'You forfeited this battle.');
+	assert.equal(s.forfeited(), false, 'once');
+	// the server's own words, when they do come, are the ones kept
+	const t = make().s;
+	await playTo(t, 1);
+	await t.onMessage(['|', `|-message|${rec.name} forfeited.`, '|', '|win|Someone']);
+	assert.deepEqual([t.ended, t.endHow, t.forfeited()], [true, { how: 'forfeit', by: 'us' }, false]);
+	assert.equal(endedText(t), 'Someone won.');
+	const u = make().s;
+	await playTo(u, 1);
+	await u.onMessage(['|', '|-message|Someone lost due to inactivity.', '|', `|win|${rec.name}`]);
+	assert.deepEqual(u.endHow, { how: 'inactivity', by: 'them' });
+	assert.ok(world);
 });

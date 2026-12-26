@@ -152,6 +152,32 @@ def test_a_full_folder_refuses_and_says_so(tmp_path):
     assert (e.value.status, e.value.code) == (507, "full") and not list(tmp_path.iterdir())
 
 
+def test_the_owners_marks_follow_the_end_and_the_last_one_decides(tmp_path):
+    """"Forfeit, mark inconclusive": the intent before the end, the end with how it came, the game mark after it in a piece
+    of its own (the box takes pieces after an end), and a later mark that takes it back. The last game mark decides."""
+    sv = G.Saver(tmp_path)
+    a = sv.save(first())
+    intent = {"seq": 2, "k": "mark", "t": 5, "turn": 1, "on": "leave", "state": "intent", "rqid": 2, "win": 0.31}
+    end = {"seq": 3, "k": "end", "t": 6, "result": "loss", "turns": 1, "decisions": 1, "how": "forfeit", "by": "us"}
+    b = sv.save(piece(1, [intent, end], prev=a["sha256"]))
+    f = tmp_path / f"{GAME}.jsonl.gz"
+    assert f.exists() and not G.inconclusive(G.read_game(f))
+    on = {"seq": 4, "k": "mark", "t": 7, "on": "game", "mark": "inconclusive", "set": True, "by": "leave", "offered": "forfeit", "turn": 1, "win": 0.31}
+    c = sv.save(piece(2, [on], prev=b["sha256"]))
+    game = G.read_game(f)
+    assert G.inconclusive(game) and [e["k"] for e in game["events"]][-3:] == ["mark", "end", "mark"]
+    words = G.describe_turn(game, 1)
+    for want in ('you pressed "Forfeit, mark inconclusive" on turn 1, win estimate 31% (stored before the forfeit was pressed)',
+                 "the game ended: loss, 1 turns, 1 decisions (by a forfeit, ours)",
+                 "the game is marked inconclusive by the forfeit popup's button: neither a win nor a loss (left on turn 1, win estimate 31%)"):
+        assert want in words, words
+    off = {**on, "seq": 5, "t": 8, "set": False, "by": "panel"}
+    sv.save(piece(3, [off], prev=c["sha256"]))
+    game = G.read_game(f)
+    assert not G.inconclusive(game) and 'the mark "inconclusive" was removed in the after-game panel' in G.describe_turn(game, 1)
+    assert G.mark_in_words({"on": "leave", "state": "void"}) == "the intent to leave is void: the game went on"
+
+
 def test_an_append_cut_short_by_a_crash_is_cut_off_and_a_damaged_file_is_never_touched(tmp_path):
     sv = G.Saver(tmp_path)
     a = sv.save(first())
@@ -173,7 +199,7 @@ def test_an_append_cut_short_by_a_crash_is_cut_off_and_a_damaged_file_is_never_t
 def test_a_room_id_finds_its_game_and_is_not_in_its_name(tmp_path):
     token, room = "k" * 40, "battle-gen3ou-1234567890"
     key = G.room_key(token, "public", room)
-    assert re.fullmatch(r"[0-9a-f]{12}", key) and key != G.room_key("j" * 40, "public", room) != G.room_key(token, "192.168.0.80:9721", room)
+    assert re.fullmatch(r"[0-9a-f]{12}", key) and key != G.room_key("j" * 40, "public", room) != G.room_key(token, "192.168.1.50:9721", room)
     for name in (key + "00000001", key + "00000002", "f" * 20):
         (tmp_path / f"{name}.jsonl").write_text("")
     assert [p.stem for p in G.find(tmp_path, token, room)] == sorted([key + "00000001", key + "00000002"])
@@ -265,12 +291,14 @@ def test_a_saved_turn_reads_in_words():
                 "inferred": "move surf", "pick": "move surf", "agreed": None, "agreed_inferred": True, "pick_visible_at_choice": None, "pick_visible_ms_before_choice": None,
                 "guess_first": "off"}
     seen = {**decision, "rqid": 4, "turn": 2, "choices": [{"seq": 9, "text": "/choose switch 2|4", "token": "switch Skarmory", "outcome": "stood"}], "seen": True,
-            "final": "switch Skarmory", "final_text": "/choose switch 2|4", "inferred": None, "agreed": False, "agreed_inferred": None, "pick_visible_ms_before_choice": 3200}
+            "final": "switch Skarmory", "final_text": "/choose switch 2|4", "inferred": None, "agreed": False, "agreed_inferred": None, "pick_visible_ms_before_choice": 3200,
+            "panel": "minimised", "tab": "hidden"}
     events = [HEAD, lines(1, *FIRST), lines(2, request),
               {"k": "advice", "t": 5, "rqid": 2, "status": "ok", "why": None, "model": {"id": "m", "name": "X74", "sha256": "ab" * 32}, "probs": {"move surf": 0.87, "switch Skarmory": 0.11},
                "win": 0.48, "pick": "move surf"},
               lines(4, "|", "|move|p1a: Bob|Surf|p2a: Skarmory", "|-damage|p2a: Skarmory|61/100", "|move|p2a: Skarmory|Spikes|p1a: Bob", "|-sidestart|p1: Us Two|Spikes", "|upkeep", "|turn|2"),
               decision, lines(6, request.replace('"rqid": 2', '"rqid": 4')), {"k": "advice", "t": 8, "rqid": 4, "status": "unreachable", "why": "the box did not answer"},
+              {"k": "screen", "t": 8, "rqid": 4, "pick_visible": False, "panel": "minimised", "tab": "hidden", "guess_first": "off", "outline": None},
               {"k": "out", "t": 9, "text": "/choose switch 2|4", "rqid": 4}, lines(9, "|", "|switch|p1a: Skarmory|Skarmory, F|334/334", "|turn|3"), seen]
     game = {"game": GAME, "pieces": [], "events": [{**e, "seq": i} for i, e in enumerate(events)]}
     assert G.turns(game) == [0, 1, 2]
@@ -283,5 +311,13 @@ def test_a_saved_turn_reads_in_words():
     assert "you chose" not in one, "a choice that was not seen is never said to have been made, or to agree"
     two = G.describe_turn(game, 2)
     for part in ("the add-on had no advice (unreachable): the box did not answer", "you sent: /choose switch 2|4", "choice /choose switch 2|4: stood = switch Skarmory",
-                 "you chose switch Skarmory, not the add-on's pick (move surf); the pick had been on screen 3.2 s", "our Skarmory (Skarmory) came in at 334/334"):
+                 "you chose switch Skarmory, not the add-on's pick (move surf); the pick had been on screen 3.2 s; when you chose, the tab was in the background and the panel was minimised",
+                 "our pick cannot be seen (panel minimised, the tab in the background, guess first off)", "our Skarmory (Skarmory) came in at 334/334"):
         assert part in two, part
+    # the full panel in a tab in front is the ordinary case and is not remarked on; a game saved before these fields existed reads as before
+    for more, said in (({"panel": "full", "tab": "visible"}, ""), ({"panel": None, "tab": None}, ""), ({"panel": "simple", "tab": "visible"}, "; when you chose, the panel was in its simple view"),
+                       ({"panel": "full", "tab": "hidden"}, "; when you chose, the tab was in the background")):
+        again = {**game, "events": [{**e, **more} if e["k"] == "decision" and e["rqid"] == 4 else e for e in game["events"]]}
+        assert f"the pick had been on screen 3.2 s{said}\n" in G.describe_turn(again, 2) + "\n", more
+    old = {**game, "events": [{k: v for k, v in e.items() if k not in ("panel", "tab")} if e["k"] == "decision" else e for e in game["events"] if e["k"] != "screen"]}
+    assert "when you chose" not in G.describe_turn(old, 2)

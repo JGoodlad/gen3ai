@@ -1,6 +1,9 @@
 // The browser half of the add-on's proof: a real Chromium with the extension loaded, on a LOCAL Showdown server.
 // Needs Playwright beside it (never in the repo or the shared environment): run with NODE_PATH / a cwd that has it.
 import { spawn } from 'node:child_process';
+import dns from 'node:dns/promises';
+import fs from 'node:fs';
+import net from 'node:net';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,15 +15,63 @@ const { chromium } = require('playwright');
 export const EXT = process.env.ASSIST_EXT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../extension');
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ASSIST_BESIDE: folders of OTHER add-ons to load beside ours (comma separated; never kept in the repo): the panel, the
+// marks and the forfeit option must work with another add-on that hooks the client and draws on the page (Showdex).
+// ASSIST_ONLY_HOSTS: with it, every host name but these (comma separated; `*.psim.us` style) and localhost resolves
+// nowhere, for the page and for every add-on: a foreign add-on is run with the network it would phone cut off.
 export async function browser({ profile, ext = EXT, headless = true, viewport = { width: 1500, height: 900 }, args = [], video = null }) {
+	const all = [ext, ...(process.env.ASSIST_BESIDE || '').split(',').filter(Boolean)].join(',');
+	const only = (process.env.ASSIST_ONLY_HOSTS || '').split(',').filter(Boolean);
+	const cut = only.length ? [`--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, ${only.map((h) => `EXCLUDE ${h}`).join(', ')}`] : [];
 	const ctx = await chromium.launchPersistentContext(profile, { channel: 'chromium', headless, viewport, ...(video ? { recordVideo: { dir: video, size: viewport } } : {}),
-		args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, ...args, ...(process.env.ASSIST_CHROME_ARGS || '').split(' ').filter(Boolean)] });
-	const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 20000 });
-	return { ctx, id: new URL(sw.url()).host, close: () => ctx.close() };
+		args: [`--disable-extensions-except=${all}`, `--load-extension=${all}`, ...cut, ...args, ...(process.env.ASSIST_CHROME_ARGS || '').split(' ').filter(Boolean)] });
+	// ours among them: the one whose manifest says so
+	const ours = async () => {
+		for (const sw of ctx.serviceWorkers()) {
+			if (/^gen3ai/.test(await sw.evaluate(() => chrome.runtime.getManifest().name).catch(() => ''))) return sw;
+		}
+		return null;
+	};
+	const sw = await until(ours, 20000, 'the add-on\'s service worker');
+	return { ctx, id: new URL(sw.url()).host, close: () => ctx.close(), beside: ctx.serviceWorkers().length - 1 };
+}
+
+/** The owner's save-only service (`python -m main.assist save`): the add-on tries this port on the box's HOST before the
+ *  box's own address, whatever port the test service is on. */
+const OWNERS_SAVE_PORT = 9372;
+
+/**
+ * A test browser must never be given a box address on whose host that port answers: its test games would be offered
+ * to the owner's save service (it refuses them, having another token, and they are then saved nowhere). On this box
+ * that rules out 127.0.0.1 and the home-network address. Run the test service behind another loopback address
+ * (a forwarder from 127.0.0.3 to it) and give that. Throws, with what to do, when the port answers.
+ */
+export async function refuseOwnersSavePort(url) {
+	const host = new URL(url).hostname.replace(/^\[|\]$/g, '');
+	const { address } = await dns.lookup(host);
+	// (asked of the kernel's own table of listening sockets, never by connecting: nothing is sent to that service)
+	let table;
+	try {
+		table = fs.readFileSync('/proc/net/tcp', 'utf8') + fs.readFileSync('/proc/net/tcp6', 'utf8');
+	} catch {
+		throw new Error(`cannot tell whether port ${OWNERS_SAVE_PORT} listens on ${host} (no /proc/net/tcp here): give the test service an address of its own`);
+	}
+	const hex4 = (ip) => ip.split('.').reverse().map((x) => Number(x).toString(16).padStart(2, '0')).join('').toUpperCase();
+	const listens = table.split('\n').map((ln) => ln.trim().split(/\s+/)).some(([, local, , state]) => {
+		if (state !== '0A' || !local) return false;                  // 0A: listening
+		const [addr, port] = local.split(':');
+		if (parseInt(port, 16) !== OWNERS_SAVE_PORT) return false;
+		return /^0+$/.test(addr) || (net.isIPv4(address) && (addr === hex4(address) || addr.endsWith(`0000FFFF${hex4(address)}`))) || !net.isIPv4(address);
+	});
+	if (listens) {
+		throw new Error(`port ${OWNERS_SAVE_PORT} listens on ${host}: that is the owner's save service, and a test browser given ${url} would offer it this test's games. `
+			+ 'Give the test service another loopback address (a forwarder from 127.0.0.3) and pass that.');
+	}
 }
 
 /** Fill in the settings page as a person would. */
 export async function configure(b, { url, token }) {
+	await refuseOwnersSavePort(url);
 	// a fresh install opens the settings page by itself (and would reload one opened here a moment earlier): use that one
 	const mine = () => b.ctx.pages().find((x) => x.url().endsWith('/options.html'));
 	const p = await until(mine, 5000, 'the settings tab').catch(() => b.ctx.newPage());
@@ -37,17 +88,64 @@ export async function configure(b, { url, token }) {
 	return { page: p, status };
 }
 
-/** The Showdown client's own page (its static files come from the public site), talking to our server on `port`. */
-export async function showdown(b, { port, name, before = () => {} }) {
+// THE REQUEST ID AS THE REAL SITE SENDS IT. On the public site a choice goes out as `/choose switch 2|2.<16 hex digits>`:
+// the request's number, a dot, and text that is new with every message; our own servers know only the number. 1.2.2
+// dropped every choice of a real game over this, and no local test could see it. So every run through this page uses
+// that form: the page's own `app.send` (the one path the client's buttons, and this harness, send through) adds a dot and
+// RANDOM text to the request id of every choice and undo, and it is taken off again between the page and our server.
+// The text is made here and nowhere else; a real one is never copied, kept or reused.
+const SUFFIX_ON_THE_WIRE = /(\|\/(?:choose|move|switch|undo|team)\b[^|"\\]*\|\d+)\.[0-9a-f]{16}(?=["\\]|$)/g;
+export const stripSuffix = (frame) => (typeof frame === 'string' ? frame.replace(SUFFIX_ON_THE_WIRE, '$1') : frame);
+
+/** The Showdown client's own page (its static files come from the public site), talking to our server on `port`.
+ *  `p.sent` and `p.received`: every frame the page sent (as the page sent it, suffix and all) and was sent.
+ *  `client`: 'older' (the site's own page, `window.app`) or 'newer' (the Preact client at `/preactalpha`, `window.PS`).
+ *  The helpers below (`battleRooms`, `challenge`, `focusRoom`, `choose`, `battleOver`) work on either. */
+export async function showdown(b, { port, name, before = () => {}, suffix = true, client = 'older' }) {
 	const origin = `https://localhost--${port}.psim.us`;
 	await b.ctx.grantPermissions(['local-network-access'], { origin });
 	const p = await b.ctx.newPage();
+	p.sent = [];
+	p.received = [];
+	await p.routeWebSocket(/\/showdown\//, (ws) => {
+		const server = ws.connectToServer();
+		ws.onMessage((m) => {
+			p.sent.push(String(m));
+			server.send(stripSuffix(m));
+		});
+		server.onMessage((m) => {
+			p.received.push(String(m));
+			ws.send(m);
+		});
+	});
 	// the public client's page is loaded for its static files only: no analytics, no ads, and no login server
 	await p.route(/google-analytics|googletagmanager|intergient|venatus|doubleclick|googlesyndication|amazon-adsystem|action\.php|\/api\/login/, (r) => r.abort());
 	// (on the page, not the context: a context route also stalls the extension's own background page)
 	before(p);
+	// (in every load of the page, a reload included: the client's `app.send` is wrapped as soon as the client has made it)
+	if (suffix) {
+		await p.addInitScript(() => {
+			const random = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => x.toString(16).padStart(2, '0')).join('');
+			const wrap = setInterval(() => {
+				const app = window.app || window.PS;         // (the older client's object, or the newer one's: both send through `send(text, room)`)
+				if (!app?.send || app.send.suffixed) return;
+				const send = app.send.bind(app);
+				app.send = (data, room) => send(typeof data === 'string' ? data.replace(/^(\/(?:choose|move|switch|undo|team)\b[^|]*\|\d+)$/, (all) => `${all}.${random()}`) : data, room);
+				app.send.suffixed = true;
+				clearInterval(wrap);
+			}, 20);
+		});
+	}
 	p.errors = [];
 	p.on('pageerror', (e) => p.errors.push(String(e)));
+	p.client = client;
+	if (client === 'newer') {
+		await p.goto(`${origin}/preactalpha`, { waitUntil: 'domcontentloaded' });
+		await p.waitForFunction(() => !!window.PS?.connection?.connected, null, { timeout: 60000 });
+		await p.evaluate((n) => window.PS.send(`/trn ${n},0,`), name);
+		await p.waitForFunction((n) => window.PS.user.name === n, name, { timeout: 20000 });
+		return p;
+	}
 	await p.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
 	await p.waitForFunction(() => window.app?.socket?.readyState === 1 && window.app.user?.get('userid'), null, { timeout: 60000 });
 	// a local name on a --no-security server: no login server is involved
@@ -58,10 +156,23 @@ export async function showdown(b, { port, name, before = () => {} }) {
 
 export async function challenge(p, { opponent, team }) {
 	await p.evaluate(({ o, t }) => {
-		window.app.send(`/utm ${t}`);
-		window.app.send(`/challenge ${o}, gen3ou`);
+		const c = window.app || window.PS;
+		c.send(`/utm ${t}`);
+		c.send(`/challenge ${o}, gen3ou`);
 	}, { o: opponent, t: team });
 }
+/** Bring a battle's room to the front, as a click on its tab does. */
+export const focusRoom = (p, room) => p.evaluate((r) => (window.app || window.PS).focusRoom(r), room);
+/** A choice as the harness sends it, through the client's own `send` (so with the request id in the real site's form). */
+export const choose = (p, room, token) => p.evaluate(({ r, t }) => {
+	const c = window.app || window.PS;
+	c.send(`/choose ${t}|${c.rooms[r].request.rqid}`, r);
+}, { r: room, t: token });
+/** Whether the page still holds this battle as one that is going on. */
+export const battleOn = (p, room) => p.evaluate((r) => {
+	const rm = (window.app || window.PS).rooms[r];
+	return !!rm && !(rm.battleEnded || rm.battle?.ended);
+}, room);
 
 /** A scripted opponent of our own (`bot.py`), stopped with this process. */
 export async function startBot({ port, name, games = 1, seed = 1, team = null, script = null, challenge: who = null, python = process.env.PY || 'python3' }) {
@@ -94,5 +205,5 @@ export const until = async (fn, ms, what, every = 200) => {
 		await sleep(every);
 	}
 };
-export const battleRooms = (p) => p.evaluate(() => Object.keys(window.app.rooms).filter((r) => r.startsWith('battle-')));
+export const battleRooms = (p) => p.evaluate(() => Object.keys((window.app || window.PS).rooms).filter((r) => r.startsWith('battle-')));
 export const ended = (p, room) => p.evaluate((r) => !!window.app.rooms[r]?.battle?.ended || !!window.app.rooms[r]?.battleEnded, room);
