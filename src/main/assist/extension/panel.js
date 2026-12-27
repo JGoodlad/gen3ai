@@ -56,6 +56,8 @@ h3 { margin: 0 0 5px; font-size: 12px; font-weight: 600; color: #aab3c0; display
 h3 span { font-weight: 400; color: #848d9b; text-align: right; overflow: hidden; text-overflow: ellipsis; }
 .row { display: grid; grid-template-columns: 1fr 64px 38px; gap: 8px; align-items: center; padding: 1.5px 0; }
 .row .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* (a name whose tag must be read whole takes a second line for it, instead of cutting it off) */
+.row .n.whole { white-space: normal; } .row .n.whole .tag { display: inline-block; white-space: nowrap; } .row .n.whole .tag.no { margin-left: 0; margin-right: 5px; }
 .row .t { height: 7px; border-radius: 4px; background: #262c35; overflow: hidden; }
 .row .t i { display: block; height: 100%; background: #6ea8fe; border-radius: 4px; }
 .row .v { text-align: right; font-variant-numeric: tabular-nums; color: #c3cad4; }
@@ -147,9 +149,12 @@ section.ins .cap { padding-top: 0; }
 .nav .at { flex: 1; min-width: 150px; text-align: center; font-weight: 650; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav button:disabled { opacity: .4; cursor: default; }
 .nav .fold { font-size: 12px; } .nav .gap { flex: 1; }
-.wl { padding: 0 12px 3px; } .wl svg { display: block; overflow: visible; }
+.wl { padding: 0 0 3px; } .wl svg { display: block; overflow: visible; } .wl .cap2 { padding: 0 12px; }
+/* (the slider: the whole height of the line, and the panel's side margins beside it, are the grab area) */
+.wl .sl { padding: 0 12px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; } .wl .sl:focus-visible { box-shadow: inset 0 0 0 2px #7db4ff; border-radius: 4px; }
+.wl text { font-size: 9.5px; fill: #7d8794; }
+.p.scrub, .p.scrub * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 .wl .cap2 { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: #8b95a3; } .wl .cap2 b { color: #c3cad4; font-weight: 400; }
-.wl circle.hit { cursor: pointer; }
 .picl { padding: 3px 12px 6px; font-size: 11.5px; color: #97a1af; } .picl.warn { color: #e3c58a; }
 .three { font-size: 12px; color: #c9d1db; padding: 7px 0 7px; border-top: 1px solid #353b45; }
 .body > .three { border-top: 0; border-bottom: 1px solid #262b33; }
@@ -241,6 +246,8 @@ section.ins .cap { padding-top: 0; }
 	 *  stand open, by how much window there is; why a game cannot be looked back at, in plain words. */
 	const LOOK_WAIT_MS = 12000;
 	const PICTURE_WAIT_MS = 1500;
+	/** How long the dot on the win estimate's line must rest, in a drag, before Showdown's picture is moved to its choice. */
+	const REST_MS = 250;
 	const FOLLOWED = { roomy: 6, normal: 4, tight: 2, tiny: 1, bare: 0 };
 	const NO_LOOK = {
 		'old-box': 'This game is on the box; looking back at it is available after the box\'s service is updated.',
@@ -280,6 +287,7 @@ section.ins .cap { padding-top: 0; }
 			this.dense = 'normal';
 			this.lb = null;                   // THE LOOK-BACK, when the panel is in that mode (`openLook`); null: not
 			this.lbN = 0;
+			this.scrub = null;                // the dot on the win estimate's line is being dragged (`scrubStart`); null: not
 			// (the look-back's keys: heard first of all on the page, so that none of them reaches Showdown)
 			if (typeof addEventListener === 'function') for (const type of ['keydown', 'keyup', 'keypress']) addEventListener(type, (e) => this.keys(e), true);
 		}
@@ -290,6 +298,8 @@ section.ins .cap { padding-top: 0; }
 			this.shadow = this.host.attachShadow({ mode: 'open' });
 			this.shadow.append(h('style', {}, CSS));
 			this.el = h('div', { class: 'p', role: 'complementary', 'aria-label': 'gen3ai advice' });
+			// (a drag of the dot marks no text: the mouse event that would begin a selection comes after the press)
+			this.el.addEventListener('mousedown', (e) => this.scrub && e.preventDefault());
 			this.shadow.append(this.el);
 			document.documentElement.append(this.host);
 			addEventListener('resize', () => this.views.size && this.draw());       // a zoom is a resize too: `.now` is sized to the window
@@ -1029,6 +1039,7 @@ section.ins .cap { padding-top: 0; }
 		 *  Not while a battle of your own is being played. */
 		openLook({ game = null, room = null }) {
 			if ([...this.views.values()].some((v) => v.mine)) return false;
+			this.scrubEnd('gone');
 			this.lb = { n: ++this.lbN, game, room: null, state: 'opening', since: Date.now(), at: -1, copy: null, steps: [], more: {}, pic: null, asked: null, drafts: {}, said: {}, noting: {}, focus: true };
 			this.more.followed = false;
 			this.on.look?.({ n: this.lb.n, game, room });
@@ -1040,6 +1051,7 @@ section.ins .cap { padding-top: 0; }
 		closeLook() {
 			const lb = this.lb;
 			if (!lb) return;
+			this.scrubEnd('gone');
 			this.lb = null;
 			this.homeDrawn = null;
 			if (lb.room) this.on.picture?.({ t: 'unwatch', room: lb.room });
@@ -1083,6 +1095,86 @@ section.ins .cap { padding-top: 0; }
 			this.draw();
 		}
 
+		/**
+		 * THE DOT ON THE WIN ESTIMATE'S LINE IS A SLIDER: a press anywhere in the line's whole height puts it at the nearest
+		 * choice, and dragged it steps from choice to choice, the panel's text with it. Showdown's own picture is asked to
+		 * follow only when the dot has rested (`REST_MS`), and when it is let go.
+		 *
+		 * Every step draws the panel's inside anew, the line with it, so the pointer is captured by the panel's own box,
+		 * which stays: the drag goes on wherever the pointer is, also outside the window, and nothing of the page can be
+		 * pressed by letting go over it. (`moving` and `dragging` belong to a drag of the PANEL: this one never sets them,
+		 * and never touches the panel's place.)
+		 */
+		scrubStart(e) {
+			const lb = this.lb;
+			if (this.scrub || e.button > 0 || e.isPrimary === false || lb?.state !== 'open') return;
+			const mine = (f) => (m) => m.pointerId === e.pointerId && f(m);
+			const s = this.scrub = { lb, from: lb.at, to: lb.at, sent: null, frame: 0, rest: 0, height: lb.chart, off: [] };
+			const hear = (target, type, f) => {
+				target.addEventListener(type, f, true);
+				s.off.push(() => target.removeEventListener(type, f, true));
+			};
+			// (a mouse whose button is up again without a word of it, let go while the browser was not listening, ends the drag)
+			hear(globalThis, 'pointermove', mine((m) => (m.pointerType === 'mouse' && m.buttons === 0 ? this.scrubEnd('let go') : this.scrubTo(m.clientX))));
+			hear(globalThis, 'pointerup', mine((m) => {
+				this.scrubTo(m.clientX);
+				this.scrubEnd('let go');
+			}));
+			// (a pointer taken away, by the system or by the browser for a gesture of its own: the dot stays where it is)
+			hear(globalThis, 'pointercancel', mine(() => this.scrubEnd('let go')));
+			hear(this.el, 'lostpointercapture', mine((m) => m.target === this.el && this.scrubEnd('let go')));
+			try {
+				this.el.setPointerCapture(e.pointerId);
+				s.off.push(() => this.el.hasPointerCapture(e.pointerId) && this.el.releasePointerCapture(e.pointerId));
+			} catch { /* no such pointer any more: the listeners above still end it */ }
+			this.el.classList.toggle('scrub', true);
+			this.el.focus?.({ preventScroll: true });         // (the arrow keys go on from here)
+			this.scrubTo(e.clientX);
+		}
+
+		/** The pointer is at `x`: the choice nearest to it, drawn at most once a frame. */
+		scrubTo(x) {
+			const s = this.scrub;
+			const r = this.el.querySelector('.line')?.getBoundingClientRect();
+			if (!s || !r?.width) return;
+			const to = LB.chart(r.width, r.height, s.lb.copy.steps.length).at(x - r.left);
+			if (to === s.to) return;
+			s.to = to;
+			clearTimeout(s.rest);
+			s.frame ||= requestAnimationFrame(() => {
+				s.frame = 0;
+				this.lookGo(s.to, false);
+				// (counted from the drawing, not from the pointer: the picture never moves sooner after a step than this)
+				clearTimeout(s.rest);
+				s.rest = setTimeout(() => this.scrubPicture(s), REST_MS);
+			});
+		}
+
+		/** Put Showdown's picture where the dot is, unless it was already asked to go there (or was never moved from there). */
+		scrubPicture(s) {
+			const at = this.lb.at;
+			if (at < 0 || !s.lb.room || at === (s.sent ?? s.from)) return;
+			s.sent = at;
+			this.askPicture('goto', s.lb.copy.steps[at].turn);
+			this.draw();
+		}
+
+		/** The drag is over. 'let go': the dot stays at its choice, and the picture goes there; 'back' (Escape): both go back
+		 *  to where the drag began; 'gone': the look-back itself closes, and nothing is asked any more. */
+		scrubEnd(how) {
+			const s = this.scrub;
+			if (!s) return;
+			this.scrub = null;
+			clearTimeout(s.rest);
+			if (s.frame) cancelAnimationFrame(s.frame);
+			for (const off of s.off) off();
+			this.el.classList.toggle('scrub', false);
+			if (how === 'gone') return;
+			this.lookGo(how === 'back' ? s.from : s.to, false);
+			this.scrubPicture(s);
+			this.draw();                  // (the line has its own height again, where the drag had kept it)
+		}
+
 		/** Ask `picture.js` (through the page's own script) where the picture is, or to go to the start of a turn. */
 		askPicture(t, turn = null) {
 			const lb = this.lb;
@@ -1120,8 +1212,9 @@ section.ins .cap { padding-top: 0; }
 			lb.picKey = key;
 			if (!changed) return;
 			lb.pic = { ...m, by: 'moved' };
-			// (after a step the picture did not take, the first word only says where it is: the person's step is not undone)
-			if (m.ok && known && Number.isInteger(m.turn) && lb.copy.steps[lb.at]?.turn !== m.turn) {
+			// (after a step the picture did not take, the first word only says where it is: the person's step is not undone;
+			// and while the dot is in the hand, the hand says which choice it is)
+			if (!this.scrub && m.ok && known && Number.isInteger(m.turn) && lb.copy.steps[lb.at]?.turn !== m.turn) {
 				lb.at = LB.follow(lb.copy, m.turn);
 				this.more.followed = false;
 			}
@@ -1163,10 +1256,18 @@ section.ins .cap { padding-top: 0; }
 
 		/**
 		 * THE LOOK-BACK'S KEYS, heard before anything else on the page: while the panel has focus, the left and right
-		 * arrows step back and forward (Home: the first page; End: the last choice), Enter in a field saves it, and no key
-		 * pressed in the panel reaches Showdown (its own shortcuts, and its habit of putting what is typed into its chat).
+		 * arrows step back and forward (Home: the first page; End: the last choice; with the slider itself focused the up and
+		 * down arrows too, as on any slider), Enter in a field saves it, and no key pressed in the panel reaches Showdown (its
+		 * own shortcuts, and its habit of putting what is typed into its chat). While the dot is dragged no key steps;
+		 * Escape, wherever the focus is, puts the dot back where the drag began.
 		 */
 		keys(e) {
+			if (this.scrub && e.key === 'Escape') {
+				e.stopImmediatePropagation();
+				e.preventDefault();
+				if (e.type === 'keydown') this.scrubEnd('back');
+				return;
+			}
 			if (!this.lb || !this.el || !e.composedPath?.().includes(this.el)) return;
 			e.stopImmediatePropagation();
 			if (e.type !== 'keydown') return;
@@ -1178,8 +1279,9 @@ section.ins .cap { padding-top: 0; }
 				}
 				return;
 			}
-			if (e.altKey || e.ctrlKey || e.metaKey || !this.lb.copy) return;
-			const to = { ArrowLeft: this.lb.at - 1, ArrowRight: this.lb.at + 1, Home: -1, End: this.lb.copy.steps.length - 1 }[e.key];
+			if (e.altKey || e.ctrlKey || e.metaKey || !this.lb.copy || this.scrub) return;
+			const slider = on?.dataset?.slider !== undefined;
+			const to = { ArrowLeft: this.lb.at - 1, ArrowRight: this.lb.at + 1, Home: -1, End: this.lb.copy.steps.length - 1, ...(slider ? { ArrowDown: this.lb.at - 1, ArrowUp: this.lb.at + 1 } : {}) }[e.key];
 			if (to === undefined) return;
 			e.preventDefault();
 			this.lookGo(to);
@@ -1213,29 +1315,52 @@ section.ins .cap { padding-top: 0; }
 			// (what is typed stays under the hand through a redraw: the field that had the focus has it again, the caret where it was)
 			const held = this.shadow?.activeElement;
 			const typing = held?.dataset?.note ? { key: held.dataset.note, from: held.selectionStart, to: held.selectionEnd } : null;
+			const slid = held?.dataset?.slider !== undefined;
 			const inside = !!held || lb.focus;
 			lb.focus = false;
 			const steps = ['roomy', 'normal', 'tight', 'tiny', 'bare'];
+			const whole = lay.height ?? innerHeight - lay.top - 16;
+			const line = !!lb.copy && LB.winLine(lb.copy).length > 1;
 			for (let round = 0; round < 2; round++) {
-				// how much room the decision has: the window, less the bar, the foot and the look-back's own head
-				const room = (lay.height ?? innerHeight - lay.top - 16) - 40 - 34 - (lb.headH ?? 130);
-				const fits = lay.cols === 2 ? 'roomy' : room >= 900 ? 'roomy' : room >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
-				for (let at = steps.indexOf(fits); ; at++) {
+				// how much room the decision has: the window, less the bar, the foot and the look-back's own head (`room`: without
+				// the line). How compactly it is drawn at first is said with the line at its lowest, and in the few-line forms with
+				// none: a taller line never makes the decision more compact
+				const room = whole - 40 - 34 - (lb.headH ?? 78);
+				const least = room - (lb.lineH ?? 53);
+				const fits = lay.cols === 2 ? 'roomy' : least >= 900 ? 'roomy' : least >= 600 ? 'normal' : room >= 330 ? 'tight' : 'tiny';
+				let done = false;
+				for (let at = steps.indexOf(fits); !done; at++) {
 					this.dense = steps[at];
-					if (this.paintLook(room, scroll, lay) || at === steps.length - 1) break;
+					// (while the dot is dragged the line keeps the height it was taken at: it never changes under the hand)
+					const heights = !line ? [0] : this.scrub ? [this.scrub.height] : LB.chartHeights(whole, { short: SHORT.includes(this.dense), first: lb.at < 0 });
+					const takes = (height) => (height ? (lb.lineH ?? 53) - 36 + height : 0);
+					// (painted at the lowest first: what the decision then leaves says which height there is room for)
+					lb.chart = heights.at(-1);
+					const spare = this.paintLook(room - takes(lb.chart), scroll, lay);
+					done = spare >= 0 || at === steps.length - 1;
+					const best = heights.find((x) => takes(x) - takes(lb.chart) <= spare);
+					if (spare >= 0 && best > lb.chart) {
+						lb.chart = best;
+						this.paintLook(room - takes(best), scroll, lay);
+					}
 				}
+				// (the head's own height without the line, and what the line takes at its lowest, its words included)
 				const head = this.el.querySelector('.lbh')?.offsetHeight;
-				if (!head || Math.abs(head - (lb.headH ?? 130)) <= 2) break;
-				lb.headH = head;
+				if (!head) break;
+				const taken = this.el.querySelector('.wl')?.offsetHeight ?? 0;
+				const before = [lb.headH ?? 78, lb.lineH ?? 53];
+				lb.headH = head - taken;
+				if (taken) lb.lineH = taken - lb.chart + 36;
+				if (Math.abs(lb.headH - before[0]) <= 2 && Math.abs((lb.lineH ?? 53) - before[1]) <= 2) break;
 			}
 			if (typing) {
 				const field = [...this.el.querySelectorAll('input')].find((x) => x.dataset.note === typing.key);
 				field?.focus({ preventScroll: true });
 				field?.setSelectionRange?.(typing.from, typing.to);
-			} else if (inside) this.el.focus?.({ preventScroll: true });
+			} else if (inside) ((slid && this.el.querySelector('.sl')) || this.el).focus?.({ preventScroll: true });
 		}
 
-		/** Paint the look-back at the density set; true when the part that never scrolls fits its room. */
+		/** Paint the look-back at the density set; how many px the part that never scrolls leaves of its room (under 0: it scrolls). */
 		paintLook(room, scroll, lay) {
 			const lb = this.lb;
 			this.pinned = [];
@@ -1249,6 +1374,9 @@ section.ins .cap { padding-top: 0; }
 			Object.assign(this.el.dataset, { cols: this.two ? 2 : 1, home: '', forced: '', room: lb.room || '', decision: '', lookback: '1', step: String(lb.at) });
 			this.el.tabIndex = 0;
 			const { now, body, foot } = this.lookParts();
+			// (the look-back's head takes room the live panel has: in the shortest windows the decision's part is no taller than
+			// what is left, and scrolls, so that nothing is pushed out of the panel)
+			const most = Math.max(90, this.two ? room : room - { roomy: 140, normal: 140, tight: 50, tiny: 12, bare: 12 }[this.dense]);
 			this.el.replaceChildren(
 				...['l', 'r', 'b', 'bl', 'br'].map((edge) => h('div', { class: `rz ${edge}`, title: 'Drag to resize the panel. A double click on its title bar puts place and size back.', onpointerdown: (ev) => this.resize(ev, edge) })),
 				h('div', { class: 'bar', title: 'Drag to move the panel; drag an edge or a lower corner to resize it. Double-click here to put place and size back beside the battle.', onpointerdown: (e) => this.drag(e), ondblclick: (e) => this.home(e) },
@@ -1259,14 +1387,14 @@ section.ins .cap { padding-top: 0; }
 					} }, this.min ? '+' : '–')),
 				this.lookHead(width),
 				h('div', { class: 'cols' },
-					// (the look-back's head takes room the live panel has: in the shortest windows the decision's part is no taller
-					// than what is left, and scrolls, so that nothing is pushed out of the panel)
-					now.length > 0 && h('div', { class: `now${this.dense === 'bare' ? ' bare' : ''}`, style: `max-height:${this.two ? Math.max(90, room) : Math.max(90, room - { roomy: 140, normal: 140, tight: 50, tiny: 12, bare: 12 }[this.dense])}px` }, now),
+					now.length > 0 && h('div', { class: `now${this.dense === 'bare' ? ' bare' : ''}`, style: `max-height:${most}px` }, now),
 					h('div', { class: 'body', style: this.two ? `max-height:${Math.max(90, room)}px` : null }, body)),
 				h('div', { class: 'foot' }, h('span', { class: 'm' }, foot)));
 			this.el.querySelector('.body').scrollTop = scroll;
+			// (its own height, read from its last part: beside a taller reference the box itself is stretched)
 			const pinned = this.el.querySelector('.now');
-			return !pinned || pinned.scrollHeight <= pinned.clientHeight + 1;
+			const last = pinned?.lastElementChild;
+			return last ? Math.floor(most - (last.getBoundingClientRect().bottom - pinned.getBoundingClientRect().top)) : Infinity;
 		}
 
 		/** The look-back's head, across the panel: the band, the way through the choices, the win estimate, the picture's line. */
@@ -1287,32 +1415,43 @@ section.ins .cap { padding-top: 0; }
 				h('div', { class: 'nav' }, h('button', { class: 'fold', 'data-nav': 'summary', disabled: lb.at === -1, onclick: () => this.lookGo(-1) }, 'Summary'), h('span', { class: 'gap' }),
 					next >= 0 ? h('button', { class: 'fold', 'data-nav': 'disagreement', title: 'The next choice of yours that was seen and was not our pick', onclick: () => this.lookGo(next) }, 'Next disagreement')
 						: h('span', { class: 'dim', style: 'font-size:12px' }, 'no later disagreement')),
-				// (in a short window the win estimate's line gives its room to the decision; the first page keeps it)
-				(lb.at < 0 || !SHORT.includes(this.dense)) && this.winLine(width - 2 - 24),
+				// (in a short window the win estimate's line gives its room to the decision; the first page keeps it: `chartHeights`)
+				lb.chart > 0 && this.winLine(width - 2 - 24, lb.chart),
 				pic && h('div', { class: `picl ${pic.tone}`, 'data-picture': pic.tone }, pic.text));
 		}
 
-		/** The win estimate over the game as a small line: a point for each choice that has one (a click goes to it), the choice on screen marked. */
-		winLine(width) {
+		/**
+		 * The win estimate over the game, 0 to 100 %, `H2` px tall: a point for each choice that has one, the choice on screen
+		 * marked. It is the look-back's slider (`scrubStart`): a click goes to the nearest choice, a drag steps through them.
+		 */
+		winLine(width, H2) {
 			const lb = this.lb;
 			const pts = LB.winLine(lb.copy);
 			if (pts.length < 2) return null;
-			const [W, H2, P] = [Math.max(120, Math.round(width)), 36, 5];
+			const W = Math.max(120, Math.round(width));
 			const n = lb.copy.steps.length;
-			const x = (i) => P + (W - 2 * P) * (n > 1 ? i / (n - 1) : 0.5);
-			const y = (w) => P + (H2 - 2 * P) * (1 - w);
+			const { named, x0, x1, x, y } = LB.chart(W, H2, n);
 			const here = pts.find((p) => p.i === lb.at);
+			const f = (v) => v.toFixed(1);
+			const across = (win, stroke, dash) => svg('line', { x1: x0, x2: x1, y1: f(y(win)), y2: f(y(win)), stroke, 'stroke-width': 1, 'stroke-dasharray': dash });
+			const said = lb.at < 0 ? 'Summary, before the first choice' : `${lb.steps[lb.at].label}: ${here ? `we win ${LB.pct(here.win)}` : 'no win estimate'}`;
 			return h('div', { class: 'wl' },
-				h('div', { class: 'cap2' }, h('span', {}, 'We win (estimate), choice by choice'), h('b', {}, here ? `${LB.pct(here.win)} here` : `${LB.pct(pts[0].win)} → ${LB.pct(pts.at(-1).win)}`)),
-				svg('svg', { width: W, height: H2, viewBox: `0 0 ${W} ${H2}`, role: 'img', 'aria-label': 'The win estimate at each choice of the game' },
-					svg('line', { x1: P, x2: W - P, y1: y(0.5), y2: y(0.5), stroke: '#3c4452', 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
-					svg('polyline', { points: pts.map((p) => `${x(p.i).toFixed(1)},${y(p.win).toFixed(1)}`).join(' '), fill: 'none', stroke: '#58c08a', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }),
-					pts.map((p) => [
-						svg('circle', { cx: x(p.i).toFixed(1), cy: y(p.win).toFixed(1), r: p.i === lb.at ? 4.5 : 2.2, fill: p.i === lb.at ? '#fff' : '#58c08a', stroke: p.i === lb.at ? '#58c08a' : 'none', 'stroke-width': 2, ...(p.i === lb.at ? { 'data-here': p.i } : {}) }),
-						// (a larger, unseen circle takes the click)
-						svg('circle', { class: 'hit', 'data-choice': p.i, cx: x(p.i).toFixed(1), cy: y(p.win).toFixed(1), r: Math.max(4, Math.min(9, (W - 2 * P) / Math.max(1, n - 1) / 2)), fill: 'transparent', onclick: () => this.lookGo(p.i) },
-							svg('title', {}, `${lb.steps[p.i].label}: we win ${LB.pct(p.win)}`)),
-					])));
+				h('div', { class: 'cap2' }, h('span', {}, 'We win (estimate), choice by choice'),
+					h('b', {}, here ? `${LB.pct(here.win)} here` : lb.at < 0 ? `${LB.pct(pts[0].win)} → ${LB.pct(pts.at(-1).win)}` : 'no estimate here')),
+				h('div', { class: 'sl', 'data-slider': '', role: 'slider', tabindex: 0, 'aria-label': 'The choices of this game, with the win estimate', 'aria-valuemin': 0, 'aria-valuemax': n, 'aria-valuenow': lb.at + 1, 'aria-valuetext': said,
+					onpointerdown: (e) => this.scrubStart(e) },
+				svg('svg', { class: 'line', width: W, height: H2, viewBox: `0 0 ${W} ${H2}`, 'aria-hidden': 'true' },
+					named && [[1, '100'], [0.5, '50'], [0, '0']].map(([win, t]) => svg('text', { x: x0 - 6, y: f(y(win) + 3.4), 'text-anchor': 'end' }, t)),
+					named && [across(1, '#262b33'), across(0, '#262b33')],
+					across(0.5, '#3c4452', '3 3'),
+					// (where the dot stands, through the whole height: also at a choice with no estimate, where there is no dot)
+					lb.at >= 0 && svg('line', { 'data-at-choice': lb.at, x1: f(x(lb.at)), x2: f(x(lb.at)), y1: 1, y2: H2 - 1, stroke: '#5b6675', 'stroke-width': 1 }),
+					svg('polyline', { points: pts.map((p) => `${f(x(p.i))},${f(y(p.win))}`).join(' '), fill: 'none', stroke: '#58c08a', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }),
+					pts.map((p) => svg('circle', { cx: f(x(p.i)), cy: f(y(p.win)), r: 2.2, fill: '#58c08a' })),
+					here && svg('circle', { 'data-here': here.i, cx: f(x(here.i)), cy: f(y(here.win)), r: named ? 6 : 4.5, fill: '#fff', stroke: '#58c08a', 'stroke-width': 2 }),
+					// (an unseen circle over each point: the words a mouse resting there reads)
+					pts.map((p) => svg('circle', { class: 'hit', 'data-choice': p.i, cx: f(x(p.i)), cy: f(y(p.win)), r: Math.max(4, Math.min(9, (x1 - x0) / Math.max(1, n - 1) / 2)), fill: 'transparent' },
+						svg('title', {}, `${lb.steps[p.i].label}: we win ${LB.pct(p.win)}`))))));
 		}
 
 		/** What the look-back shows: {now: the part that never scrolls, body: the reference, foot}. */
@@ -1419,7 +1558,7 @@ section.ins .cap { padding-top: 0; }
 					this.draw();
 				} }, lb.reviewOpen ? 'Hide the box\'s review of this game' : 'Read the box\'s review of this game'),
 				lb.reviewOpen && review.map((t) => (t ? h('div', {}, t) : h('div', { class: 'gap' })))),
-			h('div', { class: 'note' }, 'Forward, or the right arrow key, steps through your choices, each with the panel as it was. Nothing here is live advice.')];
+			h('div', { class: 'note' }, 'Forward, the right arrow key, or a drag along the line above steps through your choices, each with the panel as it was. Nothing here is live advice.')];
 		}
 
 		/** Every choice of the game in a line each: a click goes to it. */
@@ -1565,12 +1704,14 @@ section.ins .cap { padding-top: 0; }
 
 		/** The tag on a row that probably or certainly cannot happen (`advice.js` put the mark there; nothing is worked out here). */
 		markTag(r, holder) {
-			return r.mark ? h('span', { class: 'tag no', title: N.mark(r.mark, holder) }, N.mark(r.mark, holder)) : null;
+			return r.mark ? h('span', { class: 'tag no', title: N.mark(r.mark, holder, true) }, N.mark(r.mark, holder)) : null;
 		}
 
 		/** Such a row is drawn quieter: its percentage is the network's own, unchanged. */
 		marked(row, r) {
 			if (r.mark) row.className += ' off';
+			// (an "if" is read whole or it reads as a fact: "locked out if Choice Band (96%)" has a line of its own when it needs one)
+			if (r.mark?.kind === 'cannot' && r.mark.p < 1) row.querySelector('.n').className += ' whole';
 			return row;
 		}
 

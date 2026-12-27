@@ -726,10 +726,13 @@ if (o.scene === 'home') {
 // least two replacements, else another game). Then, on the finished battle: the look-back is opened from the
 // after-game panel; every choice is stepped through forward with the buttons and back with the arrow keys, and at each
 // step the client's OWN "Turn N" badge shows the step's turn, or the panel says in words that it does not and why;
-// "Next disagreement" and a click on the win line land on the right choice; the client's own replay control is used
+// "Next disagreement" and a click on the win line land on the right choice; the dot on the win line is dragged with the
+// mouse and with a finger across several choices (the text follows, the picture only at a rest and at the letting go, the
+// panel stands still, Escape puts it back; NOT REACHED when fewer than three were passed); the client's own replay control is used
 // once and the panel follows; a reason is typed and read back from the saved game on the box; the battle's room is
 // closed and the panel carries on alone with its one line; the page is reloaded and the look-back is opened from the
-// Ready panel's last game (this browser's compact copy); a new battle starts and the look-back closes by itself.
+// Ready panel's last game (this browser's compact copy); a new battle starts while the dot is being dragged and the
+// look-back closes by itself.
 // THE PAGE SENDS NOTHING while looking back: its frames are counted in each stretch.
 if (o.scene === 'lookback') {
 	const out = { scenario: 'lookback', client: p.client, backend: BACKEND, version, steps: {}, problems: [] };
@@ -751,7 +754,9 @@ if (o.scene === 'lookback') {
 			line: q('.picl')?.textContent ?? null, msg: q('.msg')?.textContent ?? null, chose: q('[data-line=chose]')?.textContent ?? null, kind: q('[data-line=chose]')?.dataset.kind ?? null,
 			they: q('[data-line=they]')?.textContent ?? null, followed: [...r.querySelectorAll('.wf')].map((x) => x.textContent), picks: r.querySelectorAll('.now .mine').length,
 			inputs: [...r.querySelectorAll('input[data-note]')].map((x) => [x.dataset.note, x.value]), said: [...r.querySelectorAll('[data-said]')].map((x) => x.textContent),
-			points: [...r.querySelectorAll('circle.hit')].map((x) => Number(x.dataset.choice)), here: [...r.querySelectorAll('circle[data-here]')].map((x) => Number(x.dataset.here)),
+			points: [...r.querySelectorAll('circle.hit')].map((x) => Number(x.dataset.choice)), spots: [...r.querySelectorAll('circle.hit')].map((x) => { const c = x.getBoundingClientRect(); return [Number(x.dataset.choice), (c.left + c.right) / 2, (c.top + c.bottom) / 2]; }),
+			chart: q('.line') && (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(q('.line').getBoundingClientRect()), value: q('.sl')?.getAttribute('aria-valuetext') ?? null, slider: q('.sl') && [q('.sl').getAttribute('role'), Number(q('.sl').getAttribute('aria-valuenow'))],
+			dragging: el.classList.contains('scrub'), selected: `${getSelection()}${r.getSelection?.() ?? ''}`, kept: localStorage.getItem('gen3ai-panel-at'), here: [...r.querySelectorAll('circle[data-here]')].map((x) => Number(x.dataset.here)),
 			summary: q('[data-summary]')?.innerText.replace(/\s+/g, ' ') ?? null, moves: [...r.querySelectorAll('[data-move]')].map((x) => x.textContent), rows: r.querySelectorAll('.crow').length,
 			buttons: [...r.querySelectorAll('button')].map((x) => x.textContent.trim()), rings: document.getElementById('gen3ai-buttons')?.shadowRoot?.querySelectorAll('.ring, .rank').length ?? 0,
 			covers: blocks.filter((b) => b.left < box.right && box.left < b.right && b.top < box.bottom && box.top < b.bottom).length, fits: !now || now.scrollHeight <= now.clientHeight + 1,
@@ -867,6 +872,7 @@ if (o.scene === 'lookback') {
 
 	// ---- 3. every choice, forward with the buttons (2560 px) and back with the arrow keys (1500 px)
 	const walked = [];
+	const choseAt = [];                      // each choice's own first line, as the buttons showed it: the drag must show the same
 	const saidAt = new Set();
 	const check = async (i, how) => {
 		const x = await at(i);
@@ -894,6 +900,7 @@ if (o.scene === 'lookback') {
 	for (let i = 0; i < N; i++) {
 		await press('[data-nav=forward]');
 		const x = await check(i, 'forward');
+		choseAt[i] = x.chose;
 		if (i === 0 && !process.env.ASSIST_BESIDE && x.cols !== 2) say1(`a step at 2560 x 1392 has ${x.cols} column(s)`);
 		if (i < 3 || i === firstInside || i === N - 1 || i === differ[0]) await shot(`step_${i + 1}${i === firstInside ? '_replacement' : ''}`);
 		if (i === firstInside) await shot('replacement_panel', x.box);
@@ -938,7 +945,7 @@ if (o.scene === 'lookback') {
 		jumps.push([want2, x.step]);
 	}
 	const firstPage = async () => {
-		await press('[data-nav=summary]');
+		if ((await lb())?.step !== -1) await press('[data-nav=summary]');
 		return at(-1);
 	};
 	const points = (await firstPage()).points;
@@ -949,10 +956,102 @@ if (o.scene === 'lookback') {
 	out.steps.jumps = { disagreements: jumps, winLine: { points: points.length, clicked: pick, landed: clicked.step, marked: clicked.here } };
 	if (points.length < 2) say1(`the win line has ${points.length} points`);
 
+	// ---- 4b. THE DOT IS DRAGGED along the win line, with real pointer input: the mouse, then a finger. Every place is the
+	// pointer's own; what the panel shows on the way, when Showdown's picture moved, and that the panel did not, is read from
+	// the page. Each change of the client's own "Turn N" badge is timed against the last step the panel took and against the letting go.
+	await p.evaluate((r) => {
+		const el = document.getElementById('gen3ai-panel').shadowRoot.querySelector('.p');
+		const badge = () => [...document.querySelectorAll(`#room-${r} .battle .turn`)].at(-1)?.textContent.trim() ?? null;
+		const t = window.benchDrag = { steps: [], badges: [], ups: [], places: new Set(), last: badge() };
+		const place = () => { const b = el.getBoundingClientRect(); t.places.add([b.left, b.top, b.width].map(Math.round).join()); };
+		place();
+		new MutationObserver(() => { place(); if (t.steps.at(-1)?.[1] !== el.dataset.step) t.steps.push([performance.now(), el.dataset.step]); }).observe(el, { attributes: true, attributeFilter: ['data-step', 'style'] });
+		new MutationObserver(() => { const b = badge(); if (b && b !== t.last) t.badges.push([performance.now(), t.last = b]); }).observe(document.querySelector(`#room-${r} .battle`), { childList: true, subtree: true, characterData: true });
+		addEventListener('pointerup', () => t.ups.push(performance.now()), true);
+	}, room);
+	const cdp = await p.context().newCDPSession(p);
+	const hands = {
+		mouse: { down: async (x, y) => { await p.mouse.move(x, y); await p.mouse.down(); }, move: (x, y) => p.mouse.move(x, y, { steps: 3 }), up: () => p.mouse.up() },
+		finger: { down: (x, y) => cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }), move: (x, y) => cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }), up: () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) },
+	};
+	const size = p.viewportSize();
+	/** Showdown's picture stands paused at the first line of the choice's turn. */
+	const pictured = async (i) => { const x = await picture(room); return x?.badge === `Turn ${turns[i]}` && x.at === `|turn|${turns[i]}` && x.paused; };
+	out.steps.drag = {};
+	for (const [hand, { down, move: go, up }] of Object.entries(hands)) {
+		const start = await firstPage();
+		const spots = start.spots || [];
+		if (!start.chart || spots.length < 2 || N < 5) {
+			say1(`NOT REACHED: no win line to drag along (${spots.length} points, ${N} choices)`);
+			break;
+		}
+		const [[i0, x0], [i1, x1]] = [spots[0], spots.at(-1)];
+		const px = (i) => x0 + ((x1 - x0) * (i - i0)) / (i1 - i0);
+		const mid = (start.chart.top + start.chart.bottom) / 2;
+		await p.evaluate(() => Object.assign(window.benchDrag, { steps: [], badges: [], ups: [] }));
+		// taken at the top edge of the line's height, away from the dots, and dragged over every choice up to the last but one:
+		// along the line, over the battle, below everything
+		const path = Array.from({ length: N - 1 }, (_, i) => i);
+		const passed = [];
+		for (const [k, i] of path.entries()) {
+			const y = [start.chart.top + 2, mid, 200, size.height - 4][k % 4];
+			await (k ? go(px(i), y) : down(px(i), y));
+			const x = await until(async () => { const v = await lb(); return v?.step === i && v; }, 4000, `choice ${i + 1} under the dot`, 40).catch(async () => (await lb()) || {});
+			passed.push(x);
+			if (x.step !== i || x.at !== `Turn ${turns[i]} (choice ${i + 1} of ${N})` || x.chose !== choseAt[i] || !x.value?.startsWith(x.at) || x.slider?.[0] !== 'slider' || x.slider[1] !== i + 1) {
+				say1(`${hand}, dragged to choice ${i + 1}: the panel is at "${x.at}", says "${x.chose}" (stepped there: "${choseAt[i]}"), the slider says ${JSON.stringify([x.slider, x.value])}`);
+			}
+			if (!x.dragging) say1(`${hand}: the drag ended by itself at choice ${i + 1}`);
+			if (k === 3) await shot(`dragging_${hand}`);
+		}
+		const reached = new Set(passed.map((x) => x.step)).size;
+		if (reached < 3) say1(`NOT REACHED: the drag passed ${reached} choices`);
+		// held still there, not let go: the picture comes to it
+		const rested = await until(() => pictured(N - 2), 6000, 'Showdown\'s picture after a rest').then(() => true, () => false);
+		if (!rested) say1(`${hand}: the dot rests at choice ${N - 1}, Showdown's picture is at ${JSON.stringify(await picture(room))}`);
+		if (!(await lb())?.dragging) say1(`${hand}: the drag ended at the rest`);
+		// back to an early choice, and let go at once, off the panel, over the battle
+		const goal = turns.findIndex((t) => t > turns[0]);
+		await go(px(goal), 150);
+		await up();
+		const done = await check(goal, `${hand}: let go`);
+		const landed = await until(() => pictured(goal), 6000, 'Showdown\'s picture after the letting go').then(() => true, () => false);
+		if (!landed || done.dragging) say1(`${hand}: let go at choice ${goal + 1} (turn ${turns[goal]}), Showdown's picture is at ${JSON.stringify(await picture(room))}, still dragging: ${done.dragging}`);
+		await sleep(400);
+		const log = await p.evaluate(() => { const t = window.benchDrag; return { steps: t.steps, badges: t.badges, ups: t.ups, places: [...t.places] }; });
+		// THE RULE: the picture moved only after the dot had stood still for a moment, or was let go
+		const early = log.badges.map(([t, b]) => ({ badge: b, sinceStep: Math.round(t - Math.max(0, ...log.steps.map(([s]) => s).filter((s) => s <= t))), letGo: log.ups.some((u) => u <= t) })).filter((x) => !x.letGo && x.sinceStep < 200);
+		if (early.length) say1(`${hand}: Showdown's picture moved while the dot did: ${JSON.stringify(early)}`);
+		if (!log.badges.some(([t]) => !log.ups.some((u) => u <= t)) || !log.badges.some(([t]) => log.ups.some((u) => u <= t))) say1(`NOT REACHED: Showdown's picture did not move both at a rest and at the letting go (${JSON.stringify(log.badges.map(([, b]) => b))})`);
+		if (hand === 'mouse') await shot('let_go');
+		// a press is a click: at once at that choice; Escape in the middle of the next drag puts the dot back there
+		const clickAt = Math.min(N - 2, goal + 2);
+		await down(px(clickAt), mid);
+		await up();
+		await check(clickAt, `${hand}: a click`);
+		await down(px(0), mid);
+		await until(async () => (await lb())?.step === 0, 4000, 'the drag before Escape').catch(() => say1(`NOT REACHED: ${hand}: no drag for Escape to end`));
+		await p.keyboard.press('Escape');
+		await go(px(1), mid);
+		await up();
+		const back = await check(clickAt, `${hand}: Escape in mid-drag`);
+		// the keys go on from there
+		await p.keyboard.press('ArrowLeft');
+		await check(clickAt - 1, `${hand}: the left arrow after a drag`);
+		await p.keyboard.press('End');
+		await check(N - 1, `${hand}: End after a drag`);
+		await p.keyboard.press('Home');
+		const home = await at(-1);
+		const places = await p.evaluate(() => [...window.benchDrag.places]);
+		const all = [...passed, done, back, home];
+		if (places.length !== 1 || all.some((x) => x.box?.x !== start.box.x || x.box.y !== start.box.y || x.box.width !== start.box.width) || all.some((x) => x.kept !== start.kept)) say1(`${hand}: the panel moved: ${JSON.stringify([places, start.kept, home.kept])}`);
+		if (all.some((x) => x.selected)) say1(`${hand}: text was selected: ${JSON.stringify(all.map((x) => x.selected).filter(Boolean)[0].slice(0, 80))}`);
+		out.steps.drag[hand] = { passed: passed.map((x) => x.step + 1), line: Math.round(start.chart.bottom - start.chart.top), pictureMovedAt: log.badges.map(([, b]) => b), afterARest: rested, letGoAt: done.at, places };
+	}
+
 	// ---- 5. the client's OWN replay control, once: the panel follows to the first choice of that turn
 	const from = turns.findIndex((t, i) => t < Math.max(...turns) && i < N - 1);
-	await press('[data-nav=summary]');
-	await at(-1);
+	await firstPage();
 	for (let i = 0; i <= from; i++) await p.keyboard.press('ArrowRight');
 	await check(from, 'before the client\'s own control');
 	const sentByControl = frames.length;
@@ -1066,6 +1165,17 @@ if (o.scene === 'lookback') {
 	const name = `bench${tag}r`;
 	await p.evaluate((n) => (window.app || window.PS).send(`/trn ${n},0,`), name);
 	await p.waitForFunction((n) => (window.app ? window.app.user.get('name') : window.PS.user.name) === n, name, { timeout: 20000 });
+	// (and the dot is in the hand at that moment: a real drag, held, while the battle starts)
+	const again2 = await firstPage();          // (by its button: taking a name moves the older client's focus)
+	let heldAt = null;
+	if (!again2.chart || !again2.spots?.length) say1('NOT REACHED: no win line to drag while a battle starts');
+	else {
+		await p.mouse.move(again2.spots[0][1], again2.chart.top + 3);
+		await p.mouse.down();
+		await p.mouse.move(again2.spots.at(-1)[1], again2.chart.top + 3, { steps: 6 });
+		heldAt = await until(async () => { const x = await lb(); return x?.step === again2.spots.at(-1)[0] && x.dragging && x; }, 5000, 'the drag before the new battle').then((x) => x.at, () => null);
+		if (!heldAt) say1(`NOT REACHED: the dot was not being dragged when the battle started: ${JSON.stringify(await lb())}`);
+	}
 	const openStill = !!(await lb());
 	const bot = await startBot({ port: o.port, name: `lbot${tag}n`, games: 1, seed: 9 });
 	const rooms = await battleRooms(p);
@@ -1076,9 +1186,17 @@ if (o.scene === 'lookback') {
 		const x = await look(p);
 		return x && x.room === fresh && x.id && x.rows > 0 && x;
 	}, 120000, 'advice in the new battle').catch(() => null);
+	// (the hand moves on and lets go: nothing of the drag is left, and the battle's panel stays where it is)
+	const boxNow = () => p.evaluate(() => { const b = document.getElementById('gen3ai-panel')?.shadowRoot.querySelector('.p')?.getBoundingClientRect(); return b ? [b.left, b.top, b.width].map(Math.round).join() : null; });
+	const liveBox = await boxNow();
+	await p.mouse.move(400, 300, { steps: 3 });
+	await p.mouse.up();
+	await sleep(500);
+	const liveAfter = [await boxNow(), (await look(p))?.id];
+	if (!liveBox || liveAfter[0] !== liveBox || liveAfter[1] !== live?.id) say1(`letting go after the battle started changed the panel: ${JSON.stringify([liveBox, live?.id, liveAfter])}`);
 	await shot('new_battle');
 	bot.stop();
-	out.steps.closedByItself = { openBeforeTheBattle: openStill, lookBackAfter: !!(await lb()), battlePanel: live && { room: live.room, picks: live.rows } };
+	out.steps.closedByItself = { openBeforeTheBattle: openStill, draggedAtThatMoment: heldAt, lookBackAfter: !!(await lb()), battlePanel: live && { room: live.room, picks: live.rows } };
 	if (!openStill || (await lb()) !== null || !live) say1(`a new battle: ${JSON.stringify(out.steps.closedByItself)}`);
 	// (the add-on sent no choice of its own in the whole scene: every /choose on the socket is the harness's)
 	out.sent = { choices: frames.filter((f) => /\|\/choose /.test(f)).length, byTheHarness: sentInAll };

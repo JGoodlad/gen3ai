@@ -278,7 +278,13 @@ class El {
 	replaceChildren(...kids) { this.kids = kids; }
 	querySelector(sel) { return this.all(sel.slice(1))[0] ?? null; }
 	querySelectorAll(tag) { return this.find((e) => e.tag === tag); }
-	setAttribute(k, v) { this.attrs[k] = v; }
+	setAttribute(k, v) {
+		this.attrs[k] = v;
+		if (k === 'class') this.className = v;
+	}
+	/** (the win estimate's drawing: at 100 from the page's left edge, as large as it was drawn) */
+	getBoundingClientRect() { return { left: 100, top: 200, width: this.attrs.width, height: this.attrs.height }; }
+	removeEventListener(type, f) { if (this.on?.[type] === f) delete this.on[type]; }
 	addEventListener(type, f) { (this.on ??= {})[type] = f; }
 	get text() { return this.kids.map((k) => (typeof k === 'string' ? k : k.text)).join(''); }
 	all(cls) { return this.find((e) => e.className.split(' ').includes(cls)); }
@@ -288,9 +294,9 @@ class El {
  * The panel's own code on a stand-in for the page. Everything a calculation, a decoder or a call to the box would need
  * is a trap here: touching it throws. `said`: every word the panel hands the page's script (`on.*`), in order.
  */
-function lookPanel({ copy = fresh(), room = 'battle-gen3ou-77', more = undefined, canNote = true, canMark = true, last = true, cols = 2, dense = 'roomy' } = {}) {
+function lookPanel({ copy = fresh(), room = 'battle-gen3ou-77', more = undefined, canNote = true, canMark = true, last = true, cols = 2, dense = 'roomy', tall = 500, world = {} } = {}) {
 	const trap = (name) => ({ get() { throw new Error(`the look-back touched ${name}`); } });
-	const page = { document: { createElement: (t) => new El(t) }, console, setTimeout: () => 0 };
+	const page = { document: { createElement: (t) => new El(t) }, console, setTimeout: () => 0, clearTimeout() {}, ...world };
 	Object.defineProperties(page, { fetch: trap('fetch'), chrome: trap('chrome'), WebAssembly: trap('WebAssembly'), indexedDB: trap('indexedDB'), XMLHttpRequest: trap('XMLHttpRequest'), WebSocket: trap('WebSocket'),
 		Worker: trap('Worker'), Gen3Calc: trap('the calculation'), Gen3Decoder: trap('the decoder') });
 	page.globalThis = page;
@@ -301,7 +307,12 @@ function lookPanel({ copy = fresh(), room = 'battle-gen3ou-77', more = undefined
 	p.el = new El('div');
 	p.dense = dense;
 	const lay = { cols, width: cols === 2 ? 700 : 350, left: 700, top: 56, anchor: 'right' };
-	p.draw = () => (p.lb ? p.paintLook(600, 0, lay) : (p.drawnWithout = true));
+	// (`tall`: how much window the panel stands in; the line's height is the first `drawLook` would try, or the drag's own)
+	p.draw = () => {
+		if (!p.lb) return void (p.drawnWithout = true);
+		p.lb.chart = p.scrub ? p.scrub.height : page.Gen3Lookback.chartHeights(tall, { short: ['tight', 'tiny', 'bare'].includes(p.dense), first: p.lb.at < 0 })[0];
+		p.paintLook(600, 0, lay);
+	};
 	p.openLook({ game: copy.game, room });
 	const n = said.at(-1)[1].n;
 	p.look({ n, game: copy.game, copy, room, last, canMark, canNote, ...(more ? { more } : {}) });
@@ -438,18 +449,18 @@ test('in one column the decision alone is the part that never scrolls; the three
 	assert.equal(short.el.all('at')[0].text, 'Turn 1 (choice 1 of 6)');
 });
 
-test('next disagreement and a click on the win estimate\'s line go to the right choice; the choice on screen is marked', () => {
+test('next disagreement goes to the right choice; the choice on screen is marked on the win estimate\'s line', () => {
 	const { el, at, nav, data, p } = lookPanel();
 	nav('disagreement').on.click();
 	assert.equal(at(), 'Turn 2 (choice 2 of 6)');
 	assert.equal(nav('disagreement'), undefined, 'no later choice was seen and differed (the unseen ones are skipped)');
 	assert.match(el.all('nav')[1].text, /no later disagreement/);
-	// the line: a point for each choice with an estimate, each clickable; the one on screen marked
+	// the line: a point for each choice with an estimate; the one on screen marked (a click on it: the slider's tests)
 	const points = () => data('data-choice').filter((e) => e.tag === 'circle');
 	assert.deepEqual(points().map((e) => e.attrs['data-choice']), [0, 1, 2, 4, 5]);
 	assert.deepEqual(data('data-here').map((e) => e.attrs['data-here']), [1]);
 	assert.match(el.all('cap2')[0].text, /We win \(estimate\), choice by choice48% here/);
-	points()[3].on.click();
+	p.lookGo(4);
 	assert.equal(at(), 'Turn 4 (choice 5 of 6)');
 	assert.deepEqual(data('data-here').map((e) => e.attrs['data-here']), [4]);
 	// the list of choices (beside the first page): one line each, the disagreement marked, a click goes there
@@ -458,6 +469,209 @@ test('next disagreement and a click on the win estimate\'s line go to the right 
 	assert.deepEqual(rows.map((r) => r.text), ['T1=Surf', 'T2≠Ice Beam · our pick was Surf (50%)', 'T2·switch to Zapdos (Zap)', 'T3–move 1', 'T4·Your choice was not seen', 'T5·You forfeited here']);
 	rows[2].on.click();
 	assert.equal(at(), 'Turn 2 (choice 3 of 6)');
+});
+
+// ---------------------------------------------------------------------------------------------- the slider
+test('the line\'s scale is fixed at 0 to 100, tall enough to see a rise; a place on it is the nearest choice, never outside the game', () => {
+	const c = LB.chart(600, 132, 11);
+	assert.ok(c.y(0.6) - c.y(0.93) > 35, `60% to 93% is ${c.y(0.6) - c.y(0.93)} px`);
+	assert.equal(c.y(1) + c.y(0), 132, 'the same margin above 100 as under 0');
+	assert.equal(c.y(0.5), 66);
+	for (const [w, h, n] of [[600, 132, 11], [324, 36, 59], [324, 96, 2]]) {
+		const g = LB.chart(w, h, n);
+		for (let i = 0; i < n; i++) assert.equal(g.at(g.x(i)), i, `${w} x ${h}, choice ${i} of ${n}`);
+		assert.deepEqual([g.at(-500), g.at(0), g.at(w), g.at(w + 500)], [0, 0, n - 1, n - 1], 'past an end: that end');
+		// it turns over half way between two choices
+		assert.deepEqual([g.at((g.x(0) + g.x(1)) / 2 - 1), g.at((g.x(0) + g.x(1)) / 2 + 1)], [0, 1]);
+	}
+	// a tall line names 100, 50 and 0; the low one has no room for it
+	assert.deepEqual([LB.chart(600, 64, 9).named, LB.chart(600, 36, 9).named], [true, false]);
+});
+
+test('how tall the line is: by the window; in a short one it gives way before the decision; never lower than before 1.4.7 where it stood', () => {
+	const at = (room, short, first) => LB.chartHeights(room, { short, first });
+	assert.deepEqual([1320, 850, 700, 500].map((r) => at(r, false, false)), [[132, 96, 64, 36], [96, 64, 36], [64, 36], [36]]);
+	// the few-line form of the decision: a low line only where the window has room, and none at all rather than a more compact decision
+	assert.deepEqual([1320, 850, 700, 679, 400].map((r) => at(r, true, false)), [[132, 96, 64, 36, 0], [96, 64, 36, 0], [64, 36, 0], [0], [0]]);
+	// the first page always has it
+	assert.deepEqual([700, 400].map((r) => at(r, true, true)), [[64, 36], [36]]);
+});
+
+/** `lookPanel` with real pointer listeners on a stand-in for the window, and a clock and frames that go only when told. */
+function slider(opts = {}) {
+	const heard = new Map();
+	const timers = new Map();
+	let frames = [];
+	let id = 0;
+	const world = {
+		addEventListener: (t, f) => heard.set(t, [...(heard.get(t) || []), f]), removeEventListener: (t, f) => heard.set(t, (heard.get(t) || []).filter((x) => x !== f)),
+		setTimeout: (f, ms) => (timers.set(++id, { f, ms }), id), clearTimeout: (n) => void timers.delete(n),
+		requestAnimationFrame: (f) => (frames.push([++id, f]), id), cancelAnimationFrame: (n) => void (frames = frames.filter(([k]) => k !== n)),
+	};
+	const x = lookPanel({ ...opts, world });
+	const captured = [];
+	const focused = [];
+	Object.assign(x.el, { setPointerCapture: (n) => captured.push(n), hasPointerCapture: (n) => captured.includes(n), releasePointerCapture: (n) => captured.splice(captured.indexOf(n), 1), focus: () => focused.push('panel') });
+	const G = LB.chart(676, opts.tall >= 1100 ? 132 : 36, 6);         // (two columns, 700 wide: the line is 676 px)
+	const px = (i) => 100 + G.x(i);
+	const sl = () => x.el.find((e) => e.attrs['data-slider'] !== undefined)[0];
+	const event = (more) => ({ pointerId: 7, isPrimary: true, button: 0, buttons: 1, pointerType: 'mouse', clientY: 0, target: x.el, ...more });
+	const fire = (type, more) => { for (const f of [...(heard.get(type) || [])]) f(event(more)); };
+	const frame = () => { const now = frames; frames = []; for (const [, f] of now) f(); };
+	x.said.length = 0;
+	return { ...x, captured, focused, sl, px, event, fire, frame, timers, live: () => ['pointermove', 'pointerup', 'pointercancel'].map((t) => (heard.get(t) || []).length),
+		press: (i, more) => sl().on.pointerdown(event({ clientX: px(i), ...more })), move: (i, more) => { fire('pointermove', { clientX: px(i), ...more }); frame(); },
+		up: (i) => fire('pointerup', { clientX: px(i), buttons: 0 }), rest: () => { const [[k, t]] = [...timers]; timers.delete(k); t.f(); return t.ms; },
+		turns: () => x.said.filter(([name, m]) => name === 'picture' && m.t === 'goto').map(([, m]) => m.turn) };
+}
+
+test('the dot dragged along the line steps from choice to choice, the panel\'s text with it; Showdown\'s picture moves once it is let go', () => {
+	const s = slider();
+	assert.equal(s.at(), 'Summary (6 choices)');
+	s.press(0);
+	assert.deepEqual(s.captured, [7], 'the pointer is captured by the panel\'s own box, which every step leaves in place');
+	assert.deepEqual(s.focused, ['panel'], 'the arrow keys go on from here');
+	s.frame();
+	assert.equal(s.at(), 'Turn 1 (choice 1 of 6)');
+	const chose = () => s.el.find((e) => e.attrs['data-line'] === 'chose')[0].text;
+	const seen = [[s.at(), chose()]];
+	for (const i of [1, 2, 3, 4]) {
+		s.move(i);
+		seen.push([s.at(), chose()]);
+	}
+	// every choice on the way, a replacement inside a turn and one with no advice (and no point on the line) among them
+	assert.deepEqual(seen.map(([a]) => a), ['Turn 1 (choice 1 of 6)', 'Turn 2 (choice 2 of 6)', 'Turn 2 (choice 3 of 6)', 'Turn 3 (choice 4 of 6)', 'Turn 4 (choice 5 of 6)']);
+	assert.equal(new Set(seen.map(([, c]) => c)).size, 5, 'the panel\'s text is each choice\'s own');
+	assert.match(seen[1][1], /^You chose Ice Beam · our pick was Surf/);
+	assert.deepEqual(s.turns(), [], 'the picture is not asked for anything while the dot moves');
+	s.up(4);
+	assert.deepEqual(s.turns(), [4], 'let go: the picture goes to that choice\'s turn, once');
+	assert.deepEqual([s.p.scrub, s.captured.length, s.live(), s.timers.size], [null, 0, [0, 0, 0], 0], 'nothing of the drag is left');
+	s.fire('pointermove', { clientX: s.px(1) });
+	s.frame();
+	assert.equal(s.at(), 'Turn 4 (choice 5 of 6)', 'the pointer moves on: the dot does not');
+	// it was never a drag of the panel
+	assert.deepEqual([s.p.at, s.p.dragging, s.p.moving], [null, undefined, undefined]);
+	// a click is a press and a letting go: the nearest choice, and the picture
+	s.press(1);
+	s.up(1);
+	assert.equal(s.at(), 'Turn 2 (choice 2 of 6)');
+	assert.deepEqual(s.turns(), [4, 2]);
+	// ... and the keys go on from there
+	s.key('ArrowRight');
+	assert.equal(s.at(), 'Turn 2 (choice 3 of 6)');
+	s.key('Home');
+	assert.equal(s.at(), 'Summary (6 choices)');
+	s.key('End');
+	assert.equal(s.at(), 'Turn 5 (choice 6 of 6)');
+});
+
+test('many moves within a frame are one drawing; the picture follows in mid-drag only once the dot has rested, and never pulls the dot', () => {
+	const s = slider();
+	let drawn = 0;
+	const draw = s.p.draw;
+	s.p.draw = () => (drawn++, draw());
+	s.press(0);
+	for (const i of [1, 2, 3, 4, 5, 4]) s.fire('pointermove', { clientX: s.px(i) });
+	assert.equal(drawn, 0);
+	s.frame();
+	assert.deepEqual([drawn, s.at()], [1, 'Turn 4 (choice 5 of 6)']);
+	assert.equal(s.timers.size, 1);
+	assert.ok(s.rest() >= 200, 'a brief rest, not none');
+	assert.deepEqual(s.turns(), [4]);
+	const asked = s.said.at(-1)[1];
+	// the hand goes on before the picture has answered; its answer, and its own word that it moved, leave the dot where the hand has it
+	s.move(1);
+	s.p.pictureAt({ t: 'at', n: asked.n, room: 'battle-gen3ou-77', ok: true, turn: 4, paused: true });
+	assert.equal(s.at(), 'Turn 2 (choice 2 of 6)');
+	assert.equal(s.el.all('picl')[0].text, 'Showdown\'s picture is at turn 4.', 'and the panel says that the picture is elsewhere');
+	s.p.pictureMoved({ t: 'moved', room: 'battle-gen3ou-77', ok: true, turn: 5, atStart: false, paused: false, atEnd: false, moving: false, last: 5 });
+	assert.equal(s.at(), 'Turn 2 (choice 2 of 6)');
+	s.up(1);
+	assert.deepEqual(s.turns(), [4, 2]);
+	// let go where it rested: the picture is there already and is not asked again
+	s.press(3);
+	s.frame();
+	s.rest();
+	s.up(3);
+	assert.deepEqual(s.turns(), [4, 2, 3]);
+});
+
+test('the drag survives what may end it: past the ends, Escape, a lost pointer, a button let go unheard, a new battle', () => {
+	// far outside the line, to either side: the first and the last choice
+	let s = slider();
+	s.press(2);
+	s.fire('pointermove', { clientX: -4000, clientY: 9000 });
+	s.frame();
+	assert.equal(s.at(), 'Turn 1 (choice 1 of 6)');
+	s.fire('pointermove', { clientX: 9000, clientY: -50 });
+	s.frame();
+	assert.equal(s.at(), 'Turn 5 (choice 6 of 6)');
+	// another pointer's events are not this drag's, nor does a second one begin another
+	s.fire('pointermove', { clientX: s.px(1), pointerId: 8 });
+	s.fire('pointerup', { clientX: s.px(1), pointerId: 8 });
+	s.press(1, { pointerId: 8 });
+	s.frame();
+	assert.deepEqual([s.at(), !!s.p.scrub, s.live()], ['Turn 5 (choice 6 of 6)', true, [1, 1, 1]]);
+	// Escape, wherever the focus is: back to where the drag began; a key that is not Escape steps nothing meanwhile
+	s = slider();
+	s.key('ArrowRight');
+	s.said.length = 0;
+	s.press(3);
+	s.frame();
+	s.key('ArrowRight');
+	assert.equal(s.at(), 'Turn 3 (choice 4 of 6)');
+	const esc = { type: 'keydown', key: 'Escape', composedPath: () => [{}], stopped: 0, stopImmediatePropagation() { this.stopped++; }, preventDefault() {} };
+	s.p.keys(esc);
+	assert.deepEqual([s.at(), s.p.scrub, esc.stopped, s.turns()], ['Turn 1 (choice 1 of 6)', null, 1, []], 'the picture never moved, and is not moved');
+	s.press(3);
+	s.frame();
+	s.rest();
+	s.p.keys(esc);
+	assert.deepEqual([s.at(), s.turns()], ['Turn 1 (choice 1 of 6)', [3, 1]], 'it had followed a rest: it goes back too');
+	// the pointer is taken away: the dot stays where it was, and nothing listens any more
+	for (const lose of [(x) => x.fire('pointercancel', {}), (x) => x.el.on.lostpointercapture(x.event({})), (x) => x.fire('pointermove', { buttons: 0, clientX: x.px(0) })]) {
+		s = slider();
+		s.press(1);
+		s.move(4);
+		lose(s);
+		assert.deepEqual([s.at(), s.p.scrub, s.turns(), s.live(), s.timers.size], ['Turn 4 (choice 5 of 6)', null, [4], [0, 0, 0], 0]);
+	}
+	// a battle of your own starts in mid-drag: the look-back closes as it does without one, and the picture is asked nothing
+	s = slider();
+	s.press(1);
+	s.move(4);
+	s.fire('pointermove', { clientX: s.px(2) });
+	s.p.view({ room: 'battle-gen3ou-91', status: 'reading', mine: true });
+	s.frame();
+	s.up(2);
+	assert.deepEqual([s.p.lb, s.p.scrub, s.live(), s.timers.size, s.captured.length], [null, null, [0, 0, 0], 0, 0]);
+	assert.deepEqual(plain(s.said), [['picture', { t: 'unwatch', room: 'battle-gen3ou-77' }]]);
+	// not the main button: nothing begins
+	s = slider();
+	s.press(2, { button: 2 });
+	assert.equal(s.p.scrub, null);
+});
+
+test('the line is a slider to a screen reader and to the keyboard: its range, its place, and its value in words', () => {
+	const s = slider({ tall: 1300 });
+	const said = () => ['role', 'tabindex', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-valuetext'].map((k) => s.sl().attrs[k]);
+	assert.deepEqual(said(), ['slider', 0, 0, 6, 0, 'Summary, before the first choice']);
+	s.key('ArrowRight');
+	assert.deepEqual(said().slice(4), [1, 'Turn 1 (choice 1 of 6): we win 55%']);
+	// focused itself, up and down step too, as on any slider; elsewhere in the panel they do not
+	s.key('ArrowUp', s.el);
+	assert.equal(said()[4], 1);
+	s.key('ArrowUp', { dataset: { slider: '' } });
+	assert.equal(said()[4], 2);
+	s.key('ArrowDown', { dataset: { slider: '' } });
+	assert.equal(said()[4], 1);
+	// a choice with no estimate has no dot; the upright line says where it is, and the words say the rest
+	s.p.lookGo(3);
+	assert.equal(said()[5], 'Turn 3 (choice 4 of 6): no win estimate');
+	assert.deepEqual([s.data('data-here').length, s.data('data-at-choice').map((e) => e.attrs['data-at-choice'])], [0, [3]]);
+	assert.match(s.el.all('cap2')[0].text, /no estimate here$/);
+	assert.deepEqual(s.el.find((e) => e.tag === 'text').map((e) => e.text), ['100', '50', '0']);
 });
 
 test('a place for a report of the box\'s is drawn only when the game\'s data carries that key', () => {

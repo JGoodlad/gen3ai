@@ -585,6 +585,16 @@ test('which panel is drawn: the battle on screen, else a battle being played in 
 	delete page.document.querySelectorAll;
 });
 
+test('a move that MAY be locked out by a Choice Band says so in full: its row takes a second line for the tag, no other row does', () => {
+	const x = view();
+	x.intent[0].mark = { kind: 'cannot', why: 'Choice Band', p: 0.9583 };
+	x.intent[2].mark = { kind: 'cannot', why: 'Taunt', p: 1 };
+	const names = draw(x).now.all('n').filter((e) => /^(Earthquake|Switch to Skarmory$|Rock Slide)/.test(e.text));
+	assert.match(names[0].text, /^Earthquakelocked out if Choice Band \(96%\)$/);
+	assert.equal(names[0].all('no')[0].attrs.title, 'locked out if it holds a Choice Band (96% do)');
+	assert.deepEqual(names.map((e) => e.className), names.map((e, i) => (i === 0 ? 'n whole' : 'n')));
+});
+
 test('a team being made: the panel stays off all of the part one edits in, beside it or as its bar, and is where it was once that is closed', () => {
 	const rooms = [];
 	const at = (left, top, width, height) => ({ getClientRects: () => [1], getBoundingClientRect: () => ({ left, top, right: left + width, bottom: top + height, width, height }), closest: () => null, id: 'room-teambuilder' });

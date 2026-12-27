@@ -75,8 +75,9 @@ test('a move that cannot be chosen this turn is marked on either side, with the 
 	assert.equal(N.mark(a.pick.at(-1).mark), 'cannot be used: Imprison');
 	assert.equal(a.pick.at(-1).token, 'move toxic');
 	// a reason that rests on an item they have not shown is an IF with Smogon's share, never a fact
-	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.9583 }), 'locked out if it holds a Choice Band (96% do)');
-	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.2 }), 'locked out if it holds a Choice Band (20% do)');
+	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.9583 }), 'locked out if Choice Band (96%)');
+	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.9583 }, null, true), 'locked out if it holds a Choice Band (96% do)', 'the whole sentence is the tooltip\'s');
+	assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: 0.2 }), 'locked out if Choice Band (20%)');
 });
 
 // Their Aerodactyl has used Substitute. Most Aerodactyl hold a Choice Band by Smogon's usage, so before 1.3.3 every other
@@ -96,7 +97,7 @@ test('their moves that a Choice Band they have NOT shown would lock out are mark
 	assert.deepEqual(a.intent.map((r) => r.id || r.kind), ['earthquake', 'rockslide', 'doubleedge', 'other_move', 'substitute', 'blissey'], 'the network\'s own order');
 	assert.deepEqual(a.intent.map((r) => r.p), rows().map((r) => r.p), 'and its own figures');
 	assert.deepEqual(a.intent.slice(0, 3).map((r) => r.mark), Array(3).fill({ kind: 'cannot', why: 'Choice Band', p: band }));
-	assert.equal(N.mark(a.intent[0].mark), 'locked out if it holds a Choice Band (72% do)');
+	assert.equal(N.mark(a.intent[0].mark), 'locked out if Choice Band (72%)');
 	// however large the share: a guess is a guess
 	for (const m of c.in[0].moves.slice(0, 3)) m.cannot = { why: 'Choice Band', p: 0.999 };
 	assert.equal(annotate({ pick: pick(), intent: rows(), calc: c }).intent[0].id, 'earthquake');

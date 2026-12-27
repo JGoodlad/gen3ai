@@ -7,7 +7,8 @@
 // ends inside the window, the panel's box meets neither the battle nor its controls, it has two columns where the rule
 // says two and one where it says one; the same again with a stand-in for Showdex's panel at the right, which it must
 // not meet either. Then: a window with no room (the title bar alone, opened by a click), a panel dragged by hand and put
-// back by a double click. Exit 1 with the size and the measure when one does not.
+// back by a double click. Then THE LOOK-BACK at the same sizes: the win estimate's line as tall as the window allows and
+// gone before the decision is cut, and its dot dragged with the mouse and with a finger. Exit 1 with the size and the measure when one does not.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -59,6 +60,10 @@ const view = (x = {}) => ({
 		trap: {}, protect: { ours: { n: 1, chance: 0.5 }, theirs: { n: 1, chance: 0.5 } },
 	},
 	...x });
+
+/** Their moves when all but one would be locked out by a Choice Band they have not shown: long names, one a guess. */
+const band = [['dynamicpunch', 'Dynamic Punch', false, 0.31], ['earthquake', 'Earthquake', true, 0.28], ['doubleedge', 'Double-Edge', false, 0.17], ['rockslide', 'Rock Slide', true, 0.12]].map(([id, label, seen, p]) => ({ kind: 'move', id, label, seen, p, mark: { kind: 'cannot', why: 'Choice Band', p: 0.9583 } }))
+	.concat([{ kind: 'move', id: 'substitute', label: 'Substitute', seen: true, p: 0.12 }]);
 
 // The battle's room as both public clients lay it out in a window wider than about 950 px (measured in each on 2026-12-25:
 // the picture at 0,56 to 640,417; the controls under it from 426, 640 wide, as tall as their buttons, about 145 to 235).
@@ -116,10 +121,16 @@ const measure = (v, dex) => page.evaluate(({ x, other }) => {
 		fits: !!n && n.scrollHeight <= n.clientHeight + 1 && at.bottom <= innerHeight + 0.5 && at.top >= 0, needs: n?.scrollHeight, has: n?.clientHeight,
 		picks: n?.querySelectorAll('.mine .n').length, theirs: n?.querySelectorAll('.row:not(.mine)').length, figures: n?.querySelectorAll('.sub').length,
 		leftHas: [...(n?.querySelectorAll('h3') || [])].map((e) => e.firstChild.textContent), rightHas: [...body.querySelectorAll('h3')].map((e) => e.firstChild.textContent), grid: body.querySelectorAll('.grid .c').length,
+		// (a tag that says IF must be there to its last letter: none of it past the end of its row's name, or under it)
+		tags: n?.querySelectorAll('.n.whole .tag.no').length, cut: [...(n?.querySelectorAll('.n.whole') || [])].filter((e) => {
+			const r = e.getBoundingClientRect();
+			return e.scrollWidth > e.clientWidth || [...e.querySelectorAll('.tag')].some((t) => { const q = t.getBoundingClientRect(); return t.scrollWidth > t.clientWidth || q.right > r.right + 0.5 || q.bottom > r.bottom + 0.5; });
+		}).map((e) => e.textContent),
 		long: (n?.innerText.match(/likeliest set|crit \(/g) || []).length, cure: /they have shown Refresh and can cure it/.test(n?.innerText || ''), text: (n?.innerText || '').replace(/\s+/g, ' ').slice(0, 200) };
 }, { x: v, other: dex });
 const shot = (name) => (o.shots ? page.screenshot({ path: path.join(o.shots, `${name}.png`) }) : null);
-for (const [what, v] of [['the fullest decision', view()], ['the same, on the public site, replacing a fainted Pokemon', view({ forced: true, public: true, last: null })], ['an ordinary decision', view({ held: null, last: null })]]) {
+for (const [what, v] of [['the fullest decision', view()], ['the same, on the public site, replacing a fainted Pokemon', view({ forced: true, public: true, last: null })], ['an ordinary decision', view({ held: null, last: null })],
+	['a decision with a Choice Band they may hold', view({ held: null, last: null, intent: band })]]) {
 	for (const [name, width, height, alone, beside] of SIZES) {
 		await page.setViewportSize({ width, height });
 		for (const dex of [false, true]) {
@@ -128,6 +139,7 @@ for (const [what, v] of [['the fullest decision', view()], ['the same, on the pu
 			const why = [r.cols !== want && `${r.cols} columns, the rule says ${want}`, r.onBattle && 'on the battle', r.onControls && 'on the battle\'s controls', r.onOther && 'on the other add-on\'s panel', !r.inside && 'not inside the window',
 				want === 0 && !r.min && 'not shrunk to its title bar where it has no room', want === 2 && !r.sideBySide && 'the columns are not side by side',
 				want > 0 && !r.fits && `the decision does not fit (${r.needs} of ${r.has}px)`, want > 0 && r.picks < 1 && 'no pick', want > 0 && !v.forced && r.theirs < 1 && 'no expected action', want > 0 && r.figures < 1 && 'no figure',
+				want > 0 && r.cut.length > 0 && `cut off: ${r.cut.join(' / ')}`, want > 0 && v.intent === band && r.tags < 1 && 'NOT REACHED: no row says that it is locked out',
 				want > 0 && r.long > 0 && 'a long grey line ("likeliest set …", "crit …") on screen',
 				// (with the most room there is, the line under a status move they can cure again is on screen)
 				name === 'large' && !dex && !v.forced && !!v.held && !r.cure && 'the line under a status move they can cure is not on screen',
@@ -378,6 +390,150 @@ for (const [what, v] of [['the fullest decision', view()], ['the same, on the pu
 	failed += why.length > 0;
 	out.push({ what: 'the Lobby open at 2560 x 1392: place, resize, off the buttons, snap', size: 'lobby', width: 2560, height: 1392, ok: !why.length, why, auto, last: x.box });
 	await page.evaluate(() => { document.getElementById('room-lobby').hidden = true; Object.assign(document.getElementById('room-battle-gen3ou-1').style, { right: '0', width: 'auto' }); localStorage.clear(); });
+}
+// THE LOOK-BACK, on the same stand-in page: a game of eleven choices, drawn from the fullest decision and an ordinary one in turn, the win estimate
+// between 60 and 93 % (and one choice with none). At every size, at a step and on the first page: the panel is inside the
+// window and off the battle, its foot is on screen, and the decision is complete without scrolling; in the two
+// windows of 560 px and less these decisions, with all they have to say, scroll in their part (as before 1.4.7). Where the window has room the line is tall. Then the dot is dragged
+// for real, with the mouse and with a finger.
+{
+	const WIN = [0.6, 0.66, 0.63, 0.72, null, 0.77, 0.83, 0.8, 0.87, 0.91, 0.93];
+	const TURN = [1, 2, 3, 3, 4, 5, 6, 7, 7, 8, 9];
+	const label = ['Leech Seed', 'Thunder Wave', 'Protect', 'Focus Punch'];
+	const copy = { v: 1, game: 'g', head: { side: 'p1', addon: '1.4.7', model: { name: 'M' } }, end: { result: 'win', how: 'normal', by: null, turns: 9 }, marks: [],
+		steps: WIN.map((win, i) => ({ rqid: i + 2, turn: TURN[i], shown: win === null ? null : view({ win, turn: TURN[i], ...(i % 2 ? { held: null, last: null } : {}) }), advice: win === null ? { status: 'unreachable', why: null } : { status: 'ok', win, pick: 'move leechseed' },
+			decision: { rqid: i + 2, turn: TURN[i], seen: true, final: `move ${label[i % 4].toLowerCase().replace(' ', '')}`, final_text: null, pick: 'move leechseed', agreed: win === null ? null : i % 4 === 0 }, marks: [], notes: [],
+			lines: ['|move|p1a: Pert|Protect|p1a: Pert', '|move|p2a: Tar|Earthquake|p1a: Pert', '|-damage|p1a: Pert|200/404'] })) };
+	const N = copy.steps.length;
+	const open = (dex, place = null) => page.evaluate(({ c, other, at }) => {
+		if (globalThis.panel) {
+			globalThis.panel.views.clear();
+			globalThis.panel.lb = null;
+			clearInterval(globalThis.panel.timer);
+		}
+		document.getElementById('gen3ai-panel')?.remove();
+		document.getElementById('room-view-calcdex-battle-gen3ou-1').hidden = !other;
+		localStorage.clear();
+		if (at) localStorage.setItem('gen3ai-panel-at', JSON.stringify(at));
+		globalThis.asked = [];
+		globalThis.beneath = [];
+		const p = new globalThis.Gen3Panel({ set() {}, home() {}, look(m) { globalThis.lookN = m.n; }, picture(m) {
+			if (m.t === 'goto') globalThis.asked.push(m.turn);
+			if (m.t === 'goto' || m.t === 'where') setTimeout(() => p.pictureAt({ t: 'at', n: m.n, room: m.room, ok: true, turn: m.turn ?? 9, paused: true, atEnd: m.t === 'where', last: 9 }), 0);
+		} }, '1.4.7', { home: true });
+		globalThis.panel = p;
+		p.openLook({ game: 'g' });
+		p.look({ n: globalThis.lookN, game: 'g', copy: c, room: 'battle-gen3ou-1', last: true, canMark: true, canNote: true });
+	}, { c: copy, other: dex, at: place });
+	const at = () => page.evaluate(() => {
+		const p = globalThis.panel;
+		const q = (s) => p.shadow.querySelector(s);
+		const r = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map((v) => Math.round(v * 10) / 10); };
+		const box = p.el.getBoundingClientRect();
+		const meets = (sel) => [...document.querySelectorAll(sel)].some((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.left < box.right && box.left < b.right && b.top < box.bottom && box.top < b.bottom; });
+		const now = q('.now');
+		const line = q('.line');
+		const picked = p.shadow.getSelection ? p.shadow.getSelection() : getSelection();
+		return { step: p.lb?.at ?? null, said: q('.nav .at')?.textContent, value: q('.sl')?.getAttribute('aria-valuetext') ?? null, chose: q('[data-line=chose]')?.textContent ?? null, dense: p.dense, cols: Number(p.el.dataset.cols), min: p.min, box: r(p.el),
+			line: line && r(line), points: [...p.shadow.querySelectorAll('circle.hit')].map((e) => { const b = e.getBoundingClientRect(); return [Number(e.dataset.choice), (b.left + b.right) / 2, (b.top + b.bottom) / 2]; }),
+			inside: box.left >= 0 && box.top >= 0 && box.right <= innerWidth + 0.5 && box.bottom <= innerHeight + 0.5, foot: q('.foot').getBoundingClientRect().bottom <= box.bottom + 1, off: !meets('.battle') && !meets('.battle-controls') && !meets('.showdex-module'),
+			fits: !!now && now.scrollHeight <= now.clientHeight + 1, seen: !!now && now.getBoundingClientRect().bottom <= box.bottom + 1 && now.clientHeight, asked: [...globalThis.asked], beneath: [...globalThis.beneath], selected: `${getSelection()}${picked ?? ''}`, dragging: !!p.scrub };
+	});
+	const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+	for (const [name, width, height, alone, beside] of SIZES) {
+		await page.setViewportSize({ width, height });
+		for (const dex of [false, true]) {
+			if ((dex ? beside : alone) === 0) continue;             // (no room beside the battle: the title bar alone, as for the live panel)
+			await open(dex);
+			await pause(60);
+			const first = await at();
+			await shot(`look_${name}${dex ? '_beside' : ''}_summary`);
+			const steps = [];
+			for (let i = 0; i < N; i++) {
+				await page.evaluate((k) => globalThis.panel.lookGo(k), i);
+				await pause(20);
+				steps.push(await at());
+				if (i === 0) await shot(`look_${name}${dex ? '_beside' : ''}`);
+			}
+			const tall = (x) => (x.line ? Math.round(x.line[3] - x.line[1]) : 0);
+			const bad = (f) => steps.map((x, i) => (f(x) ? i + 1 : null)).filter(Boolean);
+			const why = [!first.line && 'the first page has no win line', [first, ...steps].some((x) => !x.inside || !x.foot || !x.off || !x.seen) && `outside the window, on the battle, or with no decision on screen, at choice ${bad((x) => !x.inside || !x.foot || !x.off || !x.seen)}`,
+				!name.includes('short') && bad((x) => !x.fits).length > 0 && `the decision does not fit at choice ${bad((x) => !x.fits)}`,
+				// (where the window has room the line is there at every choice, and tall)
+				['large', 'tall'].includes(name) && !dex && bad((x) => tall(x) < (x.step % 2 ? 90 : 60)).length > 0 && `the line is ${steps.map(tall)} px tall`].filter(Boolean);
+			failed += why.length > 0;
+			out.push({ what: 'the look-back', size: name, width, height, beside: dex ? 'a panel of Showdex\'s size' : null, ok: !why.length, why, cols: steps[0].cols, dense: steps.map((x) => x.dense), line: [tall(first), ...steps.map(tall)] });
+		}
+	}
+
+	const touch = await page.context().newCDPSession(page);
+	const hands = {
+		mouse: { down: async (x, y) => { await page.mouse.move(x, y); await page.mouse.down(); }, move: (x, y) => page.mouse.move(x, y, { steps: 2 }), up: () => page.mouse.up() },
+		finger: { down: (x, y) => touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }), move: (x, y) => touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }), up: () => touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) },
+	};
+	await page.evaluate(() => { document.addEventListener('click', (e) => { if (e.target.id !== 'gen3ai-panel') globalThis.beneath.push(e.target.className || e.target.id || e.target.tagName); }, true); });
+	for (const [name, width, height, place] of [['large', 1920, 1080, null], ['dragged elsewhere by the person', 1500, 900, { x: 700, y: 90 }]]) {
+		await page.setViewportSize({ width, height });
+		for (const [hand, { down, move: go, up }] of Object.entries(hands)) {
+			await open(false, place);
+			await pause(60);
+			const start = await at();
+			const why = [];
+			const say = (bad, words) => { if (bad) why.push(words); };
+			const [left, top, right, bottom] = start.line || [0, 0, 0, 0];
+			const px = (i) => start.points[0][1] + ((start.points.at(-1)[1] - start.points[0][1]) * i) / (N - 1);
+			// taken at the very top of the line's height, far from any dot; every choice in turn, also the one with no estimate; the
+			// pointer leaves the line on the way: over the battle, and below the panel
+			await down(px(1), top + 2);
+			await pause(60);
+			const passed = [await at()];
+			for (const [i, y] of [[2, bottom - 1], [3, top - 200], [4, height - 3], [5, (top + bottom) / 2]]) {
+				await go(px(i), Math.max(2, y));
+				await pause(60);
+				passed.push(await at());
+			}
+			if (hand === 'mouse' && name === 'large') await shot('look_dragging');
+			say(!start.line, 'NOT REACHED: there is no line to drag');
+			say(JSON.stringify(passed.map((x) => x.step)) !== '[1,2,3,4,5]' || passed.some((x, i) => x.said !== `Turn ${TURN[i + 1]} (choice ${i + 2} of ${N})` || !x.value?.startsWith(x.said)), `dragged over choices 2 to 6 the panel was at ${JSON.stringify(passed.map((x) => [x.step, x.said, x.value]))}`);
+			say(new Set(passed.map((x) => x.chose)).size < 4, `the text did not follow: ${JSON.stringify(passed.map((x) => x.chose))}`);
+			say(passed.some((x) => x.asked.length || !x.dragging), `the picture was asked to move while the dot moved, or the drag ended by itself: ${JSON.stringify(passed.map((x) => [x.asked, x.dragging]))}`);
+			await pause(500);
+			const rested = await at();
+			say(JSON.stringify(rested.asked) !== `[${TURN[5]}]`, `after a rest the picture was asked ${JSON.stringify(rested.asked)}`);
+			// far to the left of everything: the first choice; on to choice 8, and let go outside the line
+			await go(3, height - 3);
+			await pause(60);
+			const end = await at();
+			await go(px(7), 5);
+			await pause(60);
+			await up();
+			await pause(120);
+			const done = await at();
+			say(end.step !== 0, `past the left end it is at ${end.step}`);
+			say(done.step !== 7 || done.dragging || JSON.stringify(done.asked) !== `[${TURN[5]},${TURN[7]}]`, `let go at choice 8: at ${done.step}, the picture was asked ${JSON.stringify(done.asked)}`);
+			// Escape in mid-drag, then the letting go: back where it was
+			await down(px(2), (top + bottom) / 2);
+			await pause(60);
+			const held = await at();
+			await page.keyboard.press('Escape');
+			await up();
+			await pause(120);
+			const back = await at();
+			say(held.step !== 2 || back.step !== 7 || back.dragging, `Escape in mid-drag: from ${held.step} to ${back.step}`);
+			// the keys go on from there; Tab reaches the slider, and its own keys step
+			await page.keyboard.press('ArrowRight');
+			const key = await at();
+			say(key.step !== 8, `the right arrow after a drag: at ${key.step}`);
+			const all = [...passed, rested, end, done, held, back, key];
+			say(all.some((x) => x.box[0] !== start.box[0] || x.box[1] !== start.box[1] || x.box[2] !== start.box[2]), `the panel moved: ${JSON.stringify(all.map((x) => x.box))}`);
+			say(all.some((x) => x.selected), `text was selected: ${JSON.stringify(all.map((x) => x.selected.slice(0, 40)))}`);
+			say(key.beneath.length > 0, `the page beneath was clicked (${key.beneath})`);
+			const kept = await page.evaluate(() => localStorage.getItem('gen3ai-panel-at'));
+			say(kept !== (place && JSON.stringify(place)), `the panel's remembered place became ${kept}`);
+			failed += why.length > 0;
+			out.push({ what: `the look-back's dot dragged by ${hand}`, size: name, width, height, ok: !why.length, why, line: Math.round(bottom - top), passed: passed.map((x) => x.said) });
+		}
+	}
 }
 await browser.close();
 for (const r of out) console.log(JSON.stringify(r));

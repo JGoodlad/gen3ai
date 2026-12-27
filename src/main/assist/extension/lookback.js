@@ -260,6 +260,32 @@
 	/** The win estimate over the game: one point for each choice that has one. */
 	const winLine = (c) => c.steps.map((s, i) => ({ i, win: s.advice?.win })).filter((x) => num(x.win));
 
+	/**
+	 * Where things stand on the win estimate's line, in pixels of its drawing: the ONE place that says so, for drawing
+	 * it and for reading a pointer's place back. n: the game's choices, every one of them, also those with no estimate.
+	 * The scale is always 0 to 100 %. `named`: tall enough to write 100, 50 and 0 beside it.
+	 * -> {named, x0, x1, x(i), y(win), at(px): the choice nearest to that place, never outside the game}
+	 */
+	function chart(width, height, n) {
+		const named = height >= 60;
+		const [x0, x1] = [named ? 25 : 6, width - 7];
+		const pad = named ? 7 : 5;
+		return { named, x0, x1, x: (i) => (n > 1 ? x0 + ((x1 - x0) * i) / (n - 1) : (x0 + x1) / 2), y: (win) => pad + (height - 2 * pad) * (1 - win),
+			at: (px) => Math.min(n - 1, Math.max(0, Math.round(((px - x0) / (x1 - x0)) * (n - 1)))) };
+	}
+
+	/**
+	 * How tall the line may be, best first, for a panel that has `room` px of window to stand in. The line gives way
+	 * before the decision does: the panel goes down these at a density before it draws the decision more compactly, and 0
+	 * (no line) is the last. `short`: the decision is drawn in its few-line form already; `first`: the first page, which
+	 * always has the line. 36 px is what the line had before 1.4.7: where it fitted, it still does.
+	 */
+	function chartHeights(room, { short = false, first = false } = {}) {
+		const tall = room >= 1100 ? 132 : room >= 800 ? 96 : room >= 680 ? 64 : 36;
+		const down = [132, 96, 64, 36].filter((x) => x <= tall);
+		return first || !short ? down : room >= 680 ? [...down, 0] : [0];
+	}
+
 	/** Whether the game is marked inconclusive: its last game mark says so (`saved_games.inconclusive`). */
 	const inconclusive = (c) => c.marks.findLast((e) => e.on === 'game' && e.mark === 'inconclusive')?.set === true;
 
@@ -340,6 +366,6 @@
 	const view = (s) => (s.shown ? { ...s.shown, room: ROOM, id: `${ROOM}#${s.rqid}`, status: 'ready', lookback: true, chosen: null, turnedDown: false, tally: { turns: 0, guessed: 0 }, guessFirst: false,
 		saving: null, rules: false, halt: null, autoplay: false, controls: null } : null);
 
-	globalThis.Gen3Lookback = { NOTE_MAX, ROOM, reduce, copy, fold, sound, steps, follow, disagreed, nextDisagreement, noAdvice, chose, they, lineInWords, followed, noteOf, noteEvent, ask, winLine,
+	globalThis.Gen3Lookback = { NOTE_MAX, ROOM, reduce, copy, fold, sound, steps, follow, disagreed, nextDisagreement, noAdvice, chose, they, lineInWords, followed, noteOf, noteEvent, ask, winLine, chart, chartHeights,
 		inconclusive, summary, countsInWords, pictureLine, report, review, stepReport, view, pct };
 })();

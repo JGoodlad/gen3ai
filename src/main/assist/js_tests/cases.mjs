@@ -422,7 +422,7 @@ const cases = {
 		assert.ok(band > 0.9 && band < 1);
 		assert.deepEqual(cannot(at[6]), { earthquake: null, rockslide: ['Choice Band', band], aerialace: ['Choice Band', band], hiddenpower: ['Choice Band', band] });
 		assert.deepEqual(said(at[6]), [`locked into Earthquake if it holds a Choice Band (${Math.round(band * 100)}% of Dugtrio do, by Smogon's usage)`]);
-		assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: band }), `locked out if it holds a Choice Band (${N.pct(band)} do)`);
+		assert.equal(N.mark({ kind: 'cannot', why: 'Choice Band', p: band }), `locked out if Choice Band (${N.pct(band)})`);
 		// ... and with the true set entered it is a fact
 		const t = await read(rec, truth(rec));
 		assert.deepEqual(cannot(t[6]), { earthquake: null, rockslide: ['Choice Band', 1], aerialace: ['Choice Band', 1], hiddenpower: ['Choice Band', 1] });

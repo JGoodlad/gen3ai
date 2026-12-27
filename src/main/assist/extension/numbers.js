@@ -113,14 +113,15 @@
 	const usage = (p) => (p >= 0.995 ? '>99%' : pct(p));
 
 	/** The tag on a row that probably, or certainly, cannot happen. `holder`: the species whose ability does the holding. */
-	function mark(mk, holder) {
+	function mark(mk, holder, full = false) {
 		if (!mk) return '';
 		if (mk.kind === 'trapped') {
 			const share = mk.p === null || mk.p === undefined ? '' : ` (${usage(mk.p)} of ${holder || 'them'})`;
 			return `${mk.verdict === 'likely' ? 'likely trapped' : 'may be trapped'}: ${mk.by}${share}`;
 		}
 		// (a reason that rests on an item they have not shown is said as an IF, with Smogon's share of the item: never as a fact)
-		if (mk.kind === 'cannot') return mk.p >= 1 ? `cannot be used: ${mk.why}` : `locked out if it holds a ${mk.why} (${usage(mk.p)} do)`;
+		// `full`: the whole sentence, for the tooltip; the tag's words are few enough to stand in the row whole
+		if (mk.kind === 'cannot') return mk.p >= 1 ? `cannot be used: ${mk.why}` : full ? `locked out if it holds a ${mk.why} (${usage(mk.p)} do)` : `locked out if ${mk.why} (${usage(mk.p)})`;
 		return '';
 	}
 
