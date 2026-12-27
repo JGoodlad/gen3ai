@@ -134,3 +134,27 @@ def test_the_timer_units_are_daily_low_priority_and_quiet():
     assert "StandardOutput=null" in service and "StandardError=null" in service
     exec_line = next(ln for ln in service.splitlines() if ln.startswith("ExecStart="))
     assert exec_line.endswith("/scripts/ops/ladder_drift_regular.sh run")
+
+
+def test_the_shallow_clone_follows_a_master_that_moved(tmp_path, monkeypatch):
+    """A depth-1 `git pull` refuses here ("divergent branches"); a file the check built inside the clone survives."""
+    up, clone = tmp_path / "upstream", tmp_path / "clone"
+
+    def commit(text: str) -> str:
+        (up / "sim").mkdir(parents=True, exist_ok=True)
+        (up / "sim" / "battle.ts").write_text(text)
+        git = ["git", "-C", str(up), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run([*git, "add", "-A"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", text], check=True)
+        return subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+
+    subprocess.run(["git", "init", "-q", str(up)], check=True)
+    monkeypatch.setattr(D, "SHOWDOWN_GIT", up.as_uri())
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)             # git's own defaults, not this machine's
+    first = commit("one")
+    assert D.fetch_showdown_master(str(clone)) == first
+    (clone / "built.js").write_text("kept")
+    commit("two")
+    third = commit("three")
+    assert D.fetch_showdown_master(str(clone)) == third
+    assert (clone / "sim" / "battle.ts").read_text() == "three" and (clone / "built.js").exists()

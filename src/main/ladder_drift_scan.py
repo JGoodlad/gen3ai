@@ -136,9 +136,13 @@ SPARSE_DIRS = ("sim", "data", "config", "lib", "server")
 
 def fetch_showdown_master(dest: str) -> str:
     """A sparse, shallow checkout of Showdown master (:data:`SPARSE_DIRS`) at ``dest`` — the
-    code the PUBLIC server runs — refreshed if it already exists. Returns the resolved commit."""
+    code the PUBLIC server runs — refreshed if it already exists. Returns the resolved commit.
+
+    Refreshed by FETCH and RESET, never ``pull``: at depth 1 the old and the new head share no commit git can see, so
+    a pull has two unrelated histories to reconcile and refuses. The checkout is this tool's own cache."""
     if os.path.isdir(os.path.join(dest, ".git")):
-        subprocess.run(["git", "-C", dest, "pull", "-q", "--depth", "1"], check=True)
+        subprocess.run(["git", "-C", dest, "fetch", "-q", "--depth", "1", "origin", "HEAD"], check=True)
+        subprocess.run(["git", "-C", dest, "reset", "-q", "--hard", "FETCH_HEAD"], check=True)
     else:
         subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse",
                         SHOWDOWN_GIT, dest], check=True)

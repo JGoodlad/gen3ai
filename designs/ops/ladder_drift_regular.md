@@ -51,7 +51,7 @@ Exit: `0` clean, `1` drift, `2` no replays, `87` it gave up waiting for a heavy 
 
 About a minute of one agent core at nice 19 (`mem_cap.sh --no-wait --max-s 600 4`; measured 55 s), no GPU, about 1 GB
 at peak. Outbound: one
-`git pull --depth 1` of the public GitHub repository, three archive search pages and at most 60 replay logs from the
+`git fetch --depth 1` of the public GitHub repository, three archive search pages and at most 60 replay logs from the
 public replay archive, 0.25 s apart, under the client name `gen3ai-ladder-drift-scan`. It never logs in, opens a battle
 or connects a websocket, and nothing in a request names the owner.
 
