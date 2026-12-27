@@ -28,6 +28,10 @@ from main.value_search import info_set as IS
 from main.value_search.world_draws import WorldError
 
 
+#: the stop of a build that ran out of TIME: nothing was found to disagree, the search was not finished
+OUT_OF_TIME = "the time budget ran out"
+
+
 def hidden(game: Game) -> Game:
     """The game as the viewer alone saw it: the truth dropped."""
     return dataclasses.replace(game, truth=None, truth_off=[])
@@ -57,7 +61,7 @@ def incremental(game: Game, want: int, smp: Any, budget_s: Optional[float] = Non
     for s in range(last + 1):
         if budget_s is not None and time.monotonic() - t0 > budget_s:
             stop = {"segment": s, "turn": IS.turn_of([ln for sg in segs[: s + 1] for ln in sg]),
-                    "why": "the time budget ran out"}
+                    "why": OUT_OF_TIME}
             break
         info = info_at(s)
         try:
@@ -211,7 +215,7 @@ class HiddenStates:
         from agents.battle.core_replay import run_core
 
         if self.hw is None:
-            raise GameError("no full state agrees with what was seen: no row can be read")
+            raise GameError(f"{self._stopped()}: no row can be read")
         lg = self.hw.logs[0]
         rec, _ = IS._recorded(lg, len(lg["cmds"]), self.game.side, label="luck_rows")
         res = run_core([rec], trackers=True, obs=True)[0]
@@ -256,15 +260,25 @@ class HiddenStates:
             lg["rolls"] = [list(x) for x in r["rolls"]]
         return lg
 
-    def why_not(self, st: Step) -> Optional[str]:
-        """Why a step has no state (None when it has): the turn the worlds stop at and the line that stopped them."""
-        if self.hw is not None and st.k <= self.reach:
-            return None
+    def _stopped(self) -> str:
+        """Where the worlds end and why. A search cut off by its TIME says so and claims nothing about the game: the
+        same game with a larger budget can go on. Otherwise the first line that no state tried reproduced."""
         why = self.stop or {}
+        turn = why.get("turn", "?")
+        if why.get("why") == OUT_OF_TIME:
+            return (f"the search for full states ran out of its time before turn {turn}; nothing there was found to "
+                    "disagree, and a larger --budget can go on")
         line = why.get("game_line")
-        return ("no full state agrees with what was seen from turn "
-                f"{why.get('turn', '?')} on" + (f": the simulator does not reproduce {line!r}"
-                                                 f" (it prints {why.get('simulator_line')!r})" if line else ""))
+        return (f"no full state was found that agrees with what was seen from turn {turn} on"
+                + (f": the simulator does not reproduce {line!r} (it prints {why.get('simulator_line')!r})"
+                   if line else ""))
+
+    def why_not(self, st: Step) -> Optional[str]:
+        """Why a step has no state, or no estimate of the position after it (the last step the worlds reach, when the
+        next decision is past where they stop); None when neither is so."""
+        if self.hw is not None and (st.k < self.reach or (st.k == self.reach and self.stop is None)):
+            return None
+        return self._stopped()
 
     def at(self, st: Step) -> List[State]:
         if self.hw is None or st.k > self.reach:

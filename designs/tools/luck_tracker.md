@@ -88,11 +88,19 @@ read as the opponent's set, because a world that makes the seen number ordinary 
 misses, side effects and paralysis are not affected. The spread of the total across the worlds is reported
 (`luck.sd_worlds`) and enters the headline's interval, with the distance §6 measures.
 
-**When no world fits** (a set the prior does not hold, dice too rare for the builder's budget, or a line the
-simulator cannot print: the public site runs newer rules), the builder retreats to the latest decision its best
-candidate still reproduced and builds there. Every later step is LEFT OUT and named with the first line that differs
-(the simulator's against the game's): `HiddenStates.stop`. Nothing is guessed, and no step after an unreproduced line
+**When no world is found for the whole game** (a set the prior does not hold or holds rarely, dice too rare for the
+builder's budget, or a line the simulator cannot print: the public site runs newer rules), the worlds are built write
+by write (`worlds.incremental`) and reach the last decision before the write that stopped them. Every later step is
+LEFT OUT with the reason (`HiddenStates.stop`): the first line that differs (the simulator's against the game's), or
+that the search ran out of its TIME, which says nothing about the game. Nothing is guessed, and no step after the stop
 is scored, because no state after it can be trusted.
+
+**The time** is half of `--budget` (180 s of the default 360), as wall time, the failed whole-game try included, so
+how far a slow game gets depends on the box's load. It is checked between two writes: one long search can overrun it
+and still be cut off right after it succeeded. A report that says the time ran out is worth a second run with a larger
+`--budget`; the draws are the same, so it passes through the same states and goes on. What makes a write slow is a
+rare set that several lines pin together (an opponent's maximum HP by the percent a fixed heal shows, its Attack by
+two hits).
 
 ### 3.3 Dice the simulator rolled earlier and still holds (`engine.held_dice`)
 

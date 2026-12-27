@@ -39,7 +39,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--model", default=None, help="a checkpoint zip (default: the add-on catalogue's best)")
     ap.add_argument("--worlds", type=int, default=6, help="sampled opponent teams (default 6)")
     ap.add_argument("--seeds", type=int, default=32, help="dice seeds per step (default 32)")
-    ap.add_argument("--budget", type=float, default=360.0, help="CPU seconds for the game (default 360)")
+    ap.add_argument("--budget", type=float, default=360.0,
+                    help="seconds for the game (default 360): CPU time of the scoring; half of it, as wall time, for "
+                         "finding the opponent's teams (checked between two writes, so one long search can overrun it)")
     ap.add_argument("--json", default=None, help="where to write the record")
     a = ap.parse_args(argv)
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
