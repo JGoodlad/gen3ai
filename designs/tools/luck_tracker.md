@@ -289,22 +289,38 @@ player's choice and what the opponent was seen to do. It states the network's nu
 ### 8.2 The public server's spellings (`drift.py`)
 
 The public site runs Showdown master and the simulator is the pin. A line master only SPELLS differently is put back
-in the pin's form before any replay (`drift.to_pin`): the hint the pin prints after Knock Off, the recoil line's
-`[of]`, the called-move tag (`[from] move: Sleep Talk` against `[from] Sleep Talk`), the Sleep Clause hint's
-"Pokémon", the Pursuit hint that master prints after the faint line and the pin before it. A change of RULES is not there and cannot be: the pinned simulator plays the other rule, the replay stops
-at that line, and the game is scored up to it. A wrong entry cannot produce a wrong answer, only an earlier stop.
+in the pin's form before any replay (`drift.to_pin`), and the report's notes name each rewrite: the hint the pin
+prints after Knock Off, the recoil line's `[of]`, the called-move tag (`[from] move: Sleep Talk` against `[from] Sleep
+Talk`), the Sleep Clause hint's "Pokémon", the Pursuit hint that master prints after the faint line and the pin before
+it. A change of RULES is not there and cannot be: the pinned simulator plays the other rule, the replay stops at that
+line, and the game is scored up to it. A wrong entry cannot produce a wrong answer, only an earlier stop.
 
-One entry needs a fact the lines do not show. Before turn 1 master announces the two leads' abilities by ability (a
-weather ability, then Intimidate, then Trace: `onSwitchInPriority` in its generation 3 abilities, read at master
-54ec6f0 of 2026-12-24); the pin gives them no priority and announces them in Speed order. A weather ability and an
-Intimidate do not touch each other, so the order is spelling, but the pin's order needs both Speeds and the
-opponent's is hidden. The Intimidate lines are moved before the weather line only when the Intimidator is faster
-for every set the hidden-sets builder can draw (a Speed IV of 30 or 31, any EVs, any nature; the viewer's own lead
-by its exact Speed from the first request), and left alone when it is surely slower. In between, and on a possible
-tie, nothing is rewritten, a note says so, and the game stops at that line if no state reproduces it: a guess would
-quietly bend the sampled sets. Not mapped: a lead Trace beside either, the other message-order changes (Destiny
-Bond and Grudge before the faint line, a Future Sight knock-out's faint after `|upkeep|`, the Attract-end line,
-Hyper Cutter's `-fail`), and a weather ability's line between two simultaneous replacements after turn 1.
+Two entries need a Speed order, which the lines do not show. Both compare every Speed the hidden-sets builder can draw
+(a Speed IV of 30 or 31, any EVs, any nature; the viewer's own Pokemon by their exact Speeds from the first request)
+and rewrite only when one Pokemon is faster for all of them. In between, and on a possible tie, nothing is rewritten, a
+note says so, and the game stops at that line if no state reproduces it: a guess would quietly bend the sampled sets.
+
+- **The leads' abilities before turn 1** (`lead_ability_order`). Master announces them by ability (a weather ability,
+  then Intimidate, then Trace: `onSwitchInPriority` in its generation 3 abilities, read at master 54ec6f0 of
+  2026-12-24); the pin goes by Speed. A weather ability and an Intimidate do not touch each other, so the order is
+  spelling: the Intimidate lines are moved before the weather line when the Intimidator is surely faster.
+- **Two fainted Pokemon replaced at once** (`double_replacement_order`; upstream 437926906 of 2026-10-17). Master lets
+  the first entrant take its Spikes and set its weather before the second switch line, then announces Pressure,
+  Intimidate and Trace by ability; the pin prints both switch lines, then all of the faster entrant's lines, then the
+  slower's. When only one entrant has lines no Speed is needed. The range counts a paralysis the switch line shows and
+  a Speed-doubling ability in rain or sun; a Quick Claw's early entry is left to the replay's dice. Left alone, with a
+  note that says why: an entrant that dies on Spikes and two entrants that can both set the weather (the RULES differ:
+  `double_replacement_rules`), an uncertain order and a line the entry does not know between or right after the
+  entries (`double_replacement_order_unknown`). On 710 constructed battles (invented teams, both seats, 2026-12-26)
+  played by the pin and by master 54ec6f0, every one of the 426 rewritten streams equalled the pin's, and none in the
+  pin's own form was changed; 477 stayed as they were for an uncertain order, 86 for the rules. One
+  weakness: where nothing is printed between the two switches, master's order can also be one the pin prints for the
+  other Speed order, so an uncertain block may be reproduced there by the sampled sets that fit it.
+
+Not mapped: a lead Trace or Pressure beside either, and the other message-order changes (Destiny Bond and Grudge before
+the faint line, a Future Sight knock-out's faint after `|upkeep|`, the Attract-end line, Hyper Cutter's `-fail`). The
+hidden-team SEARCH (`main.anchors.search_side`, on the same builder and matcher) needs none of this: it reads its lines
+off a replay of the battle's own input log by our simulator, so they are always in the pin's form.
 
 ## 9. The report (`report.py`)
 
@@ -353,7 +369,8 @@ update) takes that step's mean over the others, so it still counts towards the s
 `src/main/luck/*_test.py` are unit tests: the event walk, the steps, the team rebuild, the saved-game reader, the
 public server's spellings, the report's wording, the event list, the material score, the replay log's reading
 (`replay_view_test.py`), the choice table's reading of lines (`picks_test.py`) and the expected estimate's
-arithmetic with a stand-in re-roller (`expect_test.py`). Three files carry the `sim` marker and run the real
+arithmetic with a stand-in re-roller (`expect_test.py`). One test of `drift_test.py` holds master's lines of a
+constructed double replacement, put back, to the bytes the simulator prints. Three files carry the `sim` marker and run the real
 simulator on the planted games of `planted.py`, with a forward that answers 0.5 everywhere:
 
 - `planted_integration_test.py`, the whole tracker: a crit that lost the game takes the game's luck, a crit that

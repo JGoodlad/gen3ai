@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from main.luck.game import Game, GameError, build_steps, is_decision, result_of
+from main.luck import drift as DR
 from main.luck import team as TM
 from main.value_search import info_set as IS
 
@@ -95,22 +96,21 @@ def sim_header(names: Sequence[str], our_team: str, side: str) -> List[str]:
     raise GameError("the simulator printed no |teamsize| line")
 
 
-def _own_lead(request_line: str, side: str) -> Optional[Tuple[str, int]]:
-    """The viewer's seat and the exact Speed of its lead, off the game's first request."""
+def _own_speeds(request_line: str) -> Dict[str, int]:
+    """The exact Speed of each of the viewer's Pokemon by its request name, off the game's first request (two of one
+    name are left out: a line cannot tell them apart)."""
     mons = (json.loads(request_line[len("|request|"):]).get("side") or {}).get("pokemon") or []
-    lead = next((m for m in mons if m.get("active")), None)
-    spe = ((lead or {}).get("stats") or {}).get("spe")
-    return (side, int(spe)) if spe is not None else None
+    names = [m.get("ident") for m in mons]
+    return {m["ident"]: int(m["stats"]["spe"]) for m in mons
+            if names.count(m.get("ident")) == 1 and (m.get("stats") or {}).get("spe") is not None}
 
 
 def canonical_lines(lines: Sequence[str], header: Sequence[str], rewrites: Optional[Dict[str, int]] = None,
-                    own_lead: Optional[Tuple[str, int]] = None) -> List[str]:
+                    own: Optional[Dict[str, int]] = None) -> List[str]:
     """The viewer's lines in the pinned simulator's form (module docstring). The public server's message-only
     spellings are put back in the pin's first (``main.luck.drift.to_pin``; ``rewrites`` collects how often;
-    ``own_lead``: the viewer's seat and its lead's exact Speed, when known)."""
-    from main.luck import drift as DR
-
-    lines, used = DR.to_pin(lines, own_lead)
+    ``own``: the viewer's own Pokemon's exact Speeds, when known)."""
+    lines, used = DR.to_pin(lines, own)
     if rewrites is not None:
         rewrites.update(used)
     out: List[str] = []
@@ -227,13 +227,8 @@ def read(path: str) -> Tuple[Game, Dict[str, Any]]:
         our_team, tn = TM.team_from_request(first_rq, TM.hp_powers(raw))
         notes += tn
     rewrites: Dict[str, int] = {}
-    lines = canonical_lines(request_last(raw), sim_header(names, our_team, side), rewrites, _own_lead(first_rq, side))
-    if rewrites.pop("lead_ability_order_unknown", 0):
-        notes.append("the two leads' abilities are announced in an order the pinned simulator may not print (it goes "
-                     "by Speed, and the opponent's is hidden): if no full state reproduces the first lines, that is why")
-    if rewrites:
-        notes.append("lines the public server spells otherwise than the pinned simulator were put back in its form: "
-                     + ", ".join(f"{k} x{v}" for k, v in sorted(rewrites.items())))
+    lines = canonical_lines(request_last(raw), sim_header(names, our_team, side), rewrites, _own_speeds(first_rq))
+    notes += DR.notes(rewrites)
     # the choices: per request that asked for one, the last /choose sent while it was open
     cmds: List[str] = []
     open_rq: Optional[str] = None

@@ -25,6 +25,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence
 
+from main.luck import drift as DR
 from main.luck import saved as SV
 from main.luck.game import Game, GameError, build_steps, is_decision, result_of
 from main.value_search import info_set as IS
@@ -287,9 +288,7 @@ def rebuild(path: str, team: str, side: Optional[str] = None, sampler: Any = Non
         result, ended = result_of(raw, names, side)[0], "forfeit"
     notes.append("the requests, and so every row, pick and estimate, are REBUILT by the simulator from the replay and "
                  "the player's team")
-    if rewrites:
-        notes.append("lines the public server spells otherwise than the pinned simulator were put back in its form: "
-                     + ", ".join(f"{k} x{v}" for k, v in sorted(rewrites.items())))
+    notes += DR.notes(rewrites)
     if refused_at:
         notes.append(f"at {len(refused_at)} decisions the server refused a switch (trapped); the log does not name the "
                      "Pokemon asked for, and the first one offered stands in")
