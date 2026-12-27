@@ -547,3 +547,56 @@ pair counts and caps are unchanged.
    order ([`driver_flow_rehearsal_amendment3.log`](driver_flow_rehearsal_amendment3.log), its faked dry run now
    `dryrun_plain1_amendment3.txt`): every ARMED, END, SKIP, LOOK and HOLD line as in
    [`driver_flow_rehearsal.log`](driver_flow_rehearsal.log); the new log also prints the START and GUARDS lines, which the registered one does not hold.
+
+### Amendment 4 (2026-12-27): a resumed plain run is guarded on what two rewritten flags stand for, at the driver's 100M guard and in the 100M look's plan
+
+**Approved by the orchestrator on 2026-12-27.** Written after s5301 reached 100M (END 2026-12-27 14:45:28) and before any 100M game was
+played or any phase-2 or 100M result was opened. The rule, panels, pair counts, seeds, argvs, pin and caps are unchanged; the 50M look
+(CONTINUE, 2026-12-27 07:55:42) is untouched.
+
+1. **What held.** The driver's END guard of s5301 at 100M ran the kit's `python -m main.b1.fresh check-run`, which compares `metadata.json`
+   `cli_args` with values expected from the FRESH argv (`main.b1.fresh.check_cell_run`). `metadata.json` is rewritten at every save, and
+   after phase 2's typed `--model` resume `cli_args` is the resume launch's own: two flags of the fresh argv are not typed on a resume and
+   read `allow_nonproduction_arch False` and `damage_matrices None`. The guard refused on exactly those two (HOLD 2026-12-27 14:45:36); every
+   other guard passed, and the same guard passed at 50M before the resume. The kit already lists `allow_nonproduction_arch` among
+   `main.b1.look.RESUME_REWRITES`; `damage_matrices` is the launcher's shorthand for `damage_matrices_incoming` / `_outgoing`, which are in
+   the expected values and pass. C's three runs, also resumed, read the same False / None. `plain1_look.py plan --look 100M` guards every
+   plain run through the same function (`F.plan`, `F.check_sides` → `default_guard` → `check_cell_run`), in the `steps` cross and in every
+   pair document, including the points at or below 50M (the run's `metadata.json` is the resumed one by then): it would have refused after
+   both remaining legs were paid for. Amendment 3's driver rehearsal dry-ran phase 2 only and never ran this guard on a resumed run.
+2. **The rule** ([`resume_guard.py`](resume_guard.py), ONE helper used by both). (a) It applies only to a plain run whose LAST process is a
+   resume (`main.b1.look.process_kind(cli_args) == "resume"`); a fresh or restart process, and every banked run, keeps the kit's guard
+   unchanged. (b) For such a run exactly two `cli_args` keys are not compared: `allow_nonproduction_arch` and `damage_matrices`; no other
+   key, and no pattern. (c) In their place `model_config.json` must hold `damage_matrices_incoming False` and `damage_matrices_outgoing
+   False`, and the recorded `original_command` must carry `--allow-nonproduction-arch` and `--damage-matrices off` as registered; a missing
+   file or key is a problem, never a pass. (d) Everything else is the kit's: pin, lineage, `original_command` against the registered argv,
+   `ent_coef`, K9(b), every other expected key, the cross-run guards, the weights guard and Amendment 3's config stamp.
+3. **Where it is used.** [`launch_driver.sh`](launch_driver.sh)'s END guard calls `resume_guard.py check-run` (the kit's JSON and exit
+   codes) in place of the kit's `check-run`; the first save keeps the kit's own (a fresh process). [`plain1_look.py`](plain1_look.py)'s
+   `plan` passes `resume_guard.plain1_guard` to `F.plan` and `F.check_sides` through their `guard=` parameter, which the kit marks **TESTS
+   ONLY**: `src/main/b1` is frozen until PLAIN-1 ends, and this parameter is the kit's only seam for a per-run guard; the guard it receives
+   is the kit's own `default_guard` for every run the rule does not name. `plan` reads the lever check once more for the guard and refuses
+   if it differs from `F.plan`'s. The class fix in the kit is the orchestrator's, after PLAIN-1.
+4. **What was checked** (CPU, `CUDA_VISIBLE_DEVICES=""`, nothing written under `models/`; [`amendment4_check.py`](amendment4_check.py),
+   [`amendment4_check.log`](amendment4_check.log), 24 of 24; guard verdicts only). The driver's guard passes the real s5301 at 100M (exit 0)
+   and s5302 and s5303 at 50M (last process a restart: the kit's guard); the kit's own `check-run` still refuses s5301 at 100M on exactly the
+   two keys. On copies of s5301 (symlinks, two sidecars copied and changed) it refuses `damage_matrices_outgoing True`, a missing
+   `damage_matrices_incoming`, a missing `model_config.json`, another expected key changed (`d_model`), and either flag dropped from
+   `original_command`; a non-resumed copy of s5302 with `damage_matrices None` still refuses. The look's guard passes s5301 at every
+   100M-look step (25, 35, 50, 70, 85, 100M); the three banked runs pass the kit's guard at 100M, and `cross_problems` of s5301 against them
+   is empty. REPORTED only (never holds a look): the wide cross's per-run guards pass BOUNDARY-1's three W runs at 100M. **Unrehearsed**
+   (it needs s5302 and s5303 at 100M): `F.plan`'s three-run `steps` cross with the B1 look identity at 100M, the pair documents for
+   s5302 and s5303, the checkpoints' sha256 uniqueness, and `gpu_time_rho` and equal games at 100M.
+5. **Relaunch.** `launch_driver.sh run`, not `resume`: phase 1 SKIPs all three (finals past 50M, the 50M weights logs present), the 50M
+   verdict is rechecked, s5301 SKIPs phase 2 and runs its 100M guards (its 100M weights log does not exist), then s5302 starts. Launcher
+   wall spent 90,879 s, longest leg 24,582 s; both remaining legs fit phase 2's cap of 169,200 s.
+
+### Disclosure D1 (2026-12-27, the orchestrator's): a file count over s5301's in-loop evaluation traces
+
+At about 17:45 on 2026-12-26 an orchestrator agent tracing the simulator's order of two simultaneous replacements ran
+`~/.cache/gen3ai/handoffs/sim_switch_order_2026-12-26/count.py` over `models/rb_plain1_s5301/eval_traces/step_*/*/*.p1.jsonl.gz`. By the
+orchestrator's search of the script and its report it used the "win" line only to mark where a turn's events stop and tallied no result;
+nothing was written to the run and no process was touched; the look's games are separate. Seen by the orchestrator and by the training
+session: s5301 5,511 trace files, 307 with the order difference, 10 with an entrant dying on Spikes; X78's s5403 5,718, 254 and 5. The
+saved games are loss-enriched, so a file count could carry a faint hint of strength; the two runs were at different points in training,
+and nothing is drawn from it. Cause: the agent's brief did not name PLAIN-1's blind paths; the orchestrator's briefs name them from now on.

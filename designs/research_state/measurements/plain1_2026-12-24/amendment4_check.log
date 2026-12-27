@@ -1,0 +1,47 @@
+PASS  the lever check at the pin
+      s5301's last process: resume
+== the driver's guard (resume_guard.py check-run, as launch_driver.sh calls it)
+PASS  rb_plain1_s5301 at 100,000,000: exit 0, problems [], exempt ['allow_nonproduction_arch', 'damage_matrices']
+PASS  rb_plain1_s5302 at 50,000,000: exit 0, problems []
+PASS  rb_plain1_s5303 at 50,000,000: exit 0, problems []
+PASS  the kit's own check-run on s5301 at 100M still refuses on exactly the two keys (exit 3)
+          cli_args.allow_nonproduction_arch False is not its argv's True at the pin
+          cli_args.damage_matrices None is not its argv's 'off' at the pin
+== mutated copies of s5301 at 100M (each must FAIL, for its own reason)
+PASS  model_config.json damage_matrices_outgoing True: refused
+          model_config.json damage_matrices_outgoing is True, not False
+PASS  model_config.json damage_matrices_incoming missing: refused
+          model_config.json has no damage_matrices_incoming
+PASS  model_config.json missing: refused
+          model_config.json cannot be read (FileNotFoundError): the resumed run's damage matrices are unshown
+PASS  another expected key changed (cli_args.d_model): refused
+          cli_args.d_model 257 is not its argv's 256 at the pin
+PASS  --damage-matrices off dropped from original_command: refused
+          original_command is not the registered argv of rb_plain1_s5301: '--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5301 --device cuda --log-level periodic --run-name rb_plain1_s5301'
+          original_command does not carry --damage-matrices off
+PASS  --allow-nonproduction-arch dropped from original_command: refused
+          original_command is not the registered argv of rb_plain1_s5301: '--restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5301 --device cuda --log-level periodic --run-name rb_plain1_s5301'
+          original_command does not carry --allow-nonproduction-arch
+== s5302 and s5303 at 50M (last process a restart: the kit's guard, unchanged)
+PASS  rb_plain1_s5302 at 50M (last process restart)
+PASS  rb_plain1_s5303 at 50M (last process restart)
+PASS  a non-resumed copy of s5302 with damage_matrices None still fails (last process restart)
+          cli_args.damage_matrices None is not its argv's 'off' at the pin
+== the look's guard path on s5301 at every 100M-look step (RULE.POINTS and RULE.LEVELS, and 100M)
+PASS  s5301 at 25M (checkpoint checkpoint_25000050_steps.zip)
+PASS  s5301 at 35M (checkpoint checkpoint_35000162_steps.zip)
+PASS  s5301 at 50M (checkpoint checkpoint_50000038_steps.zip)
+PASS  s5301 at 70M (checkpoint checkpoint_70000025_steps.zip)
+PASS  s5301 at 85M (checkpoint checkpoint_85000218_steps.zip)
+PASS  s5301 at 100M (checkpoint checkpoint_100000201_steps.zip)
+== the cross-run guards: s5301 (resumed) against the three banked runs
+PASS  rb_b1c_s5101 (banked) at 100M: the kit's guard (last process resume)
+PASS  rb_b1c_s5102 (banked) at 100M: the kit's guard (last process resume)
+PASS  rb_b1c_s5110 (banked) at 100M: the kit's guard (last process resume)
+PASS  cross_problems(s5301; the three banked runs)
+== REPORTED, never holds a look: the wide cross's per-run guards on BOUNDARY-1's W at 100M
+      OK   rb_b1w_s5103 at 100M
+      OK   rb_b1w_s5104 at 100M
+      OK   rb_b1w_s5111 at 100M
+UNREHEARSED here (needs s5302 and s5303 at 100M): F.plan's three-run steps cross with the B1 look identity at 100M, the per-step pair docs for s5302/s5303, the checkpoint sha256 uniqueness, gpu_time_rho and equal games at 100M.
+24 of 24 PASS

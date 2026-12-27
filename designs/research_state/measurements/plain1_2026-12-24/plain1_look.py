@@ -18,7 +18,10 @@ after the named step, the kit's rule), as Amendment 1 of 2026-12-25 has them:
   yard         REPORTED, 100M only: the control at the look's step against the control at its equal-GPU-time step, U: what the bought steps are worth
                to an arm that learns as well a game (X78's yardstick)
 A point another look has played is read from the ledger, never played twice (one request id a point).
-Everything the kit guards is guarded by the kit's own functions; nothing here changes a guard, a panel, a pair count or a seed.
+Everything the kit guards is guarded by the kit's own functions; nothing here changes a panel, a pair count or a seed. One guard
+differs (Amendment 4, 2026-12-27): a plain run whose last process is phase 2's resume is guarded by resume_guard.plain1_guard,
+which does not compare two cli_args keys the resume rewrites and checks what they stand for instead (its docstring); it reaches
+F.plan / F.check_sides through their `guard=` parameter, which the kit marks TESTS ONLY, because src/main/b1 is frozen.
 
 THE COMPILE CACHE (Amendment 2, 2026-12-26; operational): `play` declares ONE compile cache a look, <W>/play_compile_cache, to its play
 children only (GEN3AI_COMPILE_CACHE_DIR, TORCHINDUCTOR_CACHE_DIR, TRITON_CACHE_DIR): without it every panel process compiled into a
@@ -37,6 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import plain1_rule as RULE  # noqa: E402
+import resume_guard as RG  # noqa: E402
 
 from main.b1 import arms as A  # noqa: E402
 from main.b1 import cross as X  # noqa: E402
@@ -118,7 +122,7 @@ def rename(doc, tag):
 
 
 def pair_doc(models, spec, lc, look, tag, fresh_at, banked_at):
-    facts, probs = F.check_sides(models, spec, lc, {FR.FRESH: fresh_at, FR.BANKED: banked_at}, None)
+    facts, probs = F.check_sides(models, spec, lc, {FR.FRESH: fresh_at, FR.BANKED: banked_at}, None, guard=RG.plain1_guard(spec, lc))
     if probs:
         raise Refused(f"{tag}: " + "; ".join(probs))
     ident = {"checked": False, "why": "no BOUNDARY-1 look read the control at this step"}
@@ -156,10 +160,16 @@ def plan(a):
     models, spec = F._models(), F.load_arm(HERE / "fresh_arm_plain1.json")
     resolver = F.pin_tree_resolver(a.pin_tree, spec.pin)
     out, step, top = Path(a.out), STEP[a.look], STEP[a.look] // M
-    doc, probs = F.plan(models, spec, a.look, resolver, b1_look=json.loads(B1_LOOK[a.look].read_text()))
+    lc0 = F.lever_check(spec, resolver)              # Amendment 4: the guard needs it; F.plan computes the same one again
+    if not lc0["ok"]:
+        raise Refused("steps: " + "; ".join(f"lever check: {p}" for p in lc0["problems"]))
+    doc, probs = F.plan(models, spec, a.look, resolver, b1_look=json.loads(B1_LOOK[a.look].read_text()),
+                        guard=RG.plain1_guard(spec, lc0))
     if doc is None:
         raise Refused("steps: " + "; ".join(probs))
     lc, plain = doc["lever_check"], [dict(f) for f in doc["runs"][FR.FRESH]]
+    if json.dumps(lc, sort_keys=True, default=str) != json.dumps(lc0, sort_keys=True, default=str):
+        raise Refused("steps: the lever check moved between two readings at the pin")
     write(out / "steps", rename(doc, f"steps_{top}m"), X.PANELS)
     for m in sorted({*RULE.POINTS[a.look], *RULE.LEVELS[a.look]} - {top}):
         write(out / f"steps_{m}M", pair_doc(models, spec, lc, a.look, f"steps_{m}m", m * M, m * M), U_PANELS)

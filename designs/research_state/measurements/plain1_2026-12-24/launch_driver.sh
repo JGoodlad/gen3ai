@@ -149,7 +149,8 @@ go() {  # <seed> <phase> <target> <launcher args...>: dry run, launch, end check
 
 guards() {  # <seed> <target>: the kit's guards at the phase's look step, the weights of the final
   local S=$1 T=$2 RUN="$MODELS/rb_plain1_s$1" G="$W/end_s$1_$2" z
-  ( cd "$MAIN" && lane "$PY" -m main.b1.fresh check-run --arm "$REG/fresh_arm_plain1.json" --run "rb_plain1_s$S" --pin-tree "$PIN_DIR" --step "$T" ) \
+  # Amendment 4: resume_guard.py is the kit's check-run, except its two-key rule for a RESUMED plain run (its docstring)
+  ( cd "$MAIN" && lane "$PY" "$REG/resume_guard.py" check-run --run "rb_plain1_s$S" --pin-tree "$PIN_DIR" --step "$T" ) \
     > "$G.check_run.json" 2> "$G.check_run.err" || hold "s$S: the kit's check-run at $T failed (see $G.check_run.json, .err)"
   lane "$PY" "$REG/arm_guard.py" weights "$RUN/final_model.zip" > "$G.weights.log" 2>&1 || hold "s$S: the final is not the plain network (see $G.weights.log)"
   z=$(stamp_problems "$RUN"); [ -z "$z" ] || hold "s$S: not the pin's config stamp $STAMP ($z)"
