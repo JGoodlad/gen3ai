@@ -67,6 +67,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 from agents.training import eval_ledger as L
 from main.b1 import arms as A
 from main.b1 import cross as X
+from main.b1 import resumed as R
 
 LOOK_STEPS: Dict[str, int] = {"50M": 50_000_000, "75M": 75_000_000, "100M": 100_000_000}
 #: The REPORTED equal-compute look: the wide arms at ``--eq-step``, the others at 100M.
@@ -89,16 +90,11 @@ CONFIG_KEYS: Tuple[str, ...] = ("d_model", "team_mix", "team_mix_sides", "trunk_
 #: every other public key must equal the first control run's, except the arm's lever keys (:func:`recipe_drift`).
 #: Measured: sibling runs of one recipe differ in exactly these (x35t and x60t's seeds, 2026-11; the kit's smoke).
 RUN_OWN_KEYS: Tuple[str, ...] = ("model", "run_dir", "run_name", "seed", "steps")
-#: ``cli_args`` keys a RESUME rewrites whatever the run is: afterwards they hold the parser's default or an
-#: "inherited" label, never the run's value (measured on the kit's stop-and-resume smoke, 2026-11-09: a fresh process
-#: against its own phase-2 resume). They are compared only between two last processes of ONE kind
-#: (:func:`process_kind`); what they stand for is compared at its source instead (:data:`TRUE_KEYS`; the lever keys).
-RESUME_REWRITES: Tuple[str, ...] = (
-    "allow_nonproduction_arch", "arch", "batch_size", "eval_mirrored_pairs_source", "eval_sentinel_greedy_source",
-    "n_steps", "promote_threshold_source", "promotion_sprt_source", "unified_damage", "unified_moves")
-#: ``metadata.json``'s TOP-LEVEL fields that hold the run's true rollout shape after any resume (``cli_args``' copies
-#: are inert on one): every run's must equal the first control run's.
-TRUE_KEYS: Tuple[str, ...] = ("batch_size", "n_steps")
+#: ``metadata.json``'s TOP-LEVEL fields that hold the run's true rollout shape after any resume: every run's must equal
+#: the first control run's. The ``cli_args`` keys a resume rewrites are :mod:`main.b1.resumed`'s, derived from the trainer.
+TRUE_KEYS: Tuple[str, ...] = R.TRUE_KEYS
+#: The kit's public name for it (registrations call ``main.b1.look.process_kind``).
+process_kind = R.process_kind
 _CKPT = re.compile(r"^checkpoint_(\d+)_steps\.zip$")
 
 
@@ -405,27 +401,17 @@ def early_check(models: Path, arm: str, seed: int, pin: str, step: int = A.CHECK
             "torch_version": facts.get("torch_version"), "init_num_threads": facts.get("init_num_threads")}
 
 
-def process_kind(cli: Mapping[str, Any]) -> str:
-    """What launched a run's LAST process: ``fresh`` (no ``--model``), ``restart`` (the launcher's own six-hour
-    restart child, which keeps the fresh argv's ``--run-name`` beside its ``--model``) or ``resume`` (a typed
-    ``--model`` command: phase 2, and every restart child after it)."""
-    if cli.get("model") is None:
-        return "fresh"
-    return "restart" if cli.get("run_name") is not None else "resume"
-
-
 def recipe_drift(arm: str, cli: Mapping[str, Any], control_cli: Mapping[str, Any]) -> List[str]:
     """The public ``cli_args`` keys in which a run's LAST process differs from the first control run's, beyond its
     own keys (:data:`RUN_OWN_KEYS`) and its arm's lever keys: any knob at all that moved in one run and not in the
     control (a recipe flag typed on one resume, a default that resolved differently). Recorded against recorded, so
     nothing here depends on the machine the look is planned on. Between two processes of different kinds
-    (:func:`process_kind`) the keys a resume rewrites (:data:`RESUME_REWRITES`) are not compared: they differ by
-    kind, never by run."""
+    (:func:`main.b1.resumed.process_kind`) a key a resume rewrites is not compared while it holds what a resume leaves
+    (:func:`main.b1.resumed.kind_drift`): it differs by kind, never by run."""
     allowed = set(RUN_OWN_KEYS) | set(A.LEVER_DESTS[KIT_ARM[arm]])
-    if process_kind(cli) != process_kind(control_cli):
-        allowed |= set(RESUME_REWRITES)
     return sorted(k for k in set(cli) | set(control_cli)
-                  if k not in allowed and _json(cli.get(k)) != _json(control_cli.get(k)))
+                  if k not in allowed and _json(cli.get(k)) != _json(control_cli.get(k))
+                  and not R.kind_drift(k, cli, control_cli))
 
 
 def _design(runs: Mapping[str, Sequence[str]], survivor: Optional[str]) -> Any:

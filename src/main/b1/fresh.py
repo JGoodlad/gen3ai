@@ -37,8 +37,10 @@ checkpoint exists with a matching sidecar step; ONE pin entry, the arm's pin, fr
 pin_problems`); it is FRESH with no fork parent; its ``original_command`` is its registered argv token for token at a
 registered step target; ``ent_coef`` 0.0125 in its record, its last process and its checkpoint; its last process
 resolved every declared key, every one of B1's lever keys (:data:`main.b1.look.CONFIG_KEYS`) and ``n_epochs`` as its
-own argv resolves them at the pin (the card's epochs, not B1's ten); and its K9(b) read through the look checkpoint is
-PASS. **A banked B1 run counts** iff :func:`main.b1.look.check_run` passes it at the look's step, with its lever keys
+own argv resolves them at the pin (the card's epochs, not B1's ten), where a RESUMED run's rewritten keys are judged on
+what they stand for (:mod:`main.b1.resumed`); its ``model_config.json`` holds every recorded field as its argv resolves
+it at the pin, whatever launched its last process; and its K9(b) read through the look checkpoint is PASS. **A banked
+B1 run counts** iff :func:`main.b1.look.check_run` passes it at the look's step, with its lever keys
 from the pin's parser, AND (FRAME §2 item 6) its look checkpoint is byte-identical to what B1's own look read
 (``--b1-look``: B1's ``look.json`` for that step; the plan refuses without it). That file is B1's FULL look, or,
 where B1 played none, the SURVIVOR look :data:`B1_SURVIVOR_RECORD` names (:func:`b1_look_problems`): B1's 100M look
@@ -48,7 +50,7 @@ record; every other survivor look (another look, factor or arm; any row or byte 
 **Across the six runs**: one
 ``torch_version`` and one ``init_num_threads``; every run's last process records the same public ``cli_args`` as the
 first banked run's, except its own keys (:data:`main.b1.look.RUN_OWN_KEYS`), a fresh run's declared keys, and the
-keys a resume rewrites between processes of different kinds (:data:`main.b1.look.RESUME_REWRITES`); and the same
+keys a resume rewrites between processes of different kinds (:func:`main.b1.resumed.kind_drift`); and the same
 rollout shape at ``metadata.json``'s top level (:data:`main.b1.look.TRUE_KEYS`) unless the lever declares it.
 
 **The cells** are the fresh side against the banked side, ``n x n`` (9 at three runs a side), each
@@ -107,6 +109,7 @@ from main.b1 import arms as A
 from main.b1 import cross as X
 from main.b1 import fresh_rule as FR
 from main.b1 import look as K
+from main.b1 import resumed as R
 
 #: B1's LAUNCH pin (its PREREG §3, the re-pin record of 2026-11-12): every banked run trained at it, so a fresh run
 #: reads against a banked cell only at it (FRAME §2 item 1). An older commit, so this tree may name it.
@@ -385,11 +388,13 @@ def _json(v: Any) -> Any:
 
 def lever_check(spec: ArmSpec, resolver: Resolver) -> Dict[str, Any]:
     """FRAME §2 item 2 (module docstring). ``expected`` holds, per fresh or own-control run, the values its last
-    process must record on the declared keys and :data:`CHECKED_KEYS`; ``banked_levers`` B1's lever keys for the
-    banked arm's runs (:func:`main.b1.look.check_run`'s ``levers``)."""
+    process must record on the declared keys and :data:`CHECKED_KEYS`; ``recorded``, per run, every field of
+    ``model_config.json`` its argv resolves (:func:`main.b1.resumed.architecture_problems`); ``banked_levers`` B1's
+    lever keys for the banked arm's runs (:func:`main.b1.look.check_run`'s ``levers``)."""
     probs: List[str] = []
     targets: Dict[str, Any] = {}
     expected: Dict[str, Dict[str, Any]] = {}
+    recorded: Dict[str, Dict[str, Any]] = {}
     banked_levers: Dict[str, Any] = {}
     controls = spec.own_control or ()
     for steps in A.PHASE_STEPS:
@@ -413,18 +418,21 @@ def lever_check(spec: ArmSpec, resolver: Resolver) -> Dict[str, Any]:
             rows[r.run] = {"argv": shlex.join(argv), "diff": {k: [nc.get(k), na.get(k)] for k in diff}}
             if steps == A.PHASE_STEPS[0]:
                 expected[r.run] = {k: _json(na.get(k)) for k in sorted({*CHECKED_KEYS, *spec.declared_keys})}
+                recorded[r.run] = {k: _json(v) for k, v in sorted(na.items()) if k in R.recorded_fields()}
         if steps == A.PHASE_STEPS[0]:
             banked_levers = {k: _json(nc.get(k)) for k in K.CONFIG_KEYS}
         targets[str(steps)] = {"control_argv": shlex.join(c), "runs": rows}
     return {"ok": not probs, "problems": probs, "declared_keys": list(spec.declared_keys), "targets": targets,
-            "expected": expected, "banked_levers": banked_levers}
+            "expected": expected, "recorded": recorded, "banked_levers": banked_levers}
 
 
 # ------------------------------------------------------------------------------------------------ the guards
 def check_cell_run(run_dir: Path, run: Run, *, pin: str, step: int, argvs: Sequence[Sequence[str]],
-                   expected: Mapping[str, Any], k9b: Optional[K.K9bReader] = None) -> Tuple[List[str], Dict[str, Any]]:
+                   expected: Mapping[str, Any], k9b: Optional[K.K9bReader] = None,
+                   recorded: Optional[Mapping[str, Any]] = None) -> Tuple[List[str], Dict[str, Any]]:
     """``(problems, facts)`` for one fresh or own-control run at one look step (module docstring, "A fresh run
-    counts"): :func:`main.b1.look.check_run`'s guards with the run's own registered argvs and expected values."""
+    counts"): :func:`main.b1.look.check_run`'s guards with the run's own registered argvs and expected values.
+    ``recorded`` (:func:`lever_check`'s): what its ``model_config.json`` must hold; a RESUMED run given none is refused."""
     probs: List[str] = []
     facts: Dict[str, Any] = {"seed": run.seed, "run": run_dir.name}
     try:
@@ -456,9 +464,11 @@ def check_cell_run(run_dir: Path, run: Run, *, pin: str, step: int, argvs: Seque
                      (f"{zip_path.name} ent_coef", side.get("ent_coef"))):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or abs(float(v) - K.ENT_COEF) > 1e-12:
             probs.append(f"{where} {v!r} != {K.ENT_COEF}")
-    for k, want in sorted(expected.items()):
-        if _json(cli.get(k)) != want:
-            probs.append(f"cli_args.{k} {cli.get(k)!r} is not its argv's {want!r} at the pin")
+    probs.extend(R.expected_problems(md, expected))
+    if recorded:
+        probs.extend(R.architecture_problems(run_dir, recorded))
+    elif R.process_kind(cli) == "resume":
+        probs.append("its last process is a resume and no recorded fields were given: its architecture is unshown")
     rec = dict((k9b or K.k9b_read)(run_dir, n))
     bad = K.k9b_problem(rec)
     if bad:
@@ -482,7 +492,7 @@ def default_guard(spec: ArmSpec, lc: Mapping[str, Any], k9b: Optional[K.K9bReade
         else:
             argvs = [control_argv(spec, s, run) for s in A.PHASE_STEPS]
         return check_cell_run(run_dir, run, pin=spec.pin, step=step, argvs=argvs, expected=lc["expected"][run.run],
-                              k9b=k9b)
+                              k9b=k9b, recorded=lc["recorded"][run.run])
 
     return guard
 
@@ -503,10 +513,8 @@ def cross_problems(spec: ArmSpec, facts: Mapping[str, Sequence[Mapping[str, Any]
         if run == control[1]:
             continue
         allowed = set(K.RUN_OWN_KEYS) | (set(spec.declared_keys) if side == FR.FRESH else set())
-        if K.process_kind(cli) != K.process_kind(control[2]):
-            allowed |= set(K.RESUME_REWRITES)
         drift = sorted(k for k in set(cli) | set(control[2]) if k not in allowed
-                       and _json(cli.get(k)) != _json(control[2].get(k)))
+                       and _json(cli.get(k)) != _json(control[2].get(k)) and not R.kind_drift(k, cli, control[2]))
         if drift:
             probs.append(f"{run}: its last process differs from {control[1]}'s in {drift} (beyond its own keys"
                          f"{' and the declared lever' if side == FR.FRESH else ''})")

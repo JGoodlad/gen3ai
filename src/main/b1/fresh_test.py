@@ -13,6 +13,7 @@ from main.b1 import cross as X
 from main.b1 import fresh as F
 from main.b1 import fresh_rule as FR
 from main.b1 import look as K
+from main.b1 import resumed as R
 from main.b1.look_test import LEVERS, make_run
 
 PIN = F.B1_LAUNCH_PIN
@@ -82,6 +83,7 @@ def make_cell_run(models: Path, spec: F.ArmSpec, run: F.Run, *, argv: Optional[L
         "pin_history": history, "lineage": {"role": "fresh", "fork_parent": None},
         "torch_version": "2.8.0+cu126", "init_num_threads": 8, **over}
     (d / "metadata.json").write_text(json.dumps(md))
+    (d / "model_config.json").write_text(json.dumps({k: v for k, v in ns.items() if k in R.recorded_fields()}))
     for n in steps:
         z = d / "checkpoints" / f"checkpoint_{n}_steps.zip"
         z.write_bytes(f"{run.run}@{n}".encode())

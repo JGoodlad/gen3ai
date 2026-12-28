@@ -9,6 +9,7 @@ import pytest
 from main.b1 import arms as A
 from main.b1 import cross as X
 from main.b1 import look as K
+from main.b1 import resumed as R
 
 PIN = "a" * 40
 OTHER_PIN = "b" * 40
@@ -487,7 +488,7 @@ def test_a_resume_rewrites_some_recorded_keys_and_runs_of_different_kinds_are_no
     run's: a replacement run still on its restart children beside seven phase-2 resumes plans, and so does a run
     that never restarted."""
     assert [K.process_kind(c) for c in (FRESH, RESTARTED, RESUMED)] == ["fresh", "restart", "resume"]
-    assert set(k for k in FRESH if FRESH[k] != RESUMED.get(k)) - {"model"} <= set(K.RESUME_REWRITES)
+    assert set(k for k in FRESH if FRESH[k] != RESUMED.get(k)) - {"model"} <= set(R.rewrites())
     assert _kinds(tmp_path / "a", {5106: RESTARTED, 5103: FRESH}, RESUMED) == []
     assert _kinds(tmp_path / "b", {5101: FRESH}, RESUMED) == [], "the control is the odd one out"
 
@@ -496,6 +497,17 @@ def test_a_rewritten_key_that_differs_between_two_processes_of_one_kind_is_still
     probs = _kinds(tmp_path, {5106: {**RESUMED, "unified_moves": "both"}}, RESUMED)
     assert probs == ["rb_b1br_s5106: its last process differs from the control's in ['unified_moves'] "
                      "(beyond its own keys and its arm's lever)"]
+
+
+def test_a_rewritten_key_typed_on_one_runs_resume_is_drift_even_between_kinds(tmp_path):
+    """A resume that typed the sugar or a consent did not do what every other resume does: it is named beside a
+    control of another kind too."""
+    for i, over in enumerate(({"unified_moves": "both"}, {"allow_low_disk": True}, {"damage_matrices": "both"})):
+        probs = _kinds(tmp_path / str(i), {5106: {**RESUMED, **over}}, {**RESTARTED, "allow_low_disk": False})
+        assert probs == [f"rb_b1br_s5106: its last process differs from the control's in {list(over)} "
+                         "(beyond its own keys and its arm's lever)"]
+    # what a fresh process typed and a resume lost is the kind's, for every key of the derived set
+    assert _kinds(tmp_path / "x", {5106: {**FRESH, "damage_matrices": "off"}}, RESUMED) == []
 
 
 def test_the_true_rollout_shape_is_compared_at_the_sidecars_top_level_whatever_the_kind(tmp_path):
