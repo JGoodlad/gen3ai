@@ -1392,7 +1392,7 @@ def test_a_rehearsal_of_any_registration_shares_no_deal_with_any_committed_regis
     """The committed manifests, as ``main.deals`` reads them: the cells a rehearsal of each registration plays (its
     rehearsal rows against its references on its legs, on the seed of the rehearsal's own play argv) are in no
     registration's claim. Fails if a rehearsal goes back to its registration's seed (H1's rows are then its own)."""
-    claimed, rehearsed = {}, {}
+    claimed, rehearsed, planned = {}, {}, 0       # two rehearsals may share a row file (AVG's and GROW-1's first are one)
     for name, reg in SP.REGISTRATIONS.items():
         doc = json.loads(repo_path(reg.manifest).read_text())
         for cell in D.cross_cells(doc, reg.legs, reg.schedule_seed):
@@ -1406,7 +1406,8 @@ def test_a_rehearsal_of_any_registration_shares_no_deal_with_any_committed_regis
             cells = D.cross_cells({"calibrated": rows, "references": doc["references"]}, [leg], seed)
             assert len(cells) == len(rows) * reg.n_refs, (name, leg)
             rehearsed.update({cell: name for cell in cells})
-    assert len(claimed) > 1000 and len(rehearsed) >= 7 * sum(len(r.legs) for r in SP.REGISTRATIONS.values())
+            planned += len(cells)
+    assert len(claimed) > 1000 and planned >= 7 * sum(len(r.legs) for r in SP.REGISTRATIONS.values())
     shared = sorted(set(claimed) & set(rehearsed))
     assert not shared, f"a rehearsal would replay {len(shared)} registered cells, e.g. {shared[0]} of {claimed[shared[0]]}"
     assert max(r.schedule_seed for r in SP.REGISTRATIONS.values()) < SP.REHEARSAL_SEED

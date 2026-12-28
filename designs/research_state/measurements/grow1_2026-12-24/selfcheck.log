@@ -1,0 +1,43 @@
+  PASS  gate A: D = -0.9 with three PASSes is CONTINUE
+  PASS  gate A: D = -1.2 is a second 20M, and STOP-ROUTE the second time
+  PASS  gate A: a D 0.004 pp above its bar is a tie and fails
+  PASS  gate A: a D 0.006 pp above its bar passes
+  PASS  gate A: one HOLD of the hand-over fails a D of +2
+  PASS  gate A reads the mean, not the worst pair
+  PASS  gate B: the floor's half-width is COOL's, 0.79 pp
+  PASS  gate B: +1.5 is AHEAD, +0.5 NOT-AHEAD
+  PASS  gate B: -1.5 is NOT-AHEAD with BEHIND beside it; -0.5 without
+  PASS  gate B: a lower end within 0.005 pp of 0 is NOT-AHEAD
+  PASS  gate B: spread pairs use the sample's variance (s2 = 7)
+  PASS  the looks stop at -4.0 (A) and -3.0 (B), a tie included
+  PASS  a1: end to end on reports with leads [-6]: STOP
+  PASS  a1: another schedule seed is INCONCLUSIVE
+  PASS  a1: a rehearsal is INCONCLUSIVE
+  PASS  a1: another file is INCONCLUSIVE
+  PASS  a1: a short cell is INCONCLUSIVE
+  PASS  a1: two legs are INCONCLUSIVE
+  PASS  a: end to end on reports with leads [0, -1, -1]: CONTINUE
+  PASS  a: another schedule seed is INCONCLUSIVE
+  PASS  a: a rehearsal is INCONCLUSIVE
+  PASS  a: another file is INCONCLUSIVE
+  PASS  a: a short cell is INCONCLUSIVE
+  PASS  a: two legs are INCONCLUSIVE
+  PASS  a2: end to end on reports with leads [-3, -3, -3]: STOP-ROUTE
+  PASS  a2: another schedule seed is INCONCLUSIVE
+  PASS  a2: a rehearsal is INCONCLUSIVE
+  PASS  a2: another file is INCONCLUSIVE
+  PASS  a2: a short cell is INCONCLUSIVE
+  PASS  a2: two legs are INCONCLUSIVE
+  PASS  b1: end to end on reports with leads [1]: GO-ON
+  PASS  b1: another schedule seed is INCONCLUSIVE
+  PASS  b1: a rehearsal is INCONCLUSIVE
+  PASS  b1: another file is INCONCLUSIVE
+  PASS  b1: a short cell is INCONCLUSIVE
+  PASS  b1: two legs are INCONCLUSIVE
+  PASS  b: end to end on reports with leads [3, 2, 3]: AHEAD
+  PASS  b: another schedule seed is INCONCLUSIVE
+  PASS  b: a rehearsal is INCONCLUSIVE
+  PASS  b: another file is INCONCLUSIVE
+  PASS  b: a short cell is INCONCLUSIVE
+  PASS  b: two legs are INCONCLUSIVE
+GROW1-RULE selfcheck: OK

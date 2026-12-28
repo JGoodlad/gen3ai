@@ -1,5 +1,5 @@
 checked 26 flags from --argv
-  parser                         : the CURRENT tree's — --pin-commit in the argv names HEAD (1c51b38f)
+  parser                         : the CURRENT tree's — --pin-commit in the argv names HEAD (2120cd67)
   accepted by the trainer parser : 24
   launcher-owned (not forwarded) : 2
   unrecognized                   : 0
@@ -26,8 +26,9 @@ checked 26 flags from --argv
     --arch production applied recipe.fresh + recipe.sizing (every knob this argv did not type; explicit flags still win)
     sizing      : N 256, n_steps max 384 — verdict SIZING 2026-10-02 (program_rust_core.md Decision record): N* = 256, Part L guard NO LOSS DETECTED (n = 1 flagged), fits at steady state on 07eebe13; recipe.fresh n_epochs stays 10
     trunk       : bf16 — the learner's trunk rounds run under bf16 autocast in R1 (T2 / eval / the K9(b) probe stay fp32); `--trunk-precision fp32` is the explicit opt-out
-    4 of 33 RECIPE knob(s) differ from recipe.fresh:
-        grad_accum_steps         1          (TYPED)   production: 32
+    5 of 33 RECIPE knob(s) differ from recipe.fresh:
+        batch_size               1024       (TYPED)   production: 2048
+        grad_accum_steps         2          (TYPED)   production: 32
         n_epochs                 2          (TYPED)   production: 10
         max_lr                   0.0006     (TYPED)   production: None
         ent_coef                 0.0        (TYPED)   production: 0.05

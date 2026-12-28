@@ -364,7 +364,9 @@ def test_the_four_legs_and_their_names():
 
 # ------------------------------------------------------------------------------------------ the registrations
 def test_the_registrations_and_an_unknown_one():
-    assert sorted(SP.REGISTRATIONS) == ["avg3", "cool", "g1", "g3_sixes", "h1_opp_t", "h1_opp_t_half", "h2_xcal"]
+    assert sorted(SP.REGISTRATIONS) == [
+        "avg3", "cool", "g1", "g3_sixes", "grow1_a", "grow1_a1", "grow1_a2", "grow1_b", "grow1_b1", "h1_opp_t",
+        "h1_opp_t_half", "h2_xcal"]
     assert SP.DEFAULT_REGISTRATION == "g1"
     g1, g3, h2 = SP.registration("g1"), SP.registration("g3_sixes"), SP.registration("h2_xcal")
     assert SP.registration() is g1 and all(r.name == k for k, r in SP.REGISTRATIONS.items())
@@ -405,7 +407,8 @@ def test_the_registrations_and_an_unknown_one():
                                            r"\['forum72', 'heldout72_hpfix', 'p72'\]"):
         h2.rows_on("pool")
     for bad in ("g2", "G1", "", None):
-        with pytest.raises(SP.SpecError, match="is not one of \\['avg3', 'cool', 'g1', 'g3_sixes', 'h1_opp_t', "
+        with pytest.raises(SP.SpecError, match="is not one of \\['avg3', 'cool', 'g1', 'g3_sixes', 'grow1_a', 'grow1_a1', "
+                                             "'grow1_a2', 'grow1_b', 'grow1_b1', 'h1_opp_t', "
                                                "'h1_opp_t_half', 'h2_xcal'\\]"):
             SP.registration(bad)
     with pytest.raises(SP.SpecError, match="registration 'g2'"):
@@ -474,7 +477,7 @@ def test_g3s_legs_are_played_under_g3s_names_and_its_rule_names_nothing_of_g1s()
         assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
     names = [n for reg in SP.REGISTRATIONS for leg in SP.registration(reg).legs for reh in (False, True)
              for n in SP.leg_names(leg, reh, reg)]
-    assert len(set(names)) == 4 * (4 + 4 + 4 + 1) + 3 * (3 + 3 + 3 + 1)  # no name of one registration is another's
+    assert len(set(names)) == 4 * (4 + 4 + 4 + 1) + 8 * (3 + 3 + 3 + 1)  # no name of one registration is another's
     with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
         SP.cross_name("home72", "g3_sixes")
     with pytest.raises(SP.SpecError, match="registration 'g3'"):
@@ -836,13 +839,32 @@ def test_avg3s_entry_and_its_committed_manifest():
         SP.family_rule("pool", AVG)
 
 
+def test_grow1s_five_crosses_are_registered_and_none_can_be_planned_before_its_students_exist():
+    """The committed manifests hold the BANKED rows alone, so a plan is refused by the row count: no game of GROW-1's
+    crosses can be played before launch_driver.sh arms a manifest with real students in its read worktree."""
+    want = {"grow1_a1": (2, 1, 7), "grow1_a": (6, 3, 4), "grow1_a2": (6, 3, 5), "grow1_b1": (2, 1, 8), "grow1_b": (12, 9, 6)}
+    for name, (rows, banked, seed) in want.items():
+        reg = SP.registration(name)
+        assert (reg.n_rows, reg.schedule_seed, reg.legs) == (rows, seed, SP.LEGS[:3]) and type(reg) is SP.Registration
+        assert Path(reg.prereg).parent == Path(reg.manifest).parent
+        doc = json.loads(repo_path(reg.manifest).read_text())
+        if len(doc["calibrated"]) == rows:                    # armed: committed with the leg's record, after its students
+            assert len(SP.manifest(name)["calibrated"]) == rows
+            continue
+        assert len(doc["calibrated"]) == banked and not [e for e in doc["calibrated"] if e["family"] == reg.families[-1]]
+        with pytest.raises(SP.SpecError, match=f"{banked} calibrated files and 7 references, not {rows} and 7"):
+            SP.manifest(name)
+
+
 # ------------------------------------------------------------------------- the schedule seed of a registration
 #: every registration's schedule seed. A registration that had played a game when the field was added is at 0 and
 #: stays there: its rows on record carry that seed, and another would refuse them
 #: (G1, G3, AVG; H2 is calibrated on G1's cells, its PREREG §6). H1's gate cross is on 1 (its Amendment 2): its
 #: control files are G3's, played there on 0. Its REPORTED half-dose leg stays on 0: no file of it has met a reference.
-#: COOL's gate cross is on 2: its control files are the same three, played on 0 (G3) and registered on 1 (H1)
-SCHEDULE_SEEDS = {"avg3": 0, "cool": 2, "g1": 0, "g3_sixes": 0, "h1_opp_t": 1, "h1_opp_t_half": 0, "h2_xcal": 0}
+#: COOL's gate cross is on 2: its control files are the same three, played on 0 (G3) and registered on 1 (H1).
+#: GROW-1's five are on 4 to 8: its teachers met these references on 0 (G1), and 3 is a draft's
+SCHEDULE_SEEDS = {"avg3": 0, "cool": 2, "g1": 0, "g3_sixes": 0, "h1_opp_t": 1, "h1_opp_t_half": 0, "h2_xcal": 0,
+                  "grow1_a1": 7, "grow1_a": 4, "grow1_a2": 5, "grow1_b1": 8, "grow1_b": 6}
 
 
 def test_every_registration_names_its_schedule_seed_and_one_at_0_says_nothing_of_it():

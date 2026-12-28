@@ -15,7 +15,11 @@ the same count of references, on the four legs, as G3's, on **schedule seed 1** 
 and no ``pool`` leg; it is a :class:`ReportedRegistration`: no rule file classifies its legs. ``avg3`` is AVG's
 cross: **6 rows** (three finals ``fin``, the three averages ``avg`` of each lineage's last three checkpoints) on the
 three panels and no ``pool`` leg. ``cool`` is COOL's gate cross: **6 rows** (H1's three control files ``ctl``, three
-lever forks ``cool``) against the same count of references, on the four legs, on **schedule seed 2**.
+lever forks ``cool``) against the same count of references, on the four legs, on **schedule seed 2**. ``grow1_a1``,
+``grow1_a``, ``grow1_a2``, ``grow1_b1`` and ``grow1_b`` are GROW-1's five crosses on the three panels (a larger
+student against its teacher, then against X76's file at equal GPU hours; ``..1`` = lineage 1 alone, a look that can only
+stop), on **schedule seeds 7, 4, 5, 8 and 6**; their manifests hold the banked rows only until a student exists, so
+no plan of them passes before that, and none is registered to play before its PREREG lands.
 Every registration plays the SAME protocol: the play pin :data:`PLAY_PIN`, its legs among the four :data:`LEGS`,
 :data:`PAIRS` mirrored pairs a cell.
 
@@ -222,6 +226,20 @@ REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
         rehearsal_rows=("ctl_s7381",), label="cool", rehearsal_label="cool_rehearsal", prefix="cool",
         report_schema="cool_leg_v1", what="COOL gate cross", rule_file="cool_rule.py", section="§6",
         schedule_seed=2),              # its control rows are G3's (played on seed 0) and H1 OPP-T's (on seed 1)
+    # GROW-1's five: the teachers met these references on seed 0 (G1, AVG); 3 is BATCH-LONG's draft claim
+    *(Registration(
+        name=f"grow1_{k}", prereg="designs/research_state/measurements/grow1_2026-12-24/PREREG.md",
+        manifest=f"designs/research_state/measurements/grow1_2026-12-24/files_{k}.json",
+        schema=f"grow1_{k}_files_v1", n_rows=n, n_refs=7, families=fams, rehearsal_rows=(f"{fams[0]}_l1",),
+        label=f"grow1_{k}", rehearsal_label=f"grow1{k}_rehearsal", prefix=f"grow1{k}", report_schema=f"grow1_{k}_leg_v1",
+        what=f"GROW-1 {what}", rule_file="grow1_rule.py", section="§5.2",
+        leg_rows=(("forum72", n), ("heldout72_hpfix", n), ("p72", n)), schedule_seed=seed)
+      for k, n, fams, seed, what in (
+          ("a1", 2, ("tea", "stu"), 7, "stage A lineage-1 look (stop only)"),
+          ("a", 6, ("tea", "stu"), 4, "stage A gate cross"),
+          ("a2", 6, ("tea", "stu40"), 5, "stage A gate cross after the second 20M"),
+          ("b1", 2, ("ctl", "grown"), 8, "stage B lineage-1 look (stop only)"),
+          ("b", 12, ("ctl", "tea", "cool", "grown"), 6, "stage B gate cross"))),
 )}
 
 

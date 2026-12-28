@@ -1,6 +1,6 @@
 {
  "schema": "grow1_files_draft_v1",
- "note": "DRAFT: not a manifest; no registration names this file.",
+ "note": "every banked file GROW-1 names; not a manifest (files_a1.json ... files_b.json are)",
  "files": [
   {
    "role": "teacher",

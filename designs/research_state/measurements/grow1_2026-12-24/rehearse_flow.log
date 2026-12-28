@@ -1,0 +1,240 @@
+== whole: exit 0
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 12000 s (stage A 12000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 0 after 12000 s (stage A 28500 s); recorded step 20000050
+GROW1W: GUARDS a s2: OK at step 20000050 (target); 
+GROW1W: START a s3: … to 20000000
+GROW1W: END a s3: launcher exit 0 after 12000 s (stage A 40500 s); recorded step 20000050
+GROW1W: GUARDS a s3: OK at step 20000050 (target); 
+GROW1W: CROSS a: CONTINUE
+GROW1W: STAGE A ENDS: CONTINUE, 45000 s. Stage B is a separate yes: nothing further starts
+GROW1W: START b s1: … to 30000050
+GROW1W: END b s1: launcher exit 0 after 12000 s (stage B 12000 s); recorded step 30000100
+GROW1W: GUARDS b s1: OK at step 30000100 (target); 
+GROW1W: START c s1: … to 60000050
+GROW1W: END c s1: launcher exit 0 after 12000 s (stage B 24000 s); recorded step 60000100
+GROW1W: GUARDS c s1: OK at step 60000100 (target); 
+GROW1W: CROSS b1: GO-ON
+GROW1W: START b s2: … to 30000050
+GROW1W: END b s2: launcher exit 0 after 12000 s (stage B 40500 s); recorded step 30000100
+GROW1W: GUARDS b s2: OK at step 30000100 (target); 
+GROW1W: START c s2: … to 60000050
+GROW1W: END c s2: launcher exit 0 after 12000 s (stage B 52500 s); recorded step 60000100
+GROW1W: GUARDS c s2: OK at step 60000100 (target); 
+GROW1W: START b s3: … to 30000050
+GROW1W: END b s3: launcher exit 0 after 12000 s (stage B 64500 s); recorded step 30000100
+GROW1W: GUARDS b s3: OK at step 30000100 (target); 
+GROW1W: START c s3: … to 60000050
+GROW1W: END c s3: launcher exit 0 after 12000 s (stage B 76500 s); recorded step 60000100
+GROW1W: GUARDS c s3: OK at step 60000100 (target); 
+GROW1W: CROSS b: AHEAD
+GROW1W: GROW-1 COMPLETE: AHEAD, 132739 s with the memory cell
+== whole: exit 0
+GROW1W: STAGE A HAS ENDED: CONTINUE
+GROW1W: STAGE B HAS ENDED: AHEAD
+== stop_at_the_first_look: exit 0
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 12000 s (stage A 12000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: STOP
+GROW1W: STAGE A ENDS at lineage 1's look: STOP-ROUTE
+== second_leg_then_stop: exit 0
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 12000 s (stage A 12000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 0 after 12000 s (stage A 28500 s); recorded step 20000050
+GROW1W: GUARDS a s2: OK at step 20000050 (target); 
+GROW1W: START a s3: … to 20000000
+GROW1W: END a s3: launcher exit 0 after 12000 s (stage A 40500 s); recorded step 20000050
+GROW1W: GUARDS a s3: OK at step 20000050 (target); 
+GROW1W: CROSS a: SECOND-20M
+GROW1W: START a2 s1: … to 40000050
+GROW1W: END a2 s1: launcher exit 0 after 12000 s (stage A 57000 s); recorded step 40000100
+GROW1W: GUARDS a2 s1: OK at step 40000100 (target); 
+GROW1W: START a2 s2: … to 40000050
+GROW1W: END a2 s2: launcher exit 0 after 12000 s (stage A 69000 s); recorded step 40000100
+GROW1W: GUARDS a2 s2: OK at step 40000100 (target); 
+GROW1W: START a2 s3: … to 40000050
+GROW1W: END a2 s3: launcher exit 0 after 12000 s (stage A 81000 s); recorded step 40000100
+GROW1W: GUARDS a2 s3: OK at step 40000100 (target); 
+GROW1W: CROSS a2: STOP-ROUTE
+GROW1W: STAGE A ENDS: STOP-ROUTE, 85500 s. Stage B is a separate yes: nothing further starts
+== second_leg_then_go_then_b_stops: exit 0
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 12000 s (stage A 12000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 0 after 12000 s (stage A 28500 s); recorded step 20000050
+GROW1W: GUARDS a s2: OK at step 20000050 (target); 
+GROW1W: START a s3: … to 20000000
+GROW1W: END a s3: launcher exit 0 after 12000 s (stage A 40500 s); recorded step 20000050
+GROW1W: GUARDS a s3: OK at step 20000050 (target); 
+GROW1W: CROSS a: SECOND-20M
+GROW1W: START a2 s1: … to 40000050
+GROW1W: END a2 s1: launcher exit 0 after 12000 s (stage A 57000 s); recorded step 40000100
+GROW1W: GUARDS a2 s1: OK at step 40000100 (target); 
+GROW1W: START a2 s2: … to 40000050
+GROW1W: END a2 s2: launcher exit 0 after 12000 s (stage A 69000 s); recorded step 40000100
+GROW1W: GUARDS a2 s2: OK at step 40000100 (target); 
+GROW1W: START a2 s3: … to 40000050
+GROW1W: END a2 s3: launcher exit 0 after 12000 s (stage A 81000 s); recorded step 40000100
+GROW1W: GUARDS a2 s3: OK at step 40000100 (target); 
+GROW1W: CROSS a2: CONTINUE
+GROW1W: STAGE A ENDS: CONTINUE, 85500 s. Stage B is a separate yes: nothing further starts
+GROW1W: START b s1: … to 50000100
+GROW1W: END b s1: launcher exit 0 after 12000 s (stage B 12000 s); recorded step 50000150
+GROW1W: GUARDS b s1: OK at step 50000150 (target); 
+GROW1W: START c s1: … to 80000100
+GROW1W: END c s1: launcher exit 0 after 12000 s (stage B 24000 s); recorded step 80000150
+GROW1W: GUARDS c s1: OK at step 80000150 (target); 
+GROW1W: CROSS b1: STOP
+GROW1W: STAGE B ENDS at lineage 1's look: STOP
+== a_handover_hold_is_a_second_leg: exit 0
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 12000 s (stage A 12000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 0 after 12000 s (stage A 28500 s); recorded step 20000050
+GROW1W: GUARDS a s2: OK at step 20000050 (target); 
+GROW1W: START a s3: … to 20000000
+GROW1W: END a s3: launcher exit 0 after 12000 s (stage A 40500 s); recorded step 20000050
+GROW1W: GUARDS a s3: OK at step 20000050 (target); 
+GROW1W: CROSS a: SECOND-20M
+GROW1W: START a2 s1: … to 40000050
+GROW1W: END a2 s1: launcher exit 0 after 12000 s (stage A 57000 s); recorded step 40000100
+GROW1W: GUARDS a2 s1: OK at step 40000100 (target); 
+GROW1W: START a2 s2: … to 40000050
+GROW1W: END a2 s2: launcher exit 0 after 12000 s (stage A 69000 s); recorded step 40000100
+GROW1W: GUARDS a2 s2: OK at step 40000100 (target); 
+GROW1W: START a2 s3: … to 40000050
+GROW1W: END a2 s3: launcher exit 0 after 12000 s (stage A 81000 s); recorded step 40000100
+GROW1W: GUARDS a2 s3: OK at step 40000100 (target); 
+GROW1W: CROSS a2: STOP-ROUTE
+GROW1W: STAGE A ENDS: STOP-ROUTE, 85500 s. Stage B is a separate yes: nothing further starts
+== plateau_ends_a_student_early: exit 0
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 9 after 12000 s (stage A 12000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 9000000 (plateau); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 0 after 12000 s (stage A 28500 s); recorded step 20000050
+GROW1W: GUARDS a s2: OK at step 20000050 (target); 
+GROW1W: START a s3: … to 20000000
+GROW1W: END a s3: launcher exit 0 after 12000 s (stage A 40500 s); recorded step 20000050
+GROW1W: GUARDS a s3: OK at step 20000050 (target); 
+GROW1W: CROSS a: CONTINUE
+GROW1W: STAGE A ENDS: CONTINUE, 45000 s. Stage B is a separate yes: nothing further starts
+== stage_a_cap: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 17000 s (stage A 17000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 0 after 17000 s (stage A 38500 s); recorded step 20000050
+GROW1W: GUARDS a s2: OK at step 20000050 (target); 
+GROW1W: START a s3: … to 20000000
+GROW1W: END a s3: launcher exit 0 after 17000 s (stage A 55500 s); recorded step 20000050
+GROW1W: GUARDS a s3: OK at step 20000050 (target); 
+GROW1W: CROSS a: SECOND-20M
+GROW1W: START a2 s1: … to 40000050
+GROW1W: END a2 s1: launcher exit 0 after 17000 s (stage A 77000 s); recorded step 40000100
+GROW1W: GUARDS a2 s1: OK at step 40000100 (target); 
+GROW1W: HOLD: a2 s2: stage A has spent 77000 s and a launch takes 17000 s: past its 93600 s
+== experiment_cap: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 39000 s (stage A 39000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 0 after 39000 s (stage A 82500 s); recorded step 20000050
+GROW1W: GUARDS a s2: OK at step 20000050 (target); 
+GROW1W: HOLD: a s3: stage A has spent 82500 s and a launch takes 39000 s: past its 93600 s
+== a_launcher_that_fails: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 12000 s (stage A 12000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 10 after 12000 s (stage A 28500 s); recorded step 0
+GROW1W: HOLD: a s2: the launcher exited 10 (§7 says which case; `resume` is the orchestrator's ruling)
+== a_launcher_that_fails: exit 1
+GROW1W: SKIP a s1: it ended at step 20000050
+GROW1W: CROSS a1: GO-ON
+GROW1W: HOLD: a s2: <scratch>/a_launcher_that_fails/models/rb_grow1a_s5502 exists without an end record (`resume`, on the orchestrator's ruling)
+== stage_b_without_its_own_yes: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: END a s1: launcher exit 0 after 12000 s (stage A 12000 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (target); 
+GROW1W: CROSS a1: GO-ON
+GROW1W: START a s2: … to 20000000
+GROW1W: END a s2: launcher exit 0 after 12000 s (stage A 28500 s); recorded step 20000050
+GROW1W: GUARDS a s2: OK at step 20000050 (target); 
+GROW1W: START a s3: … to 20000000
+GROW1W: END a s3: launcher exit 0 after 12000 s (stage A 40500 s); recorded step 20000050
+GROW1W: GUARDS a s3: OK at step 20000050 (target); 
+GROW1W: CROSS a: CONTINUE
+GROW1W: STAGE A ENDS: CONTINUE, 45000 s. Stage B is a separate yes: nothing further starts
+GROW1W: HOLD: stage B needs its own go file
+GROW1W: HOLD: stage B needs its own go file
+GROW1W: HOLD: <scratch>/stage_b_without_its_own_yes/go.txt does not name gate A's decision by its sha256
+GROW1W: HOLD: <scratch>/stage_b_without_its_own_yes/go.txt does not begin with 'OWNER-YES-STAGE-B:'
+== stage_b_before_gate_a: exit 1
+GROW1W: HOLD: stage B: gate A has not read CONTINUE
+== watch_a_bad_start: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: VOID a s1: START: PROBLEM: a stand-in refusal of 'starts'; stopping the launcher's process group 398481
+GROW1W: END a s1: launcher exit 0 after 0 s (stage A 0 s); recorded step 20000050
+GROW1W: HOLD: a s1: a guard stopped the launch (the VOID line above)
+   its child is gone
+== watch_a_missing_line: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: START-CHECK a s1: child 398550 is a sound start
+GROW1W: VOID a s1: LINES: PROBLEM: a stand-in refusal of 'lines'; stopping the launcher's process group 398545
+GROW1W: END a s1: launcher exit 0 after 0 s (stage A 0 s); recorded step 20000050
+GROW1W: HOLD: a s1: a guard stopped the launch (the VOID line above)
+   its child is gone
+== watch_a_wrong_record: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: START-CHECK a s1: child 398616 is a sound start
+GROW1W: LINE-CHECK a s1: OK at start 1
+GROW1W: VOID a s1: FIRST-SAVE (exit 3): PROBLEM: a stand-in refusal of 'record'; stopping the launcher's process group 398611
+GROW1W: END a s1: launcher exit 0 after 0 s (stage A 0 s); recorded step 20000050
+GROW1W: HOLD: a s1: a guard stopped the launch (the VOID line above)
+   its child is gone
+== watch_a_bad_row: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: START-CHECK a s1: child 398704 is a sound start
+GROW1W: LINE-CHECK a s1: OK at start 1
+GROW1W: FIRST-SAVE a s1: the record is the registered launch at step 5000000
+GROW1W: VOID a s1: LIVE (exit 3): PROBLEM: a stand-in refusal of 'live'; stopping the launcher's process group 398699
+GROW1W: END a s1: launcher exit 0 after 0 s (stage A 0 s); recorded step 20000050
+GROW1W: HOLD: a s1: a guard stopped the launch (the VOID line above)
+   its child is gone
+== watch_past_its_wall: exit 1
+GROW1W: START a s1: … to 20000000
+GROW1W: START-CHECK a s1: child 398794 is a sound start
+GROW1W: LINE-CHECK a s1: OK at start 1
+GROW1W: FIRST-SAVE a s1: the record is the registered launch at step 5000000
+GROW1W: PACE a s1: 
+GROW1W: VOID a s1: past its wall of 3 s; stopping the launcher's process group 398789
+GROW1W: END a s1: launcher exit 0 after 4 s (stage A 4 s); recorded step 20000050
+GROW1W: HOLD: a s1: a guard stopped the launch (the VOID line above)
+   its child is gone
+== watch_the_stop_measure: exit 0
+GROW1W: START a s1: … to 20000000
+GROW1W: START-CHECK a s1: child 399085 is a sound start
+GROW1W: LINE-CHECK a s1: OK at start 1
+GROW1W: FIRST-SAVE a s1: the record is the registered launch at step 5000000
+GROW1W: PACE a s1: 
+GROW1W: PLATEAU a s1: agreement gained under 0.005 over the last 2M steps; the student is its checkpoint at 5000000
+GROW1W: END a s1: launcher exit 0 after 0 s (stage A 0 s); recorded step 20000050
+GROW1W: GUARDS a s1: OK at step 20000050 (plateau); 
+   its child is gone
+REHEARSED

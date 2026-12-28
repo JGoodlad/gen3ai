@@ -1,0 +1,27 @@
+[mem cell cycle_a] exit 3, 0 cycles logged, out of memory: True
+  startup fit check: demand 9698 MiB of the 10574 this process can have, headroom 876 (refused under 1024); T2 and the teacher hold 1830 before it
+  the run: peak reserved 0 MiB (the largest of every update's and every rollout's); least device memory free inf MiB
+  REPORTED, no bar: KL an update [], rate [], first-pass agreement with the teacher []
+[mem cell cycle_a] NOFIT
+[mem cell cycle_a_1024] exit 0, 6 cycles logged, out of memory: False
+  startup fit check: demand 6728 MiB of the 10576 this process can have, headroom 3848 (refused under 1024); T2 and the teacher hold 1557 before it
+  the run: peak reserved 6728 MiB (the largest of every update's and every rollout's); least device memory free 3846 MiB
+    cycle to step 202,752: 31.1 s = update 16.0 (with the per-term noise probe, 1 update in 10) + collect 15.1 + rest 0.0
+    cycle to step 300,800: 29.5 s = update 14.3 + collect 15.2 + rest 0.0
+    cycle to step 398,336: 29.5 s = update 14.5 + collect 15.0 + rest 0.0
+    cycle to step 497,152: 30.3 s = update 14.3 + collect 15.9 + rest 0.0
+    cycle to step 595,200: 29.2 s = update 14.7 + collect 14.4 + rest 0.0
+  an ordinary cycle 29.5 s, 3321 steps/s; the teacher's pass 3.62 s and 0.0 s of a cycle outside the update and the rollout: the pass is inside the rollout
+  decisions the opponents' networks made: 0: EVERY GAME WAS AGAINST A BOT, so the collect time and the rollout's memory are not a run's
+  REPORTED, no bar: KL an update [0.0466, 0.1512, 0.2598, 0.1579, 0.1289, 0.1207], rate ['3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04'], first-pass agreement with the teacher [0.269, 0.336, 0.501, 0.568, 0.608, 0.637]
+[mem cell cycle_a_1024] FITS
+[mem cell cycle_b] exit 0, 4 cycles logged, out of memory: False
+  startup fit check: demand 6758 MiB of the 10614 this process can have, headroom 3856 (refused under 1024); T2 and the teacher hold 1571 before it
+  the run: peak reserved 6758 MiB (the largest of every update's and every rollout's); least device memory free 3856 MiB
+    cycle to step 796,160: 100.4 s = update 84.0 (with the per-term noise probe, 1 update in 10) + collect 16.4 + rest 0.0
+    cycle to step 894,208: 85.0 s = update 69.0 + collect 16.0 + rest 0.0
+    cycle to step 992,512: 84.1 s = update 66.6 + collect 17.3 + rest 0.1
+  an ordinary cycle 85.0 s, 1154 steps/s; the anchor's pass 4.85 s and 0.1 s of a cycle outside the update and the rollout: the pass is inside the rollout
+  decisions the opponents' networks made: 0: EVERY GAME WAS AGAINST A BOT, so the collect time and the rollout's memory are not a run's
+  REPORTED, no bar: KL an update [0.0052, 0.0043, 0.0042, 0.0039], rate ['6.98e-05', '6.98e-05', '6.98e-05', '6.98e-05']
+[mem cell cycle_b] FITS

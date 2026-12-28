@@ -77,12 +77,12 @@ def cmd_read(a):
     oom = bool(re.search(r"out of memory|OutOfMemoryError|UpdateWontFit", log)) or bool(fit.get("oom"))
     pas = "teacher/forward_ms" if stage == "a" else "magnet/forward_ms"
     tags = ["train/train_ms", "rollout/collect_ms", "rollout/collect_decisions", pas, "train/approx_kl", "train/learning_rate",
-            "lifecycle/cuda_update_peak_reserved_mib", "lifecycle/cuda_rollout_peak_reserved_mib", "lifecycle/cuda_device_free_mib"]
+            "lifecycle/cuda_update_peak_reserved_mib", "lifecycle/cuda_rollout_peak_reserved_mib", "lifecycle/cuda_device_free_mib",
+            "train/noise_per_term_ms", "rust_env/p2_policy_decisions"]
     if stage == "a":
         tags.append("teacher/heldout_agree")
     ev = scalar_events(run, tags) if run.is_dir() else {}
     v = {k: [float(e.value) for e in ev.get(k, [])] for k in tags}
-    wall = [float(e.wall_time) for e in ev.get("rollout/collect_ms", [])]
     n = min(len(v["train/train_ms"]), len(v["rollout/collect_ms"]))
     print(f"[mem cell {a.cell}] exit {rc}, {n} cycles logged, out of memory: {oom}")
     peak = max(v["lifecycle/cuda_update_peak_reserved_mib"] + v["lifecycle/cuda_rollout_peak_reserved_mib"] + [0.0])
@@ -93,16 +93,25 @@ def cmd_read(a):
     print(f"  the run: peak reserved {peak:.0f} MiB (the largest of every update's and every rollout's); least device memory free {free:.0f} MiB")
     sps = cyc = 0.0
     if n >= 3:
-        # the first two cycles carry the pool's loads and the first games; a cycle's wall is between two rows of one tag
-        walls = [b - c for b, c in zip(wall[2:], wall[1:-1])]
-        cyc = sorted(walls)[len(walls) // 2]
-        med = {k: sorted(v[k][2:])[len(v[k][2:]) // 2] / 1000 for k in tags[:2]}
-        fwd = sorted(v[pas])[len(v[pas]) // 2] / 1000 if v[pas] else float("nan")
-        dec = sorted(v["rollout/collect_decisions"][2:])[len(v["rollout/collect_decisions"][2:]) // 2]
-        rest = cyc - med["rollout/collect_ms"] - med["train/train_ms"]
+        # one cycle = the wall between two rollout rows = the update that ran between them (logged at the later row) + that row's rollout
+        # + the rest. The parts are taken cycle by cycle, THEN the median (2026-12-28: three medians of different cycles did not add up)
+        update = {int(e.step): float(e.value) / 1000 for e in reversed(ev["train/train_ms"])}            # a last dump repeats its step: keep the first
+        first = {int(e.step): e.wall_time for e in reversed(ev["train/train_ms"])}
+        probed = {int(e.step) for e in ev.get("train/noise_per_term_ms", []) if abs(e.wall_time - first.get(int(e.step), 0.0)) < 5}
+        rows = [(int(b.step), b.wall_time - a.wall_time, float(b.value) / 1000, update[int(b.step)])
+                for a, b in zip(ev["rollout/collect_ms"], ev["rollout/collect_ms"][1:]) if int(b.step) in update]
+        for st, w, c, u in rows:
+            print(f"    cycle to step {st:,}: {w:.1f} s = update {u:.1f}{' (with the per-term noise probe, 1 update in 10)' if st in probed else ''} + collect {c:.1f} + rest {w - c - u:.1f}")
+        plain = [r for r in rows if r[0] not in probed] or rows
+        med = lambda x: sorted(x)[len(x) // 2]
+        cyc, fwd = med([w for _s, w, _c, _u in plain]), med(v[pas]) / 1000 if v[pas] else float("nan")
+        rest = med([w - c - u for _s, w, c, u in plain])
+        dec = med(v["rollout/collect_decisions"][1:])
         sps = dec / cyc if cyc > 0 else 0.0
-        print(f"  cycle wall {cyc:.1f} s = collect {med['rollout/collect_ms']:.1f} + update {med['train/train_ms']:.1f} + other {rest:.1f}; {sps:.0f} steps/s; "
-              f"the {'teacher' if stage == 'a' else 'anchor'}'s pass {fwd:.2f} s is {'INSIDE the rollout wall' if rest < fwd / 2 else 'NOT shown inside the rollout wall'}")
+        met = sum(e.value for e in ev.get("rust_env/p2_policy_decisions", []))
+        print(f"  an ordinary cycle {cyc:.1f} s, {sps:.0f} steps/s; the {'teacher' if stage == 'a' else 'anchor'}'s pass {fwd:.2f} s and {rest:.1f} s of a cycle outside the "
+              f"update and the rollout: the pass is {'inside the rollout' if rest < fwd / 2 else 'NOT shown inside the rollout'}")
+        print(f"  decisions the opponents' networks made: {met:.0f}" + ("" if met else ": EVERY GAME WAS AGAINST A BOT, so the collect time and the rollout's memory are not a run's"))
     print("  REPORTED, no bar: KL an update " + str([round(x, 4) for x in v["train/approx_kl"]]) + ", rate "
           + str([f"{x:.2e}" for x in v["train/learning_rate"]]) + (", first-pass agreement with the teacher "
           + str([round(x, 3) for x in v["teacher/heldout_agree"]]) if stage == "a" else ""))

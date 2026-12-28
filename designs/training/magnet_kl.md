@@ -198,7 +198,7 @@ expected saw-tooth; a flat ≈ 0 between refreshes means the policy is not movin
 
 ## 10. The annealed anchor (`--magnet-anneal-steps N`, `gen3_magnet_anneal_v1`)
 
-**OFF by default (0), never run on the GPU.** Built for GROW-1's stage B
+**OFF by default (0). On the GPU only GROW-1's memory cell has run it (four updates, 2026-12-28).** Built for GROW-1's stage B
 ([`../research_state/reviews/scale_and_architecture_2026-12-24.md`](../research_state/reviews/scale_and_architecture_2026-12-24.md) §3.5;
 the staged form Loxias describes: PPO with a KL anchor to the distilled checkpoint annealed 1 → 0, then plain PPO).
 
@@ -233,8 +233,8 @@ loss += β · w · mean over rows of KL(π_θ(·|s) ‖ π_anchor(·|s))      w 
   anneal their `magnet` share is the term at β. `train/magnet_kl` is the KL before any weight.
 - **Cost.** A fold on R1's loss makes `train()` take the full K9(c) loss check with its own host read on every
   micro-batch while 0 < w < 1 or w = 0 in-process (`ppo.train`: `loss is not _mo.loss`), where a plain update defers
-  that read to the optimizer step. **UNVERIFIED on the GPU:** its cost, and the fold on the compiled R1 route
-  (R1's term is an output of the compiled program; the CPU tests run R1 eager).
+  that read to the optimizer step. On the card the fold ran on the compiled R1 route (GROW-1's memory cell: 256 wide,
+  micro-batch 1,024, 66.6 to 69.0 s an update, the anchor's pass 4.85 s); its own cost was not separated.
 - **With the advantage filter** (`--adv-filter-fraction`, `ppo_step.md` "The advantage filter"): allowed. The filter
   chooses the rows the buffer serves and the anchor's column is gathered with them, so the term is taken over the
   kept rows, as the filter puts every loss term on them; `w` does not depend on the selection

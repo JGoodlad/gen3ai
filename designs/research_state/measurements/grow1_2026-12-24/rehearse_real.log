@@ -1,0 +1,58 @@
+2026-12-28 12:22:14 GROW1W: START a s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --arch production --d-model 256 --trun ... to 9000
+2026-12-28 12:22:22 GROW1W: START-CHECK a s1: child 317496 is a sound start
+2026-12-28 12:24:11 GROW1W: LINE-CHECK a s1: OK at start 1
+2026-12-28 12:36:30 GROW1W: FIRST-SAVE a s1: the record is the registered launch at step 3000
+2026-12-28 12:36:30 GROW1W: REHEARSAL: SIGKILL the trainer 317496
+2026-12-28 12:36:32 GROW1W: START-CHECK a s1: child 352168 is a sound start
+2026-12-28 12:37:22 GROW1W: LINE-CHECK a s1: OK at start 2
+2026-12-28 12:49:11 GROW1W: REHEARSAL: SIGKILL the launcher's whole process group
+2026-12-28 12:49:12 GROW1W: END a s1: launcher exit 137 after 1618 s (stage A 1618 s); recorded step 3000
+2026-12-28 12:49:12 GROW1W: HOLD: a s1: the launcher exited 137 (§7 says which case; `resume` is the orchestrator's ruling)
+2026-12-28 12:49:12 GROW1W: REHEARSAL: leg a ended with exit 1 (1 = HOLD, expected)
+2026-12-28 12:49:12 GROW1W: HOLD: a s1: <scratch>/real/models/rb_grow1a_s5501 exists without an end record (`resume`, on the orchestrator's ruling)
+2026-12-28 12:49:12 GROW1W: REHEARSAL: the same command on an unfinished run: exit 1 (1 = HOLD, expected)
+2026-12-28 12:49:12 GROW1W: RESUME a s1 from its own checkpoint 6000 to 9000
+2026-12-28 12:49:17 GROW1W: START a s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /tmp/claude-1000/-home-goodlad ... to 9000
+2026-12-28 12:49:23 GROW1W: VOID a s1: START: PROBLEM: start 1 is not the registered argv: 116 tokens for 13, first difference at 11: ['--n-envs', '256'] for ['--run-dir', '<scratch>/real/models/rb_grow1a_s5501']; stopping the launcher's process group 391269
+2026-12-28 12:49:26 GROW1W: END a s1: launcher exit 9 after 9 s (stage A 1627 s); recorded step 3000
+2026-12-28 12:49:26 GROW1W: HOLD: a s1: a guard stopped the launch (the VOID line above)
+2026-12-28 12:49:26 GROW1W: REHEARSAL FAILED at the resume
+2026-12-28 12:50:30 GROW1W: HOLD: a s1: <scratch>/real/models/rb_grow1a_s5501 exists without an end record (`resume`, on the orchestrator's ruling)
+2026-12-28 12:50:30 GROW1W: REHEARSAL: the same command on an unfinished run: exit 1 (1 = HOLD, expected)
+2026-12-28 12:50:30 GROW1W: RESUME a s1 from its own checkpoint 6000 to 9000
+2026-12-28 12:50:37 GROW1W: START a s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /tmp/claude-1000/-home-goodlad ... to 9000
+2026-12-28 12:50:45 GROW1W: START-CHECK a s1: child 396680 is a sound start
+2026-12-28 12:50:51 GROW1W: END a s1: launcher exit 3 after 14 s (stage A 1641 s); recorded step 3000
+2026-12-28 12:50:51 GROW1W: HOLD: a s1: the launcher exited 3 (§7 says which case; `resume` is the orchestrator's ruling)
+2026-12-28 12:50:51 GROW1W: REHEARSAL FAILED at the resume
+2026-12-28 12:51:05 GROW1W: HOLD: a s1: <scratch>/real/models/rb_grow1a_s5501 exists without an end record (`resume`, on the orchestrator's ruling)
+2026-12-28 12:51:05 GROW1W: REHEARSAL: the same command on an unfinished run: exit 1 (1 = HOLD, expected)
+2026-12-28 12:51:05 GROW1W: RESUME a s1 from its own checkpoint 6000 to 9000
+2026-12-28 12:51:11 GROW1W: START a s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /tmp/claude-1000/-home-goodlad ... to 9000
+2026-12-28 12:51:19 GROW1W: START-CHECK a s1: child 399925 is a sound start
+2026-12-28 12:52:42 GROW1W: LINE-CHECK a s1: OK at start 1
+2026-12-28 13:04:59 GROW1W: FIRST-SAVE a s1: the record is the registered launch at step 9000
+2026-12-28 13:05:46 GROW1W: END a s1: launcher exit 0 after 875 s (stage A 2516 s); recorded step 9093
+2026-12-28 13:05:50 GROW1W: GUARDS a s1: OK at step 9093 (target); 5 updates to step 9,093; rate 3.00e-04; least free nan MiB, since networks play nan; first game against a network by step 1056
+2026-12-28 13:05:50 GROW1W: RESUME a s1 COMPLETE: the stage's own command continues
+2026-12-28 13:05:50 GROW1W: SKIP a s1: it ended at step 9093
+2026-12-28 13:05:57 GROW1W: START b s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /tmp/claude-1000/-home-goodlad ... to 12093
+2026-12-28 13:06:05 GROW1W: START-CHECK b s1: child 430275 is a sound start
+2026-12-28 13:07:21 GROW1W: VOID b s1: LINES: PROBLEM: 0 line(s) '[MAGNET] --magnet-kl-coef 1 --magnet-anneal-steps 10,000,000: ...' for 1 start(s); stopping the launcher's process group 429966
+2026-12-28 13:07:25 GROW1W: END b s1: launcher exit 241 after 88 s (stage B 88 s); recorded step 0
+2026-12-28 13:07:25 GROW1W: HOLD: b s1: a guard stopped the launch (the VOID line above)
+2026-12-28 13:07:25 GROW1W: REHEARSAL FAILED
+2026-12-28 13:07:40 GROW1W: SKIP a s1: it ended at step 9093
+2026-12-28 13:07:47 GROW1W: START b s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /tmp/claude-1000/-home-goodlad ... to 12093
+2026-12-28 13:07:56 GROW1W: START-CHECK b s1: child 434320 is a sound start
+2026-12-28 13:09:08 GROW1W: LINE-CHECK b s1: OK at start 1
+2026-12-28 13:22:13 GROW1W: FIRST-SAVE b s1: the record is the registered launch at step 12000
+2026-12-28 13:23:16 GROW1W: END b s1: launcher exit 0 after 929 s (stage B 1017 s); recorded step 12174
+2026-12-28 13:23:19 GROW1W: GUARDS b s1: OK at step 12174 (target); 3 updates to step 12,174; rate 6.98e-05; least free nan MiB, since networks play nan; first game against a network by step 10126
+2026-12-28 13:23:27 GROW1W: START c s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /tmp/claude-1000/-home-goodlad ... to 16093
+2026-12-28 13:23:35 GROW1W: START-CHECK c s1: child 466686 is a sound start
+2026-12-28 13:24:51 GROW1W: LINE-CHECK c s1: OK at start 1
+2026-12-28 13:38:15 GROW1W: FIRST-SAVE c s1: the record is the registered launch at step 15000
+2026-12-28 13:44:18 GROW1W: END c s1: launcher exit 0 after 1251 s (stage B 2268 s); recorded step 16294
+2026-12-28 13:44:21 GROW1W: GUARDS c s1: OK at step 16294 (target); 4 updates to step 16,294; rate 6.98e-05; least free nan MiB, since networks play nan; first game against a network by step 13256
+2026-12-28 13:44:21 GROW1W: REHEARSAL COMPLETE: 4784 s of launches on student 1; hours 1.3289

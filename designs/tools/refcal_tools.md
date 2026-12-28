@@ -13,6 +13,7 @@ tables `src/main/refcal/spec.py`; each module's docstring is the detail of recor
 | `h2_xcal` (H2 XCAL, folder h2_xcal_2026-12-21) | 49 banked files × 7, **each row only on the panels of its own banked Kakuna contrast**: 49 rows on `forum72`, 24 on `heldout72_hpfix`, 24 on `p72` (343 + 168 + 168 = 679 cells); no `pool` leg | `h2_xcal` (`h2xcal_rehearsal`) | `h2xcal` | `h2_xcal_leg_v1` | `xcal_rule.py`, beside its PREREG |
 | `h1_opp_t` (H1 OPP-T's gate cross, folder h1_opp_t_2026-12-21, §6 and Amendment 2) | 6 files (three control `ctl`, three lever forks `opt`) × 7 = 42 cells, on the four legs: `g3_sixes`' shape under its own names, on **schedule seed 1** | `h1_opp_t` (`h1oppt_rehearsal`) | `h1oppt` | `h1_opp_t_leg_v1` | `h1_rule.py`, beside its PREREG |
 | `h1_opp_t_half` (H1 OPP-T's REPORTED half-dose leg, the same folder, §6.1; manifest `files_half.json`) | 6 files (the 470M nodes of the same six lineages, `ctl10` / `opt10`) × 7 = 42 cells, on the three panels; no `pool` leg | `h1_opp_t_half` (`h1oppthalf_rehearsal`) | `h1oppthalf` | `h1_opp_t_half_leg_v1` | none: `half_dose_report.py` REPORTS one figure, never a class |
+| `grow1_a1`, `grow1_a`, `grow1_a2`, `grow1_b1`, `grow1_b` (GROW-1's five crosses, `../research_state/measurements/grow1_2026-12-24/`, §5.2; manifests `files_a1.json` … `files_b.json`; NOT registered to play until that folder holds a PREREG) | 2, 6, 6, 2 and 12 files × 7, on the three panels; no `pool` leg. The committed manifests hold the banked rows alone, so every plan is refused until the students are armed in a read worktree; **schedule seeds 7, 4, 5, 8, 6** | the registration's name (`grow1a_rehearsal` …) | `grow1a` … | `grow1_a_leg_v1` … | `grow1_rule.py` |
 | `avg3` (AVG, folder avg_2026-12-22, §4) | 6 files (three finals at 460M `fin`, the three averages `avg` of each lineage's 440M, 450M and 460M checkpoints) × 7 = 42 cells, on the three panels; no `pool` leg | `avg3` (`avg3_rehearsal`) | `avg3` | `avg3_leg_v1` | `avg_rule.py`, beside its PREREG |
 | `cool` (COOL's gate cross, folder cool_2026-12-22, §6) | 6 files (three control `ctl`, the same three files as `h1_opp_t`'s and `g3_sixes`'; three lever forks `cool`) × 7 = 42 cells, on the four legs: `h1_opp_t`'s shape under its own names, on **schedule seed 2** | `cool` (`cool_rehearsal`) | `cool` | `cool_leg_v1` | `cool_rule.py`, beside its PREREG |
 
@@ -78,7 +79,7 @@ python -m main.refcal.cross read --work-dir W                    # re-derive the
 python -m main.refcal.cross plan --registration g3_sixes --leg <leg> --work-dir W
 ```
 
-Every subcommand takes `--registration` (`avg3`, `cool`, `g1`, `g3_sixes`, `h1_opp_t`, `h1_opp_t_half`, `h2_xcal`; default `g1`). A planned work dir's `shas.json` names
+Every subcommand takes `--registration` (`avg3`, `cool`, `g1`, `g3_sixes`, `grow1_a`, `grow1_a1`, `grow1_a2`, `grow1_b`, `grow1_b1`, `h1_opp_t`, `h1_opp_t_half`, `h2_xcal`; default `g1`). A planned work dir's `shas.json` names
 its registration (`"registration"`; a G1 work dir carries no such key and reads as G1), so `read` and
 `venue-check` take it from the work dir: a typed `--registration` that disagrees is a usage error (exit 2).
 
