@@ -1,0 +1,70 @@
+{
+ "schema": "cool_verdict_v1",
+ "gate_class": "AHEAD",
+ "gate_D_pp": 1.5253968253968277,
+ "gate_interval_pp": [
+  0.7314404469253851,
+  2.3193532038682703
+ ],
+ "label": "CANDIDATE (U NOT RESOLVED)",
+ "candidate": true,
+ "kakuna": "READ",
+ "cool_U": {
+  "psi_pp": 1.625000000000007,
+  "lo_pp": -0.7589651238858929,
+  "hi_pp": 4.008965123885907,
+  "class": "SPANS-ZERO",
+  "at_boundary": false
+ },
+ "cool_home": {
+  "psi_pp": 2.7500000000000027,
+  "lo_pp": -1.2622438847521762,
+  "hi_pp": 6.762243884752181,
+  "class": "SPANS-ZERO",
+  "at_boundary": false
+ },
+ "cool_net": {
+  "sum_pp": 4.37500000000001,
+  "sign": ">= 0",
+  "at_boundary": false,
+  "reported_interval_pp": [
+   -0.13165007377557783,
+   8.881650073775601
+  ]
+ },
+ "reported": {
+  "cool_F": {
+   "psi_pp": -0.2500000000000002,
+   "lo_pp": -4.369501064624118,
+   "hi_pp": 3.869501064624118,
+   "class": "SPANS-ZERO",
+   "at_boundary": false
+  },
+  "cool_H": {
+   "psi_pp": 2.6250000000000053,
+   "lo_pp": -1.4035899223951334,
+   "hi_pp": 6.653589922395144,
+   "class": "SPANS-ZERO",
+   "at_boundary": false
+  },
+  "cool_P": {
+   "psi_pp": 2.500000000000002,
+   "lo_pp": -1.8780696738911438,
+   "hi_pp": 6.878069673891149,
+   "class": "SPANS-ZERO",
+   "at_boundary": false
+  }
+ },
+ "proxy_out_of_sample": {
+  "predicted_cool_U_pp": [
+   0.2145709934032475,
+   1.6799038976254437
+  ],
+  "kakuna_cool_U_interval_pp": [
+   -0.7589651238858929,
+   4.008965123885907
+  ],
+  "label": "PROXY-NOT-CONTRADICTED",
+  "note": "REPORTED; one-sided by construction (only an AHEAD gate is tested)"
+ }
+}

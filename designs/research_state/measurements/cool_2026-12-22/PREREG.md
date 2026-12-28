@@ -994,3 +994,83 @@ the registered [`check_spec_at_pin.txt`](check_spec_at_pin.txt), the checkout cl
 ([`record/check_spec_at_pin_2026-12-25.txt`](record/check_spec_at_pin_2026-12-25.txt)); the three slots hold the
 manifest's sha256 with their marker (Amendment 3, item 6). The swap's pin checkout (`pin_9e97cad5`) and the read pin's
 checkout are kept until the Kakuna read is over.
+
+## 16. The verdict (2026-12-28): `CANDIDATE (U NOT RESOLVED)`; ahead in-house, not resolved against Kakuna
+
+**The label is `CANDIDATE (U NOT RESOLVED)`. This is NOT a resolved Kakuna gain.** The gate is `AHEAD` (§15), the Kakuna
+net is ≥ 0, and `cool_U` is SPANS-ZERO: +1.63 pp [−0.76, +4.01] (90 %). Nothing is adopted and `designs/baselines.json`
+does not move.
+
+The record is [`record/kakuna_read.json`](record/kakuna_read.json) (sha256 `e4124413…da80a`, byte for byte the state's own
+record) and [`record/verdict.json`](record/verdict.json). `cool_rule.py verdict` was run once on the read's files by the
+orchestrator, then re-run on the committed copies against [`record/gate.json`](record/gate.json): exit 0, the same bytes.
+`python -m main.reads check-record` on the committed copy: OK.
+
+**What was played.** §8.1's spec unchanged (sha256 `523c82bc…a54b7`): six files × `forum72`, `heldout72_hpfix`, `p72` and
+`home72` × 40 unit seeds (940–979), 960 of 960 units, 19,200 games, rule `b1_kakuna`, regime `eb565bf20ca656ed`, from the
+clean checkout at the read pin `15136b61`. The six models carry `files.json`'s sha256. One supervisor life, three units
+at once, 2026-12-27 11:03:39 to 2026-12-28 04:51:20 PST; no unit uncounted, no resume, no re-pin. `check-spec` before the
+start printed the registered [`check_spec_at_pin.txt`](check_spec_at_pin.txt). One look, after the last unit.
+
+**The statistics** (§8.2; 90 %, the rule's two-way seeds × teams interval, the wider of its two team schemes; none at a
+boundary):
+
+| name | psi (pp) | interval | class or sign |
+|---|---:|---|---|
+| `cool_U` | +1.63 | [−0.76, +4.01] | SPANS-ZERO |
+| `cool_home` | +2.75 | [−1.26, +6.76] | SPANS-ZERO |
+| `cool_net` = `cool_home` + `cool_U` | +4.38 | reported [−0.13, +8.88] | sign `>= 0` |
+| `cool_F` (REPORTED) | −0.25 | [−4.37, +3.87] | SPANS-ZERO |
+| `cool_H` (REPORTED) | +2.63 | [−1.40, +6.65] | SPANS-ZERO |
+| `cool_P` (REPORTED) | +2.50 | [−1.88, +6.88] | SPANS-ZERO |
+
+The net's class is the sign of its POINT and nothing more: its reported interval holds 0. `cool_U` came with a standard
+error of 1.12 pp and a half-width of 2.38, against the 1.02 and 2.18 §8.3 expected, so the read was weak as registered.
+
+**The home72 alias (Amendment 1, item 2).** The spec declares no `team_aliases`, so one home72 team held under two file
+names counts as two clusters in `cool_home`'s interval above. It moves no point, not `cool_U`, and no label. The same
+split enters the REPORTED interval of `cool_net`, which item 2 did not name; the net's sign is read off its point and is
+untouched. The effect was about 0.08 pp a side on Z12's home72 contrast; it was not re-measured here.
+
+**The proxy (REPORTED): `PROXY-NOT-CONTRADICTED`.** The gate predicted `cool_U` inside [+0.21, +1.68] pp; the rule's
+interval [−0.76, +4.01] overlaps it. One-sided by construction and weak: an interval this wide would also overlap it if
+the lever did nothing. It is not evidence that the cross tracks Kakuna.
+
+**The three pairs, one by one** (points from the record's `run_scores`, pp; no interval is registered for a pair, and a
+ranking of the forks is never licensed):
+
+| pair | F | H | P72 | U | home72 | home72 + U |
+|---|---:|---:|---:|---:|---:|---:|
+| s7381 | +1.88 | +3.50 | +3.63 | +3.00 | +0.63 | +3.63 |
+| s7382 | −1.63 | +4.00 | +1.88 | +1.42 | +4.38 | +5.79 |
+| s7383 | −1.00 | +0.38 | +2.00 | +0.46 | +3.25 | +3.71 |
+
+**Each arm's win rate against Kakuna** (%, a tie a non-win; three files, 2,400 games an arm a panel; descriptions: the
+rule computes no interval for a single arm, so none is a reading against 50 % and none is a goal-(b) read):
+
+| arm | F | H | P72 | U | home72 |
+|---|---:|---:|---:|---:|---:|
+| `cool` | 57.75 | 55.50 | 53.21 | **55.49** | **68.75** |
+| `ctl` | 58.00 | 52.88 | 50.71 | **53.86** | **66.00** |
+
+By file on U: `cool` 55.83 / 55.63 / 55.00, `ctl` 52.83 / 54.21 / 54.54 (s7381 / s7382 / s7383); on home72: `cool`
+67.75 / 70.13 / 68.38, `ctl` 67.13 / 65.75 / 65.13. 14 ties and 82 games at our turn cap in 19,200.
+
+**The guards.** `COMPLETE`, no inconclusive cell, `void` null. The re-derived guards checked all 960 units with no hit. On
+the 240 home72 units the forced-end check reads `unavailable`, because this pin writes no capture there (the same as Z1 /
+Z2's read at this pin): those units were judged by the in-tree guards, armed on every unit.
+
+**What the label licenses, in §9's words.** "Ahead on the proxy and not negative against Kakuna. It licenses BATCH-LONG,
+or a larger read; it is not a Kakuna gain and is never quoted as one. The same veto applies before any nomination": an
+X71-style exploitability probe, not run. A licence is not a registration: nothing is registered, launched or nominated
+here, and what comes next is the orchestrator's.
+
+**What it never licenses (§9).** Adoption or a baseline move; "a cosine beats the KL controller" as a recipe claim (three
+lineages of one ancestor, one schedule); a claim about another floor, start, length or shape, or about a line that is
+not at its plateau; a claim that the noise reading is right; a ranking of the three forks; anything from the trainer's
+own evaluation lines. It cannot say that the decay's shape matters, or that a constant lower rate would not do the same
+(§1.2).
+
+**Cost.** The Kakuna read: 64,061 s (17.8 h) of the anchor lane at three units at once, 0 GPU-h (§10 priced about 19 h).
+The registration in all: 16.78 GPU-h (§15). The read's state (4.9 GiB) and the two pin checkouts are kept; releasing
+them is the orchestrator's.

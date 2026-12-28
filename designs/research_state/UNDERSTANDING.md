@@ -444,6 +444,16 @@ replicated on the 1,600 PastaMittens twins · `c758fcb82`; `measurements/pilotin
   gain is neither shown nor excluded; a loss of more than about 0.3 pp is excluded at this level. The point is over the
   registered +0.3 bar, so COOL (step size, tested by training) is licensed, weakly: one lineage carries it. It says nothing
   against Kakuna. [in-house · ledger 2026-12-22 · *AVG reads `NOT-SEPARATED`*; `measurements/avg_2026-12-22/record/`]
+- **Letting the learning rate decay to near zero on the swap line (COOL) at 460M: ahead in-house, NOT resolved against
+  Kakuna.** Three forks of X74's round-4 finals, + 20M under a cosine from 6.98e-5 to 1e-6, against X76's round-1 finals (the
+  same parents, seeds, target and pin under the KL controller), paired by parent. On G1's fixed-reference cross on U
+  (126,000 games, schedule seed 2): **+1.53 pp [+0.73, +2.32]** (90 %; pairs +1.95, +1.35, +1.27), `AHEAD`, the only one
+  of the three levers gated on this line (G3, H1, COOL) to be so. Against Kakuna (19,200 games): **U +1.63 pp [−0.76, +4.01], SPANS-ZERO**; home72
+  +2.75 [−1.26, +6.76], SPANS-ZERO; the net ≥ 0 by its point. Label `CANDIDATE (U NOT RESOLVED)`: not a Kakuna gain and never
+  quoted as one, and not "no effect" (the read calls a true +2 pp positive about 0.43 of the time). It is not "a cosine
+  beats the controller": one schedule, three lineages of one ancestor, and a constant lower rate was not tried. The gate's
+  prediction for Kakuna ([+0.21, +1.68] pp) is not contradicted, a one-sided and weak test. Nothing is adopted.
+  [in-house and Kakuna · ledger 2026-12-25 and 2026-12-28 · *COOL ENDS*; `measurements/cool_2026-12-22/record/`]
 - **A long union continuation (X63 Stage A) at the plateau: NOT PURSUED.** X26 @380M + 100M with 80 % of each
   side's teams from the 17,876-team union `x63_union_v1` (X62's recombined sixes, N1-P's procedural teams at 3,000, D3's
   set-mutated teams; no forum teams), one seed, against the same +100M on the pool alone (X26c, X63-C), on F against
@@ -1337,9 +1347,10 @@ of the same finals against pool opponents sampling at temperature 0.5 (its third
 2026-12-21) and read `NOT-AHEAD` on 2026-12-24 (its gate `NOT-SEPARATED`, no Kakuna game; §3.1). H2 XCAL, registered with
 it, read `NOT-CONTRADICTED` the same day (§4.16).
 
-**Open now: COOL.** COOL ([PREREG](measurements/cool_2026-12-22/PREREG.md)), registered blind on 2026-12-22 and
-not launched, forks the same finals +20M with the learning rate decayed from 6.98e-5 to 1e-6 against the same control;
-its gate plays both arms on schedule seed 2. It is licensed by AVG (§3.1), weakly, and is the one recipe fork H1's verdict leaves open on this line.
+**Read: COOL, `CANDIDATE (U NOT RESOLVED)`** ([PREREG](measurements/cool_2026-12-22/PREREG.md) §16; ledger 2026-12-28; §3.1):
+the same finals +20M with the learning rate decayed to 1e-6 lead the control in-house and are NOT shown ahead of it against
+Kakuna on U. The label licenses the long large-batch run (BATCH-LONG) or a larger read; neither is registered, an
+exploitability probe is a veto before any nomination, nothing is adopted and no baseline moves.
 
 **Read: X78, the advantage filter, `NOT-SEPARATED`, `LEARNS-LESS-PER-GAME`** ([PREREG](measurements/x78_adv_filter_2026-12-25/PREREG.md)
 §13, 2026-12-26; ledger 2026-12-26): three fresh runs that update on the top quarter of rows by absolute advantage are level with

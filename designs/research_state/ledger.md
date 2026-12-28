@@ -37719,3 +37719,43 @@ about 18.7 GPU-h against a priced 17.5 and a cap of 22.
 View: `STATUS.md` (§2), `UNDERSTANDING.md`.
 
 Tag: **X78 · READ · `NOT-SEPARATED` at equal GPU time, D_gpu −0.98 pp [−4.05, +2.08] (90 %) · `LEARNS-LESS-PER-GAME`, D_steps −6.77 pp [−9.83, −3.70] · yardstick +6.02 pp [2.96, 9.08] · critic guard passed, recalibration owed · 207,000 games, 18.7 GPU-h · the filter is not adopted**
+
+### 2026-12-28 · VERDICT · **COOL ENDS `CANDIDATE (U NOT RESOLVED)`: ahead on the in-house gate, NOT a resolved Kakuna gain. The three forks of the nominated finals trained +20M with the learning rate decayed to 1e-6, minus X76's round-1 control, read +1.63 pp [−0.76, +4.01] against Kakuna on unfamiliar teams (SPANS-ZERO) and +2.75 pp [−1.26, +6.76] on home72 (SPANS-ZERO); the net +4.38 is ≥ 0 by its point (90 %). Nothing is adopted; no baseline moves**
+
+**The registration** ([`measurements/cool_2026-12-22/PREREG.md`](measurements/cool_2026-12-22/PREREG.md), full tier, blind;
+Amendments 0 to 3). The gate's entry is 2026-12-25 (*COOL's gate reads `AHEAD`*); this is its second and last meter. The
+verdict is the PREREG's §16; the record is
+[`record/kakuna_read.json`](measurements/cool_2026-12-22/record/kakuna_read.json) and
+[`record/verdict.json`](measurements/cool_2026-12-22/record/verdict.json).
+
+**What was played.** Six files (three forks `cool`, three controls `ctl`, paired by parent) × F, H, P72 and home72 × 40 unit
+seeds (940–979): 960 of 960 units, 19,200 games, rule `b1_kakuna`, pin `15136b61`, regime `eb565bf20ca656ed`, on the CPU
+from 2026-12-27 11:03:39 to 12-28 04:51:20 PST in one supervisor life. No unit uncounted; one look, after the last unit.
+
+**The verdict** (`cool_rule.py verdict`, once; re-run on the committed copies, the same bytes): gate `AHEAD` (D = +1.53
+in-house pp [+0.73, +2.32]); `cool_U` SPANS-ZERO; `cool_net` `>= 0`, so **`CANDIDATE (U NOT RESOLVED)`**. The net's class is
+the sign of its point; its reported interval [−0.13, +8.88] holds 0.
+
+**REPORTED, deciding nothing.** By panel: F −0.25 [−4.37, +3.87], H +2.63 [−1.40, +6.65], P72 +2.50 [−1.88, +6.88], all
+SPANS-ZERO. By pair (points, no interval registered): U +3.00 / +1.42 / +0.46, home72 +0.63 / +4.38 / +3.25. Win rates
+against Kakuna (descriptions, no interval registered for an arm): U 55.49 % for the forks and 53.86 % for the control,
+home72 68.75 % and 66.00 %. The proxy: `PROXY-NOT-CONTRADICTED` (predicted [+0.21, +1.68] pp), one-sided and weak: an
+interval this wide would also overlap that range if the lever did nothing.
+
+**What it says, in the registration's words.** "Ahead on the proxy and not negative against Kakuna. It licenses BATCH-LONG,
+or a larger read; it is not a Kakuna gain and is never quoted as one." An X71-style exploitability probe is a veto before
+any nomination and was not run. Never licensed: adoption or a baseline move; "a cosine beats the KL controller" as a recipe
+claim; another floor, start, length or shape; that the noise reading is right; a ranking of the forks. Nothing is
+registered or nominated by this entry. The read was weak by registration (it calls a true +2 pp POSITIVE about 0.43 of the
+time), so SPANS-ZERO is not "no effect" either.
+
+**Disclosures.** The spec declares no home72 `team_aliases` (Amendment 1, item 2): one team counts as two clusters in
+`cool_home`'s interval, and in the net's REPORTED interval, which that item did not name; no point, not `cool_U`, no label
+moves. The re-derived forced-end guard is `unavailable` on the 240 home72 units (this pin writes no capture there, as in Z1
+/ Z2's read); the in-tree guards judged them, and no guard hit on any of the 960.
+
+**Cost.** 17.8 h of the anchor lane at three units at once, 0 GPU-h; the registration in all 16.78 GPU-h.
+
+View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (COOL), `../STATUS.md` (§2, §4).
+
+Tag: **COOL · VERDICT · `CANDIDATE (U NOT RESOLVED)` · gate `AHEAD` · Kakuna `cool_U` +1.63 pp [−0.76, +4.01] SPANS-ZERO, `cool_home` +2.75 pp [−1.26, +6.76] SPANS-ZERO, net +4.38 `>= 0` (90 %) · `PROXY-NOT-CONTRADICTED` (weak) · 19,200 games, 0 GPU-h · NOT a resolved Kakuna gain; adopts nothing, no baseline moves**
