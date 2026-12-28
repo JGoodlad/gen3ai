@@ -147,7 +147,12 @@ it trained every row and logged a filter until this refusal existed). Also refus
 
 **Evidence.** `instrumented_ppo_adv_filter_test.py` (the selection; the buffer in every device-batch mode; a real
 filtered update on the golden rows: R1's inputs, the logged KL and clip fraction, the step count, the untouched
-buffer; OFF is the golden's bytes; the gate's inputs). CPU only: the learning read (X78, registered 2026-12-25) has not run.
+buffer; OFF is the golden's bytes; the gate's inputs). **The learning read ran and did not adopt it**: X78 (ledger
+2026-12-26), three runs from scratch to 50M steps at K = 0.25 against BOUNDARY-1's production runs, reads
+`NOT-SEPARATED`, `LEARNS-LESS-PER-GAME`: "level with BOUNDARY-1's production runs at equal GPU time, −0.98 pp [−4.05,
++2.08] (90 %), and behind at equal games, −6.77 pp [−9.83, −3.70], in-house on unfamiliar teams. The filter is not
+adopted". The critic came out squeezed toward 0.5 (raw ECE 0.066 to 0.075 against the control's about 0.02). The flag's
+deletion is due (`designs/ops/flag_census.md`).
 
 ## The optional-telemetry cadence (`--diagnostics-every N`, `gen3_diagnostics_cadence_v1`, config v124)
 
