@@ -193,11 +193,9 @@ check (exit 7): rehearse into a fresh `--ledger-root`.
   armed manifest had reached `main` refused at its plan (exit 3) and left no ledger root. **`h1_opp_t_half` was DROPPED:**
   its manifest holds three of six rows and is refused; `half_dose_report.py` has met stand-in reports only.
   `read_tools_test.py` beside H1's PREREG feeds this tool's reports through the frozen `h1_rule.py gate`.
-- **The `cool` registration has NOT run a leg, and its manifest is not complete.** Until COOL's files amendment
-  adds the three forks (`make_files.py arm` beside its PREREG) the manifest holds three of its six rows.
-  **Executed (2026-12-22), CPU, no game:** `plan` for `cool` refused (exit 3, "3 calibrated files and 7 references,
-  not 6 and 7"). Tested on stand-in manifests and a written ledger (`spec_test.py`, `cross_test.py`): its shape
-  (`h1_opp_t`'s under COOL's names, on seed 2), its rule text, plan, argv and 6 × 7 report, and the COMMITTED
+- **`cool` was READ on the card (2026-12-25):** its four legs, 42 cells each, both arms on schedule seed 2, every cell whole, no leg
+  resumed (1,436 to 1,628 s a leg); the manifest holds its six rows. Tested on stand-in manifests and a written ledger (`spec_test.py`,
+  `cross_test.py`): its shape (`h1_opp_t`'s under COOL's names, on seed 2), its rule text, plan, argv and 6 × 7 report, and the COMMITTED
   manifest's three control rows against `h1_opp_t`'s, entry for entry. `cool_tools_test.py` beside COOL's PREREG
   feeds the reports this tool writes for `cool` through the frozen `cool_rule.py gate`, which refuses a leg whose
   report does not name schedule seed 2.

@@ -600,3 +600,63 @@ nothing was written to the run and no process was touched; the look's games are 
 session: s5301 5,511 trace files, 307 with the order difference, 10 with an entrant dying on Spikes; X78's s5403 5,718, 254 and 5. The
 saved games are loss-enriched, so a file count could carry a faint hint of strength; the two runs were at different points in training,
 and nothing is drawn from it. Cause: the agent's brief did not name PLAIN-1's blind paths; the orchestrator's briefs name them from now on.
+
+## 15. The read (2026-12-28): `BEHIND-CLOSING`, per game `BEHIND-PER-GAME-NOT-CLOSING`
+
+Decided once by `plain1_look.py decide` at 06:42:41 PST on 2026-12-28, at the 100M look; the 50M look had read `CONTINUE`, which is no class
+(2026-12-27 07:55:42). The records are the looks' own bytes: [`record/look_100M/`](record/look_100M/) and [`record/look_50M/`](record/look_50M/)
+(`verdict.json`, `inputs.json`), the driver's lines [`record/driver.status.txt`](record/driver.status.txt). `recheck` on the committed copies
+returns both verdicts (exit 0). No cross carries a reason, no bound is at the boundary.
+
+**Amendment 1 item 5's sentence:** "Behind by 5.60 pp [2.52, 8.68] even with a half more steps, the gap per game closing at 1.64 pp a doubling. The
+deficit belongs to **the specialised bundle, including the information in `h` and `r`**; never to the physics or to the priors alone."
+
+On U, in pp, the plain arm minus the control C, 90 %:
+
+| | 70M | 85M | 100M | averaged |
+|---|---:|---:|---:|---:|
+| equal GPU time (C at 47, 57, 67M): `D_gpu`, decides | −6.96 | −4.64 | −5.19 | **−5.60 [−8.68, −2.52]** |
+| equal steps: `D_steps`, the per-game label | −11.31 | −9.67 | −8.42 | **−9.80 [−12.86, −6.74]** |
+
+| the trend | estimate |
+|---|---:|
+| the equal-steps gap at 25, 35, 50, 70, 100M | −11.66, −13.02, −13.43, −11.31, −8.42 |
+| its slope, pp a doubling | **+1.64 [+0.15, +3.14]** |
+| the line at 300M steps, per game | −7.31 [−11.54, −3.08] |
+| the same, with today's bought steps granted for ever | −3.11 [−7.34, +1.12] |
+
+**The two labels do not contradict each other** (`plain1_rule.decide`): `CLOSING` in the outcome says that the equal-steps gap is shrinking (the
+slope's lower end is above 0) and that, with the cheaper step's advantage kept, the 300M projection no longer excludes catching up (its upper end is
++1.12), while `NOT-CLOSING` in the per-game label says that at equal games the same projection is still under zero at 300M (its upper end is −3.08): the gap
+shrinks, and not fast enough to be gone by then.
+
+**How firm the closing is.** The slope's lower end is 0.15 pp above 0. The gap did not shrink from 25M to 50M; all of the narrowing is after 50M. At
+the 50M look the slope was +1.29 [−0.08, +2.67], which holds 0. The line is straight in log2(steps), which flatters the plain arm (§5.2).
+
+**REPORTED, deciding nothing** (90 %):
+
+- **Our specialisation at equal size** (`wide`: the plain arm against W, our design at the same 256 wide × 3 rounds, both at 100M steps): −8.20 pp
+  [−11.26, −5.13]. It is not cost-matched: W's step costs 1.40 of C's.
+- **What the bought steps are worth on U** (`yard`: C at 100M against C at 67M): +3.41 pp [+0.35, +6.48]. Amendment 1 item 3 priced them at +8.9 pp, measured on
+  pool teams, and called the size on U unmeasured. On U the three equal-time crosses sit 4.20 pp above the equal-steps ones.
+- **Equal steps at 100M by view:** U −8.42 [−11.48, −5.36]; `forum72` −7.56, `heldout72_hpfix` −8.82, `p72` −8.88; home72 −5.71 [−9.07, −2.35]; N −7.06; HF −6.63.
+  home72 minus U: +2.71 [+0.12, +5.31], so the gap is smaller on our own training teams than on unfamiliar ones.
+- **The cost ratio.** The runs' own step times over 10M to 50M give 0.650 against the profile's 0.668, inside the 0.05 band, so the second set of
+  equal-time crosses was not due. Games per decision differ by 1.4 % (ratio 0.986), so equal steps stand for equal games.
+- **The learning rates** ([`record/lr_report_100M.txt`](record/lr_report_100M.txt), [`record/lr_report_50M.txt`](record/lr_report_50M.txt); `main.b1.lr_report`, run after the verdict):
+  the same controller settled the plain arm at 0.61 of C's rate over the second half (geometric means 8.64e-5 to 8.93e-5 against 1.41e-4 to 1.48e-4),
+  as it did W (0.47 over 25M to 50M). The fresh cell's KL median is inside the band, no label.
+
+**What was played.** 495,000 games on the card at pin `15136b61`: 252 cells at 50M (261,000 games), 225 new ones at 100M (234,000), 81 more read from
+the ledger. **Cost:** 141,741 s of launcher wall (39.4 GPU-h, cap 47 h) and about 3.1 h of looks, guards included: about 42.5 GPU-h against ≈ 44 priced and a
+hard cap of 52, the profile outside it. Two HOLDs, both guard texts and neither a run's (Amendments 3 and 4); no GPU fault, no run lost.
+
+**What it does not say.** In-house games on unfamiliar teams, from scratch, to 100M steps, three seeds a side. It is not an adoption, moves no baseline,
+recipe or production config, and is no claim against Kakuna or Foul Play. It says nothing about a larger plain network (320 × 4, the one at our cost,
+was not trained), about anything past 100M steps but a projection, about which part of the bundle earns the lead, or about a wide game (Amendment 1
+item 8). Both arms read the same observation and its few hand-made columns (§3.2). It does not show that specialisation has no ceiling: §1 says a head start is largest early.
+
+**What follows** (Amendment 1 item 5): the experiment stops. The next leg is the orchestrator's choice and none is chosen. GROW-1's student stays our own
+design, 256 wide × 3 rounds. Any new training goes to the owner with its cost first. Nothing is registered, approved or launched by this section. The
+condition Amendment 2 item 3 and Amendment 3 item 3 named for their two freezes on main (`src/main/b1`, `designs/production_config.json`), PLAIN-1's end, is met;
+lifting them, and the kit's class fix of Amendment 4 item 3, are the orchestrator's.

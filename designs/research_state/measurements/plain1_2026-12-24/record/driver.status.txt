@@ -1,0 +1,48 @@
+2026-12-26 11:50:32 PLAIN1W: ARMED: pin 15136b61, trainer cores 0-4,8-12, lease owner Training Oct, seeds 5301 5302 5303, 0 s already spent
+2026-12-26 11:50:39 PLAIN1W: HOLD: s5301: the dry run does not print '8 of 32 RECIPE knob(s) differ from recipe.fresh' (see /home/goodlad/gen3ai_archive/plain1/p1_s5301.dryrun.txt)
+2026-12-26 11:58:32 PLAIN1W: ARMED: pin 15136b61, trainer cores 0-4,8-12, lease owner Training Oct, seeds 5301 5302 5303, 0 s already spent
+2026-12-26 11:58:39 PLAIN1W: START s5301 phase 1: python -m main.launcher --restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5301 --device cuda --log-level periodic --run-name rb_plain1_s5301
+2026-12-26 11:58:49 PLAIN1W: START-CHECK s5301: child 1949694 is a sound start
+2026-12-26 12:07:51 PLAIN1W: FIRST-SAVE s5301: check-run OK, stamp production_config@8a9be0753ba9, 141 tensors, 3,870,564 trained parameters
+2026-12-26 12:13:22 PLAIN1W: PACE s5301: PACE: 370.1 s per 1M steps over 18 rows; over C's pilot (517.86): 0.715
+2026-12-26 17:59:43 PLAIN1W: END s5301 phase 1: launcher exit 0 after 21664 s (all launches 21664 s); recorded step 50045834
+2026-12-26 17:59:50 PLAIN1W: GUARDS s5301 at 50000000: OK
+2026-12-26 17:59:56 PLAIN1W: START s5302 phase 1: python -m main.launcher --restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5302 --device cuda --log-level periodic --run-name rb_plain1_s5302
+2026-12-26 18:00:06 PLAIN1W: START-CHECK s5302: child 2237050 is a sound start
+2026-12-26 18:08:01 PLAIN1W: FIRST-SAVE s5302: check-run OK, stamp production_config@8a9be0753ba9, 141 tensors, 3,870,564 trained parameters
+2026-12-26 18:13:27 PLAIN1W: PACE s5302: PACE: 359.0 s per 1M steps over 18 rows; over C's pilot (517.86): 0.693
+2026-12-27 00:01:59 PLAIN1W: START-CHECK s5302: child 2394178 is a sound start
+2026-12-27 00:06:44 PLAIN1W: END s5302 phase 1: launcher exit 0 after 22008 s (all launches 43672 s); recorded step 50055838
+2026-12-27 00:06:51 PLAIN1W: GUARDS s5302 at 50000000: OK
+2026-12-27 00:06:56 PLAIN1W: START s5303 phase 1: python -m main.launcher --restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --arch production --ent-coef 0.0125 --behaviour-check warn --allow-nonproduction-arch --unified-moves off --no-damage-op --no-damage-outgoing --damage-matrices off --damage-topk 0 --move-belief-mode off --no-move-prior-fusion --no-move-latent --opp-belief-cls-k 0 --no-item-belief --no-spread-belief --no-spread-belief-nature --no-t0-species-prior --no-species-prior-fusion --entity-topk-seats 0 --no-entity-tail-seats --edge-bias-families off --no-value-entity-pool --no-value-entity-pool-full --mon-hazard-cost off --move-set-closure off --no-op-drop-renders --no-op-believed-lean --opp-belief-aux-coef 0 --opp-intent-coef 0 --move-belief-coef 0 --move-belief-latent-coef 0 --spread-belief-coef 0 --item-belief-coef 0 --hp-type-belief-coef 0 --d-model 256 --trunk-ffn-dim 512 --checkpoint-every-steps 1000000 --steps 50000000 --seed 5303 --device cuda --log-level periodic --run-name rb_plain1_s5303
+2026-12-27 00:07:06 PLAIN1W: START-CHECK s5303: child 2409684 is a sound start
+2026-12-27 00:15:07 PLAIN1W: FIRST-SAVE s5303: check-run OK, stamp production_config@8a9be0753ba9, 141 tensors, 3,870,564 trained parameters
+2026-12-27 00:20:38 PLAIN1W: PACE s5303: PACE: 362.2 s per 1M steps over 18 rows; over C's pilot (517.86): 0.699
+2026-12-27 06:08:51 PLAIN1W: START-CHECK s5303: child 2527274 is a sound start
+2026-12-27 06:24:01 PLAIN1W: END s5303 phase 1: launcher exit 0 after 22625 s (all launches 66297 s); recorded step 50052986
+2026-12-27 06:24:06 PLAIN1W: GUARDS s5303 at 50000000: OK
+2026-12-27 07:55:42 PLAIN1W: LOOK 50M: CONTINUE (/home/goodlad/gen3ai_archive/plain1/look_50M/result/verdict.json)
+2026-12-27 07:55:46 PLAIN1W: START s5301 phase 2: python -m main.launcher --restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --model models/rb_plain1_s5301/final_model.zip --steps 100000000 --device cuda --log-level periodic
+2026-12-27 07:55:56 PLAIN1W: START-CHECK s5301: child 2595113 is a sound start
+2026-12-27 13:57:05 PLAIN1W: START-CHECK s5301: child 2769877 is a sound start
+2026-12-27 14:45:28 PLAIN1W: END s5301 phase 2: launcher exit 0 after 24582 s (all launches 90879 s); recorded step 100001147
+2026-12-27 14:45:36 PLAIN1W: HOLD: s5301: the kit's check-run at 100000000 failed (see /home/goodlad/gen3ai_archive/plain1/end_s5301_100000000.check_run.json, .err)
+2026-12-27 14:57:09 PLAIN1W: ARMED: pin 15136b61, trainer cores 0-4,8-12, lease owner Training Oct, seeds 5301 5302 5303, 90879 s already spent
+2026-12-27 14:57:09 PLAIN1W: SKIP s5301 phase 1: its final is at step 100001147
+2026-12-27 14:57:09 PLAIN1W: SKIP s5302 phase 1: its final is at step 50055838
+2026-12-27 14:57:09 PLAIN1W: SKIP s5303 phase 1: its final is at step 50052986
+2026-12-27 14:57:09 PLAIN1W: LOOK 50M: CONTINUE (/home/goodlad/gen3ai_archive/plain1/look_50M/result/verdict.json)
+2026-12-27 14:57:10 PLAIN1W: SKIP s5301 phase 2: its final is at step 100001147
+2026-12-27 14:57:17 PLAIN1W: GUARDS s5301 at 100000000: OK
+2026-12-27 14:57:23 PLAIN1W: START s5302 phase 2: python -m main.launcher --restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --model models/rb_plain1_s5302/final_model.zip --steps 100000000 --device cuda --log-level periodic
+2026-12-27 14:57:33 PLAIN1W: START-CHECK s5302: child 2816461 is a sound start
+2026-12-27 20:59:13 PLAIN1W: START-CHECK s5302: child 3079918 is a sound start
+2026-12-27 22:02:07 PLAIN1W: END s5302 phase 2: launcher exit 0 after 25484 s (all launches 116363 s); recorded step 100011945
+2026-12-27 22:02:16 PLAIN1W: GUARDS s5302 at 100000000: OK
+2026-12-27 22:02:25 PLAIN1W: START s5303 phase 2: python -m main.launcher --restart-interval-hours 6 --pin-commit 15136b61634b667bb9da5ccc6647ff9265238829 --model models/rb_plain1_s5303/final_model.zip --steps 100000000 --device cuda --log-level periodic
+2026-12-27 22:02:35 PLAIN1W: START-CHECK s5303: child 3128009 is a sound start
+2026-12-28 04:04:25 PLAIN1W: START-CHECK s5303: child 3393208 is a sound start
+2026-12-28 05:05:23 PLAIN1W: END s5303 phase 2: launcher exit 0 after 25378 s (all launches 141741 s); recorded step 100010455
+2026-12-28 05:05:30 PLAIN1W: GUARDS s5303 at 100000000: OK
+2026-12-28 06:42:41 PLAIN1W: LOOK 100M: BEHIND-CLOSING (/home/goodlad/gen3ai_archive/plain1/look_100M/result/verdict.json)
+2026-12-28 06:42:41 PLAIN1W: PLAIN-1 COMPLETE: BEHIND-CLOSING, 141741 s of launcher wall

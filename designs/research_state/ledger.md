@@ -37759,3 +37759,40 @@ moves. The re-derived forced-end guard is `unavailable` on the 240 home72 units 
 View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (COOL), `../STATUS.md` (§2, §4).
 
 Tag: **COOL · VERDICT · `CANDIDATE (U NOT RESOLVED)` · gate `AHEAD` · Kakuna `cool_U` +1.63 pp [−0.76, +4.01] SPANS-ZERO, `cool_home` +2.75 pp [−1.26, +6.76] SPANS-ZERO, net +4.38 `>= 0` (90 %) · `PROXY-NOT-CONTRADICTED` (weak) · 19,200 games, 0 GPU-h · NOT a resolved Kakuna gain; adopts nothing, no baseline moves**
+
+### 2026-12-28 · VERDICT · **PLAIN-1 ENDS `BEHIND-CLOSING`: a plain entity transformer (256 wide × 3 rounds, without our hand-built physics, relations, beliefs and priors), from scratch to 100M steps, three seeds, is behind BOUNDARY-1's three production runs by 5.60 pp [2.52, 8.68] (90 %) at equal GPU hours, in-house on unfamiliar teams, the gap per game closing at 1.64 pp a doubling. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone**
+
+**The registration** ([`measurements/plain1_2026-12-24/PREREG.md`](measurements/plain1_2026-12-24/PREREG.md), full tier, blind; Amendments 0 to 4,
+Disclosure D1). The verdict is its §15; the records are
+[`record/look_100M/`](measurements/plain1_2026-12-24/record/look_100M/) and [`record/look_50M/`](measurements/plain1_2026-12-24/record/look_50M/). Decided
+once at 06:42:41 PST; `recheck` on the committed copies returns the same verdicts. The 50M look (2026-12-27) read `CONTINUE`, no class.
+
+**The numbers** (U, the plain arm minus the control, 90 %). Equal GPU time, which decides (70, 85, 100M of its steps against 47, 57, 67M of ours, averaged):
+**−5.60 pp [−8.68, −2.52]** (−6.96, −4.64, −5.19). Equal steps at the same three points: **−9.80 pp [−12.86, −6.74]** (−11.31, −9.67, −8.42), label
+`BEHIND-PER-GAME-NOT-CLOSING`. The equal-steps gap's slope: +1.64 pp a doubling [+0.15, +3.14]; the line at 300M steps: −7.31 [−11.54, −3.08] per game,
+−3.11 [−7.34, +1.12] with today's bought steps granted for ever. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone.
+
+**The two labels.** `CLOSING`: the equal-steps gap is shrinking and, with the cheaper step kept, the 300M projection does not exclude catching up.
+`NOT-CLOSING`: at equal games the same projection is still under zero at 300M. The closing is thin (its lower end +0.15; at 50M the slope held 0; the gap
+narrowed only after 50M), and a straight line in log2(steps) flatters the plain arm.
+
+**REPORTED, deciding nothing.** Against BOUNDARY-1's W, our design at the same width and depth, both at 100M steps: −8.20 pp [−11.26, −5.13], our
+specialisation at equal size, not at equal cost. Our control at 100M against itself at 67M: +3.41 pp [+0.35, +6.48], what the extra steps are worth on U
+(Amendment 1 had priced them at +8.9 on pool teams). Equal steps at 100M on home72: −5.71 [−9.07, −2.35]; home72 minus U +2.71 [+0.12, +5.31]. The runs' own
+cost ratio 0.650 (the profile's 0.668 decided the files). The plain arm's learning rate settled at 0.61 of the control's under the same controller.
+
+**Limits, the registration's.** In-house games on unfamiliar teams, from scratch, to 100M steps, three seeds a side. No adoption; no baseline, recipe or
+production-config move; no claim against Kakuna or Foul Play; nothing about a larger plain network, about which part of the bundle earns the lead, or about
+a wide game. "Plain" is not "nothing by hand": both networks read the same observation, with its few hand-made columns (PREREG §3.2). It is not evidence that specialisation has no ceiling: a head start is largest early.
+
+**What follows.** The experiment stops. The next leg is the orchestrator's choice and none is chosen. GROW-1's student stays our design at 256 wide × 3
+rounds. New training goes to the owner with its cost first. Nothing is registered, approved or launched by this entry. The grooming hold on
+`rb_plain1_` (`tiers.OPEN_FRESH_CELLS`) is not moved here: this commit is documents and records only.
+
+**Cost.** 495,000 games on the card; 141,741 s of launcher wall and about 3.1 h of looks, about 42.5 GPU-h (≈ 44 priced, cap 52). Two HOLDs, both on
+guard texts (Amendments 3 and 4); no fault, no run lost.
+
+View: `UNDERSTANDING.md` (TL;DR 12, §4.17, §6), `EXPERIMENT_BACKLOG.md` (PLAIN-1, X78), `../STATUS.md` (§2, §4), `../endstate/design_hand_computed_features.md`,
+`../endstate/design_arch_audit.md`, `../endstate/design_learner_recipe.md`, `measurements/grow1_2026-12-24/DRAFT.md`.
+
+Tag: **PLAIN-1 · VERDICT · `BEHIND-CLOSING`, D_gpu −5.60 pp [−8.68, −2.52] (90 %) · `BEHIND-PER-GAME-NOT-CLOSING`, D_steps −9.80 pp [−12.86, −6.74] · slope +1.64 pp a doubling [+0.15, +3.14] · 495,000 games, 42.5 GPU-h · in-house, three seeds, to 100M · adopts nothing, no next leg chosen; GROW-1's student stays ours. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone**

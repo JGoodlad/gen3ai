@@ -163,8 +163,10 @@ under `measurements/`. A number with no pointer is not a measurement.
     [−1.19, +3.31]) and trains 22.5 % faster. A small entity-and-attention toy beats production at equal wall clock
     at 15M (+6.5 pp), but at the plateaus P\* is ahead of the toy's T\* against Kakuna. Retiring the flat policy
     tower for a trunk readout, from scratch, is not ahead at 50M (Q6-N: −0.68 pp, 90 % [−3.74, +2.39]) and stopped
-    there, which is not "no effect" (§4.17). [PASS ×2 · `748f90e6f`, `89d258af6`, `38d767462`, `3010c81ba`;
-    STOPPED-AT-50M · ledger 2026-11-24]
+    there, which is not "no effect" (§4.17). **A plain transformer without our hand-built physics, relations, beliefs and priors, from scratch to 100M steps, is
+    behind ours at equal GPU hours in-house, −5.60 pp, 90 % [−8.68, −2.52], the gap per game shrinking (PLAIN-1, §4.17). The deficit belongs to the specialised bundle, including the
+    information in `h` and `r`; never to the physics or to the priors alone.** [PASS ×2 · `748f90e6f`, `89d258af6`, `38d767462`, `3010c81ba`;
+    STOPPED-AT-50M · ledger 2026-11-24; `BEHIND-CLOSING` · ledger 2026-12-28]
 13. **Human data carries signal, but at matched volume it teaches our network less than our own self-play data.**
     Our intent head predicts human opponents 0.253 nats worse than our own snapshots, and a human opponent model learns
     humans (0.582 nats better than P\*) but does not help search. In X59-S, fresh students of our architecture taught by
@@ -1158,7 +1160,7 @@ all 24 cells above 50). Under the fresh-run seed floor the interval is [+1.35, +
 [MEASURED · in-house head to head, both arms forks at tag `ce3d-pin-9e97cad5`, played at tag `ce3d-pin-333a73dd` on the card; the crosses against C0's and X67's finals REPORTED · ledger 2026-11-22 · *X70 the ent-0 control of the trailing-magnet screen: `ANCHOR-ADDS`*]
 [MEASURED · Kakuna on F and H, engine E6 at pin `15136b616`, rule `b1_kakuna` at 0.90; C0's level DESCRIPTIVE · ledger 2026-11-18 · *The Kakuna read of the banked entropy finals, RECORDED*]
 
-### 4.17 From scratch at 50M: procedural teams in half the pool are behind in-house and stopped; width 256 is not stopped and not read; the trunk readout and five epochs at matched dose are each not ahead and stopped; the control's three runs at 300M, NOT-PLATEAUED, read SPANS-ZERO against P\* on Kakuna, and carried to 350M as forks their dose buys less than +1.2 pp per 100M there (BOUNDARY-1, 2026-11-18 and 2026-11-30; Q6-N, 2026-11-24; Q5-N, 2026-11-25; X75, 2026-12-14)
+### 4.17 From scratch at 50M: procedural teams in half the pool are behind in-house and stopped; width 256 is not stopped and not read; the trunk readout and five epochs at matched dose are each not ahead and stopped; the control's three runs at 300M, NOT-PLATEAUED, read SPANS-ZERO against P\* on Kakuna, and carried to 350M as forks their dose buys less than +1.2 pp per 100M there (BOUNDARY-1, 2026-11-18 and 2026-11-30; Q6-N, 2026-11-24; Q5-N, 2026-11-25; X75, 2026-12-14); a plain network without our hand-built knowledge, to 100M (PLAIN-1, 2026-12-28)
 
 BOUNDARY-1 trains twelve fresh runs in a 2 × 2: width (`d_model` 128 against 256) × team breadth (the pool against
 half `n1_proc_v1` procedural teams), three seeds a cell, every run at `ent_coef` 0.0125, registered to 100M. Its 50M
@@ -1278,6 +1280,17 @@ harm view? It reads no gain.
   effect" and not a retirement: **a tie keeps ten epochs**, the cell cannot adopt five for their speed (showing "no
   worse within 2 pp" needs about ten runs an arm), nothing is read at 100M, and the matched-GPU-time cross, a 100M
   item, is not played.
+- **A plain network without our hand-built knowledge (PLAIN-1, 2026-12-28): `BEHIND-CLOSING`.** Three fresh runs of a plain entity transformer (256 wide
+  × 3 rounds, 3,870,564 parameters, our 32 history tokens kept; no damage operator, edges, beliefs, usage priors or threat seats; the observation's few hand-made columns kept) against C, at C's
+  pin and recipe. A step costs it 0.65 of ours, so equal GPU time sets its 70, 85 and 100M steps against our 47, 57 and 67M: **−5.60 pp [−8.68, −2.52] on U**
+  (90 %, 4 df). The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone.
+  - At equal steps: −9.80 pp [−12.86, −6.74]. That gap shrinks by 1.64 pp a doubling [+0.15, +3.14], a thin sign that rests on the points after 50M, and
+    at equal games its straight-line projection is still under zero at 300M steps (−7.31 [−11.54, −3.08]; the per-game label is the not-closing one).
+  - REPORTED: against W, our design at the same width and depth, −8.20 pp [−11.26, −5.13] at 100M steps each; our own 67M to 100M is worth +3.41 pp
+    [+0.35, +6.48] on U; at equal steps the gap is smaller on home72 (−5.71) than on U (−8.42).
+  - In-house, from scratch, to 100M steps, three seeds a side. It adopts nothing and says nothing against Kakuna, about a larger plain network, about which
+    part of the bundle earns the lead, or that specialisation has no ceiling (a head start is largest early). It is the from-scratch test §4.9's toy,
+    smaller and without history, could not be.
 
 [MEASURED · in-house head to head among the twelve runs' 50M checkpoints, and among C's and W's six at 75M and at 100M, at pin `15136b616`, CUDA · ledger 2026-11-18 · *BOUNDARY-1's 50M look, PLAYED*; ledger 2026-11-21 · *BOUNDARY-1's survivor looks at 75M and 100M, PLAYED*; [`measurements/boundary1_scratch_2026-11-09/PREREG.md`](measurements/boundary1_scratch_2026-11-09/PREREG.md) §18]
 [`LEVEL-POINT-DOWN` ×2 (registered) · Kakuna, breadth on F at 50M (regime `3a44637480dfe027`) and width on U at 100M (regime `5840e458780b1586`), unit seeds 460–579, engine E6 at pin `15136b616`, rule `b1_kakuna` at 0.90; three runs a cell; G4 by Amendment 1 · ledger 2026-12-21 · *Z3 reads both factors `LEVEL-POINT-DOWN`*; [`measurements/z3_b1_factors_kakuna_2026-12-19/record/verdict.json`](measurements/z3_b1_factors_kakuna_2026-12-19/record/verdict.json)]
@@ -1285,6 +1298,7 @@ harm view? It reads no gain.
 [`DOSE-BELOW-BAR` (registered) · Kakuna on U (H, F, P72), engine E6 at pin `15136b616`, rule `b1_kakuna` at 0.90, regime `5840e458780b1586`, unit seeds 120–179; three lineages, the dose past 300M trained in forks; the lead contrasts, the bootstraps and the in-house end crosses (on the card at that pin) REPORTED · ledger 2026-12-14 · *X75's decisive Kakuna read, RECORDED*; ledger 2026-12-18 · *X75's three end crosses*; [`measurements/x75_b1_dose_2026-12-07/PREREG.md`](measurements/x75_b1_dose_2026-12-07/PREREG.md) §8 and Amendment 1, [`record/kakuna_read.json`](measurements/x75_b1_dose_2026-12-07/record/kakuna_read.json)]
 [MEASURED · in-house head to head, Q6-N's three 50M checkpoints against C's, at pin `15136b616`, CUDA · ledger 2026-11-24 · *Q6-N the flat policy tower retired, the 50M look: STOPPED-AT-50M*; [`measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md`](measurements/q6n_policy_readout_fresh_2026-11-20/PREREG.md) §13]
 [MEASURED · in-house head to head, Q5-N's three 50M checkpoints against C's, at pin `15136b616`, CUDA; the meters REPORTED from the runs' own logs · ledger 2026-11-25 · *Q5-N five PPO epochs at matched dose, the 50M look: STOPPED-AT-50M*; [`measurements/q5n_epochs_fresh_2026-11-20/PREREG.md`](measurements/q5n_epochs_fresh_2026-11-20/PREREG.md) §13]
+[`BEHIND-CLOSING` (registered) · in-house head to head, PLAIN-1's three runs against C's (and W's, REPORTED), at pin `15136b616`, CUDA, 495,000 games · ledger 2026-12-28 · *PLAIN-1 ENDS*; [`measurements/plain1_2026-12-24/PREREG.md`](measurements/plain1_2026-12-24/PREREG.md) §15, [`record/`](measurements/plain1_2026-12-24/record/)]
 
 ---
 
@@ -1359,10 +1373,10 @@ BOUNDARY-1's production runs at equal GPU time to 50M steps, −0.98 pp [−4.05
 was worth +6.02 pp [2.96, 9.08]. The critic stayed usable, squeezed toward 0.5 as expected (raw ECE about 0.07 against 0.02, skill
 unchanged after recalibration). Not adopted; the default stays off.
 
-**Running: PLAIN-1** ([PREREG](measurements/plain1_2026-12-24/PREREG.md), 2026-12-24, blind, Amendments 0 to 3; launched 2026-12-26, unfiltered after X78): a plain entity
-transformer at 0.67 of our cost per step, from scratch, against BOUNDARY-1's three production runs at equal GPU hours and equal
-games. It asks what §4.9's toy could not: whether our specialisation is a head start or a ceiling against a plain network
-with capacity. In-house only.
+**Read: PLAIN-1, `BEHIND-CLOSING`** ([PREREG](measurements/plain1_2026-12-24/PREREG.md) §15; ledger 2026-12-28; §4.17): a plain entity transformer
+without our hand-built physics, relations, beliefs and priors, from scratch to 100M steps, trails our network in-house at equal GPU hours. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone. It stops there. Not answered:
+whether our specialisation is a ceiling past 100M steps, and what a larger plain network would do. No next leg is chosen; GROW-1's
+student (a DRAFT, not registered) stays our design at 256 wide × 3 rounds.
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 

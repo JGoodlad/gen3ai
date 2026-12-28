@@ -1,8 +1,8 @@
 # GROW-1 — is size the limit at the level we play at now: the nominated finals distilled online into a larger student, then trained on. DRAFT (2026-12-24)
 
 **Status: DRAFT. This file registers nothing and launches nothing.** It becomes a registration only by the
-orchestrator's GO, as a `PREREG.md` landed before any training step, with every `<…>` below filled and the student
-fixed. Until then no `rb_grow1_*` run exists. Tier when registered: FULL (its result decides whether a larger network
+orchestrator's GO, as a `PREREG.md` landed before any training step, with every `<…>` below filled (the student is
+fixed since 2026-12-28, §2); its training goes to the owner with its cost first. Until then no `rb_grow1_*` run exists. Tier when registered: FULL (its result decides whether a larger network
 is trained at scale; [`../../README.md`](../../README.md) § Registration tiers).
 
 **Proposed by** [`reviews/scale_and_architecture_2026-12-24.md`](../../reviews/scale_and_architecture_2026-12-24.md)
@@ -21,7 +21,7 @@ percentage points of win rate. *GPU-h*: hours of our RTX 3080 Ti. *Marker*: an o
 | | |
 |---|---|
 | question | Does a network 2.4 to 4.4 times the size, started from our best network's play by online distillation and then trained by the same PPO recipe, beat that network's own continuation at equal GPU hours? |
-| the student | **A PARAMETER until PLAIN-1's 100M look** (§2): our design at 256 wide × 3 (6,258,079 parameters) unless PLAIN-1 reads `AHEAD`, then PLAIN-1's plain network at the size its own profile licensed |
+| the student | **OUR DESIGN at 256 wide × 3** (6,258,079 parameters; §2, S1). It was a parameter until PLAIN-1's 100M look; that look read `BEHIND-CLOSING` on 2026-12-28 ([PREREG §15](../plain1_2026-12-24/PREREG.md)), not `AHEAD`, so the plain network is not the student. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone. |
 | stage A | three FRESH students, each distilled from its own teacher on its own games (`--online-teacher`); 20M steps each, one more 20M at most |
 | the gate of stage A | the cross on U, student minus teacher, paired by lineage: CONTINUE at −1.0 pp or better; STOP-ROUTE if under it at the cap |
 | stage B | three FORKS of the distilled files: PPO with a KL anchor to the distilled checkpoint annealed 1 → 0 over 10M steps, then plain PPO, +40M steps |
@@ -42,13 +42,13 @@ percentage points of win rate. *GPU-h*: hours of our RTX 3080 Ti. *Marker*: an o
 - **Agreement with the teacher is not strength** (ledger `L04499`, `L21195`). The meters of §5 stop the distillation
   and hold the hand-over; only the cross passes a gate.
 
-## 2. The student (a parameter), the teacher, the control, and the pin
+## 2. The student (S1, fixed by PLAIN-1 on 2026-12-28), the teacher, the control, and the pin
 
 | | |
 |---|---|
 | the teachers | `models/rb_x74_swapdose_s737{1,2,3}/final_model.zip`, each named by path and sha256 (7371: `8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18`; the other two are read at registration). 2,609,183 trained parameters, 128 wide × 3, config v161, fp32 trunk, served fp32 |
-| student S1 (default) | our design at 256 wide × 3: `--arch production --d-model 256 --trunk-ffn-dim 512`, 6,258,079 parameters. Measured as a from-scratch run: 1,008 steps/s at ten passes, 9.4 GiB update peak (`rb_b1w_s5103`) |
-| student S2 (only on PLAIN-1 `AHEAD`) | PLAIN-1's registered arm (`../plain1_2026-12-24/fresh_arm_plain1.json`), 3,870,564 parameters at 256 wide, or the larger plain network PLAIN-1's follow-up names. Its teacher is still a nominated final: another token set, the same observation and actions ([`pair_check.py`](pair_check.py), §9) |
+| student S1 (**the student**) | our design at 256 wide × 3: `--arch production --d-model 256 --trunk-ffn-dim 512`, 6,258,079 parameters. Measured as a from-scratch run: 1,008 steps/s at ten passes, 9.4 GiB update peak (`rb_b1w_s5103`) |
+| student S2 (NOT TAKEN: only on PLAIN-1 `AHEAD`, which it did not read) | PLAIN-1's registered arm (`../plain1_2026-12-24/fresh_arm_plain1.json`), 3,870,564 parameters at 256 wide, or the larger plain network PLAIN-1's follow-up names. Its teacher is still a nominated final: another token set, the same observation and actions ([`pair_check.py`](pair_check.py), §9) |
 | student S3 (not proposed here) | our design at 384 wide × 3, 11,610,911 parameters. The cells of §6 size it; running it is a later stage |
 | the control | X76's three finals at the step whose GPU hours from 460M equal the student's stage A + stage B (the file is fixed at registration from the measured hours; the review's estimate is about the 520M files), and the 460M finals themselves, REPORTED |
 
@@ -130,7 +130,7 @@ argv. A cell that does not fit records `oom` and the queue continues.
 | 1 | `d256`: our design at 256 wide (no ride-along heads, 6,258,079 parameters), the distillation update, micro-batch 2,048, no accumulation, 1 and 2 passes (`update_s_est` is the two-pass recipe's) | seconds per pass and peak memory of stage A's update at the proposed recipe; **the fold on the compiled route** (it raises if R1's outputs carry no gradient) and its parity gate | 6 |
 | 2 | `d384`: our design at 384 wide, the same at micro-batch 1,024 | whether 11.6M fits, and what a pass costs | 7 |
 | 3 | `collect256`: the real trainer collecting for a 256-wide student with the 7371 final as its teacher | T2 with the teacher's own slot group (capture, parity), the teacher's pass per rollout (`teacher/forward_ms`), env steps per second, collection's peak | 12 |
-| 4 (if PLAIN-1 picks S2) | `dplain256`: PLAIN-1's arm, the distillation update | the same as cell 1 for the plain student | 6 |
+| 4 (not due: PLAIN-1 did not pick S2) | `dplain256`: PLAIN-1's arm, the distillation update | the same as cell 1 for the plain student | 6 |
 | 5 (optional) | `ppo256`: our design at 256 wide under PPO at production's shape | stage B's update cost; `rb_b1w_s5103`'s measured cycle already gives it | 6 |
 
 Cells 1 to 3 are the default list: about 25 minutes. With 4 in place of 2: about 24.

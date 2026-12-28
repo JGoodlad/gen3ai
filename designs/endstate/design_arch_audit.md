@@ -37,7 +37,10 @@ picks. The *critic* is a small head that outputs P(win).
    recipe. So we do not know how much the whole entity design buys at our scale. **The one accidental simple
    run (`ai_v12_01`, 2026-09-06: no edge biases, no extra move seats, no intent heads, no event history, 24.4M
    steps) read 31 Elo ahead of its comparator, inside the 38-Elo noise floor, and was discarded as "a different
-   model" instead of being read as a free control.** (F23, F24; BEHAVIOUR CHANGE, HIGH.)
+   model" instead of being read as a free control.** (F23, F24; BEHAVIOUR CHANGE, HIGH. **ANSWERED IN PART 2026-12-28 by PLAIN-1:** a
+   plain entity transformer, 256 wide × 3 rounds, from scratch to 100M steps, is behind our network in-house by 5.60 pp [2.52, 8.68], 90 %,
+   at equal GPU hours. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone. The entity tokens themselves were in both networks, so
+   the MLP question stays open.)
 2. **19% of the parameters do nothing.** Under the win-probability critic the old value tower (592,129 of
    3,065,882 parameters, MEASURED here) is computed on every forward pass and is in no loss: one training update
    leaves every one of its weights bit-identical. Deleting it changes nothing the model does. (F1; EXACT
@@ -85,7 +88,7 @@ instead of making it rediscover arithmetic from ~10^5 games; the pointer head (t
 variable set of choices); the win-probability critic; the parameter-free Smogon team prior; zero-initialised
 add-ons; the leak-safety design. The entity-token idea is principled *in theory* (a team is a set; treating it
 as a set saves the model from learning 720 orderings), but at our scale it has never been shown to beat a
-plain baseline (finding 1).
+plain baseline (finding 1: PLAIN-1's plain network has entity tokens too, so it does not test this).
 
 **Counts.** 33 findings, 37 bucket entries: **KEEP 18 · EXACT REFACTOR 6 · BEHAVIOUR CHANGE 13** (§7). The single most valuable next
 step is cheap: train the simple controls (§3.3) and read the accidental one.
@@ -164,7 +167,7 @@ rounds (`ARCHITECTURE.md` §2).
 | critic | P(win) | P(win), 17k-param head; a dead 592k tower beside it (F1; DELETED at the version break, 2026-10-07) | right idea; clean up (done) |
 | memory | turn history | 32 event seats in the trunk (F19) | principled; size unmeasured |
 | training data | human bootstrap + self-play league | self-play league only | under-built (out of this audit's scope) |
-| controls | a plain baseline at matched budget | none ever trained deliberately | **missing (F24)** |
+| controls | a plain baseline at matched budget | PLAIN-1, a form of C-ENT, read 2026-12-28 (§1 finding 1); C-MLP never trained | **half filled (F24)** |
 
 **Candidate controls, each one 15M-step arm under the production recipe** (three seeds, the X5 A/B's replicate
 design; meter: the mirrored head-to-head `main.h2h` against blob seeds, plus the `SmallRL` greedy anchor):
@@ -553,7 +556,8 @@ floor". The run directory still exists (`models/ai_v12_01_winprob_critic/`).
   `ai_v12_02_winprob_critic` at matched steps, both win-prob critic; GPU minutes. *Priority:* HIGH.
 
 **F24 · No deliberate simple baseline.** See §3.3 (C-MLP, C-ENT, C-NOCELL). *Bucket:* **BEHAVIOUR CHANGE**.
-*Priority:* HIGH.
+*Priority:* HIGH. *Now:* C-ENT's question was read by PLAIN-1 (2026-12-28; wider, one round deeper than §3.3's and with the event
+history); C-NOCELL is moot (its seven blocks were deleted, U3); C-MLP is untrained.
 
 ### F. Pieces re-justified from first principles (the owner's "we have it is not a reason")
 
@@ -836,3 +840,4 @@ same view).
 | 2026-10-15 | **F6b and F7b: the legacy sides DELETED** (legacy deletion U1, config v156; `designs/ops/legacy_deletion_manifest_2026-10-12.md` D4 / D5) | `--op-reduction` and `--speed-physics` are deleted with their OFF paths (the per-channel hard maxima and the two dominant-move `argmax` payload sites; the `sigmoid(Δspe / 15)` logistic and `_DMG_SPEED_SCALE`); the principled reduction and the speed physics are unconditional behind `damage_op` (D-LD2). A checkpoint that built the op with `max` / `off` is refused, read pinned at `pre-legacy-deletion` | keeping the OFF paths for a bisection (D-LD4) | K9 learner golden byte-identical; `op_reduction_extractor_test.py`, `speed_physics_extractor_test.py` |
 | 2026-10-15 | **F10 and F11: the legacy sides DELETED** (legacy deletion U3, config v157; `designs/ops/legacy_deletion_manifest_2026-10-12.md` B1 / B2 / C1) | `--value-threat-inject` and the critic's threat projection, `--move-resolution` / `--move-resolution-facts` and the seven per-action blocks are deleted with their OFF paths; move resolution and its restored facts are DERIVED from their prerequisites (D-LD2). 🚨 The fresh-init stream moved (D-LD7: the deleted modules were constructed then retired); the trained network's shape is unchanged | keeping the OFF paths for a bisection (D-LD4: an ablation runs pinned at `pre-legacy-deletion`) | the ledger's U3 entry; `research_state/measurements/legacy_deletion_u3_init_2026-10-15/` |
 | 2026-10-25 | Status line made true (docs-health pass) | the 10-06 status said only F11 was built and "everything else is as audited"; the Decision record's rows show F1, F2 (flag), F6b, F7a / b, F10, F11, F16b built 2026-10-06 to 10-09 and the OFF sides of F6b, F7b, F10, F11 deleted 2026-10-15 (U1 / U3); the status now says so and says the text is a 10-05 snapshot | the old line | the Decision record rows above; `designs/ops/legacy_deletion_manifest_2026-10-12.md` |
+| 2026-12-28 | **F24's C-ENT question READ by PLAIN-1: `BEHIND-CLOSING`** (docs worker, the orchestrator's unit) | §1 finding 1, §3.3's table and F24 say it: three from-scratch runs of a plain entity transformer (no operator, edges, beliefs, usage priors or threat seats) to 100M steps against BOUNDARY-1's three production runs, in-house on unfamiliar teams, −5.60 pp [−8.68, −2.52] at equal GPU time and −9.80 pp [−12.86, −6.74] at equal steps (90 %), the gap per game shrinking by 1.64 pp a doubling. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone. No component's bucket moves: the read is of the whole set | reading it as a verdict on any one component, on entity tokens, or on a larger plain network | `../research_state/measurements/plain1_2026-12-24/PREREG.md` §15 |

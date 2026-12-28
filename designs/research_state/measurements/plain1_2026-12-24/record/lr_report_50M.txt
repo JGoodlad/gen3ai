@@ -1,0 +1,81 @@
+Fresh-cell learning-rate report, card plain1 at the 50M look (REPORTED; 6 runs; rungs over every row up to each run's first row at or after 50,000,000; KL median over rows with 10,000,000 <= step <= 50,000,000)
+run             side       base  rows  LR at look  rung  geomean LR 2nd  KL median  rows  rung histogram to the look
+rb_plain1_s5301 fresh   3.0e-04   508  1.0047e-04    -6      1.0472e-04   0.017731   407  -6:197  -5:206  -4:19  -3:8  -2:8  -1:8  +0:16  +1:16  +2:30  off:0
+    rb_plain1_s5301: 0 superseded rows, 4 duplicate-step rows (the earlier kept out), 0 with the rate alone, 0 with the KL alone
+rb_plain1_s5302 fresh   3.0e-04   507  1.0047e-04    -6      1.0047e-04   0.016852   406  -6:331  -5:70  -4:8  -3:8  -2:8  -1:8  +0:16  +1:16  +2:16  +3:26  off:0
+    rb_plain1_s5302: 0 superseded rows, 4 duplicate-step rows (the earlier kept out), 0 with the rate alone, 0 with the KL alone
+rb_plain1_s5303 fresh   3.0e-04   507  1.0047e-04    -6      1.0911e-04   0.017799   406  -6:139  -5:235  -4:47  -3:8  -2:8  -1:8  +0:16  +1:16  +2:30  off:0
+    rb_plain1_s5303: 0 superseded rows, 4 duplicate-step rows (the earlier kept out), 0 with the rate alone, 0 with the KL alone
+rb_b1c_s5101    banked  3.0e-04   507  1.7361e-04    -3      1.7361e-04   0.017498   406  -3:267  -2:82  -1:31  +0:39  +1:31  +2:57  off:0
+    rb_b1c_s5101: 0 superseded rows, 12 duplicate-step rows (the earlier kept out), 0 with the rate alone, 0 with the KL alone
+rb_b1c_s5102    banked  3.0e-04   507  1.7361e-04    -3      1.8493e-04   0.017687   406  -3:166  -2:94  -1:122  +0:31  +1:49  +2:45  off:0
+    rb_b1c_s5102: 0 superseded rows, 12 duplicate-step rows (the earlier kept out), 0 with the rate alone, 0 with the KL alone
+rb_b1c_s5110    banked  3.0e-04   507  1.7361e-04    -3      1.7361e-04   0.017274   406  -3:258  -2:95  -1:54  +0:27  +1:73  off:0
+    rb_b1c_s5110: 28 superseded rows, 12 duplicate-step rows (the earlier kept out), 0 with the rate alone, 0 with the KL alone
+cell fresh   base 3.0e-04  median of its runs' KL medians 0.017731  rungs -6:667  -5:511  -4:74  -3:24  -2:24  -1:24  +0:48  +1:48  +2:76  +3:26  off:0
+cell banked  base 3.0e-04  median of its runs' KL medians 0.017498  rungs -3:691  -2:271  -1:207  +0:97  +1:153  +2:102  off:0
+fresh cell's figure 0.017731; inside the band (0.005 + 1e-06 < figure < 0.02 - 1e-06): yes, no label
+REPORTED meters, never deciding: the median of a run's rows in each 5,000,000-step window below the look ('-': no row), and over 10,000,000 <= step <= 50,000,000; a cell's line is the MEAN of its runs
+clip_fraction (train/clip_fraction)
+                       0-5M    5-10M   10-15M   15-20M   20-25M   25-30M   30-35M   35-40M   40-45M   45-50M   10M-50M
+  rb_plain1_s5301    0.1635   0.2008    0.149   0.1463   0.1454   0.1508   0.1403   0.1365   0.1379    0.143    0.1434
+  rb_plain1_s5302    0.1352   0.2106   0.1509   0.1458   0.1349   0.1378   0.1439   0.1431   0.1436   0.1475     0.143
+  rb_plain1_s5303    0.1594   0.1839   0.1474    0.147   0.1531   0.1528   0.1555   0.1436   0.1393   0.1417    0.1476
+  rb_b1c_s5101       0.1391    0.177   0.1588   0.1407   0.1476   0.1378   0.1411   0.1447   0.1409   0.1435     0.143
+  rb_b1c_s5102       0.1218   0.1866   0.1568   0.1538   0.1544   0.1448   0.1463    0.135   0.1375   0.1424    0.1465
+  rb_b1c_s5110       0.1227   0.1641   0.1606   0.1451   0.1522   0.1401   0.1388    0.139   0.1455   0.1411     0.144
+  cell fresh         0.1527   0.1984   0.1491   0.1464   0.1444   0.1471   0.1466   0.1411   0.1402   0.1441    0.1447
+  cell banked        0.1279   0.1759   0.1588   0.1465   0.1514   0.1409   0.1421   0.1396   0.1413   0.1423    0.1445
+clip_fraction_last_epoch (train/clip_fraction_epoch_<last k>; last epochs seen [9])
+                       0-5M    5-10M   10-15M   15-20M   20-25M   25-30M   30-35M   35-40M   40-45M   45-50M   10M-50M
+  rb_plain1_s5301    0.2085   0.2699   0.2119   0.2011   0.2026   0.2062   0.2031   0.1924   0.1929   0.1972    0.2011
+  rb_plain1_s5302    0.1723   0.2862    0.217   0.2024   0.1917   0.1922   0.1974    0.196   0.1982    0.204    0.1983
+  rb_plain1_s5303    0.2033   0.2439   0.2078   0.2042   0.2098    0.209   0.2093   0.2021   0.1924   0.1967    0.2042
+  rb_b1c_s5101       0.1634   0.2161   0.2052   0.1863   0.1987   0.1848   0.1879   0.1891   0.1863   0.1908    0.1897
+  rb_b1c_s5102       0.1628   0.2337   0.2083   0.2024   0.2021   0.1928   0.1957   0.1858    0.186   0.1928    0.1954
+  rb_b1c_s5110       0.1661   0.2125   0.2042   0.1899   0.1975   0.1851    0.185    0.187   0.1922   0.1914    0.1914
+  cell fresh         0.1947   0.2667   0.2122   0.2026   0.2014   0.2025   0.2033   0.1968   0.1945   0.1993    0.2012
+  cell banked        0.1641   0.2208   0.2059   0.1928   0.1994   0.1876   0.1895   0.1873   0.1881   0.1917    0.1922
+entropy (-train/entropy_loss)
+                       0-5M    5-10M   10-15M   15-20M   20-25M   25-30M   30-35M   35-40M   40-45M   45-50M   10M-50M
+  rb_plain1_s5301     1.301   0.7421   0.6555   0.6214   0.6052   0.6242   0.6321   0.5982   0.6017   0.6075    0.6146
+  rb_plain1_s5302     1.268   0.7394   0.7076   0.6775   0.6778   0.6683   0.6742   0.6605   0.6806    0.662    0.6731
+  rb_plain1_s5303     1.102   0.7057   0.6311   0.6363   0.6585   0.6491   0.6492   0.6264   0.6347   0.6111    0.6371
+  rb_b1c_s5101        1.283   0.6769   0.5968   0.5678   0.5925   0.5796   0.5827   0.5876   0.5769   0.5639    0.5796
+  rb_b1c_s5102        1.135   0.7337   0.5792   0.5759   0.6021    0.581   0.5773    0.576   0.5853   0.5837    0.5818
+  rb_b1c_s5110        1.126   0.6296   0.5988    0.559   0.5849   0.5657   0.5724   0.5796   0.5718   0.5626    0.5728
+  cell fresh          1.224   0.7291   0.6647    0.645   0.6472   0.6472   0.6518   0.6283    0.639   0.6268    0.6416
+  cell banked         1.181   0.6801   0.5916   0.5676   0.5932   0.5754   0.5775    0.581    0.578   0.5701    0.5781
+value_loss (train/value_loss)
+                       0-5M    5-10M   10-15M   15-20M   20-25M   25-30M   30-35M   35-40M   40-45M   45-50M   10M-50M
+  rb_plain1_s5301   0.02361  0.02069   0.0164  0.01613  0.01667  0.01663  0.01663  0.01627  0.01613  0.01627   0.01642
+  rb_plain1_s5302   0.02398  0.02234  0.01592  0.01506  0.01526  0.01502  0.01485  0.01482  0.01525  0.01522   0.01512
+  rb_plain1_s5303   0.02673  0.02015  0.01692  0.01579    0.016  0.01569   0.0158   0.0155  0.01553  0.01623   0.01595
+  rb_b1c_s5101       0.0254  0.02233  0.01852  0.01768  0.01702  0.01718  0.01703  0.01711  0.01715  0.01786   0.01736
+  rb_b1c_s5102      0.02699  0.02067  0.01876  0.01807  0.01854  0.01849  0.01772  0.01748  0.01727  0.01781   0.01799
+  rb_b1c_s5110      0.02677  0.02253  0.01876  0.01876  0.01749  0.01683  0.01737  0.01743  0.01702  0.01774   0.01762
+  cell fresh        0.02477  0.02106  0.01641  0.01566  0.01598  0.01578  0.01576  0.01553  0.01564  0.01591   0.01583
+  cell banked       0.02639  0.02184  0.01868  0.01817  0.01768   0.0175  0.01737  0.01734  0.01715   0.0178   0.01766
+LR floor / ceiling, rows up to the look (at = within float error; beyond = past the bound):
+  rb_plain1_s5301  floor 1.0e-05: 0 at (first None), 0 below; ceiling 6.0e-04: 0 at (first None), 0 above
+  rb_plain1_s5302  floor 1.0e-05: 0 at (first None), 0 below; ceiling 6.0e-04: 0 at (first None), 0 above
+  rb_plain1_s5303  floor 1.0e-05: 0 at (first None), 0 below; ceiling 6.0e-04: 0 at (first None), 0 above
+  rb_b1c_s5101     floor 1.0e-05: 0 at (first None), 0 below; ceiling 6.0e-04: 0 at (first None), 0 above
+  rb_b1c_s5102     floor 1.0e-05: 0 at (first None), 0 below; ceiling 6.0e-04: 0 at (first None), 0 above
+  rb_b1c_s5110     floor 1.0e-05: 0 at (first None), 0 below; ceiling 6.0e-04: 0 at (first None), 0 above
+dose_rate to the look (main.dose, the rows at or before each run's look checkpoint):
+  rb_plain1_s5301  2.453e-08 (lr median 0.0001206 over 50 sidecars rows, 10 epochs, to step 50000038)
+  rb_plain1_s5302  2.044e-08 (lr median 0.0001005 over 50 sidecars rows, 10 epochs, to step 50000055)
+  rb_plain1_s5303  2.453e-08 (lr median 0.0001206 over 50 sidecars rows, 10 epochs, to step 50000043)
+  rb_b1c_s5101     3.532e-08 (lr median 0.0001736 over 50 sidecars rows, 10 epochs, to step 50000412)
+  rb_b1c_s5102     4.239e-08 (lr median 0.0002083 over 50 sidecars rows, 10 epochs, to step 50000041)
+  rb_b1c_s5110     3.532e-08 (lr median 0.0001736 over 50 sidecars rows, 10 epochs, to step 50000220)
+  cell means: fresh 2.317e-08, banked 3.768e-08; fresh / banked 0.6149
+step time over 10,000,000 <= step <= 50,000,000 (the card check's formula; s per 1M steps):
+  rb_plain1_s5301    430.97  (update 28.228 s + collect 14.143 s per 98,316 steps, 407 rows, update share 0.666; train_ms alone 287.1)
+  rb_plain1_s5302    436.35  (update 28.205 s + collect 14.706 s per 98,342 steps, 405 rows, update share 0.657; train_ms alone 286.8)
+  rb_plain1_s5303    453.02  (update 28.237 s + collect 16.301 s per 98,313 steps, 405 rows, update share 0.634; train_ms alone 287.2)
+  rb_b1c_s5101       676.96  (update 42.054 s + collect 24.502 s per 98,316 steps, 405 rows, update share 0.632; train_ms alone 427.7)
+  rb_b1c_s5102       673.93  (update 42.026 s + collect 24.264 s per 98,363 steps, 405 rows, update share 0.634; train_ms alone 427.3)
+  rb_b1c_s5110       680.20  (update 42.145 s + collect 24.723 s per 98,306 steps, 405 rows, update share 0.630; train_ms alone 428.7)
+  cell means: fresh 440.1, banked 677; fresh / banked (rho) 0.6501 = 3488330898553718567909603785/5366127012450513020733245148
