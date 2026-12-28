@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # GROW-1's sizing cells (DRAFT registration §6): memory and time of a DISTILLING student at each candidate size, on
-# the card. At most 30 minutes for the default list. Each cell is one process of the frozen GPU benchmark suite's
+# the card. About 50 minutes for the default list. Each cell is one process of the frozen GPU benchmark suite's
 # update or collect phase with the student's argv (gpu_cells.py says what each adds).
 #
 #   gpu_cells.sh <out-dir> [<cell> ...]                # on the card: needs the GPU lease (root CLAUDE.md rule 5)
 #   QUICK=1 gpu_cells.sh <out-dir> [<cell> ...]        # the CODE PATH on the CPU at tiny shapes; numbers mean nothing
 #
-# Cells (default list: d256 d384 collect256; ≈ 6 + 7 + 12 min):
+# Cells (default list: d256 d384 collect256; ≈ 6 + 7 + 35 min; collect256's T2 cold-compiles 6 graphs, ≈ 25 min):
 #   d256        our design at 256 wide x 3 (6.26M): the distillation update, micro-batch 2,048, NO accumulation, 1 and 2 passes
 #   d384        our design at 384 wide x 3 (11.6M): the same at micro-batch 1,024 (the review's fit estimate)
 #   dplain256   PLAIN-1's arm (256 wide, plain tokens, 3.87M): the same as d256 (run it if PLAIN-1 picks the plain student)
@@ -41,7 +41,9 @@ if [ "$QUICK" = 1 ]; then
   run() { nice -n 19 taskset -c "$CPUS" scripts/ops/mem_cap.sh --max-run-s 3000 10 "$PY" -u "$HERE/gpu_cells.py" "$@"; }
 else
   CPUS=$("$PY" -m utils.core_split trainer-cpus); Q=()
-  run() { taskset -c "$CPUS" scripts/ops/gpu_lock.sh scripts/ops/mem_cap.sh --max-run-s 1500 40 "$PY" -u "$HERE/gpu_cells.py" "$@"; }
+  # the wall bound is the frozen suite's for the cell's phase (gpu_cells.py bound): a flat 1,500 s killed collect256 in T2
+  run() { local BOUND; BOUND=$("$PY" "$HERE/gpu_cells.py" bound "$1") || return 2
+          taskset -c "$CPUS" scripts/ops/gpu_lock.sh scripts/ops/mem_cap.sh --max-run-s "$BOUND" 40 "$PY" -u "$HERE/gpu_cells.py" "$@"; }
 fi
 echo "[grow1 cells] commit $(git rev-parse HEAD) quick=$QUICK cpus $CPUS start $(date '+%F %T')" | tee -a "$OUT/queue.log"
 for CELL in "$@"; do

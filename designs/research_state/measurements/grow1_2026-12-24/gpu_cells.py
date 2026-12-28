@@ -2,6 +2,7 @@ r"""GROW-1's sizing cells: ONE cell per process (the frozen suite's rule), drive
 
     python gpu_cells.py update  <out.json> --student "<trainer argv>" --batch B --accum K --epochs 1,2 [--plain-ppo] [--quick]
     python gpu_cells.py collect <out dir>  --student "<trainer argv>" --teacher <zip> [--obs-gap accept] [--quick]
+    python gpu_cells.py bound <update|collect>        # the cell's wall bound on the card, in seconds
 
 ``update``: the frozen suite's UPDATE cell (`agents.training.gpu_bench_update.run_cell`: the learner's real `train()`
 on the fixture rollout, compiled and gated as a launch compiles it) for a STUDENT architecture, in the distillation
@@ -15,6 +16,11 @@ reference. On the card this cell is also THE CHECK that the fold works on the co
 ``collect``: the frozen suite's COLLECT cell (the real trainer in process against a 20-snapshot fixture pool) with
 `--online-teacher`: T2 with the teacher's own slot group (its capture and parity gate), the fill's pass over every
 rollout (`teacher/forward_ms`), env steps per second, the collection's peak memory.
+
+``bound``: a cell's wall bound on the card is the frozen suite's own bound for its phase
+(`gpu_bench_suite.PHASE_TIMEOUT_MIN`). A flat 1,500 s killed collect256 twice (2026-12-25 and 2026-12-28, exit 89)
+while T2 was still compiling: the teacher's own slot group doubles T2's cold compiles (3 buckets x 2 architectures,
+about 3.5 min each), and T2 alone took about 24.5 min of the 25.
 
 Nothing here reads a run's records; the only `models/` file opened is the teacher zip handed on the command line.
 """
@@ -102,6 +108,14 @@ def cmd_collect(a: argparse.Namespace) -> int:
     return int(rc or 0)
 
 
+def bound_s(phase: str) -> int:
+    """A cell's wall bound on the card (seconds): the frozen suite's bound for the phase it runs."""
+    from agents.training import gpu_bench_suite as GS
+    if phase not in ("update", "collect"):
+        raise ValueError(f"unknown phase {phase!r}")
+    return round(60 * GS.phase_timeout_min(phase))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -121,7 +135,12 @@ def main(argv=None) -> int:
     c.add_argument("--obs-gap", default=None)
     c.add_argument("--quick", action="store_true")
     c.set_defaults(fn=cmd_collect)
+    b = sub.add_parser("bound")
+    b.add_argument("phase", choices=("update", "collect"))
+    b.set_defaults(fn=lambda a: print(bound_s(a.phase)) or 0)
     a = ap.parse_args(argv)
+    if a.cmd == "bound":
+        return int(a.fn(a))
     shlex.split(a.student)                         # a malformed argv string fails here, not inside a cell
     return int(a.fn(a))
 
