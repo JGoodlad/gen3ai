@@ -4,7 +4,7 @@
 collector's side, the stop measure), the five flags, `python -m main.online_teacher` (the offline reads), and the
 teacher's seams in the collector, the buffer, the startup fit check, `train()`'s eager tail and the lineage block.
 Built for GROW-1 ([`../research_state/reviews/scale_and_architecture_2026-12-24.md`](../research_state/reviews/scale_and_architecture_2026-12-24.md) §3.5).
-**OFF by default. Never run on the GPU, never registered, never launched** (built on the CPU, 2026-12-24). The second
+**OFF by default. No training run has used it; never registered, never launched.** On the card only GROW-1's sizing cells have run (2026-12-25 and 2026-12-28). The second
 half of the staged form, the annealed anchor, is [`magnet_kl.md`](magnet_kl.md) §10. The experiment's DRAFT
 registration, its CPU smoke's record and the GPU sizing cells are in
 [`../research_state/measurements/grow1_2026-12-24/DRAFT.md`](../research_state/measurements/grow1_2026-12-24/DRAFT.md).
@@ -119,12 +119,13 @@ ride the buffer's `get` in every device-batch mode.
 - **The startup fit check serves its own columns** (`update_fit.FILL_INPUTS`): the dry update trains with the two
   terms on a fixture rollout no fill made, so its memory is in the measured demand and a CUDA launch does not die at
   step 0 (the magnet's first launch did).
-- **Memory on the 12 GB card (ESTIMATE, nothing measured for this lever):** the 256-wide student's update peak is
-  9.4 GiB (measured, `rb_b1w_s5103`); the teacher adds its weights (10 MB at 2.61M parameters) and one full-bucket
-  graph pool on its lane (232 MiB measured for this architecture at bucket 256, 2026-10-01), about 0.25 GiB, against
-  11.6 GiB usable. The 384-wide student needs the 1,024-row micro-batch. The fit check decides at startup.
-- **Time (ESTIMATE):** one inference pass of the teacher over the buffer per rollout, measured for the magnet's slot
-  of the same architecture at about 3.5 s per 98,304 rows.
+- **Memory on the 12 GB card.** The fit check at startup decides: it refuses under 1,024 MiB of headroom. A 256-wide
+  run without the lever demands 9,414 of the 10,792 MiB its process can have (`rb_b1w_s5103`'s `update_fit.json`), and the
+  teacher's slot adds 264 MiB to T2's reserve (3,750 → 4,014, GROW-1's `collect256`), so about 1,100 MiB would be left.
+  **UNVERIFIED** with both resident in one process, and with stable opponents, whose slots split T2 into more groups. The
+  384-wide student needs the 1,024-row micro-batch (4,804 MiB alone, `d384`).
+- **Time (measured, `collect256`):** the teacher's pass takes 3.65 s per 98,304 rows, inside the rollout's wall. T2's cold
+  compile with the teacher's group takes 25 minutes at a new commit.
 
 ## 5. The teacher is a file
 
@@ -244,9 +245,8 @@ minus teacher (the review's §3.5).
 
 ## 11. UNVERIFIED
 
-- Everything on the GPU: the slot's capture and parity for a second architecture group, the fit, the pass's time,
-  the fold on the compiled R1 route (R1's outputs carry a gradient there by AOTAutograd's contract; the fold raises
-  if they do not), the cost of the per-micro-batch host reads.
+- On the GPU: the fit with T2, the teacher and the update resident in one process, and any training run. The slot's
+  capture and parity, the pass's time and the fold on the compiled R1 route ran in GROW-1's sizing cells.
 - How many steps a student needs, at which batch recipe and rate: no measurement exists.
 - The opponent pool across the hand-over. MEASURED in the CPU smoke: a fork of a distilled run whose pool is empty
   is REFUSED at startup (`self_play_and_pool.md` "A FORK starts POOLLESS") unless it types `--allow-empty-pool` or

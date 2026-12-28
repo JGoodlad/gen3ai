@@ -1,0 +1,42 @@
+# QUICK=1 mem_cell.sh on the CPU, 2026-12-28, at main 1c51b38fe with this directory's files uncommitted. The numbers mean nothing as costs.
+# The first pass stopped at cycle_b: the --debug shape lacked --batch-size 256 for the fork (the startup check of the rollout target reads the typed
+# value, 4,096 by default). A real launch passes that check: 98,304 is a multiple of 4,096. The same command again skipped cycle_a and ran cycle_b.
+[mem cell] commit 1c51b38feb3faa56057cd71c3ccd23e3ee968426 quick=1 cpus 5-7,13-15 approved by '' start 2026-12-28 08:20:56
+[mem cell] cycle_a rc=0 wall_s=2055 end 2026-12-28 08:55:11
+[mem cell] cycle_b rc=3 wall_s=2 end 2026-12-28 08:55:13
+[mem cell] HOLD: cycle_b: see /home/goodlad/.cache/gen3ai/grow1_ready/quick/reading.log
+[mem cell] commit 1c51b38feb3faa56057cd71c3ccd23e3ee968426 quick=1 cpus 5-7,13-15 approved by '' start 2026-12-28 08:55:46
+[mem cell] cycle_a already ran
+[mem cell] cycle_b rc=0 wall_s=997 end 2026-12-28 09:12:23
+[mem cell] DONE: stage A at cycle_a, stage B fits behind it; 2026-12-28 09:12:23
+
+[mem cell cycle_a] exit 0, 6 cycles logged, out of memory: False
+  the run: peak reserved 0 MiB (the largest of every update's and every rollout's); least device memory free inf MiB
+  cycle wall 328.1 s = collect 291.2 + update 41.0 + other -4.0; 7 steps/s; the teacher's pass 25.84 s is INSIDE the rollout wall
+  REPORTED, no bar: KL an update [0.0075, 0.0041, 0.0, 0.0003, 0.0004, 0.0049], rate ['3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04'], first-pass agreement with the teacher [0.204, 0.298, 0.279, 0.291, 0.285, 0.263]
+  QUICK: the code path ran end to end; the numbers mean nothing
+[mem cell cycle_b] exit 3, 0 cycles logged, out of memory: False
+  the run: peak reserved 0 MiB (the largest of every update's and every rollout's); least device memory free inf MiB
+  REPORTED, no bar: KL an update [], rate []
+  QUICK: the code path DID NOT finish
+[mem cell cycle_a] exit 0, 6 cycles logged, out of memory: False
+  the run: peak reserved 0 MiB (the largest of every update's and every rollout's); least device memory free inf MiB
+  cycle wall 328.1 s = collect 291.2 + update 41.0 + other -4.0; 7 steps/s; the teacher's pass 25.84 s is INSIDE the rollout wall
+  REPORTED, no bar: KL an update [0.0075, 0.0041, 0.0, 0.0003, 0.0004, 0.0049], rate ['3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04', '3.00e-04'], first-pass agreement with the teacher [0.204, 0.298, 0.279, 0.291, 0.285, 0.263]
+  QUICK: the code path ran end to end; the numbers mean nothing
+[mem cell cycle_b] exit 0, 3 cycles logged, out of memory: False
+  the run: peak reserved 0 MiB (the largest of every update's and every rollout's); least device memory free inf MiB
+  cycle wall 297.3 s = collect 278.7 + update 16.7 + other 1.9; 7 steps/s; the anchor's pass 31.08 s is INSIDE the rollout wall
+  REPORTED, no bar: KL an update [0.0, 0.0, 0.0007], rate ['6.98e-05', '6.98e-05', '6.98e-05']
+  QUICK: the code path ran end to end; the numbers mean nothing
+
+🧬 [TEAM-MIX] this FORK does NOT inherit its parent's --team-mix w_forum_v1@ABC:0.5 (sides both) — it trains on the pool unless --team-mix is typed
+🐴 [STABLE] 5 cross-run opponent(s): ext_t1_366M, ext_t1_384M, ext_t1_406M, ext_t1_424M, ext_t1_456M — eval greedy; training ≤50% of self-play until mastered (win_rate ≥ 80%)
+🎮 [SELFPLAY] Pool has 0 snapshots, win_rate_vs_bots=0.00% → self_play_fraction=0% (live, per-episode)
+🦀 [RUST ENV] T2 up in 21.3s: 3 slot group(s) [('pool0', 24), ('stable1', 5), ('trainee2', 2)], trainee slot(s) [29], buckets (8,) (non-trainee slots <= 64), lanes 1, backend eager on cpu
+🦀 [RUST ENV] MAGNET slot 30 (--magnet-kl-coef, CE-3d): one more slot of the trainee's group at the full bucket 8; it serves every row of the filled buffer once per rollout
+🧬 [TEAM-MIX] w_forum_v1@ABC (1981 teams, tier sha 1218f1e7d3f8) share 0.50 on both sides; eval stays on the pool
+🐴 [STABLE] 5 cross-run opponent(s): ext_t1_366M, ext_t1_384M, ext_t1_406M, ext_t1_424M, ext_t1_456M — eval greedy; training ≤100% of self-play until mastered (win_rate ≥ 80%)
+🎮 [SELFPLAY] Pool has 0 snapshots, win_rate_vs_bots=0.00% → self_play_fraction=0% (live, per-episode)
+🦀 [RUST ENV] T2 up in 39.7s: 4 slot group(s) [('pool0', 24), ('stable1', 5), ('trainee2', 1), ('teacher3', 1)], trainee slot(s) [29], buckets (8,) (non-trainee slots <= 64), lanes 1, backend eager on cpu
+🦀 [RUST ENV] TEACHER slot 30 (--online-teacher, GROW-1): one slot of the teacher's architecture at the full bucket 8; it serves every row of the filled buffer once per rollout

@@ -1,0 +1,9 @@
+committed: 65 claims, 0 problems; with the draft's six: 71 claims, 0 problems
+  grow1_a.json: cross, schedule seed 4, 126 deals, fresh True, problems []
+  grow1_a2.json: cross, schedule seed 5, 126 deals, fresh True, problems []
+  grow1_b.json: cross, schedule seed 6, 252 deals, fresh True, problems []
+  grow1_a_first.json: cross, schedule seed 7, 42 deals, fresh True, problems []
+  grow1_b_first.json: cross, schedule seed 8, 42 deals, fresh True, problems []
+  read_spec_kakuna.json: anchor, schedule seed -, 3200 deals, fresh True, problems []
+  stage A's cross on schedule seed 0, where the teachers were played: 2 problem(s), so the check bites
+DRAFT DEALS FRESH

@@ -1,0 +1,246 @@
+{
+ "schema": "grow1_files_draft_v1",
+ "note": "DRAFT: not a manifest; no registration names this file.",
+ "files": [
+  {
+   "role": "teacher",
+   "lineage": 1,
+   "step": 460088622,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip",
+   "sha256": "8638213219123338c61b6ad488a6e23200c2a32bf66ea548a90b1e16b0a77b18"
+  },
+  {
+   "role": "opponent",
+   "lineage": 1,
+   "step": 366000182,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/snapshots/snapshot_000366000182.zip",
+   "sha256": "17b61ce58d479e2be94e6de1472ba8693c1beabe412e5901518bc1938b70b56b"
+  },
+  {
+   "role": "opponent",
+   "lineage": 1,
+   "step": 384000150,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/snapshots/snapshot_000384000150.zip",
+   "sha256": "3908351a21fefa24068f5a9832d21d1a4989d081aa22fa5abd4fd6a2c629e2b8"
+  },
+  {
+   "role": "opponent",
+   "lineage": 1,
+   "step": 406000424,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/snapshots/snapshot_000406000424.zip",
+   "sha256": "b5a240ac516179a62c10c2b408e5f7e53b12865e65db3fc4671537922400d12e"
+  },
+  {
+   "role": "opponent",
+   "lineage": 1,
+   "step": 424000235,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/snapshots/snapshot_000424000235.zip",
+   "sha256": "da1ada87a5eefd6862457bc4d236243068fd2e1579b99ddf5f46ad2ea476ae5f"
+  },
+  {
+   "role": "opponent",
+   "lineage": 1,
+   "step": 456000140,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/snapshots/snapshot_000456000140.zip",
+   "sha256": "f6b0572faacd5e749ea712cd710b95ffead85330f605815fe32ee914028df7b0"
+  },
+  {
+   "role": "control_520M",
+   "lineage": 1,
+   "step": 520077748,
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r3/rb_x76_swapdose_s7381/final_model.zip",
+   "sha256": "ee47a1abc7bdfe80a9b6440acc406d802d286ef26cc545467abacd673517bf9b",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r3/rb_x76_swapdose_s7381/finals.json"
+  },
+  {
+   "role": "control_540M",
+   "lineage": 1,
+   "step": 540040391,
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7381/final_model.zip",
+   "sha256": "ef6fcf31f73b9330730407c13f066389c8bed07d609ee9c6e6a33f41d2426db1",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7381/finals.json"
+  },
+  {
+   "role": "cool",
+   "lineage": 1,
+   "step": 480050988,
+   "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7381/final_model.zip",
+   "sha256": "f5dc1bc3cdeb59d4955c788658f5d7361efe819c85b56e1753b3774e787d9776",
+   "finals_json": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7381/finals.json"
+  },
+  {
+   "role": "control_510M",
+   "lineage": 1,
+   "step": 510000050,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7381/checkpoints/checkpoint_510000050_steps.zip",
+   "sha256": "78fb674fe4dfc735707a70fc88f2da74ff42a8ad92c226b4295bccf408133b20"
+  },
+  {
+   "role": "control_530M",
+   "lineage": 1,
+   "step": 530000163,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7381/checkpoints/checkpoint_530000163_steps.zip",
+   "sha256": "9918ccf892107a258bda2d9d6050a924d148d8982d5c0aedd7aa2bb57833910c"
+  },
+  {
+   "role": "teacher",
+   "lineage": 2,
+   "step": 460062308,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/final_model.zip",
+   "sha256": "f9ca2dd0cb37d55b70d23c4c361dff36106e30b813794d76d64a126d13742a9c"
+  },
+  {
+   "role": "opponent",
+   "lineage": 2,
+   "step": 332000021,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/snapshots/snapshot_000332000021.zip",
+   "sha256": "11957ecb40781cd7927d2b6b7b1dd7796911760a25aec6d8fe8ea67cd2e3134f"
+  },
+  {
+   "role": "opponent",
+   "lineage": 2,
+   "step": 360000210,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/snapshots/snapshot_000360000210.zip",
+   "sha256": "f3af168ee9aa05ef6c4158c1f3ad77de22ab6d0b40c41f5d3a795646e212a27a"
+  },
+  {
+   "role": "opponent",
+   "lineage": 2,
+   "step": 382000331,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/snapshots/snapshot_000382000331.zip",
+   "sha256": "6ea89107ae95feaf3979cb3cd71380f489209376c2ba9c589c43615c8b5481ac"
+  },
+  {
+   "role": "opponent",
+   "lineage": 2,
+   "step": 422000375,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/snapshots/snapshot_000422000375.zip",
+   "sha256": "c92e7c759978b76b954e3b408ef1def5dd8dce80aa76d918a13fb3ceb407ee1e"
+  },
+  {
+   "role": "opponent",
+   "lineage": 2,
+   "step": 458000208,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7372/snapshots/snapshot_000458000208.zip",
+   "sha256": "7789537269806e6ed62e1c3ea50cd39cbdcd6e320b40846955f52ae662c293c8"
+  },
+  {
+   "role": "control_520M",
+   "lineage": 2,
+   "step": 520050027,
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r3/rb_x76_swapdose_s7382/final_model.zip",
+   "sha256": "41ed7b18b2f0d7a1c635a7110a56384c4c585daa245776acc89b41572dae2c23",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r3/rb_x76_swapdose_s7382/finals.json"
+  },
+  {
+   "role": "control_540M",
+   "lineage": 2,
+   "step": 540013741,
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7382/final_model.zip",
+   "sha256": "bc46b96fbdc4dcd8673fb7dcd15dfa0f54894f3175fc506986626f86d82d4d7a",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7382/finals.json"
+  },
+  {
+   "role": "cool",
+   "lineage": 2,
+   "step": 480025362,
+   "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7382/final_model.zip",
+   "sha256": "e5b30d0e439557ced529b075fd7e2ef9f366a4eee7646400cb575ec149b67055",
+   "finals_json": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7382/finals.json"
+  },
+  {
+   "role": "control_510M",
+   "lineage": 2,
+   "step": 510000018,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/checkpoints/checkpoint_510000018_steps.zip",
+   "sha256": "e6954cc0b2fbcff8d5b56abf05e3210d1747aaf954b81dd6d0c0221decfea2a9"
+  },
+  {
+   "role": "control_530M",
+   "lineage": 2,
+   "step": 530000017,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/checkpoints/checkpoint_530000017_steps.zip",
+   "sha256": "4646dd12be11fc15764d7608452ba3d2fd65ea4cbde6017190bfc48a28c8b660"
+  },
+  {
+   "role": "teacher",
+   "lineage": 3,
+   "step": 460062946,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/final_model.zip",
+   "sha256": "e1f7ba5c61a133ea235966d97266abeb8a6b624ef867f48158a7d3c78e77735c"
+  },
+  {
+   "role": "opponent",
+   "lineage": 3,
+   "step": 338000228,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/snapshots/snapshot_000338000228.zip",
+   "sha256": "f4effbfbcd36c1084bb221e48bdf6076ca0f810898ba7450f688acb3d7739fba"
+  },
+  {
+   "role": "opponent",
+   "lineage": 3,
+   "step": 362000220,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/snapshots/snapshot_000362000220.zip",
+   "sha256": "3b4823e2ed532869bb1a66a147decf9ebc5716439c54e4c074574487a802cec3"
+  },
+  {
+   "role": "opponent",
+   "lineage": 3,
+   "step": 394000011,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/snapshots/snapshot_000394000011.zip",
+   "sha256": "a01da00b6ca0a29275b094adba72821123c4063be65dcd00ce1f239d8be972e4"
+  },
+  {
+   "role": "opponent",
+   "lineage": 3,
+   "step": 406000413,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/snapshots/snapshot_000406000413.zip",
+   "sha256": "cf82e7c39143d1ddbaaf85a5c02867ba14b8a7ea90fe06a4f006d3fcc071b513"
+  },
+  {
+   "role": "opponent",
+   "lineage": 3,
+   "step": 456000053,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7373/snapshots/snapshot_000456000053.zip",
+   "sha256": "08a055e19a3ddbccf394de30f69af38a2be18978197abf584e345e846703a034"
+  },
+  {
+   "role": "control_520M",
+   "lineage": 3,
+   "step": 520050304,
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r3/rb_x76_swapdose_s7383/final_model.zip",
+   "sha256": "98dd59fc73e9a0834d3b0b1b7e17b3e4e97115fec6e0b9bccdc232928e71413a",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r3/rb_x76_swapdose_s7383/finals.json"
+  },
+  {
+   "role": "control_540M",
+   "lineage": 3,
+   "step": 540013513,
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7383/final_model.zip",
+   "sha256": "9f78ee3c9e42fe2cb2309ddf1d105a10403629577d8de1d67bc94e938f69a594",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7383/finals.json"
+  },
+  {
+   "role": "cool",
+   "lineage": 3,
+   "step": 480026398,
+   "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7383/final_model.zip",
+   "sha256": "08bc48559ba8e6c3a66f9d70c8c489b9472a0b17ed0d962fca6b052dc28bbed8",
+   "finals_json": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7383/finals.json"
+  },
+  {
+   "role": "control_510M",
+   "lineage": 3,
+   "step": 510000129,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7383/checkpoints/checkpoint_510000129_steps.zip",
+   "sha256": "dc24b1a52f47495e20afc286ba2cabcfc63d8cb33c9fc1275d7c6c049c1aff29"
+  },
+  {
+   "role": "control_530M",
+   "lineage": 3,
+   "step": 530000077,
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7383/checkpoints/checkpoint_530000077_steps.zip",
+   "sha256": "81ac8f3f55f543605a5b2355142fcffa252ed4893d28fcabc6f124a4dea2b279"
+  }
+ ]
+}

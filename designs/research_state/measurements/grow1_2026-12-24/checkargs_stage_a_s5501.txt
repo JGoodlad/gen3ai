@@ -1,13 +1,13 @@
-checked 9 flags from --argv
-  parser                         : the CURRENT tree's (no --model and no --pin-commit — this argv would run on HEAD)
-  accepted by the trainer parser : 9
-  launcher-owned (not forwarded) : 0
+checked 26 flags from --argv
+  parser                         : the CURRENT tree's — --pin-commit in the argv names HEAD (1c51b38f)
+  accepted by the trainer parser : 24
+  launcher-owned (not forwarded) : 2
   unrecognized                   : 0
   no --model: the argv IS the config (nothing to inherit) — the checks below read it with the launch path's own desugars applied
   oracle reveal                  : off (the production observation)
   human data                     : off (no human data)
         [HUMAN-DATA] lever=off rowset=- rows_sha=- clause=off hash=afdf239a6c365adc
-  K9(b) behaviour check          : fatal  (the default: --behaviour-check is neither typed nor inherited)
+  K9(b) behaviour check          : warn  (typed)  ⚠️  NOT fatal: a behaviour-policy mismatch is logged, not fatal
   [ForkLR] no --model: a fresh run has no parent LR to inherit
   shaped-reward parent             : none (no --model, or its reward was the terminal alone)
   retired-lever parent             : none (no --model, or no deleted lever was ON)
@@ -26,8 +26,11 @@ checked 9 flags from --argv
     --arch production applied recipe.fresh + recipe.sizing (every knob this argv did not type; explicit flags still win)
     sizing      : N 256, n_steps max 384 — verdict SIZING 2026-10-02 (program_rust_core.md Decision record): N* = 256, Part L guard NO LOSS DETECTED (n = 1 flagged), fits at steady state on 07eebe13; recipe.fresh n_epochs stays 10
     trunk       : bf16 — the learner's trunk rounds run under bf16 autocast in R1 (T2 / eval / the K9(b) probe stay fp32); `--trunk-precision fp32` is the explicit opt-out
-    2 of 33 RECIPE knob(s) differ from recipe.fresh:
+    4 of 33 RECIPE knob(s) differ from recipe.fresh:
         grad_accum_steps         1          (TYPED)   production: 32
         n_epochs                 2          (TYPED)   production: 10
+        max_lr                   0.0006     (TYPED)   production: None
+        ent_coef                 0.0        (TYPED)   production: 0.05
     ℹ️  every differing knob was TYPED — a deliberate deviation, recorded in metadata.json's cli_args.
   ✓ this command still launches
+exit 0

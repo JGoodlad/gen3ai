@@ -1,0 +1,35 @@
+game noise a file 0.315 pp; floor 0.2328 pp^2, half-width at the floor 0.79 pp; 400000 draws a cell, seed 20261228
+
+GATE A, P(pass) by the student's TRUE lead over its teacher. 'one look' = at 20M; 'two' = failed at 20M, looked again at 40M,
+the true lead unchanged and the pairs' own spread shared by the two looks but for game noise (the false-pass worst case)
+  SD of a pair's lead | +0.0 one / two | -0.5 one / two | -1.0 one / two | -1.5 one / two | -2.0 one / two | -3.0 one / two
+  0.60 (the three fork reads of this line, pooled (6 df)) | 0.998 / 1.000 | 0.927 / 0.982 | 0.501 / 0.677 | 0.074 / 0.128 | 0.002 / 0.004 | 0.000 / 0.000
+  0.84 (the floor COOL's rule assumes) | 0.980 / 0.994 | 0.850 / 0.920 | 0.500 / 0.623 | 0.150 / 0.221 | 0.019 / 0.032 | 0.000 / 0.000
+  1.50 (X73's three pairs read 1.54; a student less like its control: a guess) | 0.876 / 0.911 | 0.718 / 0.775 | 0.500 / 0.568 | 0.281 / 0.339 | 0.124 / 0.158 | 0.010 / 0.015
+  2.10 (two fresh seeds a pair, 1.5 pp each: a pessimistic guess) | 0.795 / 0.829 | 0.659 / 0.704 | 0.499 / 0.547 | 0.339 / 0.383 | 0.206 / 0.240 | 0.050 / 0.062
+
+GATE B, P(AHEAD) by the student's TRUE lead over X76's file at equal GPU hours; 'false' = no lead at all
+  SD of a pair's lead | median half-width | false | +0.5 | +1.0 | +1.5 | +2.0 | +3.0
+  0.60 (the three fork reads of this line, pooled (6 df)) | 0.79 | 0.009 | 0.18 | 0.69 | 0.97 | 1.00 | 1.00
+  0.84 (the floor COOL's rule assumes) | 0.79 | 0.037 | 0.22 | 0.58 | 0.87 | 0.98 | 1.00
+  1.50 (X73's three pairs read 1.54; a student less like its control: a guess) | 1.19 | 0.092 | 0.21 | 0.38 | 0.57 | 0.74 | 0.94
+  2.10 (two fresh seeds a pair, 1.5 pp each: a pessimistic guess) | 1.66 | 0.108 | 0.19 | 0.30 | 0.43 | 0.56 | 0.79
+
+The upper end of a NOT-AHEAD: what lead a null leaves standing, median and 90th percentile, when the truth is no lead
+  0.60 | +0.81 | +1.25
+  0.84 | +0.87 | +1.48
+  1.50 | +1.18 | +2.57
+  2.10 | +1.56 | +3.62
+
+THE FIRST-LINEAGE LOOKS, which can only STOP: P(stop) when lineage 1's lead reads at or under the bar, by the true lead
+  SD of a pair's lead | bar | +0 | -1 | -2 | -3 | -5 | -8
+  0.60 | A: -4 | 0.000 | 0.000 | 0.000 | 0.047 | 0.953 | 1.000
+  0.60 | B: -3 | 0.000 | 0.000 | 0.047 | 0.500 | 1.000 | 1.000
+  0.84 | A: -4 | 0.000 | 0.000 | 0.008 | 0.117 | 0.884 | 1.000
+  0.84 | B: -3 | 0.000 | 0.008 | 0.117 | 0.501 | 0.992 | 1.000
+  1.50 | A: -4 | 0.004 | 0.023 | 0.091 | 0.252 | 0.747 | 0.996
+  1.50 | B: -3 | 0.023 | 0.091 | 0.252 | 0.499 | 0.909 | 1.000
+  2.10 | A: -4 | 0.028 | 0.076 | 0.170 | 0.318 | 0.683 | 0.972
+  2.10 | B: -3 | 0.076 | 0.170 | 0.318 | 0.501 | 0.829 | 0.991
+
+The control's own slope on the cross (X76, 460M to 620M, G1's rows): +0.41 pp for 160M steps, so a control file 10M off moves D by about 0.03 pp
