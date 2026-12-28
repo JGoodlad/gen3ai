@@ -73,6 +73,19 @@ def test_every_kind_of_reference_protects_its_checkpoint_through_apply(tmp_path,
     assert set(log["plan"]["named_protected"]) == {ck(k) for k in (3, 5, 7, 8, 12)}
 
 
+def test_a_reads_record_protects_the_files_it_states_by_step_and_sha256(tmp_path):
+    """PLAIN-1's looks: ``inputs.json`` states each played file as ``"<run>": [step, sha256]`` and names no path, and the
+    word "checkpoint" need not appear. A step without a hash, or of another run, protects nothing."""
+    run, _home = _world(tmp_path)
+    rows = {"gpu_70M": {RUN: [STEP[4], "a" * 64], RUN + "x": [STEP[6], "b" * 64]}, "curve": {RUN: [STEP[7], 41.5]}}
+    text = json.dumps(rows, indent=1)
+    assert "checkpoint" not in text
+    _w(str(tmp_path / "repo/designs/research_state/measurements/r/record/inputs.json"), text)
+    p = ag.build_thin_plan(run, str(tmp_path / "models"), str(tmp_path / "repo"), set())
+    assert ck(4) in p["named_protected"] and ck(4) not in p["delete"]
+    assert {ck(6), ck(7)} <= set(p["delete"])
+
+
 def test_a_family_token_outside_the_window_of_a_large_file_protects_nothing(tmp_path):
     run, home = _world(tmp_path)
     filler = "x" * 200 + "\n"

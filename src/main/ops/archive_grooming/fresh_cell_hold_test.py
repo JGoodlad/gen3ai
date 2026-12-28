@@ -2,14 +2,16 @@
 SYNTHETIC tree: no planner plans a deletion in one of their runs, no ``--apply`` path executes one, and a registered
 card cannot be left out of the hold. Each test fails when its part of the hold is removed.
 
-TWO cards are open: PLAIN-1 (``rb_plain1_``, registered 2026-12-24) and X78 (``rb_x78_``, registered 2026-12-25), three
-fresh runs and a spare each, held until each verdict is ledgered; the open cards' section reads the committed entries
-with no fixture and fails when one is removed.
+ONE card is open: X78 (``rb_x78_``, registered 2026-12-25), three fresh runs and a spare. Its read is ledgered, and the
+prefix stays held by a standing instruction never to thin those runs; the open cards' section reads the committed
+entry with no fixture and fails when it is removed.
+PLAIN-1 (``rb_plain1_``) was RELEASED by its verdict (ledger 2026-12-28); the last section holds what the ordinary rules
+must still keep of it: the finals and every file its looks played.
 Q6-N and Q5-N are both read and released (2026-11-25), and X75's three forks of BOUNDARY-1's candidates
 (``rb_x75_b1c_``, a read lineage held under this rule from 2026-12-07) were RELEASED when X75's Kakuna read was
 recorded on 2026-12-14. The tests of the hold's FORCE open a synthetic card (the ``open_card`` fixture: one entry
 put into the real dict for the test), so they do not depend on which real card is open; the registry tests read
-the dicts as committed, and the last section's tests read X75's release with no fixture: they fail when the prefix
+the dicts as committed, and X75's section reads its release with no fixture: they fail when the prefix
 returns to the open dict or leaves the released one.
 
     python -m pytest src/main/ops/archive_grooming/fresh_cell_hold_test.py -q
@@ -47,11 +49,11 @@ MEASUREMENTS = os.path.join("designs", "research_state", "measurements")
 X75_PREFIX = "rb_x75_b1c_"
 X75_PREREG = os.path.join(MEASUREMENTS, "x75_b1_dose_2026-12-07", "PREREG.md")
 X75_FORKS = ["rb_x75_b1c_s5101", "rb_x75_b1c_s5102", "rb_x75_b1c_s5110"]
-#: PLAIN-1's card (registered 2026-12-24, OPEN): the three fresh runs its ``fresh_arm_plain1.json`` names and the
-#: registered spare (PREREG: "spare 5309"). Held until the commit that ledgers PLAIN-1's verdict releases the prefix.
+#: PLAIN-1's card (registered 2026-12-24): its three fresh runs and the registered spare, RELEASED by its verdict
+#: (ledger 2026-12-28, ``BEHIND-CLOSING``).
 PLAIN1_PREFIX = "rb_plain1_"
-PLAIN1_PREREG = os.path.join(MEASUREMENTS, "plain1_2026-12-24", "PREREG.md")
-PLAIN1_ARM_FILE = os.path.join(MEASUREMENTS, "plain1_2026-12-24", "fresh_arm_plain1.json")
+PLAIN1_RECORDS = [os.path.join(MEASUREMENTS, "plain1_2026-12-24", "record", look, "inputs.json")
+                  for look in ("look_50M", "look_100M")]
 PLAIN1_RUNS = ["rb_plain1_s5301", "rb_plain1_s5302", "rb_plain1_s5303", "rb_plain1_s5309"]
 #: X78's card (registered 2026-12-25, OPEN): the three filtered runs its ``fresh_arm_x78.json`` names and the spare.
 X78_PREFIX = "rb_x78_"
@@ -59,8 +61,7 @@ X78_PREREG = os.path.join(MEASUREMENTS, "x78_adv_filter_2026-12-25", "PREREG.md"
 X78_ARM_FILE = os.path.join(MEASUREMENTS, "x78_adv_filter_2026-12-25", "fresh_arm_x78.json")
 X78_RUNS = ["rb_x78_s5401", "rb_x78_s5402", "rb_x78_s5403", "rb_x78_s5409"]
 #: prefix -> (its PREREG, its arm file, its runs with the spare last, the PREREG's words for the spare)
-OPEN_CARDS = {PLAIN1_PREFIX: (PLAIN1_PREREG, PLAIN1_ARM_FILE, PLAIN1_RUNS, "spare 5309"),
-              X78_PREFIX: (X78_PREREG, X78_ARM_FILE, X78_RUNS, "spare 5409")}
+OPEN_CARDS = {X78_PREFIX: (X78_PREREG, X78_ARM_FILE, X78_RUNS, "spare 5409")}
 OPEN_RUNS = [(prefix, name) for prefix, card in OPEN_CARDS.items() for name in card[2]]
 
 
@@ -102,7 +103,7 @@ def test_every_run_a_registered_fresh_arm_file_names_is_held_or_released():
 
 def test_each_open_cell_names_its_prereg_and_each_release_its_record():
     assert set(tiers.OPEN_FRESH_CELLS) == set(OPEN_CARDS)              # edited only with a recorded release
-    assert set(tiers.RELEASED_FRESH_CELLS) == {"rb_q6n_", "rb_q5n_", X75_PREFIX}
+    assert set(tiers.RELEASED_FRESH_CELLS) == {"rb_q6n_", "rb_q5n_", X75_PREFIX, PLAIN1_PREFIX}
     for prefix, prereg in tiers.OPEN_FRESH_CELLS.items():
         assert prefix.endswith("_") and os.path.isfile(str(repo_path(prereg))), (prefix, prereg)
     assert not set(tiers.OPEN_FRESH_CELLS) & set(tiers.RELEASED_FRESH_CELLS)
@@ -334,3 +335,40 @@ def test_x75s_parents_stay_under_the_banked_b1_rule():
     touch (thin-run still refuses them, ``thin_run_test.py::test_boundary1_banked_cells_are_refused``)."""
     for name in ("rb_b1c_s5101", "rb_b1c_s5102", "rb_b1c_s5110"):
         assert tiers.retention_hold(name) == tiers.BANKED_B1_REASON and tiers.fresh_cell_hold(name) is None
+
+
+# ------------------------------------------------------------------------------------- PLAIN-1 (released)
+def test_plain1s_release_names_its_ledgered_verdict():
+    """Fails when the prefix returns to the open dict, leaves the released one, or cites no such ledger heading."""
+    assert PLAIN1_PREFIX not in tiers.OPEN_FRESH_CELLS
+    where = tiers.RELEASED_FRESH_CELLS.get(PLAIN1_PREFIX, "")
+    assert "ledger.md" in where and "2026-12-28 VERDICT" in where and "BEHIND-CLOSING" in where
+    ledger = open(str(repo_path("designs/research_state/ledger.md"))).read()
+    assert "### 2026-12-28 · VERDICT · **PLAIN-1 ENDS `BEHIND-CLOSING`" in ledger
+    assert all(tiers.fresh_cell_hold(n) is None and tiers.retention_hold(n) is None for n in PLAIN1_RUNS)
+
+
+@pytest.mark.parametrize("name", PLAIN1_RUNS[:3])
+def test_plain1s_finals_and_every_file_its_looks_played_stay_kept(tmp_path, name):
+    """The release returns the run to the ordinary rules, which keep its ``final_model*.zip`` and, by the COMMITTED records'
+    own ``[step, sha256]`` rows (``named_refs`` rule 3), each checkpoint a look played; a neighbour step goes."""
+    played = {f[name][0] for path in PLAIN1_RECORDS
+              for f in json.load(open(str(repo_path(path))))["files"].values() if name in f}
+    assert {s // 1_000_000 for s in played} == {12, 18, 25, 35, 42, 50, 70, 85, 100}
+    models, repo = tmp_path / "models", tmp_path / "repo"
+    run = make_fork(str(models), name, fork_step=0)
+    extra = [os.path.join(run, "checkpoints", f"checkpoint_{s}_steps.zip") for s in sorted(played)]
+    others = [os.path.join(run, "checkpoints", f"checkpoint_{s + 1_000_000}_steps.zip") for s in sorted(played)[2:5]]
+    for p in [*extra, *others]:
+        open(p, "wb").write(os.path.basename(p).encode())
+    open(os.path.join(run, "final_model_interrupted.zip"), "wb").write(b"f")
+    for i, path in enumerate(PLAIN1_RECORDS):
+        dst = repo / f"designs/research_state/measurements/p/{i}/inputs.json"
+        dst.parent.mkdir(parents=True)
+        dst.write_text(open(str(repo_path(path))).read())
+    check(run, models)
+    got = ag.build_thin_plan(run, str(models), str(repo), set())
+    assert {os.path.basename(p) for p in extra} <= set(got["named_protected"])
+    assert not {os.path.basename(p) for p in extra} & set(got["delete"])
+    assert {os.path.basename(p) for p in others} <= set(got["delete"]), "the plan is not vacuous"
+    assert not any("final_model" in n for n in got["delete"])

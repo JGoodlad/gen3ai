@@ -22,10 +22,12 @@ checkpoints that registrations, read specs, the ledger and handoffs NAME survive
    :data:`WINDOW_LINES` lines of such a mention or, in a Markdown file, in the same ``#`` section as one (a
    registration's resume table sits a screen below the run it names; a ledger entry is one section). It catches what a whole-name match cannot: ``rb_x5ab_fm_s100{1..8}`` brace ranges,
    seed globs and tables that name the family once (the run sidecars are matched by name only);
-3. *another run's model graph*: a ``lineage`` / ``original_command`` edge that resolved to the file
+3. *a record row*: ``"R": [<N>, "<sha256>"]`` in any source, the shape a read's ``inputs.json`` states each played file
+   in (the step and the bytes, never a path; PLAIN-1's looks);
+4. *another run's model graph*: a ``lineage`` / ``original_command`` edge that resolved to the file
    (``tiers.build_model_graph``'s ``pinned_files``), read by the caller.
 
-The same two rules over ``snapshot_<N>.zip`` tokens, and any ``R/snapshots`` path, NAME the pool: a named pool is
+Rules 1 and 2 over ``snapshot_<N>.zip`` tokens, and any ``R/snapshots`` path, NAME the pool: a named pool is
 never dropped. A mention of ``R/checkpoints/`` as a directory or a glob protects no file; it is listed in the dry run.
 
 **Fail CLOSED.** A reference root that is missing or unreadable, an unreadable file or directory, ``git ls-files``
@@ -246,6 +248,7 @@ def scan(runs: Iterable[str], *, repo_root: str, models_dir: str, home: "str | N
     for r in runs:
         fam_runs.setdefault(family(r), []).append(r)
     name_rx = re.compile(_LEFT + "(" + _trie_regex(runs) + r")(?![A-Za-z0-9_])" + _REST)
+    record_rx = re.compile(r'"(' + _trie_regex(runs) + r')"\s*:\s*\[\s*(\d+)\s*,\s*"[0-9a-f]{64}"')
     fam_rx = re.compile(_LEFT + "(" + _trie_regex(fam_runs) + ")")
     sources = [(p, lab, "committed", None) for p, lab in committed_sources(repo_root)]
     sources += [(p, lab, "home", None) for p, lab in home_sources(home, counts)]
@@ -257,6 +260,9 @@ def scan(runs: Iterable[str], *, repo_root: str, models_dir: str, home: "str | N
         text = _read(path, counts)
         if not text:
             continue
+        if kind != "sidecar":
+            for m in record_rx.finditer(text):
+                _add(res["ckpt_steps"], m.group(1), int(m.group(2)), f"{label} (a record's file: step {m.group(2)} of {m.group(1)})")
         is_script = kind != "sidecar" and os.path.splitext(path)[1].lower() in SCRIPT_EXT
         has_ck, has_snap = "checkpoint" in text, "snapshot" in text
         if not (has_ck or has_snap or is_script):
@@ -359,7 +365,7 @@ def _ref_text(slot: list) -> str:
 def checkpoint_protection(result: dict, run: str, names: Iterable[str],
                           pinned_files: Iterable[str] = ()) -> "dict[str, str]":
     """``{checkpoint zip name: reason}`` for the files of ``run`` this protection keeps. ``pinned_files`` are the bare
-    names another run's model graph resolved to (rule 3). FAILS on a scan that did not complete."""
+    names another run's model graph resolved to (rule 4). FAILS on a scan that did not complete."""
     if not result.get("ok"):
         raise ScanFailed("the named-checkpoint scan did not complete: nothing may be thinned")
     steps = result["ckpt_steps"].get(run, {})
