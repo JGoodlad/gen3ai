@@ -1,0 +1,55 @@
+batchlong s7381: 194 keys, 7 differ
+   _explicit_flags: the fork alone ['rollout_target_samples']; the control alone []
+   _recipe_record_inherited: the fork alone []; the control alone [['rollout_target_samples', 98304, 'parent metadata.json:cli_args'], ['grad_accum_steps', 32, 'parent metadata.json:cli_args']]
+   _recipe_typed: the fork alone ['grad_accum_steps', 'rollout_target_samples']; the control alone []
+   grad_accum_steps: 32 -> 128
+   rollout_target_samples: 98304 -> 393216
+   run_name: 'rb_x76_swapdose_s7381' -> 'rb_batchlong_s7381'
+   steps: 480000170 -> 500000170
+batchlong s7382: 194 keys, 7 differ
+   _explicit_flags: the fork alone ['rollout_target_samples']; the control alone []
+   _recipe_record_inherited: the fork alone []; the control alone [['rollout_target_samples', 98304, 'parent metadata.json:cli_args'], ['grad_accum_steps', 32, 'parent metadata.json:cli_args']]
+   _recipe_typed: the fork alone ['grad_accum_steps', 'rollout_target_samples']; the control alone []
+   grad_accum_steps: 32 -> 128
+   rollout_target_samples: 98304 -> 393216
+   run_name: 'rb_x76_swapdose_s7382' -> 'rb_batchlong_s7382'
+   steps: 480000170 -> 500000170
+batchlong s7383: 194 keys, 7 differ
+   _explicit_flags: the fork alone ['rollout_target_samples']; the control alone []
+   _recipe_record_inherited: the fork alone []; the control alone [['rollout_target_samples', 98304, 'parent metadata.json:cli_args'], ['grad_accum_steps', 32, 'parent metadata.json:cli_args']]
+   _recipe_typed: the fork alone ['grad_accum_steps', 'rollout_target_samples']; the control alone []
+   grad_accum_steps: 32 -> 128
+   rollout_target_samples: 98304 -> 393216
+   run_name: 'rb_x76_swapdose_s7383' -> 'rb_batchlong_s7383'
+   steps: 480000170 -> 500000170
+batchlong2x s7381: 194 keys, 9 differ
+   _explicit_flags: the fork alone ['fork_lr', 'rollout_target_samples']; the control alone []
+   _recipe_record_inherited: the fork alone []; the control alone [['rollout_target_samples', 98304, 'parent metadata.json:cli_args'], ['grad_accum_steps', 32, 'parent metadata.json:cli_args']]
+   _recipe_typed: the fork alone ['fork_lr', 'fork_lr_freeze', 'grad_accum_steps', 'rollout_target_samples']; the control alone []
+   fork_lr: None -> 0.00013954082361682674
+   fork_lr_freeze: False -> True
+   grad_accum_steps: 32 -> 128
+   rollout_target_samples: 98304 -> 393216
+   run_name: 'rb_x76_swapdose_s7381' -> 'rb_batchlong2x_s7381'
+   steps: 480000170 -> 500000170
+batchlong2x s7382: 194 keys, 9 differ
+   _explicit_flags: the fork alone ['fork_lr', 'rollout_target_samples']; the control alone []
+   _recipe_record_inherited: the fork alone []; the control alone [['rollout_target_samples', 98304, 'parent metadata.json:cli_args'], ['grad_accum_steps', 32, 'parent metadata.json:cli_args']]
+   _recipe_typed: the fork alone ['fork_lr', 'fork_lr_freeze', 'grad_accum_steps', 'rollout_target_samples']; the control alone []
+   fork_lr: None -> 0.00013954082361682674
+   fork_lr_freeze: False -> True
+   grad_accum_steps: 32 -> 128
+   rollout_target_samples: 98304 -> 393216
+   run_name: 'rb_x76_swapdose_s7382' -> 'rb_batchlong2x_s7382'
+   steps: 480000170 -> 500000170
+batchlong2x s7383: 194 keys, 9 differ
+   _explicit_flags: the fork alone ['fork_lr', 'rollout_target_samples']; the control alone []
+   _recipe_record_inherited: the fork alone []; the control alone [['rollout_target_samples', 98304, 'parent metadata.json:cli_args'], ['grad_accum_steps', 32, 'parent metadata.json:cli_args']]
+   _recipe_typed: the fork alone ['fork_lr', 'fork_lr_freeze', 'grad_accum_steps', 'rollout_target_samples']; the control alone []
+   fork_lr: None -> 0.00013954082361682674
+   fork_lr_freeze: False -> True
+   grad_accum_steps: 32 -> 128
+   rollout_target_samples: 98304 -> 393216
+   run_name: 'rb_x76_swapdose_s7383' -> 'rb_batchlong2x_s7383'
+   steps: 480000170 -> 500000170
+the same keys in all three lineages, by arm: {'batchlong': True, 'batchlong2x': True}

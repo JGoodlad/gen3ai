@@ -1,0 +1,90 @@
+{
+ "schema": "batch_long_host_memory_v1",
+ "rows": 98304,
+ "n_envs": 256,
+ "quantum": 2048,
+ "ragged_last_group_control_shape": true,
+ "ragged_last_group_at_128": true,
+ "arena_rows": 362496,
+ "obs_bytes_a_row": 12379,
+ "obs_keys": 23,
+ "largest_key": [
+  "observation",
+  11380
+ ],
+ "stages": [
+  {
+   "stage": "imports and the observation space",
+   "rss_gib": 0.433,
+   "peak_gib": 0.433,
+   "seconds": 0.0
+  },
+  {
+   "stage": "arena and buffer declared (pages untouched)",
+   "rss_gib": 0.458,
+   "peak_gib": 0.458,
+   "seconds": 0.0
+  },
+  {
+   "stage": "cycle 1: collected to the trigger",
+   "rss_gib": 1.707,
+   "peak_gib": 1.707,
+   "seconds": 0.48
+  },
+  {
+   "stage": "cycle 1: filled, with provenance and magnet",
+   "rss_gib": 2.857,
+   "peak_gib": 3.895,
+   "seconds": 1.0
+  },
+  {
+   "stage": "cycle 1: flattened (the first micro-batch)",
+   "rss_gib": 2.884,
+   "peak_gib": 3.927,
+   "seconds": 0.2
+  },
+  {
+   "stage": "cycle 1: one epoch of host gathers",
+   "rss_gib": 2.884,
+   "peak_gib": 2.884,
+   "seconds": 0.07
+  },
+  {
+   "stage": "cycle 2: collected to the trigger",
+   "rss_gib": 2.884,
+   "peak_gib": 2.884,
+   "seconds": 0.19
+  },
+  {
+   "stage": "cycle 2: filled, with provenance and magnet",
+   "rss_gib": 2.891,
+   "peak_gib": 3.932,
+   "seconds": 0.38
+  },
+  {
+   "stage": "cycle 2: flattened (the first micro-batch)",
+   "rss_gib": 2.902,
+   "peak_gib": 3.943,
+   "seconds": 0.13
+  },
+  {
+   "stage": "cycle 2: one epoch of host gathers",
+   "rss_gib": 2.924,
+   "peak_gib": 2.924,
+   "seconds": 0.07
+  }
+ ],
+ "arena_declared_gib": 4.221,
+ "buffer_declared_gib": 1.14,
+ "live_rows_at_trigger": [
+  105728,
+  105728
+ ],
+ "fill_s": [
+  1.0,
+  0.38
+ ],
+ "base_gib": 0.433,
+ "peak_gib": 3.943,
+ "rollout_gib": 3.51
+}

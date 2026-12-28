@@ -1,0 +1,32 @@
+[heavy_slots] took heavy slot 3 of 4 after waiting 431.4 s (the GPU is LEASED (lease owner 'Training Oct', holder pid 1891119, since 2026-12-26T11:49:52-0800 expires 2026-12-29T11:49:52-0800; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1798244476878-8xe2od.sh 2>/dev/null || true && \\'): rule 5b) [cap 24.0 GiB, alone (a job alone always runs)] [SHORT lane: declared <= 540 s, hard timeout 570 s]
+[mem_cap] cap 24.00 GB (swap 0) · unit gen3ai-capped-python3-3612763.scope · slice gen3ai-heavy.slice (aggregate cap 64.00 GB) · oom_score_adj +500 · CPU lane (the NVIDIA driver cannot be opened)
+imports and the observation space            RSS   0.433 GiB   peak   0.433 GiB      0.00 s
+arena and buffer declared (pages untouched)  RSS   0.458 GiB   peak   0.458 GiB      0.00 s
+cycle 1: collected to the trigger            RSS   1.707 GiB   peak   1.707 GiB      0.48 s
+cycle 1: filled, with provenance and magnet  RSS   2.857 GiB   peak   3.895 GiB      1.00 s
+cycle 1: flattened (the first micro-batch)   RSS   2.884 GiB   peak   3.927 GiB      0.20 s
+cycle 1: one epoch of host gathers           RSS   2.884 GiB   peak   2.884 GiB      0.07 s
+cycle 2: collected to the trigger            RSS   2.884 GiB   peak   2.884 GiB      0.19 s
+cycle 2: filled, with provenance and magnet  RSS   2.891 GiB   peak   3.932 GiB      0.38 s
+cycle 2: flattened (the first micro-batch)   RSS   2.902 GiB   peak   3.943 GiB      0.13 s
+cycle 2: one epoch of host gathers           RSS   2.924 GiB   peak   2.924 GiB      0.07 s
+{"schema": "batch_long_host_memory_v1", "rows": 98304, "n_envs": 256, "quantum": 2048, "ragged_last_group_control_shape": true, "ragged_last_group_at_128": true, "arena_rows": 362496, "obs_bytes_a_row": 12379, "obs_keys": 23, "largest_key": ["observation", 11380], "arena_declared_gib": 4.221, "buffer_declared_gib": 1.14, "live_rows_at_trigger": [105728, 105728], "fill_s": [1.0, 0.38], "base_gib": 0.433, "peak_gib": 3.943, "rollout_gib": 3.51}
+[mem_cap] done: gen3ai-capped-python3-3612763.scope exit 0 · peak 3.78 GB of cap 24.00 GB (16%) · not OOM-killed
+[heavy_slots] released heavy slot 3 after 3 s
+exit 0
+[heavy_slots] took heavy slot 1 of 4 after waiting 15.8 s (the GPU is LEASED (lease owner 'Training Oct', holder pid 1891119, since 2026-12-26T11:49:52-0800 expires 2026-12-29T11:49:52-0800; taken by '/bin/bash -c source /home/goodlad/.claude/shell-snapshots/snapshot-bash-1798244476878-8xe2od.sh 2>/dev/null || true && \\'): rule 5b) [cap 24.0 GiB fits (46.7 GiB of the 61.7 GiB budget was uncommitted)] [SHORT lane: declared <= 540 s, hard timeout 570 s]
+[mem_cap] cap 24.00 GB (swap 0) · unit gen3ai-capped-python3-3653216.scope · slice gen3ai-heavy.slice (aggregate cap 64.00 GB) · oom_score_adj +500 · CPU lane (the NVIDIA driver cannot be opened)
+imports and the observation space            RSS   0.433 GiB   peak   0.433 GiB      0.00 s
+arena and buffer declared (pages untouched)  RSS   0.483 GiB   peak   0.483 GiB      0.01 s
+cycle 1: collected to the trigger            RSS   5.168 GiB   peak   5.168 GiB      1.46 s
+cycle 1: filled, with provenance and magnet  RSS   9.785 GiB   peak  13.869 GiB      3.74 s
+cycle 1: flattened (the first micro-batch)   RSS   9.805 GiB   peak  13.970 GiB      0.55 s
+cycle 1: one epoch of host gathers           RSS   9.827 GiB   peak   9.827 GiB      0.32 s
+cycle 2: collected to the trigger            RSS   9.827 GiB   peak   9.827 GiB      0.82 s
+cycle 2: filled, with provenance and magnet  RSS   9.820 GiB   peak  13.955 GiB      1.55 s
+cycle 2: flattened (the first micro-batch)   RSS   9.864 GiB   peak  14.031 GiB      0.64 s
+cycle 2: one epoch of host gathers           RSS   9.864 GiB   peak   9.864 GiB      0.35 s
+{"schema": "batch_long_host_memory_v1", "rows": 393216, "n_envs": 256, "quantum": 2048, "ragged_last_group_control_shape": true, "ragged_last_group_at_128": true, "arena_rows": 657408, "obs_bytes_a_row": 12379, "obs_keys": 23, "largest_key": ["observation", 11380], "arena_declared_gib": 7.656, "buffer_declared_gib": 4.561, "live_rows_at_trigger": [400896, 400896], "fill_s": [3.74, 1.55], "base_gib": 0.433, "peak_gib": 14.031, "rollout_gib": 13.598}
+[mem_cap] done: gen3ai-capped-python3-3653216.scope exit 0 · peak 13.86 GB of cap 24.00 GB (58%) · not OOM-killed
+[heavy_slots] released heavy slot 1 after 10 s
+exit 0

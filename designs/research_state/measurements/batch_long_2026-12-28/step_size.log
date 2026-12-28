@@ -1,0 +1,19 @@
+1. MEASURED, COOL's forks: KL per update against the learning rate of that update
+   rate 0.90 to 1.00 of the start: median KL 0.0188  (n 120)
+   rate 0.70 to 0.90 of the start: median KL 0.0167  (n 99)
+   rate 0.50 to 0.70 of the start: median KL 0.0140  (n 81)
+   rate 0.35 to 0.50 of the start: median KL 0.0109  (n 62)
+   rate 0.25 to 0.35 of the start: median KL 0.0083  (n 43)
+   rate 0.15 to 0.25 of the start: median KL 0.0060  (n 51)
+   rate 0.08 to 0.15 of the start: median KL 0.0036  (n 45)
+   rate 0.03 to 0.08 of the start: median KL 0.0018  (n 54)
+   KL goes as (rate)^0.68 above a quarter of the start; it is first under the band's lower edge 0.005 at 0.16 of the start (median of the rows under it 0.05)
+
+2. MODEL, by noise ratio r at the old batch: the size of a step after the switch over its settled size, by steps trained
+      r | at once | +10M | +20M | +30M | +40M | mean over +40M | +80M || drift and wander a row, settled | with the transient, over +40M
+      5 |    0.61 | 0.71 | 0.79 | 0.86 | 0.91 |           0.78 | 0.99 ||                             0.41 | 0.32
+     13 |    0.55 | 0.65 | 0.74 | 0.82 | 0.88 |           0.73 | 0.98 ||                             0.45 | 0.33
+     22 |    0.53 | 0.63 | 0.72 | 0.80 | 0.87 |           0.71 | 0.98 ||                             0.47 | 0.34
+     35 |    0.52 | 0.62 | 0.71 | 0.79 | 0.86 |           0.70 | 0.98 ||                             0.48 | 0.34
+   Drift and wander fall by the SAME factor: under this model four times the batch at one learning rate is the old
+   batch at about half the rate (Adam's square-root rule). COOL's forks trained at 0.51 to 0.60 of their control's.

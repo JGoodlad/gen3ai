@@ -1,0 +1,19 @@
+floor 0.2328 pp^2, half-width 0.79 pp
+
+The control line on G1's cross (seed 0): 440M 53.84; 460M 53.64; 600M 54.32; 620M 54.05
+  X76 460M to 600M: paired changes [1.06, 0.71, 0.26], mean +0.68, SD 0.40
+  X76 460M to 620M: paired changes [0.84, 0.59, -0.2], mean +0.41, SD 0.54
+
+Paired leads of the four six-file reads on these lineages (game noise in them):
+  G3 SIXES: [-0.69, 0.57, 0.56], SD 0.72
+  H1 OPP-T: [-0.16, 0.72, -0.52], SD 0.64
+  COOL: [1.95, 1.35, 1.27], SD 0.37
+  AVG: [0.54, 1.36, -0.33], SD 0.85 (no training on either side)
+  the three fork reads pooled: SD 0.60 a pair (6 df); the floor stands for 0.84
+
+P(AHEAD), 200000 draws a cell, seed 20261228:
+  SD of a pair's lead | false AHEAD at 0 | +0.5 | +0.8 | +1.0 | +1.5 | +2.0 pp
+  0.37 (COOL's own) | 0.000 | 0.08 | 0.51 | 0.83 | 1.00 | 1.00
+  0.60 (the fork reads pooled) | 0.010 | 0.18 | 0.48 | 0.70 | 0.97 | 1.00
+  0.84 (the floor) | 0.038 | 0.22 | 0.43 | 0.58 | 0.87 | 0.98
+  1.17 (40M forks spread 1.4 x the floor (a guess)) | 0.075 | 0.22 | 0.36 | 0.46 | 0.71 | 0.87

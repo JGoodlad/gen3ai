@@ -1,0 +1,12 @@
+ok    the record holds the two typed flags: 8192, 4
+ok    the dose block: 8192 rows an update, effective batch 8192, 1 optimizer step(s) an epoch
+ok    the LOGGED effective batch at every update: [8192.0] (what the guard reads)
+ok    3 updates from step 8194 to 32773: one update is 8,192 decisions
+ok    the magnet's term was trained on the larger buffer (3 rows)
+logged steps [16390, 24581, 32773]
+magnet age at each fill [8196, 16387, 8192] refreshes [0, 0, 1]
+learning rate ['3.000e-04', '3.000e-04', '3.000e-04'] kl ['0.0001', '0.0004', '0.0008']
+BATCH-LONG SMOKE CHECK PASS
+checkpoints/checkpoint_16000_steps.zip equal to the parent: True
+checkpoints/checkpoint_24000_steps.zip equal to the parent: False
+final_model.zip equal to the parent: False

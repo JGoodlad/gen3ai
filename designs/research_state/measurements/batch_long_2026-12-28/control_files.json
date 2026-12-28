@@ -1,0 +1,156 @@
+{
+ "schema": "batch_long_controls_draft_v1",
+ "note": "DRAFT: the banked files BATCH-LONG would be read against (DRAFT.md section 3). Not a manifest: no registration names this file.",
+ "controls": [
+  {
+   "id": "ctl40_s7381",
+   "family": "ctl40",
+   "parent": "rb_x74_swapdose_s7371",
+   "seed": 7381,
+   "step": 500015710,
+   "sha256": "2457e7746a8cfa551194166f44b4055cc89adb041f693209fec17a9b8b897ed4",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r2/rb_x76_swapdose_s7381/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r2/rb_x76_swapdose_s7381/finals.json"
+  },
+  {
+   "id": "ctl40_s7382",
+   "family": "ctl40",
+   "parent": "rb_x74_swapdose_s7372",
+   "seed": 7382,
+   "step": 500087100,
+   "sha256": "0b031c0d69ca76180a8ba10d8ade712f42a4cdfc7b5c9a872b033bdda7f20f92",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r2/rb_x76_swapdose_s7382/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r2/rb_x76_swapdose_s7382/finals.json"
+  },
+  {
+   "id": "ctl40_s7383",
+   "family": "ctl40",
+   "parent": "rb_x74_swapdose_s7373",
+   "seed": 7383,
+   "step": 500087278,
+   "sha256": "8d60e4216997d133d966ac83c68177a68cefa154f34d489fe054214bb3d62254",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r2/rb_x76_swapdose_s7383/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r2/rb_x76_swapdose_s7383/finals.json"
+  },
+  {
+   "id": "ctl80_s7381",
+   "family": "ctl80",
+   "parent": "rb_x74_swapdose_s7371",
+   "seed": 7381,
+   "step": 540040391,
+   "sha256": "ef6fcf31f73b9330730407c13f066389c8bed07d609ee9c6e6a33f41d2426db1",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7381/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7381/finals.json"
+  },
+  {
+   "id": "ctl80_s7382",
+   "family": "ctl80",
+   "parent": "rb_x74_swapdose_s7372",
+   "seed": 7382,
+   "step": 540013741,
+   "sha256": "bc46b96fbdc4dcd8673fb7dcd15dfa0f54894f3175fc506986626f86d82d4d7a",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7382/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7382/finals.json"
+  },
+  {
+   "id": "ctl80_s7383",
+   "family": "ctl80",
+   "parent": "rb_x74_swapdose_s7373",
+   "seed": 7383,
+   "step": 540013513,
+   "sha256": "9f78ee3c9e42fe2cb2309ddf1d105a10403629577d8de1d67bc94e938f69a594",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7383/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r4/rb_x76_swapdose_s7383/finals.json"
+  },
+  {
+   "id": "ctl10_s7381",
+   "family": "ctl10",
+   "parent": "rb_x74_swapdose_s7371",
+   "seed": 7381,
+   "step": 470000143,
+   "sha256": "f6deda0bbbc9bd69ce5d7ed87c03bb2e27034e609af3243f64be1224dcdb82c0",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7381/checkpoints/checkpoint_470000143_steps.zip",
+   "finals_json": null
+  },
+  {
+   "id": "ctl10_s7382",
+   "family": "ctl10",
+   "parent": "rb_x74_swapdose_s7372",
+   "seed": 7382,
+   "step": 470000238,
+   "sha256": "a2745ab5e230d90bb8e378007ebdcad8860595bc1ae864cb040ea53c3059f6e1",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7382/checkpoints/checkpoint_470000238_steps.zip",
+   "finals_json": null
+  },
+  {
+   "id": "ctl10_s7383",
+   "family": "ctl10",
+   "parent": "rb_x74_swapdose_s7373",
+   "seed": 7383,
+   "step": 470000200,
+   "sha256": "cffd8461c68ab3925eb35f2a0864072460c34917200ff404bd11210901e297ee",
+   "path": "/home/goodlad/dev/gen3ai/models/rb_x76_swapdose_s7383/checkpoints/checkpoint_470000200_steps.zip",
+   "finals_json": null
+  },
+  {
+   "id": "ctl20_s7381",
+   "family": "ctl20",
+   "parent": "rb_x74_swapdose_s7371",
+   "seed": 7381,
+   "step": 480052004,
+   "sha256": "57373ac7f74553e7eba15bf43a2ba64c2eeb28fab14f29e2b0b7fde3ecd05fca",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7381/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7381/finals.json"
+  },
+  {
+   "id": "ctl20_s7382",
+   "family": "ctl20",
+   "parent": "rb_x74_swapdose_s7372",
+   "seed": 7382,
+   "step": 480025390,
+   "sha256": "121acf2b4d041768468ab95e77eb6e2f793528d3c136681488b16bba079fd098",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7382/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7382/finals.json"
+  },
+  {
+   "id": "ctl20_s7383",
+   "family": "ctl20",
+   "parent": "rb_x74_swapdose_s7373",
+   "seed": 7383,
+   "step": 480026231,
+   "sha256": "b8c2e696af86bc404eefbc3f365c466e08b5a275ce8249931447156fc2571a74",
+   "path": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7383/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/x76_swap_dose/finals/r1/rb_x76_swapdose_s7383/finals.json"
+  },
+  {
+   "id": "cool20_s7381",
+   "family": "cool20",
+   "parent": "rb_x74_swapdose_s7371",
+   "seed": 7381,
+   "step": 480050988,
+   "sha256": "f5dc1bc3cdeb59d4955c788658f5d7361efe819c85b56e1753b3774e787d9776",
+   "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7381/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7381/finals.json"
+  },
+  {
+   "id": "cool20_s7382",
+   "family": "cool20",
+   "parent": "rb_x74_swapdose_s7372",
+   "seed": 7382,
+   "step": 480025362,
+   "sha256": "e5b30d0e439557ced529b075fd7e2ef9f366a4eee7646400cb575ec149b67055",
+   "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7382/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7382/finals.json"
+  },
+  {
+   "id": "cool20_s7383",
+   "family": "cool20",
+   "parent": "rb_x74_swapdose_s7373",
+   "seed": 7383,
+   "step": 480026398,
+   "sha256": "08bc48559ba8e6c3a66f9d70c8c489b9472a0b17ed0d962fca6b052dc28bbed8",
+   "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7383/final_model.zip",
+   "finals_json": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7383/finals.json"
+  }
+ ]
+}
