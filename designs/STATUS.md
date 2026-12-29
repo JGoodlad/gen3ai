@@ -447,7 +447,9 @@ Not asked, and the owner's alone: deleting Q5-N's and Q6-N's six runs (their gro
 10. **A reboot of the box, for the GPU fault of 2026-12-21: DONE** by the owner at 17:19:47 PST on 2026-12-24; the card
    reads OK.
 11. **What the idle card trains next: OPEN.** GROW-1's stage A (about 12 GPU-h; built, §2) and WIDE-1 (about 18 GPU-h, cap 23;
-   proposed on WIDE-A's GO, §4, not registered). Each needs its own yes; neither has one.
+   [DRAFT](research_state/measurements/wide1_2026-12-29/DRAFT.md), proposed on WIDE-A's GO, §4; not registered, not ready). Each needs its own
+   yes; neither has one. WIDE-1's drafter advises GROW-1's stage A first, and leg ii-b's read before WIDE-1 is bought. WIDE-1 also needs a ruling over
+   G3's verdict, which closed team breadth in fork form on these lineages (§3 item 9).
 
 ## 7. The biggest risks and unknowns
 

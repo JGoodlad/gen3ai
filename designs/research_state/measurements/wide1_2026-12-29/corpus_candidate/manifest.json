@@ -1,0 +1,340 @@
+{
+ "data_file": "teams.jsonl.gz",
+ "data_sha256": "3e0f35b34446560d4606ae8df0242dbdba15d619dc8a2f08cbb0fade2fd3778e",
+ "default_tier": "ALL",
+ "dropped": {
+  "frustration": 35
+ },
+ "eligible": 6306,
+ "floor": {
+  "chosen_by_floors": 1271,
+  "share": 0.05,
+  "teams": 120
+ },
+ "kinds": {
+  "a": 613,
+  "b": 875,
+  "c": 912
+ },
+ "max_shared_with_any_panel_hist_eligible": {
+  "0": 137,
+  "1": 4841,
+  "2": 1328
+ },
+ "moves_the_pool_lacks": {
+  "distinct": 87,
+  "teams": {
+   "acidarmor": 7,
+   "aircutter": 1,
+   "amnesia": 24,
+   "ancientpower": 84,
+   "astonish": 1,
+   "barrier": 3,
+   "bind": 1,
+   "bite": 12,
+   "blazekick": 3,
+   "blizzard": 19,
+   "block": 20,
+   "bonemerang": 17,
+   "bulletseed": 1,
+   "confuseray": 14,
+   "conversion": 1,
+   "conversion2": 2,
+   "cosmicpower": 5,
+   "covet": 2,
+   "crushclaw": 2,
+   "cut": 1,
+   "disable": 2,
+   "doublekick": 1,
+   "dragonbreath": 8,
+   "dreameater": 1,
+   "eruption": 5,
+   "extrasensory": 7,
+   "fakeout": 120,
+   "flash": 1,
+   "focusenergy": 1,
+   "glare": 3,
+   "grasswhistle": 1,
+   "hail": 1,
+   "harden": 5,
+   "haze": 120,
+   "headbutt": 1,
+   "healbell": 204,
+   "heatwave": 3,
+   "highjumpkick": 10,
+   "howl": 3,
+   "iceball": 2,
+   "icywind": 16,
+   "imprison": 24,
+   "irontail": 20,
+   "leer": 1,
+   "metalclaw": 1,
+   "milkdrink": 17,
+   "mirrorcoat": 113,
+   "moonlight": 4,
+   "muddywater": 3,
+   "mudslap": 7,
+   "nightshade": 40,
+   "octazooka": 1,
+   "poisonfang": 1,
+   "quickattack": 40,
+   "recycle": 2,
+   "reflect": 120,
+   "revenge": 9,
+   "rockblast": 14,
+   "rocksmash": 2,
+   "rocktomb": 2,
+   "rollout": 10,
+   "sacredfire": 1,
+   "safeguard": 39,
+   "sandattack": 11,
+   "sharpen": 6,
+   "signalbeam": 4,
+   "silverwind": 15,
+   "skillswap": 3,
+   "slackoff": 11,
+   "spikecannon": 1,
+   "steelwing": 17,
+   "stomp": 1,
+   "strength": 2,
+   "stunspore": 48,
+   "supersonic": 1,
+   "synthesis": 8,
+   "tailglow": 4,
+   "tailwhip": 2,
+   "tickle": 2,
+   "torment": 12,
+   "transform": 8,
+   "trick": 55,
+   "volttackle": 4,
+   "waterfall": 2,
+   "wingattack": 1,
+   "wrap": 3,
+   "yawn": 58
+  }
+ },
+ "name": "wide_v1",
+ "panel_min_shared_refused": 3,
+ "panels_checked": [
+  "forum216b",
+  "forum72",
+  "heldout72",
+  "heldout72_hpfix",
+  "n1p72",
+  "nonwide72",
+  "p72",
+  "wide72"
+ ],
+ "pool_wide_was_judged_against": {
+  "moves_sha256": "352b248b36d32aa4328ddb60a1b2ffa94b2bb940a8963e2f13b8da57cbfa327f",
+  "n_moves": 109,
+  "n_species": 69,
+  "n_teams": 719,
+  "species_sha256": "6d837241c9307457e2b4a4022931d2000d10ad98a3bdaa722e3d2f1a7e599a2b",
+  "version": "gen3_wide_team_v1"
+ },
+ "rare_state_moves": {
+  "block": {
+   "in_corpus": 20,
+   "supply": 20
+  },
+  "destinybond": {
+   "in_corpus": 138,
+   "supply": 460
+  },
+  "encore": {
+   "in_corpus": 120,
+   "supply": 191
+  },
+  "endure": {
+   "in_corpus": 283,
+   "supply": 840
+  },
+  "fakeout": {
+   "in_corpus": 120,
+   "supply": 149
+  },
+  "haze": {
+   "in_corpus": 120,
+   "supply": 173
+  },
+  "healbell": {
+   "in_corpus": 204,
+   "supply": 568
+  },
+  "lightscreen": {
+   "in_corpus": 120,
+   "supply": 160
+  },
+  "meanlook": {
+   "in_corpus": 120,
+   "supply": 245
+  },
+  "mirrorcoat": {
+   "in_corpus": 113,
+   "supply": 113
+  },
+  "painsplit": {
+   "in_corpus": 120,
+   "supply": 187
+  },
+  "raindance": {
+   "in_corpus": 622,
+   "supply": 1870
+  },
+  "reflect": {
+   "in_corpus": 120,
+   "supply": 272
+  },
+  "safeguard": {
+   "in_corpus": 39,
+   "supply": 39
+  },
+  "sunnyday": {
+   "in_corpus": 261,
+   "supply": 816
+  },
+  "torment": {
+   "in_corpus": 12,
+   "supply": 12
+  },
+  "trick": {
+   "in_corpus": 55,
+   "supply": 55
+  },
+  "yawn": {
+   "in_corpus": 58,
+   "supply": 58
+  }
+ },
+ "schema": "gen3_team_corpus_v1",
+ "seed": 7201,
+ "source": {
+  "corpus": "n1_proc_v1",
+  "data_sha256": "99e3425aa687e7d0663525e4ab1df2a3cb52c8d6bf162df35da0bccf7c20bad6",
+  "manifest_sha256": "459d201a2fbf94d696c41071ca76b24d50de2209a2a72e06fba612954cb5a391",
+  "n": 12000,
+  "schema": "gen3_team_corpus_v1",
+  "tier": "ALL",
+  "tier_sha256": "d59f44f0b33bd3532a2434b4b9cc4d77da6b871e4a642dd71a9b38d3d875314f"
+ },
+ "species_the_pool_lacks": {
+  "distinct": 102,
+  "teams": {
+   "abra": 2,
+   "aggron": 6,
+   "altaria": 3,
+   "ampharos": 7,
+   "articuno": 31,
+   "azumarill": 4,
+   "banette": 16,
+   "blastoise": 35,
+   "butterfree": 3,
+   "clamperl": 4,
+   "clefable": 2,
+   "cradily": 14,
+   "crawdaunt": 3,
+   "crobat": 8,
+   "delibird": 1,
+   "dewgong": 1,
+   "dodrio": 8,
+   "dunsparce": 3,
+   "electabuzz": 2,
+   "electrode": 15,
+   "entei": 14,
+   "espeon": 8,
+   "feraligatr": 3,
+   "flareon": 3,
+   "furret": 5,
+   "gardevoir": 33,
+   "girafarig": 1,
+   "gligar": 5,
+   "golduck": 8,
+   "golem": 2,
+   "gorebyss": 31,
+   "granbull": 5,
+   "grumpig": 6,
+   "haunter": 2,
+   "hitmonchan": 1,
+   "hitmonlee": 4,
+   "hitmontop": 8,
+   "hypno": 11,
+   "kabutops": 13,
+   "kangaskhan": 3,
+   "kecleon": 10,
+   "kingler": 4,
+   "kirlia": 1,
+   "koffing": 1,
+   "lanturn": 19,
+   "lapras": 18,
+   "magcargo": 1,
+   "magnemite": 1,
+   "marshtomp": 1,
+   "masquerain": 2,
+   "mawile": 3,
+   "meditite": 1,
+   "meganium": 1,
+   "metang": 1,
+   "miltank": 24,
+   "muk": 4,
+   "murkrow": 1,
+   "nidoking": 8,
+   "nidoqueen": 6,
+   "ninetales": 1,
+   "ninjask": 11,
+   "nosepass": 1,
+   "octillery": 4,
+   "omastar": 13,
+   "parasect": 1,
+   "pidgeot": 2,
+   "pikachu": 8,
+   "pinsir": 1,
+   "poliwrath": 10,
+   "primeape": 3,
+   "qwilfish": 15,
+   "raichu": 1,
+   "rattata": 2,
+   "rhydon": 14,
+   "roselia": 11,
+   "scizor": 30,
+   "scyther": 2,
+   "sharpedo": 1,
+   "shedinja": 13,
+   "shuckle": 2,
+   "slowbro": 14,
+   "slowking": 2,
+   "sneasel": 2,
+   "solrock": 9,
+   "spinda": 2,
+   "stantler": 2,
+   "sudowoodo": 1,
+   "swellow": 5,
+   "tangela": 2,
+   "tauros": 20,
+   "tentacruel": 9,
+   "torkoal": 3,
+   "trapinch": 3,
+   "typhlosion": 9,
+   "ursaring": 12,
+   "venonat": 1,
+   "victreebel": 3,
+   "vileplume": 3,
+   "volbeat": 7,
+   "walrein": 10,
+   "yanma": 1,
+   "zangoose": 3
+  }
+ },
+ "status": "CANDIDATE, not registered: no trainer can load it",
+ "tiers": {
+  "ALL": {
+   "n": 2400,
+   "sha256": "5acb0cf21e5f90c0c84e3931b031a6c6a73efa1f81be90ed1c6efb4e3f6b35ec",
+   "source_tiers": [
+    "ALL"
+   ]
+  }
+ },
+ "what": "WIDE-1's candidate corpus: 2,400 rows of n1_proc_v1, byte for byte, every team wide; TRAINING DATA, never a prior; Smogon usage only, not a human-data source",
+ "wide_in_source": 6341
+}

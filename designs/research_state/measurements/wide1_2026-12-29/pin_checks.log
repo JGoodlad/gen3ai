@@ -1,0 +1,18 @@
+WIDE-1 DRAFT, checks on the CPU, 2026-12-29. Nothing was created under models/, no game was played.
+
+1. The candidate read by the swap's training pin's own code (checkout at 9e97cad57, its src/ on PYTHONPATH):
+   load_dir: 2,400 teams, tier sha256 5acb0cf21e5f90c0c84e3931b031a6c6a73efa1f81be90ed1c6efb4e3f6b35ec
+
+2. The pack audit (g3_sixes_2026-12-20/pin_checks/x62_pack_regime_audit.py): packed by the pin, judged against Showdown's own pack:
+   {"above_threshold": false, "legacy_pack_raised": 0, "share_differing": 0.0, "share_material": 0.0, "showdown_invalid": 0, "teams": 2400, "teams_differing": 0, "teams_material": 0, "threshold_share": 0.02}
+
+3. The launch command at G3's side pin 3b5f47b7, its corpus x62_recomb_v1@ALL:0.25 standing in for wide_v1@ALL:0.25, lineage 1:
+   main.checkargs: exit 0; its last lines:
+
+  ✓ fork arch  : compatible with /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/model_config.json (check_compatible, the trainer's own check)
+  ✓ this command still launches (its own commit's parser accepts every flag)
+   main.launcher --dry-run: exit 3; its refusals and its disk line:
+  disk space  : ✓ 46.30 GiB free on /home/goodlad/dev/gen3ai/models vs 10.97 GiB REQUIRED (checkpoint the fork source final_model.zip)
+  cuda devices : ✗ REFUSED (FATAL_CONFIG): CUDA_VISIBLE_DEVICES='' is set in the environment this launch hands the child, and it hides every GPU, but the launch is --device cuda: the child would die at startup with "No CUDA GPUs a
+  inherited nice : ✗ REFUSED (FATAL_CONFIG): this shell runs at nice 19, which a GPU training launch would inherit: the launcher can only raise its nice toward 10, never lower it, so the run and its ~940 processes would train at n
+  ✗ DRY RUN — this command would NOT launch. Nothing was created or modified.

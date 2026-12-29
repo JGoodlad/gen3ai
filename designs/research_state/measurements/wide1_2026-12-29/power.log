@@ -1,0 +1,50 @@
+(1) files-fixed variance (pp^2) of a 3 v 3 contrast on ONE panel of 72 teams, common deals
+  leg_ii wide72           13 files (cells.json bff41f358e0d): 300: 4.94, 600: 2.43 -> A 0.00 + 1504 / games
+  x74    forum72          18 files (cells.json 04cb96b6f40c): 300: 5.09, 600: 2.54, 1200: 1.29 -> A 0.03 + 1509 / games
+  x74    heldout72_hpfix  18 files (cells.json 04cb96b6f40c): 300: 5.14, 600: 2.64, 1200: 1.31 -> A 0.00 + 1600 / games
+  x74    p72              18 files (cells.json 04cb96b6f40c): 300: 4.71, 600: 2.37, 1200: 1.23 -> A 0.08 + 1376 / games
+  x76    forum72          12 files (cells.json 5efb1ce3f46a): 300: 4.98, 600: 2.66, 1200: 1.33 -> A 0.00 + 1602 / games
+  x76    heldout72_hpfix  12 files (cells.json 5efb1ce3f46a): 300: 4.98, 600: 2.57, 1200: 1.27 -> A 0.00 + 1556 / games
+  x76    p72              12 files (cells.json 5efb1ce3f46a): 300: 4.74, 600: 2.21, 1200: 1.11 -> A 0.01 + 1318 / games
+
+(2) a pair shares its parent, so its lineage's level cancels; what is left between files is fork luck, SD s a file, adding 2 s^2 / 3.
+    s: 0 (leg ii shows none beyond sampling), 1.0 (WIDE-A PREREG section 9, 0.70 and 1.42 pp^2 for proc and c0), 1.7 (its upper reading)
+    variance  games a file    s    SE 90 % half   P(interval above 0) at a true +0  +1  +2  +3  +4
+    central          1,200  0.0  1.12      1.85                                  0.05  0.23  0.55  0.85  0.97
+    central          1,200  1.0  1.39      2.29                                  0.05  0.18  0.42  0.70  0.89
+    central          1,200  1.7  1.79      2.94                                  0.05  0.14  0.30  0.51  0.72
+    central          1,800  0.0  0.92      1.51                                  0.05  0.29  0.70  0.95  1.00
+    central          1,800  1.0  1.23      2.02                                  0.05  0.20  0.49  0.79  0.95
+    central          1,800  1.7  1.67      2.74                                  0.05  0.15  0.33  0.56  0.78
+    central          2,400  0.0  0.80      1.32                                  0.05  0.35  0.80  0.98  1.00
+    central          2,400  1.0  1.14      1.88                                  0.05  0.22  0.54  0.84  0.97
+    central          2,400  1.7  1.60      2.64                                  0.05  0.15  0.35  0.59  0.80
+    central          3,600  0.0  0.66      1.08                                  0.05  0.45  0.92  1.00  1.00
+    central          3,600  1.0  1.05      1.72                                  0.05  0.24  0.60  0.89  0.99
+    central          3,600  1.7  1.54      2.53                                  0.05  0.16  0.37  0.62  0.83
+    worst            1,200  0.0  1.16      1.90                                  0.05  0.22  0.53  0.83  0.97
+    worst            1,200  1.0  1.41      2.33                                  0.05  0.17  0.41  0.68  0.88
+    worst            1,200  1.7  1.81      2.97                                  0.05  0.14  0.30  0.51  0.72
+    worst            1,800  0.0  0.94      1.55                                  0.05  0.28  0.68  0.94  1.00
+    worst            1,800  1.0  1.25      2.05                                  0.05  0.20  0.48  0.78  0.94
+    worst            1,800  1.7  1.68      2.76                                  0.05  0.15  0.33  0.56  0.77
+    worst            2,400  0.0  0.82      1.34                                  0.05  0.34  0.79  0.98  1.00
+    worst            2,400  1.0  1.16      1.90                                  0.05  0.22  0.53  0.83  0.97
+    worst            2,400  1.7  1.61      2.65                                  0.05  0.15  0.34  0.59  0.80
+    worst            3,600  0.0  0.68      1.12                                  0.05  0.43  0.90  1.00  1.00
+    worst            3,600  1.0  1.06      1.75                                  0.05  0.24  0.59  0.88  0.98
+    worst            3,600  1.7  1.55      2.54                                  0.05  0.16  0.36  0.62  0.83
+
+(3) the DRAFT's rule: V = max(s_d^2 / 3, V_T + 2 x 1.0^2 / 3), 200,000 draws a row; the last column is a true effect drawn from my GUESS, normal with mean +2 and SD 1.5
+    games a file true luck median half     +0    +1    +2    +3    +4   GUESS
+           2,400       0.0        1.88   0.01  0.13  0.54  0.90  0.99   0.52
+           2,400       1.0        1.88   0.04  0.18  0.46  0.76  0.93   0.47
+           2,400       1.7        2.19   0.07  0.19  0.38  0.60  0.78   0.40
+           3,600       0.0        1.72   0.00  0.13  0.65  0.97  1.00   0.56
+           3,600       1.0        1.72   0.04  0.20  0.52  0.82  0.96   0.51
+           3,600       1.7        2.11   0.08  0.21  0.41  0.63  0.81   0.43
+
+(4) the guard: forks minus control on F and H, SE 0.52 in-house pp (G3's floor, two panels for three). P(the guard passes) at a true price of
+                                                +0.0  -0.5  -1.0  -1.5  -2.0
+    the plan's: the 90 % lower end above -1.5   0.90  0.62  0.25  0.05  0.00
+    a point rule: the point above -1.5          1.00  0.97  0.83  0.50  0.17
