@@ -37868,3 +37868,26 @@ the evidence does not show that an all-wide corpus is the right one.
 View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (WIDE-A, WIDE-1), `../STATUS.md` (§2, §4, §6 item 11), `measurements/wide1_2026-12-29/DRAFT.md`.
 
 Tag: **WIDE-A · READ · stage 2, leg ii-b, REPORTED · `D_fork` on `nonwide72` +1.92 pp [−0.67, +4.51], wide minus nonwide +1.08 [−2.67, +4.84] (90 %, two-way) · whether the gain is about width is NOT SETTLED · stage 1's `GO` unchanged · 11,400 games, 0 GPU-h · WIDE-1 on hold, nothing adopted**
+
+### 2026-12-29 · REGISTRATION · **GROW-1, the three nominated finals distilled online into a student 2.4 times their size (our design at 256 wide × 3, 6,258,079 parameters), then trained on, against their own continuation at equal GPU hours (full tier; stage A bought by the owner's yes, stage B registered and not bought; before any training step)**
+
+**The registration** ([`measurements/grow1_2026-12-24/PREREG.md`](measurements/grow1_2026-12-24/PREREG.md); proposed by
+[`reviews/scale_and_architecture_2026-12-24.md`](reviews/scale_and_architecture_2026-12-24.md) §3.5). The owner's words are its first line. Nothing has
+been trained but the memory cell's ten throwaway updates (2026-12-28).
+
+**The question.** Is size the limit at the level we play at now, when the larger network does not have to learn again what the finals know?
+
+**The design.** Stage A: three fresh students `rb_grow1a_s5501`–`s5503` at pin `2120cd672`, micro-batch 1,024, each distilled from its own teacher
+(`rb_x74_swapdose_s7371`–`s7373` at 460M) on its own games for 20M steps, with one more 20M at most. Gate A: G1's fixed-reference cross on
+U, student minus teacher, paired by lineage, `CONTINUE` at −1.0 pp or better as a point. Stage B: three forks with an anchor to the distilled file
+that fades over 10M steps, then a second fork on X76's recipe to +40M steps; gate B is the same cross against X76 at equal GPU hours, `AHEAD` if the
+90 % lower end is above 0, else `NOT-AHEAD`.
+
+**What it cannot say.** Stage A alone shows no gain: it only asks whether the copy is good enough to build on, and a `STOP-ROUTE` says nothing about
+size. `NOT-AHEAD` does not say a larger network cannot be better. Everything is in-house; no outcome is a claim against Kakuna.
+
+**Cost.** Stage A about 12 GPU-h with its reads (about 23 with a second leg), hard cap 26; stage B about 43; the whole at most 80.
+
+View: `UNDERSTANDING.md` (§6), `EXPERIMENT_BACKLOG.md` (GROW-1), `../STATUS.md` (§2, §6 item 11).
+
+Tag: **GROW-1 · REGISTRATION · full tier · stage A: three students of 20M steps at `2120cd672`, gate A on the cross on U at −1.0 pp · cap 26 GPU-h, 80 for the whole · stage B needs its own yes · not launched**

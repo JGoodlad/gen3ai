@@ -1391,8 +1391,8 @@ unchanged after recalibration). Not adopted; the default stays off.
 
 **Read: PLAIN-1, `BEHIND-CLOSING`** ([PREREG](measurements/plain1_2026-12-24/PREREG.md) §15; ledger 2026-12-28; §4.17): a plain entity transformer
 without our hand-built physics, relations, beliefs and priors, from scratch to 100M steps, trails our network in-house at equal GPU hours. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone. It stops there. Not answered:
-whether our specialisation is a ceiling past 100M steps, and what a larger plain network would do. No next leg is chosen; GROW-1's
-student (a DRAFT, not registered) stays our design at 256 wide × 3 rounds.
+whether our specialisation is a ceiling past 100M steps, and what a larger plain network would do. GROW-1's student
+(stage A registered 2026-12-29) stays our design at 256 wide × 3 rounds.
 
 **Read: WIDE-A, `GO` at stage 1; stage 2 leaves its question open** ([stage 1](measurements/wide_reads_stage1_2026-12-29/RESULT.md),
 [stage 2](measurements/wide_reads_stage2_2026-12-29/RESULT.md); ledger 2026-12-29; §3.1): the finals score 7.4 pp lower against Kakuna on wide

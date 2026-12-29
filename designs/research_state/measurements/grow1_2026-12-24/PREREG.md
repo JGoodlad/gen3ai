@@ -1,4 +1,4 @@
-> **REGISTERS NOTHING. This is the text to register, waiting for the owner's yes to stage A, which has been asked for and NOT given. On that yes: rename this file to `PREREG.md`, replace this whole line with `OWNER-YES-STAGE-A: <who, when, his words>`, land it, and only then run the driver.**
+OWNER-YES-STAGE-A: the owner, 2026-12-29 09:55 PST, in the orchestrator's session: "Of course", answering "do you want me to go ahead with stage 1 of the bigger network (about 12 GPU-hours, hard limit 26)?"
 
 # GROW-1 — is size the limit at the level we play at now: the nominated finals distilled online into a larger student, then trained on. PRE-REGISTRATION
 

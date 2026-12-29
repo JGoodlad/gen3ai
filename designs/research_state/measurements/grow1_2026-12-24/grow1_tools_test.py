@@ -235,12 +235,11 @@ def driver(tmp_path, script, **env):
 def test_the_driver_starts_nothing_without_an_owners_yes(tmp_path):
     reg = tmp_path / "PREREG.md"
     assert driver(tmp_path, f"registered {reg}")[0] == 1
-    ready = (HERE / "PREREG_READY.md").read_text()
-    reg.write_text(ready)                                            # renamed, its first line left in place
+    first, body = (HERE / "PREREG.md").read_text().split("\n", 1)
+    assert first.startswith("OWNER-YES-STAGE-A: ") and "REGISTERS NOTHING" not in body
+    reg.write_text("> **REGISTERS NOTHING.**\n" + body)              # the text as it stood before the yes
     rc, status = driver(tmp_path, f"registered {reg}")
     assert rc == 1 and "still says it registers nothing" in status
-    body = ready.split("\n", 1)[1]
-    assert "REGISTERS NOTHING" in ready.split("\n", 1)[0] and "REGISTERS NOTHING" not in body
     reg.write_text(body)
     rc, status = driver(tmp_path, f"registered {reg}")
     assert rc == 1 and "OWNER-YES-STAGE-A" in status

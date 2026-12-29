@@ -1,9 +1,9 @@
 # GROW-1 — is size the limit at the level we play at now: the nominated finals distilled online into a larger student, then trained on. DRAFT (launch pieces built, 2026-12-28)
 
-**Status: DRAFT, awaiting the owner's yes to STAGE A. THE OWNER HAS BEEN ASKED AND HAS NOT ANSWERED. This file registers nothing, and
-nothing is launched or queued.** What is asked now is stage A alone: at most **26 GPU-h** with its reads. Stage B is a separate, later yes, asked with
+**Status: SUPERSEDED BY [`PREREG.md`](PREREG.md), which is registered. THE OWNER SAID YES TO STAGE A on 2026-12-29.** This file is the
+road to it and registers nothing. What was asked is stage A alone: at most **26 GPU-h** with its reads. Stage B is a separate, later yes, asked with
 gate A's number in hand; the whole stays under **80 GPU-h**. No distillation run exists; the memory cell (§6.2) trained ten
-throwaway updates. The registration's text is [`PREREG_READY.md`](PREREG_READY.md); it registers nothing until it is renamed. Tier when registered:
+throwaway updates. Tier:
 FULL (its result decides whether a larger network is trained at scale; [`../../README.md`](../../README.md) § Registration tiers). §11 holds the
 orchestrator's rulings, §3.4 the one question still open.
 
@@ -316,7 +316,7 @@ six about 43 GiB: more than will be free then. Stage B needs a cleanup first**, 
 
 ### 10.1 What blocks a launch
 
-1. The owner's yes to stage A. 2. §11 item 8's ruling, or none (the argvs are as drafted). 3. `PREREG.md` landed: `PREREG_READY.md` renamed, its first line replaced by the
+1. The owner's yes to stage A (given 2026-12-29). 2. §11 item 8's ruling, or none (the argvs are as drafted). 3. `PREREG.md` landed (done), its first line the
 owner's words (`OWNER-YES-STAGE-A: …`), which the driver looks for. 4. A dry run that exits 0 from the launch shell: `launch_driver.sh ready <token file> <owner>` runs all
 three and launches nothing. That shell needs nice 0, `CUDA_VISIBLE_DEVICES` unset, main's checkout at the registration, the GPU lease held under that owner's name with its token in
 the file, no GPU-fault marker, 20 GB of free disk (each launch's own dry run asks for more).
