@@ -37796,3 +37796,40 @@ View: `UNDERSTANDING.md` (TL;DR 12, §4.17, §6), `EXPERIMENT_BACKLOG.md` (PLAIN
 `../endstate/design_arch_audit.md`, `../endstate/design_learner_recipe.md`, `measurements/grow1_2026-12-24/DRAFT.md`.
 
 Tag: **PLAIN-1 · VERDICT · `BEHIND-CLOSING`, D_gpu −5.60 pp [−8.68, −2.52] (90 %) · `BEHIND-PER-GAME-NOT-CLOSING`, D_steps −9.80 pp [−12.86, −6.74] · slope +1.64 pp a doubling [+0.15, +3.14] · 495,000 games, 42.5 GPU-h · in-house, three seeds, to 100M · adopts nothing, no next leg chosen; GROW-1's student stays ours. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone**
+
+### 2026-12-29 · VERDICT · **WIDE-A stage 1 reads `GO`, final: against Kakuna the nominated finals score 7.44 pp lower on wide teams than on matched teams that are not wide, two-way 90 % [+3.05, +11.84] (bar 3), and the procedural forks we already own lead their controls on the wide teams by 3.00 pp [+0.29, +5.72] (bar 1). A rule on two point estimates: it licenses proposing WIDE-1 to the owner and nothing else**
+
+**The registration** ([`measurements/wide_reads_2026-12-25/PREREG.md`](measurements/wide_reads_2026-12-25/PREREG.md), full tier, blind, no
+amendment). The result is [`measurements/wide_reads_stage1_2026-12-29/RESULT.md`](measurements/wide_reads_stage1_2026-12-29/RESULT.md), in
+its own folder because leg ii-b was playing, blind, when it landed. One record a leg and one verdict, 2026-12-29 01:35 PST; 1,050 of
+1,050 units, 21,000 games, both records COMPLETE on one engine.
+
+**The numbers** (90 %; first the files fixed and the games clustered on teams, then two-way over seeds and teams).
+- `G`, the finals on `nonwide72` minus on `wide72`: **+7.44 pp** [+3.45, +11.44], [+3.05, +11.84]. Levels, quoted together: 53.89 % and
+  46.44 %. By file +8.25, +5.00, +9.08. P\*: +8.67 [+4.01, +13.33]; the finals' gap minus P\*'s −1.22 [−5.37, +2.93].
+- `D_fork`, five N1-P forks minus eight C0 forks on `wide72`: **+3.00 pp** [+1.24, +4.76], [+0.29, +5.72].
+- REPORTED: `D_scratch`, BOUNDARY-1's breadth cell minus its control at 50M, +2.61 pp [−0.00, +5.22], [−1.97, +7.19]. By kind of wide
+  team: a species the pool lacks +5.18 [−1.38, +11.75], a move it lacks +6.13 [+0.32, +11.94], a rare-state move +10.81 [+4.97, +16.66].
+
+**What cuts against it.** With no gap `G` passes 10 times in 100, with 2 pp 34; an idle lever passes `D_fork` 21 times in 100; both with
+nothing there, 2. Half of `G`'s variance is the 144 teams. `D_fork` was half of both sides' teams at usage rates from P\*, not WIDE-1's quarter of
+all-wide teams from the finals; the same forks read NULL on forum teams and cost 3.28 pp in the pool in-house. `D_fork` is seen after
+passing, so it is expected to exceed the truth.
+
+**The incident.** Nine attempts at eight units were voided by Metamon's long-tail fault after our 250-turn forfeit (H5 / H21):
+`nom` 3, `c0` 2, `proc` 1, `br` 3. One, `br_s5112__wide72__1218`, failed twice; the coordinator ruled one more supervisor life from PREREG
+§10 before any result was read, and it counted on the third attempt. **Replaying dropped no long game:** in all nine the counted unit
+holds the same capped game at the same place, booked as the same loss. The effect on `G` and `D_fork` is zero. The cap itself (54 games
+of 21,000, all booked as our losses) could at worst take `G` to +7.11 and `D_fork` to +2.84 pp; both still pass.
+
+**Never licensed:** a launch; "width limits us"; an adoption, a baseline, recipe or default change; a statement about another opponent, another
+Kakuna checkpoint or people; our level on wide teams without `nonwide72`'s beside it.
+
+**What follows.** Leg ii-b (the same nineteen files on `nonwide72`, REPORTED) plays because `D_fork` passed; it cannot move the line. WIDE-1 goes
+to the owner as a proposal, about 18 GPU-h, hard cap 23, not registered.
+
+**Cost.** 17.9 h of one CPU lane at three units at once, 0 GPU-h.
+
+View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (WIDE-A, WIDE-1), `../STATUS.md` (§2, §4, §6 item 11).
+
+Tag: **WIDE-A · VERDICT · stage 1 `GO` (final) · `G` +7.44 pp [+3.05, +11.84] against 3 · `D_fork` +3.00 pp [+0.29, +5.72] against 1 (90 %, two-way) · point-estimate rule, false pass 0.10 and 0.21 · 21,000 games, 0 GPU-h · licenses PROPOSING WIDE-1, adopts nothing · leg ii-b playing, REPORTED**

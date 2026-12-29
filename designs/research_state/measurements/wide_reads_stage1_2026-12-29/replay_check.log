@@ -1,0 +1,34 @@
+ATTEMPTS THAT DID NOT COUNT, by file (units.jsonl)
+  gap   nom_s7371__nonwide72__877: 1 failed, then counted: True
+  gap   nom_s7371__wide72__867: 1 failed, then counted: True
+  gap   nom_s7373__nonwide72__840: 1 failed, then counted: True
+  lever br_s5112__wide72__1218: 2 failed, then counted: True
+  lever br_s5112__wide72__1228: 1 failed, then counted: True
+  lever c0_s3504__wide72__1212: 1 failed, then counted: True
+  lever c0_s3507__wide72__1212: 1 failed, then counted: True
+  lever proc_s3505__wide72__1212: 1 failed, then counted: True
+
+EACH FAILED ATTEMPT AGAINST THE COUNTED PLAY OF THE SAME UNIT
+  nom_s7371__nonwide72__877.partial.1798494191: peer_long_tail_fault; 18 games recorded; capped [('peer_challenge', 17)], kept as the same capped loss 1 of 1; other games that differ: none
+  nom_s7371__wide72__867.partial.1798489440: peer_long_tail_fault; 14 games recorded; capped [('peer_challenge', 13)], kept as the same capped loss 1 of 1; other games that differ: ["('peer_challenge', 15): turns 40 -> 27, result loss -> win, won False -> True"]
+  nom_s7373__nonwide72__840.partial.1798473169: peer_long_tail_fault; 6 games recorded; capped [('ours_challenge', 6)], kept as the same capped loss 1 of 1; other games that differ: none
+  br_s5112__wide72__1218.partial.1798524915: peer_long_tail_fault; 18 games recorded; capped [('peer_challenge', 17)], kept as the same capped loss 1 of 1; other games that differ: ["('peer_challenge', 19): turns 16 -> 15"]
+  br_s5112__wide72__1218.partial.1798536789: peer_long_tail_fault; 18 games recorded; capped [('peer_challenge', 17)], kept as the same capped loss 1 of 1; other games that differ: ["('peer_challenge', 19): turns 16 -> 15"]
+  br_s5112__wide72__1228.partial.1798535561: peer_long_tail_fault; 17 games recorded; capped [('peer_challenge', 16)], kept as the same capped loss 1 of 1; other games that differ: ["('peer_challenge', 18): turns 31 -> 36"]
+  c0_s3504__wide72__1212.partial.1798516080: peer_long_tail_fault; 4 games recorded; capped [('ours_challenge', 4)], kept as the same capped loss 1 of 1; other games that differ: none
+  c0_s3507__wide72__1212.partial.1798516628: peer_long_tail_fault; 15 games recorded; capped [('peer_challenge', 14)], kept as the same capped loss 1 of 1; other games that differ: ["('peer_challenge', 16): turns 30 -> 31"]
+  proc_s3505__wide72__1212.partial.1798515814: peer_long_tail_fault; 15 games recorded; capped [('peer_challenge', 14)], kept as the same capped loss 1 of 1; other games that differ: ["('peer_challenge', 16): turns 43 -> 45"]
+
+CAPPED GAMES AMONG THE COUNTED ONES (turn 250, our forfeit, booked a loss)
+  ('gap', 'nonwide72', 'nom'): {'games': 3600, 'capped': 12, 'capped losses': 12} = 0.333 pp of the arm's rate
+  ('gap', 'nonwide72', 'pstar'): {'games': 1200, 'capped': 2, 'capped losses': 2} = 0.167 pp of the arm's rate
+  ('gap', 'wide72', 'nom'): {'games': 3600, 'capped': 12, 'capped losses': 12} = 0.333 pp of the arm's rate
+  ('gap', 'wide72', 'pstar'): {'games': 1200, 'capped': 3, 'capped losses': 3} = 0.250 pp of the arm's rate
+  ('lever', 'wide72', 'br'): {'games': 1800, 'capped': 4, 'capped losses': 4} = 0.222 pp of the arm's rate
+  ('lever', 'wide72', 'c0'): {'games': 4800, 'capped': 8, 'capped losses': 8} = 0.167 pp of the arm's rate
+  ('lever', 'wide72', 'c50'): {'games': 1800, 'capped': 4, 'capped losses': 4} = 0.222 pp of the arm's rate
+  ('lever', 'wide72', 'proc'): {'games': 3000, 'capped': 9, 'capped losses': 9} = 0.300 pp of the arm's rate
+
+THE WORST THE CAP ITSELF COULD DO (every capped game of ONE side turned from a loss into a win)
+  G      +7.44 -> +7.11 pp (bar 3)
+  D_fork +3.00 -> +2.84 pp (bar 1)

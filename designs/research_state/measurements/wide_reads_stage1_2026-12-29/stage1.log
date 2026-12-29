@@ -1,0 +1,36 @@
+wide reads, STAGE 1 (legs i and ii): engine {'gap': 'port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130', 'lever': 'port=f0fe71f6c54757b2/95;env=c0b7c649acfb48d8/130'}
+  the rule's own verdict line of gap (REPORTED, two-way, 0.90): cand_nonwide72 SPANS-ZERO
+  the rule's own verdict line of lever (REPORTED, two-way, 0.90): D_fork POSITIVE
+GO RULE leg_i: G = +7.444 pp against 3 pp: PASSES
+GO RULE leg_ii: D_fork = +3.004 pp against 1 pp: PASSES
+GO RULE (FINAL at stage 1): GO. GO: the wide gap G is 3 pp or more and the procedural forks minus their controls on wide72 is +1.0 pp or more (point estimates)
+  note: the owner may also say GO for the ladder's sake alone
+  note: Stage B is NOT approved by this read: its outcome goes to the owner
+LEG ii-b: leg ii-b IS PLAYED: the lever leg passed (D_fork is above +1.0 pp by more than 0.005 pp), so there is a gain to explain
+  G                                +7.44 pp  files-fixed 90 % [+3.45, +11.44] (dyadic) | two-way [+3.05, +11.84] (9.6 df)
+  G_pstar                          +8.67 pp  files-fixed 90 % [+4.01, +13.33] (dyadic)
+  G_nom_minus_pstar                -1.22 pp  files-fixed 90 % [-5.37, +2.93] (dyadic) | two-way [-10.71, +8.26] (2.0 df)
+  L_nom_nonwide72                 +53.89 pp  files-fixed 90 % [+51.02, +56.76] (our_team) | two-way [+50.76, +57.02] (9.8 df)
+  L_pstar_nonwide72               +52.00 pp  files-fixed 90 % [+48.94, +55.06] (dyadic)
+  cand_nonwide72                   +1.89 pp  files-fixed 90 % [-0.90, +4.68] (dyadic) | two-way [-4.40, +8.18] (2.0 df)
+  L_nom_wide72                    +46.44 pp  files-fixed 90 % [+43.52, +49.37] (dyadic) | two-way [+42.55, +50.34] (6.0 df)
+  L_pstar_wide72                  +43.33 pp  files-fixed 90 % [+39.78, +46.89] (dyadic)
+  cand_wide72                      +3.11 pp  files-fixed 90 % [-0.00, +6.22] (dyadic) | two-way [-5.76, +11.98] (2.0 df)
+  D_fork                           +3.00 pp  files-fixed 90 % [+1.24, +4.76] (dyadic) | two-way [+0.29, +5.72] (11.0 df)
+  D_scratch                        +2.61 pp  files-fixed 90 % [-0.00, +5.22] (our_team) | two-way [-1.97, +7.19] (4.0 df)
+  L_proc_wide72                   +46.57 pp  files-fixed 90 % [+43.11, +50.03] (our_team) | two-way [+43.05, +50.09] (31.0 df)
+  L_c0_wide72                     +43.56 pp  files-fixed 90 % [+40.07, +47.06] (our_team) | two-way [+40.07, +47.06] (66.4 df)
+  L_br_wide72                     +40.83 pp  files-fixed 90 % [+37.50, +44.17] (our_team) | two-way [+37.04, +44.63] (7.0 df)
+  L_c50_wide72                    +38.22 pp  files-fixed 90 % [+34.40, +42.04] (our_team) | two-way [+33.99, +42.45] (8.5 df)
+  G of nom_s7371                   +8.25 pp  files-fixed 90 % [+3.74, +12.76] (our_team)
+  G of nom_s7372                   +5.00 pp  files-fixed 90 % [+0.09, +9.91] (dyadic)
+  G of nom_s7373                   +9.08 pp  files-fixed 90 % [+4.10, +14.06] (dyadic)
+  kind a (24 teams) piloting_shift   -4.14 pp  files-fixed 90 % [-8.62, +0.33] (our_team)
+  kind a (24 teams) facing_shift   +6.40 pp  files-fixed 90 % [+2.80, +10.00] (dyadic)
+  kind a (24 teams) G_k            +5.18 pp  files-fixed 90 % [-1.38, +11.75] (our_team)
+  kind b (24 teams) piloting_shift   +2.23 pp  files-fixed 90 % [-1.67, +6.13] (our_team)
+  kind b (24 teams) facing_shift   -0.92 pp  files-fixed 90 % [-4.10, +2.26] (our_team)
+  kind b (24 teams) G_k            +6.13 pp  files-fixed 90 % [+0.32, +11.94] (our_team)
+  kind c (24 teams) piloting_shift   +1.84 pp  files-fixed 90 % [-1.49, +5.18] (our_team)
+  kind c (24 teams) facing_shift   -5.21 pp  files-fixed 90 % [-8.61, -1.81] (dyadic)
+  kind c (24 teams) G_k           +10.81 pp  files-fixed 90 % [+4.97, +16.66] (dyadic)
