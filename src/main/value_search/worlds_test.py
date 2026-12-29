@@ -163,6 +163,56 @@ def test_the_divergence_score_and_hint_point_the_search():
     assert W.divergence_hint(ref, ref, "p2") is None and W.divergence_score(ref, ref) == 3.0
 
 
+def _after_heal(maxhp: int, healed: int, tag: str) -> list:
+    """The two lines a mon of ``maxhp`` shows (percent, rounded up): at half its HP, then ``healed`` HP higher."""
+    pct = [-(-100 * hp // maxhp) for hp in (maxhp // 2, maxhp // 2 + healed)]
+    return [f"|-damage|p2a: Zapdos|{pct[0]}/100", f"|-heal|p2a: Zapdos|{pct[1]}/100|{tag}"]
+
+
+@pytest.mark.parametrize("tag, healed", [
+    ("[from] item: Sitrus Berry", 30), ("[from] item: Berry Juice", 20), ("[from] item: Oran Berry", 10),
+    ("[from] item: Shell Bell|[of] p1a: Blissey", 25), ("[from] drain|[of] p1a: Blissey", 60), ("[silent]", 80)])
+def test_a_fixed_heal_that_shows_too_much_wants_MORE_maximum_hp(tag, healed):
+    """THE DEFECT (2026-12-28): a fixed number of HP is a larger share of a SMALLER maximum, so a world whose mon shows
+    too much after one has too little HP, and the hint said "too bulky: take HP away"."""
+    small, big = _after_heal(200, healed, tag), _after_heal(400, healed, tag)
+    assert small[0] == big[0] and small[1] != big[1], "the heal is the first difference"
+    assert W.divergence_hint(small, big, "p2") == ("bulk", -1)             # the world's maximum is too small: more HP
+    assert W.divergence_hint(big, small, "p2") == ("bulk", 1)              # too large: less
+
+
+def test_a_heal_of_a_share_of_the_maximum_and_a_hit_keep_the_bulk_sign():
+    for tag in ("[from] item: Leftovers", "[from] move: Wish|[wisher] Jirachi", "[from] ability: Volt Absorb"):
+        more, less = (f"|-heal|p2a: Zapdos|{p}/100|{tag}" for p in (57, 56))
+        assert W.divergence_hint([more], [less], "p2") == ("bulk", 1) and W.divergence_hint([less], [more], "p2") == ("bulk", -1)
+    assert W.divergence_hint(["|-heal|p2a: Zapdos|57/100"], ["|-heal|p2a: Zapdos|56/100"], "p2") == ("bulk", 1)    # Recover
+    # one side's heal is a berry's and the other's Leftovers': another item, no reading of the maximum
+    assert W.divergence_hint(["|-heal|p2a: Zapdos|60/100|[from] item: Sitrus Berry"],
+                             ["|-heal|p2a: Zapdos|56/100|[from] item: Leftovers"], "p2") == ("bulk", 1)
+    # OUR mon's heal is never a reading of THEIR maximum
+    assert W.divergence_hint(["|-heal|p1a: Zapdos|300/375|[from] item: Sitrus Berry"],
+                             ["|-heal|p1a: Zapdos|290/375|[from] item: Sitrus Berry"], "p2") == ("power", 1)
+
+
+def test_the_guided_search_adds_hp_after_a_fixed_heal_that_shows_too_much():
+    """The sign's MEANING at its one consumer (``MonSampler.guided``): bulk −1 raises the bulk EVs."""
+    from main.value_search import world_screen as WS
+
+    class _S(WS.MonSampler):
+        def __init__(self) -> None:
+            self.rng = np.random.default_rng(3)
+
+        def _fixed(self, coord):
+            return None
+
+    start = ("leftovers", "pressure", "timid", (100, 0, 100, 0, 100, 0), None)
+    for sign, side in ((-1, 1), (1, -1)):
+        s = _S()
+        got = [s.guided(start, ("bulk", sign))[3] for _ in range(60)]
+        moved = [sum(e[i] for i in (0, 2, 4)) - 300 for e in got if e != start[3]]
+        assert moved and all(side * d > 0 for d in moved)
+
+
 def test_draw_moves_follows_the_screened_hidden_power():
     from agents.info_levers import spec as S
 

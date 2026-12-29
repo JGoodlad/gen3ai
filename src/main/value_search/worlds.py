@@ -188,10 +188,24 @@ def divergence_score(proto: List[str], ref: List[str]) -> float:
     return float(k)
 
 
+#: Heals of a FIXED number of HP, whatever the healed mon's maximum: the berries (10 / 30 / 20 in gen 3), and an eighth or
+#: a half of a hit OUR mon took (its HP is shown exactly, so an equal line before means an equal hit).
+_FIXED_HEAL_TAGS = frozenset({"[from] item: Oran Berry", "[from] item: Sitrus Berry", "[from] item: Berry Juice",
+                              "[from] item: Shell Bell", "[from] drain"})
+
+
+def _fixed_heal(line: str) -> bool:
+    """Is this a heal of a fixed number of HP? Leech Seed's is ``[silent]`` (an eighth of OUR maximum); Rest's is too, but
+    it always shows full HP. Leftovers, Wish, Recover, an absorbing ability heal a FRACTION of the maximum: not these."""
+    p = line.split("|")
+    return len(p) > 4 and p[1] == "-heal" and (p[4] in _FIXED_HEAL_TAGS or (p[4] == "[silent]" and "slp" not in p[3]))
+
+
 def divergence_hint(proto: List[str], ref: List[str], opp: str) -> Optional[Tuple[str, int]]:
     """Which stat the first differing line implicates, for the screen's directed search: an HP line of the
     OPPONENT's mon after a hit → its BULK (sign +1: the world's mon shows more HP left than the truth's, so it is too
-    bulky); one of OUR mons → the opponent's POWER (sign +1: ours shows more HP left, so the opponent hits too
+    bulky), but after a heal of a FIXED number of HP (:func:`_fixed_heal`) the sign is the other way: a larger share is a
+    SMALLER maximum HP, so too much shown is too little bulk (sign −1); one of OUR mons → the opponent's POWER (sign +1: ours shows more HP left, so the opponent hits too
     softly); two lines of DIFFERENT sides (a move, an end-of-turn residual: gen 3 orders both by Speed) → SPEED
     (sign +1: the world's opponent acted first where the truth's did not, so it is too fast); anything else → SPEED,
     unsigned. ``opp``: the opponent's side tag (``p2``)."""
@@ -202,7 +216,9 @@ def divergence_hint(proto: List[str], ref: List[str], opp: str) -> Optional[Tupl
     if a is not None and b is not None and a[0] == b[0]:
         sign = 1 if a[1] > b[1] else -1
         side = a[0].split("|", 1)[1][:2]
-        return ("bulk", sign) if side == opp else ("power", sign)
+        if side != opp:
+            return "power", sign
+        return "bulk", -sign if _fixed_heal(proto[k]) and _fixed_heal(ref[k]) else sign
     pa, pb = proto[k].split("|"), ref[k].split("|")
     sa = pa[2][:2] if len(pa) > 2 and pa[2][:2] in ("p1", "p2") else None
     sb = pb[2][:2] if len(pb) > 2 and pb[2][:2] in ("p1", "p2") else None

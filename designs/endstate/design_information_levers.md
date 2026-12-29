@@ -422,7 +422,8 @@ Under `pilot` the seen mons' item, ability and spread are TOLD (the truth, every
   (2) When the prior rarely hits the log, a CHAIN: a search phase climbs `divergence_score` (the number of leading
   protocol lines that match the truth's, plus a closeness of the first differing HP number) with moves DIRECTED by the
   first difference (`divergence_hint`: our mon's HP after their hit → their power, Atk / SpA, a Choice Band; their HP
-  after ours → their bulk, HP / Def / SpD; a two-sided order → their Speed, signed by who acted first), restarts after
+  after ours → their bulk, HP / Def / SpD, less of it when the world shows too much HP, but more after a heal of a fixed
+  number of HP, whose share grows as the maximum shrinks; a two-sided order → their Speed, signed by who acted first), restarts after
   `STALL` flat steps (from the best state shaken, or a fresh prior draw); once the log fits, Metropolis-Hastings on the
   prior × the gate (symmetric local moves at the prior ratio, independence draws at ratio 1), burnt in and thinned. No
   step reads the truth. Screening replays are LENIENT (`CHOOSEIF`: a recorded choice the diverged world no longer asks

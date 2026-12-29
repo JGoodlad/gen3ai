@@ -1,7 +1,7 @@
 """THE LEAN WORLD SCREEN'S PARITY GATE (``worlds.WorldSampler(lean_screen=...)``, ``core_events`` ``SCREEN``).
 
 On banked S-U decisions (``testdata/su_stage0_decisions.json``: stage 0's first searched game, its turns 10, 32 and 43
-searched and its turn 29 an EXCLUSION), the lean screen builds exactly the worlds the reference path builds (every
+searched and its turn 29 an EXCLUSION under that day's divergence hint, which is put back for it), the lean screen builds exactly the worlds the reference path builds (every
 candidate replayed in full): the teams, tries, facts, failure counts, leak block, every sampler's draws and records, and
 an exclusion's error, word for word. The only field that may differ is the count of replays run (``Worlds.screens``),
 which the lean screen exists to cut; it must be smaller, so the lean path is known to have run. The search on those
@@ -68,12 +68,24 @@ def test_the_lean_screen_builds_exactly_the_reference_worlds(turn, dice, monkeyp
     """S-U's preset (``dice="seed"``) on all four decisions; F1 tier A's ``dice="rolls"`` (the damage-roll control
     rides the screened replay) on the cheap one."""
     d = _decision(turn)
+    if d["live"]["why"] == "excluded":         # the live game's builder: every heal read as a hit (until 2026-12-28)
+        monkeypatch.setattr(W, "_fixed_heal", lambda line: False)
     (full, n_full), (lean, n_lean) = _build(d, False, monkeypatch, dice), _build(d, True, monkeypatch, dice)
     assert _canon(lean) == _canon(full)
     if dice == "seed":
         assert ("error" in full) == (d["live"]["why"] == "excluded"), "the fixture's outcome is the live game's"
         assert "error" in full or full["tries"] == d["live"]["world_tries"], "the reference is the live game's builder"
     assert n_lean < n_full, "the lean path ran (fewer replays: the prior's impossible proposals are not replayed)"
+
+
+@pytest.mark.slow
+@pytest.mark.sim
+@pytest.mark.integration
+def test_the_live_exclusion_is_built_once_a_fixed_heal_is_read_the_right_way_round(monkeypatch):
+    """Turn 29's Celebi drains our mon with Leech Seed, a fixed number of HP: read as a hit, the search walked away from
+    its maximum HP and gave the decision up after 200 steps. (Fails on revert of ``worlds._fixed_heal``.)"""
+    rec, _n = _build(_decision(29), True, monkeypatch)
+    assert "error" not in rec and len(rec["teams"]) == J
 
 
 @pytest.mark.slow
