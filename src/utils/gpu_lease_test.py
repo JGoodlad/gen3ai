@@ -28,7 +28,7 @@ from utils import gpu_lease as L
 from utils import gpu_lock as G
 from utils import lock_listing_testing as T
 from utils import procfs as P
-from utils.paths import src_root
+from utils.paths import repo_path, src_root
 
 pytestmark = pytest.mark.integration
 
@@ -147,12 +147,23 @@ def test_acquire_status_release_roundtrip(lock):
     assert L.release(lock, env={}) == "no lease", "release is idempotent"
 
 
-def test_the_cli_acquire_prints_the_token_and_release_needs_it(lock):
-    r = _cli("utils.gpu_lease", lock, "acquire", "--owner", "agent-A", "--token-file", str(lock.parent / "tok"))
+def test_the_cli_acquire_prints_the_token_when_there_is_no_token_file(lock):
+    r = _cli("utils.gpu_lease", lock, "acquire", "--owner", "agent-A")
     assert r.returncode == 0, r.stderr
     token = r.stdout.strip().removeprefix(f"export {L.TOKEN_ENV}=")
-    assert token and r.stdout.startswith(f"export {L.TOKEN_ENV}="), r.stdout
-    assert (lock.parent / "tok").read_text().strip() == token
+    assert r.stdout == f"export {L.TOKEN_ENV}={token}\n" and token not in r.stderr
+    lease = L.read_lease(lock)
+    assert lease is not None and lease.token_sha256 == L.token_hash(token)
+
+
+def test_the_cli_acquire_with_a_token_file_never_prints_the_token_and_release_needs_it(lock):
+    """THE DEFECT (2026-12-28): the token went to stdout as well as to the file, so into every log and transcript."""
+    r = _cli("utils.gpu_lease", lock, "acquire", "--owner", "agent-A", "--token-file", str(lock.parent / "tok"))
+    assert r.returncode == 0, r.stderr
+    token = (lock.parent / "tok").read_text().strip()
+    lease = L.read_lease(lock)
+    assert token and lease is not None and lease.token_sha256 == L.token_hash(token)
+    assert r.stdout == "" and token not in r.stderr and str(lock.parent / "tok") in r.stderr, r
     assert oct((lock.parent / "tok").stat().st_mode & 0o777) == "0o600"
     # a release without the token is refused (exit 7) and changes nothing
     r = _cli("utils.gpu_lease", lock, "release")
@@ -270,6 +281,33 @@ def test_a_fresh_acquire_without_max_hours_takes_the_12_hour_default(lock):
     assert not got.already_held
     assert got.lease.expires_epoch == pytest.approx(got.lease.started_epoch + 12 * 3600, abs=1e-3)
     assert L.read_lease(lock).expires_epoch == got.lease.expires_epoch
+
+
+@pytest.mark.parametrize("silenced", [">/dev/null", ">&-"])
+def test_a_silenced_acquire_without_a_token_file_is_refused_and_takes_nothing(lock, silenced):
+    """A fresh lease whose token reached nobody could only be ended with ``--force``. A renewal prints no token, and
+    someone else's lease keeps its own exit code, so neither is refused for its stdout."""
+    script = str(repo_path("scripts", "ops", "gpu_lease.sh"))
+
+    def sh(args: str, **env: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["bash", "-c", f'"{script}" {args} {silenced}'], env={**_env(lock), **env},
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
+    r = sh("acquire --owner agent-A")
+    assert r.returncode == 2 and "--token-file" in r.stderr and "Nothing was taken" in r.stderr, r
+    assert L.read_lease(lock) is None and _free(lock)
+    tok = lock.parent / "tok"
+    r = sh(f"acquire --owner agent-A --token-file {tok}")
+    assert r.returncode == 0 and L.token_hash(tok.read_text().strip()) == L.read_lease(lock).token_sha256, r
+    r = sh("acquire --owner agent-A", **{L.TOKEN_FILE_ENV: str(tok)})
+    assert r.returncode == 0 and "already yours" in r.stderr, r
+    r = sh("acquire --owner agent-B")
+    assert r.returncode == L.EXIT_LEASED and "agent-A" in r.stderr, r
+
+
+def test_a_token_file_that_cannot_be_written_gives_the_lease_back(lock):
+    r = _cli("utils.gpu_lease", lock, "acquire", "--owner", "agent-A", "--token-file", str(lock.parent))    # a directory
+    assert r.returncode == 2 and "given back" in r.stderr and "export " not in r.stdout, r
+    assert L.read_lease(lock) is None and _free(lock)
 
 
 def test_the_cli_renewal_without_max_hours_keeps_the_expiry(lock):

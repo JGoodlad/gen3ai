@@ -7,6 +7,8 @@ USAGE
         # from now (0 = none)
         # --watch-pid N must be ALIVE after a ~1 s settle (the long-lived launcher, NOT a `nohup setsid ... &` wrapper): else exit 2
         # stdout:  export GEN3AI_GPU_LEASE_TOKEN=<token>      (stderr carries the human line)
+        # with --token-file F the token goes to F (mode 0600) ONLY: stdout is empty, so no log or transcript keeps it
+        # a fresh acquire with neither F nor a stdout that keeps anything (/dev/null, closed) is refused, exit 2
         # held by someone else or by a one-off job: exits 6 / 5 AT ONCE naming the holder
     scripts/ops/gpu_lease.sh status               # who holds the GPU now (lease or one-off), stale leases cleared; one
                                                   # `job:` line per command running under gpu_lock.sh, with its process
@@ -49,6 +51,7 @@ import json
 import os
 import secrets
 import signal
+import stat
 import subprocess
 import sys
 import threading
@@ -94,6 +97,11 @@ class WatchPidGone(ValueError):
     The holder ends the moment its watched pid dies, so such a lease evaporates on its first poll (2026-10-06:
     a pid of a ``nohup setsid ... &`` WRAPPER, which forks the real job and exits at once, left the lease
     unheld for ~24 s while the agent believed it held the GPU). Refused before anything is taken."""
+
+
+class TokenLost(ValueError):
+    """The lease's token would reach nobody (no writable ``--token-file``, and a stdout that keeps nothing). A lease
+    whose token is lost can be used by nobody and ended only by ``release --force``, so none is left held."""
 
 
 class GpuBusy(GpuUnavailable):
@@ -431,10 +439,14 @@ def acquire(lock: object, owner: str, note: str = "", max_hours: Optional[float]
             raise RuntimeError("lease holder reported READY but no valid lease record exists")
         if token_file is not None:
             tf = Path(token_file)
-            tf.parent.mkdir(parents=True, exist_ok=True)
-            fd = os.open(str(tf), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            with os.fdopen(fd, "w") as f:
-                f.write(token + "\n")
+            try:
+                tf.parent.mkdir(parents=True, exist_ok=True)
+                fd = os.open(str(tf), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w") as f:
+                    f.write(token + "\n")
+            except OSError as e:
+                release(lock, env={TOKEN_ENV: token})
+                raise TokenLost(f"the token file {tf} cannot be written ({e}): the lease was given back") from e
         return Acquired(lease, token, False)
     if line == "BUSY":
         won = read_lease(lock)                       # a concurrent acquirer may have won the race
@@ -496,6 +508,17 @@ def status(lock: object) -> str:
 
 # ------------------------------------------------------------------------------------------- CLI
 
+def _stdout_keeps_nothing() -> bool:
+    """Is stdout closed (``>&-``) or the null device (``>/dev/null``)? A token printed there is lost."""
+    if sys.stdout is None:
+        return True
+    try:
+        out, null = os.fstat(sys.stdout.fileno()), os.stat(os.devnull)
+    except (OSError, ValueError):                # captured in process (no descriptor): it is kept
+        return False
+    return stat.S_ISCHR(out.st_mode) and out.st_rdev == null.st_rdev
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     from utils.gpu_lock import lock_path
 
@@ -530,13 +553,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if not str(kw["owner"]).strip():
                 print("[gpu_lease] REFUSING: acquire needs --owner <name>", file=sys.stderr)
                 return 2
+            # (a renewal has no token to print, and someone else's lease is refused below with its own exit code)
+            if kw["token_file"] is None and _stdout_keeps_nothing() and read_lease(lock) is None:
+                raise TokenLost("stdout is closed or /dev/null and there is no --token-file, so the lease's token would "
+                                "be lost: pass --token-file F. Nothing was taken")
             got = acquire(lock, **kw)
             if got.already_held:
                 what = "expiry re-set" if kw["max_hours"] is not None else "expiry kept"
                 print(f"[gpu_lease] already yours (renewed, {what}): {got.lease.describe()}", file=sys.stderr)
             else:
                 print(f"[gpu_lease] ACQUIRED: {got.lease.describe()}", file=sys.stderr)
-                print(f"export {TOKEN_ENV}={got.token}")
+                if kw["token_file"] is None:
+                    print(f"export {TOKEN_ENV}={got.token}")
+                else:
+                    print(f"[gpu_lease] token in {kw['token_file']} (not printed): put {TOKEN_FILE_ENV}={kw['token_file']} "
+                          "in front of each GPU call", file=sys.stderr)
             return 0
     except GpuLeased as e:
         print(str(e), file=sys.stderr)
@@ -547,7 +578,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except PermissionError as e:
         print(f"[gpu_lease] REFUSING: {e}", file=sys.stderr)
         return EXIT_NOT_OWNER
-    except WatchPidGone as e:
+    except (WatchPidGone, TokenLost) as e:
         print(f"[gpu_lease] REFUSING: {e}", file=sys.stderr)
         return 2
     print(f"[gpu_lease] unknown command {cmd!r} (acquire | release | status)", file=sys.stderr)

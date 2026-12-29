@@ -17,7 +17,9 @@ USAGE
 
 acquire   takes the lease NOW or fails AT ONCE naming the holder (lease owner, pid, command, since when):
           exit 6 = leased to someone else, 5 = a one-off hold is in progress. On success stdout is
-          `export GEN3AI_GPU_LEASE_TOKEN=<token>` (the human line is on stderr). A detached holder keeps the
+          `export GEN3AI_GPU_LEASE_TOKEN=<token>` (the human line is on stderr); with --token-file F the token is
+          written to F and NOT printed. A fresh acquire whose token would be lost (stdout closed or /dev/null and no
+          --token-file, or F not writable) is refused, exit 2, and leaves nothing held. A detached holder keeps the
           GPU's flock until `release`, SIGTERM, --max-hours (a fresh acquire's default is 12; 0 = none) or --watch-pid's death. --watch-pid must be a LIVE long-lived pid (checked ~1 s after: a `nohup setsid ... &` wrapper pid is refused, exit 2).
           Re-running it with your token is a renewal: it keeps the expiry as it is unless --max-hours is given
           (then it re-sets it from now; 0 = none), and sets --watch-pid. An agent's Bash tool does not keep exports between
