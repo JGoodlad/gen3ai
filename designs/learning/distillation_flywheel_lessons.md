@@ -34,7 +34,7 @@ not its magnitude; (5) v8's gift is **not diluted taught content** — it is a b
 re-weighting of *when to switch* in winning positions, orthogonal to what the taught teams learned;
 (6) the **critic is not the vehicle** of the gift — folds move the policy more than the critic, and
 only the policy's movement correlates with per-team gain; (7) **the optimizer matters and
-maturity does not**: v8's fold ran 3.2–6.6× gentler per step, `--lr` is INERT on a fork, and
+maturity does not**: v8's fold ran 3.2–6.6× gentler per step, `--lr` does not set a fork's rate, and
 distill-term lr 1e-4 Pareto-dominates 3e-4 on the real ingredients 6/6. The open suspect for the
 sign flip is the one ingredient no arm varied: **student maturity** (v8's parent had 277M steps;
 ours ~30M) — the one-week run is that experiment. Every fold number now carries a meter stamp
@@ -126,9 +126,9 @@ larger mover and the only meter ordered against the gift: `KL(fold‖parent)` vs
 ρ = +0.51 [+0.05,+0.82]. So the critic is neither the vehicle nor the casualty of the gift.
 
 **The optimizer, not the age (M7).** Maturity does not reduce distillation harm in the
-distillability index; the *step size* does. `--lr`, `--batch-size` and `--n-steps` are INERT on a
-fork (the resume path restores the checkpoint's optimizer; `src/main/train/model_build.py` prints "ignored on
-resume"; this still holds), so every gen-era fold ran at whatever the parent had annealed to, and v8's fold was
+distillability index; the *step size* does. `--lr`, `--batch-size` and `--n-steps` do not set a
+fork's rate or batch (the resume path in `src/main/train/model_build.py` restores the checkpoint's; `--lr` sets only
+the KL controller's ceiling; this still holds), so every gen-era fold ran at whatever the parent had annealed to, and v8's fold was
 3.2–6.6× gentler per step than any gen-era fold. The lr licensing probe (18 cells, the actual rev-4
 ingredients) found distill-term lr 1e-4 Pareto-dominates 3e-4 on 6/6 arms: collateral KL −39%,
 absorption ceiling higher everywhere, net teacher content unchanged — the whole saving is the

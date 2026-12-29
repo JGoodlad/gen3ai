@@ -49,8 +49,9 @@ launcher); a TYPED difference is the arm's lever (INFO); `--allow-nonproduction-
 fresh-only `--arch`), a FORK, a fork's own resume — resolves every UNTYPED row by exactly one route from the
 record of the run that WROTE the checkpoint (the run itself on a restart, the PARENT on a fork):
 
-  1. `--lr`, `--batch-size`, `--n-steps`: INERT on a resume (SB3 restores the
-     checkpoint's own values) — never re-applied here, whatever the argv says;
+  1. `--lr`, `--batch-size`, `--n-steps`: SB3 restores the checkpoint's own values — never re-applied here,
+     whatever the argv says. The last two are then inert; `--lr` still sets the KL controller's CEILING
+     (`CEILING_ON_RESUME`: 2 x this launch's `--lr`, untyped = the parser's, unless `--max-lr` is set);
   2. a recorded tri-state field (the doses, `opp_intent_coef` from config v125,
      `policy_gae_lambda`, `trunk_precision`, …): the general resume mechanism (`_resolve` /
      `config.inherit_derived_enable_coefs`, `68850f27`) inherits it — untouched here;
@@ -107,9 +108,14 @@ KL_CONSTANTS = ("target_kl", "kl_factor", "lr_factor")
 
 #: ``RecipeRow.unset`` for a row whose parser default is CONCRETE: read the default off the parser.
 PARSER_DEFAULT = "<parser default>"
-#: INERT on a resume — SB3 restores the checkpoint's own values (root CLAUDE.md). Never re-applied
-#: on a restart, so nothing here fights that restoration.
+#: SB3 restores the checkpoint's own VALUE of these on a resume (root CLAUDE.md). Never re-applied on a restart, so
+#: nothing here fights that restoration. The value is what is inert: `lr` still acts through `CEILING_ON_RESUME`.
 INERT_ON_RESUME = frozenset({"lr", "batch_size", "n_steps"})
+#: The one of them this launch's namespace still ACTS through: `main.train.callbacks` takes the KL controller's upper
+#: bound as 2 x `args.lr` when `--max-lr` is unset, clamps the restored rate (and a `--fork-lr` pin) to it, and exits
+#: when `--lr` is below `--min-lr`. The record's `lr` is not restored, so an untyped `--lr` bounds at 2 x the PARSER's
+#: default, whatever the run was launched with. Pinned by `recipe_surface_test.py`.
+CEILING_ON_RESUME = frozenset({"lr"})
 
 
 class RecipeError(ValueError):
@@ -378,11 +384,14 @@ def _model_version_fields() -> FrozenSet[str]:
 
 def restart_route(dest: str, parser_default: Any, fields: FrozenSet[str]) -> str:
     """WHERE a `--model` launch (a same-run restart, a fork, a fork's own resume) takes an UNTYPED row
-    from — exactly one route per row: ``inert`` (SB3 restores it from the zip; never re-applied),
+    from — exactly one route per row: ``inert`` (SB3 restores it from the zip; never re-applied), ``ceiling`` (the
+    same, but the launch's own value still bounds the KL controller: `CEILING_ON_RESUME`),
     ``resume`` (a recorded tri-state field — `_resolve` inherits it from the checkpoint's
     `model_config.json`), ``model_config`` (a recorded field with a concrete default — value-checked,
     so its default would FATAL) or ``cli_args`` (recorded nowhere else: the source run's
     `metadata.json:cli_args`)."""
+    if dest in CEILING_ON_RESUME:
+        return "ceiling"
     if dest in INERT_ON_RESUME:
         return "inert"
     if dest in fields:
@@ -489,7 +498,7 @@ def inherit_recorded_recipe(ns: Any, run_dir: Optional[str], saved_ver: Any = No
         if r.dest in typed:
             continue
         route = restart_route(r.dest, parser_defaults.get(r.dest), fields)
-        if route in ("inert", "resume"):
+        if route in ("inert", "ceiling", "resume"):
             continue
         if route == "model_config":
             if saved_ver is None and partial:
@@ -568,8 +577,8 @@ def materialize_recorded_recipe(child_args: Sequence[str], run_dir: Optional[str
     Why the launcher writes them rather than trusting the child: a resume or fork runs PINNED, by default to
     the checkpoint's own commit, and every commit before this fix resolves an untyped knob to the PARSER
     default. A typed token is honoured by every trainer, so the recipe a `--model` launch trains is decided
-    HERE, by this tree's one resolver, whatever the pinned child's age. INERT rows (`--lr`, `--batch-size`,
-    `--n-steps`; SB3 restores them) and `model_config`-route rows (the child's own value check) are never
+    HERE, by this tree's one resolver, whatever the pinned child's age. The rows SB3 restores (`--lr`, `--batch-size`,
+    `--n-steps`: `INERT_ON_RESUME`) and `model_config`-route rows (the child's own value check) are never
     added; a fresh argv, or a `--model` launch with nothing untyped to restore, comes back unchanged.
     Raises `RecipeRecordError` naming every knob it cannot resolve (`FATAL_CONFIG` at the launcher)."""
     from main.train.parser import build_parser
@@ -627,13 +636,15 @@ class RecipeDiff(NamedTuple):
     production: Any
     #: "argv" (TYPED — a deliberate deviation), "default" (the silent kind), "debug" (the
     #: `--debug` smoke shape, `main.train.debug_shape`), "recorded" (restored from the source run's
-    #: record by `inherit_recorded_recipe`), "inherited" (a fork's value from its parent's config) or "inert"
-    #: (an untyped `--lr` / `--batch-size` / `--n-steps` on a `--model` launch: the zip's value trains, not this).
+    #: record by `inherit_recorded_recipe`), "inherited" (a fork's value from its parent's config), "inert"
+    #: (an untyped `--batch-size` / `--n-steps` on a `--model` launch: the zip's value trains, not this) or "ceiling"
+    #: (an untyped `--lr` there: the zip's rate trains, under the KL controller's ceiling of 2 x this).
     source: str
 
     def line(self) -> str:
         how = {"argv": "TYPED", "default": "untyped default", "recorded": "restored from the record",
                "inert": "INERT on a resume: SB3 restores the checkpoint's own",
+               "ceiling": "on a resume the checkpoint's rate trains; this sets only the KL ceiling",
                "debug": "--debug smoke shape",
                "inherited": "inherited"}.get(self.source, self.source)
         return f"{self.dest:<24} {self.resolved!r:<10} ({how})   production: {self.production!r}"
@@ -714,7 +725,8 @@ def diff_against_production(ns: Any, mirror: Optional[Dict[str, Any]] = None,
         src = ("argv" if r.dest in typed else "debug" if r.dest in debug
                else "recorded" if r.dest in restored
                else "inherited" if r.dest in inherited
-               else "inert" if (r.dest in INERT_ON_RESUME and getattr(ns, "model", None)) else "default")
+               else restart_route(r.dest, None, frozenset())
+               if (r.dest in INERT_ON_RESUME and getattr(ns, "model", None)) else "default")
         out.append(RecipeDiff(r.dest, r.flag, have, want[r.dest], src))
     return out
 
@@ -778,8 +790,8 @@ def report_lines(rep: RecipeReport) -> List[str]:
         if knobs:
             out.append(f"  ♻️  --model launch ({rep.record_role or '?'}): every untyped recipe knob restored from "
                        f"{whose} record — " + "  ".join(f"{d}={v!r} [{s}]" for d, v, s in knobs))
-            out.append("      (--lr / --batch-size / --n-steps are INERT on a resume — SB3 "
-                       "restores them — and are never re-applied here)")
+            out.append("      (--lr / --batch-size / --n-steps are never re-applied here: SB3 restores the checkpoint's. "
+                       "--lr still sets the KL controller's ceiling, 2 x it unless --max-lr is set)")
         if flags:
             out.append(f"  ♻️  run flags (K9(b), cadence, retention, self-play schedule"
                        f"{', seed, matchup' if rep.record_role == 'restart' else ''}) restored from {whose} "

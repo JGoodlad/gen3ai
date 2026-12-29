@@ -760,8 +760,8 @@ matches its control at the SAME dose is its secondary read.
     resume is untouched (`--batch-size` is INERT there).
   - **Restarts.** A launcher restart strips `--arch`. On a same-run restart of an
     `--arch production` run, each untyped knob comes from exactly one place, announced:
-    - `--lr`, `--batch-size` and `--n-steps` are INERT on a resume (SB3 restores
-      them, and a checkpoint's own gamma) and are never re-applied;
+    - `--lr`, `--batch-size` and `--n-steps` are never re-applied (SB3 restores
+      them, and a checkpoint's own gamma); `--lr` still sets the KL controller's ceiling, 2 × it;
     - a recorded tri-state field (critic, doses incl. `opp_intent_coef`, `policy_gae_lambda`) is inherited by the resume's
       own `_resolve`;
     - a recorded value-checked field (`vf_coef`) comes from the checkpoint's

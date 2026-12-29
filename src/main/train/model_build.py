@@ -131,8 +131,8 @@ def apply_training_hparams(model, args, *, mappings) -> None:
     if _cap_line:
         emit(_cap_line)
 
-    # gen3_fork_lr_pin_v1 — DOSE PROVENANCE. `--lr` is INERT on a resume (the optimizer's saved LR
-    # wins), so a reader of `metadata.json` has to be able to see BOTH what the flag said and what
+    # gen3_fork_lr_pin_v1 — DOSE PROVENANCE. On a resume the optimizer's saved LR wins over `--lr`
+    # (which then sets only the KL ceiling), so a reader of `metadata.json` has to be able to see BOTH what the flag said and what
     # the optimizer is doing. `agents.training.dose.dose_block` reads this off the model; argparse is
     # the only place it exists, and this function is the one place both build paths meet.
     if getattr(args, "lr", None) is not None:
@@ -430,10 +430,10 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
             t = model.num_timesteps
             if lr_callback.phase(t) == 1:
                 # Phase 1: KL-driven adaptation continues from the optimizer's saved
-                # LR. --lr is a fresh-run seed only; on resume it's ignored so the
+                # LR. --lr is a fresh run's SEED; on resume it is not the rate, so the
                 # controller can keep whatever rate Phase 1 had settled on. The
-                # saved LR is still clamped into [min_lr, max_lr] in case the user
-                # tightened the bounds between restarts.
+                # saved LR is still clamped into [min_lr, max_lr], whose top is
+                # 2 x this launch's --lr when --max-lr is unset.
                 saved_lr = model.policy.optimizer.param_groups[0]["lr"]
                 resume_lr = saved_lr
                 resume_lr_clamped = max(args.min_lr, min(resume_lr, _effective_max_lr))
@@ -445,7 +445,7 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
                 resume_lr = resume_lr_clamped
                 model.lr_schedule = lambda _: resume_lr
                 lr_callback._current_lr = resume_lr
-                lr_detail = f"Phase 1 adaptive, saved={saved_lr:.2e} (arg --lr={args.lr:.2e} ignored on resume)"
+                lr_detail = f"Phase 1 adaptive, saved={saved_lr:.2e} (arg --lr={args.lr:.2e} is not the rate on a resume; KL ceiling {_effective_max_lr:.2e})"
                 send_event(
                     f"▶️ Resuming TwoPhaseLR Phase 1 at LR {resume_lr:.2e}, step {t:,} "
                     f"(anneal_start={args.anneal_lr_start_steps:,})"
@@ -475,10 +475,10 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
                     f"(handoff={lr_callback.handoff_lr:.2e}, target={args.anneal_min_lr:.2e} at {args.steps:,})"
                 )
         else:
-            # Pure adaptive: resume LR from optimizer state. --lr is a fresh-run
-            # seed only; on resume the controller keeps whatever rate it had
-            # settled on. The saved LR is still clamped into [min_lr, max_lr]
-            # in case the user tightened the bounds between restarts.
+            # Pure adaptive: resume LR from optimizer state. --lr is a fresh run's
+            # SEED; on resume the controller keeps whatever rate it had
+            # settled on. The saved LR is still clamped into [min_lr, max_lr],
+            # whose top is 2 x this launch's --lr when --max-lr is unset.
             saved_lr = model.policy.optimizer.param_groups[0]["lr"]
             resume_lr = saved_lr
             resume_lr_clamped = max(args.min_lr, min(resume_lr, _effective_max_lr))
@@ -490,7 +490,7 @@ async def build_and_train(*, args, env, mappings, model_dir, cli_args, log_level
             resume_lr = resume_lr_clamped
             model.lr_schedule = lambda _: resume_lr
             adaptive_ppo_callback._current_lr = resume_lr
-            lr_detail = f"saved={saved_lr:.2e} (arg --lr={args.lr:.2e} ignored on resume)"
+            lr_detail = f"saved={saved_lr:.2e} (arg --lr={args.lr:.2e} is not the rate on a resume; KL ceiling {_effective_max_lr:.2e})"
             send_event(f"▶️ Resuming at LR {resume_lr:.2e}, epochs {args.n_epochs} (checkpoint LR={saved_lr:.2e})")
         # gen3_fork_lr_pin_v1 — `--fork-lr`. LAST WORD on the LR, deliberately after both branches
         # above: under `--fork-lr-freeze` a Phase-2 resume would otherwise have just installed a

@@ -161,8 +161,8 @@ answers one of the two questions; do both.
    measured on one architecture is not evidence for another (ledger `ce43b4e9`: 4096 fit the stripped
    arm and OOMed at iteration 1 on the full surface; the full-surface shape on the 12 GB card is
    **2048 × K**). The desktop compositor holds ~1.1 GB of that card.
-9. On a FORK: `--lr`, `--batch-size`, `--n-steps` are INERT (inherited); pin the rate with
-   `--fork-lr`; the self-play pool auto-seeds from the parent. Every other untyped RECIPE knob (`--n-envs`,
+9. On a FORK: the parent's LR, `--batch-size`, `--n-steps` train, not the argv's (`--lr` sets only the KL ceiling,
+   2 × it: type the parent's when it had its own); pin the rate with `--fork-lr`; the self-play pool auto-seeds from the parent. Every other untyped RECIPE knob (`--n-envs`,
    `--self-play`, `--grad-accum-steps`, `--ent-coef`, …) is the PARENT's, restored from its `metadata.json` and
    passed to the child typed (since 2026-10-14 — before it, a fork trained the parser's recipe unless the full
    recipe was typed; check the `--dry-run` `recipe :` line). On a RESTART nothing re-pins.

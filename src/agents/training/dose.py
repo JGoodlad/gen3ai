@@ -1,7 +1,7 @@
 """THE DOSE — how hard a run is actually updating, as one recorded number.
 
-WHY THIS EXISTS. `--lr` is INERT on a resume: the resume path restores the checkpoint's optimizer
-LR (`main.train.model_build`, the `(arg --lr=… ignored on resume)` line), so a fork inherits
+WHY THIS EXISTS. On a resume `--lr` is not the rate (it sets only the KL controller's ceiling): the resume path restores the
+checkpoint's optimizer LR (`main.train.model_build`), so a fork inherits
 whatever rate the PARENT's KL controller had annealed to. Three distillation folds launched with
 the same `--lr` therefore ran at three different rates — a median 5.8e-5, 2.8e-5 and 1.0e-4 — and
 nothing in any of those runs said so. The controller's inherited state was a hidden confound in
@@ -144,7 +144,7 @@ def dose_block(model: Any) -> Dict[str, Any]:
 
     Every field is read off the LIVE model, never off `args`, with two exceptions that argparse
     alone knows and `apply_training_hparams` stashes on the model: `_dose_lr_flag` (what `--lr`
-    said, so a reader can SEE that it was inert) and `_fork_lr_pin` (the applied `--fork-lr`
+    said, so a reader can SEE that a resume did not train at it) and `_fork_lr_pin` (the applied `--fork-lr`
     record). Missing attributes degrade to a `None` field rather than raising — this block is
     provenance, and a save must never fail because a diagnostic could not be computed.
 

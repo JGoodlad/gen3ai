@@ -78,7 +78,7 @@ property of that composition rather than a defect here.** The label scores a tim
 loss). Under the indicator terminal they agree: a timeout pays 0.0, exactly like a loss.
 
 **`gamma` is NOT a flag** (`--gamma` existed from design gap B6, when it was hardcoded at `model_build.py`'s
-`InstrumentedMaskablePPO(...)` call; it was DELETED in P11b batch (c)). The discount is `WINPROB_GAMMA` = 1.0, a constant of every trainer namespace. SB3 restores a checkpoint's own γ on a resume, like `--lr`, the resume path SAYS so, and it re-points
+`InstrumentedMaskablePPO(...)` call; it was DELETED in P11b batch (c)). The discount is `WINPROB_GAMMA` = 1.0, a constant of every trainer namespace. SB3 restores a checkpoint's own γ on a resume, the resume path SAYS so, and it re-points
 `reward_config.gamma` at the value actually in force so the two cannot silently disagree.
 
 ### 🚨 THE 250-TURN CAP IS A TERMINAL, NOT A TRUNCATION — and it was the other way round (B6)
@@ -247,7 +247,7 @@ series that watches the 250-turn cap is `signal/stall_rate` / mean episode lengt
 a cap forfeit used to arrive as `truncated`, so SB3 bootstrapped `V(s_last)` onto a 0 reward at
 γ=1 and the timeout left the loss entirely with **a TD error of identically zero**. Fixed in
 the Python env wrapper's `resolve_episode_end` (deleted with that core in U3; the Rust collector's complete-game rule serves it now), under `winprob` only. **`gamma` is a constant of the namespace (1.0; no flag), and SB3 restores a checkpoint's own gamma on a
-resume like `--lr`.**
+resume.**
 
 #### `--fork-fraction` — THE FORK ARM, contested-state EXPLORING STARTS (`gen3_fork_v1`, v120)
 

@@ -361,10 +361,13 @@ side of the boundary that share an eval cadence stay comparable. Evidence and sc
 
 ## THE DOSE, and pinning a fork's step size (`--fork-lr` / `--fork-lr-freeze`, `dose.py`)
 
-**`--lr` is INERT on a resume.** `main/train/model_build.py`'s resume path restores the checkpoint's
-optimizer LR and prints `(arg --lr=… ignored on resume)` — correct for a launcher RESTART (the KL
-controller should keep the rate it settled on) and wrong for a FORK, which then inherits whatever
-the PARENT had annealed to. `--batch-size` and `--n-steps` are inherited the same way.
+**On a resume `--lr` is the controller's CEILING, not the rate.** `main/train/model_build.py`'s resume path restores
+the checkpoint's optimizer LR — correct for a launcher RESTART (the KL controller should keep the rate it settled on)
+and wrong for a FORK, which then inherits whatever the PARENT had annealed to. `--batch-size` and `--n-steps` are
+inherited the same way and are inert; `--lr` is not: `main/train/callbacks.py` takes the controller's upper bound as
+2 × `args.lr` when `--max-lr` is unset, and the restored rate and a `--fork-lr` pin are clamped to it. The run's
+recorded `lr` is NOT restored, so a resume that does not type `--lr` bounds at 2 × the parser's 3e-4 (a run launched at
+`--lr 6e-4` drops from a 1.2e-3 ceiling to 6e-4); a launcher restart re-types its own argv and keeps it.
 
 **The quantity that predicts a fork's collateral is the DOSE, not the LR** (ledger M7, read on the now-deleted distillation fold):
 
@@ -485,7 +488,7 @@ least one on revert, and the call site's position before `os.makedirs` is read o
 ### The recorded `dose` block, and `python -m main.dose`
 
 Every metadata write (and every checkpoint sidecar, through the one `_model_hparams` dict) carries
-`dose`: `lr_now` · `lr_flag` (what `--lr` said, so the inertness is VISIBLE) · `fork_lr` ·
+`dose`: `lr_now` · `lr_flag` (what `--lr` said, so a resume that did not train at it is VISIBLE) · `fork_lr` ·
 `lr_frozen` · `batch_size` · `grad_accum_steps` · `effective_batch` · `n_epochs` ·
 `updates_per_env_step` · `dose_rate_now` · `kl_controller` {target_kl, kl_factor, lr_factor,
 min_lr, max_lr, phase} · `fork_lr_pin` when one was applied. **metadata.json ONLY** — never
@@ -701,8 +704,8 @@ The production TRAINING RECIPE is mirrored in `designs/production_config.json`'s
   untyped knob by exactly one route (`restart_route`) from the run that WROTE the checkpoint (the run itself, or the
   fork's PARENT), announced as `[Recipe] … from <source>`, and the launcher passes the `cli_args` rows to the child
   TYPED (`materialize_recorded_recipe`) so a child pinned to a pre-fix commit trains the same recipe:
-  - `--lr` / `--batch-size` / `--n-steps` are INERT on a resume (SB3 restores them, and a checkpoint's own gamma) —
-    never re-applied;
+  - `--lr` / `--batch-size` / `--n-steps` are never re-applied (SB3 restores them, and a checkpoint's own gamma);
+    `--lr` still sets the KL controller's ceiling (*THE DOSE* above);
   - a recorded tri-state field (critic, doses incl. `opp_intent_coef`, `policy_gae_lambda`) is `_resolve`'s to inherit;
   - a recorded value-checked field (`vf_coef`; the reward fields `terminal_indicator` / `victory_value` / `draw_penalty` are no recipe rows now) comes from the checkpoint's `model_config.json`;
   - a knob recorded nowhere else comes from the source run's `metadata.json:cli_args` (T2's serving sizes —
@@ -742,8 +745,8 @@ whose **`train/noise_scale_ratio_policy`** read noise-limited. **Read the policy
 batch on the total.** `--adaptive-batch policy` closes that loop, moving K only — never
 `--batch-size`, which would be the unbounded shape set `--compile-trainer` refuses.
 
-🚨 **`--lr`, `--batch-size` and `--n-steps` are INERT on a resume** — SB3 restores the checkpoint's
-own values, so a FORK inherits whatever the parent's KL controller had annealed to. **`--fork-lr`
+🚨 **On a resume the checkpoint's LR, `--batch-size` and `--n-steps` train, not the argv's** (`--lr` sets only the KL
+controller's ceiling, *THE DOSE* above), so a FORK inherits whatever the parent's KL controller had annealed to. **`--fork-lr`
 pins it** and fires ONLY on a genuine fork (a checkpoint outside the run dir); `--fork-lr-freeze`
 makes it constant and persists across every restart. 🚨 **The quantity that predicts a fold's
 collateral is the DOSE**, `lr × n_epochs × optimizer steps per epoch / rollout rows` (=

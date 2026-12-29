@@ -1,7 +1,7 @@
 """`--fork-lr` / `--fork-lr-freeze` — pin a FORK's step size, and ONLY a fork's.
 
-THE PROBLEM. On a resume `--lr` is INERT: `model_build`'s resume path restores the checkpoint's
-optimizer LR and prints `(arg --lr=… ignored on resume)`, because the KL controller is supposed to
+THE PROBLEM. On a resume `--lr` is not the rate: `model_build`'s resume path restores the checkpoint's
+optimizer LR (`--lr` then sets only the KL controller's ceiling, 2 x it unless `--max-lr` is set), because the KL controller is supposed to
 keep whatever rate it had settled on across a launcher restart. That is right for a restart and
 wrong for a FORK — a distillation fold launched off a parent checkpoint silently inherits the
 PARENT's annealed rate, so three folds launched with identical flags ran at a median 5.8e-5,

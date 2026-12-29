@@ -168,9 +168,9 @@ python -m main.launcher --model models/<run>/checkpoints/<ckpt>.zip --steps 1500
 - **"It launches" and "it is the experiment" are independent checks**: `--arch production` supplies the architecture
   AND the recipe; type a recipe knob only when it is the arm's lever. A design-doc command block is not a launch
   command.
-- **An argv is not a config:** with `--model`, every flag you do not type is inherited from the run (a fork: its
-  parent's recipe); `--lr` / `--batch-size` / `--n-steps` are inert on a resume. Match forks by DOSE
-  (`python -m main.dose <run>`).
+- **An argv is not a config:** with `--model`, an untyped flag is inherited from the run (a fork: its parent's);
+  `--batch-size` / `--n-steps` are inert on a resume, `--lr` sets only the KL ceiling (2 x it; untyped: 2 x 3e-4).
+  Match forks by DOSE (`python -m main.dose <run>`).
 - Never "launch and kill" to validate; use `--dry-run`. `--debug` tests a strictly smaller surface than a real launch.
 - Runs are named by era (`utils/era.py`); pre-era runs are history, never comparators.
 

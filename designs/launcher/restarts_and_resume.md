@@ -100,7 +100,7 @@
   a same-run restart, a FORK, a fork's own resume (until 2026-10-14 only a same-run restart of an `--arch
   production` run) — each untyped one is resolved from the record of the run that WROTE the checkpoint (the
   run itself, or the fork's PARENT; `main.train.recipe_surface.inherit_recorded_recipe`): `--lr` /
-  `--batch-size` / `--n-steps` untouched (INERT — SB3 restores them); recorded tri-state fields left to
+  `--batch-size` / `--n-steps` untouched (SB3 restores them; `--lr` still sets the KL ceiling); recorded tri-state fields left to
   `_resolve` (the mechanism above — `opp_intent_coef`, `trunk_precision` included); value-checked fields from
   `model_config.json`; the rest from `metadata.json:cli_args` — each announced `[Recipe] … from <source>`,
   and a MISSING value REFUSED (`RecipeRecordError`, `FATAL_CONFIG`, naming the flag, and for a `model_config.json`
@@ -172,8 +172,8 @@ What that established:
 ## Resume contract
 
 🚨 **A PERIODIC RESTART is a resume of the SAME run, and one flag has to tell the two apart.**
-`--fork-lr` pins the LR of a checkpoint being FORKED (`--lr` is inert on any resume — the optimizer's
-saved rate wins), and the restart loop re-invokes the same argv into the same run dir every
+`--fork-lr` pins the LR of a checkpoint being FORKED (on any resume the optimizer's saved rate wins over
+`--lr`, which sets only the KL ceiling), and the restart loop re-invokes the same argv into the same run dir every
 `--restart-interval-hours`. So the trainer keys the pin on WHERE the resumed checkpoint lives
 (`main/train/fork_lr.py::is_same_run_checkpoint`): outside the run dir ⇒ a FORK, pin applies; a
 checkpoint this run wrote (`<run>/checkpoints/*.zip`, or `<run>/*.zip` for the legacy layout) ⇒ a

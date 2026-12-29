@@ -76,10 +76,10 @@ def _model(lr=1e-4, batch_size=2048, grad_accum_steps=16, n_epochs=7, **extra):
 
 
 def test_the_block_states_what_the_flag_said_AND_what_the_optimizer_is_doing():
-    """The whole reason the block exists: `--lr` is INERT on a resume, and that must be VISIBLE."""
+    """The whole reason the block exists: on a resume `--lr` is not the rate, and that must be VISIBLE."""
     b = dose_block(_model(lr=1e-4))
     assert b["lr_now"] == pytest.approx(1e-4)
-    assert b["lr_flag"] == pytest.approx(3e-4)      # what was typed, and ignored
+    assert b["lr_flag"] == pytest.approx(3e-4)      # what was typed: not the rate
     assert b["effective_batch"] == 32768
     assert b["updates_per_env_step"] == pytest.approx(7 / 32768)
     assert b["dose_rate_now"] == pytest.approx(1e-4 * 7 / 32768)

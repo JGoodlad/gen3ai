@@ -115,7 +115,9 @@ def add_hyperparameter_flags(parser: argparse.ArgumentParser) -> None:
                              "the kept rows (designs/training/ppo_step.md \"The advantage filter\"). Refused with "
                              "--overlap-collect, --fork-fraction > 0 and --adaptive-batch. Recorded in "
                              "metadata.json's cli_args and INHERITED by a flagless fork or resume.")
-    parser.add_argument("--lr", type=float, default=3e-4, help="Initial learning rate (AdaptiveLRCallback adjusts from here)")
+    parser.add_argument("--lr", type=float, default=3e-4, help="Initial learning rate (AdaptiveLRCallback adjusts from here). On a resume the "
+                             "checkpoint's rate trains instead, and this sets only the KL controller's ceiling "
+                             "(2 x it, unless --max-lr is set)")
     from main.train.grow_fork import grow_spec as _grow_spec
     parser.add_argument("--grow", dest="grow", type=_grow_spec, action="append", default=None,
                         metavar="FIELD=VALUE",
@@ -133,7 +135,7 @@ def add_hyperparameter_flags(parser: argparse.ArgumentParser) -> None:
                              "but not built (B-KFFN / B-INT). See agents.model.growth.")
     parser.add_argument("--fork-lr", "--fork_lr", dest="fork_lr", type=float, default=None,
                         help="RESUME-ONLY: pin the step size of a FORK. On a resume the optimizer's "
-                             "saved LR wins and --lr is INERT, so a fork silently "
+                             "saved LR wins over --lr, so a fork silently "
                              "inherits whatever rate the parent's KL controller had annealed to "
                              "(measured: 5.8e-5 / 2.8e-5 / 1.0e-4 across three folds that were all "
                              "launched with the same --lr). This sets the optimizer LR *and* "

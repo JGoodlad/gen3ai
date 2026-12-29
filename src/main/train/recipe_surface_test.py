@@ -161,7 +161,8 @@ def test_each_row_has_exactly_one_restart_route():
     fields = rs._model_version_fields()
     p = build_parser()
     route = {r.dest: rs.restart_route(r.dest, p.get_default(r.dest), fields) for r in rs.ROWS}
-    assert {d for d, v in route.items() if v == "inert"} == {"lr", "batch_size", "n_steps"}
+    assert {d for d, v in route.items() if v == "inert"} == {"batch_size", "n_steps"}
+    assert {d for d, v in route.items() if v == "ceiling"} == {"lr"}       # restored, but it still bounds the controller
     assert "critic" not in route and route["move_belief_coef"] == "resume"     # the critic is no recipe row (P11b)
     assert route["policy_gae_lambda"] == "resume"
     assert route["vf_coef"] == "model_config"
@@ -187,6 +188,64 @@ def test_a_same_run_restart_resolves_every_untyped_row_by_its_route(tmp_path):
     assert ns.critic == "winprob" and ns.move_belief_coef is None      # a constant; the tri-state ones inherit
     rep = rs.report(ns, fresh=False, restart=True)
     assert rep.record_inherited and not rep.refuses and rep.kind == "fresh"
+
+
+def _kl_controller(tmp_path, *extra):
+    """The KL controller the trainer's own `build_callbacks` constructs for a `--model` launch, and the ceiling
+    `model_build` clamps the restored rate (and a `--fork-lr` pin) to."""
+    from main.train.callbacks import build_callbacks
+    from main.train.config import resolve_config
+    p = build_parser()
+    args = p.parse_args(["--steps", "15000000", *extra])
+    with contextlib.redirect_stdout(io.StringIO()):
+        resolve_config(args, p)
+    args.model = "models/parent/checkpoints/c.zip"          # set after the resolution, which would read the zip
+    b = build_callbacks(args=args, model_dir=str(tmp_path / "run"), annealing_mode=False, _pool=None,
+                        _fixed_opponents=None, _bot_weight_vec=None, OPPONENT_NAMES=(), _specialist_team_str=None,
+                        _promote_threshold=0.6, _heuristic_floor=0.0, _sp_start_wr=0.5, _sp_full_wr=0.9)
+    assert b.effective_max_lr == b.adaptive_ppo_callback.max_lr
+    return b.adaptive_ppo_callback
+
+
+def test_lr_is_not_inert_on_a_resume_it_sets_the_KL_ceiling(tmp_path, run_archive):
+    """THE DEFECT (2026-12-28): the record called `--lr` INERT on a resume, but the KL controller's upper bound is
+    2 x `args.lr`. The classification must say so exactly for the flags the controller really reads."""
+    base = _kl_controller(tmp_path).max_lr
+    assert base == pytest.approx(6e-4)
+    assert _kl_controller(tmp_path, "--lr", "1e-4").max_lr == pytest.approx(2e-4)
+    assert _kl_controller(tmp_path, "--lr", "1e-4", "--max-lr", "5e-4").max_lr == pytest.approx(5e-4)
+    moves = {d for d, extra in {"lr": ("--lr", "1e-4"), "batch_size": ("--batch-size", "512"),
+                                "n_steps": ("--n-steps", "512")}.items()
+             if _kl_controller(tmp_path, *extra).max_lr != base}
+    assert moves == rs.CEILING_ON_RESUME < rs.INERT_ON_RESUME
+    with pytest.raises(SystemExit), contextlib.redirect_stdout(io.StringIO()):
+        _kl_controller(tmp_path, "--lr", "1e-6")             # below --min-lr: a resume exits on it
+
+
+def test_the_report_never_calls_an_untyped_lr_inert_on_a_resume(tmp_path):
+    run = _run(tmp_path, "launcher --arch production", _LAUNCH_CLI)
+    ns = _restart_ns(run)
+    rs.inherit_recorded_recipe(ns, str(run), _SAVED)
+    mirror = copy.deepcopy(rs._raw_mirror())
+    mirror[baselines.RECIPE_BLOCK_KEY][rs.FRESH_KEY]["lr"] = 6e-4
+    diffs = {d.dest: d for d in rs.diff_against_production(ns, mirror)}
+    assert diffs["lr"].source == "ceiling" and "INERT" not in diffs["lr"].line() and "KL ceiling" in diffs["lr"].line()
+    assert diffs["batch_size"].source == "inert" and "INERT" in diffs["batch_size"].line()
+    text = "\n".join(rs.report_lines(rs.report(ns, fresh=False, restart=True)))
+    assert "--lr still sets the KL controller's ceiling" in text
+
+
+def test_no_always_current_doc_calls_lr_inert():
+    """`--lr` ... inert, in one sentence, in any doc an agent reads as fact (root `CLAUDE.md`, the runbook, the SOPs)."""
+    import re
+
+    from claude_md_freshness_gate_test import always_current_docs
+    docs = always_current_docs()
+    assert len(docs) > 50 and any(d.name == "training_runbook.md" for d in docs)
+    claim = re.compile(r"--lr\b(?!-)[^.;:]{0,120}?\binert", re.IGNORECASE)
+    assert claim.search("`--lr` / `--batch-size` / `--n-steps` are inert on a resume"), "the scan is not vacuous"
+    bad = [f"{d}: {m.group(0)}" for d in docs for m in claim.finditer(" ".join(d.read_text().split()))]
+    assert not bad, bad
 
 
 def test_a_missing_value_REFUSES_by_name_never_a_default(tmp_path):

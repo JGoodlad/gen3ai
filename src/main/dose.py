@@ -8,8 +8,8 @@ python -m main.dose models/a --upto 50053315   # the run as it stood at that ste
 ```
 (in a linked worktree, first: export PYTHONPATH=$PYTHONPATH:src)
 
-WHY. `--lr` is INERT on a resume: `main.train.model_build`'s resume path restores the checkpoint's
-optimizer LR and prints `(arg --lr=… ignored on resume)`, so a distillation fold inherits whatever
+WHY. On a resume `--lr` is not the rate (it sets only the KL controller's ceiling): `main.train.model_build`'s
+resume path restores the checkpoint's optimizer LR, so a distillation fold inherits whatever
 rate the PARENT's KL controller had annealed to. Three folds launched with the same `--lr` therefore
 ran at three different rates, and the quantity that predicts a fold's collateral is not the rate
 alone but the DOSE:
