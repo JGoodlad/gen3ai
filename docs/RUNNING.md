@@ -161,8 +161,8 @@ Node:
 
 ```bash
 python -m utils.bridge.ws_frontend --port 9017 &   # our Rust front end; stop it by its PID
-npm run showdown -- 9017    # Node's server (the port is a positional arg; there is no --port flag)
-npm run stop -- 9017        # stops whatever holds :9017 (Ctrl+C orphans subprocesses)
+npm run showdown -- 9017    # Node's server, with no outgoing connection (the port is positional); Ctrl+C stops it
+npm run stop -- 9017        # stops whatever holds :9017
 ```
 
 Ports 8000 / 8001 are reserved and refused in code (training connects to no server); use a 9XXX port

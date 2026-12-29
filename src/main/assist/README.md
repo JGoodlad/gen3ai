@@ -623,7 +623,7 @@ are not in the shared environment; put them in a directory of their own:
 
 **The browser run of one build is one command:** `src/main/assist/e2e/run_all.sh WORK` (a scratch folder of your own;
 a second argument names single scenes). It builds the zip from the committed tree (it refuses a dirty one), starts its own
-Showdown server and service on 127.0.0.1 and the forwarder that lets the test browser reach the service as 127.0.0.3, plays
+Showdown server (the guarded starter's, as the demo's: its state in `WORK/showdown`) and service on 127.0.0.1 and the forwarder that lets the test browser reach the service as 127.0.0.3, plays
 THAT zip in every scene below, and stops what it started by PID. Verdicts land in `WORK/logs`, screenshots in
 `WORK/shots/<version>/<scene>`: look at them before a build is published. Its teams are `e2e/fixtures/`.
 **Every bench game is a test game** (our own server is not Showdown): `configure` in `e2e/lib.mjs` switches "save other

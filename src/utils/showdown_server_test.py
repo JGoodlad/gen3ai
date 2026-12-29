@@ -12,6 +12,7 @@ a guard that let one through would still reach nobody. The whole server, with a 
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -75,6 +76,39 @@ def test_the_generated_config_binds_loopback_unless_the_caller_names_an_address(
     assert 'exports.bindaddress = "0.0.0.0";' in lan and "exports.reportbattlejoins = false;" in lan
     assert 'exports.subprocesses = {"simulator": 2};' in lan and "exports.debugsimprocesses = false;" in lan
     assert not ({"remoteladder", "autosavereplays"} & set(SS.HEADLESS_CONFIG) | set(SS.BASE_CONFIG) - {"repl"})
+
+
+def test_no_tracked_file_starts_a_showdown_server_but_through_this_module():
+    """THE DEFECT (2026-12-28): ``npm run showdown`` and the add-on's browser bench ran the checkout's entry script
+    directly, without the guard. Program files only; ``designs/`` is prose and frozen measurement records."""
+    raw = re.compile(r"""pokemon-showdown["']?,?\s+["']?start\b|["']start["'],.*--no-security""")
+    assert raw.search("node deps/pokemon-showdown/pokemon-showdown start --no-security"), "the scan is not vacuous"
+    files = subprocess.run(["git", "ls-files", "*.sh", "*.py", "*.mjs", "*.js", "*.json"], cwd=repo_path(),
+                           capture_output=True, text=True, check=True).stdout.split()
+    files = [f for f in files if not f.startswith("designs/") and not f.endswith("_test.py")]
+    assert {"package.json", "src/main/assist/e2e/run_all.sh", "scripts/showdown.sh"} <= set(files)
+    assert [f for f in files if raw.search(repo_path(f).read_text(errors="replace"))] == ["src/utils/showdown_server.py"]
+    for f in ("scripts/showdown.sh", "src/main/assist/e2e/run_all.sh"):
+        assert "-m utils.showdown_server" in repo_path(f).read_text(), f
+    assert json.loads(repo_path("package.json").read_text())["scripts"]["showdown"] == "./scripts/showdown.sh"
+
+
+@pytest.mark.parametrize("argv, why", [(["8000"], "refusing port 8000"), (["8001"], "refusing port 8001"),
+                                       (["9501", "--state-dir", str(repo_path("deps", "x"))], "under deps/")])
+def test_the_command_refuses_what_the_starter_refuses(argv, why, capsys):
+    assert SS.main(argv) == 2 and why in capsys.readouterr().err
+
+
+def test_the_command_needs_a_port_of_the_callers_own(capsys):
+    with pytest.raises(SystemExit) as e:
+        SS.main([])
+    assert e.value.code == 2 and "9XXX" in capsys.readouterr().err
+
+
+def test_the_command_refuses_a_port_that_already_answers(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(LocalShowdown, "listening", lambda self: True)
+    assert SS.main(["9501", "--state-dir", str(tmp_path / "s")]) == 2
+    assert "already answering" in capsys.readouterr().err and not (tmp_path / "s").exists()
 
 
 @pytest.mark.parametrize("port", [8000, 8001, 80, 8080, 10000])

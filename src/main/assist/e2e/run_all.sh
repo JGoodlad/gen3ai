@@ -73,14 +73,13 @@ if listening "127.0.0.1:$SHOWDOWN_PORT" && listening "127.0.0.1:$SERVICE_PORT" &
 elif listening ":$SHOWDOWN_PORT" || listening ":$SERVICE_PORT"; then
 	echo "port $SHOWDOWN_PORT or $SERVICE_PORT is taken by something else"; exit 2
 else
-	[ -f deps/pokemon-showdown/config/config.js ] || { sed "s/^exports.bindaddress = .*/exports.bindaddress = '127.0.0.1';/" deps/pokemon-showdown/config/config-example.js > deps/pokemon-showdown/config/config.js; }
-	grep -q "^exports.bindaddress = '127.0.0.1'" deps/pokemon-showdown/config/config.js || { echo "this checkout's Showdown config does not bind 127.0.0.1"; exit 2; }
-	# (--preserve-symlinks: a worktree's server must read the worktree's own config, not the main checkout's)
-	setsid $LO node --preserve-symlinks --preserve-symlinks-main deps/pokemon-showdown/pokemon-showdown start --no-security "$SHOWDOWN_PORT" > "$WORK/logs/showdown.log" 2>&1 &
+	# (the one guarded starter: no outgoing connection, bound to 127.0.0.1, its config and logs in WORK/showdown; it ends when
+	# the server, stopped below by the pid it recorded, does. Showdown's default room lines, as on the real site)
+	setsid $LO "$PY" -m utils.showdown_server "$SHOWDOWN_PORT" --state-dir "$WORK/showdown" --log "$WORK/logs/showdown.log" --default-config > "$WORK/logs/showdown_starter.log" 2>&1 &
 	setsid $LO "$PY" -m main.assist --port "$SERVICE_PORT" > "$WORK/logs/service.log" 2>&1 &
 	setsid nice -n 19 "$PY" "$HERE/fwd.py" 127.0.0.3 "$SERVICE_PORT" > "$WORK/logs/fwd.log" 2>&1 &
 	for _ in $(seq 60); do listening "127.0.0.1:$SHOWDOWN_PORT" && listening "127.0.0.1:$SERVICE_PORT" && listening "127.0.0.3:$SERVICE_PORT" && break; sleep 1; done
-	STARTED=("$(pid_on "127.0.0.1:$SHOWDOWN_PORT")" "$(pid_on "127.0.0.1:$SERVICE_PORT")" "$(pid_on "127.0.0.3:$SERVICE_PORT")")
+	STARTED=("$(cat "$WORK/showdown/server.pid" 2>/dev/null)" "$(pid_on "127.0.0.1:$SERVICE_PORT")" "$(pid_on "127.0.0.3:$SERVICE_PORT")")
 	listening "127.0.0.1:$SHOWDOWN_PORT" && listening "127.0.0.3:$SERVICE_PORT" || { echo "the servers did not come up: see $WORK/logs"; exit 2; }
 	echo "servers started: ${STARTED[*]}"
 fi

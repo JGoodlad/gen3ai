@@ -1620,7 +1620,7 @@ of the fuzz and parity gates above is unchanged.
 
 ### E2E tests (`*_e2e_test.py` / `*_fuzz_e2e_test.py`, require a live server)
 ```bash
-# Start server first: npm run showdown
+# Start server first: npm run showdown -- 9XXX
 # (the poke-env e2e scripts — action/telemetry_e2e_test.py, poke_env_gaps/effectiveness_fuzz_e2e_test.py — are
 #  DELETED with the Python battle layer, T27 P6 slice 6d-2; the live-play path is main.live, see live_integration_test.py)
 ```

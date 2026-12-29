@@ -9,7 +9,11 @@ for that line in the guard's file (bounded), then plays. No packet leaves the bo
 The guard's API coverage, with no server, is ``utils/showdown_server_test.py``.
 """
 import asyncio
+import json
 import os
+import signal
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -17,7 +21,7 @@ import pytest
 
 from utils.contention import scale_timeout
 from utils.paths import repo_path
-from utils.showdown_server import HEADLESS_CONFIG, LocalShowdown
+from utils.showdown_server import HEADLESS_CONFIG, LocalShowdown, read_refusals
 
 pytestmark = pytest.mark.integration
 
@@ -128,3 +132,38 @@ def test_the_anchors_node_server_starts_serves_and_stops_through_the_one_starter
         assert (tmp_path / "showdown_server" / "root" / "config" / "config.js").read_text() == srv.local.config_text()
     assert srv.pid is not None and srv.proc is None, "the stopped server still names the PID it reaped"
     assert not (tmp_path / "showdown_server" / "server.pid").exists() and not srv._answers_tcp()
+
+
+@pytest.mark.parametrize("kill", ["the starter", "the server"])
+def test_npm_run_showdown_starts_a_guarded_server_and_leaves_nothing_behind(tmp_path, claimed_port, kill):
+    """``package.json``'s own ``showdown`` command, as npm runs it (``sh -c '<script> <args>'``): the server's call to the
+    login server at start is refused and written down. It ends when the starter is told to stop (Ctrl-C), and the starter
+    ends when the SERVER is killed by the pid it recorded (the add-on's browser bench)."""
+    port, state = claimed_port(), tmp_path / "state"
+    script = json.loads(repo_path("package.json").read_text())["scripts"]["showdown"]
+    out = open(tmp_path / "out", "w")
+    p = subprocess.Popen(["sh", "-c", f"exec {script} {port} --state-dir '{state}'"], cwd=repo_path(), stdout=out,
+                         stderr=subprocess.STDOUT, env={**os.environ, "GEN3AI_PYTHON": sys.executable})
+    pid = 0
+    try:
+        _wait("the command's own line", lambda: f"127.0.0.1:{port}" in (tmp_path / "out").read_text() or p.poll() is not None, 120)
+        assert p.poll() is None, (tmp_path / "out").read_text()
+        pid = int((state / "server.pid").read_text())
+        _wait("the login server's start request in the guard's file",
+              lambda: [r for r in read_refusals(state / "refused_connections.jsonl")
+                       if (r["api"], r["host"], r["port"]) == LOGIN_SERVER], 60)
+        assert (state / "root" / "config" / "config.js").read_text().count("127.0.0.1") == 1
+        if kill == "the starter":
+            p.send_signal(signal.SIGINT)
+        else:
+            os.kill(pid, signal.SIGTERM)
+        p.wait(timeout=scale_timeout(60))
+        assert "outgoing connection(s) refused" in (tmp_path / "out").read_text() and not (state / "server.pid").exists()
+        _wait("the server to be gone", lambda: not Path(f"/proc/{pid}").exists(), 30)
+    finally:
+        out.close()
+        if p.poll() is None:
+            p.kill()
+            p.wait()
+        if pid and Path(f"/proc/{pid}").exists():
+            os.kill(pid, signal.SIGKILL)

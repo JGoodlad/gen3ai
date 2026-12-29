@@ -1,9 +1,11 @@
 """THE one way a local Showdown server is started (owner ruling 2026-12-25: our own servers must not call outside).
 
-Every Python program that starts ``pokemon-showdown start`` goes through :class:`LocalShowdown`:
-``main.live.master_series`` (a master checkout), ``main.anchors.server.ShowdownServer`` (the pin, ``--server node``) and
-``main.assist.demo``. NOT YET MOVED HERE, so without the guard: the add-on's browser bench
-(``src/main/assist/e2e/run_all.sh``) and the hand-run ``npm run showdown`` of ``package.json``.
+Everything that starts ``pokemon-showdown start`` goes through :class:`LocalShowdown`: ``main.live.master_series`` (a
+master checkout), ``main.anchors.server.ShowdownServer`` (the pin, ``--server node``) and ``main.assist.demo`` from
+Python; the add-on's browser bench (``src/main/assist/e2e/run_all.sh``) and the hand-run ``npm run showdown -- 9XXX``
+(``scripts/showdown.sh``) through this module's command (:func:`main`)::
+
+    python -m utils.showdown_server 9XXX [--state-dir D] [--log F] [--default-config]     # runs until stopped
 
 What it guarantees, and how:
 
@@ -32,6 +34,7 @@ STDLIB + ``utils`` only: ``main.anchors.server`` imports it, so it sits on the p
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -39,9 +42,10 @@ import shutil
 import signal
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
-from typing import IO, Any, Dict, List, Mapping, Optional
+from typing import IO, Any, Dict, List, Mapping, Optional, Sequence
 
 from utils.filelock import try_exclusive
 from utils.paths import repo_path, src_path
@@ -81,6 +85,8 @@ REFUSED_KEYS = {
     "autosavereplays": "it uploads every battle's log to the login server",
     "crashguardemail": "it mails crash reports",
 }
+#: Where a server started by hand keeps its state, one directory a port.
+HAND_RUN_DIR = Path.home() / ".cache" / "gen3ai" / "showdown_server"
 #: ``~/.cache/gen3ai/chrome_addon``: where the add-on's demo kept its server's pid and log before this module. A demo
 #: started before 2026-12-27 may still be running from it, and it holds no lock, so no server's state may live there.
 LEGACY_DEMO_DIR = Path.home() / ".cache" / "gen3ai" / "chrome_addon"
@@ -356,3 +362,48 @@ class LocalShowdown:
 
     def __exit__(self, *exc: object) -> None:
         self.stop()
+
+
+# -- the command ------------------------------------------------------------------------------------------------------
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """One guarded server of the PIN, in the foreground, until it exits or this process is told to stop (Ctrl-C, TERM,
+    HUP), which stops it too. A caller that kills the SERVER's own pid is served as well: this process then ends."""
+    p = argparse.ArgumentParser(prog="python -m utils.showdown_server", description=main.__doc__)
+    p.add_argument("port", type=int, nargs="?", help="a 9XXX port (8000 / 8001 are reserved)")
+    p.add_argument("--state-dir", type=Path, help=f"this server's own directory (default {HAND_RUN_DIR}/<port>)")
+    p.add_argument("--log", type=Path, help="the server's output (default server.log in the state directory)")
+    p.add_argument("--default-config", action="store_true",
+                   help="Showdown's default room lines, not the quieter set our other starters use (HEADLESS_CONFIG)")
+    a = p.parse_args(argv)
+    if a.port is None:
+        p.error("name a port of your own: npm run showdown -- 9XXX")
+    try:
+        srv = LocalShowdown(repo_path("deps", "pokemon-showdown"), a.port, a.state_dir or HAND_RUN_DIR / str(a.port),
+                            config=None if a.default_config else HEADLESS_CONFIG, log_path=a.log)
+        if srv.listening():
+            raise ShowdownServerError(f"port {srv.port} is already answering: something else holds it")
+        srv.claim()                                          # the directory is ours before its old refusals go
+        srv.guard_log.unlink(missing_ok=True)
+
+        def stopping(signum: int, frame: object) -> None:
+            raise SystemExit(0)
+
+        for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            signal.signal(sig, stopping)
+        try:
+            srv.start()
+            assert srv.proc is not None
+            print(f"[showdown_server] {srv.uri} (pid {srv.proc.pid}); log {srv.log_path}; stop: Ctrl-C", flush=True)
+            rc = srv.proc.wait()
+            return rc if rc >= 0 else 128 - rc
+        finally:
+            srv.stop()
+            print(f"[showdown_server] stopped; {len(srv.refusals())} outgoing connection(s) refused: {srv.guard_log}",
+                  flush=True)
+    except ShowdownServerError as e:
+        print(f"[showdown_server] {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -144,9 +144,9 @@ per bot without a rebuild); the identity against the deleted Python-bot client:
   start on master); for a client address that is not loopback also a reverse lookup of that address and a probe of its
   port 80. None carries a player name or a battle result: those leave only with `Config.remoteladder` (names and score
   after a rated battle) or a replay upload (`/savereplay`, `Config.autosavereplays`, a staff action), which no starter
-  of ours sets or sends. Our Python starters go through `utils.showdown_server.LocalShowdown` (`master_series`,
-  `main.anchors --server node`, the add-on's demo; NOT yet the add-on's browser bench `src/main/assist/e2e/run_all.sh`
-  nor `package.json`'s hand-run `showdown` script, whose servers still call out): a preload
+  of ours sets or sends. Every starter of ours goes through `utils.showdown_server.LocalShowdown` (`master_series`,
+  `main.anchors --server node`, the add-on's demo; by its command, the add-on's browser bench
+  `src/main/assist/e2e/run_all.sh` and the hand-run `npm run showdown`, `scripts/showdown.sh`): a preload
   (`src/utils/showdown_netguard.js`) refuses each connection, lookup or datagram whose target is not loopback, in the
   process, before a packet or a DNS query, and writes it with its stack to `<state dir>/refused_connections.jsonl`; the
   server keeps running and plays (`src/main/live/showdown_server_integration_test.py`). The same starter gives the

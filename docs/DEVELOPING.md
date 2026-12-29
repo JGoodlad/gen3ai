@@ -224,9 +224,12 @@ start one, use your own port:
 | 9XXX | pick one for anything you start, and stop only that one, by its PID |
 
 ```bash
-npm run showdown -- 9001     # your own server, if you really need one
+npm run showdown -- 9001     # your own server, if you really need one (Ctrl-C stops it)
 npm run stop -- 9001         # and only ever stop the one you started
 ```
+
+It needs a port, refuses 8000 / 8001, makes no outgoing connection, and keeps its config, log and list of refused
+connections in `~/.cache/gen3ai/showdown_server/<port>` (`src/utils/showdown_server.py`), never in the checkout.
 
 `npm run stop` with no argument stops :8000. Never run a blanket `node` / `showdown` kill.
 
