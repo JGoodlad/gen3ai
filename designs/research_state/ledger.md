@@ -37833,3 +37833,38 @@ to the owner as a proposal, about 18 GPU-h, hard cap 23, not registered.
 View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (WIDE-A, WIDE-1), `../STATUS.md` (§2, §4, §6 item 11).
 
 Tag: **WIDE-A · VERDICT · stage 1 `GO` (final) · `G` +7.44 pp [+3.05, +11.84] against 3 · `D_fork` +3.00 pp [+0.29, +5.72] against 1 (90 %, two-way) · point-estimate rule, false pass 0.10 and 0.21 · 21,000 games, 0 GPU-h · licenses PROPOSING WIDE-1, adopts nothing · leg ii-b playing, REPORTED**
+
+### 2026-12-29 · READ · **WIDE-A stage 2 (leg ii-b) does not settle whether the forks' gain on wide teams is about width: on unfamiliar teams that are not wide they lead their controls by 1.92 pp, files fixed 90 % [+0.21, +3.63], two-way [−0.67, +4.51], and the difference, +1.08 pp [−2.67, +4.84], is no larger than selection alone gives. Reported only: stage 1's `GO` stands. WIDE-1 is on hold by the coordinator**
+
+**The registration** ([`measurements/wide_reads_2026-12-25/PREREG.md`](measurements/wide_reads_2026-12-25/PREREG.md) §6, full tier, blind). Result:
+[`measurements/wide_reads_stage2_2026-12-29/RESULT.md`](measurements/wide_reads_stage2_2026-12-29/RESULT.md). The nineteen files of leg ii against Kakuna on
+`nonwide72`, 570 of 570 units, 11,400 games, one record and one verdict, 2026-12-29 09:41 PST. Stage 1 was recomputed from its own records and
+came out identical.
+
+**The numbers** (90 %; first the files fixed and the games clustered on teams, then two-way over seeds and teams).
+- `D_fork` on `nonwide72`: **+1.92 pp** [+0.21, +3.63], [−0.67, +4.51]; the rule's line `SPANS-ZERO`. On `wide72` it was +3.00.
+- `D_fork`, `wide72` minus `nonwide72`: **+1.08 pp** [−1.22, +3.39], [−2.67, +4.84].
+- `D_scratch` on `nonwide72`: +4.83 pp [+1.53, +8.14], [+0.01, +9.65], classed POSITIVE by 0.01 pp; `wide72` minus `nonwide72` −2.22 [−6.08, +1.63],
+  [−8.57, +4.12].
+- Each arm's gap between the panels, two-way: forks +4.83 [+0.05, +9.61], controls +5.92 [+1.43, +10.40].
+
+**What it says.** The question stays open. The lead on ordinary unfamiliar teams is about two thirds of the lead on wide ones. The leg was played only
+because `D_fork` had passed on `wide72`, which by itself gives a positive difference of up to about 2 pp (PREREG §6), so +1.08 is no evidence that the
+gain belongs to width. It is no evidence against it either: the interval is ±3.8 pp around a gain of 3.
+
+**Never licensed:** "training on wider teams helps on unfamiliar teams in general" (two-way it holds 0; the same thirteen files read NULL on forum teams,
++0.55 pp [−1.26, +2.36], 95 %); "`D_scratch` is a gain" (six files at 50M, 4 seed degrees of freedom; on forum teams the same files read +1.67 [−1.85, +5.18]);
+anything about WIDE-1's own lever, another opponent, or people.
+
+**The incident.** One attempt at `proc_s3502__nonwide72__1204` was voided by the turn-250 fault (H5 / H21) and counted on its second play, with the same
+capped game at the same place, the same loss; replaying moved no number. 16 capped games of 11,400, all booked as our losses: at most, `D_fork` on
+`nonwide72` between +1.71 and +1.99 pp.
+
+**What follows.** WIDE-A is finished and adopts nothing. **WIDE-1 is ON HOLD by the coordinator**: not proposed for purchase, no approval asked, because
+the evidence does not show that an all-wide corpus is the right one.
+
+**Cost.** 8.1 h of one CPU lane at three units at once, 0 GPU-h; all of WIDE-A 32,400 games, 26 h.
+
+View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (WIDE-A, WIDE-1), `../STATUS.md` (§2, §4, §6 item 11), `measurements/wide1_2026-12-29/DRAFT.md`.
+
+Tag: **WIDE-A · READ · stage 2, leg ii-b, REPORTED · `D_fork` on `nonwide72` +1.92 pp [−0.67, +4.51], wide minus nonwide +1.08 [−2.67, +4.84] (90 %, two-way) · whether the gain is about width is NOT SETTLED · stage 1's `GO` unchanged · 11,400 games, 0 GPU-h · WIDE-1 on hold, nothing adopted**

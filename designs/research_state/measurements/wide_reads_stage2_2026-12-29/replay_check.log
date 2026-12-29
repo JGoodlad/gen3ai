@@ -1,0 +1,18 @@
+TEAMS OF nonwide72 DEALT IN LEG i AND NEVER IN LEG ii-b: ['team_009237']
+
+UNITS COUNTED: 570; ATTEMPTS THAT DID NOT COUNT:
+  proc_s3502__nonwide72__1204: 1 failed, then counted: True
+
+EACH FAILED ATTEMPT AGAINST THE COUNTED PLAY OF THE SAME UNIT
+  proc_s3502__nonwide72__1204.partial.1798541351: peer_long_tail_fault; 14 games recorded
+    capped ('peer_challenge', 13): in the counted unit capped True, loss
+    differs ('peer_challenge', 15): turns 28 -> 33
+
+CAPPED GAMES AMONG THE COUNTED ONES (turn 250, our forfeit, booked a loss)
+  br: {'games': 1800, 'capped': 4, 'capped losses': 4} = 0.222 pp of the arm's rate
+  c0: {'games': 4800, 'capped': 10, 'capped losses': 10} = 0.208 pp of the arm's rate
+  c50: {'games': 1800, 'capped': 0, 'capped losses': 0} = 0.000 pp of the arm's rate
+  proc: {'games': 3000, 'capped': 2, 'capped losses': 2} = 0.067 pp of the arm's rate
+
+THE MOST THE CAP ITSELF COULD DO (every capped game of ONE side turned from a loss into a win)
+  D_fork on nonwide72 +1.92 -> +1.71 to +1.99 pp

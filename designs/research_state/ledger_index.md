@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,836-line file. **The ledger itself is append-only and is never edited by this**;
+37,871-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1114 headings · 1059 dated · 2026-08-01 → 2026-12-29 · ledger 37,836 lines.**
+**1115 headings · 1060 dated · 2026-08-01 → 2026-12-29 · ledger 37,871 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1134,3 +1134,4 @@ rename.
   - `L37723` · `2026-12-28` · VERDICT · **COOL ENDS `CANDIDATE (U NOT RESOLVED)`: ahead on the in-house gate, NOT a resolved Kakuna gain. The three forks of the nominated finals trained +20M with the learning rate decayed to 1e-6, minus X76's round-1 control, read +1.63 pp [−0.76, +4.01] against Kakuna on unfamiliar teams (SPANS-ZERO) and +2.75 pp [−1.26, +6.76] on home72 (SPANS-ZERO); the net +4.38 is ≥ 0 by its point (90 %). Nothing is adopted; no baseline moves**
   - `L37763` · `2026-12-28` · VERDICT · **PLAIN-1 ENDS `BEHIND-CLOSING`: a plain entity transformer (256 wide × 3 rounds, without our hand-built physics, relations, beliefs and priors), from scratch to 100M steps, three seeds, is behind BOUNDARY-1's three production runs by 5.60 pp [2.52, 8.68] (90 %) at equal GPU hours, in-house on unfamiliar teams, the gap per game closing at 1.64 pp a doubling. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone**
   - `L37800` · `2026-12-29` · VERDICT · **WIDE-A stage 1 reads `GO`, final: against Kakuna the nominated finals score 7.44 pp lower on wide teams than on matched teams that are not wide, two-way 90 % [+3.05, +11.84] (bar 3), and the procedural forks we already own lead their controls on the wide teams by 3.00 pp [+0.29, +5.72] (bar 1). A rule on two point estimates: it licenses proposing WIDE-1 to the owner and nothing else**
+  - `L37837` · `2026-12-29` · READ · **WIDE-A stage 2 (leg ii-b) does not settle whether the forks' gain on wide teams is about width: on unfamiliar teams that are not wide they lead their controls by 1.92 pp, files fixed 90 % [+0.21, +3.63], two-way [−0.67, +4.51], and the difference, +1.08 pp [−2.67, +4.84], is no larger than selection alone gives. Reported only: stage 1's `GO` stands. WIDE-1 is on hold by the coordinator**

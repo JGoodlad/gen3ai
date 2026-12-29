@@ -1,4 +1,7 @@
-**DRAFT: THIS PAGE REGISTERS NOTHING. The owner is being asked; nothing is approved, launched or queued, and no `rb_wide1*` run exists.**
+**DRAFT, ON HOLD BY THE COORDINATOR (2026-12-29): not proposed for purchase, and no approval is asked. THIS PAGE REGISTERS NOTHING; nothing is
+approved, launched or queued, and no `rb_wide1*` run exists.** Why: WIDE-A's leg ii-b has been read
+([stage 2](../wide_reads_stage2_2026-12-29/RESULT.md)), and the evidence does not show that an all-wide corpus is the right one (§9). The design below is
+as drafted before that read; it has not been redesigned.
 
 # WIDE-1 — do our strongest networks get better at wide teams when a quarter of their training teams are wide, and what does it cost elsewhere (2026-12-29)
 
@@ -26,9 +29,9 @@
 | what it can see | a true +1 pp 2 times in 10, +2 pp 5 in 10, +3 pp 8 in 10 (§5) |
 | the price elsewhere | the cross on two ordinary unfamiliar panels (the guard); pool teams and a Kakuna read on `nonwide72`, reported |
 | cost | **about 18 GPU-h, hard cap 23**; then about 25 hours of one CPU lane |
-| ready? | **No.** The parents, the control, the flags and nearly every tool exist. The corpus is specified and a candidate is built, not registered; the pin and the registration are not made (§7) |
+| ready? | **No, and on hold.** The parents, the control, the flags and nearly every tool exist. The corpus is specified and a candidate is built, not registered; the pin and the registration are not made (§7) |
 | **two things the owner should know first** | **(1)** it puts no more wide teams in front of the network than N1-P's forks already had (§2.2). It is that lever at half the foreign teams, on stronger networks, not a stronger lever. **(2)** a registered verdict (G3) closed this family of fork on these very networks; buying this overrules it (§7, blocker 2) |
-| the drafter's judgement | a fair purchase, not an obvious one; after leg ii-b is read, and **after GROW-1's stage A** (§9) |
+| the drafter's judgement | before leg ii-b was read: a fair purchase, not an obvious one, and **after GROW-1's stage A**. Since then: on hold (§9) |
 
 ## 1. Why, and why not
 
@@ -39,6 +42,8 @@
 - The control is banked, so half of the experiment is free.
 
 **Against.**
+- **Leg ii-b does not show that N1-P's gain is about width.** On `nonwide72` the same forks lead by +1.92 pp, files fixed [+0.21, +3.63], two-way
+  [−0.67, +4.51]; `wide72` minus `nonwide72` is +1.08 pp [−2.67, +4.84], no more than selection alone gives.
 - WIDE-A's rule reads two points: an idle lever passes its second leg 1 time in 5, and a lever seen only after passing is
   expected to look better than it is.
 - The same forks read NULL on forum teams against Kakuna (+0.55 pp [−1.26, +2.36], 95 %), and cost **3.28 pp [2.43, 4.14]** on our own
@@ -169,7 +174,7 @@ CPU: 21,600 games on `wide72`, 17 to 20 hours of one lane at three units at once
 legs ran 1,090 to 1,250 games an hour). About 9 GiB of states.
 
 **What stops it.**
-- **Before any launch: leg ii-b.** It is playing now and is free. It cannot move WIDE-A's line, but the owner should see it first (§9).
+- **Before any launch: the hold** (§9).
 - **At 2M steps of fork 1 (half a GPU-hour):** the Reflect-clock weights still exactly zero → `NOT-DELIVERED`, the other two are not launched. All fifteen
   banked forks on wider teams passed this (the plan's §5), so it guards a broken launch more than a weak lever.
 - **A launch past 7 h, a start without the team-mix line, a VOID fork, a numerics refusal** → HOLD, as in G3 and COOL. At this pin a crash inside
@@ -185,18 +190,18 @@ legs ran 1,090 to 1,250 games an hour). About 9 GiB of states.
 | corpus | candidate built; not in `src/utils/team_corpora/`, no test, no `CORPORA` line |
 | launch driver, config guard, file manifest, rule, Kakuna spec | G3's and COOL's fit almost line for line: the same parents, control, pin, target and meters. **They are nearer than GROW-1's**, whose driver is for another pin and two other stages; what to take from GROW-1 is its go file (a driver that refuses to start without the owner's words) and its five-minute check |
 | the cross's entry | `main.refcal.spec` needs a `wide1` entry on a fresh schedule seed (0 to 8 are held or drafted) |
-| the Kakuna cells | `wide72` and `nonwide72` play at WIDE-A's side pin `f1e7aa16`; leg ii-b is using its checkout now |
+| the Kakuna cells | `wide72` and `nonwide72` play at WIDE-A's side pin `f1e7aa16`; its legs are all read |
 | the delivery check | the plan's two scripts, outside the repository; to be brought in and tested |
 
 **Blockers, in order.**
-1. **The owner's yes**, for about 18 GPU-h, cap 23.
+1. **The hold lifted by the coordinator, then the owner's yes**, for about 18 GPU-h, cap 23. Neither is being asked for.
 2. **An explicit ruling over G3's verdict.** G3 closed "team breadth in fork form" on the swap line: "no further +20M team-mix fork is registered on
    these lineages" ([its PREREG](../g3_sixes_2026-12-20/PREREG.md) §9, §15). WIDE-1 is one. The case for overruling: G3's corpus held no new species or move, and it
    was read in-house only, on panels of which a third is wide; it played no Kakuna game. It must be said in the registration, not passed over.
 3. **The corpus registered**: a builder in `src/`, its test, the `CORPORA` line, then the routine ship gate.
 4. **The side pin** made and tagged, then `checkargs`, the dry run and the key-by-key config check on the real commands.
 5. **The registration** with its rule in code and self-checked, the guard's form settled (§4), the cross's entry, the Kakuna spec, `main.deals check`.
-6. **Disk.** 46 GiB free. The forks write about 6 GiB each and the reads about 9 more, after leg ii-b (about 5) and GROW-1's stage A (about 14.5): tight,
+6. **Disk.** 62 GiB free now that leg ii-b is done (46 when this was drafted). The forks write about 6 GiB each and the reads about 9 more, after GROW-1's stage A (about 14.5): tight,
    so a cleanup is needed between. It is the owner's or the orchestrator's.
 7. The card's lease, a clean GPU-health read and the desktop off, as for every launch.
 
@@ -210,14 +215,23 @@ the builder's own exclusion is the check that counts. The trainer's team draws a
 
 ## 9. The drafter's judgement
 
+**Leg ii-b is read, and WIDE-1 is on hold.** The rule this section set before the read: a gain as large on `nonwide72` means the lever is unfamiliar
+teams in general, an all-wide corpus is the wrong one, and the draft is redone; a gain near zero there makes the case stronger; a negative one shows the
+price already.
+- **The read establishes none of the three.** `D_fork` on `nonwide72` is +1.92 pp, two-way [−0.67, +4.51], against +3.00 on `wide72`: about two thirds. The
+  interval holds zero, and it holds +3.
+- **The point lies nearer the first case than the second**, and selection pulls it nearer still: the +3.00 was seen only after it passed. From scratch the
+  lever's point is larger on `nonwide72` (+4.83 against +2.61). So the read does not make the case for WIDE-1 stronger, and the price it warned of does not show.
+- **What follows:** the choice of an all-wide corpus is unsupported, not refuted. The coordinator holds the purchase; no redesign is started here.
+
+**The judgement below was written before that read** and is kept for whoever lifts the hold.
+
 **Is it a good purchase? Fair, and only just.** It is cheap for a training experiment, its control is free, and it follows up one of
 the few positive Kakuna reads we have. But it is about an even bet to separate from zero, it repeats a dose already tried, and its best outcome
 is a network for the add-on and an arm for the next long run, not a new strongest baseline. I would buy it while the card is idle. I would not hold a stronger idea for it.
 
 **Before or after GROW-1's stage A? After.**
 - GROW-1's stage A (about 12 GPU-h) is built and could start on the owner's yes. WIDE-1 is not ready; putting it first idles the card.
-- Leg ii-b lands within hours and bears on this purchase. If N1-P's gain is as large on `nonwide72`, the lever is unfamiliar teams in general and an all-wide corpus is
-  the wrong one: redraft. If it is near zero there, the case for WIDE-1 is stronger. If it is negative, the price is already showing.
 - Neither depends on the other. Running WIDE-1 first could also push GROW-1's warm compiled code out of the shared cache, which is over its cap now.
 - **WIDE-1 should come before GROW-1's stage B** (about 43 GPU-h). GROW-1's own page lists five capacity reads with none ahead, so stage A may well end that road, and
   WIDE-1 is then next.

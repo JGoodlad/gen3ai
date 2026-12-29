@@ -456,18 +456,22 @@ replicated on the 1,600 PastaMittens twins · `c758fcb82`; `measurements/pilotin
   beats the controller": one schedule, three lineages of one ancestor, and a constant lower rate was not tried. The gate's
   prediction for Kakuna ([+0.21, +1.68] pp) is not contradicted, a one-sided and weak test. Nothing is adopted.
   [in-house and Kakuna · ledger 2026-12-25 and 2026-12-28 · *COOL ENDS*; `measurements/cool_2026-12-22/record/`]
-- **Wide teams against Kakuna (WIDE-A stage 1): a gap of +7.44 pp, and a gain of +3.00 pp from forks we already own.** A
+- **Wide teams against Kakuna (WIDE-A): a gap of +7.44 pp, and a gain of +3.00 pp from forks we already own, not shown to be about width.** A
   *wide* team holds a species or a move our pool lacks, or one of 18 moves whose state our self-play almost never produces. With
   both sides on one panel of 72 teams from ladder replays, the nominated finals score 53.9 % on teams that are not wide and
   46.4 % on wide ones: **`G` +7.44 pp** [+3.45, +11.44] with the files fixed, [+3.05, +11.84] two-way (90 %); each final
   shows it, and so does P\* (+8.67). On the wide panel N1-P's five forks lead C0's eight by **`D_fork` +3.00 pp**
   [+1.24, +4.76], two-way [+0.29, +5.72]; from scratch the same lever is not separated (+2.61 [−1.97, +7.19], reported). The
-  registered rule, on the two POINTS, says `GO`: WIDE-1 may be proposed to the owner, no more. Against it: with no gap the
+  registered rule, on the two POINTS, says `GO`: WIDE-1 may be proposed, no more. Against it: with no gap the
   first leg passes 1 time in 10, with an idle lever the second passes 1 in 5; half of `G`'s variance is the choice of teams; the
   lever is half procedural teams from P\*, not WIDE-1's quarter of all-wide teams from the finals, and it read NULL on F and
-  cost 3.28 pp in the pool (above). Never "width limits us", never a statement about another opponent or about people. Whether
-  the gain is about width or any unfamiliar ladder team is leg ii-b's question (playing, reported only).
-  [Kakuna · ledger 2026-12-29 · *WIDE-A stage 1*; [`RESULT.md`](measurements/wide_reads_stage1_2026-12-29/RESULT.md)]
+  cost 3.28 pp in the pool (above). Never "width limits us", never a statement about another opponent or about people. **Whether the
+  gain is about width is NOT SETTLED** (leg ii-b, reported): on the 72 teams that are not wide the same forks lead by +1.92 pp
+  [+0.21, +3.63], two-way [−0.67, +4.51]; the difference, +1.08 [−2.67, +4.84] two-way, is no larger than selection alone gives, and too
+  wide to say that width is irrelevant. From scratch the point leans the other way (+4.83 [+0.01, +9.65] on teams that are not wide).
+  WIDE-1, whose corpus is all wide, is on hold.
+  [Kakuna · ledger 2026-12-29 · *WIDE-A stage 1*, *WIDE-A stage 2*; [stage 1](measurements/wide_reads_stage1_2026-12-29/RESULT.md),
+  [stage 2](measurements/wide_reads_stage2_2026-12-29/RESULT.md)]
 - **A long union continuation (X63 Stage A) at the plateau: NOT PURSUED.** X26 @380M + 100M with 80 % of each
   side's teams from the 17,876-team union `x63_union_v1` (X62's recombined sixes, N1-P's procedural teams at 3,000, D3's
   set-mutated teams; no forum teams), one seed, against the same +100M on the pool alone (X26c, X63-C), on F against
@@ -1390,10 +1394,11 @@ without our hand-built physics, relations, beliefs and priors, from scratch to 1
 whether our specialisation is a ceiling past 100M steps, and what a larger plain network would do. No next leg is chosen; GROW-1's
 student (a DRAFT, not registered) stays our design at 256 wide × 3 rounds.
 
-**Read: WIDE-A stage 1, `GO`** ([RESULT](measurements/wide_reads_stage1_2026-12-29/RESULT.md); ledger 2026-12-29; §3.1): the finals
-score 7.4 pp lower against Kakuna on wide teams than on matched ones that are not, and forks trained on procedural teams lead their
-controls there by 3.0 pp. It licenses proposing WIDE-1 to the owner. Not answered: whether that gain is about width (leg ii-b), and
-whether a targeted wide corpus moves the finals at all (WIDE-1, not registered).
+**Read: WIDE-A, `GO` at stage 1; stage 2 leaves its question open** ([stage 1](measurements/wide_reads_stage1_2026-12-29/RESULT.md),
+[stage 2](measurements/wide_reads_stage2_2026-12-29/RESULT.md); ledger 2026-12-29; §3.1): the finals score 7.4 pp lower against Kakuna on wide
+teams than on matched ones that are not, and forks trained on procedural teams lead their controls by 3.0 pp there and by 1.9 pp on the others.
+Not answered: whether that gain is about width, whether it holds on unfamiliar teams for other forks, and whether an all-wide corpus moves the
+finals at all (WIDE-1: a draft, on hold, not proposed).
 
 **Queued and planned** (the ranked order after REVIEW_2 `69c7cd34d` §6: PR-1′; X48 read NO-GO 2026-10-30, §4.13; N4 read NO-GO 2026-11-04, §4.14; X63 read NOT PURSUED 2026-10-31, §3.1)
 
