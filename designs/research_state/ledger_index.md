@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,894-line file. **The ledger itself is append-only and is never edited by this**;
+37,907-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1116 headings · 1061 dated · 2026-08-01 → 2026-12-29 · ledger 37,894 lines.**
+**1117 headings · 1062 dated · 2026-08-01 → 2026-12-29 · ledger 37,907 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1136,3 +1136,4 @@ rename.
   - `L37800` · `2026-12-29` · VERDICT · **WIDE-A stage 1 reads `GO`, final: against Kakuna the nominated finals score 7.44 pp lower on wide teams than on matched teams that are not wide, two-way 90 % [+3.05, +11.84] (bar 3), and the procedural forks we already own lead their controls on the wide teams by 3.00 pp [+0.29, +5.72] (bar 1). A rule on two point estimates: it licenses proposing WIDE-1 to the owner and nothing else**
   - `L37837` · `2026-12-29` · READ · **WIDE-A stage 2 (leg ii-b) does not settle whether the forks' gain on wide teams is about width: on unfamiliar teams that are not wide they lead their controls by 1.92 pp, files fixed 90 % [+0.21, +3.63], two-way [−0.67, +4.51], and the difference, +1.08 pp [−2.67, +4.84], is no larger than selection alone gives. Reported only: stage 1's `GO` stands. WIDE-1 is on hold by the coordinator**
   - `L37872` · `2026-12-29` · REGISTRATION · **GROW-1, the three nominated finals distilled online into a student 2.4 times their size (our design at 256 wide × 3, 6,258,079 parameters), then trained on, against their own continuation at equal GPU hours (full tier; stage A bought by the owner's yes, stage B registered and not bought; before any training step)**
+  - `L37895` · `2026-12-29` · AMENDMENT · **GROW-1 Amendment 1 (before any strength number of a student is read): the learning-rate controller cut student 1's rate about tenfold while it distilled, so a failed look or gate would not count against online distillation, and a second 20M does not start from the cut rate**

@@ -37891,3 +37891,16 @@ size. `NOT-AHEAD` does not say a larger network cannot be better. Everything is 
 View: `UNDERSTANDING.md` (§6), `EXPERIMENT_BACKLOG.md` (GROW-1), `../STATUS.md` (§2, §6 item 11).
 
 Tag: **GROW-1 · REGISTRATION · full tier · stage A: three students of 20M steps at `2120cd672`, gate A on the cross on U at −1.0 pp · cap 26 GPU-h, 80 for the whole · stage B needs its own yes · not launched**
+
+### 2026-12-29 · AMENDMENT · **GROW-1 Amendment 1 (before any strength number of a student is read): the learning-rate controller cut student 1's rate about tenfold while it distilled, so a failed look or gate would not count against online distillation, and a second 20M does not start from the cut rate**
+
+**The amendment** ([`measurements/grow1_amendment1_2026-12-29/AMENDMENT.md`](measurements/grow1_amendment1_2026-12-29/AMENDMENT.md)). The controller holds the policy's movement an update
+near 0.01, a trust region for policy-gradient steps; a student regressing onto a fixed teacher has to move. Its rate fell from 3e-4 to 2.8e-5 by 11M steps
+and its agreement with the teacher met the registered plateau stop at 12.5M (0.777). Whether a higher rate would copy better is not tested.
+
+**What changes.** No launch, bar or rule. `CONTINUE` is read as registered. A `STOP` or `STOP-ROUTE` under the cut rate is a HOLD and is read "with this controller,
+the copy was not close enough". A changed schedule is registered before it trains, chosen on training meters only, used for all three students, and stays inside stage A's 26 GPU-h.
+
+View: `EXPERIMENT_BACKLOG.md` (GROW-1), `../STATUS.md` (§2).
+
+Tag: **GROW-1 · AMENDMENT 1 · blind · the controller's rate 3e-4 → 2.8e-5 in stage A · a failed gate is a HOLD, not a verdict on the route**
