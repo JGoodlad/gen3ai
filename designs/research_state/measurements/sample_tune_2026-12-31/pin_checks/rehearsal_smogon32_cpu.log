@@ -1,0 +1,3 @@
+# CPU rehearsal of the smogon32 leg at the side read pin, with refcal_smogon32.patch applied (2026-12-31; 28 games on the rehearsal seed, stand-in fork rows in a temporary manifest; no score is copied here)
+[refcal cross] samptune_smogon32 REHEARSAL (decides nothing): 7 cells x 2 pairs on cpu, schedule seed 990000 (the rehearsal seed: no registration plays it); panel smogon32; family samptune_rehearsal_h2h, request samptune_rehearsal_smogon32; ledger <scratch>/st_ledger; play pin 19a90904 at /home/goodlad/dev/gen3ai-worktrees/sample_tune_readpin; 8 files load at the pin; TORCHINDUCTOR_CACHE_DIR <scratch>/st_reh/inductor_cache
+[refcal cross] samptune_smogon32 (decides nothing): REHEARSAL; 7 cell(s) read, 28 games; regime 1fd9789fba776ec9

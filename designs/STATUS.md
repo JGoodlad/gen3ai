@@ -236,6 +236,12 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
    the swap line as it did on P\*; the from-scratch form is the only team-breadth item left. It is never "the
    corpus does nothing": the gate mostly cannot see a lead under about +0.8 pp in-house. G1's proxy was not
    tested out of sample, because Kakuna plays only when the gate is ahead. About 17.9 GPU-h. Adopts nothing.
+10. **SAMPLE-TUNE, the nominated finals + 20M practising Smogon's 32 current sample teams: REGISTERED 2026-12-31, NEXT ON THE CARD, not launched**
+   ([PREREG](research_state/measurements/sample_tune_2026-12-31/PREREG.md), full tier; the owner's request, §6 item 12). Three forks of X74's round-4 finals draw
+   40 % of our own side's teams from the 32 (8.7 % of our games now, 45.1 % then), against COOL's banked finals: the same parents, seeds, steps and
+   learning-rate schedule. Two bars, fixed before any step: better on the 32 (the 90 % interval above 0) and held on unfamiliar teams (above −1.5 pp in-house).
+   Both pass: a Kakuna read on the 32. About even odds are expected on the first. **It launches when GROW-1's stage B has ended and released the card**, ahead of a
+   same-size control of GROW-1's; about 18 GPU-h with its reads. The orchestrator set the no-further-fork rule of item 9 and of H1 aside for this one registration.
 
 **Disk:** 55 GiB free on the models and archive volume on 2026-12-19. X76's chain passed its disk gate
 at every round (28.90 GiB free at round 8's first launch against 13.44 required plus 5.0), and its three run dirs
@@ -449,6 +455,8 @@ Not asked, and the owner's alone: deleting Q5-N's and Q6-N's six runs (their gro
 11. **What the idle card trains next: ANSWERED.** The owner said yes to GROW-1's stage A on 2026-12-29 and, with gate A read, to stage B on
    2026-12-30 (asked at about 43 GPU-h; about 44 on stage A's measured reads; §2). **WIDE-1 is on hold by the coordinator and nothing is asked about it** ([DRAFT](research_state/measurements/wide1_2026-12-29/DRAFT.md)): WIDE-A's
    stage 2 (§4) does not show that an all-wide corpus is the right one.
+12. **Better play with the sample teams: ASKED by the owner on 2026-12-31** ("I would love it if it piloted the sample teams better than the rest. Yeah, let's go with that.").
+   It is SAMPLE-TUNE, registered and next on the card (§3 item 10). Nothing is asked back until it is read; adopting any of its networks stays the owner's.
 
 ## 7. The biggest risks and unknowns
 

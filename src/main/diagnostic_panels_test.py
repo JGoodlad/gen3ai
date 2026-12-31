@@ -11,7 +11,7 @@ from main.anchors import team_overlap as TO
 
 
 def test_a_diagnostic_panel_is_verified_but_never_part_of_the_exclusion_rule():
-    assert H.diagnostic_panel_names() == ["rc72", "rc72b"]
+    assert H.diagnostic_panel_names() == ["rc72", "rc72b", "smogon32"]
     assert not {"rc72", "rc72b"} & set(H.panel_names()) and H.panel_entry("rc72b")["held_out_from"] == []
     assert len(H.panel_team_texts("rc72b")) == 72 and H.verify()["rc72b"] == 72
     assert H.panel_entry("rc72")["role"].startswith("RETIRED")
@@ -32,7 +32,7 @@ def test_a_name_in_both_registries_is_refused(monkeypatch, tmp_path):
     finally:
         monkeypatch.undo()
         H.load_diagnostic.cache_clear()
-    assert H.diagnostic_panel_names() == ["rc72", "rc72b"]
+    assert H.diagnostic_panel_names() == ["rc72", "rc72b", "smogon32"]
 
 
 @pytest.fixture(scope="module")

@@ -117,6 +117,9 @@ DIAGNOSTIC_CELLS: Dict[str, PanelCell] = {
     "rc72b": PanelCell(f"{_MEAS}/hctx_rc72_2026-10-26/anchors_rc72b_kakuna.json",
                        "3c30dc01f76674f8754ce0a3e0750a3c7ebf61c8cc759dde08cc0f4f97691161"),
 }
+#: SAMPLE-TUNE's IN-POOL panel: Smogon's current 32 sample teams on both sides (``measurements/sample_tune_2026-12-31``).
+DIAGNOSTIC_CELLS["smogon32"] = PanelCell(f"{_MEAS}/sample_tune_2026-12-31/anchors_smogon32_kakuna.json",
+                                         "984836d781cd5a31f207cdada3ca80207a2e03d4af6c9a1082dc5403d6da9834")
 PANEL_CELLS.update(DIAGNOSTIC_CELLS)
 #: MATCHED cells: HELD-OUT panels (``heldout_panels.json``) that are NOT part of D1's H or of U. ``wide72`` and its
 #: matched control ``nonwide72`` (``measurements/wide_panel_2026-12-25``) are read as a DIFFERENCE between them.

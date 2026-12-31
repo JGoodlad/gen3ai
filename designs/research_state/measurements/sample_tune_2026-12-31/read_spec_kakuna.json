@@ -1,0 +1,121 @@
+{
+ "schema": "gen3_read_spec_v1",
+ "read": "sample_tune_kakuna_2026-12-31",
+ "prereg": "designs/research_state/measurements/sample_tune_2026-12-31/PREREG.md",
+ "pin": "19a9090497adcf76fa3e9cb00687eeacfe24333e",
+ "note": "SAMPLE-TUNE: does +20M steps with 45 % of our own side's games on Smogon's 32 sample teams beat COOL's finals (the same parents, seeds, steps and learning-rate schedule, 8.7 %) against Kakuna when both sides pilot one of the 32? PLAYED ONLY IF tune_rule.py gate reads TUNED. The class is tune_rule.py verdict's paired statistic on the 32 as the whole list; this rule's own contrast samp_S clusters on teams as if they were a sample of teams and is REPORTED.",
+ "models": {
+  "ctl_s7381": {
+   "arm": "ctl",
+   "seed": 7381,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "f5dc1bc3cdeb59d4955c788658f5d7361efe819c85b56e1753b3774e787d9776",
+    "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7381/final_model.zip"
+   }
+  },
+  "ctl_s7382": {
+   "arm": "ctl",
+   "seed": 7382,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "e5b30d0e439557ced529b075fd7e2ef9f366a4eee7646400cb575ec149b67055",
+    "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7382/final_model.zip"
+   }
+  },
+  "ctl_s7383": {
+   "arm": "ctl",
+   "seed": 7383,
+   "ref": {
+    "kind": "pinned",
+    "sha256": "08bc48559ba8e6c3a66f9d70c8c489b9472a0b17ed0d962fca6b052dc28bbed8",
+    "path": "/home/goodlad/gen3ai_archive/cool/finals/rb_cool_s7383/final_model.zip"
+   }
+  },
+  "samp_s7381": {
+   "arm": "samp",
+   "seed": 7381,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/sample_tune/kakuna_slots/samp_s7381",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/sample_tune/kakuna_slots/SLOTS_VERIFIED",
+     "SAMPLE-TUNE KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "samp_s7382": {
+   "arm": "samp",
+   "seed": 7382,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/sample_tune/kakuna_slots/samp_s7382",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/sample_tune/kakuna_slots/SLOTS_VERIFIED",
+     "SAMPLE-TUNE KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  },
+  "samp_s7383": {
+   "arm": "samp",
+   "seed": 7383,
+   "ref": {
+    "kind": "final",
+    "run": "/home/goodlad/gen3ai_archive/sample_tune/kakuna_slots/samp_s7383",
+    "min_step": 480000170,
+    "quiet_s": 300,
+    "done_marker": [
+     "/home/goodlad/gen3ai_archive/sample_tune/kakuna_slots/SLOTS_VERIFIED",
+     "SAMPLE-TUNE KAKUNA SLOTS VERIFIED"
+    ]
+   }
+  }
+ },
+ "anchor": {
+  "kakuna": {
+   "opponent": "metamon:Kakuna",
+   "teamsets": [
+    "smogon32"
+   ],
+   "unit_seeds": "1230-1309",
+   "models": [
+    "ctl_s7381",
+    "ctl_s7382",
+    "ctl_s7383",
+    "samp_s7381",
+    "samp_s7382",
+    "samp_s7383"
+   ]
+  }
+ },
+ "decision": {
+  "rule": "b1_kakuna",
+  "allow_partial_at_stop": false,
+  "params": {
+   "group": "kakuna",
+   "contrasts": {
+    "samp_S": {
+     "arms": {
+      "samp": 1,
+      "ctl": -1
+     },
+     "panels": [
+      "smogon32"
+     ]
+    }
+   },
+   "nets": {},
+   "level": 0.9,
+   "games_per_panel": 1600,
+   "min_games_frac": 0.95,
+   "bootstrap": {
+    "draws": 10000,
+    "seed": 20261231
+   }
+  }
+ }
+}

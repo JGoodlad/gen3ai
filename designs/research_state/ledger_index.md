@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,973-line file. **The ledger itself is append-only and is never edited by this**;
+38,000-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1120 headings · 1065 dated · 2026-08-01 → 2026-12-30 · ledger 37,973 lines.**
+**1121 headings · 1066 dated · 2026-08-01 → 2026-12-31 · ledger 38,000 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1140,3 +1140,4 @@ rename.
   - `L37908` · `2026-12-30` · READ · **GROW-1 stage A: gate A reads `CONTINUE` (played 2026-12-29). Three fresh networks 2.4 times the size of the nominated finals, each distilled online from its own final for 13M steps, score +1.66 pp over those finals on the in-house cross on unfamiliar teams, against a bar of −1.0; a point rule, so close enough to go on and not a claimed lead, and nothing in it says that size is why**
   - `L37933` · `2026-12-30` · AMENDMENT · **GROW-1 Amendment 2 (before any strength number of stage B exists): how gate B is read. `AHEAD` will mean that this route, with this larger network, beats training our finals on; `NOT-AHEAD` that it did not; neither says whether size pays**
   - `L37950` · `2026-12-30` · VERDICT · **The add-on's refitted opponent forecast FAILS a second time and does not land: against people it is right about Explosion but wrong about switches. The panel's note that a move called at 95 % or more "came true about 9 in 10" was wrong: it is about 3 in 4**
+  - `L37974` · `2026-12-31` · REGISTRATION · **SAMPLE-TUNE, the three nominated finals + 20M with 40 % of our own side's team draws from Smogon's 32 current sample teams, against COOL's finals: better on the 32, and held on unfamiliar teams? (full tier; before any training step and any game; the owner's request; not launched)**

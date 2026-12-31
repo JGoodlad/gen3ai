@@ -60,7 +60,10 @@ conflates pilot competence with team strength (see the tracking section).
   `x62_recomb_v1` (X62: 12,000 new sixes of familiar STRICT-class pool sets, tiers K1 ⊂ K3 ⊂ ALL;
   `utils.team_corpora.build_x62_recomb`) and `x63_union_v1` (X63: x62@ALL + n1@K3 + d3@ALL verbatim, 17,876 teams,
   one tier `ALL`, refusing duplicate sixes and any rc72b near-copy; `utils.team_corpora.build_x63_union`; its arm is
-  `x63u` at its own pin `batch.X63U_PIN`, which registers `w_forum_v1` and `x63_union_v1` only). A corpus
+  `x63u` at its own pin `batch.X63U_PIN`, which registers `w_forum_v1` and `x63_union_v1` only) and `smogon32_v1`
+  (SAMPLE-TUNE: Smogon's current 32 sample teams; `utils.team_corpora.build_smogon32`), the one corpus that is
+  IN the pool on purpose: on the trainee side alone it re-weights those teams instead of widening the pool, so the echo's
+  count of pool copies is 31 there. A corpus
   reaches only a pin that holds it, so each arm that names a new one launches at a pin that carries it
   (`main.x35.batch.ARM_PINS`; X61's `main.x61.arms.PIN`). The `CORPORA` registry a run sees is its pin's own: N1-P's pin
   (`batch.N1P_PIN`) registers `w_forum_v1` and `n1_proc_v1` only. A large corpus soaks in

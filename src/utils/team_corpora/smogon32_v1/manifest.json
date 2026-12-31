@@ -1,0 +1,52 @@
+{
+ "built_by": "python -m utils.team_corpora.build_smogon32",
+ "data_file": "teams.jsonl.gz",
+ "data_sha256": "1b65252dbd01288739318bd5fa4d22034735984dc9d3ce23888f44cc13ac992d",
+ "default_tier": "ALL",
+ "engine": {
+  "oracle": "scan_move_probe",
+  "output_unplayable": {
+   "ability": [],
+   "item": [],
+   "move": [],
+   "species": []
+  }
+ },
+ "name": "smogon32_v1",
+ "panels": {
+  "held_out_hits": 0,
+  "max_shared_sets_with_one_team": {
+   "away": 6,
+   "forum216b": 3,
+   "forum72": 3,
+   "heldout72": 2,
+   "heldout72_hpfix": 2,
+   "home72": 6,
+   "nonwide72": 2,
+   "p72": 2,
+   "wide72": 2
+  },
+  "panel_registry": "designs/research_state/heldout_panels.json",
+  "refused_at": 4
+ },
+ "schema": "gen3_team_corpus_v1",
+ "source": {
+  "moved": {
+   "04e417ef9822abe9": {
+    "line_dropped_on_the_thread": "IVs: 30 SpD / 30 Spe",
+    "we_hold": "0972146213a667c9"
+   }
+  },
+  "read_on": "2026-12-31",
+  "sample_dir": "data/teams/sample",
+  "thread": "https://www.smogon.com/forums/threads/adv-ou-sample-teams.3687813"
+ },
+ "tiers": {
+  "ALL": {
+   "n": 32,
+   "sha256": "2ab929331228e8e2d14b2996ec58209e53dff9add21108e7bb413ad3879d1b46"
+  }
+ },
+ "validator": "TeamValidator('gen3ou') via src/rust_sim/harness/ladder_corpus_filter.js: all 32 pass",
+ "what": "Smogon's current 32 ADV OU sample teams, in the thread's order; IN our pool on purpose (it re-weights the sample ground); TRAINING DATA, never a prior"
+}

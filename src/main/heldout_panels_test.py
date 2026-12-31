@@ -11,7 +11,7 @@ from utils.paths import repo_path
 def test_registry_verifies_against_the_committed_panels():
     got = H.verify()
     assert got == {"home72": 72, "away": 20, "heldout72": 72, "heldout72_hpfix": 72, "forum72": 72, "p72": 72,
-                   "forum216b": 216, "wide72": 72, "nonwide72": 72, "rc72": 72, "rc72b": 72}
+                   "forum216b": 216, "wide72": 72, "nonwide72": 72, "rc72": 72, "rc72b": 72, "smogon32": 32}
 
 
 def test_held_out_panels_are_exactly_the_registered_held_out_ones():
@@ -280,7 +280,7 @@ def test_the_wide_panels_copy_and_near_copy_no_pool_panel_or_corpus_team():
     assert len(teams) == 144 and all(len(t.mons) == 6 for t in teams)
     others = [p for p in H.panel_names() + H.diagnostic_panel_names() if p not in WIDE_PANELS]
     assert set(others) == {"home72", "away", "heldout72", "heldout72_hpfix", "forum72", "p72", "forum216b", "rc72",
-                           "rc72b"}
+                           "rc72b", "smogon32"}
     assert H.hits(items, others) == []
     pool = parse_items([(f"pool{i}", t) for i, t in enumerate(TeamLoader(str(repo_path("data", "teams"))).get_all_teams())])
     pool_ref, pool_sets = Reference(pool), {m.key for t in pool for m in t.mons}

@@ -1,0 +1,6 @@
+== the ALTERNATIVE (no schedule), against X76's round-1 argv
+  _explicit_flags: the fork holds ['team_mix', 'team_mix_sides'] beyond the control, the control [] beyond the fork
+  run_name: control 'rb_x76_swapdose_s7381' -> fork 'rb_sampx_s7381'
+  team_mix: control 'None' -> fork 'smogon32_v1@ALL:0.4'
+  team_mix_sides: control 'None' -> fork 'trainee'
+CONFIG-DIFF OK: 194 keys compared; the only differences are _explicit_flags, run_name, team_mix, team_mix_sides, each exactly as registered: the run's name and the team mix on the trainee's side

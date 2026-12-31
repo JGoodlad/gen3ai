@@ -1,0 +1,1 @@
+--restart-interval-hours 24 --pin-commit aa8e613f4585573448a9f58b4539531e8825312f --model /home/goodlad/dev/gen3ai/models/rb_x74_swapdose_s7371/final_model.zip --steps 480000170 --device cuda --trunk-precision fp32 --seed 7381 --run-name rb_sampx_s7381 --team-mix smogon32_v1@ALL:0.4 --team-mix-sides trainee

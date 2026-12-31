@@ -1,0 +1,44 @@
+{
+ "schema": "gen3_team_corpus_soak_v2",
+ "corpus": {
+  "corpus": "smogon32_v1",
+  "tier": "ALL",
+  "n": 32,
+  "tier_sha256": "2ab929331228e8e2d14b2996ec58209e53dff9add21108e7bb413ad3879d1b46",
+  "data_sha256": "1b65252dbd01288739318bd5fa4d22034735984dc9d3ce23888f44cc13ac992d",
+  "manifest_sha256": "59c08dde69b4bb603ed89bde08252c6990e8f845a402447c4b493a9b1fb655db",
+  "schema": "gen3_team_corpus_v1"
+ },
+ "labels": [
+  "belief",
+  "spread",
+  "hp_type",
+  "item",
+  "margin",
+  "intent"
+ ],
+ "profile": "release",
+ "seed": 3802,
+ "n_envs": 8,
+ "threads": 3,
+ "turn_limit": 250,
+ "opponent": {
+  "kind": "bot",
+  "bot": "heuristic",
+  "seed": 3,
+  "streams": "episode"
+ },
+ "rounds": 20,
+ "battles_planned": 640,
+ "battles_finished": 640,
+ "decisions_p1": 24396,
+ "seats": "per round, every team once as p1 (uniform over its mask) and once as p2 (the heuristic bot); round r pairs team i with team i + 1 + r",
+ "forfeits": 4,
+ "end_turn": {
+  "median": 24,
+  "max": 250
+ },
+ "core_errors": [],
+ "wall_s": 6.5,
+ "verdict": "PASS"
+}

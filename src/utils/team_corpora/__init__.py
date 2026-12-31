@@ -5,7 +5,8 @@ Design: ``designs/endstate/design_diversity_teams_opponents.md`` §4.1 ("Where i
 mons' sets redrawn from Smogon usage, ``build_d3_setmut``); X61 / N1's ``n1_proc_v1`` (12,000 whole procedural teams from
 Smogon usage, ``build_n1_proc``; ``x61_n1_breadth_2026-10-25/PREREG.md``); X62's ``x62_recomb_v1`` (12,000 new sixes
 of the pool's own STRICT-class sets, ``build_x62_recomb``; ``design_x62_team_recombination.md`` §2); X63's
-``x63_union_v1`` (``x62_recomb_v1@ALL`` + ``n1_proc_v1@K3`` + ``d3_setmut_v1@ALL`` verbatim, ``build_x63_union``).
+``x63_union_v1`` (``x62_recomb_v1@ALL`` + ``n1_proc_v1@K3`` + ``d3_setmut_v1@ALL`` verbatim, ``build_x63_union``); and
+``smogon32_v1``, Smogon's current 32 sample teams, IN the pool on purpose (it re-weights them; ``build_smogon32``).
 
 🚨 **Why under ``src/`` and not ``data/teams/``.** ``TeamLoader`` walks ``data/teams/`` RECURSIVELY, and a pinned run
 reads ``data/`` from MAIN: a corpus placed there would silently widen every live run's pool at its next restart. A
@@ -47,7 +48,7 @@ MANIFEST_NAME = "manifest.json"
 #: The registered corpora, by name. A name not here is refused (a typo must not train on nothing).
 CORPORA: Dict[str, Path] = {"w_forum_v1": HERE / "w_forum_v1", "d3_setmut_v1": HERE / "d3_setmut_v1",
                             "n1_proc_v1": HERE / "n1_proc_v1", "x62_recomb_v1": HERE / "x62_recomb_v1",
-                            "x63_union_v1": HERE / "x63_union_v1"}
+                            "x63_union_v1": HERE / "x63_union_v1", "smogon32_v1": HERE / "smogon32_v1"}
 
 
 class CorpusError(RuntimeError):

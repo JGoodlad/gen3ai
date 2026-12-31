@@ -1,0 +1,14 @@
+  PASS  a cell's score and its variance
+  PASS  the statistic is COOL's on (1.5, 1.5, 1.5)
+  PASS  the statistic is COOL's on (4.0, 0.0, -1.0)
+  PASS  the statistic is COOL's on (-0.4, 0.2, 0.9)
+  PASS  U holds at a lower end of -1.49 and not at -1.50 or -1.51
+  PASS  U costs only when the whole interval is under -1.5
+  PASS  a U gain holds
+  PASS  S against 0, the boundary included
+  PASS  the labels
+  PASS  the Kakuna pair is the paired difference of win rates
+  PASS  equal files read SPANS-ZERO at the fork-luck floor
+  PASS  two files on other deals are refused
+  PASS  no Kakuna game unless TUNED
+SELFCHECK PASS

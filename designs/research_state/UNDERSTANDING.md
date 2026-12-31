@@ -1410,6 +1410,10 @@ stays our design at 256 wide × 3 rounds.
 §3.1): do the distilled larger students, trained on for 40M steps, beat the finals' own continuation (X76) in-house at equal GPU hours? It answers
 that for the route as a whole. Not answered by it: whether size is the reason. That needs a student of the teacher's own size, distilled the same way; none is registered.
 
+**Registered, next on the card: SAMPLE-TUNE** ([PREREG](measurements/sample_tune_2026-12-31/PREREG.md); ledger 2026-12-31): does +20M steps with 45 % of our own side's
+games on Smogon's 32 sample teams pilot them better than COOL's finals do, at no more than 1.5 in-house pp on unfamiliar teams? It answers for these teams, this share and these
+lineages; it does not ask whether practice carries over to teams it did not name (G3, X60-T: it did not).
+
 **Read: WIDE-A, `GO` at stage 1; stage 2 leaves its question open** ([stage 1](measurements/wide_reads_stage1_2026-12-29/RESULT.md),
 [stage 2](measurements/wide_reads_stage2_2026-12-29/RESULT.md); ledger 2026-12-29; §3.1): the finals score 7.4 pp lower against Kakuna on wide
 teams than on matched ones that are not, and forks trained on procedural teams lead their controls by 3.0 pp there and by 1.9 pp on the others.

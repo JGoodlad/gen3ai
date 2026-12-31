@@ -32,6 +32,21 @@
    },
    "frozen_since": "2026-10-27 (the H-CTX PREREG, Amendment 2)",
    "held_out_from": []
+  },
+  "smogon32": {
+   "role": "IN-POOL (PRACTISED teams): Smogon's current 32 ADV OU sample teams, the teams SAMPLE-TUNE's lever practises; 31 are home72's files, one is the paste the thread replaced",
+   "source": "the smogon32_v1 corpus (utils.team_corpora), one file a team",
+   "team_dir": "designs/research_state/measurements/sample_tune_2026-12-31/teams_smogon32",
+   "n": 32,
+   "content_digest": "96af97fde55ba7984a562d77d90183457c2c64ffd6a7cb4e6b356d6e7470228b",
+   "draw_rule": "all 32 teams of the live thread (no draw)",
+   "seed": null,
+   "manifest": {
+    "path": "designs/research_state/measurements/sample_tune_2026-12-31/smogon32_manifest.json",
+    "sha256": "17927297ebcbcd35956beeed88592b3e79ec931d7dcf3e00382d8c866afaa09a"
+   },
+   "frozen_since": "2026-12-31 (SAMPLE-TUNE's draft)",
+   "held_out_from": []
   }
  }
 }

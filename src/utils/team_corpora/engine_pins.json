@@ -161,6 +161,16 @@
     "move": [],
     "species": []
    }
+  },
+  "smogon32_v1": {
+   "built_at": "1d6aad8da",
+   "recorded_in": "src/utils/team_corpora/smogon32_v1/manifest.json :: engine.output_unplayable",
+   "unplayable": {
+    "ability": [],
+    "item": [],
+    "move": [],
+    "species": []
+   }
   }
  },
  "schema": "gen3_corpus_engine_pin_v1",

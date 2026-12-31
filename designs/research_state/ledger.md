@@ -37970,3 +37970,30 @@ The panel now says "about 3 in 4" for any such move and "about 7 in 10" for a sw
 View: `UNDERSTANDING.md` (§4.5), `src/main/assist/README.md`.
 
 Tag: **ASSIST-FORECAST · VERDICT · full tier · `FAIL` twice (s7373's bar, then people's switches for s7371) · head not landed · the sure-call note 9 in 10 → 3 in 4 · CPU only**
+
+### 2026-12-31 · REGISTRATION · **SAMPLE-TUNE, the three nominated finals + 20M with 40 % of our own side's team draws from Smogon's 32 current sample teams, against COOL's finals: better on the 32, and held on unfamiliar teams? (full tier; before any training step and any game; the owner's request; not launched)**
+
+**The registration** ([`measurements/sample_tune_2026-12-31/PREREG.md`](measurements/sample_tune_2026-12-31/PREREG.md); the go and the owner's words are its first line). Registered while GROW-1's gate B was unread; it launches only once GROW-1's stage B has
+ended and released the card.
+
+**The question.** The owner: "it's fine for it to pilot all teams generically, but I would love it if it piloted the sample teams better than the rest."
+
+**The design.** One lever: `--team-mix smogon32_v1@ALL:0.4 --team-mix-sides trainee`. The 32 go from 8.7 % to 45.1 % of our own side's games (counted at the pin); the opponents' teams do not change; no distillation, no teacher. Three forks
+`rb_samp_s7381`–`s7383` of X74's round-4 finals, 460M → 480M, at `9e97cad5` + the corpus alone (tag `sample-tune-pin-aa8e613f`). **The control is COOL's three finals:** the same parents, seeds, steps and learning-rate schedule; the resolved configs differ in the
+lever and the run's name (194 keys, the pin's own code).
+
+**The rule.** COOL's statistic on G1's fixed-reference cross, tuned minus control, paired by lineage, 90 %. The 32 (a new in-pool panel, `smogon32`, two schedule seeds): `AHEAD` if the lower end is above 0. Unfamiliar teams: `HOLDS` if the lower end is above −1.5 pp.
+Both: `TUNED`, and Kakuna plays both sides on the 32 (9,600 games). It sees a true +1.5 pp on the 32 77 to 93 times in 100, +1.0 about half the time. The parents play the 32 too, reported: how much plain continuation gave.
+
+**What is expected.** About even odds on the 32: the finals have played each of these teams something like 28,000 times. X60-T's teams, never practised before, gained +1.69 pp in-house.
+
+**The closures set aside.** G3 SIXES and H1 registered that no further team-mix or recipe fork follows on these lineages. The orchestrator set both aside for this one registration: they closed those forks as levers for unfamiliar teams, and this asks whether named teams can be practised.
+Nothing else those verdicts closed is reopened.
+
+**One team is not ours.** The thread replaced *Curse RestLax ForreDol*'s paste: its Dugtrio has one more point of Speed and one less of Attack and Defense than our copy. The corpus takes the live paste; `data/` is unchanged. The held-out rule reads 0 hits.
+
+**Cost.** About 18 GPU-h with its reads (stops: 19.0 of training, 24 in all), then about 27 CPU lane-hours if Kakuna plays.
+
+View: `UNDERSTANDING.md` (§6), `EXPERIMENT_BACKLOG.md` (SAMPLE-TUNE), `../STATUS.md` (§3 item 10, §6 item 12).
+
+Tag: **SAMPLE-TUNE · REGISTRATION · full tier, blind · three forks at `aa8e613f` (COOL's pin + the corpus) against COOL's banked finals · S on the 32 above 0, U above −1.5 pp, both at 90 % · then Kakuna on the 32 · ≈ 18 GPU-h · waits for GROW-1's stage B · not launched**
