@@ -69,16 +69,19 @@ export function backOf(by, card) {
 /**
  * HOW OFTEN THE NETWORK'S SUREST CALLS ABOUT PEOPLE CAME TRUE. It learned from games against itself, and about people
  * it is surer than it is right: when its first expectation was one named switch at 90 % or more, the person made that
- * switch 22 times of 31; a named move at 90 to 95 %, 77.1 % of 218 times; at 95 % or more, 88.5 % of 61. Against its
- * own past versions the same calls held about 9 in 10 (switch) and 98 in 100 (move).
- * Source, the one place these figures come from: the model blind-spots hand-over of 2026-12-25, section 5 ("How far
- * the opponent prediction can be trusted against people"): rated public games, seats rated 1500 or more, the banked
- * spectator logs of 2026-09-21 to 23, seed 7371's final. `right`: percent; `n`: how many such calls were counted.
+ * switch 185 times of 261 (71 %, 95 % interval 65 to 77); a named move at 90 % or more, 1,378 times of 1,852 (74 %, 71
+ * to 77). A move at 95 % or more is no better a call: 342 of 444 (77 %, 73 to 81) against 1,036 of 1,408 at 90 to 95 %
+ * (74 %, 70 to 77), so moves have one band. (Until 2026-12-30 this said 88.5 % at 95 % or more: 54 of 61 calls, three
+ * September days.) Against its own past versions the same calls held about 9 in 10 (363 of 407 and 1,715 of 1,856).
+ * Source, the one place these figures come from: `designs/research_state/measurements/assist_forecast_2026-12-30/`
+ * (`calls.json`, set `pooled`, head `old`): the best model's own forecast head on rated public games of 2026-09-21 to
+ * 23 and 2026-10-01 to 12-29, players rated 1500 or more, read from the public lines, over the turns whose choice was
+ * seen. `right`: percent; `n`: how many such calls were counted.
  * The percentages on the panel are never rescaled by this: a plain note is put beside them, in a game against people.
  */
 export const AGAINST_PEOPLE = {
-	switch: [{ from: 0.9, to: Infinity, right: 100 * 22 / 31, n: 31 }],
-	move: [{ from: 0.9, to: 0.95, right: 77.1, n: 218 }, { from: 0.95, to: Infinity, right: 88.5, n: 61 }],
+	switch: [{ from: 0.9, to: Infinity, right: 70.9, n: 261 }],
+	move: [{ from: 0.9, to: Infinity, right: 74.4, n: 1852 }],
 };
 /** The measured record of a call of this kind ('move' | 'switch') made with probability p, or null below 90 %. */
 export function againstPeople(kind, p) {

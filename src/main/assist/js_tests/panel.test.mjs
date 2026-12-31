@@ -285,13 +285,13 @@ test('under a damaging move of ours the panel draws the line the advice object c
 
 test('against a person, their first expected action says how often calls that sure came true; the figure is untouched', () => {
 	const v = view();
-	v.intent = [{ ...v.intent[0], p: 0.93, people: { kind: 'move', right: 77.1, n: 218 } }, ...v.intent.slice(1)];
+	v.intent = [{ ...v.intent[0], p: 0.93, people: { kind: 'move', right: 74.4, n: 1852 } }, ...v.intent.slice(1)];
 	for (const dense of ['roomy', 'normal', 'tight', 'tiny']) {
 		const t = draw(v, dense).now.text;
 		assert.match(t, /Earthquake93%.*against people, calls this sure came true about 3 in 4/s, dense);
 	}
 	const note = draw(v, 'normal').now.all('for').find((x) => /against people/.test(x.text));
-	assert.match(note.attrs.title, /rated public games.*77\.1% of 218 times.*unchanged/s);
+	assert.match(note.attrs.title, /rated public games.*74\.4% of 1852 times.*unchanged/s);
 	assert.doesNotMatch(draw(v, 'bare').now.text, /against people/);
 	assert.doesNotMatch(draw(view(), 'normal').now.text, /against people/);
 });

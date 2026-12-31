@@ -37946,3 +37946,27 @@ under a rate that fell about twelvefold, then an anchored fork, against X76's pl
 View: `EXPERIMENT_BACKLOG.md` (GROW-1), `../STATUS.md` (§2).
 
 Tag: **GROW-1 · AMENDMENT 2 · blind to stage B · gate B reads the route, not size · PREREG §1 narrowed · the control's mark by the registered rule, 520M as now priced · no rule, bar or seed changed**
+
+### 2026-12-30 · VERDICT · **The add-on's refitted opponent forecast FAILS a second time and does not land: against people it is right about Explosion but wrong about switches. The panel's note that a move called at 95 % or more "came true about 9 in 10" was wrong: it is about 3 in 4**
+
+**The first test, stated plainly: FAIL.** X74's forecast head never expects Explosion or Baton Pass (entry of 2026-12-25, EXPLOSION). The head alone was refitted for the three 460M finals on 8,447 own games with the mended label, to be shown
+in the Chrome add-on's panel and never played. Its bars had to hold on all three; s7373 missed one (Explosion forecast over chosen 0.698 [0.664, 0.734], lower end needed 0.67). s7371, the only model the add-on uses, passed all five. That was not waived.
+
+**Why a second test.** Only s7371 is shown, and the first test asked about our own games, not about people. So a new question, bars committed before any row was read
+([`PREREG.md`](measurements/assist_forecast_2026-12-30/PREREG.md)), the head frozen (sha256 `3bd67f1b69d8…`), on games neither the fit nor the first test used: 4,311 public games with the forecast player at 1500+ (199,768 choices) and 3,016 COOL past-self games.
+
+**Verdict: FAIL** ([`RESULT.md`](measurements/assist_forecast_2026-12-30/RESULT.md)). 95 %, by game; new head minus old, or forecast over what came.
+- *People, failed (5):* switch or not +0.018 nats [+0.016, +0.020] (bar +0.002); switch total 0.77 [0.75, 0.78] of what came (old 0.97); which Pokemon +0.022 [+0.018, +0.026] (bar +0.02); turns with a switch to a named Pokemon +0.347 [+0.334, +0.359] (bar +0.10); Baton Pass 0.63 [0.58, 0.69] (bar 0.67).
+- *People, passed:* all choices together -0.021 [-0.026, -0.015]; Explosion 1.03 [0.98, 1.09] and every HP band; ordinary moves -0.035 [-0.039, -0.031]; first guess 35.5 to 36.2 %.
+- *Own games: every judged bar passed;* all choices -0.119, switch total 1.32 to 1.13.
+
+**Read.** On our own games the lower switch forecast corrects an over-confident one; against people, who switch as often but where the network does not look for it, it is a real loss, by the rule fixed beforehand. A better score over all choices hid it.
+
+**The note.** "9 in 10" was 54 of 61 calls from three September days. Recounted with three more months of games: a named move at 95 % or more 342 of 444 (77 % [73, 81]), at 90 % or more 1,378 of 1,852 (74 % [71, 77]); a named switch at 90 % or more 185 of 261 (71 % [65, 77]).
+The panel now says "about 3 in 4" for any such move and "about 7 in 10" for a switch.
+
+**What it does not show.** How the forecast does with the user's own full information (public logs lack it). Every own team was in the fit's games: new games, not new teams. Why people's switches and Baton Passes are missed was not looked into. No picks or win estimates changed.
+
+View: `UNDERSTANDING.md` (§4.5), `src/main/assist/README.md`.
+
+Tag: **ASSIST-FORECAST · VERDICT · full tier · `FAIL` twice (s7373's bar, then people's switches for s7371) · head not landed · the sure-call note 9 in 10 → 3 in 4 · CPU only**

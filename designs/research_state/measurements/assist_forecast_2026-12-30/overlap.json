@@ -1,0 +1,29 @@
+{
+ "own": {
+  "games": 3016,
+  "opponent teams": 704,
+  "games whose opponent team was in the fit games": 3016,
+  "games with the same two teams as a fit game": 112,
+  "fit: games, teams": [
+   8581,
+   717
+  ],
+  "games whose opponent team was in the first_test games": 3014,
+  "games with the same two teams as a first_test game": 55,
+  "first_test: games, teams": [
+   3679,
+   716
+  ]
+ },
+ "people": {
+  "seats": 6111,
+  "players forecast": 635,
+  "seats of a player who is in the first test's games": 1665,
+  "players who are": 186,
+  "largest share of one player": 0.16642120765832105,
+  "seats that showed all six": 4397,
+  "of them, the same six species as a seat of the first test": 2018,
+  "of them, the same six species as a training-pool team": 2124,
+  "shared logs": 0
+ }
+}

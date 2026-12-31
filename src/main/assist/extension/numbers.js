@@ -191,7 +191,7 @@
 		return `against people, calls this sure came true about ${near[1]}`;
 	}
 	const peopleFull = (x) => `Measured on rated public games against players rated 1500 or more: when the network was this sure of one named ${x.kind}, the person did it ${num(x.right)}% of ${x.n} times. `
-		+ 'Against its own past versions the same calls held about 9 in 10 or better. The percentage shown is the network\'s own, unchanged.';
+		+ 'Against its own past versions the same calls held about 9 in 10. The percentage shown is the network\'s own, unchanged.';
 
 	/** Protect, Detect, Endure: the chance it works this turn, when that is not certain. */
 	const repeat = (chance, theirs) => `works ${pct(chance)} now: ${theirs ? 'they' : 'you'} used a protecting move last turn, and each success in a row halves it (never under 1 in 8)`;

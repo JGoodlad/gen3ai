@@ -143,21 +143,21 @@ test('a pick that does nothing to their active Pokemon says so, and what it does
 
 // Measured: against people the network is surer than it is right. The note says so in plain words; no figure is rescaled.
 test('against a person, a call the network is 90% or more sure of says how often such calls came true', () => {
-	// the figures, and only these (the model blind-spots hand-over of 2026-12-25, section 5)
-	assert.deepEqual(AGAINST_PEOPLE, { switch: [{ from: 0.9, to: Infinity, right: 100 * 22 / 31, n: 31 }], move: [{ from: 0.9, to: 0.95, right: 77.1, n: 218 }, { from: 0.95, to: Infinity, right: 88.5, n: 61 }] });
+	// the figures, and only these (designs/research_state/measurements/assist_forecast_2026-12-30/calls.json)
+	assert.deepEqual(AGAINST_PEOPLE, { switch: [{ from: 0.9, to: Infinity, right: 70.9, n: 261 }], move: [{ from: 0.9, to: Infinity, right: 74.4, n: 1852 }] });
 	assert.equal(N.people(againstPeople('switch', 0.93)), 'against people, calls this sure came true about 7 in 10');
 	assert.equal(N.people(againstPeople('switch', 0.99)), 'against people, calls this sure came true about 7 in 10');
 	assert.equal(N.people(againstPeople('move', 0.92)), 'against people, calls this sure came true about 3 in 4');
-	assert.equal(N.people(againstPeople('move', 0.97)), 'against people, calls this sure came true about 9 in 10');
+	assert.equal(N.people(againstPeople('move', 0.97)), 'against people, calls this sure came true about 3 in 4');
 	assert.equal(againstPeople('move', 0.899), null);
 	assert.equal(againstPeople('other_move', 0.99), null);
-	assert.match(N.peopleFull(againstPeople('switch', 0.93)), /the person did it 71% of 31 times.*unchanged/);
+	assert.match(N.peopleFull(againstPeople('switch', 0.93)), /the person did it 70\.9% of 261 times.*unchanged/);
 	const sure = intent().map((r) => (r.id === 'snorlax' ? { ...r, p: 0.93 } : { ...r, p: r.p / 10 }));
 	// against a person: the first expected action carries the note, and so does a pick that rests on that switch
 	let a = annotate({ pick: pick(), intent: sure, calc: calc(), people: true });
-	assert.deepEqual(a.intent.map((r) => [r.id, r.p, r.people ?? null]), sure.sort((x, y) => 0).map((r) => [r.id, r.p, r.id === 'snorlax' ? { kind: 'switch', right: 100 * 22 / 31, n: 31 } : null]));
+	assert.deepEqual(a.intent.map((r) => [r.id, r.p, r.people ?? null]), sure.sort((x, y) => 0).map((r) => [r.id, r.p, r.id === 'snorlax' ? { kind: 'switch', right: 70.9, n: 261 } : null]));
 	const toxic = a.pick.find((r) => r.id === 'toxic');
-	assert.deepEqual(toxic.swap.people, { kind: 'switch', right: 100 * 22 / 31, n: 31 });
+	assert.deepEqual(toxic.swap.people, { kind: 'switch', right: 70.9, n: 261 });
 	const c = calc();
 	assert.equal(N.purpose(toxic, c.out[0].moves[1], c.out[1].moves[1], 'Magneton'),
 		'fails on Magneton (Poison and Steel types cannot be poisoned); badly poisons Snorlax if they switch to it (93%); against people, calls this sure came true about 7 in 10');

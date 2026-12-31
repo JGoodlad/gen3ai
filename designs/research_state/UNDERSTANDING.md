@@ -602,11 +602,14 @@ in training bring a belief up to the prior off the pool (§3.1), not past it; wh
 It gives Explosion 0.0001 to 0.0003 on turns where past selves choose it on 9.0 %. Self-play is not short of it: our
 seats use it 0.88 [0.84, 0.91] times as often as people at 1500+. Where it says 0.80 for "any switch", past selves switch
 on 0.61 to 0.64 (reported after the score). *Inferred:* the cause of the first is the label at pin `9e97cad5`, empty whenever a switch-in follows
-the move; it may be part of the second (untested). BOUNDARY-1's finals, trained after that fix, do expect Explosion (0.19 to 0.22), but differ in more than the fix, and
+the move, and it is part of the second: s7371's head refitted alone on the mended label expects Explosion at its executed rate and expects switches 1.13 times
+as often as past selves make them (before, 1.32). **A forecast that is right about past selves is not right about people:** at 1500+ the unrepaired head's switch total was about right
+(0.97 of what came) and the refit's is 0.77, a real loss, so it was not adopted (it failed two tests, 2026-12-30). BOUNDARY-1's finals, trained after that fix, do expect Explosion (0.19 to 0.22), but differ in more than the fix, and
 the test's own class is `LABEL-DOES-NOT-EXPLAIN`, from an arm that was badly put. People at 1500+ switch 6 to 9 points
 less than past selves where the model would, or expects them to: under the bar of 10, `UNCLEAR` twice. Read from a
 public log, only 46 to 49 % of its switch picks are its picks with full information, so such rows are not its advice.
-[MEASURED · CPU, one lineage · `measurements/explosion_2026-12-25/`, `measurements/switch_2026-12-25/`; ledger 2026-12-25, 2026-12-26]
+[MEASURED · CPU, one lineage · `measurements/explosion_2026-12-25/`, `measurements/switch_2026-12-25/`, `measurements/assist_forecast_2026-12-30/`;
+ledger 2026-12-25, 2026-12-26, 2026-12-30]
 
 ### 4.6 The static-token screen (closed 2026-10-09)
 
