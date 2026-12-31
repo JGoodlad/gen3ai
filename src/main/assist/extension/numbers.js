@@ -193,6 +193,17 @@
 	const peopleFull = (x) => `Measured on rated public games against players rated 1500 or more: when the network was this sure of one named ${x.kind}, the person did it ${num(x.right)}% of ${x.n} times. `
 		+ 'Against its own past versions the same calls held about 9 in 10. The percentage shown is the network\'s own, unchanged.';
 
+	/**
+	 * Under their Explosion or Self-Destruct: how often strong players use it (`advice.js` `EXPLODES` holds the counts and
+	 * their source). A usual rate, said as one: never the chance for this turn. u: {ids, hp, uses, turns, per100};
+	 * p: what the network gives the move this turn (it is said to hardly ever expect it only where it does not).
+	 */
+	const usual = (u, p) => `usual rate: strong players who carry it use it on about ${u.per100} in 100 turns${u.hp ? ` ${u.hp} HP` : ''}${p < 0.05 ? '; our forecast hardly ever expects it' : ''}`;
+	const usualBrief = (u) => `usual rate: strong players who carry it use it on ${u.per100} in 100 turns`;
+	const usualFull = (u) => `${usual(u, 0)}.\nCounted in rated public games, players rated 1500 or more, May to December 2026: Explosion or Self-Destruct used ${u.uses.toLocaleString('en-US')} times on about ${u.turns.toLocaleString('en-US')} turns with a Pokemon that carries it in play`
+		+ `${u.hp ? `, ${u.hp} HP` : ''}. (Whether an unseen set carries it is not known: Smogon's share of the species' sets is counted.) An average over many games, not the chance this turn. `
+		+ 'In such games the forecast gave these moves about a fiftieth of the uses that came. Its percentages, our pick and the win estimate are unchanged.';
+
 	/** Protect, Detect, Endure: the chance it works this turn, when that is not certain. */
 	const repeat = (chance, theirs) => `works ${pct(chance)} now: ${theirs ? 'they' : 'you'} used a protecting move last turn, and each success in a row halves it (never under 1 in 8)`;
 	const repeatBrief = (chance) => `works ${pct(chance)} now`;
@@ -380,6 +391,6 @@
 		return { text, short, detail, first };
 	}
 
-	globalThis.Gen3Numbers = { num, span, pct, ko, headline, detail, brief, shorter, full, speed, danger, leading, unsure, deadOn, mark, held, heldBrief, purpose, cure, back, repeat, repeatBrief, endure, people, peopleFull,
+	globalThis.Gen3Numbers = { num, span, pct, ko, headline, detail, brief, shorter, full, speed, danger, leading, unsure, deadOn, mark, held, heldBrief, purpose, cure, back, repeat, repeatBrief, endure, people, peopleFull, usual, usualBrief, usualFull,
 		believed, setSource, setSourceFull, rare, rareFull };
 })();

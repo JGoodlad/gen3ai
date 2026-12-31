@@ -3,7 +3,7 @@
 // with its share stated, one that probably cannot is marked and stands below the ones that can.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AGAINST_PEOPLE, againstPeople, annotate, backOf, deadOn, MAY_RETURN } from '../extension/advice.js';
+import { AGAINST_PEOPLE, againstPeople, annotate, backOf, deadOn, EXPLODES, explodes, MAY_RETURN } from '../extension/advice.js';
 
 const N = globalThis.Gen3Numbers;
 const mv = (id, o = {}) => ({ id, name: id, kind: 'damage', pct: [20, 25], ko: { one: 0, two: 0 }, ...o });
@@ -26,9 +26,9 @@ const sum = (rows) => rows.reduce((s, r) => s + r.p, 0);
 test('with no numbers the rows are the network\'s own, untouched', () => {
 	for (const c of [null, { error: 'no numbers' }]) {
 		const a = annotate({ pick: pick(), intent: intent(), calc: c });
-		assert.deepEqual(a, { pick: pick(), intent: intent(), ours: null, theirs: null });
+		assert.deepEqual(a, { pick: pick(), intent: intent(), ours: null, theirs: null, usual: null });
 	}
-	assert.deepEqual(annotate({ pick: null, intent: null, calc: calc() }), { pick: null, intent: null, ours: null, theirs: null });
+	assert.deepEqual(annotate({ pick: null, intent: null, calc: calc() }), { pick: null, intent: null, ours: null, theirs: null, usual: null });
 });
 
 test('a switch their ability probably stops is marked and listed below what can happen; no percentage changes', () => {
@@ -260,4 +260,45 @@ test('a damaging move of ours says when their active Pokemon has shown, or may h
 	const a = annotate({ pick: rows(['earthquake', 'surf']), intent: intent(), calc: position([eq, surf]), mons: card(['counter']) });
 	assert.deepEqual(a.pick.map((r) => r.p), [0.6, 0.3]);
 	assert.deepEqual(a.intent.map((r) => r.p), intent().map((r) => r.p));
+});
+
+// HOW OFTEN STRONG PLAYERS EXPLODE: a base rate beside the move, by the HP of the Pokemon that may have it. It changes nothing
+// the network said.
+test('their Explosion or Self-Destruct carries how often strong players use it, by HP, and no figure of the network moves', () => {
+	const boom = mv('explosion', { src: 'likely' });
+	const them = (id, hp_pct) => ({ id, species: id, active: true, fainted: false, hp_pct, ability: { id: 'clearbody', name: 'Clear Body', src: 'assumed' } });
+	const at = (hp) => explodes(them('metagross', hp), [boom]);
+	// the counts are the measured ones, and the figure is worked out from them
+	assert.deepEqual(EXPLODES.byHp.map((b) => [b.uses, b.turns]), [[16647, 238533], [8646, 76142], [4693, 39390]]);
+	assert.deepEqual([100, 68, 67, 34, 33, 1].map((hp) => [at(hp).per100, at(hp).hp]), [[7, 'above 67%'], [7, 'above 67%'], [11, 'at 34–67%'], [11, 'at 34–67%'], [12, 'below 34%'], [12, 'below 34%']]);
+	// the rarer carriers were counted together: one figure, no HP; a species that was not counted has none
+	assert.deepEqual(explodes(them('regice', 20), [boom]), { ids: ['explosion'], hp: null, uses: 4480, turns: 56725, per100: 8 });
+	assert.equal(explodes(them('tyranitar', 20), [boom]), null);
+	assert.equal(EXPLODES.ten.length + EXPLODES.rest.length, 31);
+	assert.equal(EXPLODES.ten.filter((s) => EXPLODES.rest.includes(s)).length, 0);
+	// none where it has no such move, or the move can do nothing this turn; both moves share the one rate
+	assert.equal(explodes(them('metagross', 100), [mv('earthquake')]), null);
+	assert.equal(explodes(them('metagross', 100), [{ id: 'explosion', name: 'Explosion', kind: 'immune', why: 'Ghost' }]), null);
+	assert.equal(explodes(them('metagross', 100), [mv('explosion', { cannot: { why: 'Disable', p: 1 } })]), null);
+	assert.deepEqual(explodes(them('metagross', 100), [mv('explosion', { cannot: { why: 'Choice Band', p: 0.4 } })]).ids, ['explosion'], 'an "if" is not a fact');
+	assert.deepEqual(explodes(them('weezing', 100), [boom, mv('selfdestruct')]).ids, ['explosion', 'selfdestruct']);
+
+	// through `annotate`: beside the rows, which are byte for byte what they are where nothing is said
+	const says = (id, rows = intent()) => annotate({ pick: pick(), intent: rows, calc: calc({ them: [them(id, 20)], in: [{ to: 'p1: Skarmory', active: true, moves: [mv('thunderbolt'), boom] }] }) });
+	const { usual, ...rest } = says('metagross');
+	assert.equal(usual.per100, 12);
+	const { usual: none, ...plain } = says('tyranitar');
+	assert.equal(none, null);
+	assert.deepEqual(rest, plain);
+	assert.deepEqual(rest.intent.map((r) => r.p), intent().map((r) => r.p));
+	assert.ok(Math.abs(sum(rest.intent) - 1) < 1e-9);
+	// (replacing a fainted Pokemon they choose nothing)
+	assert.equal(says('metagross', null).usual, null);
+
+	// the words: a usual rate, who, how often, at which HP; that the forecast misses it only where it does
+	assert.equal(N.usual(usual, 0.002), 'usual rate: strong players who carry it use it on about 12 in 100 turns below 34% HP; our forecast hardly ever expects it');
+	assert.equal(N.usual(usual, 0.19), 'usual rate: strong players who carry it use it on about 12 in 100 turns below 34% HP');
+	assert.equal(N.usual(explodes(them('regice', 20), [boom]), 0), 'usual rate: strong players who carry it use it on about 8 in 100 turns; our forecast hardly ever expects it');
+	assert.equal(N.usualBrief(usual), 'usual rate: strong players who carry it use it on 12 in 100 turns');
+	assert.match(N.usualFull(usual), /rated 1500 or more.*4,693 times on about 39,390 turns.*below 34% HP.*not the chance this turn.*unchanged\.$/s);
 });

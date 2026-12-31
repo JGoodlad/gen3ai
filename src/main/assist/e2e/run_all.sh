@@ -5,7 +5,7 @@
 #
 # WORK    a scratch folder of your own (logs, browser profiles, screenshots, the build cache, the test service's token
 #         and saved games all go under it; nothing is written anywhere else)
-# SCENES  all (default), or a comma list of: buttons fit trap views play lose p2 sub marked counter browser forfeit
+# SCENES  all (default), or a comma list of: buttons fit trap views play lose p2 sub marked counter boom browser forfeit
 #         forfeit_newer play_newer home home_newer lookback lookback_newer finished finished_newer notsaved notsaved_newer split split_newer
 #         sets sets_newer marks marks_newer proof
 #
@@ -106,6 +106,7 @@ scene p2 --backend=box --games=1 --seat=p2 --turns=25
 scene sub --backend=box --games=1 --pair="$FX/pairs.json" --case=sub --turns=8 --need=its_Substitute
 scene marked --backend=box --games=1 --pair="$FX/pairs.json" --case=marked --turns=40 --reach=nicknames
 scene counter --backend=box --games=1 --pair="$FX/pairs.json" --case=counter --turns=6 --need=they_have_shown_Counter
+scene boom --backend=box --games=1 --pair="$FX/pairs.json" --case=boom --turns=6 --need=strong_players_who_carry_it_use_it_on_about
 scene browser --backend=browser --games=1 --reach=late
 scene forfeit --backend=box --scene=forfeit
 scene forfeit_newer --backend=box --scene=forfeit --client=newer

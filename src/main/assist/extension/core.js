@@ -568,7 +568,7 @@ function view(b, reading = false) {
 	const hide = guessFirst(b) && a.options.length > 0 && b.guess?.id !== a.id;
 	return { ...v, status: 'ready', id: a.id, model: a.model, backend: a.backend, ms: a.ms, forced: a.forced, win: a.win, team: a.team,
 		mons: a.mons, calc: a.calc, chosen: s.choice ? s.choice.text : null, options: a.options, hidden: hide, guess: b.guess?.id === a.id ? b.guess.key : null,
-		intent: hide ? null : a.intent, pick: hide ? null : a.pick, held: hide ? null : a.held,
+		intent: hide ? null : a.intent, pick: hide ? null : a.pick, held: hide ? null : a.held, usual: hide ? null : a.usual,
 		turnedDown: !!s.turnedDown && s.turnedDown.at === a.id, controls: controlsOf(s) };
 }
 

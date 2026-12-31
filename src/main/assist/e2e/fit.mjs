@@ -33,6 +33,7 @@ const view = (x = {}) => ({
 	model: { name: 'X74 round 4', sha256: 'x' }, backend: 'box', ms: 12, opponent: 'someone with a long name',
 	last: { turn: 46, theirs: { text: 'used Hidden Power', model: 'Switch to Tyranitar', modelHit: false, modelP: 0.18 }, ours: { pick: 'Hidden Power Grass', pickP: 0.7, chose: 'switch to Skarmory (Skarm)', same: false, refused: true } },
 	held: { ours: { verdict: 'likely', p: 0.9992, by: 'Magnet Pull', request: 'maybe', removed: 0, marked: 0.34 }, theirs: { verdict: 'certain', p: null, by: 'Arena Trap', request: null, removed: 0.22 } },
+	usual: { ids: ['explosion'], hp: 'at 34–67%', uses: 8646, turns: 76142, per100: 11 },
 	intent: [{ kind: 'move', id: 'hiddenpowergrass', label: 'Hidden Power', seen: true, p: 0.4, people: { kind: 'move', right: 77.1, n: 218 } }, { kind: 'move', id: 'earthquake', label: 'Earthquake', seen: false, p: 0.25, chance: 0.5 },
 		{ kind: 'move', id: 'rockslide', label: 'Rock Slide', seen: false, p: 0.15 }, { kind: 'other_move', id: '', label: 'Any other move', seen: false, p: 0.15 },
 		{ kind: 'move', id: 'calmmind', label: 'Calm Mind', seen: true, p: 0.05, mark: { kind: 'cannot', why: 'Taunt', p: 1 } }],
@@ -64,6 +65,10 @@ const view = (x = {}) => ({
 /** Their moves when all but one would be locked out by a Choice Band they have not shown: long names, one a guess. */
 const band = [['dynamicpunch', 'Dynamic Punch', false, 0.31], ['earthquake', 'Earthquake', true, 0.28], ['doubleedge', 'Double-Edge', false, 0.17], ['rockslide', 'Rock Slide', true, 0.12]].map(([id, label, seen, p]) => ({ kind: 'move', id, label, seen, p, mark: { kind: 'cannot', why: 'Choice Band', p: 0.9583 } }))
 	.concat([{ kind: 'move', id: 'substitute', label: 'Substitute', seen: true, p: 0.12 }]);
+/** Switches of ours that their ability may hold in, beside the longest names there are. */
+const stuck = [{ idx: 8, token: 'move surf', label: 'Surf', id: 'surf', nick: null, kind: 'move', p: 0.5 }]
+	.concat([['Exeggutor', 'Longnicknames eight'], ['Skarmory', 'Skarm'], ['Metagross', 'WWWWWWWWWWWWWWWWWW']].map(([species, nick], i) => ({ idx: i, token: `switch ${nick}`, label: `Switch to ${species} (${nick})`, id: null, nick, kind: 'switch', p: 0.2 - i / 20,
+		mark: { kind: 'trapped', verdict: 'likely', by: 'Magnet Pull', p: 0.9992 }, unsure: true })));
 
 // The battle's room as both public clients lay it out in a window wider than about 950 px (measured in each on 2026-12-25:
 // the picture at 0,56 to 640,417; the controls under it from 426, 640 wide, as tall as their buttons, about 145 to 235).
@@ -126,11 +131,11 @@ const measure = (v, dex) => page.evaluate(({ x, other }) => {
 			const r = e.getBoundingClientRect();
 			return e.scrollWidth > e.clientWidth || [...e.querySelectorAll('.tag')].some((t) => { const q = t.getBoundingClientRect(); return t.scrollWidth > t.clientWidth || q.right > r.right + 0.5 || q.bottom > r.bottom + 0.5; });
 		}).map((e) => e.textContent),
-		long: (n?.innerText.match(/likeliest set|crit \(/g) || []).length, cure: /they have shown Refresh and can cure it/.test(n?.innerText || ''), text: (n?.innerText || '').replace(/\s+/g, ' ').slice(0, 200) };
+		long: (n?.innerText.match(/likeliest set|crit \(/g) || []).length, usual: /usual rate/.test(n?.innerText || ''), cure: /they have shown Refresh and can cure it/.test(n?.innerText || ''), text: (n?.innerText || '').replace(/\s+/g, ' ').slice(0, 200) };
 }, { x: v, other: dex });
 const shot = (name) => (o.shots ? page.screenshot({ path: path.join(o.shots, `${name}.png`) }) : null);
 for (const [what, v] of [['the fullest decision', view()], ['the same, on the public site, replacing a fainted Pokemon', view({ forced: true, public: true, last: null })], ['an ordinary decision', view({ held: null, last: null })],
-	['a decision with a Choice Band they may hold', view({ held: null, last: null, intent: band })]]) {
+	['a decision with a Choice Band they may hold', view({ held: null, last: null, intent: band })], ['the longest names, likely trapped', view({ last: null, pick: stuck })]]) {
 	for (const [name, width, height, alone, beside] of SIZES) {
 		await page.setViewportSize({ width, height });
 		for (const dex of [false, true]) {
@@ -140,9 +145,11 @@ for (const [what, v] of [['the fullest decision', view()], ['the same, on the pu
 				want === 0 && !r.min && 'not shrunk to its title bar where it has no room', want === 2 && !r.sideBySide && 'the columns are not side by side',
 				want > 0 && !r.fits && `the decision does not fit (${r.needs} of ${r.has}px)`, want > 0 && r.picks < 1 && 'no pick', want > 0 && !v.forced && r.theirs < 1 && 'no expected action', want > 0 && r.figures < 1 && 'no figure',
 				want > 0 && r.cut.length > 0 && `cut off: ${r.cut.join(' / ')}`, want > 0 && v.intent === band && r.tags < 1 && 'NOT REACHED: no row says that it is locked out',
+				want > 0 && v.pick === stuck && r.dense !== 'bare' && r.tags < 1 && 'NOT REACHED: no row says that it is likely trapped',
+				want > 0 && !v.forced && r.dense !== 'bare' && !r.usual && 'how often strong players use their Explosion is not said',
 				want > 0 && r.long > 0 && 'a long grey line ("likeliest set …", "crit …") on screen',
 				// (with the most room there is, the line under a status move they can cure again is on screen)
-				name === 'large' && !dex && !v.forced && !!v.held && !r.cure && 'the line under a status move they can cure is not on screen',
+				name === 'large' && !dex && !v.forced && !!v.held && v.pick !== stuck && !r.cure && 'the line under a status move they can cure is not on screen',
 				want > 0 && JSON.stringify(r.leftHas) !== JSON.stringify(['Our pick', 'What they will do this turn']) && `the decision's column holds ${r.leftHas}`,
 				want > 0 && JSON.stringify(r.rightHas) !== JSON.stringify(['Their team', 'Their sets']) && `the reference's column holds ${r.rightHas}`,
 				want === 2 && !v.forced && r.grid < 1 && 'the switch-in table is not open in its column'].filter(Boolean);

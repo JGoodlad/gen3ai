@@ -24,7 +24,7 @@ export async function present({ decoder, x, attach, position, people, stale = ()
 	const adv = annotate({ pick: x.net, intent, calc: numbers, mons, people, setFigure });
 	const answer = { id: d.id, backend: x.be.kind, model: { name: x.be.model.name, id: x.be.model.id, best: x.be.model.best, sha256: x.sha256 },
 		ms: x.ms, forced: x.forced, intent: adv.intent, options: x.options, win: out.win_prob[0],
-		team: decoder.expectedTeam(out, slots), mons, pick: adv.pick, held: { ours: adv.ours, theirs: adv.theirs }, calc: numbers };
+		team: decoder.expectedTeam(out, slots), mons, pick: adv.pick, held: { ours: adv.ours, theirs: adv.theirs }, usual: adv.usual, calc: numbers };
 	return { answer, adv };
 }
 

@@ -595,6 +595,47 @@ test('a move that MAY be locked out by a Choice Band says so in full: its row ta
 	assert.deepEqual(names.map((e) => e.className), names.map((e, i) => (i === 0 ? 'n whole' : 'n')));
 });
 
+test('a switch that their ability may hold in says so in full beside any name: its tag takes lines of its own', () => {
+	const x = view();
+	x.pick[2] = { ...x.pick[2], label: 'Switch to Exeggutor (Longnicknames18)', mark: { kind: 'trapped', verdict: 'likely', by: 'Magnet Pull', p: 0.9992 } };
+	x.intent[1].mark = { kind: 'trapped', verdict: 'possible', by: 'Arena Trap', p: 0.4 };
+	const names = draw(x).now.all('n');
+	const of = (re) => names.find((e) => re.test(e.text));
+	assert.equal(of(/Exeggutor/).text, 'Switch to Exeggutor (Longnicknames18)likely trapped: Magnet Pull (>99% of Tyranitar)');
+	assert.equal(of(/Exeggutor/).className, 'n whole long');
+	assert.equal(of(/^Switch to Skarmory/).className, 'n whole long');
+	assert.equal(of(/^Surf/).className, 'n');
+	// (what the class does is the stylesheet's: the browser test `fit.mjs` measures it)
+});
+
+test('their Explosion says once how often strong players use it, beside the network\'s own figure, whatever row names it', () => {
+	const usual = { ids: ['explosion', 'selfdestruct'], hp: 'below 34%', uses: 4693, turns: 39390, per100: 12 };
+	const boom = (id, name) => move(id, name, [88.1, 103.9], { src: 'likely', ko: { one: 0.19, two: 1 }, range: { pct: [80, 151], ko_one: [0, 1], sets: 12, no_damage: 0 } });
+	const v = view({ usual });
+	const lines = (x, dense) => draw(x, dense).now.all('for').filter((e) => /usual rate/.test(e.text));
+	// no row names the move: nothing is said
+	assert.equal(lines(v, 'normal').length, 0);
+	v.calc.in[0].moves.push(boom('explosion', 'Explosion'), boom('selfdestruct', 'Self-Destruct'));
+	for (const dense of ['roomy', 'normal', 'tight', 'tiny', 'bare']) {
+		const said = lines(v, dense);
+		assert.equal(said.length, dense === 'bare' ? 0 : 1, dense);
+		if (!said.length) continue;
+		assert.equal(said[0].text, page.Gen3Numbers[['tight', 'tiny'].includes(dense) ? 'usualBrief' : 'usual'](usual, 0), dense);
+		assert.equal(said[0].attrs.title, page.Gen3Numbers.usualFull(usual));
+		assert.match(draw(v, dense).now.text, /Explosion(guess)?not expected, can KO0%.*usual rate/s, `${dense}: the network's figure stands as it was`);
+	}
+	// it helps with an open choice: the look-back, whose win line needs the room, leaves it out
+	for (const dense of ['roomy', 'normal', 'tight', 'tiny']) assert.equal(lines({ ...v, lookback: true }, dense).length, 0, dense);
+	// among the network's own rows: under that row, once, and no other word or figure of the panel is another
+	v.intent.unshift({ kind: 'move', id: 'explosion', label: 'Explosion', seen: false, p: 0.02 });
+	const [with1, without] = [draw(v, 'roomy').now, draw({ ...v, usual: null }, 'roomy').now];
+	assert.equal(lines(v, 'roomy').length, 1);
+	assert.equal(with1.text.replace(page.Gen3Numbers.usual(usual, 0.02), ''), without.text);
+	assert.match(with1.text, /^.*Explosionguess2%.*usual rate.*Earthquake40%/s);
+	// a saved decision of an earlier version has no such field: drawn as it was then
+	assert.equal(lines({ ...v, usual: undefined }, 'roomy').length, 0);
+});
+
 test('a team being made: the panel stays off all of the part one edits in, beside it or as its bar, and is where it was once that is closed', () => {
 	const rooms = [];
 	const at = (left, top, width, height) => ({ getClientRects: () => [1], getBoundingClientRect: () => ({ left, top, right: left + width, bottom: top + height, width, height }), closest: () => null, id: 'room-teambuilder' });

@@ -56,8 +56,8 @@ h3 { margin: 0 0 5px; font-size: 12px; font-weight: 600; color: #aab3c0; display
 h3 span { font-weight: 400; color: #848d9b; text-align: right; overflow: hidden; text-overflow: ellipsis; }
 .row { display: grid; grid-template-columns: 1fr 64px 38px; gap: 8px; align-items: center; padding: 1.5px 0; }
 .row .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* (a name whose tag must be read whole takes a second line for it, instead of cutting it off) */
-.row .n.whole { white-space: normal; } .row .n.whole .tag { display: inline-block; white-space: nowrap; } .row .n.whole .tag.no { margin-left: 0; margin-right: 5px; }
+/* (a name whose tag must be read whole takes a second line for it, instead of cutting it off; a long tag, .long, breaks into lines itself) */
+.row .n.whole { white-space: normal; } .row .n.whole .tag { display: inline-block; white-space: nowrap; } .row .n.whole .tag.no { margin-left: 0; margin-right: 5px; } .row .n.whole.long .tag.no { white-space: normal; max-width: 100%; box-sizing: border-box; margin-right: 0; line-height: 1.25; } .row .n.whole.long { overflow-wrap: anywhere; }
 .row .t { height: 7px; border-radius: 4px; background: #262c35; overflow: hidden; }
 .row .t i { display: block; height: 100%; background: #6ea8fe; border-radius: 4px; }
 .row .v { text-align: right; font-variant-numeric: tabular-nums; color: #c3cad4; }
@@ -1646,15 +1646,24 @@ section.ins .cap { padding-top: 0; }
 			const listed = (m) => rows.some((r) => r.kind === 'move' && sameMove(m.id, r.id));
 			const risks = !c || !hitsMe || !me ? [] : hitsMe.moves.filter((m) => N.danger(m) && !listed(m)).sort((a, b) => most(b) - most(a));
 			const chance = (m) => v.intent.find((r) => r.kind === 'move' && sameMove(m.id, r.id))?.p;
+			// How often strong players use the Explosion it may have (`advice.js` `explodes`): once, under the first row that names
+			// it, beside the network's own figure, which is not changed. (In the shortest window of all it gives way. The look-back leaves
+			// it out: it helps with a choice that is open, and the win line needs the room.)
+			let told = !v.usual || this.dense === 'bare' || v.lookback;
+			const usual = (id, p) => {
+				if (told || !v.usual.ids.includes(id)) return null;
+				told = true;
+				return h('div', { class: 'sub for', title: N.usualFull(v.usual) }, h('span', { class: 'more' }, tightNow ? N.usualBrief(v.usual) : N.usual(v.usual, p)));
+			};
 			return section(title, `${pct(1 - sw)} a move, ${pct(sw)} a switch`,
 				rows.map((r, i) => [this.marked(bar(r.seen ? '' : 'guess', r.label, r.p, [r.kind.startsWith('other') ? null : r.seen ? null : tag('guess'), this.markTag(r, me?.species),
 					// (the ladder table finds the move rare on the set shown: a mark beside the network's figure, which is unchanged)
-					r.rare && h('span', { class: 'tag rare', title: N.rareFull(r.rare) }, N.rare(r.rare))], i === 0 && !r.mark), r), under(r),
+					r.rare && h('span', { class: 'tag rare', title: N.rareFull(r.rare) }, N.rare(r.rare))], i === 0 && !r.mark), r), under(r), r.kind === 'move' && usual(r.id, r.p),
 					// (against a person, a call this sure: how often such calls came true; the figure itself is not changed)
 					// (in the shortest window of all it gives way, like every second line)
 					r.people && this.dense !== 'bare' && h('div', { class: 'sub for', title: N.peopleFull(r.people) }, h('span', { class: 'more' }, N.people(r.people)))]),
 				risks.slice(0, { roomy: 3, normal: 3, tight: 2, tiny: 1, bare: 1 }[this.dense]).map((m) => [bar(m.src === 'seen' ? '' : 'guess', m.name.replace(/^(Hidden Power) .*/, '$1'), chance(m) ?? 0, tag(chance(m) === undefined ? 'not expected, can KO' : 'can KO')),
-					this.line(m, `your ${me.species}`)]),
+					this.line(m, `your ${me.species}`), usual(m.id, chance(m) ?? 0)]),
 				(rest > 0.005 || hidden > 0 || this.more.intent) && h('div', { class: 'dim' }, rest > 0.005 ? `everything else ${pct(rest)} ` : null,
 					(hidden > 0 || this.more.intent) && this.fold('intent', hidden > 0 ? `show ${hidden} more` : 'show fewer')),
 				heldIn && h('div', { class: 'spd st', title: heldIn }, tightNow ? N.heldBrief(v.held.theirs, 'theirs', me?.species) : heldIn),
@@ -1712,6 +1721,8 @@ section.ins .cap { padding-top: 0; }
 			if (r.mark) row.className += ' off';
 			// (an "if" is read whole or it reads as a fact: "locked out if Choice Band (96%)" has a line of its own when it needs one)
 			if (r.mark?.kind === 'cannot' && r.mark.p < 1) row.querySelector('.n').className += ' whole';
+			// (whose ability may hold it in, and how likely, is read whole beside any name)
+			if (r.mark?.kind === 'trapped') row.querySelector('.n').className += ' whole long';
 			return row;
 		}
 

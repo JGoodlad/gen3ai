@@ -255,6 +255,11 @@ if (o.scene === 'trap') {
 		const firstSwitch = open.tokens.findIndex((t) => t.startsWith('switch'));
 		const marked = { said: sentence, tag: /likely trapped: (Magnet Pull|Arena Trap) \((>99|\d+)% of /.test(open.text), switches: open.tokens.filter((t) => t.startsWith('switch')).length,
 			below: firstSwitch > 0 && open.tokens.slice(firstSwitch).every((t) => t.startsWith('switch')), moveFirst: !open.tokens[0]?.startsWith('switch') };
+		// (and every such tag can be read to its last letter: none of it past the end of its row's name, or under it)
+		marked.cut = await p.evaluate(() => [...document.getElementById('gen3ai-panel').shadowRoot.querySelectorAll('.tag.no')].filter((t) => {
+			const [q, r] = [t, t.parentElement].map((e) => e.getBoundingClientRect());
+			return t.scrollWidth > t.clientWidth || q.right > r.right + 0.5 || q.bottom > r.bottom + 0.5;
+		}).map((t) => t.parentElement.textContent));
 		await p.screenshot({ path: `${o.shots}/trap_${name}_before.png` });
 		// the person's click: a switch to the second Pokemon
 		await p.evaluate(({ r, q }) => (window.app || window.PS).send(`/choose switch 2|${q}`, r), { r: room, q: q1.rqid });
@@ -288,7 +293,7 @@ if (o.scene === 'trap') {
 			after: after.timeout ? { timeout: after.timeout, text: (after.text || '').replace(/\s+/g, ' ').slice(0, 300) } : { id: after.id, switches: 0, picks: after.tokens.length, sameDecision: after.id === first.id },
 			next: next?.timeout ? { timeout: next.timeout } : next ? { id: next.id, bad: BAD.test(next.text) } : null, pageErrors: errors.slice(0, 3) };
 		r.ok = !!refusal && q1.maybeTrapped && !q1.trapped && q2?.trapped && !after.timeout && !!next && !next.timeout && !next.bad && !errors.length && r.sentByTheAddOn === 0
-			&& marked.said && marked.tag && marked.below && marked.moveFirst && r.saidCertain && !r.chosenAfterRefusal && !r.covers.length;
+			&& marked.said && marked.tag && !marked.cut.length && marked.below && marked.moveFirst && r.saidCertain && !r.chosenAfterRefusal && !r.covers.length;
 		failed += !r.ok;
 		say(r);
 	}

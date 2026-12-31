@@ -89,6 +89,42 @@ export function againstPeople(kind, p) {
 	return bin ? { kind, right: bin.right, n: bin.n } : null;
 }
 
+/**
+ * HOW OFTEN STRONG PLAYERS USE EXPLOSION OR SELF-DESTRUCT, a base rate that stands beside the move where the panel lists it.
+ * It is not a forecast for the turn and touches none: the network's own figure for the move, the forecast's sum to 100 %,
+ * the pick and the win estimate stay as they are.
+ *   uses / turns: rated public games of 2026-05-18 to 12-25, the player at 1500 or more. `uses`: turns on which the move
+ *   was really used. `turns`: turns with such a Pokemon in play, times the share of its species' sets that carry
+ *   either move (Smogon's usage: whether an unseen set carries it is not known), so an estimate of the turns it was carried.
+ *   byHp   the ten commonest carriers, by their HP at the start of the turn: 16,647 of 238,533 above 67 % (7.0 in 100),
+ *          8,646 of 76,142 at 34 to 67 % (11.4), 4,693 of 39,390 below 34 % (11.9)
+ *   others the 21 other species with a carrier share of 20 % or more, too few turns to split: 4,480 of 56,725 (7.9)
+ * Source: `~/.cache/gen3ai/handoffs/explosion_2026-12-25/result_e1.json` (`beside.by_hp_band.*.people_1500_reading_a`,
+ * `E1.people_1500_reading_a_all_others`), counted again from its daily files on 2026-12-30 with the same result.
+ * That the forecast hardly ever expects it: over 4,311 public games it gave the move 0.02 of the uses that came (1,719;
+ * `designs/research_state/measurements/assist_forecast_2026-12-30/result_test2.json`, people, `old_over_use`).
+ * Baton Pass has no such line: no public count of the turns it was carried exists.
+ */
+export const EXPLODES = {
+	byHp: [{ from: 68, hp: 'above 67%', uses: 16647, turns: 238533 }, { from: 34, hp: 'at 34–67%', uses: 8646, turns: 76142 }, { from: 0, hp: 'below 34%', uses: 4693, turns: 39390 }],
+	ten: ['snorlax', 'metagross', 'forretress', 'gengar', 'claydol', 'cloyster', 'weezing', 'regirock', 'steelix', 'exeggutor'],
+	others: { hp: null, uses: 4480, turns: 56725 },
+	rest: ['golem', 'muk', 'haunter', 'onix', 'electrode', 'sudowoodo', 'qwilfish', 'magcargo', 'corsola', 'smeargle', 'shiftry', 'nosepass', 'swalot', 'wailord', 'camerupt', 'torkoal', 'solrock', 'glalie', 'metang', 'regice', 'registeel'],
+};
+const BOOM = ['explosion', 'selfdestruct'];
+/**
+ * The base rate for their active Pokemon: {ids, hp, uses, turns, per100} or null (a species that was not counted, or no
+ * such move that could do anything this turn).
+ * them   the Pokemon in the position's numbers (`id`, `hp_pct`: its bar, whole percents); moves: its moves into ours
+ * ids    its moves the rate is about (it counts the two together: the panel says it once)
+ */
+export function explodes(them, moves = []) {
+	const ids = moves.filter((m) => BOOM.includes(m.id) && !(m.cannot?.p >= 1) && !deadOn(m)?.all).map((m) => m.id);
+	if (!them || !ids.length) return null;
+	const row = EXPLODES.ten.includes(them.id) ? EXPLODES.byHp.find((b) => them.hp_pct >= b.from) : EXPLODES.rest.includes(them.id) ? EXPLODES.others : null;
+	return row ? { ids, hp: row.hp, uses: row.uses, turns: row.turns, per100: Math.round((100 * row.uses) / row.turns) } : null;
+}
+
 /** Whether a move does nothing at all to the Pokemon it is aimed at (`numbers.js`, which words it too). */
 export const deadOn = (m) => globalThis.Gen3Numbers.deadOn(m);
 
@@ -100,10 +136,12 @@ export const deadOn = (m) => globalThis.Gen3Numbers.deadOn(m);
  * people   the opponent is a person (the public site), not one of our own bots: see `AGAINST_PEOPLE`
  * setFigure (card, move id) -> the ladder table's figure for that move on the set shown, or null where the table did not
  *          answer for that Pokemon (`setsource.js`); only for the "rare on this set" mark
- * -> {pick, intent, ours, theirs}
+ * -> {pick, intent, ours, theirs, usual}
  *    pick, intent   the same rows, each with what applies to it (below), the ones that can happen first
  *    ours, theirs   what holds that side in: {verdict, by, p, removed (the share of the switches taken out, when it is
  *                   certain), marked (the share of the switches that are marked, when it is not), request}, or null
+ *    usual          how often strong players use the Explosion or Self-Destruct it may have (`explodes`), or null; no row is
+ *                   changed by it
  * A row may carry:
  *    mark    {kind: 'trapped', verdict: 'likely' | 'possible', by, p}   a switch that their ability probably stops
  *            {kind: 'cannot', why, p}                                   a move that cannot be chosen this turn (p < 1: probably)
@@ -124,14 +162,14 @@ export const deadOn = (m) => globalThis.Gen3Numbers.deadOn(m);
  *    rare    {p}: (a move of theirs they have not shown) the ladder table gives it under `RARE_ON_SET` on the set shown
  */
 export function annotate({ pick, intent, calc, mons = [], people = false, setFigure = null }) {
-	if (!pick) return { pick, intent, ours: null, theirs: null };
+	if (!pick) return { pick, intent, ours: null, theirs: null, usual: null };
 	const foe = mons.find((m) => m.active && !m.fainted);
 	// (a move they have not shown that the ladder table finds rare on this set: marked, never moved or changed)
 	const rare = (r) => {
 		const p = r.kind === 'move' && !r.seen && foe && setFigure ? setFigure(foe, r.id) : null;
 		return typeof p === 'number' && p < RARE_ON_SET ? { ...r, rare: { p } } : r;
 	};
-	if (!calc || calc.error) return { pick, intent: intent && intent.map(rare), ours: null, theirs: null };
+	if (!calc || calc.error) return { pick, intent: intent && intent.map(rare), ours: null, theirs: null, usual: null };
 	const mine = calc.out?.find((x) => x.active);            // our moves into their active Pokemon
 	const hits = calc.in?.find((x) => x.active);             // theirs into ours
 	const them = calc.them?.find((m) => m.active && !m.fainted);   // the same Pokemon in the position's numbers
@@ -204,5 +242,5 @@ export function annotate({ pick, intent, calc, mons = [], people = false, setFig
 	});
 	let trapTheirs = null;
 	if (theirs) [theirs, trapTheirs] = held(calc.trap?.theirs, theirs, (r) => r.kind === 'switch' || r.kind === 'other_species');
-	return { pick: order(ours, true), intent: theirs && order(theirs, false), ours: trapOurs, theirs: trapTheirs };
+	return { pick: order(ours, true), intent: theirs && order(theirs, false), ours: trapOurs, theirs: trapTheirs, usual: intent ? explodes(them, hits?.moves) : null };
 }
