@@ -1,0 +1,4 @@
+[online-teacher handover] /home/goodlad/dev/gen3ai/models/rb_grow1a_s5503: 132 / 132 readings of the student's / the teacher's Brier on the real outcomes of the student's games
+  window 2,000,000 steps, bar: excess <= 0.005
+  student 0.1685  teacher 0.1657  excess 0.0028
+  PASS: calibrated

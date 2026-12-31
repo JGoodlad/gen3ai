@@ -1,0 +1,29 @@
+2026-12-29 09:58:57 GROW1W: READY: preflight and the three stage-A dry runs hold (exit 0); nothing was launched
+2026-12-29 09:59:03 GROW1W: ARMED stage A: pin 2120cd67, trainer cores 0-4,8-12, lease owner Training Oct, 0 s already spent
+2026-12-29 09:59:10 GROW1W: START a s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --arch production --d-model 256 --trun ... to 20000000
+2026-12-29 09:59:20 GROW1W: START-CHECK a s1: child 1451133 is a sound start
+2026-12-29 10:04:36 GROW1W: LINE-CHECK a s1: OK at start 1
+2026-12-29 10:12:06 GROW1W: FIRST-SAVE a s1: the record is the registered launch at step 1000192
+2026-12-29 10:28:43 GROW1W: PACE a s1: PACE bots alone: cycle 29.7 s, collect 15.3 s over 18 cycles PACE with networks: cycle 34.9 s, collect 20.5 s over 19 cycles 
+2026-12-29 11:26:41 GROW1W: PLATEAU a s1: agreement gained under 0.005 over the last 2M steps; the student is its checkpoint at 13000092
+2026-12-29 11:26:44 GROW1W: END a s1: launcher exit 0 after 5254 s (stage A 5254 s); recorded step 13021132
+2026-12-29 11:26:49 GROW1W: GUARDS a s1: OK at step 13000092 (plateau); 132 updates to step 13,021,132; rate 2.80e-05; least free 3908 MiB, since networks play 3908; first game against a network by step 2071026
+2026-12-29 12:51:40 GROW1W: CROSS a1: GO-ON
+2026-12-29 12:51:47 GROW1W: START a s2: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --arch production --d-model 256 --trun ... to 20000000
+2026-12-29 12:51:57 GROW1W: START-CHECK a s2: child 2064434 is a sound start
+2026-12-29 12:57:07 GROW1W: LINE-CHECK a s2: OK at start 1
+2026-12-29 13:04:42 GROW1W: FIRST-SAVE a s2: the record is the registered launch at step 1000192
+2026-12-29 13:21:50 GROW1W: PACE a s2: PACE bots alone: cycle 30.5 s, collect 15.9 s over 18 cycles PACE with networks: cycle 35.7 s, collect 21.1 s over 19 cycles 
+2026-12-29 14:22:00 GROW1W: PLATEAU a s2: agreement gained under 0.005 over the last 2M steps; the student is its checkpoint at 13000060
+2026-12-29 14:22:03 GROW1W: END a s2: launcher exit 0 after 5416 s (stage A 15761 s); recorded step 13009635
+2026-12-29 14:22:08 GROW1W: GUARDS a s2: OK at step 13000060 (plateau); 132 updates to step 13,009,635; rate 2.34e-05; least free 3908 MiB, since networks play 3908; first game against a network by step 2071751
+2026-12-29 14:22:17 GROW1W: START a s3: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --arch production --d-model 256 --trun ... to 20000000
+2026-12-29 14:22:27 GROW1W: START-CHECK a s3: child 2928675 is a sound start
+2026-12-29 14:28:23 GROW1W: LINE-CHECK a s3: OK at start 1
+2026-12-29 14:36:03 GROW1W: FIRST-SAVE a s3: the record is the registered launch at step 1000192
+2026-12-29 14:53:15 GROW1W: PACE a s3: PACE bots alone: cycle 30.6 s, collect 16.0 s over 18 cycles PACE with networks: cycle 35.8 s, collect 21.1 s over 19 cycles 
+2026-12-29 15:52:46 GROW1W: PLATEAU a s3: agreement gained under 0.005 over the last 2M steps; the student is its checkpoint at 13000107
+2026-12-29 15:52:49 GROW1W: END a s3: launcher exit 0 after 5432 s (stage A 21193 s); recorded step 13021617
+2026-12-29 15:52:54 GROW1W: GUARDS a s3: OK at step 13000107 (plateau); 132 updates to step 13,021,617; rate 2.34e-05; least free 3908 MiB, since networks play 3908; first game against a network by step 2071898
+2026-12-29 17:40:21 GROW1W: CROSS a: CONTINUE
+2026-12-29 17:40:21 GROW1W: STAGE A ENDS: CONTINUE, 27633 s. Stage B is a separate yes: nothing further starts

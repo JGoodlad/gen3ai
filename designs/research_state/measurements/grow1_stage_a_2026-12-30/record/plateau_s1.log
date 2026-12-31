@@ -1,0 +1,4 @@
+[online-teacher status] /home/goodlad/dev/gen3ai/models/rb_grow1a_s5501: 131 readings of teacher/heldout_agree, last at step 12985482
+  window 2,000,000 steps, bar 0.005, cap 20,000,000
+  recent 0.7761  earlier 0.7730  gain 0.0031
+  STOP: plateau

@@ -456,6 +456,15 @@ replicated on the 1,600 PastaMittens twins · `c758fcb82`; `measurements/pilotin
   beats the controller": one schedule, three lineages of one ancestor, and a constant lower rate was not tried. The gate's
   prediction for Kakuna ([+0.21, +1.68] pp) is not contradicted, a one-sided and weak test. Nothing is adopted.
   [in-house and Kakuna · ledger 2026-12-25 and 2026-12-28 · *COOL ENDS*; `measurements/cool_2026-12-22/record/`]
+- **Distilling the nominated finals online into a network 2.4 times their size (GROW-1 stage A): the copies are close enough to go on, and
+  why they read ahead is open.** Three fresh students (256 wide, 6.26M parameters), each fitted to one final on its own games for 13M steps, against
+  those finals on G1's fixed-reference cross on U (126,000 games, schedule seed 4): **D +1.66 pp** (pairs +1.72, +2.23, +1.03), gate A `CONTINUE` at a bar of
+  −1.0 on the point. The rule licenses going on, not a lead; post hoc and not registered, COOL's statistic reads [+0.87, +2.45] (90 %) and the
+  three leads alone [+0.64, +2.68]. **Not shown to be size:** the controller cut the rate about tenfold on the way (COOL gained by a cool-down alone, above), a copy
+  may average out its teacher's noise, half the students' teams were forum teams, and no student of the teacher's own size was trained. Stage B, running,
+  does not separate these either: its arms differ in size and in having been distilled. In-house on U only: no Kakuna game, no cross against COOL's
+  finals, no new strongest model. **Agreement with a teacher does not measure strength, in either direction:** 0.78 lost nothing here, 0.92 went
+  with large losses before (ledger `L04499`, `L21195`). [in-house · ledger 2026-12-30 · *GROW-1 stage A*; `measurements/grow1_stage_a_2026-12-30/record/`]
 - **Wide teams against Kakuna (WIDE-A): a gap of +7.44 pp, and a gain of +3.00 pp from forks we already own, not shown to be about width.** A
   *wide* team holds a species or a move our pool lacks, or one of 18 moves whose state our self-play almost never produces. With
   both sides on one panel of 72 teams from ladder replays, the nominated finals score 53.9 % on teams that are not wide and
@@ -1392,7 +1401,11 @@ unchanged after recalibration). Not adopted; the default stays off.
 **Read: PLAIN-1, `BEHIND-CLOSING`** ([PREREG](measurements/plain1_2026-12-24/PREREG.md) §15; ledger 2026-12-28; §4.17): a plain entity transformer
 without our hand-built physics, relations, beliefs and priors, from scratch to 100M steps, trails our network in-house at equal GPU hours. The deficit belongs to the specialised bundle, including the information in `h` and `r`; never to the physics or to the priors alone. It stops there. Not answered:
 whether our specialisation is a ceiling past 100M steps, and what a larger plain network would do. GROW-1's student
-(stage A registered 2026-12-29) stays our design at 256 wide × 3 rounds.
+stays our design at 256 wide × 3 rounds.
+
+**Running: GROW-1's stage B** ([PREREG](measurements/grow1_2026-12-24/PREREG.md); stage A read `CONTINUE`, [result](measurements/grow1_stage_a_2026-12-30/RESULT.md);
+§3.1): do the distilled larger students, trained on for 40M steps, beat the finals' own continuation (X76) in-house at equal GPU hours? It answers
+that for the route as a whole. Not answered by it: whether size is the reason. That needs a student of the teacher's own size, distilled the same way; none is registered.
 
 **Read: WIDE-A, `GO` at stage 1; stage 2 leaves its question open** ([stage 1](measurements/wide_reads_stage1_2026-12-29/RESULT.md),
 [stage 2](measurements/wide_reads_stage2_2026-12-29/RESULT.md); ledger 2026-12-29; §3.1): the finals score 7.4 pp lower against Kakuna on wide

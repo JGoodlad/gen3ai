@@ -37904,3 +37904,28 @@ the copy was not close enough". A changed schedule is registered before it train
 View: `EXPERIMENT_BACKLOG.md` (GROW-1), `../STATUS.md` (§2).
 
 Tag: **GROW-1 · AMENDMENT 1 · blind · the controller's rate 3e-4 → 2.8e-5 in stage A · a failed gate is a HOLD, not a verdict on the route**
+
+### 2026-12-30 · READ · **GROW-1 stage A: gate A reads `CONTINUE` (played 2026-12-29). Three fresh networks 2.4 times the size of the nominated finals, each distilled online from its own final for 13M steps, score +1.66 pp over those finals on the in-house cross on unfamiliar teams, against a bar of −1.0; a point rule, so close enough to go on and not a claimed lead, and nothing in it says that size is why**
+
+**What was read** ([`measurements/grow1_stage_a_2026-12-30/RESULT.md`](measurements/grow1_stage_a_2026-12-30/RESULT.md); the registration is the entry of 2026-12-29, with its Amendment 1). G1's
+fixed-reference cross on U, student minus teacher, paired by lineage: 126,000 games on the card, schedule seed 4, read pin `15136b61`. D = +1.66 pp; pairs +1.72, +2.23, +1.03; the three hand-over
+checks `PASS`. All three students met the plateau rule at 13.0M of 20M steps, at 0.776 agreement with their teachers, the controller's rate down from 3e-4 to 2.3e-5 to 2.8e-5. Lineage 1's stop-only look read `GO-ON`, and nothing else of it is quoted.
+
+**Not predicted.** That the students would read ahead of their teachers. POST HOC, not registered: COOL's statistic gives [+0.87, +2.45] (90 %), and the three leads alone, with 2 degrees of freedom, [+0.64, +2.68].
+
+**What it does not show.**
+- **That size gave the lead.** The rate fell about tenfold while the students trained, and COOL gained +1.53 pp over X76's 480M files by a cool-down alone; a copy may average out its teacher's noise; half the students' teams were forum
+  teams. No student of the teacher's own size was trained. **Stage B does not separate these either:** its arms differ in size and in having been distilled. `AHEAD` there will mean that this route beats training on, `NOT-AHEAD` that it did not. PREREG §1's
+  "can say whether size pays" is too strong for the arms it has. The missing control, a same-size student distilled the same way, is not registered.
+- **A new strongest model.** In-house on U only: no Kakuna game, no cross against COOL's finals.
+
+**On the agreement meter.** 0.78 lost no strength here; 0.92 went with large losses before (`L04499`, `L21195`). It can say when a distillation has stopped moving, not how good the copy is, in either direction.
+
+**Cost.** 7.68 GPU-h (three distillations 4.47, the look 1.41, the gate 1.79), of about 12 priced and 26 capped. The crosses ran over their price because each leg compiles from an empty cache, about 24 minutes. Stage B on those
+figures: about 44 GPU-h (43.4 to 45.4), where the registration said about 43. At those hours gate B's control is X76's 520M files by the registered rule, not the 530M the page named "as priced".
+
+**What follows.** The owner said yes to stage B on 2026-12-30, and it started at 18:04 PST. Nothing of it is read. Findings: the reported agreement on unfamiliar teams (PREREG §5.1) was not run; `record/` stands in this result's folder and not in the registration's, because stage B's driver is live.
+
+View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (GROW-1), `../STATUS.md` (§2, §4, §6 item 11).
+
+Tag: **GROW-1 · READ · stage A · gate A `CONTINUE`, D +1.66 pp against −1.0 (pairs +1.72 / +2.23 / +1.03) on the cross on U, seed 4, 126,000 games · a point rule, no registered lead · size, cool-down and averaging not separated, by stage B neither · in-house only · 7.68 GPU-h**

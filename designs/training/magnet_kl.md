@@ -2,7 +2,7 @@
 
 **Owner of:** `src/agents/training/magnet.py` (the term, the magnet's state, the sidecar, the collector's side), the
 three flags, and the magnet's seams in the collector, the checkpoint commit, R1 and `train()`'s eager tail. §10 is the
-annealed anchor (GROW-1's hand-over from a distilled checkpoint to PPO; OFF by default, never run). Experiment CE-3d / X35-A4, task T56.
+annealed anchor (GROW-1's hand-over from a distilled checkpoint to PPO; OFF by default, first run by its stage B, from 2026-12-30). Experiment CE-3d / X35-A4, task T56.
 **OFF by default.** Its screen is READ, PASS
 ([`../research_state/measurements/ce3d_magnet_screen_2026-11-11/PREREG.md`](../research_state/measurements/ce3d_magnet_screen_2026-11-11/PREREG.md) §16):
 three forks of P\* with the magnet IN PLACE OF the entropy bonus (`--ent-coef 0 --magnet-kl-coef 0.05`, §2's swap),
@@ -198,7 +198,7 @@ expected saw-tooth; a flat ≈ 0 between refreshes means the policy is not movin
 
 ## 10. The annealed anchor (`--magnet-anneal-steps N`, `gen3_magnet_anneal_v1`)
 
-**OFF by default (0). On the GPU only GROW-1's memory cell has run it (four updates, 2026-12-28).** Built for GROW-1's stage B
+**OFF by default (0). First trained with by GROW-1's stage B, started 2026-12-30 and not read; before it only the memory cell's four updates.** Built for GROW-1's stage B
 ([`../research_state/reviews/scale_and_architecture_2026-12-24.md`](../research_state/reviews/scale_and_architecture_2026-12-24.md) §3.5;
 the staged form Loxias describes: PPO with a KL anchor to the distilled checkpoint annealed 1 → 0, then plain PPO).
 

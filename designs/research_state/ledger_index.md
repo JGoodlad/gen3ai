@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-37,907-line file. **The ledger itself is append-only and is never edited by this**;
+37,932-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1117 headings · 1062 dated · 2026-08-01 → 2026-12-29 · ledger 37,907 lines.**
+**1118 headings · 1063 dated · 2026-08-01 → 2026-12-30 · ledger 37,932 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1137,3 +1137,4 @@ rename.
   - `L37837` · `2026-12-29` · READ · **WIDE-A stage 2 (leg ii-b) does not settle whether the forks' gain on wide teams is about width: on unfamiliar teams that are not wide they lead their controls by 1.92 pp, files fixed 90 % [+0.21, +3.63], two-way [−0.67, +4.51], and the difference, +1.08 pp [−2.67, +4.84], is no larger than selection alone gives. Reported only: stage 1's `GO` stands. WIDE-1 is on hold by the coordinator**
   - `L37872` · `2026-12-29` · REGISTRATION · **GROW-1, the three nominated finals distilled online into a student 2.4 times their size (our design at 256 wide × 3, 6,258,079 parameters), then trained on, against their own continuation at equal GPU hours (full tier; stage A bought by the owner's yes, stage B registered and not bought; before any training step)**
   - `L37895` · `2026-12-29` · AMENDMENT · **GROW-1 Amendment 1 (before any strength number of a student is read): the learning-rate controller cut student 1's rate about tenfold while it distilled, so a failed look or gate would not count against online distillation, and a second 20M does not start from the cut rate**
+  - `L37908` · `2026-12-30` · READ · **GROW-1 stage A: gate A reads `CONTINUE` (played 2026-12-29). Three fresh networks 2.4 times the size of the nominated finals, each distilled online from its own final for 13M steps, score +1.66 pp over those finals on the in-house cross on unfamiliar teams, against a bar of −1.0; a point rule, so close enough to go on and not a claimed lead, and nothing in it says that size is why**

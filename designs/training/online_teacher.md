@@ -4,9 +4,9 @@
 collector's side, the stop measure), the five flags, `python -m main.online_teacher` (the offline reads), and the
 teacher's seams in the collector, the buffer, the startup fit check, `train()`'s eager tail and the lineage block.
 Built for GROW-1 ([`../research_state/reviews/scale_and_architecture_2026-12-24.md`](../research_state/reviews/scale_and_architecture_2026-12-24.md) §3.5).
-**OFF by default. No training run has used it; never registered, never launched.** On the card only GROW-1's sizing cells and its memory cell have run (2026-12-25 and 2026-12-28; the last trained ten throwaway updates). The second
-half of the staged form, the annealed anchor, is [`magnet_kl.md`](magnet_kl.md) §10. The experiment's DRAFT
-registration, its CPU smoke's record and the GPU sizing cells are in
+**OFF by default. Used once: GROW-1's stage A, three students of 13M steps on 2026-12-29** ([result](../research_state/measurements/grow1_stage_a_2026-12-30/RESULT.md): gate A `CONTINUE`). The second
+half of the staged form, the annealed anchor, is [`magnet_kl.md`](magnet_kl.md) §10. The experiment's
+registration ([`PREREG.md`](../research_state/measurements/grow1_2026-12-24/PREREG.md)), its draft, its CPU smoke's record and the GPU sizing cells are in
 [`../research_state/measurements/grow1_2026-12-24/DRAFT.md`](../research_state/measurements/grow1_2026-12-24/DRAFT.md).
 
 ```
@@ -246,9 +246,8 @@ minus teacher (the review's §3.5).
 
 ## 11. UNVERIFIED
 
-- On the GPU: any training run past ten updates, and a rollout against networks (GROW-1's memory cell met bots only). The
-  fit, the slot's capture and parity, the pass's time and the fold on the compiled R1 route ran in GROW-1's cells.
-- How many steps a student needs, at which batch recipe and rate: no measurement exists.
+- How many steps a student needs, at another batch recipe or rate. GROW-1's three met the plateau rule at 13M steps, at 0.776 agreement, after the KL
+  controller had cut the rate from 3e-4 to 2.3e-5 to 2.8e-5: whether they stopped because the copy was done or because the rate was gone is not known.
 - The opponent pool across the hand-over. MEASURED in the CPU smoke: a fork of a distilled run whose pool is empty
   is REFUSED at startup (`self_play_and_pool.md` "A FORK starts POOLLESS") unless it types `--allow-empty-pool` or
   its pool is seeded. What a long distillation promotes into its own pool has not been run.
