@@ -37929,3 +37929,20 @@ figures: about 44 GPU-h (43.4 to 45.4), where the registration said about 43. At
 View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (GROW-1), `../STATUS.md` (§2, §4, §6 item 11).
 
 Tag: **GROW-1 · READ · stage A · gate A `CONTINUE`, D +1.66 pp against −1.0 (pairs +1.72 / +2.23 / +1.03) on the cross on U, seed 4, 126,000 games · a point rule, no registered lead · size, cool-down and averaging not separated, by stage B neither · in-house only · 7.68 GPU-h**
+
+### 2026-12-30 · AMENDMENT · **GROW-1 Amendment 2 (before any strength number of stage B exists): how gate B is read. `AHEAD` will mean that this route, with this larger network, beats training our finals on; `NOT-AHEAD` that it did not; neither says whether size pays**
+
+**The amendment** ([`measurements/grow1_amendment_gate_b_2026-12-30/AMENDMENT.md`](measurements/grow1_amendment_gate_b_2026-12-30/AMENDMENT.md)). Gate B's arms differ in size and in the route: a fresh start, online distillation on half forum teams
+under a rate that fell about twelvefold, then an anchored fork, against X76's plain continuation. Both sit in one number, and no student of the teacher's own size exists.
+
+**What changes.** No launch, rule, bar, seed or file. PREREG §1's "can say whether size pays at our plateau" is narrowed to "whether this route with a network 2.4 times the size beats the finals' own continuation", and the tier line's
+"decides whether a larger network is trained at scale" with it: an `AHEAD` buys the registration of a Kakuna read and makes the route a candidate, and is not by itself a ground for a larger network over one of our own size. Gate A's
++1.66 pp and gate B's `D` have different controls and deals and are not subtracted. COOL's finals stay a reported row.
+
+**The control's file** follows the registered rule from the hours really spent: near 14.7 launcher hours a student, so X76's 520M files and not the 530M ones the page names "as priced". A mark other than 530M is no deviation.
+
+**What would separate size from the route:** a student of the teacher's own size, distilled by the same recipe from the same teachers. It can split stage A's lead, not gate B's, which would need its 40M steps of PPO too. It is being drafted and is not registered.
+
+View: `EXPERIMENT_BACKLOG.md` (GROW-1), `../STATUS.md` (§2).
+
+Tag: **GROW-1 · AMENDMENT 2 · blind to stage B · gate B reads the route, not size · PREREG §1 narrowed · the control's mark by the registered rule, 520M as now priced · no rule, bar or seed changed**
