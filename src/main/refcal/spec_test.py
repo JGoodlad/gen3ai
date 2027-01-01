@@ -366,7 +366,7 @@ def test_the_four_legs_and_their_names():
 def test_the_registrations_and_an_unknown_one():
     assert sorted(SP.REGISTRATIONS) == [
         "avg3", "cool", "g1", "g3_sixes", "grow1_a", "grow1_a1", "grow1_a2", "grow1_b", "grow1_b1", "h1_opp_t",
-        "h1_opp_t_half", "h2_xcal"]
+        "h1_opp_t_half", "h2_xcal", "samp_tune", "samp_tune_s2"]
     assert SP.DEFAULT_REGISTRATION == "g1"
     g1, g3, h2 = SP.registration("g1"), SP.registration("g3_sixes"), SP.registration("h2_xcal")
     assert SP.registration() is g1 and all(r.name == k for k, r in SP.REGISTRATIONS.items())
@@ -409,7 +409,7 @@ def test_the_registrations_and_an_unknown_one():
     for bad in ("g2", "G1", "", None):
         with pytest.raises(SP.SpecError, match="is not one of \\['avg3', 'cool', 'g1', 'g3_sixes', 'grow1_a', 'grow1_a1', "
                                              "'grow1_a2', 'grow1_b', 'grow1_b1', 'h1_opp_t', "
-                                               "'h1_opp_t_half', 'h2_xcal'\\]"):
+                                               "'h1_opp_t_half', 'h2_xcal', 'samp_tune', 'samp_tune_s2'\\]"):
             SP.registration(bad)
     with pytest.raises(SP.SpecError, match="registration 'g2'"):
         SP.manifest("g2")
@@ -477,7 +477,7 @@ def test_g3s_legs_are_played_under_g3s_names_and_its_rule_names_nothing_of_g1s()
         assert ("decides nothing" in rule) == (leg == "pool") and (f"registered panel {leg}" in rule) == (leg != "pool")
     names = [n for reg in SP.REGISTRATIONS for leg in SP.registration(reg).legs for reh in (False, True)
              for n in SP.leg_names(leg, reh, reg)]
-    assert len(set(names)) == 4 * (4 + 4 + 4 + 1) + 8 * (3 + 3 + 3 + 1)  # no name of one registration is another's
+    assert len(set(names)) == 4 * (4 + 4 + 4 + 1) + 8 * (3 + 3 + 3 + 1) + (5 + 5 + 5 + 1) + (1 + 1 + 1 + 1)  # no name of one registration is another's
     with pytest.raises(SP.SpecError, match="leg 'home72' is not one of"):
         SP.cross_name("home72", "g3_sixes")
     with pytest.raises(SP.SpecError, match="registration 'g3'"):
@@ -618,7 +618,7 @@ def test_h1s_gate_cross_is_g3s_registration_under_h1s_names_and_its_half_dose_le
         half.rows_on("pool")
     # every other registration is read by a rule file's class
     assert all(type(r) is SP.Registration and r.reader == f"the class is {r.rule_file}'s over the three U legs"
-               for k, r in SP.REGISTRATIONS.items() if k != H1H)
+               for k, r in SP.REGISTRATIONS.items() if k != H1H and not k.startswith("samp_tune"))
     # a stand-in world (dataclasses.replace) keeps the kind
     assert type(dataclasses.replace(half, n_rows=3)) is SP.ReportedRegistration
 
@@ -864,7 +864,7 @@ def test_grow1s_five_crosses_are_registered_and_none_can_be_planned_before_its_s
 #: COOL's gate cross is on 2: its control files are the same three, played on 0 (G3) and registered on 1 (H1).
 #: GROW-1's five are on 4 to 8: its teachers met these references on 0 (G1), and 3 is a draft's
 SCHEDULE_SEEDS = {"avg3": 0, "cool": 2, "g1": 0, "g3_sixes": 0, "h1_opp_t": 1, "h1_opp_t_half": 0, "h2_xcal": 0,
-                  "grow1_a1": 7, "grow1_a": 4, "grow1_a2": 5, "grow1_b1": 8, "grow1_b": 6}
+                  "grow1_a1": 7, "grow1_a": 4, "grow1_a2": 5, "grow1_b1": 8, "grow1_b": 6, "samp_tune": 10, "samp_tune_s2": 11}
 
 
 def test_every_registration_names_its_schedule_seed_and_one_at_0_says_nothing_of_it():

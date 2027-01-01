@@ -175,7 +175,8 @@ def _seed_words(shas: Mapping[str, Any]) -> str:
 def _names(leg: str, rehearsal: bool, registration: str = DEFAULT_REGISTRATION) -> Dict[str, Any]:
     family, request = SP.leg_names(leg, rehearsal, registration)
     names: Dict[str, Any] = {"cross": SP.cross_name(leg, registration), "leg": leg, "panel": SP.panel_of(leg),
-                             "family": family, "request": request, "rehearsal": rehearsal, "play_pin": PLAY_PIN}
+                             "family": family, "request": request, "rehearsal": rehearsal,
+                             "play_pin": SP.registration(registration).play_pin}
     if registration != DEFAULT_REGISTRATION:           # a G1 plan carries no such key (the work dirs on disk)
         names["registration"] = registration
     seed = SP.play_seed(registration, rehearsal)       # a rehearsal: the reserved seed, never the registration's
@@ -310,7 +311,7 @@ def venue_check(shas: Mapping[str, Any], device: str, root: Path) -> None:
     """Before playing or resuming: the request's recorded rows, if any, are one registered leg played on
     ``device`` (a leg is finished on the device its first batch was played on)."""
     rows = request_rows(root, shas["family"], shas["request"])
-    probs = X73.row_problems(rows, schedule_seed_of(shas))
+    probs = X73.row_problems(rows, schedule_seed_of(shas), SP.registration(registration_of(shas)).play_pin)
     other = {k: n for k, n in X73.venues(rows).items() if k[0].split(":")[0] != device}
     if other:
         where = ", ".join(f"{d}/{b} x{n} rows" for (d, b), n in sorted(other.items()))
@@ -359,7 +360,7 @@ def read(work: Path, root: Path, *, accept_incomplete: bool = False,
     if not rows:
         raise CrossRefused(EXIT_ROWS, f"request {shas['request']} holds no row under {root}: nothing was played, so "
                                       f"there is nothing to read (the look is not spent)")
-    probs = X73.row_problems(rows, schedule_seed_of(shas))
+    probs = X73.row_problems(rows, schedule_seed_of(shas), SP.registration(registration_of(shas)).play_pin)
     if probs:
         raise CrossRefused(EXIT_ROWS, "; ".join(probs) + " (nothing was read)")
     when = X73.utc(now)
@@ -389,7 +390,7 @@ def read(work: Path, root: Path, *, accept_incomplete: bool = False,
     rep: Dict[str, Any] = {
         "schema": SP.registration(registration).report_schema, "decides": "nothing", "cross": shas["cross"],
         "leg": shas["leg"], "panel": shas["panel"], "read": whole and not reh, "rehearsal": reh,
-        "inconclusive": reasons, "pairs": pairs, "family": shas["family"], "request": shas["request"], "play_pin": PLAY_PIN,
+        "inconclusive": reasons, "pairs": pairs, "family": shas["family"], "request": shas["request"], "play_pin": shas["play_pin"],
         "played_on": [{"device": d, "backend": b, "rows": n} for (d, b), n in sorted(X73.venues(rows).items())],
         "regime_ids": regimes, "games": 2 * sum(int(c["n_pairs"]) for c in m.cells),
         "row_ids": shas["row_ids"], "row_sha256": shas["rows"], "col_ids": shas["col_ids"],
@@ -460,7 +461,7 @@ def drive(leg: str, pin_dir: Path, work: Path, device: str, *, ledger_root: Opti
                                           f"no replay); `read` re-derives it from the ledger without a game")
         if accept_incomplete and X73.accept_problem(work):
             raise CrossRefused(EXIT_USAGE, str(X73.accept_problem(work)))
-        probs = X73._pin_problems(Path(pin_dir), run)
+        probs = X73._pin_problems(Path(pin_dir), run, SP.registration(registration).play_pin)
         if probs:
             raise CrossRefused(EXIT_HOLD, "; ".join(probs))
         cells, shas = _plan(leg, rehearsal_pairs, registration)
@@ -477,13 +478,13 @@ def drive(leg: str, pin_dir: Path, work: Path, device: str, *, ledger_root: Opti
         say(f"[refcal cross] {shas['cross']}{' REHEARSAL' if shas['rehearsal'] else ''} (decides nothing): "
             f"{len(cells)} cells x {shas['pairs']} pairs on {device}{_seed_words(shas)}; "
             f"panel {shas['panel'] or 'none (the pool)'}; "
-            f"family {shas['family']}, request {shas['request']}; ledger {root}; play pin {PLAY_PIN[:8]} at "
+            f"family {shas['family']}, request {shas['request']}; ledger {root}; play pin {shas['play_pin'][:8]} at "
             f"{pin_dir}; {len(files)} files load at the pin; TORCHINDUCTOR_CACHE_DIR "
             f"{env['TORCHINDUCTOR_CACHE_DIR']}")
         with open(log, "a", encoding="utf-8") as lf:
             reg = run([py, "-m", "main.eval_ledger", "family-register", "--root", str(root), "--id", shas["family"],
                        "--decision-kind", "ab_verdict", "--rule", family_rule(shas),
-                       "--protocol", PROTOCOL, "--commit", PLAY_PIN],
+                       "--protocol", PROTOCOL, "--commit", shas["play_pin"]],
                       cwd=str(pin_dir), env=env, stdout=lf, stderr=subprocess.STDOUT)
         if reg.returncode != 0:
             raise CrossRefused(EXIT_REFUSED, f"family-register exited {reg.returncode} (see {log})")
@@ -526,7 +527,7 @@ def load_check_cli(pin_dir: Path, *, run: Callable[..., Any] = subprocess.run,
     """The load step alone, on every file of the registration (G1: all 54; every row whatever its legs): exit 0
     when every file loads in the play tool at the pin, 5 when one does not (or the pin checkout does not verify),
     3 when a registered file does not verify."""
-    probs = X73._pin_problems(pin_dir, run)
+    probs = X73._pin_problems(pin_dir, run, SP.registration(registration).play_pin)
     if probs:
         raise CrossRefused(EXIT_HOLD, "; ".join(probs))
     try:
@@ -540,7 +541,8 @@ def load_check_cli(pin_dir: Path, *, run: Callable[..., Any] = subprocess.run,
     if probs:
         say(f"LOAD-HOLD {tag}: {'; '.join(probs)}")
         return EXIT_HOLD
-    say(f"LOAD-OK {tag}: {len(files)} file(s) load in the play tool at the pin {PLAY_PIN[:8]}:"
+    say(f"LOAD-OK {tag}: {len(files)} file(s) load in the play tool at the pin "
+        f"{SP.registration(registration).play_pin[:8]}:"
         + "".join(f"\n  {f}" for f in files))
     return EXIT_OK
 
@@ -560,7 +562,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         p.add_argument("--work-dir", required=True, help="this ONE leg's directory (plan, log, read)")
         p.add_argument("--ledger-root", default=None, help="default: the run archive's _ledger")
         if planned:
-            p.add_argument("--leg", required=True, choices=list(SP.LEGS), help="which of the four legs")
+            p.add_argument("--leg", required=True, choices=[*SP.LEGS, *SP.EXTRA_LEGS], help="which leg")
             p.add_argument("--rehearsal-pairs", type=int, default=None, help="a tool-path rehearsal, never a look")
 
     common(sub.add_parser("plan", help="verify the registration's files; write cells_plan.json and shas.json"), True)

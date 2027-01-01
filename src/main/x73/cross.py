@@ -289,17 +289,18 @@ def _where(where: Mapping[Tuple[str, str], int]) -> str:
     return ", ".join(f"{d}/{b} x{n} rows" for (d, b), n in sorted(where.items()))
 
 
-def row_problems(rows: Sequence[Mapping[str, Any]], schedule_seed: int = SCHEDULE_SEED) -> List[str]:
+def row_problems(rows: Sequence[Mapping[str, Any]], schedule_seed: int = SCHEDULE_SEED,
+                 play_pin: str = PLAY_PIN) -> List[str]:
     """Why the request's rows are NOT one registered cross (a refusal before any cell is pooled). ``schedule_seed``
     is the one seed the rows may carry: this cross's :data:`SCHEDULE_SEED`, or the seed a caller's registration
-    plays on (``main.refcal.cross``)."""
+    plays on (``main.refcal.cross``); ``play_pin`` the one commit, likewise."""
     probs: List[str] = []
     where = venues(rows)
     if len(where) > 1:
         probs.append(f"the cross was played on more than one device/backend: {_where(where)} (one venue a cross)")
-    commits = sorted({str(r.get("commit")) for r in rows} - {PLAY_PIN})
+    commits = sorted({str(r.get("commit")) for r in rows} - {play_pin})
     if commits:
-        probs.append(f"rows played at {commits}, not the play pin {PLAY_PIN[:8]}")
+        probs.append(f"rows played at {commits}, not the play pin {play_pin[:8]}")
     seeds = sorted({str((r.get("seed") or {}).get("schedule_seed")) for r in rows} - {str(int(schedule_seed))})
     if seeds:
         probs.append(f"rows with schedule seed {seeds}, not {int(schedule_seed)}")
@@ -553,10 +554,10 @@ def load_argv(py: str, files: Sequence[str], cpus: str) -> List[str]:
             py, "-c", LOAD_SNIPPET, *files]
 
 
-def _pin_problems(pin_dir: Path, run: Callable[..., Any]) -> List[str]:
+def _pin_problems(pin_dir: Path, run: Callable[..., Any], play_pin: str = PLAY_PIN) -> List[str]:
     head = run(["git", "-C", str(pin_dir), "rev-parse", "HEAD"], capture_output=True, text=True)
-    if head.returncode != 0 or head.stdout.strip() != PLAY_PIN:
-        return [f"{pin_dir} is at {head.stdout.strip() or 'no commit'}, not the play pin {PLAY_PIN}"]
+    if head.returncode != 0 or head.stdout.strip() != play_pin:
+        return [f"{pin_dir} is at {head.stdout.strip() or 'no commit'}, not the play pin {play_pin}"]
     dirty = run(["git", "-C", str(pin_dir), "status", "--porcelain", "--untracked-files=no", "--", "src", "data"],
                 capture_output=True, text=True)
     if dirty.returncode != 0 or dirty.stdout.strip():

@@ -54,7 +54,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, ClassVar, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from utils.paths import repo_path
 
@@ -64,6 +64,9 @@ PLAY_PIN = "15136b61634b667bb9da5ccc6647ff9265238829"
 #: the four legs [G1's PREREG §5]: three registered panels, then the players' eval team builder (no ``--panel``)
 LEGS = ("forum72", "heldout72_hpfix", "p72", "pool")
 POOL = "pool"
+#: panel legs outside :data:`LEGS`, played only by a registration that names them in its ``leg_rows``, at a play pin whose
+#: registry holds the panel: ``smogon32`` is Smogon's current 32 sample teams (SAMPLE-TUNE, ``diagnostic_panels.json``)
+EXTRA_LEGS = ("smogon32",)
 #: mirrored pairs a cell [G1's PREREG §5]; every manifest's ``pairs``
 PAIRS = 500
 REHEARSAL_RULE = "a rehearsal of main.refcal.cross's tool path: no registered read, no class"
@@ -118,6 +121,10 @@ class Registration:
     #: (module docstring). 0 = the seed every registration played on before the field existed. A REHEARSAL of it
     #: plays :data:`REHEARSAL_SEED` instead (:func:`play_seed`), which no registration may take
     schedule_seed: int = 0
+    #: the commit the legs are played at, and what the rule file's class is read over (:class:`SidePinRegistration` alone
+    #: registers others)
+    play_pin: ClassVar[str] = PLAY_PIN
+    read_over: ClassVar[str] = "the three U legs"
 
     def __post_init__(self) -> None:
         seed = self.schedule_seed
@@ -160,7 +167,7 @@ class Registration:
     @property
     def reader(self) -> str:
         """Who reads the three panel legs, as the family rule's text ends: the rule file's class."""
-        return f"the class is {self.rule_file}'s over the three U legs"
+        return f"the class is {self.rule_file}'s over {self.read_over}"
 
 
 @dataclass(frozen=True)
@@ -171,6 +178,14 @@ class ReportedRegistration(Registration):
     @property
     def reader(self) -> str:
         return f"REPORTED by {self.rule_file} over the three U legs, never a class"
+
+
+@dataclass(frozen=True)
+class SidePinRegistration(Registration):
+    """A registration whose legs are played at a SIDE read pin: :data:`PLAY_PIN` plus a panel's registry entry and files,
+    and nothing that plays. It alone may name a leg of :data:`EXTRA_LEGS`."""
+    play_pin: str = ""
+    read_over: str = "the three U legs"
 
 
 DEFAULT_REGISTRATION = "g1"
@@ -240,6 +255,18 @@ REGISTRATIONS: Dict[str, Registration] = {r.name: r for r in (
           ("a2", 6, ("tea", "stu40"), 5, "stage A gate cross after the second 20M"),
           ("b1", 2, ("ctl", "grown"), 8, "stage B lineage-1 look (stop only)"),
           ("b", 12, ("ctl", "tea", "cool", "grown"), 6, "stage B gate cross"))),
+    # SAMPLE-TUNE's two, at its side read pin (15136b61 + the smogon32 panel). The parents play the smogon32 leg alone
+    *(SidePinRegistration(
+        name=name, prereg="designs/research_state/measurements/sample_tune_2026-12-31/PREREG.md",
+        manifest=f"designs/research_state/measurements/sample_tune_2026-12-31/{man}.json", schema=f"{name}_files_v1",
+        n_rows=9, n_refs=7, families=("ctl", "samp", "par"), rehearsal_rows=("ctl_s7381",), label=name,
+        rehearsal_label=f"{prefix}_rehearsal", prefix=prefix, report_schema=f"{name}_leg_v1", what=what,
+        rule_file="tune_rule.py", section="§6", leg_rows=legs, schedule_seed=seed,
+        play_pin="19a9090497adcf76fa3e9cb00687eeacfe24333e", read_over="the smogon32 legs and the three U legs")
+      for name, man, prefix, what, legs, seed in (
+          ("samp_tune", "files", "samptune", "SAMPLE-TUNE gate cross",
+           (("forum72", 6), ("heldout72_hpfix", 6), ("p72", 6), ("pool", 6), ("smogon32", 9)), 10),
+          ("samp_tune_s2", "files_s2", "samptune2", "SAMPLE-TUNE second smogon32 leg", (("smogon32", 9),), 11))),
 )}
 
 
@@ -336,7 +363,7 @@ def manifest(registration_name: str = DEFAULT_REGISTRATION) -> Dict[str, Any]:
         raise SpecError(f"{path}: unreadable ({exc})") from exc
     if not isinstance(doc, dict):
         raise SpecError(f"{path}: not an object")
-    want = {"schema": reg.schema, "play_pin": PLAY_PIN, "panels": list(LEGS[:3]), "pairs": PAIRS}
+    want = {"schema": reg.schema, "play_pin": reg.play_pin, "panels": list(LEGS[:3]), "pairs": PAIRS}
     off = {k: doc.get(k) for k, v in want.items() if doc.get(k) != v}
     probs = [f"names {off}, not {({k: want[k] for k in off})}"] if off else []
     cal, ref = doc.get("calibrated"), doc.get("references")
@@ -451,8 +478,8 @@ def load(entries: Sequence[Mapping[str, Any]], *, verify: bool = True,
 
 
 def _leg(leg: str) -> str:
-    if leg not in LEGS:
-        raise SpecError(f"leg {leg!r} is not one of {list(LEGS)}")
+    if leg not in (*LEGS, *EXTRA_LEGS):
+        raise SpecError(f"leg {leg!r} is not one of {[*LEGS, *EXTRA_LEGS]}")
     return leg
 
 

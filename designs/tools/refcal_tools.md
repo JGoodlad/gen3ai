@@ -79,13 +79,19 @@ python -m main.refcal.cross read --work-dir W                    # re-derive the
 python -m main.refcal.cross plan --registration g3_sixes --leg <leg> --work-dir W
 ```
 
-Every subcommand takes `--registration` (`avg3`, `cool`, `g1`, `g3_sixes`, `grow1_a`, `grow1_a1`, `grow1_a2`, `grow1_b`, `grow1_b1`, `h1_opp_t`, `h1_opp_t_half`, `h2_xcal`; default `g1`). A planned work dir's `shas.json` names
+Every subcommand takes `--registration` (`avg3`, `cool`, `g1`, `g3_sixes`, `grow1_a`, `grow1_a1`, `grow1_a2`, `grow1_b`, `grow1_b1`, `h1_opp_t`, `h1_opp_t_half`, `h2_xcal`, `samp_tune`, `samp_tune_s2`; default `g1`). A planned work dir's `shas.json` names
 its registration (`"registration"`; a G1 work dir carries no such key and reads as G1), so `read` and
 `venue-check` take it from the work dir: a typed `--registration` that disagrees is a usage error (exit 2).
 
 `drive` takes `--ledger-root` (default: the run archive's `_ledger`, the eval ledger of record),
 `--rehearsal-pairs` and `--accept-incomplete`; `read` and `venue-check` take `--ledger-root` too. `drive` on `cuda`
 needs the caller's GPU lease.
+
+**A side read pin and a fifth panel leg** (`SidePinRegistration`; SAMPLE-TUNE's `samp_tune` and `samp_tune_s2`). The leg
+`smogon32` (Smogon's current 32 sample teams, both sides) needs a panel the play pin's registry does not hold, so those two
+registrations are played, whole, at `19a90904`: `15136b61` plus that panel's files, registry entry and Kakuna cell, and nothing
+that plays. The pin check, the row check, the family's commit and the report name the registration's own pin. No other
+registration may name the leg.
 
 ## What each subcommand does
 
