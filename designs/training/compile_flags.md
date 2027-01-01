@@ -814,11 +814,14 @@ time (the box at load 15 to 18, so the wall clock is beside it in the record): o
 micro-step reads ×0.95. A CPU Inductor compile of `EdgeBias` alone keeps 13 full-size buffers under `slices` (2 forward,
 11 backward, of the 48 eager copies) and 1 under `blocks`, and compiles in 11 s against 43 s.
 
-**The GPU is UNMEASURED.** The compiled R1 functionalises the slice writes and Inductor may already fuse them, so the
-GPU saving can be anywhere from nothing to about a tenth of the update (an ESTIMATE from the buffer count above). The
-cells that decide it are `u_base` and `u_blocks` of that record's `gpu_cells.sh` (the suite's update phase with and
-without the flag, about 6 minutes each). Adopt it only if `u_blocks` passes the R1 gate on the card and reads at least
-2 % under `u_base`; otherwise delete the flag.
+**Measured on the card (2026-12-25, `u_base` / `u_blocks` of that record's `gpu_cells.sh`; raw in
+`~/gen3ai_archive/tput_2026-12-24/`): the adoption rule is met.** Production's compiled update with X26's ride-along
+heads, bf16 trunk, one cell each: a pass 4.126 → 3.595 s (−12.9 %), the ten-pass update 42.45 → 37.12 s (**−12.6 %**),
+peak reserved memory 6,060 → 4,784 MiB; the R1 gate PASSES under `blocks` at `slices`' own drift. The rule was a
+passed gate and at least 2 % of a pass (the cells repeat to 0.6 %). **The next fresh run types `--edge-bias-assembly
+blocks`.** It is PER-LAUNCH, so a fresh launch, and a resume typed by hand, each type it; the default and
+`production_config.json` have not moved. **UNVERIFIED:** the saving under `--trunk-precision fp32` (both cells ran
+bf16), a whole training run under `blocks`, and a measured cycle (about ×1.08 by arithmetic on a 72.1 s cycle).
 
 ### 🚨 The CPU Inductor tile2d codegen bug (`gen3_cpu_inductor_scalar_v1`, 2026-10-15) — torch 2.8.0; every CPU compile carries `cpp.simdlen = 1` (`inductor_compile.compile_on`)
 
