@@ -6,7 +6,7 @@
 
 One line per heading in [`ledger.md`](ledger.md) — its line number, its date when it
 carries one, and its title — so a registration can be found without a regex over a
-38,000-line file. **The ledger itself is append-only and is never edited by this**;
+38,010-line file. **The ledger itself is append-only and is never edited by this**;
 this file is regenerated from scratch, so a difference between the two means the index is
 stale, never that the ledger is wrong.
 
@@ -18,7 +18,7 @@ lost to a convention guess that turns out wrong.
 Entries are still CITED by their landing sha (`README.md`) — this indexes, it does not
 rename.
 
-**1121 headings · 1066 dated · 2026-08-01 → 2026-12-31 · ledger 38,000 lines.**
+**1122 headings · 1067 dated · 2026-08-01 → 2026-12-31 · ledger 38,010 lines.**
 
 - `L00006` · The method (how a hypothesis earns a verdict)
 - `L00023` · Status
@@ -1141,3 +1141,4 @@ rename.
   - `L37933` · `2026-12-30` · AMENDMENT · **GROW-1 Amendment 2 (before any strength number of stage B exists): how gate B is read. `AHEAD` will mean that this route, with this larger network, beats training our finals on; `NOT-AHEAD` that it did not; neither says whether size pays**
   - `L37950` · `2026-12-30` · VERDICT · **The add-on's refitted opponent forecast FAILS a second time and does not land: against people it is right about Explosion but wrong about switches. The panel's note that a move called at 95 % or more "came true about 9 in 10" was wrong: it is about 3 in 4**
   - `L37974` · `2026-12-31` · REGISTRATION · **SAMPLE-TUNE, the three nominated finals + 20M with 40 % of our own side's team draws from Smogon's 32 current sample teams, against COOL's finals: better on the 32, and held on unfamiliar teams? (full tier; before any training step and any game; the owner's request; not launched)**
+  - `L38001` · `2026-12-31` · AMENDMENT · **R1 FOUL PLAY PREREG Amendment 2 (before the look; no outcome read): each cell is reported with the range its lost games could span, every lost game scored as our loss and then as our win**

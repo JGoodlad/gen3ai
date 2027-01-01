@@ -37997,3 +37997,13 @@ Nothing else those verdicts closed is reopened.
 View: `UNDERSTANDING.md` (§6), `EXPERIMENT_BACKLOG.md` (SAMPLE-TUNE), `../STATUS.md` (§3 item 10, §6 item 12).
 
 Tag: **SAMPLE-TUNE · REGISTRATION · full tier, blind · three forks at `aa8e613f` (COOL's pin + the corpus) against COOL's banked finals · S on the 32 above 0, U above −1.5 pp, both at 90 % · then Kakuna on the 32 · ≈ 18 GPU-h · waits for GROW-1's stage B · not launched**
+
+### 2026-12-31 · AMENDMENT · **R1 FOUL PLAY PREREG Amendment 2 (before the look; no outcome read): each cell is reported with the range its lost games could span, every lost game scored as our loss and then as our win**
+
+[`measurements/foulplay_r1_2026-12-24/PREREG.md`](measurements/foulplay_r1_2026-12-24/PREREG.md), Amendment 2, on the
+orchestrator's ruling. Two units of the finals on `forum72` failed twice and are left out (`nom_s7373_forum72_u5053`,
+`nom_s7372_forum72_u5055`); in the three attempts traced (of four), Foul Play's own process died in a long game, so the
+loss is not random. `missing_bound.py` scores such units both ways and says whether each label holds at both ends. The registered rate,
+interval and labels stay the verdict. 110 of 180 units had counted; only counts had been read.
+
+Tag: **R1 FOUL PLAY · AMENDMENT 2 · lost games bounded both ways beside each cell · before the look, blind · no rule or label changes**

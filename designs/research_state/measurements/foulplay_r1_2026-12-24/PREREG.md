@@ -120,3 +120,23 @@ Every console, summary and game row is unopened, so no outcome bears on the new 
 and their wording; the order of play. The orchestrator's option to drop P\*'s cells before the look stays, for the new stop.
 No tool holds the date (`decide --at-stop` is given by hand), so `r1.py` is unchanged and the playing checkout stays at
 `31ef3d6f9`; the units already counted stand.
+
+## Amendment 2 (2026-12-31, before the look; no outcome read): what the units left out could have changed is reported beside each cell
+
+**Why.** §5 leaves out and names a unit that fails twice. Two have: `nom_s7373_forum72_u5053` and `nom_s7372_forum72_u5055`.
+In all four attempts one game finished and Foul Play dropped out of the other. Three were traced: its own process died, each
+time in a long game (turns 129, 174 and 226). The fourth stopped after the same 308 decisions as the third. So units are not
+lost at random, and a rate over the games that finished may lean either way.
+
+**What is added.** [`missing_bound.py`](missing_bound.py), run once straight after `decide`, on every cell that is read. A LOST
+unit is one that was attempted and never counted. Both its games are scored as our losses, then both as our wins; each end
+keeps the cell's own half-widths. The report gives the two rates and their intervals beside the cell, and says for each of
+the two labels whether it HOLDS at both ends. A label that does not hold is reported with the words "this could change with
+the N games Foul Play did not finish". For scale: two lost units in a cell of 90 span 2.2 pp between the two ends.
+
+**What was known.** Counts only, from the runner's event log: 110 of 180 units counted, all of them the finals'. How the lost
+attempts ended was read from error lines with every result line excluded. No console, summary or game row is open.
+
+**What does not change.** The registered rate, interval, labels and wording are the verdict; the bound sits beside them and never
+replaces one. A unit not attempted by the stop is counted apart and is not bounded: the clock left it out, not its game.
+The 90 % rule, the one look, the order of play and the stop stay. `r1.py` is unchanged.
