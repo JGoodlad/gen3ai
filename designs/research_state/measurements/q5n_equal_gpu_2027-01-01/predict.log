@@ -1,0 +1,45 @@
+1. THE MATCH, a second way: wall seconds from 1M steps, checkpoint file times (Q5-N's record/look_50M/cost_and_pace.txt;
+   of the control it lists rb_b1c_s5101 only, the slowest of the three by 1.6 %)
+   arm at 30M: 3.44 h; control reaches that time at 20.5M; registered 21M
+   arm at 40M: 4.90 h; control reaches that time at 28.1M; registered 28M
+   arm at 50M: 6.50 h; control reaches that time at 35.8M; registered 35M
+
+2. WHAT THE BOUGHT STEPS ARE WORTH TO THE CONTROL ON U, from banked crosses (pp; x = the step ratio; per doubling)
+   through X78's runs, 18 -> 30M    +7.29  x1.67  +9.89 a doubling -> +5.09 for x1.43
+   through PLAIN-1's, 24 -> 35M     +5.27  x1.46  +9.68 a doubling -> +4.98 for x1.43
+   through X78's runs, 24 -> 40M    +6.12  x1.67  +8.31 a doubling -> +4.28 for x1.43
+   through PLAIN-1's, 29 -> 42M     +4.64  x1.45  +8.69 a doubling -> +4.47 for x1.43
+   through X78's runs, 30 -> 50M    +3.93  x1.67  +5.34 a doubling -> +2.75 for x1.43
+   through PLAIN-1's, 34 -> 50M     +4.68  x1.47  +8.41 a doubling -> +4.33 for x1.43
+   head to head, 30 -> 50M          +6.02  x1.67  +8.17 a doubling -> +4.20 for x1.43
+   taken: +5.03 / +4.37 / +3.76 at 30 / 40 / 50M, mean g = +4.39 (X78's drafting took +10.9 for x1.85 from pool teams; +6.02 was read on U)
+
+3. OPERATING CHARACTERISTICS of x78_rule.decide as imported (true lead L at equal GPU time; equal-steps gap L - g)
+   the frame's spread, 1.76 pp a run
+       L  ahead  (FASTER)  not sep.  behind  half
+      -4   0.00      0.00      0.27    0.73  3.06
+      -2   0.00      0.00      0.84    0.16  3.06
+      +0   0.00      0.00      0.99    0.00  3.06
+      +1   0.03      0.03      0.97    0.00  3.06
+      +2   0.14      0.13      0.86    0.00  3.06
+      +3   0.41      0.40      0.59    0.00  3.06
+      +4   0.73      0.72      0.27    0.00  3.06
+      +5   0.92      0.91      0.08    0.00  3.06
+      +6   0.98      0.98      0.02    0.00  3.06
+   a wide spread, 2.5 pp
+       L  ahead  (FASTER)  not sep.  behind  half
+      -4   0.00      0.00      0.55    0.45  3.99
+      -2   0.00      0.00      0.85    0.15  4.00
+      +0   0.02      0.02      0.95    0.03  3.99
+      +1   0.07      0.07      0.92    0.01  3.96
+      +2   0.15      0.15      0.84    0.00  4.00
+      +3   0.30      0.28      0.70    0.00  4.02
+      +4   0.45      0.44      0.55    0.00  3.99
+      +5   0.63      0.62      0.37    0.00  4.04
+      +6   0.78      0.77      0.22    0.00  4.01
+
+4. WHAT IS ALREADY KNOWN ABOUT THESE SIX RUNS: equal steps at 50M on U -0.52. One in three of D_steps' cells is that look; the
+   runs' own luck is in it and in this read alike. Given it (every prior value of the gap alike, the frame's spread, g uncertain by 1 pp):
+   4956 draws: D_gpu expected +4.3 (SD 1.4); ahead 0.76, not separated 0.24, behind 0.00
+   beside 'ahead': PER-GAME-NOT-SEPARATED 1.00, FASTER 0.97
+   the true lead: now +4.3 (SD 1.7); after 'ahead' +4.8 (SD 1.5); after 'not separated' +2.7 (SD 1.6)

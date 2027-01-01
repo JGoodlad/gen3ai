@@ -1,0 +1,48 @@
+{
+ "what": "Q5-G's 27 checkpoint files and the GPU-time match, from `q5g_look.py plan` of 2027-01-01 (CPU, no game). A checkpoint a record names is never thinned.",
+ "rho_runs": 0.6945661269902367,
+ "rho_control_collection": 0.6884067481811524,
+ "rho": 0.6945661269902367,
+ "control_steps": {
+  "30": 21000000,
+  "40": 28000000,
+  "50": 35000000
+ },
+ "sec_per_1M_steps": {
+  "rb_q5n_s5201": 471.3,
+  "rb_q5n_s5202": 469.81,
+  "rb_q5n_s5203": 469.62,
+  "rb_b1c_s5101": 676.96,
+  "rb_b1c_s5102": 673.93,
+  "rb_b1c_s5110": 680.2
+ },
+ "sha256": {
+  "models/rb_b1c_s5101/checkpoints/checkpoint_21000109_steps.zip": "3eee6181d78f483d948988fece36c62041eb0eaa4d9b0ad091e9948f8b8ea233",
+  "models/rb_b1c_s5101/checkpoints/checkpoint_28000147_steps.zip": "feb9d31edd4ff909f25534b6d8bc097d7edfbbc8c17b14f3507984ef03e65f52",
+  "models/rb_b1c_s5101/checkpoints/checkpoint_30000134_steps.zip": "44fca6532e3dd96197d2b5589d883c498ec3981a4b0cba188a22ea7f85f73ef9",
+  "models/rb_b1c_s5101/checkpoints/checkpoint_35000097_steps.zip": "d93124c9188edadff5da071fe0dce67e7f161ebc26cd4601579bb670cea45897",
+  "models/rb_b1c_s5101/checkpoints/checkpoint_40000127_steps.zip": "caa147489b519bab0b667cd6f89fb98924f5dd2156e381c0ace9ed551d36b2fd",
+  "models/rb_b1c_s5101/checkpoints/checkpoint_50000412_steps.zip": "f706243d811a3767ff7cc107eb09ced8d71e2e646c8a0c8902fee7fd4fdbbf8f",
+  "models/rb_b1c_s5102/checkpoints/checkpoint_21000085_steps.zip": "3110d30a9fff624474754ed0a0ba2782a7d36803566527d16f364143a8ab58c9",
+  "models/rb_b1c_s5102/checkpoints/checkpoint_28000044_steps.zip": "91d5e1f854e0b819d6470201ab62761f726cb7c1461f49c87b07270fda3b5bf6",
+  "models/rb_b1c_s5102/checkpoints/checkpoint_30000181_steps.zip": "837caf86d4fe889294562c7f4079eb92dfd0bc727588c9feb8a3986de97851cf",
+  "models/rb_b1c_s5102/checkpoints/checkpoint_35000026_steps.zip": "a7465b5b3590179dff38a6aaaf4b422cda4f70a015b26e6418a5e09d0d78e12e",
+  "models/rb_b1c_s5102/checkpoints/checkpoint_40000176_steps.zip": "45cc9047e4d45af2cd1ffa13460a849e7248d3b69a00fda605ab07e0e169f68c",
+  "models/rb_b1c_s5102/checkpoints/checkpoint_50000041_steps.zip": "c46ddab83c0b6473ea2e0a040bc321717cd89177271fd47977a7f771bfcacb45",
+  "models/rb_b1c_s5110/checkpoints/checkpoint_21000003_steps.zip": "2cd3fc986bd8b874d40a8d328153b7111219590db728bed38923fd7354ce6277",
+  "models/rb_b1c_s5110/checkpoints/checkpoint_28000093_steps.zip": "7317060fe5c501bdae7e38e1695296b19df8134536fb352c9b62b5f63fc78e0b",
+  "models/rb_b1c_s5110/checkpoints/checkpoint_30000340_steps.zip": "ad9065af73028a7071cd5ce01ffc7c1b564f18d62193686d20cdb92c27daf570",
+  "models/rb_b1c_s5110/checkpoints/checkpoint_35000160_steps.zip": "81afa1357abdf4d5e959d90c2abc19e896a71948149d61e30e001a6a10e70dae",
+  "models/rb_b1c_s5110/checkpoints/checkpoint_40000152_steps.zip": "ba5f6c01c4cdd6e05cc94232a37f307f2b8013e72b132ba26d957a1ff0086641",
+  "models/rb_b1c_s5110/checkpoints/checkpoint_50000220_steps.zip": "cbcccec7e4822a034f36586e11b47d2154b26b8d2fc046e0845753efb9bc171f",
+  "models/rb_q5n_s5201/checkpoints/checkpoint_30000217_steps.zip": "1cc0588bc1ade0bb8e5a02353059ef1d363d330c1b368ff6b8b9d62202f82f1f",
+  "models/rb_q5n_s5201/checkpoints/checkpoint_40000209_steps.zip": "eb0bf80fcb429efc62c57a83033df265f0a78f22f71b86585c2064d13e33ba90",
+  "models/rb_q5n_s5201/checkpoints/checkpoint_50000311_steps.zip": "af50a4bfbae49cfe739195cb0253de8af8fbc51bf78ca085ddabdde1bfb84915",
+  "models/rb_q5n_s5202/checkpoints/checkpoint_30000211_steps.zip": "1d6825d3330fb21bc837b0d34147997257d899c2201f343be50bfae50cdd1a7b",
+  "models/rb_q5n_s5202/checkpoints/checkpoint_40000007_steps.zip": "b93c70da2ecc5f3604a32560259f26727736b7f8692a93b2febf2bb2c0c9b7ae",
+  "models/rb_q5n_s5202/checkpoints/checkpoint_50000144_steps.zip": "a40f7665aa8eba109303f6dd80054613b4ea6790fc06a461de9a16319ae38214",
+  "models/rb_q5n_s5203/checkpoints/checkpoint_30000146_steps.zip": "ef77fd1c0aca4ad7d2828ed52a007ff5013c0e2ccc7c1ae9c6704b5d763337cc",
+  "models/rb_q5n_s5203/checkpoints/checkpoint_40000102_steps.zip": "5b0a4a92d406d266cabbd720f9ffb78f155e319c226cc37e44b2c6f2adcb45f1",
+  "models/rb_q5n_s5203/checkpoints/checkpoint_50000092_steps.zip": "4b12f84184843bfdc725429487ad4477a233dfc1f3fda630ba28161df6c0a29b"
+ }
+}

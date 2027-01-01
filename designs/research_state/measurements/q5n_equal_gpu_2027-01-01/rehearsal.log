@@ -1,0 +1,8 @@
+played
+play: 18 panel runs of 9 cells x 500 pairs = 162000 games, in order: gpu_30m_heldout72_hpfix gpu_30m_forum72 gpu_30m_p72 steps_30m_heldout72_hpfix steps_30m_forum72 steps_30m_p72 gpu_40m_heldout72_hpfix gpu_40m_forum72 gpu_40m_p72 steps_40m_heldout72_hpfix steps_40m_forum72 steps_40m_p72 gpu_50m_heldout72_hpfix gpu_50m_forum72 gpu_50m_p72 yard_heldout72_hpfix yard_forum72 yard_p72
+one command: gpu_lock.sh mem_cap.sh 32 python3 -m main.h2h play-many --cells cells_plan.json --pairs 500 --batch-pairs 500 --panel heldout72_hpfix --seed 0 --device cuda --purpose ab --family b1_fresh_q5g_h2h_heldout72_hpfix --request b1fresh_q5g_gpu_30m_heldout72_hpfix --label b1fresh_q5g_gpu_30m_heldout72_hpfix --oracle-reveal-mode off
+NOT-SEPARATED
+NOT-SEPARATED
+decide: steps_50M from the ledger gives U -0.52 [-3.58, +2.55], Q5-N's committed verdict
+critic guard: [('rb_q5n_s5201', 0.0099, 0.3045), ('rb_q5n_s5202', 0.01, 0.3057), ('rb_q5n_s5203', 0.011, 0.3122)]
+REHEARSAL OK: no game was played

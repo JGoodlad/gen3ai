@@ -38034,3 +38034,25 @@ gain into size and the rest, and the route it would explain lost to plain contin
 View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (GROW-1, SAMPLE-TUNE), `../STATUS.md` (§2, §3, §4, §6 items 11 and 12).
 
 Tag: **GROW-1 · READ · stage B · gate B `NOT-AHEAD`, `BEHIND` · D −2.02 pp [−2.82, −1.22] (90 %) against X76's 510M files on the cross on U, seed 6, 252,000 games · behind the teachers −1.86 and COOL −2.97, reported · the route, not size · in-house only · 48.75 GPU-h in all · GROW-1S shelved**
+
+### 2027-01-01 · REGISTRATION · **Q5-G, five learning passes against ten at equal GPU time: Q5-N's three banked five-pass runs at 30, 40 and 50M steps against BOUNDARY-1's three production runs at 21, 28 and 35M, on unfamiliar teams, by X78's tool and rule unchanged; no training, about 1.2 GPU-h; it decides whether the next from-scratch run may use five passes. Not launched**
+
+**The registration** ([`measurements/q5n_equal_gpu_2027-01-01/PREREG.md`](measurements/q5n_equal_gpu_2027-01-01/PREREG.md), full tier, before any game of it; agent, the orchestrator's unit, from its throughput memo of 2027-01-01).
+It is the cross Q5-N listed for its 100M look and never played.
+
+**The match.** rho 0.6946, the kit's step-time meter over 10M to 50M (470.2 against 677.0 s per 1M steps); the control at the first 1M mark at or after rho times the arm's step. By whole wall time the last point is up to 1M steps kind to the arm.
+
+**The rule.** One primary: `D_gpu` on U, the three points averaged, X78's interval and classes, one look. Equal steps beside it as the per-game label; its 50M cross is Q5-N's own look, read back and not replayed. 162,000 new games.
+
+**What it can resolve.** The half-width is at least 3.06 pp. A true lead of 4 pp is called ahead 3 times in 4, of 3 pp 2 in 5, of 2 pp 1 in 7. The banked numbers already predict about +4.3 pp (SD 1.4): ahead 3 to 1, behind never.
+It is the same six runs as Q5-N, so it is no independent confirmation: the true lead is uncertain by about ±1.7 pp (one SD) before it and ±1.5 after. A not-separated result would not mean that five passes are no better. It cannot say whether a lead lasts on a long run.
+
+**What it licenses.** Ahead: five passes at twice the learning rate are the candidate recipe of the next from-scratch run of this kind; past 50M steps that run writes its own comparison first. Anything else: ten passes. Never a baseline, `production_config.json`, a default, a claim against Kakuna or a word about the plateau line.
+
+**Known before it:** Q5-N's 50M scores (U −0.52 pp at equal steps) and every public cross of the control. No 30M or 40M five-pass result: none of the 54 new pairs of files is in the eval ledger.
+
+**Earliest start:** after SAMPLE-TUNE's read legs, on the orchestrator's word. If no from-scratch run is planned it can wait.
+
+View: `EXPERIMENT_BACKLOG.md` (Q5-G), `../STATUS.md` (§3 item 11).
+
+Tag: **Q5-G · REGISTRATION · full tier · banked files only · five passes at 30, 40, 50M against ten at 21, 28, 35M (rho 0.6946) · `D_gpu` on U, X78's rule, one look · ≈ 1.2 GPU-h · same six runs as Q5-N · not launched**

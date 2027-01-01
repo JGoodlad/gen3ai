@@ -240,6 +240,10 @@ finished item's verdict is in §4; what each open question needs is in UNDERSTAN
    40 % of our own side's teams from the 32 (8.7 % of our games now, 45.1 % then), against COOL's banked finals: the same parents, seeds, steps and
    learning-rate schedule. Two bars, fixed before any step: better on the 32 (the 90 % interval above 0) and held on unfamiliar teams (above −1.5 pp in-house).
    Both pass: a Kakuna read on the 32. About even odds are expected on the first. About 18 GPU-h with its reads. The orchestrator set the no-further-fork rule of item 9 and of H1 aside for this one registration.
+11. **Q5-G, five learning passes against ten at equal GPU time: REGISTERED 2027-01-01, not launched**
+   ([PREREG](research_state/measurements/q5n_equal_gpu_2027-01-01/PREREG.md), full tier). Q5-N's three banked runs at 30, 40 and 50M steps against BOUNDARY-1's production
+   runs at 21, 28 and 35M, on unfamiliar teams; about 1.2 GPU-h, no training. It decides only whether the next from-scratch run may use five passes, and
+   says nothing about our plateau line. Ahead is expected 3 times in 4. It waits for SAMPLE-TUNE's reads and the orchestrator's word.
 
 **Disk:** 55 GiB free on the models and archive volume on 2026-12-19. X76's chain passed its disk gate
 at every round (28.90 GiB free at round 8's first launch against 13.44 required plus 5.0), and its three run dirs
