@@ -456,14 +456,14 @@ replicated on the 1,600 PastaMittens twins · `c758fcb82`; `measurements/pilotin
   beats the controller": one schedule, three lineages of one ancestor, and a constant lower rate was not tried. The gate's
   prediction for Kakuna ([+0.21, +1.68] pp) is not contradicted, a one-sided and weak test. Nothing is adopted.
   [in-house and Kakuna · ledger 2026-12-25 and 2026-12-28 · *COOL ENDS*; `measurements/cool_2026-12-22/record/`]
-- **Distilling the nominated finals online into a network 2.4 times their size (GROW-1 stage A): the copies are close enough to go on, and
-  why they read ahead is open.** Three fresh students (256 wide, 6.26M parameters), each fitted to one final on its own games for 13M steps, against
-  those finals on G1's fixed-reference cross on U (126,000 games, schedule seed 4): **D +1.66 pp** (pairs +1.72, +2.23, +1.03), gate A `CONTINUE` at a bar of
-  −1.0 on the point. The rule licenses going on, not a lead; post hoc and not registered, COOL's statistic reads [+0.87, +2.45] (90 %) and the
-  three leads alone [+0.64, +2.68]. **Not shown to be size:** the controller cut the rate about tenfold on the way (COOL gained by a cool-down alone, above), a copy
-  may average out its teacher's noise, half the students' teams were forum teams, and no student of the teacher's own size was trained. Stage B, running,
-  does not separate these either: its arms differ in size and in having been distilled. In-house on U only: no Kakuna game, no cross against COOL's
-  finals, no new strongest model. **Agreement with a teacher does not measure strength, in either direction:** 0.78 lost nothing here, 0.92 went
+- **A network 2.4 times the finals' size, distilled from them and trained on (GROW-1), is BEHIND the finals' own continuation in-house.** Three students
+  (256 wide, 6.26M parameters), each fitted online to one final for 13M steps, then 40M steps of PPO, against X76's 510M files at equal GPU hours on G1's
+  fixed-reference cross on U (252,000 games, schedule seed 6): **−2.02 pp [−2.82, −1.22]** (90 %; pairs −1.71, −1.83, −2.53), gate B `NOT-AHEAD` with `BEHIND`.
+  Reported on the same deals: −1.86 pp against their own teachers, −2.97 against COOL's finals. It says this ROUTE lost. **It does not say that size does not pay:**
+  the arms differ in size and in the route, and no same-size student was trained. No reason is known. [in-house · ledger 2027-01-01 · *GROW-1 stage B*; `measurements/grow1_stage_b_2027-01-01/record/`]
+- **The distillation itself lost nothing this meter can see (GROW-1 stage A).** The students minus the finals they copied, before any PPO (126,000 games, schedule seed 4):
+  **+1.66 pp** (pairs +1.72, +2.23, +1.03), gate A `CONTINUE` at a bar of −1.0 on the point; never a registered lead. Post hoc, [+0.87, +2.45] (90 %). Why they read ahead is open (a tenfold
+  cut of the learning rate on the way, averaging, forum teams or size). It is another cross than stage B's: the two numbers are not subtracted. **Agreement with a teacher does not measure strength, in either direction:** 0.78 lost nothing here, 0.92 went
   with large losses before (ledger `L04499`, `L21195`). [in-house · ledger 2026-12-30 · *GROW-1 stage A*; `measurements/grow1_stage_a_2026-12-30/record/`]
 - **Wide teams against Kakuna (WIDE-A): a gap of +7.44 pp, and a gain of +3.00 pp from forks we already own, not shown to be about width.** A
   *wide* team holds a species or a move our pool lacks, or one of 18 moves whose state our self-play almost never produces. With
@@ -1406,11 +1406,11 @@ without our hand-built physics, relations, beliefs and priors, from scratch to 1
 whether our specialisation is a ceiling past 100M steps, and what a larger plain network would do. GROW-1's student
 stays our design at 256 wide × 3 rounds.
 
-**Running: GROW-1's stage B** ([PREREG](measurements/grow1_2026-12-24/PREREG.md); stage A read `CONTINUE`, [result](measurements/grow1_stage_a_2026-12-30/RESULT.md);
-§3.1): do the distilled larger students, trained on for 40M steps, beat the finals' own continuation (X76) in-house at equal GPU hours? It answers
-that for the route as a whole. Not answered by it: whether size is the reason. That needs a student of the teacher's own size, distilled the same way; none is registered.
+**Read: GROW-1, `NOT-AHEAD` with `BEHIND`** ([stage B](measurements/grow1_stage_b_2027-01-01/RESULT.md), [stage A](measurements/grow1_stage_a_2026-12-30/RESULT.md); ledger 2027-01-01; §3.1): the
+larger students, distilled and then trained on for 40M steps, trail the finals' own continuation in-house at equal GPU hours. Not answered: whether size pays, and why this route lost. Its same-size
+control (GROW-1S, a draft) is shelved: it could only split stage A's gain. Nothing of it goes to Kakuna.
 
-**Registered, next on the card: SAMPLE-TUNE** ([PREREG](measurements/sample_tune_2026-12-31/PREREG.md); ledger 2026-12-31): does +20M steps with 45 % of our own side's
+**Running: SAMPLE-TUNE** ([PREREG](measurements/sample_tune_2026-12-31/PREREG.md); ledger 2026-12-31): does +20M steps with 45 % of our own side's
 games on Smogon's 32 sample teams pilot them better than COOL's finals do, at no more than 1.5 in-house pp on unfamiliar teams? It answers for these teams, this share and these
 lineages; it does not ask whether practice carries over to teams it did not name (G3, X60-T: it did not).
 

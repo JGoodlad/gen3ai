@@ -1,0 +1,46 @@
+2026-12-30 18:04:42 GROW1W: ARMED stage B: OWNER-YES-STAGE-B: the owner, 2026-12-30 about 18:05 PST, directly in the orchestrator's session, "Yes", then "You have my standing permissions to drive this...
+2026-12-30 18:04:49 GROW1W: START b s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /home/goodlad/dev/gen3ai/model ... to 23000092
+2026-12-30 18:04:59 GROW1W: START-CHECK b s1: child 3597622 is a sound start
+2026-12-30 18:09:00 GROW1W: LINE-CHECK b s1: OK at start 1
+2026-12-30 18:28:53 GROW1W: FIRST-SAVE b s1: the record is the registered launch at step 14000047
+2026-12-30 19:36:42 GROW1W: PACE b s1: PACE with networks: cycle 98.5 s, collect 29.7 s over 48 cycles 
+2026-12-30 21:03:01 GROW1W: END b s1: launcher exit 0 after 10692 s (stage B 10692 s); recorded step 23035894
+2026-12-30 21:03:05 GROW1W: GUARDS b s1: OK at step 23035894 (target); 102 updates to step 23,035,894; rate 6.98e-05; least free 3890 MiB, since networks play 3890; first game against a network by step 13106043
+2026-12-30 21:03:12 GROW1W: START c s1: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /home/goodlad/dev/gen3ai/model ... to 53000092
+2026-12-30 21:03:23 GROW1W: START-CHECK c s1: child 3816375 is a sound start
+2026-12-30 21:28:36 GROW1W: LINE-CHECK c s1: OK at start 1
+2026-12-30 21:48:47 GROW1W: FIRST-SAVE c s1: the record is the registered launch at step 24000039
+2026-12-30 22:55:00 GROW1W: PACE c s1: PACE with networks: cycle 93.2 s, collect 28.4 s over 48 cycles 
+2026-12-31 06:06:39 GROW1W: END c s1: launcher exit 0 after 32607 s (stage B 43299 s); recorded step 53027019
+2026-12-31 06:06:45 GROW1W: GUARDS c s1: OK at step 53027019 (target); 305 updates to step 53,027,019; rate 6.98e-05; least free 3796 MiB, since networks play 3796; first game against a network by step 23141183
+2026-12-31 07:26:25 GROW1W: CROSS b1: GO-ON
+2026-12-31 07:26:33 GROW1W: START b s2: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /home/goodlad/dev/gen3ai/model ... to 23000060
+2026-12-31 07:26:43 GROW1W: START-CHECK b s2: child 347410 is a sound start
+2026-12-31 07:29:59 GROW1W: LINE-CHECK b s2: OK at start 1
+2026-12-31 07:48:56 GROW1W: FIRST-SAVE b s2: the record is the registered launch at step 14000020
+2026-12-31 08:38:28 GROW1W: PACE b s2: PACE with networks: cycle 95.2 s, collect 28.1 s over 38 cycles 
+2026-12-31 10:23:02 GROW1W: END b s2: launcher exit 0 after 10589 s (stage B 58668 s); recorded step 23036076
+2026-12-31 10:23:06 GROW1W: GUARDS b s2: OK at step 23036076 (target); 102 updates to step 23,036,076; rate 6.98e-05; least free 3890 MiB, since networks play 3890; first game against a network by step 13106103
+2026-12-31 10:23:14 GROW1W: START c s2: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /home/goodlad/dev/gen3ai/model ... to 53000060
+2026-12-31 10:23:24 GROW1W: START-CHECK c s2: child 512581 is a sound start
+2026-12-31 10:27:15 GROW1W: LINE-CHECK c s2: OK at start 1
+2026-12-31 10:45:18 GROW1W: FIRST-SAVE c s2: the record is the registered launch at step 24000230
+2026-12-31 11:53:31 GROW1W: PACE c s2: PACE with networks: cycle 96.5 s, collect 30.9 s over 48 cycles 
+2026-12-31 19:09:16 GROW1W: END c s2: launcher exit 0 after 31562 s (stage B 90230 s); recorded step 53027211
+2026-12-31 19:09:22 GROW1W: GUARDS c s2: OK at step 53027211 (target); 305 updates to step 53,027,211; rate 6.98e-05; least free 3830 MiB, since networks play 3830; first game against a network by step 23142189
+2026-12-31 19:09:30 GROW1W: START b s3: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /home/goodlad/dev/gen3ai/model ... to 23000107
+2026-12-31 19:09:40 GROW1W: START-CHECK b s3: child 820585 is a sound start
+2026-12-31 19:13:31 GROW1W: LINE-CHECK b s3: OK at start 1
+2026-12-31 19:32:49 GROW1W: FIRST-SAVE b s3: the record is the registered launch at step 14000095
+2026-12-31 20:24:07 GROW1W: PACE b s3: PACE with networks: cycle 97.9 s, collect 30.4 s over 38 cycles 
+2026-12-31 22:10:26 GROW1W: END b s3: launcher exit 0 after 10856 s (stage B 101086 s); recorded step 23035127
+2026-12-31 22:10:30 GROW1W: GUARDS b s3: OK at step 23035127 (target); 102 updates to step 23,035,127; rate 6.98e-05; least free 3890 MiB, since networks play 3890; first game against a network by step 13106423
+2026-12-31 22:10:38 GROW1W: START c s3: python -m main.launcher --restart-interval-hours 24 --pin-commit 2120cd6722657a80a5afdacdd186afe8ab2fd37e --model /home/goodlad/dev/gen3ai/model ... to 53000107
+2026-12-31 22:10:48 GROW1W: START-CHECK c s3: child 932664 is a sound start
+2026-12-31 22:14:44 GROW1W: LINE-CHECK c s3: OK at start 1
+2026-12-31 22:33:12 GROW1W: FIRST-SAVE c s3: the record is the registered launch at step 24000192
+2026-12-31 23:42:36 GROW1W: PACE c s3: PACE with networks: cycle 98.2 s, collect 32.7 s over 48 cycles 
+2027-01-01 06:56:27 GROW1W: END c s3: launcher exit 0 after 31549 s (stage B 132635 s); recorded step 53026543
+2027-01-01 06:56:33 GROW1W: GUARDS c s3: OK at step 53026543 (target); 305 updates to step 53,026,543; rate 6.98e-05; least free 3828 MiB, since networks play 3828; first game against a network by step 23140465
+2027-01-01 09:17:52 GROW1W: CROSS b: NOT-AHEAD
+2027-01-01 09:17:52 GROW1W: GROW-1 COMPLETE: NOT-AHEAD, 175485 s with the memory cell

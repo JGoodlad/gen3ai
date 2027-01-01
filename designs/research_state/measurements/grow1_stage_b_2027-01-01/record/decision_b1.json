@@ -1,0 +1,8 @@
+{
+ "schema": "grow1_decision_v1",
+ "cross": "b1",
+ "schedule_seed": 8,
+ "class": "GO-ON",
+ "d_pp": -2.19047619047619,
+ "bar_pp": -3.0
+}

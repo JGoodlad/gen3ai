@@ -38007,3 +38007,30 @@ loss is not random. `missing_bound.py` scores such units both ways and says whet
 interval and labels stay the verdict. 110 of 180 units had counted; only counts had been read.
 
 Tag: **R1 FOUL PLAY · AMENDMENT 2 · lost games bounded both ways beside each cell · before the look, blind · no rule or label changes**
+
+### 2027-01-01 · READ · **GROW-1 stage B: gate B reads `NOT-AHEAD`, with `BEHIND` beside it. Three networks 2.4 times the size of the nominated finals, distilled from them and then trained on for 40M steps, score 2.02 pp below the finals' own continuation in-house at equal GPU hours; the route lost, and nothing in it says that size does not pay or why it lost**
+
+**What was read** ([`measurements/grow1_stage_b_2027-01-01/RESULT.md`](measurements/grow1_stage_b_2027-01-01/RESULT.md); registration: the entry of 2026-12-29; named as Amendment 2, entry of 2026-12-30, fixed). G1's fixed-reference
+cross on U, student minus X76's 510M file, paired by lineage: 252,000 games on the card, schedule seed 6, read pin `15136b61`, one look, 2027-01-01. **D = −2.02 pp, 90 % [−2.82, −1.22]**; pairs −1.71, −1.83, −2.53; by panel
+−3.16 (forum), −1.55 (held-out), −1.35 (procedural).
+
+**The registered reported rows, same deals:** the students minus their teachers (the 460M finals) −0.96, −1.96, −2.66 (mean −1.86); minus COOL's finals −2.48, −2.64, −3.79 (mean −2.97). Post hoc, by the gate's statistic: [−2.67, −1.05] and [−3.76, −2.17].
+
+**What it says.** This route, with this larger network, is worse in-house than training the finals on at +40M steps. The students also stand below the networks they were copied from.
+
+**What it does not say.** That size does not pay: the arms differ in size and in the route. Why it lost. Anything against Kakuna: no game was played and none follows. Gate A's +1.66 pp is another cross on other deals and is not subtracted; no stage-A student was
+played here, so how far the students fell, and when, is not measured. Three hypotheses are in the result, labelled, each with its cheapest test; none is registered.
+
+**The control's file.** By the registered rule: 13.33 launcher hours a student on average, and X76's 510M mark (13.4 h) takes any mean up to 13.35. About 75 seconds more a student would have given the 520M files. The look after student 1 read `GO-ON` at its bar of −3.0; nothing else of it is quoted.
+
+**Cost.** Stage B 39.20 GPU-h (about 44 priced); the whole 48.75 with the memory cell, cap 80.
+
+**Findings.** Ubuntu's unattended upgrade replaced the NVIDIA user libraries (595.112.07 to 595.112.13) at 06:18 PST on 2027-01-01 under a loaded 595.112.07 module: student 3's last 38 minutes had the old libraries loaded, the whole of gate B's cross ran the newer ones on the
+older module. Every cell completed; the kernel log of 06:18 to 09:18 has no Xid and no GSP line, and 1,422 "API mismatch" messages. Both sides ran in the same processes. No effect is seen and none was measured. No deviation from the registered rules.
+
+**What follows (the orchestrator, 2027-01-01).** Nothing is adopted, nominated or sent to a Kakuna read. **GROW-1S, the same-size control (a draft on the branch `grow1-same-size-2026-12-30`, never landed or launched), is SHELVED, not closed:** it can only split stage A's
+gain into size and the rest, and the route it would explain lost to plain continuation; 8 to 12 GPU-h are better spent elsewhere. It may come back if a distilled student is ever wanted again. SAMPLE-TUNE took the card at 09:18 PST.
+
+View: `UNDERSTANDING.md` (§3.1, §6), `EXPERIMENT_BACKLOG.md` (GROW-1, SAMPLE-TUNE), `../STATUS.md` (§2, §3, §4, §6 items 11 and 12).
+
+Tag: **GROW-1 · READ · stage B · gate B `NOT-AHEAD`, `BEHIND` · D −2.02 pp [−2.82, −1.22] (90 %) against X76's 510M files on the cross on U, seed 6, 252,000 games · behind the teachers −1.86 and COOL −2.97, reported · the route, not size · in-house only · 48.75 GPU-h in all · GROW-1S shelved**

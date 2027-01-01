@@ -4,7 +4,8 @@
 collector's side, the stop measure), the five flags, `python -m main.online_teacher` (the offline reads), and the
 teacher's seams in the collector, the buffer, the startup fit check, `train()`'s eager tail and the lineage block.
 Built for GROW-1 ([`../research_state/reviews/scale_and_architecture_2026-12-24.md`](../research_state/reviews/scale_and_architecture_2026-12-24.md) §3.5).
-**OFF by default. Used once: GROW-1's stage A, three students of 13M steps on 2026-12-29** ([result](../research_state/measurements/grow1_stage_a_2026-12-30/RESULT.md): gate A `CONTINUE`). The second
+**OFF by default. Used once: GROW-1's stage A, three students of 13M steps on 2026-12-29** ([result](../research_state/measurements/grow1_stage_a_2026-12-30/RESULT.md): gate A `CONTINUE`; trained on by PPO, the students
+fell behind the teachers' own continuation: [stage B](../research_state/measurements/grow1_stage_b_2027-01-01/RESULT.md), `NOT-AHEAD`, no reason known). The second
 half of the staged form, the annealed anchor, is [`magnet_kl.md`](magnet_kl.md) §10. The experiment's
 registration ([`PREREG.md`](../research_state/measurements/grow1_2026-12-24/PREREG.md)), its draft, its CPU smoke's record and the GPU sizing cells are in
 [`../research_state/measurements/grow1_2026-12-24/DRAFT.md`](../research_state/measurements/grow1_2026-12-24/DRAFT.md).
