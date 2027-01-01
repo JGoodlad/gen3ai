@@ -498,26 +498,20 @@ run must be LAUNCHED with `--gpu-window` to take one.
 5. **A canary UNCONFIRMED or FATAL: read WHICH ARM broke before acting, then raise `--canary-shift-max` only with the orchestrator's approval** (2026-10-19, the X34 u1700 misread: the log said "compiled DISAGREES with eager", but the arm past the margin was EAGER bf16). On a pin at or after `gen3_r1_yardstick_margin_v1` a yardstick (eager / fp32 reference) past the margin is a recorded event, the rung re-runs at M′ and nothing counts; the log says "compiled DISAGREES" only when the compiled arm failed, and the record carries each arm's worst row and an UNCONFIRMED / FATAL's weights (`policy_pt`). On a pin at or after `gen3_canary_near_margin_dump_v1` a PASS whose `bar_fractions` reach 0.9 also carries `policy_pt` and `near_margin`: that is the record to read before a margin decision. On an OLDER pin (X34 at `ae2d0901`), read `canary_verdicts.jsonl` `.watch.*.clip_margin.max_abs_dlogp`: if only `eager` / `"fp32 reference"` is past `.margin`, it is a yardstick tail, and the pin's only remedy is a `--canary-shift-max` raise on a resume. Every raise of 0.5 or less needs the orchestrator's approval (the code now refuses a value above `compile_regions.SHIFT_MAX_CEILING` 0.5, so a typo of 18 for 0.18 is refused at parse with its reason; 0.3 is the value ruled for the X34 / toy resumes, 2026-10-20; TASK_BACKLOG T52). Type it in the dry-run first and read the value back on the R1 rule line. The X35 toy / production resume rule (0 clip switches AND compiled/eager <= the family bar, judged only at a FATAL) is `python -m main.ops.canary_decide <run> [--family c0|x47 | --bar B]` (exit 0 RESUME, 3 HOLD); its registered bars are C0 2.64 (every production X35 arm and the toy C0), X47 2.40 (`designs/training/compile_flags.md`). **On a pin at or after `gen3_canary_row_bar_v1`** (records carrying `canary_rule_version: per_row_stage1`) the compiled arm is judged per row against min(6 x its row null, 0.72), so `--canary-shift-max` no longer loosens it (it moves only the relocation and the yardsticks), and `main.ops.canary_decide` HOLDs a FATAL whatever the bar: replay the dump (`python -m main.ops.canary_dump_replay --dump`) and take it to the orchestrator (`designs/training/compile_flags.md` "The per-row clip margin, STAGE 1"). **A per-PARAMETER refusal (the bf16 rule's "farther from the fp32 reference than 12 x eager") is not a margin event.** `--canary-shift-max` does not loosen it. A 0.3 raise relocates at 1.2, where golden row 9 alone carries some parameters' whole gradient (`compile_flags.md` "Slice-2-only refusals"). On a pin before `gen3_canary_param_null_v1` such a refusal on a single-row-carried parameter (`edge_bias.*_map`, a belief head, `flat_intent_head`) is the eager-draw lottery the 2026-10-30 GPU replay ruled CONDITIONING at five states, not a miscompile: archive the dump with its records and a `SHA256SUMS` and take it to the orchestrator. On a pin at or after it (records `per_row_stage1_param_null`) the bar is 12 x max(eager, the parameter's own fp32 dither null), so a refusal there names its null and is a real candidate: replay the dump.
 6. **A trigger never matches its own log, nor a line written before it was armed** (2026-10-19: the X34 chain's "armed" line QUOTED its trigger text `X26STOP: X26 STOPPED`, and a whole-file grep fired on it at once; a second guard held). Count only lines past an offset taken at arming, anchor the match (`^[<ts>] TAG: …`), and never echo the trigger string in the script's own output. Test on a synthetic file: a real line matches, a line quoting the text does not.
 7. **Every signal to a process goes through an identity gate** (`python -m main.ops.arm_chain signal-if <pid> <ERE> [--signal S]`: signal only if `/proc/<pid>/cmdline` matches, exit 2 otherwise), never a bare `kill` after an unchecked echo (2026-10-18 A3 stop: the identity line did not print and the signal went anyway).
+8. **A launch driver is resumable from the start** (owner, 2027-01-01): its registration says in advance that a stop for a reboot is a valid restart and how each guard reads across it, and it ships a `resume` verb tested on a stand-in launcher. Its own `run` must pass over a resumed run that has finished. Model: `designs/research_state/measurements/sample_tune_amendment_restart_2027-01-01/`.
 
 
 ---
 
 ## 4. Killing and relaunching
 
-1. Kill by EXPLICIT pid (`pgrep -af <pattern>`, read the matches, `kill <pid>`). Never `pkill -f`
-   (it matches the killer's own shell; it has killed a launch). A SIGTERM'd trainer saves
-   `final_model_interrupted.zip` at its next SAFE POINT, so it can take one in-flight update
-   (~41 s median, 50.6 s max at the production recipe) to exit — during an eval cycle, one host
-   step; it prints `[ABORT] … stopping at the next safe point` at once and `[ABORT] … at the safe
-   point: <event> (longest stretch between safe points …)` when it saves. Past 120 s with no safe
-   point it exits 15 WITHOUT a save (`[ABORT] no safe point within 120s`), and the last periodic
-   checkpoint is the resume point; the launcher SIGKILLs at 150 s (`gen3_deferred_abort_v1`,
-   `src/main/launcher/CLAUDE.md`). A forced checkpoint (SIGUSR1 / the `c` key) is deferred the same
-   way: its `💾 [CHECKPOINT] Forced save` line can come an update after the signal. Read the LAUNCHER's
-   exit too: 0 with `Quit complete` only when the trainer ended INTERRUPTED with a checkpoint newer than the
-   SIGTERM; 9 with `🛑 UNSAVED stop` when it did not, including a 15 past the safe-point deadline, and for an
-   overrun or `r` restart whose child FATALed (the stop saved nothing; the line names the checkpoint
-   `latest.txt` points to, the resume point: `designs/launcher/crashes_and_exit_codes.md`, row 9).
+1. Kill by EXPLICIT pid (`pgrep -af <pattern>`, read the matches, `kill <pid>`), the LAUNCHER's. Never `pkill -f`
+   (it matches the killer's own shell; it has killed a launch). The trainer saves `final_model_interrupted.zip` at its
+   next SAFE POINT: after the update in flight (~41 s median, 50.6 s max), or one host step into an eval. Past 120 s it exits
+   WITHOUT a save and the last periodic checkpoint is the resume point; the launcher SIGKILLs at 150 s
+   (`gen3_deferred_abort_v1`, `src/main/launcher/CLAUDE.md`). A forced checkpoint (SIGUSR1 / the `c` key) waits the same
+   way. Read the LAUNCHER's exit: 0 with `Quit complete` = the stop's save exists; 9 with `🛑 UNSAVED stop` = it does not
+   (`designs/launcher/crashes_and_exit_codes.md`, row 9; the line names the checkpoint to resume from).
 2. **An arm is not killed until the pid is gone and the GPU is free** — verify with `ps -p` and
    `nvidia-smi`. A session restart does not kill a launcher child; "killed" was once said for an arm
    that then ran 7 more hours (ledger `81016942`).
@@ -530,6 +524,35 @@ run must be LAUNCHED with `--gpu-window` to take one.
 6. Bank the incident in `designs/research_state/ledger.md` in the same hour: what died, the
    traceback's call site, the evidence that was already on disk, the durable lesson. The Training
    Run session banks routine incidents on its own run; belief-changing ones go to the orchestrator.
+
+### Stopping for Windows, and coming back
+
+The owner plays Windows games on this box, so a reboot can come within minutes. `scripts/ops/box_pause.sh` (the owner types
+`gen3ai-windows`; code and rules: `src/main/ops/box_pause.py`) has three verbs. None reboots, uses root or starts training.
+
+- **`stop`**, before: every run saves and exits, each save is read whole, then `SAFE TO REBOOT` or `NOT SAFE YET`. It writes
+  `~/.local/state/gen3ai/box_pause.json`. `check` only looks.
+- **`after`**, once back: each run that was cut off, its newest sound save, and the exact command at the same pin. It works
+  without a marker too (a reboot nobody announced).
+- **Then:** the card (`python -m utils.gpu_health`), a new lease (the old holder died with the box), and the resume: a
+  registered experiment through its own driver or resume script, anything else by the printed command, `--dry-run` first.
+
+| how it stopped | what is lost (production recipe) |
+|---|---|
+| `stop`, or SIGTERM / SIGHUP to the launcher | the rollout being collected, at most ~98k steps (1 to 2 minutes). Its steps are counted and not learned from |
+| a power cut, or a plain reboot that kills it mid-save | back to the last periodic checkpoint: up to 1M steps, ~15 minutes, trained twice |
+| the launcher alone is SIGKILLed | the same. Its trainer dies within seconds, on its closed output pipe, without a save |
+| any of them before the first checkpoint | the whole start |
+
+**A power cut cannot leave `latest.txt` on a partial file:** the zip, the magnet's weights, the `.json` and the pointer are each
+written to a temp file, fsynced and renamed, the pointer last (`designs/training/checkpoint_writes.md`). Measured 2027-01-01 on the
+real launcher and trainer (CPU, `--debug`): killed, its event file, logs and `.jsonl` cut mid-line and a partial temp zip left
+beside the checkpoint, the run resumed cleanly.
+
+**Restored:** the network, the optimizer and its rate, the step count, the cosine's start, the adaptive batch's K, the magnet and
+its refresh clock, the opponent pool and its records, the eval clock, the cumulative team table. **Not restored:** the random state (a new
+segment seed from `--seed` and the step, so no game is replayed), games in flight, and the KL controller's memory (its KL
+average, its cooldown, the rate average a cosine would start from), which warms up again.
 
 ### GPU fault (2026-11-28; the same shape on 11-01 and 12-21)
 
